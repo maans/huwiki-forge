@@ -1,0 +1,33 @@
+# Illustrationer til Dilemmaer til klassen
+
+De tre illustrationer er genereret med OpenAI image generation til denne samling. De fremstiller fiktive situationer og personer. Ingen fotografier fra kildeartiklen er brugt. Originale billedudgaver er bevaret i produktionens billedarkiv; webudgaverne er kodet som WebP (kvalitet 90) uden beskæring.
+
+## Fælles udtryk
+
+Malet gouache, papirstruktur, varmt ravlys og dybe petrolskygger. Format ca. 16:9: 1672 × 941 pixels for returneringen og vennen; 1671 × 941 for ulykken. Valget skal ikke fremstilles som afgjort af billedet. Animationen består af en langsom bevægelse i billedet og et roligt lysskift i læserens CSS; personerne animeres ikke. `Ro på` og `prefers-reduced-motion` stopper bevægelsen.
+
+## Genereringsprompter
+
+### returneringen.webp
+
+Mode: generate.
+
+Use case: illustration-story. Create a polished editorial narrative illustration for a Danish classroom interactive moral dilemma. Wide 16:9 cinematic composition. Sophisticated painterly gouache and subtle paper grain, architectural shapes, believable people with expressive but restrained posture, warm amber light with deep petrol blue shadows and soft cream accents, rich but calm colors, beautiful crafted book-cover quality suitable for teenagers and adults. No text, numbers, logos, signage, watermarks, UI, decorative borders or split panels. Make the situation morally neutral: no villain cues, no obvious answer, no suggested choice. One coherent scene. Keep critical people and objects comfortably inside frame for responsive cropping. Scene: inside a contemporary Danish electronics shop at dusk. A customer holds a paper receipt and pauses thoughtfully beside a counter with a boxed laptop; across the counter is a friendly young adult employee wearing a small blank new-staff badge, with shelves of electronics receding into warm light. A card terminal is visible but its screen is abstract/unreadable. Quiet human moment of noticing an error, viewed at an oblique angle. Everyday believable Scandinavian setting, no money banknotes in foreground. The counter, receipt, laptop box and two people tell the story.
+
+### vennen.webp
+
+Mode: generate.
+
+Use case: illustration-story. Create a polished editorial narrative illustration for a Danish classroom interactive moral dilemma. Wide 16:9 cinematic composition. Sophisticated painterly gouache and subtle paper grain, architectural shapes, believable people with expressive but restrained posture, warm amber light with deep petrol blue shadows and soft cream accents, rich but calm colors, beautiful crafted book-cover quality suitable for teenagers and adults. No text, numbers, logos, signage, watermarks, UI, decorative borders or split panels. Make the situation morally neutral: no villain cues, no obvious answer, no suggested choice. One coherent scene. Keep critical people and objects comfortably inside frame for responsive cropping. Scene: a contemporary Danish workplace meeting room. A hiring manager sits at a wooden table with two neatly placed application folders, a pen and two empty interview chairs. Through the glass wall a familiar applicant greets them with a small friendly wave, while another applicant waits calmly farther away. Equal respectful treatment, no candidate depicted as superior or sinister. The manager looks thoughtfully at the folders. Late afternoon window light and plant shadows, understated Scandinavian interior. The atmosphere is friendship meeting responsibility.
+
+### ulykken.webp
+
+Mode: generate.
+
+Use case: illustration-story. Create a polished editorial narrative illustration for a Danish classroom interactive moral dilemma. Wide 16:9 cinematic composition. Sophisticated painterly gouache and subtle paper grain, architectural shapes, believable people with expressive but restrained posture, warm amber light with deep petrol blue shadows and soft cream accents, rich but calm colors, beautiful crafted book-cover quality suitable for teenagers and adults. No text, numbers, logos, signage, watermarks, UI, decorative borders or split panels. Make the situation morally neutral: no villain cues, no obvious answer, no suggested choice. One coherent scene. Keep critical people and objects comfortably inside frame for responsive cropping. Scene: a quiet rural Danish road in early evening after rain. A rescue worker seen in three-quarter view stands near a parked modern ambulance, looking between a worried older man sitting safely on a roadside bench and the road stretching toward a bend. Another rescue colleague stands by the vehicle, no actions of medical treatment. The older man appears shaken but alert, no visible wounds, no blood, no wreckage, no graphic distress. Blue vehicle lights are small atmospheric accents and road reflections; neutral unbranded clothing and vehicle. Depict a difficult moment of responsibility and affection, not an action thriller.
+
+### Rettelse af ulykken.webp
+
+Mode: edit. Et ekstra redningsmedlem fra første generering blev fjernet, så billedet stemmer med historiens situation med én redder på stedet.
+
+Remove only the extra rescue colleague beside the ambulance; retain the main woman rescuer and seated older man, framing, style, road, ambulance, light and colors. Exactly two people, no added text, injuries or props.

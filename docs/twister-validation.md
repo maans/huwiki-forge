@@ -1,5 +1,25 @@
 # Twister integration validation
 
+## Classroom dilemmas · Story Studio 0.4.0
+
+The three Danish classroom stories add 73 scenes, 31 distinct endings and 77
+complete routes. Every route has three or four substantive decisions. The
+first scene offers four alternatives; later scenes offer two or three.
+
+The focused Twister suite passes **139 tests, 0 failures, 0 skipped** with
+jsdom 26.1.0. It traverses every story route with the real session engine,
+checks backward navigation and alternative futures, validates generated
+project/Tiddler/native HTML round trips, and tests the classroom controls,
+reduced motion, native fullscreen calls and iframe behavior. A permanent
+library DOM test exercises Home → Classroom dilemmas → read → explicit copy,
+preserves the original draft and leaves the collection filter correctly.
+
+Story Studio, Story Formats, the classroom collection and the original Twine
+example builds pass their reproducibility checks. The IFDB snapshot is
+unchanged; its example section adds the three native stories. All imagery is
+embedded in readers and library payloads, with provenance in
+`stories/dilemmas/assets/README.md`. See the [collection documentation](../stories/dilemmas/README.md).
+
 ## Story library release · 0.2.0 · 2026-12-01
 
 The [story library](twister-library.md) adds a dated offline catalogue of

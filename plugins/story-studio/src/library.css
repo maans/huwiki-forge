@@ -147,3 +147,70 @@
 .forge-story-studio .fs-library .fs-library-import-panel p { margin: 4px 0 10px; font-size: 14px; }
 .forge-story-studio .fs-library .fs-library-import-url { margin-top: 12px; }
 .forge-story-studio .fs-library .fs-library-import-url .fs-input { min-width: 0; width: 100%; }
+
+.forge-story-studio button.fs-classroom-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 7px 22px;
+  width: 100%;
+  margin: 24px 0 0;
+  padding: 22px 26px;
+  border: 1px solid var(--fs-line, #ddd);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--fs-accent, #286264) 6%, var(--fs-paper, #fff));
+  color: var(--fs-ink, #243544);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.forge-story-studio button.fs-classroom-entry:hover {
+  border-color: var(--fs-accent, #286264);
+  background: color-mix(in srgb, var(--fs-accent, #286264) 10%, var(--fs-paper, #fff));
+}
+.forge-story-studio button.fs-classroom-entry:focus-visible {
+  outline: 3px solid #deb68a;
+  outline-offset: 4px;
+}
+.forge-story-studio .fs-classroom-entry-title {
+  grid-column: 1;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 25px;
+  line-height: 1.25;
+}
+.forge-story-studio .fs-classroom-entry-description {
+  grid-column: 1;
+  max-width: 65ch;
+  color: var(--fs-muted, #65717a);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.forge-story-studio .fs-classroom-entry-arrow {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  color: var(--fs-accent, #286264);
+  font-size: 28px;
+}
+.forge-story-studio .fs-library .fs-library-collection-link { margin: 14px 0 0; font-size: 15px; }
+.forge-story-studio .fs-library .fs-library-collection-link[hidden],
+.forge-story-studio .fs-library .fs-library-example-button[hidden] { display: none; }
+.forge-story-studio .fs-library .fs-library-cover {
+  display: block;
+  width: calc(100% + 40px);
+  max-width: none;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin: -18px -20px 20px;
+  border-radius: 8px 8px 0 0;
+}
+.forge-story-studio .fs-library .fs-library-description {
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.forge-story-studio .fs-library .fs-library-classroom .fs-library-author { font-size: 14px; color: var(--fs-muted, #65717a); }
+@media (max-width: 600px) {
+  .forge-story-studio button.fs-classroom-entry { padding: 20px; gap: 7px 16px; }
+  .forge-story-studio .fs-classroom-entry-title { font-size: 23px; }
+  .forge-story-studio .fs-library .fs-library-cover { width: calc(100% + 36px); margin-left: -18px; margin-right: -18px; }
+}

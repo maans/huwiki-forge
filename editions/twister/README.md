@@ -83,6 +83,12 @@ Brugerfladen følger TiddlyWikis sprog. Første historie vælges om muligt på s
 
 Eksemplerne linker til originalkilden og en side med kilde- og licensoplysninger. Vælg **Prøv** for at læse, **Skriv** for at undersøge den importerede kilde og **Gem wiki** for at beholde en redigerbar kopi. De to eksempel-editions deler Twisters værktøjer og galleri uden at indlæse hovededitionens starthistorier.
 
+### Dilemmaer til klassen
+
+[Åbn samlingen](https://forge.xn--mns-ula.dk/stories/dilemmas/) med **De ekstra 5.000 kroner**, **Min ven søger jobbet** og **På vej til ulykken**. Historierne er skrevet til fælles beslutninger på tavlen eller i grupper, med illustrationer, diskussionsspørgsmål, tre–fire valg pr. forløb og forskellige afslutninger. Brug **Tilbage** til at afprøve en anden vej. **Ro på** standser den diskrete billedanimation.
+
+Den samme samling findes på startside og i bibliotek under **Dilemmaer til klassen**. Læs først, og vælg derefter **Lav din egen kopi**, hvis I vil redigere historien. [Lærervejledningen](https://forge.xn--mns-ula.dk/stories/dilemmas/vejledning.html) har forslag til samtaler, forløb og sammenligninger.
+
 ### Billeder, præsentationer og animation
 
 Tilføj et billede i en native scene, eller vælg **Indhold fra wikien**. **Lav en præsentation** åbner Slideshow, og **Lav en animation** åbner AniMus-projektsiden. Vælg en gemt kilde, og brug **Åbn originalen** til at redigere. Editionen samler Graph/Vis-Network, Slideshow/PasteUp, CutOut, AniMus/ABC, SitePublisher, Story Studio og Story Formats samt tema og dansk oversættelse; det præcise udvalg står i [manifestet](manifest.json).

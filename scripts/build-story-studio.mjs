@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {assembleHtml, loadEdition} from '../assembler/assemble.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const base='$:/plugins/huwiki/story-studio/';
-const info={title:'$:/plugins/huwiki/story-studio',name:'Twister · Story Studio',description:'Write, map, play and publish branching stories; discover stories in an offline library and import or export Twine and Twee.',version:'0.3.0',author:'TiddlyWiki Forge',license:'Mixed: see LICENSE and adapter provenance','plugin-type':'plugin',type:'application/json','core-version':'>=5.4.1',dependents:'$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher'};
+const info={title:'$:/plugins/huwiki/story-studio',name:'Twister · Story Studio',description:'Write, map, play and publish branching stories; discover stories in an offline library and import or export Twine and Twee.',version:'0.4.0',author:'TiddlyWiki Forge',license:'Mixed: see LICENSE and adapter provenance','plugin-type':'plugin',type:'application/json','core-version':'>=5.4.1',dependents:'$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher'};
 const tiddlers={};
 for(const name of ['model','interop','reader','publisher','preview','library','library-ui','editor']) tiddlers[base+name+'.js']={title:base+name+'.js',type:'application/javascript','module-type':name==='editor'?'widget':'library',text:await readFile(path.join(root,'plugins/story-studio/src/'+name+'.js'),'utf8')};
 const {validateCatalog}=await import('./update-story-library.mjs');
@@ -13,6 +13,7 @@ const catalogText=await readFile(path.join(root,'plugins/story-studio/data/libra
 validateCatalog(JSON.parse(catalogText));
 tiddlers[base+'library/catalog']={title:base+'library/catalog',type:'application/json',text:catalogText};
 for(const id of ['quack','couloirs']) tiddlers[base+'library/examples/'+id]={title:base+'library/examples/'+id,type:'application/json',text:await readFile(path.join(root,'editions/twister-'+id+'/tiddlers/story.json'),'utf8')};
+for(const id of ['returneringen','vennen','ulykken']) tiddlers[base+'library/examples/dilemma-'+id]={title:base+'library/examples/dilemma-'+id,type:'application/json',text:await readFile(path.join(root,'stories/dilemmas/'+id+'/story.json'),'utf8')};
 for(const file of ['tbc.html','chapbook-variables.twee','mad-wizard.html']){
  const id=file.split('.')[0];
  const title=base+'library/files/'+id;

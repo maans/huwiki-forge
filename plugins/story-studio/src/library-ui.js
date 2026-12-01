@@ -6,6 +6,12 @@ module-type: library
 "use strict";
 
 var library = require("$:/plugins/huwiki/story-studio/library.js");
+var CLASSROOM_COLLECTION = "moralske-dilemmaer";
+var CLASSROOM_IDS = new Set(["example:dilemma-returneringen", "example:dilemma-vennen", "example:dilemma-ulykken"]);
+
+exports.classroomState = function() {
+  return {query:"", source:"all", language:"da", format:"forge", savedOnly:false, sort:"title", page:1, collection:CLASSROOM_COLLECTION};
+};
 
 // This pane belongs to the Story Studio widget. It keeps searches in memory;
 // only an explicit bookmark action writes a persistent tiddler.
@@ -13,7 +19,7 @@ exports.render = function(owner, parent) {
   var state = owner._libraryState || {query:"", source:"all", language:"", format:"", savedOnly:false, sort:"title", page:1};
   owner._libraryState = state;
   var destroyed = false;
-  var cardBindings = [], renderedPageKey = "";
+  var cardBindings = [], renderedPageKey = "", classroomProjects = Object.create(null);
   var root = owner.el("section", "fs-library", null, parent);
   var tr = owner.tr.bind(owner);
   var catalog;
@@ -49,6 +55,30 @@ exports.render = function(owner, parent) {
     return "https://ifdb.org/search?searchfor=" + encodeURIComponent((state.query.trim() ? state.query.trim() + " " : "") + "system:Twine") + "&sortby=ttl";
   }
   function focusSummary() { summary.focus(); }
+  function classroomProject(entry) {
+    if(!CLASSROOM_IDS.has(entry.id)) return null;
+    if(Object.prototype.hasOwnProperty.call(classroomProjects, entry.id)) return classroomProjects[entry.id];
+    var project = null;
+    try {
+      var source = library.exampleProject(owner.wiki, entry.example);
+      if(source.metadata.classroom === true) project = source;
+    } catch(_) { /* A missing local copy still keeps its source link available. */ }
+    classroomProjects[entry.id] = project;
+    return project;
+  }
+  function clearClassroom() {
+    if(state.collection !== CLASSROOM_COLLECTION) return;
+    state.collection = "";
+    state.query = ""; state.source = "all"; state.language = ""; state.format = "";
+    syncFilters();
+  }
+  function syncFilters() {
+    searchInput.value = state.query;
+    sourceSelect.value = state.source;
+    languageSelect.value = state.language;
+    formatSelect.value = state.format;
+    sortSelect.value = state.sort;
+  }
   function runExample(button, entry, tab) {
     button.disabled = true;
     Promise.resolve().then(function() {
@@ -61,18 +91,27 @@ exports.render = function(owner, parent) {
   }
   var intro = owner.el("div", "fs-library-intro", null, root);
   var introCopy = owner.el("div", "fs-library-intro-copy", null, intro);
-  owner.el("h2", "", tr("Historiebibliotek", "Story library"), introCopy);
-  owner.el("p", "fs-library-lead", tr("Prøv et eksempel direkte her. Vælg Lav din egen kopi i læsevisningen, hvis du vil skrive videre. Åbn på IFDB viser oplysninger og læselinks til andre historier.", "Try an example here. Choose Make your own copy in the reader to start writing. Open on IFDB shows details and reading links for other stories."), introCopy);
-  owner.button(intro, tr("Prøv et eksempel", "Try an example"), function() { owner.previewIntroStory(); }, "fs-secondary fs-library-example-button");
+  var introTitle = owner.el("h2", "", "", introCopy);
+  var introLead = owner.el("p", "fs-library-lead", "", introCopy);
+  var exampleButton = owner.button(intro, tr("Prøv et eksempel", "Try an example"), function() { owner.previewIntroStory(); }, "fs-secondary fs-library-example-button");
+  var collectionLink = owner.el("p", "fs-library-collection-link", null, introCopy);
+  link(collectionLink, tr("Åbn samlingen til klassen", "Open the classroom collection"), "https://forge.xn--mns-ula.dk/stories/dilemmas/");
 
   var views = owner.el("nav", "fs-library-views", null, root);
   views.setAttribute("aria-label", tr("Bibliotekets visninger", "Library views"));
   var allButton = owner.button(views, tr("Udforsk", "Explore"), function() {
+    clearClassroom();
     state.savedOnly = false;
     state.page = 1;
     renderResults(false);
   }, "fs-library-view");
+  var classroomButton = owner.button(views, tr("Dilemmaer til klassen", "Classroom dilemmas"), function() {
+    Object.assign(state, exports.classroomState());
+    syncFilters();
+    renderResults(false);
+  }, "fs-library-view");
   var savedButton = owner.button(views, "", function() {
+    clearClassroom();
     state.savedOnly = true;
     state.page = 1;
     renderResults(false);
@@ -101,16 +140,18 @@ exports.render = function(owner, parent) {
   ], state.source, function(value) { state.source = value; state.page = 1; renderResults(false); });
   var languageSelect = owner.select(form, tr("Sprog", "Language"), [
     {value:"", label:tr("Alle sprog", "All languages")},
+    {value:"da", label:tr("Dansk", "Danish")},
     {value:"en", label:tr("Engelsk", "English")},
     {value:"fr", label:tr("Fransk", "French")}
   ], state.language, function(value) { state.language = value; state.page = 1; renderResults(false); });
   var formatSelect = owner.select(form, tr("Format", "Format"), [
     {value:"", label:tr("Alle formater", "All formats")},
+    {value:"forge", label:"Forge"},
     {value:"chapbook", label:"Chapbook"},
     {value:"harlowe", label:"Harlowe"},
     {value:"sugarcube", label:"SugarCube"}
   ], state.format, function(value) { state.format = value; state.page = 1; renderResults(false); });
-  owner.select(form, tr("Sortering", "Sort"), [
+  var sortSelect = owner.select(form, tr("Sortering", "Sort"), [
     {value:"title", label:tr("Titel A–Z", "Title A–Z")},
     {value:"year", label:tr("Nyeste først", "Newest first")},
     {value:"rating", label:tr("Bedømmelse", "Rating")}
@@ -149,15 +190,25 @@ exports.render = function(owner, parent) {
 
   function renderCard(entry, savedIds) {
     var canImport = library.canImport(owner.wiki, entry);
-    var card = owner.el("article", "fs-library-card" + (entry.source === "example" ? " fs-library-example" : ""), null, results);
+    var classroom = CLASSROOM_IDS.has(entry.id), project = classroomProject(entry);
+    var card = owner.el("article", "fs-library-card" + (entry.source === "example" ? " fs-library-example" : "") + (classroom ? " fs-library-classroom" : ""), null, results);
+    var artwork = project && project.passages.length ? project.passages[0].image : "";
+    if(/^data:image\/(?:png|jpeg|gif|webp|avif);base64,[A-Za-z0-9+/=\r\n]+$/.test(artwork)) {
+      var cover = owner.el("img", "fs-library-cover", null, card);
+      cover.src = artwork;
+      cover.alt = "";
+      cover.loading = "lazy";
+      cover.decoding = "async";
+    }
     var eyebrow = owner.el("div", "fs-library-card-top", null, card);
-    owner.el("span", "fs-library-source", canImport ? tr("Klar til import", "Ready to import") : entry.source === "example" ? tr("Kilde med licens", "Licensed source") : "IFDB", eyebrow);
+    owner.el("span", "fs-library-source", classroom ? tr("Til klassen", "For the classroom") : canImport ? tr("Klar til import", "Ready to import") : entry.source === "example" ? tr("Kilde med licens", "Licensed source") : "IFDB", eyebrow);
     if(entry.published) owner.el("span", "fs-library-year", String(entry.published).slice(0, 4), eyebrow);
     owner.el("h3", "fs-library-title", entry.title, card);
     owner.el("p", "fs-library-author", entry.author || tr("Forfatter ikke oplyst", "Author not listed"), card);
+    if(project && project.description) owner.el("p", "fs-library-description", project.description, card);
     var details = owner.el("p", "fs-library-details", null, card);
-    var detailParts = [entry.system || "Twine"];
-    if(entry.language) detailParts.push(entry.language);
+    var detailParts = [classroom ? tr("Dansk", "Danish") : entry.system || "Twine"];
+    if(entry.language && !classroom) detailParts.push(entry.language === "da" ? tr("Dansk", "Danish") : entry.language);
     if(entry.minutes) detailParts.push(entry.minutes + " min");
     details.textContent = detailParts.join(" · ");
     if(typeof entry.rating === "number" && entry.ratingCount) {
@@ -180,7 +231,7 @@ exports.render = function(owner, parent) {
       owner.el("summary", "", tr("Flere muligheder", "More options"), more);
       sourceActions = owner.el("div", "fs-library-extra-actions", null, more);
     }
-    link(sourceActions, entry.source === "ifdb" ? tr("Åbn på IFDB", "Open on IFDB") : tr("Læs originalen", "Read the original"), entry.url);
+    link(sourceActions, classroom ? tr("Åbn læseren i ny fane", "Open the reader in a new tab") : entry.source === "ifdb" ? tr("Åbn på IFDB", "Open on IFDB") : tr("Læs originalen", "Read the original"), entry.url);
     link(sourceActions, tr("Se kilde", "View source"), entry.sourceUrl);
     if(entry.ifdbId) link(sourceActions, "IFDB", "https://ifdb.org/viewgame?id=" + encodeURIComponent(entry.ifdbId.slice(5)));
     if(entry.source === "example" && /^twister-[a-z0-9-]+$/.test(entry.edition || "")) {
@@ -209,9 +260,15 @@ exports.render = function(owner, parent) {
     button.title = saved ? tr("Fjern bogmærke fra mit bibliotek", "Remove bookmark from my library") : tr("Gem i mit bibliotek", "Save to my library");
   }
   function updateViews(savedCount) {
-    allButton.setAttribute("aria-pressed", String(!state.savedOnly));
+    var classroom = state.collection === CLASSROOM_COLLECTION;
+    allButton.setAttribute("aria-pressed", String(!state.savedOnly && !classroom));
+    classroomButton.setAttribute("aria-pressed", String(classroom));
     savedButton.setAttribute("aria-pressed", String(state.savedOnly));
     savedButton.textContent = tr("Mit bibliotek", "My library") + " (" + savedCount + ")";
+    introTitle.textContent = classroom ? tr("Dilemmaer til klassen", "Classroom dilemmas") : tr("Historiebibliotek", "Story library");
+    introLead.textContent = classroom ? tr("Tre danske historier til fælles valg og samtale. Læs direkte her; vælg Lav din egen kopi i læsevisningen, hvis I vil ændre historien.", "Three stories in Danish for shared choices and discussion. Read them here; choose Make your own copy in the reader if you want to change a story.") : tr("Prøv et eksempel direkte her. Vælg Lav din egen kopi i læsevisningen, hvis du vil skrive videre. Åbn på IFDB viser oplysninger og læselinks til andre historier.", "Try an example here. Choose Make your own copy in the reader to start writing. Open on IFDB shows details and reading links for other stories.");
+    exampleButton.hidden = classroom;
+    collectionLink.hidden = !classroom;
   }
   function pageData() {
     var saved = library.listSaved(owner.wiki);
@@ -219,6 +276,7 @@ exports.render = function(owner, parent) {
     var entries = catalog.entries.slice();
     var knownIds = new Set(entries.map(function(entry) { return entry.id; }));
     saved.forEach(function(entry) { if(!knownIds.has(entry.id)) { entries.push(entry); knownIds.add(entry.id); } });
+    if(state.collection === CLASSROOM_COLLECTION) entries = entries.filter(function(entry) { return CLASSROOM_IDS.has(entry.id); });
     if(state.source === "ready") entries = entries.filter(function(entry) { return library.canImport(owner.wiki, entry); });
     var page = library.search(entries, {
       query:state.query, source:state.source, savedOnly:state.savedOnly,
@@ -262,7 +320,7 @@ exports.render = function(owner, parent) {
         owner.button(empty, state.savedOnly && !saved.length ? tr("Udforsk historier", "Explore stories") : tr("Nulstil søgning", "Reset search"), function() {
           state.query = ""; state.source = "all"; state.language = ""; state.format = ""; state.page = 1;
           if(state.savedOnly && !saved.length) state.savedOnly = false;
-          searchInput.value = ""; sourceSelect.value = "all"; languageSelect.value = ""; formatSelect.value = "";
+          syncFilters();
           renderResults(false); searchInput.focus();
         }, "fs-secondary");
       }

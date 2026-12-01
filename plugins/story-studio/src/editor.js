@@ -369,6 +369,16 @@ StoryStudio.prototype.renderHome = function(parent) {
   this.el("p", "", this.tr("Læs et kort eksempel med to valg, eller find en historie i biblioteket.", "Read a short example with two choices, or find a story in the library."), read);
   this.button(read, this.tr("Prøv en historie", "Try a story"), function() { self.previewIntroStory(); }, "fs-secondary");
   this.button(read, this.tr("Find historier i biblioteket", "Find stories in the library"), function() { self.go("library"); }, "fs-text-button");
+  var classroom = this.el("button", "fs-classroom-entry", null, home);
+  classroom.type = "button";
+  this.el("span", "fs-classroom-entry-title", this.tr("Dilemmaer til klassen", "Classroom dilemmas"), classroom);
+  this.el("span", "fs-classroom-entry-description", this.tr("Tre danske historier. Vælg sammen, og tal om det, valgene betyder.", "Three stories in Danish. Choose together and discuss what your decisions mean."), classroom);
+  this.el("span", "fs-classroom-entry-arrow", "→", classroom).setAttribute("aria-hidden", "true");
+  classroom.addEventListener("click", function() {
+    if(!self.commitFocusedField()) return;
+    self._libraryState = libraryUi.classroomState();
+    self.go("library");
+  });
   var rows = model.listStories(this.wiki);
   if(rows.length) {
     var resume = this.el("section", "fs-resume", null, home);

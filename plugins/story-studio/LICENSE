@@ -25,6 +25,14 @@ NovaCut under SIL OFL 1.1 and SugarCube under BSD-2-Clause. The Forge copy remov
 the itch.io hosting script. See fixtures/twine-library/README.md for sources
 and changes. The example catalog and runtime notices travel in the plugin.
 
+The three original Danish classroom adaptations (dilemma-returneringen,
+dilemma-vennen and dilemma-ulykken), their new dialogue, branches and teacher
+guides use the MIT terms below. Their starting situations are credited to
+Matilde Hørmand Pallesen, Kristeligt Dagblad, in each editable project and
+stories/dilemmas/vejledning.html. The source article retains its own rights.
+The accompanying illustrations were generated for this collection; provenance
+is recorded in stories/dilemmas/assets/README.md.
+
 MIT License
 
 Copyright (c) 2026 TiddlyWiki Forge contributors

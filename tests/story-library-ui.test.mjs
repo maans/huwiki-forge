@@ -11,8 +11,14 @@ await new Promise(resolve=>tw.boot.boot(resolve));
 const sources=Object.fromEntries(await Promise.all(['model','interop','reader','publisher','preview','library','library-ui','editor'].map(async name=>[base+name+'.js',await readFile(new URL('../plugins/story-studio/src/'+name+'.js',import.meta.url),'utf8')])));
 const readerCss=await readFile(new URL('../plugins/story-studio/src/reader.css',import.meta.url),'utf8');
 const fullCatalog=JSON.parse(await readFile(new URL('../plugins/story-studio/data/library-catalog.json',import.meta.url),'utf8'));
-const examples=Object.fromEntries(await Promise.all([['quack','twister-quack'],['couloirs','twister-couloirs']].map(async([id,edition])=>[id,await readFile(new URL('../editions/'+edition+'/tiddlers/story.json',import.meta.url),'utf8')])));
+const exampleFiles=[
+ ['quack','../editions/twister-quack/tiddlers/story.json'],
+ ['couloirs','../editions/twister-couloirs/tiddlers/story.json'],
+ ...['returneringen','vennen','ulykken'].map(id=>['dilemma-'+id,'../stories/dilemmas/'+id+'/story.json'])
+];
+const examples=Object.fromEntries(await Promise.all(exampleFiles.map(async([id,path])=>[id,await readFile(new URL(path,import.meta.url),'utf8')])));
 const bundledFiles=Object.fromEntries(await Promise.all(['tbc.html','chapbook-variables.twee','mad-wizard.html'].map(async filename=>[filename,await readFile(new URL('../fixtures/twine-library/'+filename,import.meta.url),'utf8')])));
+const importableFixtureCount=Object.keys(examples).length+Object.keys(bundledFiles).length;
 const exampleEntries=fullCatalog.entries.filter(x=>x.source==='example');
 const ifdbEntry={id:'ifdb:librarytestone',title:'The Test Door',author:'Zoë Author',source:'ifdb',url:'https://ifdb.org/viewgame?id=librarytestone',system:'Twine',published:'2025'};
 const testEntries=[...exampleEntries,ifdbEntry,{...ifdbEntry,id:'ifdb:librarytesttwo',title:'A Second Door',url:'https://ifdb.org/viewgame?id=librarytesttwo'}];
@@ -80,6 +86,47 @@ test('reading a bundled library story keeps the draft intact and copies only on 
  }finally{f.close();}
 });
 
+test('home opens the three illustrated classroom stories, preserves the draft until copying, and Explore leaves the collection',domOptions,async()=>{
+ const f=fixture({da:true});
+ try{
+  f.type(f.document.querySelector('textarea[name="scene-text"]'),'My draft before exploring the classroom stories.');
+  f.button('Start').click();
+  const before=JSON.stringify(f.stored(f.originalTitle));
+  assert.equal(f.stored(f.originalTitle).passages[0].text,'My draft before exploring the classroom stories.');
+  const classroomEntry=f.document.querySelector('button.fs-classroom-entry');assert.ok(classroomEntry);
+  classroomEntry.click();
+  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'3 historier');
+  assert.deepEqual([...f.document.querySelectorAll('.fs-library-title')].map(node=>node.textContent),[
+   'De ekstra 5.000 kroner','Min ven søger jobbet','På vej til ulykken'
+  ]);
+  for(const card of f.document.querySelectorAll('.fs-library-card')){
+   const image=card.querySelector('.fs-library-cover');assert.ok(image);
+   assert.match(image.getAttribute('src'),/^data:image\/(?:png|jpeg|webp);base64,/);
+  }
+  let filters=f.document.querySelectorAll('.fs-library-search select');
+  assert.equal(filters[1].value,'da');assert.equal(filters[2].value,'forge');
+  assert.equal(f.model.listStories(f.wiki).length,1);
+  f.card('Min ven søger jobbet').querySelector('.fs-library-read-button').click();await settle();
+  const dialog=f.document.querySelector('dialog');assert.ok(dialog);
+  assert.match(dialog.querySelector('iframe').srcdoc,/Min ven søger jobbet/);
+  assert.equal(f.model.listStories(f.wiki).length,1);
+  assert.equal(f.editor.storyTitle,f.originalTitle);
+  assert.equal(JSON.stringify(f.stored(f.originalTitle)),before);
+  f.button('Lav din egen kopi',dialog).click();await settle();
+  assert.equal(f.model.listStories(f.wiki).length,2);
+  assert.equal(f.stored().title,'Min ven søger jobbet');
+  assert.notEqual(f.stored().id,'dilemma-vennen');
+  assert.equal(f.stored().metadata.library.id,'example:dilemma-vennen');
+  assert.equal(JSON.stringify(f.stored(f.originalTitle)),before);
+  f.openLibrary();f.button('Udforsk').click();
+  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,testEntries.length+' historier');
+  assert.ok(f.card(ifdbEntry.title));
+  filters=f.document.querySelectorAll('.fs-library-search select');
+  assert.equal(filters[1].value,'');assert.equal(filters[2].value,'');
+  assert.equal(f.button('Dilemmaer til klassen').getAttribute('aria-pressed'),'false');
+ }finally{f.close();}
+});
+
 test('live library search retains input focus and caret while source and saved filters update results',domOptions,()=>{
  const f=fixture();
  try{
@@ -89,8 +136,8 @@ test('live library search retains input focus and caret while source and saved f
   assert.equal(f.document.activeElement,query);assert.equal(query.selectionStart,3);assert.equal(query.isConnected,true);
   f.type(query,'');
   const selects=f.document.querySelectorAll('.fs-library-search select');
-  f.select(selects[0],'ready');assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'5 stories');
-  assert.equal(f.document.querySelectorAll('.fs-library-import-button').length,5);
+  f.select(selects[0],'ready');assert.equal(f.document.querySelector('.fs-library-result-count').textContent,importableFixtureCount+' stories');
+  assert.equal(f.document.querySelectorAll('.fs-library-import-button').length,importableFixtureCount);
   f.select(selects[1],'fr');assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'1 story');
   f.select(selects[1],'');
   f.select(selects[2],'chapbook');assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'1 story');
@@ -244,7 +291,7 @@ test('a library-first widget works without an existing story and imports its fir
  try{
   assert.equal(f.editor.project,null);assert.ok(f.document.querySelector('.fs-library'));
   assert.equal(f.document.querySelector('.fs-new-story'),null);
-  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'9 historier');
+  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,testEntries.length+' historier');
   const entry=exampleEntries.find(x=>x.example==='couloirs');
   f.card(entry.title).querySelector('.fs-library-import-button').click();await settle();
   assert.equal(f.model.listStories(f.wiki).length,1);assert.equal(f.stored().language,'fr');
@@ -350,8 +397,8 @@ test('a missing bundled file gets neither an import button nor a Ready to import
   assert.equal(card.querySelector('.fs-library-import-button'),null);
   assert.doesNotMatch(card.textContent,/Ready to import/);
   f.select(f.document.querySelector('.fs-library-search select'),'ready');
-  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'4 stories');
-  assert.equal(f.document.querySelectorAll('.fs-library-import-button').length,4);
+  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,(importableFixtureCount-1)+' stories');
+  assert.equal(f.document.querySelectorAll('.fs-library-import-button').length,importableFixtureCount-1);
  } finally {f.close();}
 });
 

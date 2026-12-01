@@ -65,6 +65,10 @@ function publicProject(project) {
     if (p.mediaHtml) output.mediaHtml=p.mediaHtml;
     return output;
   })};
+  if(project.metadata && project.metadata.classroom === true) {
+    clean.metadata.classroom = true;
+    clean.metadata.theme = /^(amber|teal|blue)$/.test(project.metadata.theme || '') ? project.metadata.theme : 'amber';
+  }
   var text=JSON.stringify(clean), hash=2166136261;
   for(var i=0;i<text.length;i++) hash=Math.imul(hash ^ text.charCodeAt(i),16777619);
   clean.revision=(hash>>>0).toString(16);
@@ -80,7 +84,7 @@ exports.publish = function (project, wiki) {
   if(!css) throw new Error('Story reader stylesheet is missing.');
   var labels=da?['Tilbage','Start forfra','Gem min plads','Fortsæt læsning']:['Back','Restart','Save my place','Resume reading'];
   var buttons=['back','restart','bookmark','resume'].map(function(id,i){return '<button type="button" id="'+id+'">'+labels[i]+'</button>';}).join('');
-  return '<!doctype html>\n<html lang="'+reader.escapeHtml(p.language)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="generator" content="Forge Story Studio 0.1.0"><title>'+reader.escapeHtml(p.title)+'</title><style>'+css.replace(/<\/style/gi,'<\\/style')+'</style></head><body><header class="reader-toolbar">'+buttons+'</header><p id="reader-status" role="status" aria-live="polite"></p><main id="story"></main><footer class="reader-credit">'+reader.escapeHtml(p.author || '')+'</footer><script type="application/json" id="forge-story-data">'+safeJson(clean)+'</script><script type="application/json" id="forge-story-license">'+safeJson(wiki.getTiddlerText('$:/plugins/huwiki/story-studio/LICENSE',''))+'</script><script>var PROJECT=JSON.parse(document.getElementById("forge-story-data").textContent);\n'+reader.runtimeSource().replace(/<\/script/gi,'<\\/script')+'\n</script></body></html>';
+  return '<!doctype html>\n<html lang="'+reader.escapeHtml(p.language)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="generator" content="Forge Story Studio 0.4.0"><title>'+reader.escapeHtml(p.title)+'</title><style>'+css.replace(/<\/style/gi,'<\\/style')+'</style></head><body><header class="reader-toolbar">'+buttons+'</header><p id="reader-status" role="status" aria-live="polite"></p><main id="story"></main><footer class="reader-credit">'+reader.escapeHtml(p.author || '')+'</footer><script type="application/json" id="forge-story-data">'+safeJson(clean)+'</script><script type="application/json" id="forge-story-license">'+safeJson(wiki.getTiddlerText('$:/plugins/huwiki/story-studio/LICENSE',''))+'</script><script>var PROJECT=JSON.parse(document.getElementById("forge-story-data").textContent);\n'+reader.runtimeSource().replace(/<\/script/gi,'<\\/script')+'\n</script></body></html>';
 };
 function formats(wiki) {
   var found=[];

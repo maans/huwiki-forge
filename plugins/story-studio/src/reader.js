@@ -79,21 +79,68 @@ function renderProse(text) {
 }
 function runtime(project, api) {
   var da = /^da(?:-|$)/i.test(project.language), session = api.createSession(project), root = document.getElementById('story'), message = document.getElementById('reader-status');
+  var classroom = !!(project.metadata && project.metadata.classroom === true);
+  var cover = classroom && project.passages.find(function(p) { return !!p.image; });
   function word(a,b) { return da ? a : b; }
   function notify(text) { message.textContent = text; }
   function button(label, handler, parent, className) { var b = document.createElement('button'); b.type='button'; b.textContent=label; if(className)b.className=className; b.addEventListener('click',handler); parent.appendChild(b); return b; }
+  if(classroom) {
+    document.body.classList.add('classroom-reader');
+    document.body.setAttribute('data-theme', /^(amber|teal|blue)$/.test(project.metadata.theme) ? project.metadata.theme : 'amber');
+    var toolbar = document.querySelector('.reader-toolbar');
+    document.getElementById('bookmark').hidden = true;
+    document.getElementById('resume').hidden = true;
+    if(toolbar && window.top === window && document.documentElement.requestFullscreen) {
+      var full = button(word('Fuld skærm','Full screen'),function() {
+        var request;
+        try { request = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+        catch(error) { notify(word('Fuld skærm er ikke tilgængelig i denne browser.','Full screen is unavailable in this browser.')); }
+        if(request && request.catch) request.catch(function() { notify(word('Browseren tillader ikke fuld skærm her.','This browser does not allow full screen here.')); });
+      },toolbar,'reader-fullscreen');
+      document.addEventListener('fullscreenchange',function() { full.textContent=document.fullscreenElement?word('Afslut fuld skærm','Exit full screen'):word('Fuld skærm','Full screen'); });
+    }
+    if(toolbar) {
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.body.classList.toggle('motion-off',!!reduced);
+      var motion = button(reduced?word('Slå bevægelse til','Enable motion'):word('Ro på','Pause motion'),function() {
+        var stopped=document.body.classList.toggle('motion-off');
+        document.body.classList.toggle('motion-on',!stopped);
+        motion.textContent=stopped?word('Slå bevægelse til','Enable motion'):word('Ro på','Pause motion');
+        motion.setAttribute('aria-pressed',String(stopped));
+      },toolbar,'reader-motion');
+      motion.setAttribute('aria-pressed',String(!!reduced));
+    }
+  }
   function render() {
     root.replaceChildren();
-    var scene = session.scene(), article = document.createElement('article'); article.className='scene'; root.appendChild(article);
-    var overline = document.createElement('div'); overline.className='overline'; overline.textContent=project.title; article.appendChild(overline);
-    var heading=document.createElement('h1'); heading.textContent=scene.name; heading.tabIndex=-1; article.appendChild(heading);
-    if (scene.image) { var img=document.createElement('img'); img.src=scene.image; img.alt=scene.name; img.className='scene-image'; article.appendChild(img); }
-    if (scene.mediaHtml) { var frame=document.createElement('iframe'); frame.title=scene.name; frame.className='scene-media'; frame.setAttribute('sandbox','allow-scripts allow-downloads'); frame.setAttribute('allow','autoplay; fullscreen'); frame.srcdoc=scene.mediaHtml; article.appendChild(frame); }
-    var prose=document.createElement('div'); prose.className='prose'; prose.innerHTML=api.renderProse(scene.text); article.appendChild(prose);
-    var choices=document.createElement('nav'); choices.className='choices'; choices.setAttribute('aria-label',word('Dine valg','Your choices')); article.appendChild(choices);
+    var scene = session.scene(), article = document.createElement('article'); article.className='scene'+(classroom?' classroom-scene':''); root.appendChild(article);
+    var content=article;
+    if(classroom) {
+      if(cover || scene.image) {
+        var visual=document.createElement('figure'); visual.className='scene-visual'; article.appendChild(visual);
+        var artwork=document.createElement('img'); artwork.src=scene.image || cover.image; artwork.alt=project.title; artwork.className='scene-artwork'; visual.appendChild(artwork);
+        var glow=document.createElement('span'); glow.className='scene-light'; glow.setAttribute('aria-hidden','true'); visual.appendChild(glow);
+        var caption=document.createElement('figcaption'); caption.textContent=word('Én situation. Flere veje.','One situation. Several paths.'); visual.appendChild(caption);
+      }
+      content=document.createElement('div'); content.className='scene-content'; article.appendChild(content);
+    }
+    var overline = document.createElement('div'); overline.className='overline'; overline.textContent=project.title; content.appendChild(overline);
+    if(classroom) { var step=document.createElement('span'); step.className='decision-step'; step.textContent=scene.ending?word('Efterspil','Afterwards'):word('Valg ','Choice ')+session.state().visited.length; overline.appendChild(step); }
+    var heading=document.createElement('h1'); heading.textContent=scene.name; heading.tabIndex=-1; content.appendChild(heading);
+    if (scene.image && !classroom) { var img=document.createElement('img'); img.src=scene.image; img.alt=scene.name; img.className='scene-image'; content.appendChild(img); }
+    if (scene.mediaHtml) { var frame=document.createElement('iframe'); frame.title=scene.name; frame.className='scene-media'; frame.setAttribute('sandbox','allow-scripts allow-downloads'); frame.setAttribute('allow','autoplay; fullscreen'); frame.srcdoc=scene.mediaHtml; content.appendChild(frame); }
+    var prose=document.createElement('div'); prose.className='prose'; prose.innerHTML=api.renderProse(scene.text); content.appendChild(prose);
+    if(classroom) Array.prototype.forEach.call(prose.querySelectorAll('p'),function(p) { if(/^(Tal sammen|Sammenlign|Drøft|Eftertanke):/.test(p.textContent)) p.classList.add('discussion'); });
+    var choices=document.createElement('nav'); choices.className='choices'; choices.setAttribute('aria-label',word('Dine valg','Your choices')); content.appendChild(choices);
     var visible=session.choices();
-    visible.forEach(function (choice) { button(choice.label,function () { try { session.choose(choice.id); notify(''); render(); } catch(error) { notify(error.message); } },choices,'choice'); });
-    if (!visible.length) { var end=document.createElement('p');end.className='ending';end.textContent=scene.ending||!scene.choices.length?word('Slut','The end'):word('Der er ingen tilgængelige valg her. Du kan gå tilbage.','There are no available choices here. You can go back.');article.appendChild(end); }
+    visible.forEach(function (choice,index) {
+      var b=button(choice.label,function () { try { session.choose(choice.id); notify(''); render(); } catch(error) { notify(error.message); } },choices,'choice');
+      if(classroom) { var letter=document.createElement('span'); letter.className='choice-letter'; letter.textContent=String.fromCharCode(65+index); letter.setAttribute('aria-hidden','true'); b.setAttribute('aria-label',letter.textContent+'. '+choice.label); b.insertBefore(letter,b.firstChild); }
+    });
+    if (!visible.length) {
+      var end=document.createElement('p');end.className='ending';end.textContent=scene.ending||!scene.choices.length?word(classroom?'Jeres vej ender her.':'Slut',classroom?'Your path ends here.':'The end'):word('Der er ingen tilgængelige valg her. Du kan gå tilbage.','There are no available choices here. You can go back.');content.appendChild(end);
+      if(classroom && session.canBack()) button(word('Prøv et andet valg','Try a different choice'),function() { session.back();notify('');render(); },content,'try-another');
+    }
     document.getElementById('back').disabled=!session.canBack();
     requestAnimationFrame(function () { heading.focus({preventScroll:true}); window.scrollTo({top:0,behavior:'auto'}); });
   }

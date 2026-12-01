@@ -9,6 +9,7 @@ on:
       - 'plugins/slideshow/**'
       - 'plugins/musical/**'
       - 'editions/twister*/**'
+      - 'stories/dilemmas/**'
       - 'fixtures/twine-examples/**'
       - 'fixtures/twine-library/**'
       - 'scripts/build-story-*.mjs'
@@ -29,6 +30,7 @@ on:
       - 'plugins/slideshow/**'
       - 'plugins/musical/**'
       - 'editions/twister*/**'
+      - 'stories/dilemmas/**'
       - 'fixtures/twine-examples/**'
       - 'fixtures/twine-library/**'
       - 'scripts/build-story-*.mjs'
@@ -61,6 +63,7 @@ jobs:
         run: |
           node scripts/build-story-formats.mjs --check
           node scripts/update-story-library.mjs --check
+          node scripts/build-story-dilemmas.mjs --check
           node scripts/build-story-studio.mjs --check
           node scripts/import-twine-examples.mjs --check
           git diff --check
