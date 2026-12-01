@@ -1,0 +1,21 @@
+:: StoryTitle
+Setting and Showing Variables in Chapbook
+
+:: StoryData
+{"ifid":"D3334EF4-959E-416F-97C5-7A50825E803D","format":"Chapbook","format-version":"2.3.1","start":"Start"}
+
+:: Start
+numberVariable: 5
+wordVariable: "five"
+phraseVariable: "The value"
+--
+
+{phraseVariable} is {numberVariable} and {wordVariable}.
+
+{embed passage: "Increment number"}
+
+The number variable was incremented by one to {numberVariable}.
+
+:: Increment number
+numberVariable: numberVariable + 1
+--

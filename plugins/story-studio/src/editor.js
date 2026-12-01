@@ -10,6 +10,8 @@ var model = require("$:/plugins/huwiki/story-studio/model.js");
 var interop = require("$:/plugins/huwiki/story-studio/interop.js");
 var publisher = require("$:/plugins/huwiki/story-studio/publisher.js");
 var preview = require("$:/plugins/huwiki/story-studio/preview.js");
+var library = require("$:/plugins/huwiki/story-studio/library.js");
+var libraryUi = require("$:/plugins/huwiki/story-studio/library-ui.js");
 
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
 function uid() {
@@ -34,6 +36,8 @@ function StoryStudio(parseTreeNode, options) {
   this._externalPending = false;
   this._graph = null;
   this._graphTimer = null;
+  this._libraryCleanup = null;
+  this._importSerial = 0;
 }
 StoryStudio.prototype = new Widget();
 
@@ -178,11 +182,9 @@ StoryStudio.prototype.commit = function() {
     return true;
   } catch(error) { this.alert(error); return false; }
 };
-StoryStudio.prototype.handleSaveKeydown = function(event) {
-  var keyboard = $tw.keyboardManager;
-  if(event.defaultPrevented || !keyboard || !keyboard.checkKeyDescriptors(event, keyboard.parseKeyDescriptors("((save-wiki))", {wiki:this.wiki}))) return;
-  // Run only inside this workspace, before the ordinary core keyboard handler.
+StoryStudio.prototype.commitFocusedField = function() {
   // A focused field has not necessarily emitted change (notably scene names).
+  // Flush it without replacing the input while a save or import is completing.
   var focused = this.document.activeElement, saved = false;
   this._flushingSaveShortcut = true;
   try {
@@ -193,6 +195,13 @@ StoryStudio.prototype.handleSaveKeydown = function(event) {
     }
     saved = this.commit();
   } finally { this._flushingSaveShortcut = false; }
+  return saved;
+};
+StoryStudio.prototype.handleSaveKeydown = function(event) {
+  var keyboard = $tw.keyboardManager;
+  if(event.defaultPrevented || !keyboard || !keyboard.checkKeyDescriptors(event, keyboard.parseKeyDescriptors("((save-wiki))", {wiki:this.wiki}))) return;
+  // Run only inside this workspace, before the ordinary core keyboard handler.
+  var saved = this.commitFocusedField();
   if(!saved) {
     event.preventDefault();
     event.stopPropagation();
@@ -228,6 +237,7 @@ StoryStudio.prototype.render = function(parent, nextSibling) {
   parent.insertBefore(root, nextSibling);
   this.domNodes.push(root);
   this.root = root;
+  if(this.getAttribute("library", "") === "yes") this.tab = "library";
   if(!$tw.browser) {
     root.textContent = "Twister";
     return;
@@ -255,6 +265,8 @@ StoryStudio.prototype.destroyGraph = function() {
 StoryStudio.prototype.renderUi = function() {
   if(!this.root) return;
   this.destroyGraph();
+  if(this._libraryCleanup) { this._libraryCleanup(); this._libraryCleanup = null; }
+  this._status = null;
   this.root.textContent = "";
   var self = this;
   var header = this.el("header", "fs-header", null, this.root);
@@ -263,6 +275,9 @@ StoryStudio.prototype.renderUi = function() {
   this.el("h1", "", "Twister", brand);
   this.el("p", "fs-lead", this.tr("Skriv historien. Lad læseren vælge vejen.", "Write the story. Let the reader choose the way."), brand);
   var tools = this.el("div", "fs-header-tools", null, header);
+  this.button(tools, this.tab === "library" ? this.tr("Til værkstedet", "Back to writing") : this.tr("Bibliotek", "Library"), function() {
+    self.go(self.tab === "library" ? "write" : "library");
+  }, "fs-secondary");
   this.button(tools, this.tr("Ny historie", "New story"), function() {
     if(!self.commit()) return;
     self._newStory = !self._newStory;
@@ -285,7 +300,13 @@ StoryStudio.prototype.renderUi = function() {
     self.importFile.value = "";
   });
   this._messages = this.el("div", "fs-messages", null, this.root);
-  if(this._newStory || !this.project) this.renderNewStory(this.root);
+  if(this._newStory || (!this.project && this.tab !== "library")) this.renderNewStory(this.root);
+  if(this.tab === "library") {
+    var libraryPane = this.el("main", "fs-library-pane", null, this.root);
+    this._libraryCleanup = libraryUi.render(this, libraryPane);
+    this.updateStatus();
+    return;
+  }
   if(!this.project) {
     this.el("p", "fs-empty", this.tr("Begynd med en tom historie, eller importér en historie fra Twine eller Twister.", "Start an empty story, or import a story from Twine or Twister."), this.root);
     this.updateStatus();
@@ -864,40 +885,84 @@ StoryStudio.prototype.renderSettings = function(parent) {
     self.mutate(function() { project.variables[key] = type.value === "boolean" ? false : type.value === "number" ? 0 : ""; });
   });
 };
-StoryStudio.prototype.importStory = async function(file) {
-  if(!this.commit()) return;
+StoryStudio.prototype.beginImport = function() {
+  if(!this.root || !this.commit()) return 0;
+  this._importSerial++;
   this._notice = this.tr("Læser historien…", "Reading the story…");
   this._error = "";
   this.updateStatus();
+  return this._importSerial;
+};
+StoryStudio.prototype.parseImport = function(text, name) {
+  var trimmed = text.replace(/^\uFEFF/, "").trim();
+  if(/\.json$/i.test(name) || trimmed.charAt(0) === "{") return {project:model.normalize(JSON.parse(trimmed)),warnings:[]};
+  if(/\.html?$/i.test(name) || /^<!doctype|^<html|<tw-storydata\b/i.test(trimmed)) {
+    return interop.parseTwineHtml(text, this.document.defaultView.DOMParser);
+  }
+  return interop.parseTwee(text);
+};
+StoryStudio.prototype.finishImport = function(result, entry, serial) {
+  // Reading a file or URL may take time. Save any edits made meanwhile, and
+  // never install a result after the widget was closed or another import won.
+  if(!this.root || serial !== this._importSerial || !this.commitFocusedField()) return false;
+  var project = clone(result.project);
+  if(entry) {
+    entry = library.normalizeEntry(entry);
+    var provenance = {id:entry.id,source:entry.source,url:entry.url,title:entry.title,author:entry.author,license:entry.license || "",importedAt:new Date().toISOString()};
+    ["sourceUrl", "licenseUrl", "rights", "adaptation"].forEach(function(key) {
+      if(entry[key]) provenance[key] = entry[key];
+    });
+    if(entry.language) project.language = entry.language;
+    project.metadata = project.metadata || {};
+    project.metadata.library = provenance;
+    project.metadata.storyData = project.metadata.storyData || {};
+    project.metadata.storyData["forge-library-source"] = clone(provenance);
+    if(!project.author && entry.author) project.author = entry.author;
+  }
+  // Imports are new projects. The original IFID/runtime/provenance remain in
+  // metadata, without replacing an author's existing editable work.
+  do { project.id = uid(); } while(this.wiki.getTiddler(model.storyTitle(project.id)));
+  project = model.normalize(project);
+  model.saveProject(this.wiki, project);
+  var row = model.listStories(this.wiki).find(function(item) { return item.id === project.id; });
+  if(!row) throw new Error(this.tr("Historien blev ikke gemt korrekt.", "The story was not saved correctly."));
+  this.loadProject(row.title);
+  this.tab = "write";
+  this._newStory = false;
+  var warnings = (result.warnings || []).map(function(w) { return typeof w === "string" ? w : w.message || String(w); });
+  this._notice = this.tr("Importeret som en ny historie: ", "Imported as a new story: ") + project.title + (warnings.length ? "\n" + warnings.join("\n") : "");
+  this.renderUi();
+  return true;
+};
+StoryStudio.prototype.importStory = async function(file, entry) {
+  var serial = this.beginImport();
+  if(!serial) return false;
   try {
-    var text = await file.text(), result;
-    var trimmed = text.replace(/^\uFEFF/, "").trim();
-    if(/\.json$/i.test(file.name) || trimmed.charAt(0) === "{") {
-      var object = JSON.parse(trimmed);
-      result = {project:model.normalize(object),warnings:[]};
-    } else if(/\.html?$/i.test(file.name) || /^<!doctype|^<html|<tw-storydata\b/i.test(trimmed)) result = interop.parseTwineHtml(text, DOMParser);
-    else result = interop.parseTwee(text);
-    var project = clone(result.project);
-    // Imports are always new projects. A matching IFID can still be preserved
-    // inside metadata, without replacing an existing author's editable work.
-    project.id = uid();
-    project = model.normalize(project);
-    model.saveProject(this.wiki, project);
-    var row = model.listStories(this.wiki).find(function(item) { return item.id === project.id; });
-    if(!row) throw new Error(this.tr("Historien blev ikke gemt korrekt.", "The story was not saved correctly."));
-    this.loadProject(row.title);
-    this.tab = "write";
-    this._newStory = false;
-    var warnings = (result.warnings || []).map(function(w) { return typeof w === "string" ? w : w.message || String(w); });
-    this._notice = this.tr("Importeret som en ny historie: ", "Imported as a new story: ") + project.title + (warnings.length ? "\n" + warnings.join("\n") : "");
-    this.renderUi();
-  } catch(error) { this.alert(error); }
+    var text = await file.text();
+    if(!this.root || serial !== this._importSerial) return false;
+    return this.finishImport(this.parseImport(text, file.name), entry, serial);
+  } catch(error) { if(this.root && serial === this._importSerial) this.alert(error); return false; }
+};
+StoryStudio.prototype.importLibraryExample = function(entry) {
+  var serial = this.beginImport();
+  if(!serial) return false;
+  try {
+    entry = library.normalizeEntry(entry);
+    if(!entry.example) throw new Error("Missing library import source.");
+    var file = this.wiki.getTiddler(library.BASE + "library/files/" + entry.example);
+    var result = file ? this.parseImport(file.fields.text, file.fields.filename) :
+      {project:library.exampleProject(this.wiki, entry.example),warnings:[]};
+    return this.finishImport(result, entry, serial);
+  } catch(error) { this.alert(error); return false; }
 };
 StoryStudio.prototype.refresh = function(changedTiddlers) {
   var attributes = this.computeAttributes();
-  if(attributes.story) { this.refreshSelf(); return true; }
+  if(attributes.story || attributes.library) { this.refreshSelf(); return true; }
   if(!this.root || !$tw.browser) return false;
   if(changedTiddlers["$:/language"]) { this.commit(); this.renderUi(); return true; }
+  if(this.tab === "library" && this._libraryCleanup && this._libraryCleanup.refresh && Object.keys(changedTiddlers).some(function(title) { return title.indexOf(library.SAVED_PREFIX) === 0; })) {
+    this._libraryCleanup.refresh();
+  }
   if(this.storyTitle && this.project) {
     var changed = !!changedTiddlers[this.storyTitle];
     if(!changed) {
@@ -911,7 +976,9 @@ StoryStudio.prototype.refresh = function(changedTiddlers) {
         if(signature !== this._savedSignature) {
           if(this._dirty) { this._externalPending = true; this.updateStatus(); return true; }
           this.loadProject(this.storyTitle);
-          this.renderUi();
+          // A separate writer can update this project while the library is
+          // open. Refresh the model without replacing its active import form.
+          if(this.tab !== "library") this.renderUi();
           return true;
         }
       } catch(error) { this.alert(error); }
@@ -921,6 +988,9 @@ StoryStudio.prototype.refresh = function(changedTiddlers) {
 };
 StoryStudio.prototype.destroy = function(options) {
   this.destroyGraph();
+  this._importSerial++;
+  if(this._importAbort) { this._importAbort.abort(); this._importAbort = null; }
+  if(this._libraryCleanup) { this._libraryCleanup(); this._libraryCleanup = null; }
   // An ancestor may unmount the widget before a focused input emits change.
   // Save that draft only while its stored version is still the one we opened;
   // a pending refresh must not let us overwrite another editor's changes.

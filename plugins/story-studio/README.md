@@ -4,7 +4,7 @@
 
 **English** · [Dansk](#dansk)
 
-[Edition guide](../../editions/twister/README.md) · [Source](src/) · [Bundled story formats](../story-formats/README.md) · [Reuse audit, Danish](../../docs/twister-reuse-audit.md)
+[Edition guide](../../editions/twister/README.md) · [Story library](../../docs/twister-library.md) · [Source](src/) · [Bundled story formats](../story-formats/README.md) · [Reuse audit, Danish](../../docs/twister-reuse-audit.md)
 
 ## Use the workspace
 
@@ -15,6 +15,16 @@ Open **Twister · Historieværksted**, or place this widget in a tiddler:
 ```
 
 Choose **New story**, enter a title, then use **Write**, **Story map**, **Play**, **Publish** and **Story**. **Add scene**, the **+** beside **Scenes**, and **Create a scene for this choice** add scenes. The map supports moving scenes and opening one for editing. **Story** holds metadata, writing notes and initial values. Changes are stored in the current wiki; use **Save wiki** to preserve the editable file through TiddlyWiki's normal saver.
+
+## Discover stories
+
+Choose **Library** to search the included IFDB catalogue and save bookmarks.
+Five reviewed examples import directly, including offline. The general
+**Import** button accepts local story files. Bookmarks and imported stories
+travel with **Save wiki**.
+The [library guide](../../docs/twister-library.md) documents sources, rights,
+the dated catalogue and the direct library entrance. To start a widget there,
+use `<$forge-story-studio library="yes"/>`.
 
 ## Two authoring modes
 
@@ -84,6 +94,13 @@ Use `node scripts/build-story-studio.mjs --html` to also assemble Danish and Eng
 ### Brug værkstedet
 
 Åbn **Twister · Historieværksted**, eller indsæt `<$forge-story-studio/>` i en tiddler. Vælg **Ny historie**, skriv en titel, og brug **Skriv**, **Historiekort**, **Prøv**, **Udgiv** og **Historie**. **Tilføj scene**, **+** ved **Scener** og **Opret ny scene til valget** opretter scener. Kortet kan flytte og åbne scener. Under **Historie** findes titel, forfatter, arbejdsnoter og startværdier. Ændringer gemmes i den aktuelle wiki; brug **Gem wiki** til at bevare den redigerbare fil med TiddlyWikis normale gemmefunktion.
+
+### Find historier
+
+Vælg **Bibliotek** for at søge i det medfølgende IFDB-katalog og gemme
+bogmærker. Fem gennemgåede eksempler kan importeres direkte, også offline.
+Brug **Importér** til lokale historiefiler. Bogmærker og importerede historier
+følger med **Gem wiki**. Se [biblioteksvejledningen](../../docs/twister-library.md).
 
 ### To måder at skrive på
 

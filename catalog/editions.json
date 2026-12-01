@@ -36,13 +36,13 @@
     {
       "id": "twister",
       "name": "Twister Edition",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "status": "test",
       "aliases": [
         "story"
       ],
       "manifest": "../editions/twister/manifest.json",
-      "description": "Write, map, play and publish branching stories independently; exchange Twee and Twine HTML and reuse Slideshow and AniMus scenes.",
+      "description": "Write, map, play and publish branching stories independently; discover stories in an offline library and exchange Twee and Twine HTML.",
       "home": {
         "headingDa": "Skriv en historie med valg",
         "headingEn": "Write a story with choices",
@@ -78,6 +78,21 @@
         "headingEn": "Histoire de couloirs",
         "descriptionDa": "En kort fransk historie med to korridorer. Teksttilpasning: ét eksternt foto er udeladt; historietekst og valg er bevaret.",
         "descriptionEn": "A short French story with two corridors. Text adaptation: one external photograph is omitted; story text and choices are retained."
+      },
+      "status": "test"
+    },
+    {
+      "id": "twister-library",
+      "name": "Twister · Story library",
+      "version": "0.2.0",
+      "manifest": "../editions/twister-library/manifest.json",
+      "description": "Open the same independent Twister writing studio at its searchable story library.",
+      "home": {
+        "hidden": true,
+        "headingDa": "Twister · Historiebibliotek",
+        "headingEn": "Twister · Story library",
+        "descriptionDa": "Søg i kataloget, gem historier til senere, og importér en kopi i dit eget værksted.",
+        "descriptionEn": "Search the catalog, save stories for later, and import a copy into your writing studio."
       },
       "status": "test"
     },
@@ -508,8 +523,8 @@
     {
       "id": "story-studio",
       "name": "Twister · Story Studio",
-      "version": "0.1.0",
-      "description": "Branching story writing, graph, reader, standalone publication and Twine exchange.",
+      "version": "0.2.0",
+      "description": "Independent story writing, graph, reader, publication, offline discovery library and Twine exchange.",
       "file": "../plugins/story-studio/dist/plugin.json",
       "status": "test"
     },

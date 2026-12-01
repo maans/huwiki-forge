@@ -1,11 +1,14 @@
 # Twister integration validation
 
-**2026-12-01 · base commit `f6c2a11fdb3f0f39e4a40e90df4369d8e2642601`**
+## Story library release · 0.2.0 · 2026-12-01
 
-This records automated integration evidence for the first Twister Edition. The
-[reuse audit](twister-reuse-audit.md) explains the component choices and their
-boundaries; [Story Studio](../plugins/story-studio/README.md) describes the user
-workflow.
+The [story library](twister-library.md) adds a dated offline catalogue of
+3,440 IFDB entries, persistent bookmarks and five reviewed direct imports.
+The focused suite exercises real TiddlyWiki serialization, both Twister entry
+points, local search and filters, bookmark persistence, original engine
+templates, source metadata, license notices and import conflict handling.
+The curated imports open as separate projects using the existing Twine HTML
+and Twee parsers.
 
 ## Original editions and plugins
 

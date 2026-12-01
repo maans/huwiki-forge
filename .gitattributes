@@ -11,3 +11,6 @@ plugins/forgeshare/native/compiled/*.icns binary
 # Known-good macOS executables and icons are binary, not LF-normalized text.
 plugins/forgeshare/native/known-good/ForgeShare binary
 plugins/forgeshare/native/known-good/*.icns binary
+
+# Preserve vendored Twine HTML and its upstream whitespace.
+fixtures/twine-library/*.html binary

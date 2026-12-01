@@ -1,0 +1,274 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import vm from 'node:vm';
+
+const require=createRequire(import.meta.url),base='$:/plugins/huwiki/story-studio/';
+const plain=value=>JSON.parse(JSON.stringify(value));
+const tw=require('tiddlywiki').TiddlyWiki();tw.boot.argv=['--output','.'];
+await new Promise(resolve=>tw.boot.boot(resolve));
+const sources=Object.fromEntries(await Promise.all(['model','interop','reader','publisher','preview','library','library-ui','editor'].map(async name=>[base+name+'.js',await readFile(new URL('../plugins/story-studio/src/'+name+'.js',import.meta.url),'utf8')])));
+const fullCatalog=JSON.parse(await readFile(new URL('../plugins/story-studio/data/library-catalog.json',import.meta.url),'utf8'));
+const examples=Object.fromEntries(await Promise.all([['quack','twister-quack'],['couloirs','twister-couloirs']].map(async([id,edition])=>[id,await readFile(new URL('../editions/'+edition+'/tiddlers/story.json',import.meta.url),'utf8')])));
+const bundledFiles=Object.fromEntries(await Promise.all(['tbc.html','chapbook-variables.twee','mad-wizard.html'].map(async filename=>[filename,await readFile(new URL('../fixtures/twine-library/'+filename,import.meta.url),'utf8')])));
+const exampleEntries=fullCatalog.entries.filter(x=>x.source==='example');
+const ifdbEntry={id:'ifdb:librarytestone',title:'The Test Door',author:'Zoë Author',source:'ifdb',url:'https://ifdb.org/viewgame?id=librarytestone',system:'Twine',published:'2025'};
+const testEntries=[...exampleEntries,ifdbEntry,{...ifdbEntry,id:'ifdb:librarytesttwo',title:'A Second Door',url:'https://ifdb.org/viewgame?id=librarytesttwo'}];
+const twee=':: StoryTitle\nAn imported door\n\n:: StoryData\n{"ifid":"00000000-0000-4000-8000-000000000001","format":"SugarCube","format-version":"2.37.3","start":"Start"}\n\n:: Start\nA door. [[Leave->End]]\n\n:: End\nThe end.';
+let JSDOM;
+if(process.env.FORGE_STORY_DOM_MODULE)({JSDOM}=require(process.env.FORGE_STORY_DOM_MODULE));
+const domOptions=JSDOM?{}:{skip:'Set FORGE_STORY_DOM_MODULE to run the real story-library UI checks'};
+
+function fixture(options={}){
+ const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'https://twister.test/'}),document=dom.window.document;
+ const wiki=new tw.Wiki();
+ for(const title of ['$:/core','$:/boot/boot.js','$:/boot/bootprefix.js']){
+  const row=tw.wiki.getTiddler(title);if(row)wiki.addTiddler(row);
+ }
+ wiki.readPluginInfo();wiki.registerPluginTiddlers('plugin');wiki.unpackPluginTiddlers();
+ wiki.addTiddler({title:'$:/language',text:options.da?'$:/languages/da-DK':'$:/languages/en-GB'});
+ wiki.addTiddler({title:base+'library/catalog',type:'application/json',text:JSON.stringify({...fullCatalog,entries:options.entries||testEntries})});
+ for(const [id,text] of Object.entries(examples))wiki.addTiddler({title:base+'library/examples/'+id,type:'application/json',text});
+ wiki.addTiddlers(options.rows||[]);
+ for(const [filename,text] of Object.entries(bundledFiles))wiki.addTiddler({title:base+'library/files/'+filename.split('.')[0],type:'text/plain',filename,text});
+ const host=Object.assign(Object.create(tw),{wiki,browser:true,platform:{...tw.platform,isMac:true}}),modules=new Map();
+ function load(title){
+  if(title.startsWith('$:/core/')&&title!=='$:/core/modules/keyboard.js')return tw.modules.execute(title);
+  if(modules.has(title))return modules.get(title);
+  const source=sources[title]??wiki.getTiddlerText(title);assert.equal(typeof source,'string',title);
+  const exports={};modules.set(title,exports);
+  vm.runInNewContext(source,{exports,require:load,$tw:host,window:dom.window,document,console,setTimeout,clearTimeout,crypto:dom.window.crypto,TextDecoder},{filename:title});
+  return exports;
+ }
+ const Widget=load('$:/core/modules/widgets/widget.js').widget;
+ host.rootWidget=new Widget({type:'widget',children:[]},{wiki,document});
+ host.keyboardManager=new (load('$:/core/modules/keyboard.js').KeyboardManager)();
+ const model=load(base+'model.js'),library=load(base+'library.js'),interop=load(base+'interop.js');
+ let project;
+ if(!options.empty){project=model.newProject('Author draft','en');project.passages[0].text='The original draft.';model.saveProject(wiki,project);}
+ const Editor=load(base+'editor.js')['forge-story-studio'];
+ const attributes=options.startLibrary?{library:{type:'string',value:'yes'}}:{};
+ const editor=new Editor({type:'forge-story-studio',attributes},{wiki,document,parentWidget:host.rootWidget});
+ editor.render(document.body,null);
+ const originalTitle=project?model.storyTitle(project.id):'';
+ function button(label,parent=document){const node=[...parent.querySelectorAll('button')].find(x=>x.textContent===label);assert.ok(node,'button '+label);return node;}
+ function type(target,value){assert.ok(target);target.focus();target.value=value;target.setSelectionRange(value.length,value.length);target.dispatchEvent(new dom.window.Event('input',{bubbles:true}));}
+ function select(target,value){target.value=value;target.dispatchEvent(new dom.window.Event('change',{bubbles:true}));}
+ function openLibrary(){if(!document.querySelector('.fs-library'))button(options.da?'Bibliotek':'Library').click();}
+ function card(title){const result=[...document.querySelectorAll('.fs-library-card')].find(x=>x.querySelector('.fs-library-title')?.textContent===title);assert.ok(result,'card '+title);return result;}
+ return {dom,document,wiki,host,editor,model,library,interop,project,originalTitle,button,type,select,openLibrary,card,
+  stored:(title=editor.storyTitle)=>model.fromWiki(wiki,title),
+  close(){if(editor.root)editor.destroy();dom.window.close();}};
+}
+function deferred(){let resolve,reject;const promise=new Promise((res,rej)=>{resolve=res;reject=rej;});return {promise,resolve,reject};}
+async function settle(){await new Promise(resolve=>setImmediate(resolve));}
+
+test('live library search retains input focus and caret while source and saved filters update results',domOptions,()=>{
+ const f=fixture();
+ try{
+  f.openLibrary();
+  const query=f.document.querySelector('.fs-library-search input[type="search"]');
+  f.type(query,'zoe');assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'2 stories');
+  assert.equal(f.document.activeElement,query);assert.equal(query.selectionStart,3);assert.equal(query.isConnected,true);
+  f.type(query,'');
+  const selects=f.document.querySelectorAll('.fs-library-search select');
+  f.select(selects[0],'ready');assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'5 stories');
+  assert.equal(f.document.querySelectorAll('.fs-library-import-button').length,5);
+  f.select(selects[1],'fr');assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'1 story');
+  f.select(selects[1],'');
+  f.select(selects[2],'chapbook');assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'1 story');
+  f.select(selects[2],'');
+  f.select(selects[0],'ifdb');assert.equal(f.document.querySelectorAll('.fs-library-example').length,0);
+  f.card(ifdbEntry.title).querySelector('.fs-library-save').click();
+  assert.equal(f.library.isSaved(f.wiki,ifdbEntry.id),true);
+  f.button('My library (1)').click();
+  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'1 story');
+  assert.equal(f.document.querySelector('.fs-library-title').textContent,ifdbEntry.title);
+  f.document.querySelector('.fs-library-save').click();
+  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'0 stories');
+  assert.equal(f.library.listSaved(f.wiki).length,0);
+ }finally{f.close();}
+});
+
+test('saved library entries return in a freshly mounted wiki without relying on search state',domOptions,()=>{
+ const f=fixture();let g;
+ try{
+  f.openLibrary();f.card(ifdbEntry.title).querySelector('.fs-library-save').click();
+  const bookmarkRows=f.wiki.allTitles().filter(x=>x.startsWith(f.library.SAVED_PREFIX)).map(x=>plain(f.wiki.getTiddler(x).fields));
+  g=fixture({rows:bookmarkRows,startLibrary:true});
+  g.button('My library (1)').click();
+  assert.equal(g.document.querySelector('.fs-library-result-count').textContent,'1 story');
+  assert.equal(g.document.querySelector('.fs-library-title').textContent,ifdbEntry.title);
+  assert.equal(g.document.querySelector('.fs-library-save').getAttribute('aria-pressed'),'true');
+  assert.equal(g.document.querySelector('.fs-library-search input[type="search"]').value,'');
+ }finally{f.close();if(g)g.close();}
+});
+
+test('catalog labels remain literal text and every rendered source link uses HTTP(S)',domOptions,()=>{
+ const attack='<img src=x onerror="window.libraryAttack=1">';
+ const f=fixture({entries:[{...ifdbEntry,title:attack,author:'<script>window.libraryAttack=2</script>'}]});
+ try{
+  f.openLibrary();const card=f.card(attack);
+  assert.equal(card.querySelectorAll('img,script,svg,iframe').length,0);
+  assert.equal(f.dom.window.libraryAttack,undefined);
+  for(const anchor of f.document.querySelectorAll('.fs-library a')){
+   assert.match(anchor.href,/^https?:\/\//);assert.equal(anchor.rel,'noopener noreferrer');
+  }
+ }finally{f.close();}
+ const g=fixture({entries:[{...ifdbEntry,url:'javascript:alert(1)'}]});
+ try{
+  g.openLibrary();assert.equal(g.document.querySelectorAll('.fs-library a').length,0);
+  assert.ok(g.document.querySelector('.fs-library [role="alert"]'));
+ }finally{g.close();}
+});
+
+test('the example import button creates a distinct copy while preserving runtime, provenance and existing stories',domOptions,async()=>{
+ const originalRows=JSON.parse(examples.quack),f=fixture({rows:originalRows});
+ try{
+  const original=f.model.fromWiki(f.wiki,originalRows[0].title),draft=f.stored(f.originalTitle);
+  f.openLibrary();f.button('Try an example').click();
+  const entry=exampleEntries.find(x=>x.example==='quack');
+  f.card(entry.title).querySelector('.fs-library-import-button').click();await settle();
+  const imported=f.stored();
+  assert.notEqual(imported.id,original.id);assert.notEqual(imported.id,draft.id);
+  assert.equal(imported.metadata.htmlTemplate,original.metadata.htmlTemplate);
+  assert.deepEqual(plain(imported.passages),plain(original.passages));
+  assert.deepEqual(plain(imported.metadata.example),plain(original.metadata.example));
+  assert.equal(imported.metadata.library.id,entry.id);assert.equal(imported.metadata.library.url,entry.url);
+  assert.equal(imported.metadata.library.author,entry.author);
+  assert.deepEqual(plain(f.model.fromWiki(f.wiki,originalRows[0].title)),plain(original));
+  assert.deepEqual(plain(f.stored(f.originalTitle)),plain(draft));
+  assert.equal(f.editor.tab,'write');assert.equal(f.document.querySelector('.fs-library'),null);
+ }finally{f.close();}
+});
+
+test('IFDB cards are browse-only and conditional reuse cards explain their terms',domOptions,()=>{
+ const f=fixture();
+ try{
+  f.openLibrary();
+  assert.ok(f.card(ifdbEntry.title).querySelector('a[href^="https://ifdb.org/"]'));
+  assert.equal(f.card(ifdbEntry.title).querySelector('.fs-library-import-button'),null);
+  const query=f.document.querySelector('.fs-library-search input[type="search"]');
+  f.type(query,'One King to Loot');
+  const card=f.card('One King to Loot them All');
+  assert.match(card.textContent,/Noncommercial use only/);
+  assert.match(card.querySelector('.fs-library-rights a').href,/creativecommons/);
+  assert.equal(card.querySelector('.fs-library-import-button'),null);
+ }finally{f.close();}
+});
+
+test('new HTML and Twee cards create editable projects and carry license provenance through export',domOptions,async()=>{
+ const f=fixture();
+ try{
+  for(const id of ['tbc','chapbook-variables','mad-wizard']){
+   f.openLibrary();f.button('Try an example').click();
+   const entry=exampleEntries.find(x=>x.example===id);
+   f.card(entry.title).querySelector('.fs-library-import-button').click();await settle();
+   const imported=f.stored();
+   assert.equal(imported.title,entry.title);assert.equal(imported.author,entry.author);
+   assert.equal(imported.metadata.library.license,entry.license);
+   assert.equal(imported.metadata.library.licenseUrl,entry.licenseUrl);
+   assert.equal(imported.metadata.library.sourceUrl,entry.sourceUrl);
+   assert.equal(Boolean(imported.metadata.htmlTemplate),id!=='chapbook-variables');
+   assert.ok(f.document.querySelector('textarea[name="scene-text"]'));
+   const roundTrip=f.interop.parseTwee(f.interop.exportTwee(imported)).project;
+   assert.deepEqual(plain(roundTrip.metadata.storyData['forge-library-source']),plain(imported.metadata.library));
+  }
+ }finally{f.close();}
+});
+
+test('a delayed file import saves the draft typed while the file is being read',domOptions,async()=>{
+ const f=fixture(),file=deferred();
+ try{
+  const pending=f.editor.importStory({name:'door.twee',text:()=>file.promise},ifdbEntry);
+  f.type(f.document.querySelector('textarea[name="scene-text"]'),'New draft typed while importing');
+  assert.equal(f.stored(f.originalTitle).passages[0].text,'The original draft.');
+  file.resolve(twee);assert.equal(await pending,true);
+  assert.equal(f.stored(f.originalTitle).passages[0].text,'New draft typed while importing');
+  assert.equal(f.stored().title,'An imported door');
+ }finally{f.close();}
+});
+
+test('a delayed import cannot replace a competing writer or discard the local draft',domOptions,async()=>{
+ const f=fixture(),file=deferred();
+ try{
+  const before=f.model.listStories(f.wiki).length;
+  const pending=f.editor.importStory({name:'door.twee',text:()=>file.promise},ifdbEntry);
+  f.type(f.document.querySelector('textarea[name="scene-text"]'),'Local draft while importing');
+  const remote=f.stored(f.originalTitle);remote.passages[0].text='Another writer changed this';f.model.saveProject(f.wiki,remote);
+  file.resolve(twee);assert.equal(await pending,false);
+  assert.equal(f.model.listStories(f.wiki).length,before);
+  assert.equal(f.stored(f.originalTitle).passages[0].text,'Another writer changed this');
+  assert.equal(f.editor.project.passages[0].text,'Local draft while importing');
+  assert.equal(f.editor._externalPending,true);
+ }finally{f.close();}
+});
+
+test('closing the editor prevents an unfinished file import from writing',domOptions,async()=>{
+ const file=deferred(),f=fixture();
+ try{
+  const before=f.model.listStories(f.wiki).length;
+  const pending=f.editor.importStory({name:'door.twee',text:()=>file.promise});
+  f.editor.destroy();
+  file.resolve(twee);
+  assert.equal(await pending,false);
+  assert.equal(f.model.listStories(f.wiki).length,before);
+ }finally{f.close();}
+});
+
+test('a library-first widget works without an existing story and imports its first example',domOptions,async()=>{
+ const f=fixture({empty:true,startLibrary:true,da:true});
+ try{
+  assert.equal(f.editor.project,null);assert.ok(f.document.querySelector('.fs-library'));
+  assert.equal(f.document.querySelector('.fs-new-story'),null);
+  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'9 historier');
+  f.button('Prøv et eksempel').click();
+  const entry=exampleEntries.find(x=>x.example==='couloirs');
+  f.card(entry.title).querySelector('.fs-library-import-button').click();await settle();
+  assert.equal(f.model.listStories(f.wiki).length,1);assert.equal(f.stored().language,'fr');
+  assert.equal(f.stored().metadata.library.id,entry.id);
+  assert.ok(f.document.querySelector('textarea[name="scene-text"]'));
+ }finally{f.close();}
+});
+
+test('a delayed import flushes a focused scene name before replacing the editor pane',domOptions,async()=>{
+ const f=fixture(),file=deferred();
+ try{
+  const pending=f.editor.importStory({name:'door.twee',text:()=>file.promise},ifdbEntry);
+  const input=f.document.querySelector('.fs-scene-name');f.type(input,'A newly named scene');
+  assert.notEqual(f.stored(f.originalTitle).passages[0].name,input.value,'the field has not emitted change');
+  file.resolve(twee);assert.equal(await pending,true);
+  assert.equal(f.stored(f.originalTitle).passages[0].name,'A newly named scene');
+  assert.equal(f.stored().title,'An imported door');
+ }finally{f.close();}
+});
+
+test('bookmark changes elsewhere update the library without replacing a focused search',domOptions,()=>{
+ const f=fixture();
+ try{
+  f.openLibrary();
+  const query=f.document.querySelector('.fs-library-search input[type="search"]');f.type(query,'zoe');
+  f.library.saveEntry(f.wiki,ifdbEntry);
+  f.editor.refresh({[f.library.savedTitle(ifdbEntry.id)]:{modified:true}});
+  assert.equal(f.document.activeElement,query);assert.equal(query.selectionStart,3);assert.equal(query.isConnected,true);
+  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'2 stories');
+  assert.equal(f.card(ifdbEntry.title).querySelector('.fs-library-save').getAttribute('aria-pressed'),'true');
+  assert.ok(f.button('My library (1)'));
+ }finally{f.close();}
+});
+
+test('closing the library before a queued example action runs prevents an unexpected import',domOptions,async()=>{
+ const f=fixture();
+ try{
+  const before=f.model.listStories(f.wiki).length;
+  f.openLibrary();f.button('Try an example').click();
+  const entry=exampleEntries.find(x=>x.example==='quack');
+  f.card(entry.title).querySelector('.fs-library-import-button').click();
+  f.button('Back to writing').click();
+  await settle();
+  assert.equal(f.model.listStories(f.wiki).length,before);
+  assert.equal(f.editor.storyTitle,f.originalTitle);
+  assert.equal(f.editor.tab,'write');
+ }finally{f.close();}
+});
