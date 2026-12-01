@@ -27,6 +27,8 @@ also verifies the original source checksum.
 The source suite uses the same file selection as the repository's feature-PR
 workflow, excluding only `tests/forgeshare.test.mjs`. Optional existing browser
 tests remain disabled. Twister's DOM checks were enabled with **jsdom 26.1.0**.
+The full-suite snapshot below precedes the keyboard-save follow-up described
+below.
 
 | Checkout | Tests | Passed | Failed | Skipped |
 | --- | ---: | ---: | ---: | ---: |
@@ -72,6 +74,24 @@ jsdom does not start module scripts automatically.
 The Story Studio and Story Formats reproducible-build checks, the generated
 Forge homepage check and `git diff --check` pass.
 
+### Keyboard-save follow-up before publication
+
+The editor now flushes focused text and scene-name fields before the configured
+Ctrl/Cmd+S shortcut reaches TiddlyWiki's ordinary saver. The handler belongs to
+the Twister widget; it does not replace the core shortcut or any existing plugin.
+A stored-project comparison also prevents a save from overwriting another
+editor's changes before the queued refresh is processed.
+
+Seven additional behavioral checks use the real core keyboard actions and
+`save/all` HTML serialization. They cover text and scene names under both
+Ctrl+S and Cmd+S, retained focus and caret, unrelated typing, a competing edit,
+and the initial save of a new project. The final focused run is **70 passed,
+0 failed, 0 skipped**. This is DOM and serialization evidence; physical browser
+downloads and iPad behavior remain separate checks.
+
+Imported fixtures preserve their pinned upstream bytes, including whitespace.
+Whitespace checks for authored changes exclude `fixtures/twine-examples`.
+
 ## Reproduce the focused checks
 
 The regular source tests run with `npm ci --ignore-scripts` and `npm test`.
@@ -106,7 +126,9 @@ eget navnerum og en egen udgivelsesadapter. Der er ikke fundet titelkollisioner
 med de oprindelige pakker, og adapteren ændrer ikke den levende wikis globale
 objekt.
 
-Alle 63 nye tests består. Den samlede testkørsel har de samme 25 fejl som en
+Den oprindelige kørsel med 63 nye tests består. Efter rettelsen af tastaturgemning
+består alle 70 fokuserede tests uden fejl eller oversprungne tests.
+Den samlede testkørsel ovenfor har de samme 25 fejl som en
 separat, uændret checkout af base-committen. De eksisterende plugins er ikke
 rettet for at skjule disse baseline-fejl. Browserlayout, download, gemning og
 fysisk iPad-brug skal afprøves og beskrives særskilt fra Node/DOM-testene.

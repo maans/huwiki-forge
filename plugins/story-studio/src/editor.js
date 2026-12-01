@@ -156,9 +156,17 @@ StoryStudio.prototype.loadProject = function(title) {
   } catch(error) { this.alert(error); return false; }
 };
 StoryStudio.prototype.commit = function() {
-  if(!this.project || !this._dirty) return true;
+  if(!this.project) return true;
   if(this._externalPending) return false;
+  if(!this._dirty) return true;
   try {
+    // A save shortcut can arrive before TiddlyWiki delivers its queued refresh.
+    // Compare the stored project now, before replacing another editor's work.
+    if(this.storyTitle && JSON.stringify(this.readProject(this.storyTitle)) !== this._savedSignature) {
+      this._externalPending = true;
+      this.updateStatus();
+      return false;
+    }
     model.saveProject(this.wiki, this.project);
     var rows = model.listStories(this.wiki);
     var row = rows.find(function(item) { return item.id === this.project.id; }, this);
@@ -169,6 +177,26 @@ StoryStudio.prototype.commit = function() {
     this.updateStatus();
     return true;
   } catch(error) { this.alert(error); return false; }
+};
+StoryStudio.prototype.handleSaveKeydown = function(event) {
+  var keyboard = $tw.keyboardManager;
+  if(event.defaultPrevented || !keyboard || !keyboard.checkKeyDescriptors(event, keyboard.parseKeyDescriptors("((save-wiki))", {wiki:this.wiki}))) return;
+  // Run only inside this workspace, before the ordinary core keyboard handler.
+  // A focused field has not necessarily emitted change (notably scene names).
+  var focused = this.document.activeElement, saved = false;
+  this._flushingSaveShortcut = true;
+  try {
+    if(focused && this.root.contains(focused) && /^(INPUT|TEXTAREA)$/.test(focused.tagName) && !focused.readOnly && !/^(checkbox|radio|file)$/.test(focused.type)) {
+      var change = this.document.createEvent("HTMLEvents");
+      change.initEvent("change", true, false);
+      focused.dispatchEvent(change);
+    }
+    saved = this.commit();
+  } finally { this._flushingSaveShortcut = false; }
+  if(!saved) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
 };
 StoryStudio.prototype.mutate = function(action, redraw) {
   if(!this.commit()) return;
@@ -204,6 +232,7 @@ StoryStudio.prototype.render = function(parent, nextSibling) {
     root.textContent = "Twister";
     return;
   }
+  root.addEventListener("keydown", this.handleSaveKeydown.bind(this), true);
   var rows = model.listStories(this.wiki);
   var requested = this.getAttribute("story", "");
   var row = rows.find(function(item) { return item.title === requested || item.id === requested; });
@@ -401,7 +430,7 @@ StoryStudio.prototype.renderScene = function(parent) {
       self.alert(self.tr("Scenenavnet bruges af Twine-links og makroer. Bevar navnet her, og redigér sceneteksten frit.", "Twine links and macros use this passage name. Keep the name here and freely edit the passage text."));
       return;
     }
-    self.mutate(function() { scene.name = candidate; });
+    self.mutate(function() { scene.name = candidate; }, !self._flushingSaveShortcut);
   });
   var state = this.el("div", "fs-scene-flags", null, top);
   this.checkbox(state, this.tr("Startscene", "Start passage"), this.project.start === scene.id, function(checked) {
