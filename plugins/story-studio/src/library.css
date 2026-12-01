@@ -142,3 +142,8 @@
   .forge-story-studio .fs-library .fs-library-card { padding: 18px; }
   .forge-story-studio .fs-library .fs-library-pager { gap: 12px; }
 }
+.forge-story-studio .fs-library .fs-library-import-file,
+.forge-story-studio .fs-library .fs-library-import-panel { width: 100%; }
+.forge-story-studio .fs-library .fs-library-import-panel p { margin: 4px 0 10px; font-size: 14px; }
+.forge-story-studio .fs-library .fs-library-import-url { margin-top: 12px; }
+.forge-story-studio .fs-library .fs-library-import-url .fs-input { min-width: 0; width: 100%; }

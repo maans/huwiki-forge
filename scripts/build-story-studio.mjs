@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {assembleHtml, loadEdition} from '../assembler/assemble.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const base='$:/plugins/huwiki/story-studio/';
-const info={title:'$:/plugins/huwiki/story-studio',name:'Twister · Story Studio',description:'Write, map, play and publish branching stories; discover stories in an offline library and import or export Twine and Twee.',version:'0.2.0',author:'TiddlyWiki Forge',license:'Mixed: see LICENSE and adapter provenance','plugin-type':'plugin',type:'application/json','core-version':'>=5.4.1',dependents:'$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher'};
+const info={title:'$:/plugins/huwiki/story-studio',name:'Twister · Story Studio',description:'Write, map, play and publish branching stories; discover stories in an offline library and import or export Twine and Twee.',version:'0.2.1',author:'TiddlyWiki Forge',license:'Mixed: see LICENSE and adapter provenance','plugin-type':'plugin',type:'application/json','core-version':'>=5.4.1',dependents:'$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher'};
 const tiddlers={};
 for(const name of ['model','interop','reader','publisher','preview','library','library-ui','editor']) tiddlers[base+name+'.js']={title:base+name+'.js',type:'application/javascript','module-type':name==='editor'?'widget':'library',text:await readFile(path.join(root,'plugins/story-studio/src/'+name+'.js'),'utf8')};
 const {validateCatalog}=await import('./update-story-library.mjs');

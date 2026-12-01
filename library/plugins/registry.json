@@ -592,7 +592,7 @@
         "name": "Twister · Story Studio",
         "description": "Write, map, play and publish branching stories; discover stories in an offline library and import or export Twine and Twee.",
         "author": "TiddlyWiki Forge",
-        "version": "0.2.0",
+        "version": "0.2.1",
         "plugin-type": "plugin",
         "dependents": "$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher",
         "license": "Mixed: see LICENSE and adapter provenance",
