@@ -161,6 +161,8 @@
 .forge-story-studio .fs-reader-preview-status:empty { display: none; }
 .forge-story-studio .fs-reader-preview-status { padding: 8px 18px; color: var(--fs-muted, #65717a); }
 .forge-story-studio .fs-reader-preview-frame { display: block; width: 100%; flex: 1; min-height: 0; border: 0; background: #fff; }
+.forge-story-studio .fs-publication-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.forge-story-studio .fs-publication-formats > summary { cursor: pointer; color: var(--fs-muted, #65717a); padding: 12px 0; }
 .forge-story-studio .fs-publication-note { border-top: 1px solid var(--fs-line, #ddd); margin-top: 26px; padding-top: 22px; }
 .forge-story-studio .fs-publication-note h3 { margin-bottom: 9px; }
 .forge-story-studio .fs-publication-note p { color: var(--fs-muted, #65717a); font-size: 13px; }

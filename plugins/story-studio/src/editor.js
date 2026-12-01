@@ -820,21 +820,23 @@ StoryStudio.prototype.exportStory = function(kind) {
 };
 StoryStudio.prototype.renderPublish = function(parent) {
   var self = this;
-  this.heading(parent, this.tr("Lad andre gå på opdagelse", "Let others explore"), this.tr("Udgiv en læserudgave, eller flyt historien til et andet skriveværktøj.", "Publish a reader edition, or move the story to another writing tool."));
+  this.heading(parent, this.tr("Se og del historien", "View and share the story"), this.tr("Åbn læserudgaven direkte her i browseren. Du kan hente en fil, når du vil dele den.", "Open the reader edition right here in the browser. Download a file when you want to share it."));
   this.validation(parent);
   var previewCard = this.el("section", "fs-publish-preview", null, parent);
-  this.el("h3", "", this.tr("Se historien som læser", "See the story as a reader"), previewCard);
-  this.el("p", "", this.tr("Forhåndsvis hele historien fra startscenen, inden du henter den. Du kan udvide visningen til fuld skærm.", "Preview the whole story from its starting passage before downloading it. You can expand the preview to full screen."), previewCard);
-  this.button(previewCard, this.tr("Åbn læserforhåndsvisning", "Open reader preview"), function() { self.openReaderPreview(); }, "fs-secondary");
-  this.el("p", "fs-export-help", this.tr("Hver knap henter hele historien i det viste format. Kortene skal ikke vælges først.", "Each button downloads the whole story in that format. There is no need to select a card first."), parent);
-  var cards = this.el("div", "fs-export-grid", null, parent);
-  function card(title, description, button, kind, primary) {
+  this.el("h3", "", this.project.title, previewCard);
+  this.el("p", "", this.tr("Spil hele historien som læser, og vælg Fuld skærm for at skjule værkstedet.", "Play the whole story as a reader, and choose Full screen to hide the editor."), previewCard);
+  var actions = this.el("div", "fs-publication-actions", null, previewCard);
+  this.button(actions, this.tr("Se læserudgaven", "View reader edition"), function() { self.openReaderPreview(); }, "fs-primary");
+  this.button(actions, this.tr("Hent HTML-fil", "Download HTML file"), function() { self.exportStory("html"); }, "fs-secondary");
+  var formats = this.el("details", "fs-publication-formats", null, parent);
+  this.el("summary", "", this.tr("Flere formater", "More formats"), formats);
+  var cards = this.el("div", "fs-export-grid", null, formats);
+  function card(title, description, button, kind) {
     var c = self.el("section", "fs-export-card", null, cards);
     self.el("h3", "", title, c);
     self.el("p", "", description, c);
-    self.button(c, button, function() { self.exportStory(kind); }, primary ? "fs-primary" : "fs-secondary");
+    self.button(c, button, function() { self.exportStory(kind); }, "fs-secondary");
   }
-  card(this.tr("Udgiv historien", "Publish the story"), this.tr("En selvstændig HTML-fil med scener, billeder, valg og afspiller. Del filen, eller læg den på en hjemmeside.", "A standalone HTML file with scenes, images, choices, and player. Share the file or place it on a website."), this.tr("Hent læserudgave · HTML", "Download reader edition · HTML"), "html", true);
   card("Twine · HTML", this.tr("En udgave med Twine-historiedata og en understøttet afspiller. Kan åbnes som historie og importeres i Twine.", "An edition with Twine story data and a supported player. It can be played as a story and imported into Twine."), this.tr("Eksportér Twine HTML", "Export Twine HTML"), "twine");
   card("Twee 3", this.tr("Redigerbar tekst med scener, forbindelser og historiemetadata til Twine og andre Twee-værktøjer.", "Editable text with passages, links, and story metadata for Twine and other Twee tools."), this.tr("Eksportér Twee", "Export Twee"), "twee");
   card(this.tr("Historieprojekt · JSON", "Story project · JSON"), this.tr("Historiedata, noter og læserklare kopier af medierne. Importér filen igen i Twister for at skrive videre. Gem wiki bevarer også de originale, redigerbare medieprojekter.", "Story data, notes, and reader-ready copies of the media. Import it into Twister to continue writing. Save wiki also preserves the original, editable media projects."), this.tr("Hent historieprojekt", "Download story project"), "json");
@@ -846,7 +848,8 @@ StoryStudio.prototype.closeReaderPreview = function() {
   var dialog = this._readerPreview;
   if(!dialog) return;
   this._readerPreview = null;
-  if(this.document.fullscreenElement === dialog && this.document.exitFullscreen) {
+  this.document.removeEventListener("fullscreenchange", dialog._onFullscreenChange);
+  if(dialog._ownsFullscreen && this.document.fullscreenElement === this.document.documentElement && this.document.exitFullscreen) {
     try { Promise.resolve(this.document.exitFullscreen()).catch(function() {}); } catch(_) {}
   }
   if(dialog.open && typeof dialog.close === "function") dialog.close();
@@ -864,21 +867,34 @@ StoryStudio.prototype.openReaderPreview = function() {
     this.el("strong", "", this.tr("Forhåndsvisning · ", "Preview · ") + this.project.title, bar);
     var fullscreen = this.button(bar, this.tr("Fuld skærm", "Full screen"), function() {
       try {
-        var leaving = self.document.fullscreenElement === dialog;
-        var change = leaving ? self.document.exitFullscreen() : dialog.requestFullscreen();
-        Promise.resolve(change).catch(function() {
+        // HTML dialogs cannot themselves enter fullscreen. Expand the wiki's
+        // document instead; the modal reader remains in its top layer.
+        var target = self.document.documentElement;
+        var leaving = self.document.fullscreenElement === target;
+        var change = leaving ? self.document.exitFullscreen() : target.requestFullscreen();
+        Promise.resolve(change).then(function() {
+          if(!leaving && self.document.fullscreenElement === target) {
+            if(self._readerPreview === dialog) dialog._ownsFullscreen = true;
+            else return self.document.exitFullscreen();
+          }
+        }).catch(function() {
           if(self._readerPreview === dialog) status.textContent = self.tr("Browseren tillader ikke fuld skærm her. Du kan stadig afprøve historien i denne visning.", "The browser does not allow full screen here. You can still try the story in this view.");
         });
       } catch(_) {
         status.textContent = self.tr("Browseren tillader ikke fuld skærm her. Du kan stadig afprøve historien i denne visning.", "The browser does not allow full screen here. You can still try the story in this view.");
       }
     }, "fs-secondary");
-    dialog.addEventListener("fullscreenchange", function() {
-      fullscreen.textContent = self.document.fullscreenElement === dialog ? self.tr("Forlad fuld skærm", "Exit full screen") : self.tr("Fuld skærm", "Full screen");
-    });
+    dialog._onFullscreenChange = function() {
+      var active = self.document.fullscreenElement === self.document.documentElement;
+      fullscreen.textContent = active ? self.tr("Forlad fuld skærm", "Exit full screen") : self.tr("Fuld skærm", "Full screen");
+      if(!active) dialog._ownsFullscreen = false;
+      status.textContent = "";
+    };
+    this.document.addEventListener("fullscreenchange", dialog._onFullscreenChange);
     this.button(bar, this.tr("Tilbage til værkstedet", "Back to the editor"), function() { self.closeReaderPreview(); }, "fs-primary");
     var status = this.el("p", "fs-reader-preview-status", "", dialog);
     status.setAttribute("role", "status");
+    dialog._onFullscreenChange();
     var frame = this.el("iframe", "fs-reader-preview-frame", null, dialog);
     frame.title = this.tr("Prøv historien", "Play story") + ": " + this.project.title;
     frame.setAttribute("sandbox", "allow-scripts");

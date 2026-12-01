@@ -135,9 +135,17 @@ test('the actual TiddlyWiki stylesheet renderer preserves CSS variables and an e
   assert.equal(computed.getPropertyValue('--fs-accent').trim(),'#92592f');
   assert.match(css,/var\(--fs-accent\)/);
   f.editor.go('publish');
-  const button=f.document.querySelector('.fs-export-grid .fs-primary');
-  assert.equal(button.disabled,false);assert.equal(button.textContent,'Download reader edition · HTML');
+  const button=f.document.querySelector('.fs-publish-preview .fs-primary');
+  assert.equal(button.disabled,false);assert.equal(button.textContent,'View reader edition');
   assert.equal(f.document.querySelector('.fs-export-main'),null,'export cards do not pretend to be a selected option');
+  assert.equal(f.document.querySelector('.fs-publication-formats').open,false);
+  let download;
+  f.editor.download=(...args)=>{download=args;};button.click();
+  assert.ok(f.document.querySelector('dialog iframe'),'the main action opens the reader');
+  assert.equal(download,undefined,'opening the reader does not download a file');
+  f.editor.closeReaderPreview();
+  [...f.document.querySelectorAll('.fs-publication-actions button')].find(b=>b.textContent==='Download HTML file').click();
+  assert.match(download[0],/\.html$/);assert.match(download[1],/Original text/);
  }finally{f.close();}
 });
 
@@ -179,14 +187,44 @@ test('denied fullscreen keeps the usable reader preview and closing it releases 
  const f=fixture();
  try{
   f.editor.openReaderPreview();const dialog=f.document.querySelector('dialog');
-  dialog.requestFullscreen=()=>Promise.reject(new Error('Blocked in iframe'));
+  f.document.documentElement.requestFullscreen=()=>Promise.reject(new Error('Blocked in iframe'));
   [...dialog.querySelectorAll('button')].find(b=>b.textContent==='Full screen').click();
   await new Promise(resolve=>setImmediate(resolve));
   assert.match(dialog.querySelector('[role="status"]').textContent,/still try the story/);
   assert.ok(dialog.querySelector('iframe'));
-  let exits=0;Object.defineProperty(f.document,'fullscreenElement',{value:dialog,configurable:true});
+  let exits=0;Object.defineProperty(f.document,'fullscreenElement',{value:f.document.documentElement,configurable:true});
+  dialog._ownsFullscreen=true;
   f.document.exitFullscreen=()=>{exits++;return Promise.resolve();};
   f.editor.closeReaderPreview();assert.equal(exits,1);assert.equal(f.document.querySelector('dialog'),null);
  }finally{f.close();}
 });
 
+test('reader fullscreen expands an eligible document, updates its control and leaves on close',domOptions,async()=>{
+ const f=fixture();
+ try{
+  let current=null,requests=0,exits=0;
+  Object.defineProperty(f.document,'fullscreenElement',{get:()=>current,configurable:true});
+  f.document.documentElement.requestFullscreen=()=>{
+   requests++;current=f.document.documentElement;
+   f.document.dispatchEvent(new f.dom.window.Event('fullscreenchange'));
+   return Promise.resolve();
+  };
+  f.document.exitFullscreen=()=>{
+   exits++;current=null;f.document.dispatchEvent(new f.dom.window.Event('fullscreenchange'));
+   return Promise.resolve();
+  };
+  f.editor.openReaderPreview();const dialog=f.document.querySelector('dialog');
+  dialog.requestFullscreen=()=>{throw Error('A dialog is not fullscreen eligible');};
+  const control=[...dialog.querySelectorAll('button')].find(b=>b.textContent==='Full screen');
+  control.click();await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(requests,1);assert.equal(current,f.document.documentElement);
+  assert.equal(control.textContent,'Exit full screen');
+  assert.equal(dialog.querySelector('[role="status"]').textContent,'');
+  control.click();await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(exits,1);assert.equal(control.textContent,'Full screen');
+  control.click();await new Promise(resolve=>setImmediate(resolve));
+  f.editor.closeReaderPreview();assert.equal(exits,2);assert.equal(current,null);
+  f.editor.openReaderPreview();current=f.document.documentElement;
+  f.editor.closeReaderPreview();assert.equal(exits,2,'keep fullscreen entered outside the reader');
+ }finally{f.close();}
+});

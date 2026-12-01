@@ -339,7 +339,7 @@ for(const da of [false,true])test('Couloirs reader preview and download preserve
  try{
   assert.equal(f.editor.importLibraryExample(exampleEntries.find(e=>e.example==='couloirs')),true);
   const before=JSON.stringify(f.stored());f.editor.go('publish');
-  f.button(da?'Åbn læserforhåndsvisning':'Open reader preview').click();
+  f.button(da?'Se læserudgaven':'View reader edition').click();
   const dialog=f.document.querySelector('dialog[open]'),frame=dialog.querySelector('iframe');
   let download;f.editor.download=(...args)=>{download=args;};f.editor.exportStory('html');
   assert.ok(download[0].endsWith('.html'));
@@ -352,3 +352,4 @@ for(const da of [false,true])test('Couloirs reader preview and download preserve
   assert.equal(f.document.querySelector('dialog'),null);assert.equal(JSON.stringify(f.stored()),before);
  }finally{f.close();}
 });
+
