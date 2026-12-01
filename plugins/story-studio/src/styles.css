@@ -1,3 +1,5 @@
+\rules only filteredtranscludeinline transcludeinline macrocallinline
+
 .forge-story-studio {
   --fs-paper: <<colour background>>;
   --fs-ink: <<colour foreground>>;
@@ -147,6 +149,18 @@
 .forge-story-studio .fs-export-card p { color: var(--fs-muted, #65717a); font-size: 13px; flex: 1; }
 .forge-story-studio .fs-export-main { background: #faf6ef; border-color: #d8be9f; color: #3b342e; }
 .forge-story-studio .fs-export-main p { color: #706052; }
+.forge-story-studio .fs-publish-preview { padding: 20px; margin-bottom: 20px; border: 1px solid var(--fs-line, #ddd); border-radius: 10px; }
+.forge-story-studio .fs-publish-preview p { margin: 8px 0 16px; color: var(--fs-muted, #65717a); }
+.forge-story-studio .fs-export-help { margin-bottom: 16px; color: var(--fs-muted, #65717a); }
+.forge-story-studio .fs-reader-preview { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; padding: 0; margin: 0; border: 0; color: var(--fs-ink, #243544); background: var(--fs-paper, #fff); }
+.forge-story-studio .fs-reader-preview[open] { display: flex; flex-direction: column; }
+.forge-story-studio .fs-reader-preview::backdrop { background: rgba(0, 0, 0, .6); }
+.forge-story-studio .fs-reader-preview:fullscreen { width: 100%; height: 100%; }
+.forge-story-studio .fs-reader-preview-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 12px 18px; border-bottom: 1px solid var(--fs-line, #ddd); }
+.forge-story-studio .fs-reader-preview-bar strong { flex: 1 1 200px; }
+.forge-story-studio .fs-reader-preview-status:empty { display: none; }
+.forge-story-studio .fs-reader-preview-status { padding: 8px 18px; color: var(--fs-muted, #65717a); }
+.forge-story-studio .fs-reader-preview-frame { display: block; width: 100%; flex: 1; min-height: 0; border: 0; background: #fff; }
 .forge-story-studio .fs-publication-note { border-top: 1px solid var(--fs-line, #ddd); margin-top: 26px; padding-top: 22px; }
 .forge-story-studio .fs-publication-note h3 { margin-bottom: 9px; }
 .forge-story-studio .fs-publication-note p { color: var(--fs-muted, #65717a); font-size: 13px; }

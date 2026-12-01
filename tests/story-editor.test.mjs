@@ -8,6 +8,8 @@ const require=createRequire(import.meta.url),base='$:/plugins/huwiki/story-studi
 const tw=require('tiddlywiki').TiddlyWiki();tw.boot.argv=['--output','.'];
 await new Promise(resolve=>tw.boot.boot(resolve));
 const sources=Object.fromEntries(await Promise.all(['model','interop','reader','publisher','preview','library','library-ui','editor'].map(async name=>[base+name+'.js',await readFile(new URL('../plugins/story-studio/src/'+name+'.js',import.meta.url),'utf8')])));
+const styles=await readFile(new URL('../plugins/story-studio/src/styles.css',import.meta.url),'utf8');
+const readerCss=await readFile(new URL('../plugins/story-studio/src/reader.css',import.meta.url),'utf8');
 let JSDOM;
 if(process.env.FORGE_STORY_DOM_MODULE)({JSDOM}=require(process.env.FORGE_STORY_DOM_MODULE));
 const domOptions=JSDOM?{}:{skip:'Set FORGE_STORY_DOM_MODULE to run the real editor keyboard-save checks'};
@@ -20,6 +22,7 @@ function fixture(){
  }
  wiki.readPluginInfo();wiki.registerPluginTiddlers('plugin');wiki.unpackPluginTiddlers();
  wiki.addTiddler({title:'$:/language',text:'$:/languages/en-GB'});
+ wiki.addTiddler({title:base+'reader.css',type:'text/plain',text:readerCss});
  const host=Object.assign(Object.create(tw),{wiki,browser:true,platform:{...tw.platform,isMac:true}}),modules=new Map();
  function load(title){
   if(title.startsWith('$:/core/')&&title!=='$:/core/modules/keyboard.js')return tw.modules.execute(title);
@@ -120,3 +123,70 @@ test('the commit guard still allows a newly created project with no stored title
   assert.equal(f.stored().passages[0].text,'First draft');
  }finally{f.close();}
 });
+
+test('the actual TiddlyWiki stylesheet renderer preserves CSS variables and an enabled primary button',domOptions,()=>{
+ const f=fixture();
+ try{
+  f.wiki.addTiddler({title:base+'styles',type:'text/vnd.tiddlywiki',text:styles});
+  f.wiki.addTiddler({title:'$:/palettes/Vanilla',type:'application/json',text:JSON.stringify({background:'#fff',foreground:'#243544','muted-foreground':'#65717a','tiddler-border':'#ddd','very-muted-foreground':'#aaa'})});
+  const css=f.wiki.renderText('text/plain','text/vnd.tiddlywiki','\\import [subfilter{$:/core/config/GlobalImportFilter}]\n<$transclude $tiddler="'+base+'styles" $mode="block"/>');
+  const style=f.document.createElement('style');style.textContent=css;f.document.head.appendChild(style);
+  const computed=f.dom.window.getComputedStyle(f.editor.root);
+  assert.equal(computed.getPropertyValue('--fs-accent').trim(),'#92592f');
+  assert.match(css,/var\(--fs-accent\)/);
+  f.editor.go('publish');
+  const button=f.document.querySelector('.fs-export-grid .fs-primary');
+  assert.equal(button.disabled,false);assert.equal(button.textContent,'Download reader edition · HTML');
+  assert.equal(f.document.querySelector('.fs-export-main'),null,'export cards do not pretend to be a selected option');
+ }finally{f.close();}
+});
+
+test('scene cards move the selection and editor together, including from the publication view',domOptions,()=>{
+ const f=fixture();
+ try{
+  f.editor.addScene();const second=f.editor.sceneId;
+  f.editor.go('publish');
+  let cards=f.document.querySelectorAll('.fs-scene-card');cards[0].click();
+  assert.equal(f.editor.tab,'write');assert.equal(f.document.querySelector('.fs-scene-name').value,f.editor.project.passages[0].name);
+  assert.equal(f.document.querySelectorAll('.fs-scene-card[aria-current="true"]').length,1);
+  cards=f.document.querySelectorAll('.fs-scene-card');cards[1].click();
+  assert.equal(f.editor.sceneId,second);assert.equal(f.document.querySelectorAll('.fs-scene-card.fs-selected').length,1);
+  assert.equal(f.document.querySelector('.fs-scene-card[aria-current="true"]'),f.document.querySelectorAll('.fs-scene-card')[1]);
+ }finally{f.close();}
+});
+
+test('reader preview flushes the draft and uses the exported reader without changing its project',domOptions,()=>{
+ const f=fixture();
+ try{
+  f.type(f.document.querySelector('textarea[name="scene-text"]'),'The latest scene, before blur.');
+  f.editor.openReaderPreview();
+  const dialog=f.document.querySelector('dialog[open]'),frame=dialog.querySelector('iframe');
+  assert.ok(dialog);assert.equal(frame.getAttribute('sandbox'),'allow-scripts');
+  assert.equal(frame.getAttribute('allow'),'autoplay; fullscreen');
+  assert.equal(f.stored().passages[0].text,'The latest scene, before blur.');
+  const before=JSON.stringify(f.stored());let download;
+  f.editor.download=(...args)=>{download=args;};f.editor.exportStory('html');
+  const marker=frame.srcdoc.match(/<script data-forge-preview-storage="1">[\s\S]*?<\/script>/)[0];
+  assert.equal(frame.srcdoc.replace(marker,''),download[1]);
+  assert.equal(JSON.stringify(f.stored()),before);
+  [...dialog.querySelectorAll('button')].find(b=>b.textContent==='Back to the editor').click();
+  assert.equal(f.document.querySelector('dialog'),null);assert.equal(f.editor._readerPreview,null);
+  f.editor.openReaderPreview();f.editor.destroy();assert.equal(f.editor._readerPreview,null);
+ }finally{if(f.editor.root)f.close();else f.dom.window.close();}
+});
+
+test('denied fullscreen keeps the usable reader preview and closing it releases fullscreen',domOptions,async()=>{
+ const f=fixture();
+ try{
+  f.editor.openReaderPreview();const dialog=f.document.querySelector('dialog');
+  dialog.requestFullscreen=()=>Promise.reject(new Error('Blocked in iframe'));
+  [...dialog.querySelectorAll('button')].find(b=>b.textContent==='Full screen').click();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.match(dialog.querySelector('[role="status"]').textContent,/still try the story/);
+  assert.ok(dialog.querySelector('iframe'));
+  let exits=0;Object.defineProperty(f.document,'fullscreenElement',{value:dialog,configurable:true});
+  f.document.exitFullscreen=()=>{exits++;return Promise.resolve();};
+  f.editor.closeReaderPreview();assert.equal(exits,1);assert.equal(f.document.querySelector('dialog'),null);
+ }finally{f.close();}
+});
+

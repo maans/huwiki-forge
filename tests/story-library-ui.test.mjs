@@ -333,3 +333,22 @@ test('a missing bundled file gets neither an import button nor a Ready to import
   assert.equal(f.document.querySelectorAll('.fs-library-import-button').length,4);
  } finally {f.close();}
 });
+
+for(const da of [false,true])test('Couloirs reader preview and download preserve the same whole story ('+(da?'da':'en')+')',domOptions,()=>{
+ const f=fixture({da});
+ try{
+  assert.equal(f.editor.importLibraryExample(exampleEntries.find(e=>e.example==='couloirs')),true);
+  const before=JSON.stringify(f.stored());f.editor.go('publish');
+  f.button(da?'Åbn læserforhåndsvisning':'Open reader preview').click();
+  const dialog=f.document.querySelector('dialog[open]'),frame=dialog.querySelector('iframe');
+  let download;f.editor.download=(...args)=>{download=args;};f.editor.exportStory('html');
+  assert.ok(download[0].endsWith('.html'));
+  assert.equal(frame.srcdoc.replace(/<script data-forge-preview-storage="1">[\s\S]*?<\/script>/,''),download[1]);
+  const doc=new f.dom.window.DOMParser().parseFromString(download[1],'text/html');
+  assert.equal(doc.querySelectorAll('tw-passagedata').length,4);
+  assert.match(doc.querySelector('tw-passagedata[name="Start"]').textContent,/Vous êtes face à deux portes/);
+  assert.equal(frame.getAttribute('sandbox'),'allow-scripts');
+  f.button(da?'Tilbage til værkstedet':'Back to the editor',dialog).click();
+  assert.equal(f.document.querySelector('dialog'),null);assert.equal(JSON.stringify(f.stored()),before);
+ }finally{f.close();}
+});

@@ -264,6 +264,7 @@ StoryStudio.prototype.destroyGraph = function() {
 };
 StoryStudio.prototype.renderUi = function() {
   if(!this.root) return;
+  this.closeReaderPreview();
   this.destroyGraph();
   if(this._libraryCleanup) { this._libraryCleanup(); this._libraryCleanup = null; }
   this._status = null;
@@ -388,6 +389,7 @@ StoryStudio.prototype.renderSidebar = function(parent) {
   this.project.passages.forEach(function(scene, index) {
     var button = self.el("button", "fs-scene-card" + (scene.id === self.sceneId ? " fs-selected" : ""), null, list);
     button.type = "button";
+    if(scene.id === self.sceneId) button.setAttribute("aria-current", "true");
     var cap = self.el("span", "fs-scene-number", String(index + 1).padStart(2, "0"), button);
     cap.setAttribute("aria-hidden", "true");
     var body = self.el("span", "fs-scene-card-body", null, button);
@@ -820,9 +822,14 @@ StoryStudio.prototype.renderPublish = function(parent) {
   var self = this;
   this.heading(parent, this.tr("Lad andre gå på opdagelse", "Let others explore"), this.tr("Udgiv en læserudgave, eller flyt historien til et andet skriveværktøj.", "Publish a reader edition, or move the story to another writing tool."));
   this.validation(parent);
+  var previewCard = this.el("section", "fs-publish-preview", null, parent);
+  this.el("h3", "", this.tr("Se historien som læser", "See the story as a reader"), previewCard);
+  this.el("p", "", this.tr("Forhåndsvis hele historien fra startscenen, inden du henter den. Du kan udvide visningen til fuld skærm.", "Preview the whole story from its starting passage before downloading it. You can expand the preview to full screen."), previewCard);
+  this.button(previewCard, this.tr("Åbn læserforhåndsvisning", "Open reader preview"), function() { self.openReaderPreview(); }, "fs-secondary");
+  this.el("p", "fs-export-help", this.tr("Hver knap henter hele historien i det viste format. Kortene skal ikke vælges først.", "Each button downloads the whole story in that format. There is no need to select a card first."), parent);
   var cards = this.el("div", "fs-export-grid", null, parent);
   function card(title, description, button, kind, primary) {
-    var c = self.el("section", "fs-export-card" + (primary ? " fs-export-main" : ""), null, cards);
+    var c = self.el("section", "fs-export-card", null, cards);
     self.el("h3", "", title, c);
     self.el("p", "", description, c);
     self.button(c, button, function() { self.exportStory(kind); }, primary ? "fs-primary" : "fs-secondary");
@@ -834,6 +841,53 @@ StoryStudio.prototype.renderPublish = function(parent) {
   var note = this.el("div", "fs-publication-note", null, parent);
   this.el("h3", "", this.tr("Gem også dit skriveværksted", "Keep your writing workspace too"), note);
   this.el("p", "", this.tr("Gem wiki øverst henter hele den redigerbare TiddlyWiki med værktøjer og alle historier. Læserudgaven indeholder den valgte histories udgivne indhold.", "Save wiki at the top downloads the editable TiddlyWiki with its tools and all stories. The reader edition contains the selected story’s published content."), note);
+};
+StoryStudio.prototype.closeReaderPreview = function() {
+  var dialog = this._readerPreview;
+  if(!dialog) return;
+  this._readerPreview = null;
+  if(this.document.fullscreenElement === dialog && this.document.exitFullscreen) {
+    try { Promise.resolve(this.document.exitFullscreen()).catch(function() {}); } catch(_) {}
+  }
+  if(dialog.open && typeof dialog.close === "function") dialog.close();
+  dialog.remove();
+};
+StoryStudio.prototype.openReaderPreview = function() {
+  if(!this.commitFocusedField()) return;
+  this.closeReaderPreview();
+  try {
+    var html = publisher.publish(this.project, this.wiki, {language:this.da() ? "da" : "en"});
+    var self = this, dialog = this.el("dialog", "fs-reader-preview", null, this.root);
+    this._readerPreview = dialog;
+    dialog.setAttribute("aria-label", this.tr("Læserforhåndsvisning: ", "Reader preview: ") + this.project.title);
+    var bar = this.el("header", "fs-reader-preview-bar", null, dialog);
+    this.el("strong", "", this.tr("Forhåndsvisning · ", "Preview · ") + this.project.title, bar);
+    var fullscreen = this.button(bar, this.tr("Fuld skærm", "Full screen"), function() {
+      try {
+        var leaving = self.document.fullscreenElement === dialog;
+        var change = leaving ? self.document.exitFullscreen() : dialog.requestFullscreen();
+        Promise.resolve(change).catch(function() {
+          if(self._readerPreview === dialog) status.textContent = self.tr("Browseren tillader ikke fuld skærm her. Du kan stadig afprøve historien i denne visning.", "The browser does not allow full screen here. You can still try the story in this view.");
+        });
+      } catch(_) {
+        status.textContent = self.tr("Browseren tillader ikke fuld skærm her. Du kan stadig afprøve historien i denne visning.", "The browser does not allow full screen here. You can still try the story in this view.");
+      }
+    }, "fs-secondary");
+    dialog.addEventListener("fullscreenchange", function() {
+      fullscreen.textContent = self.document.fullscreenElement === dialog ? self.tr("Forlad fuld skærm", "Exit full screen") : self.tr("Fuld skærm", "Full screen");
+    });
+    this.button(bar, this.tr("Tilbage til værkstedet", "Back to the editor"), function() { self.closeReaderPreview(); }, "fs-primary");
+    var status = this.el("p", "fs-reader-preview-status", "", dialog);
+    status.setAttribute("role", "status");
+    var frame = this.el("iframe", "fs-reader-preview-frame", null, dialog);
+    frame.title = this.tr("Prøv historien", "Play story") + ": " + this.project.title;
+    frame.setAttribute("sandbox", "allow-scripts");
+    frame.setAttribute("allow", "autoplay; fullscreen");
+    frame.srcdoc = preview.prepare(html);
+    dialog.addEventListener("close", function() { if(self._readerPreview === dialog) self.closeReaderPreview(); });
+    if(typeof dialog.showModal === "function") dialog.showModal();
+    else { dialog.setAttribute("open", ""); dialog.setAttribute("aria-modal", "true"); }
+  } catch(error) { this.closeReaderPreview(); this.alert(error); }
 };
 StoryStudio.prototype.renderSettings = function(parent) {
   var self = this, project = this.project;
@@ -1019,6 +1073,7 @@ StoryStudio.prototype.refresh = function(changedTiddlers) {
   return false;
 };
 StoryStudio.prototype.destroy = function(options) {
+  this.closeReaderPreview();
   this.destroyGraph();
   this._importSerial++;
   if(this._importAbort) { this._importAbort.abort(); this._importAbort = null; }
