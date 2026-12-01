@@ -34,6 +34,24 @@
       }
     },
     {
+      "id": "twister",
+      "name": "Twister Edition",
+      "version": "0.1.0",
+      "status": "test",
+      "aliases": [
+        "story"
+      ],
+      "manifest": "../editions/twister/manifest.json",
+      "description": "Write, map, play and publish branching stories independently; exchange Twee and Twine HTML and reuse Slideshow and AniMus scenes.",
+      "home": {
+        "headingDa": "Skriv en historie med valg",
+        "headingEn": "Write a story with choices",
+        "descriptionDa": "Skriv scener, forbind dem med valg, og udgiv en spilbar historie. Brug også præsentationer og animationer fra din wiki.",
+        "descriptionEn": "Write scenes, connect them with choices and publish a playable story. Include presentations and animations from your wiki.",
+        "order": "01.6"
+      }
+    },
+    {
       "id": "hupedia",
       "name": "HUPedia Edition",
       "description": "HUPedia: readable editable WikiText, Danish/English infoboxes and article translations using TiddlyWiki's language",
@@ -455,6 +473,22 @@
       "version": "0.1.0",
       "description": "Search original MuseScore files; select versions, preview and import with MuseScore → ABC / Søg i originalfiler, vælg version, forhåndsvis og importér",
       "file": "../plugins/musescore-bank-silba-atno/dist/plugin.json",
+      "status": "test"
+    },
+    {
+      "id": "story-studio",
+      "name": "Twister · Story Studio",
+      "version": "0.1.0",
+      "description": "Branching story writing, graph, reader, standalone publication and Twine exchange.",
+      "file": "../plugins/story-studio/dist/plugin.json",
+      "status": "test"
+    },
+    {
+      "id": "story-formats",
+      "name": "Story Formats",
+      "version": "0.1.0",
+      "description": "Bundled SugarCube 2.37.3, Harlowe 3.3.9 and Chapbook 2.3.1 runtimes for Twine-compatible story publication.",
+      "file": "../plugins/story-formats/dist/plugin.json",
       "status": "test"
     }
   ]

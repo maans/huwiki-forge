@@ -237,6 +237,50 @@
       "requires": [
         "$:/plugins/huwiki/musical"
       ]
+    },
+    {
+      "id": "twister-examples",
+      "kind": "tiddler-collection",
+      "category": "Fortællinger",
+      "label_da": "Twister · Fyrtårnet med Slideshow og AniMus",
+      "label_en": "Twister · The Lighthouse with Slideshow and AniMus",
+      "source": "../editions/twister/tiddlers/seed.json",
+      "requires": [
+        "$:/plugins/huwiki/story-studio",
+        "$:/plugins/huwiki/slideshow",
+        "$:/plugins/huwiki/musical"
+      ],
+      "defaultEditions": [
+        "twister"
+      ],
+      "titles": [
+        "Story/8b40ba8a-e011-4c28-9c2c-6ba900001001",
+        "Story/8b40ba8a-e011-4c28-9c2c-6ba900001001/Scene/path",
+        "Story/8b40ba8a-e011-4c28-9c2c-6ba900001001/Scene/shed",
+        "Story/8b40ba8a-e011-4c28-9c2c-6ba900001001/Scene/door",
+        "Story/8b40ba8a-e011-4c28-9c2c-6ba900001001/Scene/stairs",
+        "Story/8b40ba8a-e011-4c28-9c2c-6ba900001001/Scene/light",
+        "Story/8b40ba8a-e011-4c28-9c2c-6ba900001001/Scene/shore",
+        "Fyrtårnet · Fyrpasserens bog",
+        "Fyrtårnet · En seddel",
+        "Fyrtårnet · Et løfte",
+        "Fyrtårnet · Lyset over havet · Scene",
+        "Fyrtårnet · Lyset over havet · AniMus",
+        "Fyrtårnet · Lyset over havet",
+        "Story/8b40ba8a-e011-4c28-9c2c-6ba900001002",
+        "Story/8b40ba8a-e011-4c28-9c2c-6ba900001002/Scene/path",
+        "Story/8b40ba8a-e011-4c28-9c2c-6ba900001002/Scene/shed",
+        "Story/8b40ba8a-e011-4c28-9c2c-6ba900001002/Scene/door",
+        "Story/8b40ba8a-e011-4c28-9c2c-6ba900001002/Scene/stairs",
+        "Story/8b40ba8a-e011-4c28-9c2c-6ba900001002/Scene/light",
+        "Story/8b40ba8a-e011-4c28-9c2c-6ba900001002/Scene/shore",
+        "The Lighthouse · The keeper’s book",
+        "The Lighthouse · A note",
+        "The Lighthouse · A promise",
+        "The Lighthouse · A light over the sea · Stage",
+        "The Lighthouse · A light over the sea · AniMus",
+        "The Lighthouse · A light over the sea"
+      ]
     }
   ]
 }

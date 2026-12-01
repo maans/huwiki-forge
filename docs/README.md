@@ -8,6 +8,7 @@ Start with the instructions for **what you want to do**. Technical implementatio
 | --- | --- |
 | Try an Edition or keep my own wiki / Prøve en Edition | [Forge README](../README.md) and [Assembler guide](../assembler/README.md) |
 | Install a plugin / Installere et plugin | [Plugin guide](../plugins/README.md) |
+| Write and publish an interactive story / Skrive og udgive en interaktiv historie | [Twister Edition](../editions/twister/README.md) and [Story Studio](../plugins/story-studio/README.md) |
 | Set up AI / Bruge AI | [AI connections](ai-connections.md) and [AI plugin guide](../plugins/ai/README.md) |
 | Install ForgeShare on Windows, Mac or Linux / Installere ForgeShare | [Step-by-step HOWTO / installationsvejledning](../downloads/forgeshare/HOWTO.md) and [downloads + current test status](../downloads/forgeshare/README.md) |
 | Understand saving and hosting / Gemme og udgive | [Distribution and self-hosting](distribution.md), [security and data](security.md) |
@@ -19,6 +20,7 @@ All public Editions are tests. A passing automated test does not prove that the 
 ## Implementation and historical sources / tekniske og historiske kilder
 
 - **Current technical descriptions:** [Creative Editions](creative-editions.md), [publishers](publishers.md), [plugin structure](plugin-standard.md), [Shop](shop-migration.md) and [InstantWiki](instantwiki-migration.md). Their version-specific test notes may date from different days.
+- **Twister architecture and reuse:** [Story Studio](../plugins/story-studio/README.md), [bundled story runtimes](../plugins/story-formats/README.md) and the [Forge reuse audit (Danish)](twister-reuse-audit.md).
 - **Ongoing migration notes:** [migration status](migration-status.md), [legacy SitePublisher audit](site-publisher-legacy-audit.md) and [Tegne migration](tegne-migration.md). Read their dates and open issues before treating statements as current.
 - **Historical planning snapshots:** [project plan v0.3](projektplan-v0.3.md), [OAuthLab transfer inventory](oauthlab-transfer-inventory.md) and [initial HUWiki source analysis](huwiki-source-analysis.md). They record earlier decisions and gaps; the latest public workflow is described in the instructions above.
 

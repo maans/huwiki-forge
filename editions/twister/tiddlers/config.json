@@ -1,0 +1,10 @@
+[
+  {"title":"$:/SiteTitle","text":"Twister Edition"},
+  {"title":"$:/SiteSubtitle","text":"Historier med valg · Stories with choices"},
+  {"title":"$:/DefaultTiddlers","text":"[[Twister · Historieværksted]]"},
+  {"title":"$:/theme","text":"$:/themes/huwiki/modern"},
+  {"title":"$:/state/sidebar","text":"no"},
+  {"title":"$:/themes/tiddlywiki/vanilla/metrics/storyleft","text":"24px"},
+  {"title":"$:/themes/tiddlywiki/vanilla/metrics/storyright","text":"24px"},
+  {"title":"$:/themes/tiddlywiki/vanilla/metrics/tiddlerwidth","text":"1280px"}
+]

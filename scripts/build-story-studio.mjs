@@ -1,0 +1,46 @@
+import {readFile, writeFile, mkdir} from 'node:fs/promises';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import {assembleHtml, loadEdition} from '../assembler/assemble.mjs';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const base='$:/plugins/huwiki/story-studio/';
+const info={title:'$:/plugins/huwiki/story-studio',name:'Twister · Story Studio',description:'Write branching stories, map choices, play and publish; import and export Twee and Twine HTML.',version:'0.1.0',author:'TiddlyWiki Forge',license:'Mixed: see LICENSE and adapter provenance','plugin-type':'plugin',type:'application/json','core-version':'>=5.4.1',dependents:'$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher'};
+const tiddlers={};
+for(const name of ['model','interop','reader','publisher','preview','editor']) tiddlers[base+name+'.js']={title:base+name+'.js',type:'application/javascript','module-type':name==='editor'?'widget':'library',text:await readFile(path.join(root,'plugins/story-studio/src/'+name+'.js'),'utf8')};
+// Adapt a verified compiler inside Twister's own module. No source plugin is
+// edited or overridden, and its UI startup registration is never copied.
+const siteSourcePath='plugins/site-publisher/src/publisher.js';
+const siteSource=await readFile(path.join(root,siteSourcePath),'utf8');
+const siteHash='621cdf868098c63526982a63d22dca3aed2a72fa572ab6d9dcc5c2f1542b3a75';
+if(createHash('sha256').update(siteSource).digest('hex')!==siteHash)throw Error('SitePublisher source changed. Review Twister adapter compatibility before rebuilding; do not modify SitePublisher for Twister.');
+const startupOffset=siteSource.lastIndexOf('exports.startup=function(){');
+if(startupOffset<0)throw Error('Verified SitePublisher startup boundary is missing.');
+const siteBody=siteSource.slice(0,startupOffset)
+ .replace('title: $:/plugins/huwiki/site-publisher/startup.js','title: '+base+'site-adapter.js')
+ .replace('module-type: startup','module-type: library')
+ .replace('exports.name="huwiki-sitepublisher";\nexports.platforms=["browser"];\nexports.after=["startup"];\nexports.synchronous=true;\n','');
+const siteApi=await readFile(path.join(root,'plugins/story-studio/src/site-adapter-api.js'),'utf8');
+const siteAdapter='/* Twister-local adapter, derived from unchanged '+siteSourcePath+'; SHA-256 '+siteHash+'. */\n(function($tw){\n'+siteBody+'\n'+siteApi+'\n})();\n})(Object.create($tw));\n';
+tiddlers[base+'site-adapter.js']={title:base+'site-adapter.js',type:'application/javascript','module-type':'library',text:siteAdapter};
+tiddlers[base+'adapters/site-source']={title:base+'adapters/site-source',type:'application/json',text:JSON.stringify({path:siteSourcePath,version:'0.1.19-test.2',sha256:siteHash,adapter:base+'site-adapter.js',description:'Build-time derivative in a separate module; original SitePublisher files and startup are unchanged. Retains the source component’s authorship and applicable terms.'})};
+tiddlers[base+'styles']={title:base+'styles',type:'text/vnd.tiddlywiki',tags:'$:/tags/Stylesheet',text:await readFile(path.join(root,'plugins/story-studio/src/styles.css'),'utf8')};
+tiddlers[base+'reader.css']={title:base+'reader.css',type:'text/plain',text:await readFile(path.join(root,'plugins/story-studio/src/reader.css'),'utf8')};
+tiddlers['Twister · Historieværksted']={title:'Twister · Historieværksted',type:'text/vnd.tiddlywiki',text:'<$forge-story-studio/>'};
+tiddlers[base+'sidebar']={title:base+'sidebar',type:'text/vnd.tiddlywiki',tags:'$:/tags/SideBar',caption:'Twister',text:'[[Twister · Historieværksted]]\n\n[[Story · Vejledning]]\n\n[[Story · Animationer]]'};
+tiddlers['Story · Animationer']={title:'Story · Animationer',type:'text/vnd.tiddlywiki',text:'! AniMus\n\n<$animus-new-project/>\n\n<$list filter="[all[tiddlers+shadows]tag[AniMusProjects]sort[title]]"><$link/><br/></$list>\n\n[[Twister · Historieværksted]]'};
+tiddlers['Story · Vejledning']={title:'Story · Vejledning',type:'text/vnd.tiddlywiki',text:`<$list filter="[{$:/language}prefix[$:/languages/da]]" variable="locale">\n\n! Fra idé til læser\n\n# Vælg **Ny historie**, skriv en titel, og begynd i den første scene.\n# Skriv tekst og tilføj valg med en tekst og en destinationsscene. Under **Historie** kan du oprette værdier som en nøgle eller et antal point.\n# Brug **Historiekort** til at se forløbet. Træk scenerne, og klik på en scene for at åbne den.\n# Vælg **Prøv**, og afprøv dine valg. Tilbage gendanner også historiens værdier.\n# Vælg **Udgiv**, og hent en selvstændig HTML-historie. Forfatternoter følger med i projekt-JSON og den redigerbare wiki; læserudgaven indeholder historiens scener.\n# Brug **Gem wiki** for at gemme dit skriveprojekt som en redigerbar HTML-fil.\n\n!! Billeder, præsentationer og animationer\n\nEn scene kan have et indlejret billede eller indhold fra wikien. Vælg en Slideshow-præsentation eller AniMus-produktion under scenens indhold. Åbn originalen for at redigere den. Ved udgivelse samler Slideshow eller SitePublisher indholdet i læserfilen. Eksterne musik-soundfonts kræver fortsat netadgang; egne indlejrede optagelser følger med.\n\n!! Udveksling\n\nImporter Twee, Twine HTML, en udgivet Twister-historie eller projekt-JSON. Twine HTML bevarer den originale afspiller. Twee-historier bruger det angivne format; de indbyggede formater fremgår under udgivelse. Native historier kan eksporteres som SugarCube-kompatibel Twee og HTML. En avanceret importeret historie redigeres i sit oprindelige sprog.\n\n!! Tekst\n\nSkriv almindelige afsnit. Brug to stjerner omkring fed tekst, en stjerne omkring kursiv og # foran en overskrift. Tilføj historiens valg i valgfeltet.\n\n</$list>\n<$list filter="[{$:/language}!prefix[$:/languages/da]]" variable="locale">\n\n! From idea to reader\n\n# Choose **New story**, enter a title, and start writing the first scene.\n# Add choices with a label and a destination. Under **Story**, create values such as a key or a score.\n# Use **Story map** to inspect the branches. Drag scenes and click one to edit it.\n# Choose **Play** to try your choices. Back restores the previous variables as well.\n# Choose **Publish** to download a standalone HTML story. Author notes remain in project JSON and the editable wiki; the reader receives story scenes.\n# Use **Save wiki** to keep your writing project as an editable HTML file.\n\n!! Pictures, slides and animation\n\nA scene can contain an embedded picture or wiki content. Select a Slideshow deck or AniMus production in the scene editor, then open its original to edit it. Slideshow or SitePublisher packages that content into the reader file. External music soundfonts still require a network connection; embedded recordings travel with the story.\n\n!! Exchange\n\nImport Twee, Twine HTML, published Twister stories or project JSON. Twine HTML keeps its original runtime. Twee stories use the named format and version. Native stories can be exported as SugarCube-compatible Twee and HTML. Advanced imported stories remain editable in their original language.\n\n!! Text\n\nWrite ordinary paragraphs. Use two stars around bold text, one around emphasis, and # before a heading. Add story choices using the choice form.\n\n</$list>`};
+tiddlers[base+'LICENSE']={title:base+'LICENSE',type:'text/plain',text:await readFile(path.join(root,'plugins/story-studio/LICENSE'),'utf8')};
+const plugin=JSON.stringify({...info,text:JSON.stringify({tiddlers})},null,2)+'\n';
+const dest=path.join(root,'plugins/story-studio/dist/plugin.json');await mkdir(path.dirname(dest),{recursive:true});
+if(process.argv.includes('--check')){if(await readFile(dest,'utf8')!==plugin)throw Error('Stale Story Studio plugin.');}else await writeFile(dest,plugin);
+if(process.argv.includes('--html')){
+ const {tiddlers:rows}=await loadEdition('https://forge.local/editions/twister/manifest.json',async url=>{try{const data=await readFile(path.join(root,new URL(url).pathname),'utf8');return{ok:true,json:async()=>JSON.parse(data)};}catch(_){return{ok:false,status:404};}});
+ const core=await readFile(path.join(root,'core/empty.html'),'utf8');
+ for(const [code,language] of [['da','da-DK'],['en','en-GB']]){
+  const localized=rows.filter(t=>t.title!=='$:/language').concat({title:'$:/language',text:'$:/languages/'+language});
+  await mkdir(path.join(root,'previews/twister'),{recursive:true});
+  await writeFile(path.join(root,'previews/twister/'+code+'.html'),assembleHtml(core,localized));
+ }
+}
+console.log('Story Studio '+info.version+' · '+Object.keys(tiddlers).length+' tiddlers');
