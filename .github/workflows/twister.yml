@@ -42,8 +42,6 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      FORGE_STORY_DOM_MODULE: ${{ runner.temp }}/twister-tools/node_modules/jsdom/lib/api.js
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -54,10 +52,14 @@ jobs:
           npm ci --ignore-scripts
           npm install --prefix "$RUNNER_TEMP/twister-tools" --no-save --no-package-lock --ignore-scripts jsdom@26.1.0
       - name: Check reproducible plugins and imported examples
+        env:
+          FORGE_STORY_DOM_MODULE: ${{ runner.temp }}/twister-tools/node_modules/jsdom/lib/api.js
         run: |
           node scripts/build-story-formats.mjs --check
           node scripts/build-story-studio.mjs --check
           node scripts/import-twine-examples.mjs --check
           git diff --check
       - name: Exercise native writing, real story engines and separate example wikis
+        env:
+          FORGE_STORY_DOM_MODULE: ${{ runner.temp }}/twister-tools/node_modules/jsdom/lib/api.js
         run: node --test tests/story-*.test.mjs tests/twister-*.test.mjs tests/site-publisher-api.test.mjs
