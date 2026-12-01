@@ -901,18 +901,20 @@ StoryStudio.prototype.parseImport = function(text, name) {
   }
   return interop.parseTwee(text);
 };
-StoryStudio.prototype.finishImport = function(result, entry, serial) {
+StoryStudio.prototype.finishImport = function(result, entry, serial, options) {
   // Reading a file or URL may take time. Save any edits made meanwhile, and
   // never install a result after the widget was closed or another import won.
   if(!this.root || serial !== this._importSerial || !this.commitFocusedField()) return false;
   var project = clone(result.project);
+  options = options || {};
   if(entry) {
     entry = library.normalizeEntry(entry);
-    var provenance = {id:entry.id,source:entry.source,url:entry.url,title:entry.title,author:entry.author,license:entry.license || "",importedAt:new Date().toISOString()};
+    var provenance = {id:entry.id,source:entry.source,url:entry.url,title:entry.title,author:entry.author,license:options.bundled ? entry.license || "" : "",importedAt:new Date().toISOString()};
     ["sourceUrl", "licenseUrl", "rights", "adaptation"].forEach(function(key) {
-      if(entry[key]) provenance[key] = entry[key];
+      if(entry[key] && (options.bundled || key === "sourceUrl")) provenance[key] = entry[key];
     });
-    if(entry.language) project.language = entry.language;
+    if(options.downloadUrl) provenance.downloadUrl = options.downloadUrl;
+    if(options.bundled && entry.language) project.language = entry.language;
     project.metadata = project.metadata || {};
     project.metadata.library = provenance;
     project.metadata.storyData = project.metadata.storyData || {};
@@ -927,7 +929,7 @@ StoryStudio.prototype.finishImport = function(result, entry, serial) {
   var row = model.listStories(this.wiki).find(function(item) { return item.id === project.id; });
   if(!row) throw new Error(this.tr("Historien blev ikke gemt korrekt.", "The story was not saved correctly."));
   this.loadProject(row.title);
-  this.tab = "write";
+  this.tab = options.tab || "write";
   this._newStory = false;
   var warnings = (result.warnings || []).map(function(w) { return typeof w === "string" ? w : w.message || String(w); });
   this._notice = this.tr("Importeret som en ny historie: ", "Imported as a new story: ") + project.title + (warnings.length ? "\n" + warnings.join("\n") : "");
@@ -943,7 +945,7 @@ StoryStudio.prototype.importStory = async function(file, entry) {
     return this.finishImport(this.parseImport(text, file.name), entry, serial);
   } catch(error) { if(this.root && serial === this._importSerial) this.alert(error); return false; }
 };
-StoryStudio.prototype.importLibraryExample = function(entry) {
+StoryStudio.prototype.importLibraryExample = function(entry, tab) {
   var serial = this.beginImport();
   if(!serial) return false;
   try {
@@ -952,8 +954,38 @@ StoryStudio.prototype.importLibraryExample = function(entry) {
     var file = this.wiki.getTiddler(library.BASE + "library/files/" + entry.example);
     var result = file ? this.parseImport(file.fields.text, file.fields.filename) :
       {project:library.exampleProject(this.wiki, entry.example),warnings:[]};
-    return this.finishImport(result, entry, serial);
+    return this.finishImport(result, entry, serial, {bundled:true,tab:tab});
   } catch(error) { this.alert(error); return false; }
+};
+StoryStudio.prototype.importLibraryUrl = async function(value, entry) {
+  var serial = this.beginImport();
+  if(!serial) return false;
+  var timer, controller;
+  try {
+    var source = library.safeUrl(value);
+    if(!source) throw new Error(this.tr("Indsæt et direkte HTTP- eller HTTPS-link til historiefilen.", "Enter a direct HTTP or HTTPS link to the story file."));
+    var view = this.document.defaultView;
+    controller = new view.AbortController();
+    timer = setTimeout(function() { controller.abort(); }, 20000);
+    var response = await view.fetch(source, {mode:"cors", credentials:"omit", referrerPolicy:"no-referrer", signal:controller.signal});
+    if(!response.ok) throw new Error(this.tr("Udgiveren kunne ikke levere filen.", "The publisher could not provide the file."));
+    var limit = 25 * 1024 * 1024;
+    var tooLarge = this.tr("Filen er over 25 MB. Hent den og vælg historiefilen.", "The file exceeds 25 MB. Download it and choose the story file.");
+    if(Number(response.headers.get("Content-Length")) > limit) {
+      if(response.body) await response.body.cancel();
+      throw new Error(tooLarge);
+    }
+    var text = await response.text();
+    if(text.length > limit) throw new Error(tooLarge);
+    if(!this.root || this._importSerial !== serial) return false;
+    var downloadUrl = library.safeUrl(response.url) || source;
+    var result = /<tw-storydata\b/i.test(text) ? interop.parseTwineHtml(text, view.DOMParser) : interop.parseTwee(text);
+    return this.finishImport(result, entry, serial, {downloadUrl:downloadUrl});
+  } catch(error) {
+    if(this.root && this._importSerial === serial) this.alert(error.name === "TypeError" || error.name === "AbortError" ?
+      this.tr("Filen kunne ikke hentes direkte. Hent historiefilen hos udgiveren, og brug Vælg historiefil.", "The file could not be fetched directly. Download the story from its publisher and use Choose story file.") : error);
+    return false;
+  } finally { clearTimeout(timer); }
 };
 StoryStudio.prototype.refresh = function(changedTiddlers) {
   var attributes = this.computeAttributes();

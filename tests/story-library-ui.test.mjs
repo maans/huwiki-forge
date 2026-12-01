@@ -127,7 +127,7 @@ test('the example import button creates a distinct copy while preserving runtime
  const originalRows=JSON.parse(examples.quack),f=fixture({rows:originalRows});
  try{
   const original=f.model.fromWiki(f.wiki,originalRows[0].title),draft=f.stored(f.originalTitle);
-  f.openLibrary();f.button('Try an example').click();
+  f.openLibrary();
   const entry=exampleEntries.find(x=>x.example==='quack');
   f.card(entry.title).querySelector('.fs-library-import-button').click();await settle();
   const imported=f.stored();
@@ -143,12 +143,16 @@ test('the example import button creates a distinct copy while preserving runtime
  }finally{f.close();}
 });
 
-test('IFDB cards are browse-only and conditional reuse cards explain their terms',domOptions,()=>{
+test('IFDB cards offer file import and conditional reuse cards explain their terms',domOptions,()=>{
  const f=fixture();
  try{
   f.openLibrary();
   assert.ok(f.card(ifdbEntry.title).querySelector('a[href^="https://ifdb.org/"]'));
-  assert.equal(f.card(ifdbEntry.title).querySelector('.fs-library-import-button'),null);
+  const ifdbCard=f.card(ifdbEntry.title);
+  assert.equal(ifdbCard.querySelector('.fs-library-import-button'),null);
+  f.button('Import from file or link',ifdbCard).click();
+  assert.equal(ifdbCard.querySelector('.fs-library-import-panel').hidden,false);
+  assert.ok(f.button('Choose story file',ifdbCard));
   const query=f.document.querySelector('.fs-library-search input[type="search"]');
   f.type(query,'One King to Loot');
   const card=f.card('One King to Loot them All');
@@ -162,7 +166,7 @@ test('new HTML and Twee cards create editable projects and carry license provena
  const f=fixture();
  try{
   for(const id of ['tbc','chapbook-variables','mad-wizard']){
-   f.openLibrary();f.button('Try an example').click();
+   f.openLibrary();
    const entry=exampleEntries.find(x=>x.example===id);
    f.card(entry.title).querySelector('.fs-library-import-button').click();await settle();
    const imported=f.stored();
@@ -223,7 +227,6 @@ test('a library-first widget works without an existing story and imports its fir
   assert.equal(f.editor.project,null);assert.ok(f.document.querySelector('.fs-library'));
   assert.equal(f.document.querySelector('.fs-new-story'),null);
   assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'9 historier');
-  f.button('Prøv et eksempel').click();
   const entry=exampleEntries.find(x=>x.example==='couloirs');
   f.card(entry.title).querySelector('.fs-library-import-button').click();await settle();
   assert.equal(f.model.listStories(f.wiki).length,1);assert.equal(f.stored().language,'fr');
@@ -262,13 +265,62 @@ test('closing the library before a queued example action runs prevents an unexpe
  const f=fixture();
  try{
   const before=f.model.listStories(f.wiki).length;
-  f.openLibrary();f.button('Try an example').click();
-  const entry=exampleEntries.find(x=>x.example==='quack');
-  f.card(entry.title).querySelector('.fs-library-import-button').click();
+  f.openLibrary();
+  f.button('Try an example').click();
   f.button('Back to writing').click();
   await settle();
   assert.equal(f.model.listStories(f.wiki).length,before);
   assert.equal(f.editor.storyTitle,f.originalTitle);
   assert.equal(f.editor.tab,'write');
  }finally{f.close();}
+});
+
+test('Try an example opens Quack of Duckness in Play in one click',domOptions,async()=>{
+ const f=fixture({empty:true,startLibrary:true,da:true});
+ try {
+  f.button('Prøv et eksempel').click();
+  await settle();
+  assert.equal(f.stored().title,'Quack of Duckness');
+  assert.equal(f.editor.tab,'play');
+  assert.ok(f.document.querySelector('.fs-player-frame'));
+ } finally {f.close();}
+});
+
+test('file import from search keeps its listing without assigning the listing license to the file',domOptions,async()=>{
+ const entry=exampleEntries.find(x=>x.id==='example:one-king');
+ const f=fixture({entries:[entry]});
+ try {
+  f.openLibrary();
+  const card=f.card(entry.title);
+  f.button('Import from file or link',card).click();
+  const input=card.querySelector('input[type="file"]');
+  Object.defineProperty(input,'files',{value:[{name:'door.twee',text:async()=>twee}]});
+  input.dispatchEvent(new f.dom.window.Event('change'));
+  await settle();
+  assert.equal(f.stored().title,'An imported door');
+  assert.equal(f.stored().metadata.library.id,entry.id);
+  assert.equal(f.stored().metadata.library.license,'');
+  assert.equal(f.stored().metadata.library.sourceUrl,entry.sourceUrl);
+  assert.equal(f.editor.tab,'write');
+ } finally {f.close();}
+});
+
+test('a direct Twee URL keeps the result provenance and the final download address',domOptions,async()=>{
+ const f=fixture({entries:[ifdbEntry]});
+ try {
+  f.dom.window.fetch=async (url,options)=>{
+   assert.equal(url,'https://stories.example/file.twee');
+   assert.equal(options.credentials,'omit');
+   return {ok:true,headers:new Headers(),url:'https://stories.example/download/123',text:async()=>twee};
+  };
+  f.openLibrary();
+  const card=f.card(ifdbEntry.title);
+  f.button('Import from file or link',card).click();
+  card.querySelector('input[type="url"]').value='https://stories.example/file.twee';
+  card.querySelector('form').dispatchEvent(new f.dom.window.Event('submit',{cancelable:true}));
+  await settle();
+  assert.equal(f.stored().title,'An imported door');
+  assert.equal(f.stored().metadata.library.id,ifdbEntry.id);
+  assert.equal(f.stored().metadata.library.downloadUrl,'https://stories.example/download/123');
+ } finally {f.close();}
 });
