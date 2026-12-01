@@ -1,11 +1,21 @@
 # Twister integration validation
 
-**2026-12-01 · base commit `f6c2a11fdb3f0f39e4a40e90df4369d8e2642601`**
+## Story library release · 0.2.0 · 2026-12-01
 
-This records automated integration evidence for the first Twister Edition. The
-[reuse audit](twister-reuse-audit.md) explains the component choices and their
-boundaries; [Story Studio](../plugins/story-studio/README.md) describes the user
-workflow.
+The [story library](twister-library.md) adds a dated offline catalogue of
+3,440 IFDB entries, persistent bookmarks and five reviewed direct imports.
+The focused suite exercises real TiddlyWiki serialization, both Twister entry
+points, local search and filters, bookmark persistence, original engine
+templates, source metadata, license notices and import conflict handling.
+The curated imports open as separate projects using the existing Twine HTML
+and Twee parsers.
+
+A Chromium run imported, played and exported The Basics of TBC, Setting and
+Showing Variables in Chapbook, and Keep of the Mad Wizard using the library.
+It also opened and exported an imported copy of the Spring Thing HTML of
+One King to Loot them All. The Spectrap's original Twine HTML imported as
+editable source, but its Harlowe 1.2.2 reader did not render in the sandboxed
+preview. Its catalogue card links to the original and the source.
 
 ## Original editions and plugins
 

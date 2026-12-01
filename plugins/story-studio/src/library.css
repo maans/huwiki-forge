@@ -1,0 +1,144 @@
+.forge-story-studio .fs-library {
+  font-size: 16px;
+  line-height: 1.55;
+  min-width: 0;
+  padding: 28px;
+}
+.forge-story-studio .fs-library .fs-library-intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+.forge-story-studio .fs-library .fs-library-intro-copy { max-width: 660px; }
+.forge-story-studio .fs-library h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 0 0 10px;
+}
+.forge-story-studio .fs-library .fs-library-lead { color: var(--fs-muted, #65717a); }
+.forge-story-studio .fs-library button.fs-button,
+.forge-story-studio .fs-library .fs-input,
+.forge-story-studio .fs-library .fs-select {
+  font-size: 16px;
+  min-height: 44px;
+}
+.forge-story-studio .fs-library button.fs-button:disabled { opacity: .48; cursor: default; }
+.forge-story-studio .fs-library .fs-label { font-size: 14px; }
+.forge-story-studio .fs-library .fs-library-example-button { flex: 0 0 auto; margin-top: 3px; }
+.forge-story-studio .fs-library .fs-library-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  border-bottom: 1px solid var(--fs-line, #ddd);
+  margin-bottom: 22px;
+}
+.forge-story-studio .fs-library button.fs-library-view {
+  border-radius: 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--fs-muted, #65717a);
+  padding: 11px 14px;
+}
+.forge-story-studio .fs-library button.fs-library-view[aria-pressed=true] {
+  border-bottom-color: var(--fs-accent);
+  color: var(--fs-accent);
+}
+.forge-story-studio .fs-library .fs-library-search {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+.forge-story-studio .fs-library .fs-library-query { grid-column: 1 / -1; }
+.forge-story-studio .fs-library .fs-library-message {
+  margin-top: 16px;
+  padding: 10px 13px;
+  border-left: 3px solid var(--fs-success);
+  background: color-mix(in srgb, var(--fs-success) 6%, var(--fs-paper, #fff));
+  color: var(--fs-ink, #243544);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.forge-story-studio .fs-library .fs-library-message:empty { display: none; }
+.forge-story-studio .fs-library .fs-library-error { border-color: var(--fs-danger); color: var(--fs-danger); }
+.forge-story-studio .fs-library .fs-library-result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 18px;
+  margin: 26px 0 15px;
+}
+.forge-story-studio .fs-library h3.fs-library-result-count { font-size: 17px; font-weight: 650; }
+.forge-story-studio .fs-library .fs-library-offline { font-size: 13px; color: var(--fs-muted, #65717a); }
+.forge-story-studio .fs-library .fs-library-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.forge-story-studio .fs-library .fs-library-card {
+  min-width: 0;
+  border: 1px solid var(--fs-line, #ddd);
+  border-radius: 10px;
+  padding: 20px;
+  background: var(--fs-paper, #fff);
+  box-shadow: 0 3px 14px rgba(32, 41, 46, .025);
+  overflow-wrap: anywhere;
+}
+.forge-story-studio .fs-library .fs-library-card.fs-library-example { border-top: 3px solid var(--fs-accent); padding-top: 18px; }
+.forge-story-studio .fs-library .fs-library-card-top { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+.forge-story-studio .fs-library .fs-library-source { font-size: 12px; font-weight: 750; letter-spacing: 1px; color: var(--fs-accent); }
+.forge-story-studio .fs-library .fs-library-year { color: var(--fs-muted, #65717a); font-size: 13px; font-variant-numeric: tabular-nums; }
+.forge-story-studio .fs-library h3.fs-library-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.25;
+  margin: 0 0 9px;
+}
+.forge-story-studio .fs-library .fs-library-author { margin-bottom: 12px; font-size: 16px; }
+.forge-story-studio .fs-library .fs-library-details,
+.forge-story-studio .fs-library .fs-library-rating,
+.forge-story-studio .fs-library .fs-library-rights,
+.forge-story-studio .fs-library .fs-library-adaptation { color: var(--fs-muted, #65717a); font-size: 14px; margin-top: 5px; }
+.forge-story-studio .fs-library .fs-library-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin-top: 18px; padding-top: 13px; border-top: 1px solid var(--fs-line, #ddd); }
+.forge-story-studio .fs-library .fs-library-card-actions .fs-library-link { padding: 8px 0; min-height: 44px; display: inline-flex; align-items: center; }
+.forge-story-studio .fs-library .fs-library-link { color: var(--fs-accent); text-decoration: underline; text-underline-offset: 3px; }
+.forge-story-studio .fs-library .fs-library-link:hover { color: var(--fs-accent-hover); }
+.forge-story-studio .fs-library .fs-library-link:focus-visible,
+.forge-story-studio .fs-library .fs-library-result-count:focus-visible { outline: 3px solid #deb68a; outline-offset: 4px; }
+.forge-story-studio .fs-library button.fs-library-save { padding: 8px 0; font-size: 14px; text-align: left; justify-content: flex-start; }
+.forge-story-studio .fs-library button.fs-library-save[aria-pressed=true] { color: var(--fs-success); }
+.forge-story-studio .fs-library button.fs-library-import-button { width: 100%; margin-top: 3px; }
+.forge-story-studio .fs-library .fs-library-empty { grid-column: 1 / -1; padding: 35px 20px; border: 1px dashed var(--fs-line, #ddd); border-radius: 10px; text-align: center; }
+.forge-story-studio .fs-library .fs-library-empty h3 { font-size: 21px; margin-bottom: 10px; }
+.forge-story-studio .fs-library .fs-library-empty p { max-width: 540px; margin: 0 auto 18px; color: var(--fs-muted, #65717a); }
+.forge-story-studio .fs-library .fs-library-pager { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 24px; }
+.forge-story-studio .fs-library .fs-library-pager:empty { display: none; }
+.forge-story-studio .fs-library .fs-library-page-number { font-size: 14px; font-variant-numeric: tabular-nums; text-align: center; }
+.forge-story-studio .fs-library .fs-library-footer { border-top: 1px solid var(--fs-line, #ddd); margin-top: 30px; padding-top: 20px; }
+.forge-story-studio .fs-library .fs-library-snapshot { color: var(--fs-muted, #65717a); font-size: 13px; }
+.forge-story-studio .fs-library .fs-library-credit { color: var(--fs-muted, #65717a); font-size: 13px; margin-top: 7px; }
+.forge-story-studio .fs-library .fs-library-sources { display: flex; flex-wrap: wrap; gap: 9px 18px; margin-top: 13px; font-size: 14px; align-items: baseline; }
+.forge-story-studio .fs-library .fs-library-sources > span { color: var(--fs-muted, #65717a); }
+@media (max-width: 900px) {
+  .forge-story-studio .fs-library { padding: 23px; }
+  .forge-story-studio .fs-library .fs-library-search { grid-template-columns: 1fr 1fr; }
+  .forge-story-studio .fs-library .fs-library-query { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .forge-story-studio .fs-library { padding: 20px 16px; }
+  .forge-story-studio .fs-library .fs-library-intro { display: block; }
+  .forge-story-studio .fs-library .fs-library-example-button { margin-top: 17px; }
+  .forge-story-studio .fs-library h2 { font-size: 27px; }
+  .forge-story-studio .fs-library .fs-library-search { gap: 13px 10px; }
+  .forge-story-studio .fs-library .fs-select { font-size: 16px; padding-left: 8px; }
+  .forge-story-studio .fs-library .fs-library-card { padding: 18px; }
+  .forge-story-studio .fs-library .fs-library-pager { gap: 12px; }
+}

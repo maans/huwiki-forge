@@ -183,6 +183,46 @@
         "name": "Twister Edition",
         "description": "Write, play and publish branching stories. Use text, presentations and animation, and exchange stories with Twine."
       }
+    },
+    "twister-quack": {
+      "da": {
+        "name": "Twister · Quack of Duckness",
+        "description": "Afprøv og redigér Leon Arnotts korte Harlowe-historie."
+      },
+      "en": {
+        "name": "Twister · Quack of Duckness",
+        "description": "Play and edit Leon Arnott's short Harlowe story."
+      }
+    },
+    "twister-couloirs": {
+      "da": {
+        "name": "Twister · Histoire de couloirs",
+        "description": "Afprøv og redigér tekstudgaven af lightlogics franske SugarCube-historie."
+      },
+      "en": {
+        "name": "Twister · Histoire de couloirs",
+        "description": "Play and edit the text adaptation of lightlogic's French SugarCube story."
+      }
+    },
+    "repertoire": {
+      "da": {
+        "name": "Repertoire Edition",
+        "description": "Byg en orkesterwiki med egen forside, nodeimport og sætlister."
+      },
+      "en": {
+        "name": "Repertoire Edition",
+        "description": "Build an orchestra wiki with a front page, score import and set lists."
+      }
+    },
+    "twister-library": {
+      "da": {
+        "name": "Twister · Historiebibliotek",
+        "description": "Søg efter Twine-historier, gem bogmærker, og importér gennemgåede eksempler."
+      },
+      "en": {
+        "name": "Twister · Story library",
+        "description": "Find Twine stories, save bookmarks and import reviewed examples."
+      }
     }
   },
   "packages": {

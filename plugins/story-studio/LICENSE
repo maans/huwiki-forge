@@ -7,6 +7,24 @@ authorship and applicable terms; it is not relicensed by this file. Its source
 path, version and checksum are recorded in the adapter provenance tiddler.
 Other installed Forge plugins and Twine story formats retain their own terms.
 
+The bundled library catalogue contains bibliographic data from IFDB
+contributors, licensed CC BY 3.0 United States:
+https://creativecommons.org/licenses/by/3.0/us/
+Source and contributor histories: https://ifdb.org/ and each entry's IFDB link.
+The snapshot records its retrieval date and selects/normalizes metadata fields;
+it does not include reviews, cover art or the catalogued stories themselves.
+IFDB metadata licensing does not apply to the stories listed in the catalogue.
+
+The bundled Twine examples retain their own terms. Quack of Duckness and
+The Basics of TBC by Leon Arnott: story in the public domain, Harlowe under Zlib.
+Histoire de couloirs by lightlogic: story under CC0, SugarCube under BSD-2-Clause.
+Setting and Showing Variables in Chapbook by Twine Cookbook contributors:
+original and Forge adaptation under CC BY-SA 4.0; Chapbook under MIT.
+Keep of the Mad Wizard by Felix Pleșoianu: story under Artistic License 2.0,
+NovaCut under SIL OFL 1.1 and SugarCube under BSD-2-Clause. The Forge copy removes
+the itch.io hosting script. See fixtures/twine-library/README.md for sources
+and changes. The example catalog and runtime notices travel in the plugin.
+
 MIT License
 
 Copyright (c) 2026 TiddlyWiki Forge contributors

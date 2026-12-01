@@ -105,6 +105,16 @@
     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 19V9m0 4-6-4V5m6 8 6-4V5M4 5l2-2 2 2m8 0 2-2 2 2\"/><circle cx=\"12\" cy=\"20\" r=\"2\"/></svg>"
   },
   {
+    "title": "$:/huwiki/forge/card-icon/repertoire",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/music}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/twister-library",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
     "title": "$:/huwiki/forge/card-icon/twister-quack",
     "type": "text/vnd.tiddlywiki",
     "text": "{{$:/huwiki/forge/card-icon/twister}}"

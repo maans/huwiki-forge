@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const require=createRequire(import.meta.url),base='$:/plugins/huwiki/story-studio/';
 const tw=require('tiddlywiki').TiddlyWiki();tw.boot.argv=['--output','.'];
 await new Promise(resolve=>tw.boot.boot(resolve));
-const sources=Object.fromEntries(await Promise.all(['model','interop','reader','publisher','preview','editor'].map(async name=>[base+name+'.js',await readFile(new URL('../plugins/story-studio/src/'+name+'.js',import.meta.url),'utf8')])));
+const sources=Object.fromEntries(await Promise.all(['model','interop','reader','publisher','preview','library','library-ui','editor'].map(async name=>[base+name+'.js',await readFile(new URL('../plugins/story-studio/src/'+name+'.js',import.meta.url),'utf8')])));
 let JSDOM;
 if(process.env.FORGE_STORY_DOM_MODULE)({JSDOM}=require(process.env.FORGE_STORY_DOM_MODULE));
 const domOptions=JSDOM?{}:{skip:'Set FORGE_STORY_DOM_MODULE to run the real editor keyboard-save checks'};
