@@ -129,7 +129,7 @@ try{
  const demo=await browser.newPage();demo.setDefaultTimeout(90000);
  await demo.goto(new URL('demo/?edition=ai&lang=en',base).href);
  await demo.locator('#wiki').waitFor({state:'visible'});
- assert.equal(await demo.locator('#customize').getAttribute('href'),'../assembler/?edition=ai&lang=en');
+ assert.equal(new URL(await demo.locator('#customize').getAttribute('href'),demo.url()).href,new URL('assembler/?edition=ai&lang=en',base).href);
  const iframe=await demo.locator('#wiki').elementHandle();
  const built=await iframe.contentFrame();
  await built.waitForFunction(()=>window.$tw?.wiki&&document.querySelector('.tc-tiddler-frame'));
