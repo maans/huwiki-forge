@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "33F6E26B-7ACB-4A44-8212-4DF5E247AFCE",
+  "editionId": "twister-quack",
+  "title": "Quack of Duckness",
+  "author": "Leon Arnott",
+  "language": "en",
+  "format": "Harlowe",
+  "formatVersion": "3.2.2",
+  "description": "A complete short parody adventure about a duck exploring a pond, with two endings and an optional character creator. Original Twine story by Leon Arnott.",
+  "writtenDate": "2020-08-22",
+  "inputFile": "original.html",
+  "passages": 8,
+  "source": {
+    "url": "https://twine2.neocities.org/Quack_of_Duckness.html",
+    "resolvedUrl": "https://twine2.neocities.org/Quack_of_Duckness",
+    "sha256": "c150014f33ed40abb9f58777c139564dcf5163d0a2181299fc1b04edff8ca186",
+    "bytes": 397521,
+    "retrievedAt": "2026-12-01",
+    "pinMethod": "SHA-256 of the unmodified official HTML download; no canonical Git commit is exposed for this artifact."
+  },
+  "license": {
+    "identifier": "LicenseRef-Public-Domain",
+    "name": "Public domain (story prose and Harlowe code)",
+    "url": "https://twine2.neocities.org/#introduction_example-stories",
+    "declaration": "These stories' prose and Harlowe code (though, of course, not the Harlowe engine itself) are entirely public domain",
+    "declarationMirror": "https://github.com/Codaea/harlowe-branch-default-2/blob/429955c296baf321fe73d6777df605e1c6bf22c9/miscdocs/examplestories.md",
+    "declarationMirrorCommit": "429955c296baf321fe73d6777df605e1c6bf22c9"
+  },
+  "runtime": {
+    "name": "Harlowe",
+    "version": "3.2.2",
+    "license": "Zlib",
+    "licenseUrl": "https://videlais.github.io/story-formats-archive/official/twine2/harlowe/3.2.2/LICENSE",
+    "licenseFile": "Harlowe-LICENSE.txt",
+    "licenseSha256": "db17d28bb88d22d4b7c1e580189f153cedab8951aa8fffcef4c195b6bdd74805",
+    "preservation": "Original HTML runtime retained byte for byte outside its tw-storydata element. Existing third-party MIT notices remain in the HTML."
+  },
+  "originalCompiler": {
+    "name": "Twine",
+    "version": "2.3.13"
+  },
+  "adaptations": [],
+  "offline": {
+    "externalAssets": [],
+    "note": "The original story embeds its JavaScript and CSS. The external link to the original Cloak of Darkness project is optional navigation, not a required story resource."
+  }
+}

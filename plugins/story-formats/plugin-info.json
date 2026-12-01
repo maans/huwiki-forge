@@ -1,0 +1,11 @@
+{
+  "title": "$:/plugins/huwiki/story-formats",
+  "name": "Story Formats",
+  "description": "Pinned Harlowe, SugarCube and Chapbook player templates for independent Twine-compatible HTML publishing.",
+  "version": "0.1.0",
+  "author": "HUWiki; runtime authors credited in each format",
+  "license": "MIT AND BSD-2-Clause AND Zlib",
+  "plugin-type": "plugin",
+  "type": "application/json",
+  "core-version": ">=5.2.0"
+}

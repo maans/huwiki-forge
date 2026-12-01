@@ -173,6 +173,16 @@
         "name": "Akustisk-Elektrisk Repertoire",
         "description": "Four Balkan duo tunes with concert scores, capo charts, and parts for soprano and sopranino saxophone."
       }
+    },
+    "twister": {
+      "da": {
+        "name": "Twister Edition",
+        "description": "Skriv, afprøv og udgiv historier med valg. Brug tekst, præsentationer og animationer, og udveksl historier med Twine."
+      },
+      "en": {
+        "name": "Twister Edition",
+        "description": "Write, play and publish branching stories. Use text, presentations and animation, and exchange stories with Twine."
+      }
     }
   },
   "packages": {
@@ -624,6 +634,26 @@
       "en": {
         "name": "Silba Ätno · Score archive",
         "description": "Search original MuseScore files, choose a version and preview before importing."
+      }
+    },
+    "$:/plugins/huwiki/story-studio": {
+      "da": {
+        "name": "Twister · Historieværksted",
+        "description": "Skriv scener og valg, se historiekortet, og udgiv en selvstændig HTML-historie. Import og eksport af Twee og Twine HTML."
+      },
+      "en": {
+        "name": "Twister · Story Studio",
+        "description": "Write scenes and choices, map the story and publish standalone HTML. Import and export Twee and Twine HTML."
+      }
+    },
+    "$:/plugins/huwiki/story-formats": {
+      "da": {
+        "name": "Twine-afspillere",
+        "description": "SugarCube 2.37.3, Harlowe 3.3.9 og Chapbook 2.3.1 til afprøvning og udgivelse af importerede historier."
+      },
+      "en": {
+        "name": "Twine story formats",
+        "description": "SugarCube 2.37.3, Harlowe 3.3.9 and Chapbook 2.3.1 for playing and publishing imported stories."
       }
     }
   }

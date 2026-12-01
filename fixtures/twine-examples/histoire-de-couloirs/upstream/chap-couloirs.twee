@@ -1,0 +1,25 @@
+
+:: Start {"position":"800,425","size":"100,100"}
+Vous êtes face à deux portes. L'une mène à [[gauche]] et l'autre [[droite]]
+
+:: droite {"position":"875,575","size":"100,100"}
+Un couloir tout éclairé avec au fond une grand porte en métal. Lorsque vous vous approchez, et que vous voulez la toucher,
+<div class="shazam">elle disparait ! <img src="./include/door_input_house_entrance.jpg" alt="A photo of a hallway and two doors" /></div>.
+
+
+Au fond du couloir il y a un coude. Vous passez ce coude et appercevez alors [[une porte->piece2]] .
+
+
+
+:: gauche {"position":"675,550","size":"100,100"}
+Un couloir tout sombre. Au fond, on voit des raies de lumière entrer [[sous la porte ->piece2]] .
+
+
+
+:: piece2 {"position":"725,725","size":"100,100"}
+Vous êtes dans une pièce banale de pause. Une machine à popcorn. Vous vous asseyiez et vous attendez.
+
+... depuis longtemps déjà maintenant.
+
+FIN.
+

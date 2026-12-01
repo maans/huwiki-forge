@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/klembot/twinejs",
+  "commit": "2c3b80144ba6f1fe9d8a4e5e11a2349ba55fc310",
+  "formats": [
+    {
+      "name": "Harlowe",
+      "version": "3.3.9",
+      "license": "Zlib",
+      "upstream": "https://foss.heptapod.net/games/harlowe/",
+      "file": "vendor/harlowe-3.3.9/format.js",
+      "url": "https://raw.githubusercontent.com/klembot/twinejs/2c3b80144ba6f1fe9d8a4e5e11a2349ba55fc310/public/story-formats/harlowe-3.3.9/format.js",
+      "sha256": "803a0d9d4fb8c3c1c99eaf16f37db6feaad72e36fc7e5f6c5a168465419895f3",
+      "licenseSource": {
+        "file": "vendor/harlowe-3.3.9/LICENSE",
+        "url": "https://foss.heptapod.net/games/harlowe/-/raw/branch/default/LICENSE",
+        "sha256": "1743b4b602edaa3b09124ef6f8f2d8c1b09b93a949afba72091fe1c2e1797730"
+      }
+    },
+    {
+      "name": "SugarCube",
+      "version": "2.37.3",
+      "license": "BSD-2-Clause",
+      "upstream": "https://github.com/tmedwards/sugarcube-2",
+      "file": "vendor/sugarcube-2.37.3/format.js",
+      "url": "https://raw.githubusercontent.com/klembot/twinejs/2c3b80144ba6f1fe9d8a4e5e11a2349ba55fc310/public/story-formats/sugarcube-2.37.3/format.js",
+      "sha256": "64ccdac806a162d250273aba3c39aee85765fedab4cf70e6176154a8c34b8820",
+      "licenseSource": {
+        "file": "vendor/sugarcube-2.37.3/LICENSE",
+        "url": "https://raw.githubusercontent.com/klembot/twinejs/2c3b80144ba6f1fe9d8a4e5e11a2349ba55fc310/public/story-formats/sugarcube-2.37.3/LICENSE",
+        "sha256": "bb227ad97f6422347e1e64ad9211d40215e92edf47940c1382973c2a27eb8b27"
+      }
+    },
+    {
+      "name": "Chapbook",
+      "version": "2.3.1",
+      "license": "MIT",
+      "upstream": "https://github.com/klembot/chapbook/tree/6192d1ce1b2304de6f3fde590fa400c0664b5ea0",
+      "file": "vendor/chapbook-2.3.1/format.js",
+      "url": "https://raw.githubusercontent.com/klembot/twinejs/2c3b80144ba6f1fe9d8a4e5e11a2349ba55fc310/public/story-formats/chapbook-2.3.1/format.js",
+      "sha256": "a3a4d223ba57d7e04f103ff838b44057f7de385f21d8e59f253dc8b2c18523ca",
+      "licenseSource": {
+        "file": "vendor/chapbook-2.3.1/LICENSE",
+        "url": "https://raw.githubusercontent.com/klembot/chapbook/6192d1ce1b2304de6f3fde590fa400c0664b5ea0/LICENSE",
+        "sha256": "9dffedfdecee4545f80cc11dac79325ec0cc8c1483ea6ba733f814934b215831"
+      }
+    }
+  ]
+}

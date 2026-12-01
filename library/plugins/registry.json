@@ -519,6 +519,20 @@
     },
     {
       "fields": {
+        "title": "$:/plugins/huwiki/story-formats",
+        "type": "application/json",
+        "name": "Story Formats",
+        "description": "Pinned Harlowe, SugarCube and Chapbook player templates for independent Twine-compatible HTML publishing.",
+        "author": "HUWiki; runtime authors credited in each format",
+        "version": "0.1.0",
+        "plugin-type": "plugin",
+        "license": "MIT AND BSD-2-Clause AND Zlib",
+        "core-version": ">=5.2.0"
+      },
+      "path": "../../plugins/story-formats/dist/plugin.json"
+    },
+    {
+      "fields": {
         "title": "$:/plugins/huwiki/theatre",
         "type": "application/json",
         "name": "Teater / Theatre",
@@ -570,6 +584,21 @@
         "license": "MIT"
       },
       "path": "../../plugins/trim/dist/plugin.json"
+    },
+    {
+      "fields": {
+        "title": "$:/plugins/huwiki/story-studio",
+        "type": "application/json",
+        "name": "Twister · Story Studio",
+        "description": "Write branching stories, map choices, play and publish; import and export Twee and Twine HTML.",
+        "author": "TiddlyWiki Forge",
+        "version": "0.1.0",
+        "plugin-type": "plugin",
+        "dependents": "$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher",
+        "license": "Mixed: see LICENSE and adapter provenance",
+        "core-version": ">=5.4.1"
+      },
+      "path": "../../plugins/story-studio/dist/plugin.json"
     },
     {
       "fields": {
