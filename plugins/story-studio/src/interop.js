@@ -75,7 +75,8 @@ function sourceProject(r) {
     return {project:restored,warnings:[]};
   }
   if(snapshot) warnings.push("The story was changed outside Forge; its current Twine source was imported instead of an older Forge snapshot.");
-  var project=model.newProject(r.name || "Imported story","en"),names=Object.create(null);
+  if(own(r.data,"forge-language") && typeof r.data["forge-language"] !== "string") throw new Error("StoryData.forge-language must be text");
+  var project=model.newProject(r.name || "Imported story",r.data["forge-language"] || "en"),names=Object.create(null);
   project.mode="twine"; project.format=r.format || "SugarCube"; project.formatVersion=r.formatVersion || "";
   project.passages=r.passages.map(function(source) {
     var p=model.newPassage(source.name),xy=coords(source.metadata && source.metadata.position);
@@ -263,6 +264,8 @@ function representation(value) {
   });
   var r={name:p.title,ifid:typeof p.metadata.ifid === "string" && p.metadata.ifid?p.metadata.ifid:model.uid().toUpperCase(),format:native?"SugarCube":p.format,formatVersion:native?"2.37.3":p.formatVersion,startName:names[p.start],passages:passages,script:native?"":p.script,stylesheet:native?"":p.stylesheet,data:data,tagColors:native?{}:model.copy(p.metadata.tagColors || {}),zoom:p.metadata.zoom || 1,scriptPassages:native?[]:p.metadata.scriptPassages || [],stylesheetPassages:native?[]:p.metadata.stylesheetPassages || []};
   data.ifid=r.ifid;data.format=r.format;data["format-version"]=r.formatVersion;data.start=r.startName;data["tag-colors"]=r.tagColors;data.zoom=r.zoom;
+  // An optional Forge extension; other Twine editors can ignore it.
+  data["forge-language"]=p.language;
   if(native) {
     // Published story sources carry narrative data, never private author notes.
     var snapshot=nativeSnapshot(p,r.ifid);

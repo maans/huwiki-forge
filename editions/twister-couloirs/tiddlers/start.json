@@ -1,0 +1,48 @@
+[
+  {
+    "title": "$:/SiteTitle",
+    "text": "Histoire de couloirs · Twister"
+  },
+  {
+    "title": "$:/SiteSubtitle",
+    "text": "Historier med valg · Stories with choices"
+  },
+  {
+    "title": "$:/DefaultTiddlers",
+    "text": "[[Twister · Eksempel]]"
+  },
+  {
+    "title": "$:/theme",
+    "text": "$:/themes/huwiki/modern"
+  },
+  {
+    "title": "$:/state/sidebar",
+    "text": "no"
+  },
+  {
+    "title": "$:/themes/tiddlywiki/vanilla/metrics/storyleft",
+    "text": "24px"
+  },
+  {
+    "title": "$:/themes/tiddlywiki/vanilla/metrics/storyright",
+    "text": "24px"
+  },
+  {
+    "title": "$:/themes/tiddlywiki/vanilla/metrics/tiddlerwidth",
+    "text": "1280px"
+  },
+  {
+    "title": "Twister · Eksempel",
+    "type": "text/vnd.tiddlywiki",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\n<div class=\"twister-example-intro\"><p><strong>Histoire de couloirs · teksttilpasning</strong> af lightlogic · fransk. Ét eksternt foto er udeladt; den franske historietekst og valgene er bevaret.</p><p>Vælg <strong>Prøv</strong> for at spille eller <strong>Skriv</strong> for at læse og redigere kilden.</p><p>[[Kilde og licens|Twister · Om eksemplet]] · [[Twine-eksempler|Twister · Twine-eksempler]]</p></div>\n\n<%else%>\n\n<div class=\"twister-example-intro\"><p><strong>Histoire de couloirs · text adaptation</strong> by lightlogic · French. One external photograph is omitted; the French story text and choices are retained.</p><p>Choose <strong>Play</strong> to read the story or <strong>Write</strong> to inspect and edit its source.</p><p>[[Source and license|Twister · Om eksemplet]] · [[Twine examples|Twister · Twine-eksempler]]</p></div>\n\n<%endif%>\n\n<$forge-story-studio story=\"91E5935C-6CD5-4D34-9E54-293F5412C6BC\"/>"
+  },
+  {
+    "title": "Twister · Om eksemplet",
+    "type": "text/vnd.tiddlywiki",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\n! Histoire de couloirs · teksttilpasning\n\nAf lightlogic. En kort fransk historie med fire passager, to korridorer og en fælles slutning. Afspilleren er SugarCube 2.37.3.\n\n''Ændring i denne udgave:'' Én reference til et eksternt foto er fjernet. Originalens README har ingen udfyldt fotografkreditering for billedet. Den oprindelige franske tekst, CSS, JavaScript, passagenavne og historiens IFID bevares.\n\n[[Original spiludgave|https://lightlogic.github.io/twine-stories/HistoiresCouloirs/]] · [[Kilde ved den anvendte revision|https://github.com/lightlogic/twine-stories/tree/9a1820c1030a322924d144225b48ba9969d307c2]] · [[CC0-licens for historietekst og kode|https://github.com/lightlogic/twine-stories/blob/9a1820c1030a322924d144225b48ba9969d307c2/LICENSE]]\n\nForfatterens CC0-erklæring omfatter historietekst, Twee, CSS og JavaScript. SugarCube-motoren bruger BSD-2-Clause og beholder sine egne licensmeddelelser.\n\n[[Åbn teksttilpasningen|Twister · Eksempel]] · [[Twine-eksempler|Twister · Twine-eksempler]]\n\n<%else%>\n\n! Histoire de couloirs · text adaptation\n\nBy lightlogic. A short French story with four passages, two corridors and a shared ending. The player is SugarCube 2.37.3.\n\n''Change in this edition:'' One reference to an external photograph is removed. The original README leaves the photographer credit blank. The original French text, CSS, JavaScript, passage names and story IFID are retained.\n\n[[Original playable version|https://lightlogic.github.io/twine-stories/HistoiresCouloirs/]] · [[Source at the selected revision|https://github.com/lightlogic/twine-stories/tree/9a1820c1030a322924d144225b48ba9969d307c2]] · [[CC0 license for story text and code|https://github.com/lightlogic/twine-stories/blob/9a1820c1030a322924d144225b48ba9969d307c2/LICENSE]]\n\nThe author’s CC0 statement covers story text, Twee, CSS and JavaScript. The SugarCube engine uses BSD-2-Clause and retains its own license notices.\n\n[[Open the text adaptation|Twister · Eksempel]] · [[Twine examples|Twister · Twine-eksempler]]\n\n<%endif%>\n\n!! SugarCube 2.37.3 · BSD-2-Clause\n\n```text\nCopyright (c) 2013-2024, Thomas Michael Edwards <thomasmedwards@gmail.com>.\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n\n1. Redistributions of source code must retain the above copyright notice, this\n   list of conditions and the following disclaimer.\n2. Redistributions in binary form must reproduce the above copyright notice,\n   this list of conditions and the following disclaimer in the documentation\n   and/or other materials provided with the distribution.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND\nANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED\nWARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR\nANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES\n(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;\nLOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND\nON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT\n(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS\nSOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n```\n",
+    "story-example-id": "twister-couloirs",
+    "author": "lightlogic",
+    "source": "https://github.com/lightlogic/twine-stories/tree/9a1820c1030a322924d144225b48ba9969d307c2",
+    "license": "CC0 1.0 — story text and code"
+  }
+]

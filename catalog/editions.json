@@ -52,6 +52,36 @@
       }
     },
     {
+      "id": "twister-quack",
+      "name": "Quack of Duckness · Twister",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-quack/manifest.json",
+      "description": "A short, humorous duck adventure in English, with two endings.",
+      "home": {
+        "hidden": true,
+        "headingDa": "Quack of Duckness",
+        "headingEn": "Quack of Duckness",
+        "descriptionDa": "En kort, humoristisk historie om en and. Historien er på engelsk og har to slutninger.",
+        "descriptionEn": "A short, humorous duck adventure in English, with two endings."
+      },
+      "status": "test"
+    },
+    {
+      "id": "twister-couloirs",
+      "name": "Histoire de couloirs · Twister",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-couloirs/manifest.json",
+      "description": "A short French story with two corridors. Text adaptation: one external photograph is omitted; story text and choices are retained.",
+      "home": {
+        "hidden": true,
+        "headingDa": "Histoire de couloirs",
+        "headingEn": "Histoire de couloirs",
+        "descriptionDa": "En kort fransk historie med to korridorer. Teksttilpasning: ét eksternt foto er udeladt; historietekst og valg er bevaret.",
+        "descriptionEn": "A short French story with two corridors. Text adaptation: one external photograph is omitted; story text and choices are retained."
+      },
+      "status": "test"
+    },
+    {
       "id": "hupedia",
       "name": "HUPedia Edition",
       "description": "HUPedia: readable editable WikiText, Danish/English infoboxes and article translations using TiddlyWiki's language",

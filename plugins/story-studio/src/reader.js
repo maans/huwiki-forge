@@ -78,7 +78,7 @@ function renderProse(text) {
   flush();return out.join('\n');
 }
 function runtime(project, api) {
-  var da = project.language === 'da', session = api.createSession(project), root = document.getElementById('story'), message = document.getElementById('reader-status');
+  var da = /^da(?:-|$)/i.test(project.language), session = api.createSession(project), root = document.getElementById('story'), message = document.getElementById('reader-status');
   function word(a,b) { return da ? a : b; }
   function notify(text) { message.textContent = text; }
   function button(label, handler, parent, className) { var b = document.createElement('button'); b.type='button'; b.textContent=label; if(className)b.className=className; b.addEventListener('click',handler); parent.appendChild(b); return b; }

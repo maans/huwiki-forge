@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "91E5935C-6CD5-4D34-9E54-293F5412C6BC",
+  "title": "Histoire de couloirs",
+  "author": "lightlogic",
+  "language": "fr",
+  "format": "SugarCube",
+  "formatVersion": "2.37.3",
+  "editionId": "twister-couloirs",
+  "inputFile": "prepared.html",
+  "inputSha256": "dc12d871c8330b2ab32e8370ee2523a242e30ee506301b50bdf41f30de05e96e",
+  "source": {
+    "url": "https://lightlogic.github.io/twine-stories/HistoiresCouloirs/",
+    "sha256": "97bb13bd62d5d7785b4dd06fbed4431b59749598697ab293ceae5961b9c1b76f",
+    "repository": "https://github.com/lightlogic/twine-stories",
+    "commit": "9a1820c1030a322924d144225b48ba9969d307c2",
+    "retrievedAt": "2026-12-01T00:31:48.612521+00:00",
+    "verification": "All four passage bodies, the user stylesheet and the user JavaScript in the published HTML match the pinned original source after Tweego trims trailing newlines."
+  },
+  "license": {
+    "identifier": "CC0-1.0",
+    "name": "CC0 1.0 Universal",
+    "url": "https://github.com/lightlogic/twine-stories/blob/9a1820c1030a322924d144225b48ba9969d307c2/LICENSE",
+    "file": "upstream/LICENSE",
+    "scope": "Story texts, Twee source, CSS, JavaScript and build scripts are expressly covered by the author's README. The photograph is not included in this adaptation.",
+    "declarationFile": "upstream/README.md"
+  },
+  "runtimeLicense": {
+    "identifier": "BSD-2-Clause",
+    "author": "Thomas Michael Edwards",
+    "name": "SugarCube",
+    "version": "2.37.3",
+    "file": "LICENSE.runtime-BSD-2-Clause.txt",
+    "sha256": "bb227ad97f6422347e1e64ad9211d40215e92edf47940c1382973c2a27eb8b27",
+    "url": "https://raw.githubusercontent.com/klembot/twinejs/2c3b80144ba6f1fe9d8a4e5e11a2349ba55fc310/public/story-formats/sugarcube-2.37.3/LICENSE",
+    "notes": "The genuine compiled runtime and its embedded third-party notices remain byte-for-byte unchanged."
+  },
+  "adaptations": [
+    {
+      "type": "remove-photo-reference",
+      "passage": "droite",
+      "removed": "<img src=\"./include/door_input_house_entrance.jpg\" alt=\"A photo of a hallway and two doors\" />",
+      "replacement": "",
+      "reason": "The upstream README image-credit table contains placeholder author/source fields. This labelled text adaptation omits the photo and retains all other original narrative, CSS, JavaScript, passage names and IFID.",
+      "method": "Delete the single HTML-escaped occurrence of removed from the original HTML. No document or runtime reserialization."
+    }
+  ],
+  "originals": [
+    {
+      "file": "upstream/story.twee",
+      "url": "https://raw.githubusercontent.com/lightlogic/twine-stories/9a1820c1030a322924d144225b48ba9969d307c2/stories/HistoiresCouloirs/src/story.twee",
+      "sha256": "14b1e7a05ec98fc86025e218356391a90033eb34a3728599f458d028a097a890"
+    },
+    {
+      "file": "upstream/chap-couloirs.twee",
+      "url": "https://raw.githubusercontent.com/lightlogic/twine-stories/9a1820c1030a322924d144225b48ba9969d307c2/stories/HistoiresCouloirs/src/chap-couloirs.twee",
+      "sha256": "82ee2a027d126dad5bfb890ec430d7d876fcda70c10008d6c0ecc9d68f991663"
+    },
+    {
+      "file": "upstream/story.css",
+      "url": "https://raw.githubusercontent.com/lightlogic/twine-stories/9a1820c1030a322924d144225b48ba9969d307c2/stories/HistoiresCouloirs/src/css/story.css",
+      "sha256": "bc8a3426fb5afe97910c5e53c22ba2b61cdef800f3c4bfa71885d6869ee2b286"
+    },
+    {
+      "file": "upstream/01-config.js",
+      "url": "https://raw.githubusercontent.com/lightlogic/twine-stories/9a1820c1030a322924d144225b48ba9969d307c2/stories/HistoiresCouloirs/src/js/01-config.js",
+      "sha256": "4440793c0a2e6812ab209ef6f82de223cd80bad605e83693a259f5fc998f6b81"
+    },
+    {
+      "file": "upstream/LICENSE",
+      "url": "https://raw.githubusercontent.com/lightlogic/twine-stories/9a1820c1030a322924d144225b48ba9969d307c2/LICENSE",
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+    },
+    {
+      "file": "upstream/README.md",
+      "url": "https://raw.githubusercontent.com/lightlogic/twine-stories/9a1820c1030a322924d144225b48ba9969d307c2/README.md",
+      "sha256": "542b09e678998299319b2bd779074c77e246d3d30340cd516e2755e9b06ea750"
+    }
+  ],
+  "description": {
+    "da": "En kort fransk historie med to korridorer og en fælles afslutning. Importeret fra SugarCube; teksttilpasning uden originalens ene foto.",
+    "en": "A short French story with two corridors and a shared ending. Imported from SugarCube; a text adaptation without the original photograph."
+  }
+}

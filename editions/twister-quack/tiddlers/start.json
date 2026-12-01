@@ -1,0 +1,48 @@
+[
+  {
+    "title": "$:/SiteTitle",
+    "text": "Quack of Duckness · Twister"
+  },
+  {
+    "title": "$:/SiteSubtitle",
+    "text": "Historier med valg · Stories with choices"
+  },
+  {
+    "title": "$:/DefaultTiddlers",
+    "text": "[[Twister · Eksempel]]"
+  },
+  {
+    "title": "$:/theme",
+    "text": "$:/themes/huwiki/modern"
+  },
+  {
+    "title": "$:/state/sidebar",
+    "text": "no"
+  },
+  {
+    "title": "$:/themes/tiddlywiki/vanilla/metrics/storyleft",
+    "text": "24px"
+  },
+  {
+    "title": "$:/themes/tiddlywiki/vanilla/metrics/storyright",
+    "text": "24px"
+  },
+  {
+    "title": "$:/themes/tiddlywiki/vanilla/metrics/tiddlerwidth",
+    "text": "1280px"
+  },
+  {
+    "title": "Twister · Eksempel",
+    "type": "text/vnd.tiddlywiki",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\n<div class=\"twister-example-intro\"><p><strong>Quack of Duckness</strong> af Leon Arnott · engelsk · original Harlowe 3.2.2-afspiller.</p><p>Vælg <strong>Prøv</strong> for at spille eller <strong>Skriv</strong> for at læse og redigere kilden.</p><p>[[Kilde og licens|Twister · Om eksemplet]] · [[Twine-eksempler|Twister · Twine-eksempler]]</p></div>\n\n<%else%>\n\n<div class=\"twister-example-intro\"><p><strong>Quack of Duckness</strong> by Leon Arnott · English · original Harlowe 3.2.2 player.</p><p>Choose <strong>Play</strong> to read the story or <strong>Write</strong> to inspect and edit its source.</p><p>[[Source and license|Twister · Om eksemplet]] · [[Twine examples|Twister · Twine-eksempler]]</p></div>\n\n<%endif%>\n\n<$forge-story-studio story=\"33F6E26B-7ACB-4A44-8212-4DF5E247AFCE\"/>"
+  },
+  {
+    "title": "Twister · Om eksemplet",
+    "type": "text/vnd.tiddlywiki",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\n! Quack of Duckness\n\nAf Leon Arnott. En kort historie på engelsk, skrevet 22. august 2020, med otte passager og to slutninger.\n\nDenne wiki indeholder historien importeret fra dens [[originale Twine HTML|https://twine2.neocities.org/Quack_of_Duckness.html]]. Den oprindelige Harlowe 3.2.2-afspiller bevares sammen med scenekilde, CSS og JavaScript.\n\nI afsnittet ''Example stories'' i [[Leon Arnotts Harlowe-manual|https://twine2.neocities.org/#introduction_example-stories]] er eksemplernes historietekst og Harlowe-kode udtrykkeligt angivet som public domain. Selve Harlowe-motoren og dens biblioteker har egne licenser. Originalens indlejrede biblioteksmeddelelser bevares, og den komplette Harlowe 3.2.2-licenstekst er medtaget nedenfor.\n\n[[Åbn historien|Twister · Eksempel]] · [[Twine-eksempler|Twister · Twine-eksempler]]\n\n<%else%>\n\n! Quack of Duckness\n\nBy Leon Arnott. A short story in English, written on 22 August 2020, with eight passages and two endings.\n\nThis wiki contains the story imported from its [[original Twine HTML|https://twine2.neocities.org/Quack_of_Duckness.html]]. Its original Harlowe 3.2.2 player is preserved along with passage source, CSS and JavaScript.\n\nThe ''Example stories'' section of [[Leon Arnott’s Harlowe manual|https://twine2.neocities.org/#introduction_example-stories]] explicitly places the examples’ story text and Harlowe code in the public domain. The Harlowe engine and its libraries retain their own licenses. The original HTML keeps its embedded library notices, and the complete Harlowe 3.2.2 notice is included below.\n\n[[Open the story|Twister · Eksempel]] · [[Twine examples|Twister · Twine-eksempler]]\n\n<%endif%>\n\n!! Harlowe 3.2.2 · Zlib\n\n```text\nCopyright (c) 2015 Leon Arnott\n\nThis software is provided 'as-is', without any express or implied warranty. In\nno event will the authors be held liable for any damages arising from the use\nof this software.\n\nPermission is granted to anyone to use this software for any purpose, including\ncommercial applications, and to alter it and redistribute it freely, subject to\nthe following restrictions:\n\n1. The origin of this software must not be misrepresented; you must not claim\nthat you wrote the original software. If you use this software in a product, an\nacknowledgment in the product documentation would be appreciated but is not\nrequired.\n\n2. Altered source versions must be plainly marked as such, and must not be\nmisrepresented as being the original software.\n\n3. This notice may not be removed or altered from any source distribution.\n```\n",
+    "story-example-id": "twister-quack",
+    "author": "Leon Arnott",
+    "source": "https://twine2.neocities.org/Quack_of_Duckness.html",
+    "license": "Public domain — story text and macros"
+  }
+]

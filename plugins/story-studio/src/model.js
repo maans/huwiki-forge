@@ -46,9 +46,9 @@ function newPassage(name) {
   return {id:uid(),name:name || "Scene",text:"",tags:[],x:0,y:0,ending:false,image:"",choices:[]};
 }
 function newProject(title,language) {
-  language = language === "en" ? "en" : "da";
-  var p = newPassage(language === "da" ? "Begyndelsen" : "Beginning");
-  return {schema:SCHEMA,id:uid(),title:title || (language === "da" ? "Min historie" : "My story"),author:"",description:"",language:language,mode:"forge",format:"Forge",formatVersion:"1.0.0",start:p.id,variables:{},passages:[p],notes:"",stylesheet:"",script:"",metadata:{ifid:uid().toUpperCase()}};
+  language = language || "da";
+  var da = /^da(?:-|$)/i.test(language), p = newPassage(da ? "Begyndelsen" : "Beginning");
+  return {schema:SCHEMA,id:uid(),title:title || (da ? "Min historie" : "My story"),author:"",description:"",language:language,mode:"forge",format:"Forge",formatVersion:"1.0.0",start:p.id,variables:{},passages:[p],notes:"",stylesheet:"",script:"",metadata:{ifid:uid().toUpperCase()}};
 }
 function normalize(value) {
   if(!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Expected a story project");
@@ -58,7 +58,8 @@ function normalize(value) {
     str(p,k,k === "language" ? "da" : k === "mode" ? "forge" : k === "format" ? "Forge" : "");
   });
   if(!p.id) throw new Error("Story ID is missing");
-  if(["da","en"].indexOf(p.language) === -1) throw new Error("Unsupported story language");
+  // The story's language is independent of the editor's Danish/English UI.
+  if(!/^(?:[a-z]{2,8}|[ix])(?:-[a-z0-9]{1,8})*$/i.test(p.language)) throw new Error("Invalid story language tag");
   if(["forge","twine"].indexOf(p.mode) === -1) throw new Error("Unsupported story mode");
   object(p,"metadata"); object(p,"variables"); array(p,"passages");
   Object.keys(p.variables).forEach(function(k) { if(!k.trim()) throw new Error("Variable names cannot be empty"); scalar(p.variables[k],"Variable "+k); });

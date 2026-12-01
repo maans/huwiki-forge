@@ -16,9 +16,20 @@
 
 The UI follows TiddlyWiki's language. Initial story selection prefers a story matching that language; a story you select yourself stays selected. Changes in the workspace are recorded in the open wiki. They are not an automatic online backup.
 
+## Existing Twine stories to explore
+
+Open **Twine examples** from the workspace or sidebar. Each card opens a separate editable wiki; the main edition keeps its native lighthouse stories. Story text remains in its original language.
+
+| Example | What is included |
+| --- | --- |
+| [Quack of Duckness](https://forge.xn--mns-ula.dk/demo/?edition=twister-quack&lang=en), by Leon Arnott | A complete short English story, with eight passages and two endings. The imported HTML preserves its original Harlowe 3.2.2 runtime. Story text and macros are public domain under the statement in the author's [Example stories section](https://twine2.neocities.org/#introduction_example-stories). Engine notices are retained separately. |
+| [Histoire de couloirs · text adaptation](https://forge.xn--mns-ula.dk/demo/?edition=twister-couloirs&lang=en), by lightlogic | Four short French passages using SugarCube 2.37.3. One external photograph is omitted; original story text and choices are retained. The author's [CC0 statement](https://github.com/lightlogic/twine-stories/blob/9a1820c1030a322924d144225b48ba9969d307c2/LICENSE) covers story text and code; SugarCube retains its own license. |
+
+Each example links to its original source and a source/license page. Choose **Play** to read it, **Write** to inspect the imported source, and **Save wiki** to keep an editable copy. The two example editions share Twister's tools and gallery without including the main edition's seed stories.
+
 ## Pictures, presentations and animation
 
-Add an image in a native scene, or select **Content from the wiki**. **Create a presentation** opens Slideshow; **Create an animation** opens the AniMus project page. Choose a saved source and **Open original** when you want to edit it. The edition bundles Graph/Vis-Network, Slideshow/PasteUp, Theatre, CutOut, AniMus/ABC, SitePublisher, Story Studio and Story Formats, together with the theme and Danish localization listed in the [manifest](manifest.json).
+Add an image in a native scene, or select **Content from the wiki**. **Create a presentation** opens Slideshow; **Create an animation** opens the AniMus project page. Choose a saved source and **Open original** when you want to edit it. The edition bundles Graph/Vis-Network, Slideshow/PasteUp, CutOut, AniMus/ABC, SitePublisher, Story Studio and Story Formats, together with the theme and Danish localization listed in the [manifest](manifest.json).
 
 Existing plugins retain their original code and data formats. Twister's integrations live in its own Story Studio namespace, including the separate adapter that calls the existing publishing logic. The original creative tools remain available for editing their source projects.
 
@@ -57,9 +68,20 @@ The bundled runtime versions are **Harlowe 3.3.9**, **SugarCube 2.37.3** and **C
 
 Brugerfladen følger TiddlyWikis sprog. Første historie vælges om muligt på samme sprog; en historie, du selv har valgt, forbliver valgt. Ændringer bliver gemt i den åbne wiki. Det er ikke en automatisk sikkerhedskopi på nettet.
 
+### Eksisterende Twine-historier at gå på opdagelse i
+
+Åbn **Twine-eksempler** fra værkstedet eller sidepanelet. Hvert kort åbner sin egen redigerbare wiki; hovededitionen beholder de native fyrtårnshistorier. Historieteksten bevarer sit oprindelige sprog.
+
+| Eksempel | Indhold |
+| --- | --- |
+| [Quack of Duckness](https://forge.xn--mns-ula.dk/demo/?edition=twister-quack&lang=da), af Leon Arnott | En komplet kort historie på engelsk med otte passager og to slutninger. Importeret HTML bevarer den originale Harlowe 3.2.2-afspiller. Historietekst og makroer er public domain ifølge forfatterens [Example stories-afsnit](https://twine2.neocities.org/#introduction_example-stories). Motorens egne licensmeddelelser bevares. |
+| [Histoire de couloirs · teksttilpasning](https://forge.xn--mns-ula.dk/demo/?edition=twister-couloirs&lang=da), af lightlogic | Fire korte franske passager med SugarCube 2.37.3. Ét eksternt foto er udeladt; original historietekst og valg bevares. Forfatterens [CC0-erklæring](https://github.com/lightlogic/twine-stories/blob/9a1820c1030a322924d144225b48ba9969d307c2/LICENSE) omfatter historietekst og kode; SugarCube beholder sin egen licens. |
+
+Eksemplerne linker til originalkilden og en side med kilde- og licensoplysninger. Vælg **Prøv** for at læse, **Skriv** for at undersøge den importerede kilde og **Gem wiki** for at beholde en redigerbar kopi. De to eksempel-editions deler Twisters værktøjer og galleri uden at indlæse hovededitionens starthistorier.
+
 ### Billeder, præsentationer og animation
 
-Tilføj et billede i en native scene, eller vælg **Indhold fra wikien**. **Lav en præsentation** åbner Slideshow, og **Lav en animation** åbner AniMus-projektsiden. Vælg en gemt kilde, og brug **Åbn originalen** til at redigere. Editionen samler Graph/Vis-Network, Slideshow/PasteUp, Theatre, CutOut, AniMus/ABC, SitePublisher, Story Studio og Story Formats samt tema og dansk oversættelse; det præcise udvalg står i [manifestet](manifest.json).
+Tilføj et billede i en native scene, eller vælg **Indhold fra wikien**. **Lav en præsentation** åbner Slideshow, og **Lav en animation** åbner AniMus-projektsiden. Vælg en gemt kilde, og brug **Åbn originalen** til at redigere. Editionen samler Graph/Vis-Network, Slideshow/PasteUp, CutOut, AniMus/ABC, SitePublisher, Story Studio og Story Formats samt tema og dansk oversættelse; det præcise udvalg står i [manifestet](manifest.json).
 
 Eksisterende plugins beholder deres oprindelige kode og dataformater. Twisters forbindelser ligger i Story Studios eget navnerum, inklusive den særskilte adapter, som bruger den eksisterende udgivelseslogik. Originalværktøjerne bruges fortsat til at redigere deres kildeprojekter.
 

@@ -49,6 +49,24 @@ function nativePayload(output){
  assert.ok(match,'a native reader includes editable story data');return JSON.parse(match[1]);
 }
 
+test('story languages survive native storage and export independently of the editor UI',()=>{
+ for(const language of ['fr','en-GB','da-DK','zh-Hant']){
+  const project=model.newProject('Original story',language);
+  assert.equal(model.normalize(project).language,language);
+  const rows=model.toTiddlers(project),stored=model.fromWiki(wiki(rows),model.storyTitle(project.id));
+  assert.equal(stored.language,language);
+  const output=publisher.publish(stored,wiki());
+  assert.ok(output.includes('<html lang="'+language+'">'));
+  assert.equal(nativePayload(output).language,language);
+  assert.equal(interop.parseTwee(interop.exportTwee(project)).project.language,language);
+  const imported=interop.parseTwee(':: StoryTitle\nAn imported story\n\n:: Start\nA beginning.').project;
+  imported.language=language;
+  assert.equal(interop.parseTwee(interop.exportTwee(imported)).project.language,language);
+ }
+ const invalid=model.newProject('Invalid');invalid.language='fr" onclick="alert(1)';
+ assert.throws(()=>model.normalize(invalid),/Invalid story language tag/);
+});
+
 test('native choices apply conditions and effects; back and restart restore the complete state',()=>{
  const p=story(),s=reader.createSession(p),initial=plain(s.state());
  assert.equal(s.choices().length,2);

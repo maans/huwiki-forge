@@ -31,9 +31,9 @@ tests remain disabled. Twister's DOM checks were enabled with **jsdom 26.1.0**.
 | Checkout | Tests | Passed | Failed | Skipped |
 | --- | ---: | ---: | ---: | ---: |
 | Unchanged base commit | 950 | 914 | 25 | 11 |
-| Twister change | 1,002 | 966 | 25 | 11 |
+| Twister change, including imported examples | 1,013 | 977 | 25 | 11 |
 
-The failing test names are identical in both checkouts. **All 52 added tests
+The failing test names are identical in both checkouts. **All 63 added tests
 pass; no additional failure is introduced.** Existing failures concern ABC
 source/distribution expectations, missing Repertoire catalogue presentation,
 ForgeShare server checks in this environment, and PDF Publisher metadata and
@@ -52,6 +52,17 @@ its child scene and embedded recording.
 Assembler tests build the real edition, check dependency closure and shadow
 conflicts, remove all example tiddlers, and verify that native writing and
 publication remain available after removing media tools and Twine runtimes.
+
+Two actual imported stories have separate editable example editions:
+**Quack of Duckness** (Leon Arnott, Harlowe 3.2.2) and **Histoire de couloirs**
+(lightlogic, SugarCube 2.37.3, labelled text adaptation without one photograph).
+Their checks verify pinned originals, rights evidence, reproducible inert import,
+passage/CSS/JavaScript preservation, original runtime bytes outside story data,
+HTML/Twee round trips, and both routes to each story's endings. Both examples
+also assemble in Danish and English UI modes while preserving their own story
+language. A combined-wiki check stores both alongside the two native stories
+and verifies that editing one leaves the other three unchanged.
+See [source and reproduction details](twister-examples.md).
 
 The genuine SugarCube, Harlowe and Chapbook engines also start and follow links
 in a simulated opaque-origin document. SugarCube Back is checked. Chapbook's
@@ -72,11 +83,14 @@ npm install --prefix /tmp/twister-test-tools --ignore-scripts jsdom@26.1.0
 node scripts/build-story-formats.mjs --check
 node scripts/build-story-studio.mjs --check
 FORGE_STORY_DOM_MODULE=/tmp/twister-test-tools/node_modules/jsdom/lib/api.js \
-  node --test tests/story-interop.test.mjs tests/story-reader.test.mjs \
-  tests/story-formats.test.mjs tests/story-preview.test.mjs \
-  tests/story-publisher.test.mjs tests/site-publisher-api.test.mjs \
-  tests/twister-edition.test.mjs
+  node scripts/import-twine-examples.mjs --check
+FORGE_STORY_DOM_MODULE=/tmp/twister-test-tools/node_modules/jsdom/lib/api.js \
+  node --test tests/story-*.test.mjs tests/twister-*.test.mjs \
+  tests/site-publisher-api.test.mjs
 ```
+
+The dedicated `Verify Twister stories and imports` workflow runs these DOM checks
+with the pinned build-only tooling; they are not silently skipped in that job.
 
 ## Browser and device acceptance
 
@@ -92,7 +106,7 @@ eget navnerum og en egen udgivelsesadapter. Der er ikke fundet titelkollisioner
 med de oprindelige pakker, og adapteren ændrer ikke den levende wikis globale
 objekt.
 
-Alle 52 nye tests består. Den samlede testkørsel har de samme 25 fejl som en
+Alle 63 nye tests består. Den samlede testkørsel har de samme 25 fejl som en
 separat, uændret checkout af base-committen. De eksisterende plugins er ikke
 rettet for at skjule disse baseline-fejl. Browserlayout, download, gemning og
 fysisk iPad-brug skal afprøves og beskrives særskilt fra Node/DOM-testene.
