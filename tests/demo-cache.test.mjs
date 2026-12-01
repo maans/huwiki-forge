@@ -23,21 +23,25 @@ test("public demos fetch registry and frequently updated Edition packages withou
  assert.match(pageHtml,/\.\/demo\.mjs\?v=score-print-20261123/);
 });
 
-test("a stale browser-cached Repertoire package cannot conflict with a fresh Forge registry",async()=>{
+for(const [id,edition] of [
+ ["repertoire","silba-atno-repertoire"],
+ ["story-studio","twister-library"],
+ ["story-formats","twister"]
+]) test("a cached "+id+" package cannot conflict with a fresh Forge registry",async()=>{
  const start=source.indexOf("const fetchFreshEditionManifest=");
  const end=source.indexOf("\n\nlet blobUrl;",start);
  assert.ok(start>=0&&end>start,"locate the actual browser fetch policy");
  const calls=[];
  const host="https://forge.xn--mns-ula.dk";
- const location={href:host+"/demo/?edition=silba-atno-repertoire",origin:host};
- const outdated={title:"$:/plugins/huwiki/repertoire",version:"0.1.3-beta.1"};
+ const location={href:host+"/demo/?edition="+edition,origin:host};
+ const outdated={title:"$:/plugins/huwiki/"+id,version:"0.1.3-beta.1"};
  const newest={title:outdated.title,version:"0.1.3-beta.2"};
  const registry={items:[{fields:{title:outdated.title,version:newest.version}}]};
  const request=(resource,options={})=>{
   const url=new URL(resource,location.href);
   calls.push({url:url.href,options});
   if(url.pathname.endsWith("/library/plugins/registry.json"))return Promise.resolve({ok:true,json:async()=>registry});
-  if(url.pathname.endsWith("/plugins/repertoire/dist/plugin.json")){
+  if(url.pathname.endsWith("/plugins/"+id+"/dist/plugin.json")){
    return Promise.resolve({ok:true,json:async()=>options.cache==="no-store"?newest:outdated});
   }
   return Promise.resolve({ok:true,json:async()=>({})});
@@ -47,7 +51,7 @@ test("a stale browser-cached Repertoire package cannot conflict with a fresh For
  const fetchTest=context.fetchTest;
  const [registryResponse,packageResponse]=await Promise.all([
   fetchTest(host+"/library/plugins/registry.json"),
-  fetchTest(host+"/plugins/repertoire/dist/plugin.json")
+  fetchTest(host+"/plugins/"+id+"/dist/plugin.json")
  ]);
  const [published,bundled]=await Promise.all([registryResponse.json(),packageResponse.json()]);
  assert.equal(published.items[0].fields.version,bundled.version);
