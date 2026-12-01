@@ -20,7 +20,7 @@ All public Editions are tests. A passing automated test does not prove that the 
 ## Implementation and historical sources / tekniske og historiske kilder
 
 - **Current technical descriptions:** [Creative Editions](creative-editions.md), [publishers](publishers.md), [plugin structure](plugin-standard.md), [Shop](shop-migration.md) and [InstantWiki](instantwiki-migration.md). Their version-specific test notes may date from different days.
-- **Twister architecture and reuse:** [Story Studio](../plugins/story-studio/README.md), [bundled story runtimes](../plugins/story-formats/README.md), [imported Twine examples](twister-examples.md) and the [Forge reuse audit (Danish)](twister-reuse-audit.md).
+- **Twister architecture and reuse:** [Story Studio](../plugins/story-studio/README.md), [story library](twister-library.md), [bundled story runtimes](../plugins/story-formats/README.md), [imported Twine examples](twister-examples.md) and the [Forge reuse audit (Danish)](twister-reuse-audit.md).
 - **Ongoing migration notes:** [migration status](migration-status.md), [legacy SitePublisher audit](site-publisher-legacy-audit.md) and [Tegne migration](tegne-migration.md). Read their dates and open issues before treating statements as current.
 - **Historical planning snapshots:** [project plan v0.3](projektplan-v0.3.md), [OAuthLab transfer inventory](oauthlab-transfer-inventory.md) and [initial HUWiki source analysis](huwiki-source-analysis.md). They record earlier decisions and gaps; the latest public workflow is described in the instructions above.
 

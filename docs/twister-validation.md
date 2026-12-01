@@ -1,5 +1,38 @@
 # Twister integration validation
 
+## Story library release · 0.2.0 · 2026-12-01
+
+The [story library](twister-library.md) adds a dated offline catalogue of 3,440
+IFDB entries, two direct import examples, persistent bookmarks and deliberate
+file/URL import. All added code remains inside Story Studio. A comparison with
+published commit `39e0d747bb130fc4d0e1044137c4a4cbb757387f` finds no changes to any
+other plugin, theme, language, core, assembler or demo-loader file.
+
+The final focused run is **103 passed, 0 failed, 0 skipped**, including the
+original 70 checks and 33 library checks. It exercises real TiddlyWiki
+serialization, both actual example runtimes, the direct library edition,
+catalogue refresh failures, bookmark ownership, keyboard focus, literal
+untrusted labels, preserved provenance, fresh import IDs, edits made while an
+import is loading, conflicts, cancelled downloads and two concurrently open
+editor/library widgets. The final regression specifically keeps an active
+library import panel intact when another widget changes the current story.
+
+The full source comparison immediately before that final one-test follow-up
+used the same file selection and jsdom tooling in a clean baseline worktree:
+
+| Checkout | Tests | Passed | Failed | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| Published baseline `39e0d747` | 1,020 | 984 | 25 | 11 |
+| Library implementation, before final one-test follow-up | 1,052 | 1,016 | 25 | 11 |
+
+The failed-test name multisets are exactly identical. No existing plugin was
+changed to hide those failures. Reproducible Story Studio/Story Formats builds,
+example import checks, catalogue checksum validation, the Forge homepage check
+and authored whitespace checks pass. Browser interaction and physical iPad
+behavior are separate from this Node/DOM evidence.
+
+---
+
 **2026-12-01 · base commit `f6c2a11fdb3f0f39e4a40e90df4369d8e2642601`**
 
 This records automated integration evidence for the first Twister Edition. The
