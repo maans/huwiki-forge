@@ -10,6 +10,13 @@ templates, source metadata, license notices and import conflict handling.
 The curated imports open as separate projects using the existing Twine HTML
 and Twee parsers.
 
+A Chromium run imported, played and exported The Basics of TBC, Setting and
+Showing Variables in Chapbook, and Keep of the Mad Wizard using the library.
+It also opened and exported an imported copy of the Spring Thing HTML of
+One King to Loot them All. The Spectrap's original Twine HTML imported as
+editable source, but its Harlowe 1.2.2 reader did not render in the sandboxed
+preview. Its catalogue card links to the original and the source.
+
 ## Original editions and plugins
 
 All 45 plugin and theme packages in the base registry remain byte-for-byte
