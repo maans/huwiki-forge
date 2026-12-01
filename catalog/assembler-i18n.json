@@ -204,6 +204,16 @@
         "description": "Play and edit the text adaptation of lightlogic's French SugarCube story."
       }
     },
+    "repertoire": {
+      "da": {
+        "name": "Repertoire Edition",
+        "description": "Byg en orkesterwiki med egen forside, nodeimport og sætlister."
+      },
+      "en": {
+        "name": "Repertoire Edition",
+        "description": "Build an orchestra wiki with a front page, score import and set lists."
+      }
+    },
     "twister-library": {
       "da": {
         "name": "Twister · Historiebibliotek",

@@ -88,7 +88,9 @@
       "manifest": "../editions/twister-library/manifest.json",
       "description": "Open the same independent Twister writing studio at its searchable story library.",
       "home": {
-        "hidden": true,
+        "order": "01.61",
+        "labelDa": "Twister",
+        "labelEn": "Twister",
         "headingDa": "Twister · Historiebibliotek",
         "headingEn": "Twister · Story library",
         "descriptionDa": "Søg i kataloget, gem historier til senere, og importér en kopi i dit eget værksted.",
