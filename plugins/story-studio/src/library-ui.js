@@ -59,59 +59,12 @@ exports.render = function(owner, parent) {
       if(!destroyed && button.isConnected) button.disabled = false;
     });
   }
-  function fileImport(actions, entry) {
-    var button = owner.button(actions, tr("Importér fra fil eller link", "Import from file or link"), function() {
-      panel.hidden = !panel.hidden;
-      button.setAttribute("aria-expanded", String(!panel.hidden));
-      if(!panel.hidden) local.focus();
-    }, "fs-secondary fs-library-import-file");
-    button.setAttribute("aria-expanded", "false");
-    var panel = owner.el("div", "fs-library-import-panel", null, actions);
-    panel.hidden = true;
-    owner.el("p", "", tr("Hent historiens Twine-HTML eller Twee-kilde hos udgiveren. Kontrollér licensen før genudgivelse.", "Get the story’s Twine HTML or Twee source from the publisher. Check its license before republishing."), panel);
-    var file = owner.el("input", "fs-file-input", null, panel);
-    file.type = "file";
-    file.accept = ".html,.htm,.twee,.tw";
-    var local = owner.button(panel, tr("Vælg historiefil", "Choose story file"), function() {
-      file.click();
-    }, "fs-secondary");
-    var feedback = owner.el("p", "fs-library-import-feedback", "", panel);
-    feedback.setAttribute("role", "status");
-    file.addEventListener("change", async function() {
-      var chosen = file.files && file.files[0];
-      if(!chosen || destroyed) return;
-      local.disabled = true;
-      feedback.textContent = tr("Læser historien…", "Reading the story…");
-      var imported = await owner.importStory(chosen, entry);
-      file.value = "";
-      local.disabled = false;
-      if(!imported && !destroyed) feedback.textContent = owner._error || "";
-    });
-    var form = owner.el("form", "fs-library-import-url", null, panel);
-    var label = owner.el("label", "fs-field", null, form);
-    owner.el("span", "fs-label", tr("Direkte link til historiefilen", "Direct story-file URL"), label);
-    var url = owner.el("input", "fs-input", null, label);
-    url.type = "url";
-    url.required = true;
-    url.placeholder = "https://…";
-    var submit = owner.el("button", "fs-button fs-secondary", tr("Hent og importér", "Fetch and import"), form);
-    submit.type = "submit";
-    form.addEventListener("submit", async function(event) {
-      event.preventDefault();
-      if(destroyed || submit.disabled) return;
-      submit.disabled = true;
-      feedback.textContent = tr("Henter historien…", "Fetching the story…");
-      var imported = await owner.importLibraryUrl(url.value.trim(), entry);
-      submit.disabled = false;
-      if(!imported && !destroyed) feedback.textContent = owner._error || "";
-    });
-  }
   var intro = owner.el("div", "fs-library-intro", null, root);
   var introCopy = owner.el("div", "fs-library-intro-copy", null, intro);
   owner.el("h2", "", tr("Historiebibliotek", "Story library"), introCopy);
-  owner.el("p", "fs-library-lead", tr("Find en historie, læs originalen, og gem den til senere. Importér et gennemgået eksempel direkte, eller brug en historiefil fra udgiveren.", "Find a story, read the original, and save it for later. Import a reviewed example directly or use a story file from its publisher."), introCopy);
+  owner.el("p", "fs-library-lead", tr("Historier mærket Klar til import kan åbnes som redigerbare kopier med ét klik. Brug læselinket ved de øvrige historier.", "Stories marked Ready to import open as editable copies in one click. Use the reading link for other stories."), introCopy);
   var demo = catalog.entries.find(function(entry) { return entry.id === "example:quack"; });
-  if(demo) {
+  if(demo && library.canImport(owner.wiki, demo)) {
     var exampleButton = owner.button(intro, tr("Prøv et eksempel", "Try an example"), function() {
       runExample(exampleButton, demo, "play");
     }, "fs-secondary fs-library-example-button");
@@ -200,9 +153,10 @@ exports.render = function(owner, parent) {
   link(sources, tr("IF Archive · kilder", "IF Archive · sources"), "https://ifarchive.org/indexes/if-archive/games/source/twine/");
 
   function renderCard(entry, savedIds) {
+    var canImport = library.canImport(owner.wiki, entry);
     var card = owner.el("article", "fs-library-card" + (entry.source === "example" ? " fs-library-example" : ""), null, results);
     var eyebrow = owner.el("div", "fs-library-card-top", null, card);
-    owner.el("span", "fs-library-source", entry.example ? tr("Klar til import", "Ready to import") : entry.source === "example" ? tr("Kilde med licens", "Licensed source") : "IFDB", eyebrow);
+    owner.el("span", "fs-library-source", canImport ? tr("Klar til import", "Ready to import") : entry.source === "example" ? tr("Kilde med licens", "Licensed source") : "IFDB", eyebrow);
     if(entry.published) owner.el("span", "fs-library-year", String(entry.published).slice(0, 4), eyebrow);
     owner.el("h3", "fs-library-title", entry.title, card);
     owner.el("p", "fs-library-author", entry.author || tr("Forfatter ikke oplyst", "Author not listed"), card);
@@ -241,13 +195,10 @@ exports.render = function(owner, parent) {
     }, "fs-quiet fs-library-save");
     updateSaveButton(saveButton, savedIds.has(entry.id));
     cardBindings.push({id:entry.id, button:saveButton});
-    if(entry.example && (owner.wiki.getTiddler(library.BASE + "library/files/" + entry.example) ||
-        owner.wiki.getTiddler(library.BASE + "library/examples/" + entry.example))) {
+    if(canImport) {
       var copyButton = owner.button(actions, tr("Importér en kopi", "Import a copy"), function() {
         runExample(copyButton, entry);
       }, "fs-secondary fs-library-import-button");
-    } else {
-      fileImport(actions, entry);
     }
   }
   function updateSaveButton(button, saved) {
@@ -266,6 +217,7 @@ exports.render = function(owner, parent) {
     var entries = catalog.entries.slice();
     var knownIds = new Set(entries.map(function(entry) { return entry.id; }));
     saved.forEach(function(entry) { if(!knownIds.has(entry.id)) { entries.push(entry); knownIds.add(entry.id); } });
+    if(state.source === "ready") entries = entries.filter(function(entry) { return library.canImport(owner.wiki, entry); });
     var page = library.search(entries, {
       query:state.query, source:state.source, savedOnly:state.savedOnly,
       language:state.language, format:state.format,

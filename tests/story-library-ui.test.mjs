@@ -143,22 +143,24 @@ test('the example import button creates a distinct copy while preserving runtime
  }finally{f.close();}
 });
 
-test('IFDB cards offer file import and conditional reuse cards explain their terms',domOptions,()=>{
+test('external cards keep reading links without offering an import they cannot perform',domOptions,()=>{
  const f=fixture();
  try{
   f.openLibrary();
   assert.ok(f.card(ifdbEntry.title).querySelector('a[href^="https://ifdb.org/"]'));
   const ifdbCard=f.card(ifdbEntry.title);
   assert.equal(ifdbCard.querySelector('.fs-library-import-button'),null);
-  f.button('Import from file or link',ifdbCard).click();
-  assert.equal(ifdbCard.querySelector('.fs-library-import-panel').hidden,false);
-  assert.ok(f.button('Choose story file',ifdbCard));
+  assert.equal(ifdbCard.querySelector('.fs-library-import-file'),null);
+  assert.equal(ifdbCard.querySelector('.fs-library-import-panel'),null);
+  assert.equal(ifdbCard.querySelector('input[type="file"],input[type="url"]'),null);
+  assert.ok(f.button('Import'));
   const query=f.document.querySelector('.fs-library-search input[type="search"]');
   f.type(query,'One King to Loot');
   const card=f.card('One King to Loot them All');
   assert.match(card.textContent,/Noncommercial use only/);
   assert.match(card.querySelector('.fs-library-rights a').href,/creativecommons/);
   assert.equal(card.querySelector('.fs-library-import-button'),null);
+  assert.equal(card.querySelector('.fs-library-import-file'),null);
  }finally{f.close();}
 });
 
@@ -286,21 +288,17 @@ test('Try an example opens Quack of Duckness in Play in one click',domOptions,as
  } finally {f.close();}
 });
 
-test('file import from search keeps its listing without assigning the listing license to the file',domOptions,async()=>{
+test('the toolbar imports an own file without assigning the displayed catalog entry or its license',domOptions,async()=>{
  const entry=exampleEntries.find(x=>x.id==='example:one-king');
  const f=fixture({entries:[entry]});
  try {
   f.openLibrary();
-  const card=f.card(entry.title);
-  f.button('Import from file or link',card).click();
-  const input=card.querySelector('input[type="file"]');
+  const input=f.editor.importFile;
   Object.defineProperty(input,'files',{value:[{name:'door.twee',text:async()=>twee}]});
   input.dispatchEvent(new f.dom.window.Event('change'));
   await settle();
   assert.equal(f.stored().title,'An imported door');
-  assert.equal(f.stored().metadata.library.id,entry.id);
-  assert.equal(f.stored().metadata.library.license,'');
-  assert.equal(f.stored().metadata.library.sourceUrl,entry.sourceUrl);
+  assert.equal(f.stored().metadata.library,undefined);
   assert.equal(f.editor.tab,'write');
  } finally {f.close();}
 });
@@ -314,13 +312,24 @@ test('a direct Twee URL keeps the result provenance and the final download addre
    return {ok:true,headers:new Headers(),url:'https://stories.example/download/123',text:async()=>twee};
   };
   f.openLibrary();
-  const card=f.card(ifdbEntry.title);
-  f.button('Import from file or link',card).click();
-  card.querySelector('input[type="url"]').value='https://stories.example/file.twee';
-  card.querySelector('form').dispatchEvent(new f.dom.window.Event('submit',{cancelable:true}));
-  await settle();
+  assert.equal(await f.editor.importLibraryUrl('https://stories.example/file.twee',ifdbEntry),true);
   assert.equal(f.stored().title,'An imported door');
   assert.equal(f.stored().metadata.library.id,ifdbEntry.id);
   assert.equal(f.stored().metadata.library.downloadUrl,'https://stories.example/download/123');
+ } finally {f.close();}
+});
+
+test('a missing bundled file gets neither an import button nor a Ready to import label',domOptions,()=>{
+ const f=fixture();
+ try {
+  const entry=exampleEntries.find(x=>x.example==='tbc');
+  f.wiki.deleteTiddler(base+'library/files/tbc');
+  f.openLibrary();
+  const card=f.card(entry.title);
+  assert.equal(card.querySelector('.fs-library-import-button'),null);
+  assert.doesNotMatch(card.textContent,/Ready to import/);
+  f.select(f.document.querySelector('.fs-library-search select'),'ready');
+  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'4 stories');
+  assert.equal(f.document.querySelectorAll('.fs-library-import-button').length,4);
  } finally {f.close();}
 });

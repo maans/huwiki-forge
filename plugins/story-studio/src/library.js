@@ -51,6 +51,11 @@ function normalizeEntry(entry) {
   if(entry.source === "example" && typeof entry.example === "string" && /^[a-z\d][a-z\d-]{0,63}$/.test(entry.example)) result.example = entry.example;
   return result;
 }
+function canImport(wiki, entry) {
+  if(!entry || entry.source !== "example" || !entry.example || !entry.license) return false;
+  return !!(wiki.getTiddlerText(BASE + "library/files/" + entry.example, "") ||
+    wiki.getTiddlerText(BASE + "library/examples/" + entry.example, ""));
+}
 function readCatalog(wiki) {
   var raw = wiki.getTiddlerText(CATALOG_TITLE, "");
   if(!raw) return {schema:CATALOG_SCHEMA, updated:"", count:0, source:{name:"IFDB", url:"https://ifdb.org/", query:"system:Twine"}, entries:[]};
@@ -197,6 +202,7 @@ exports.SAVED_PREFIX = SAVED_PREFIX;
 exports.BOOKMARK_SCHEMA = BOOKMARK_SCHEMA;
 exports.safeUrl = safeUrl;
 exports.normalizeEntry = normalizeEntry;
+exports.canImport = canImport;
 exports.readCatalog = readCatalog;
 exports.search = search;
 exports.savedTitle = savedTitle;

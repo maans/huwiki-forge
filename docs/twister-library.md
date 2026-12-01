@@ -13,10 +13,11 @@ with an unspecified format or language remains discoverable under **All**.
 Bookmarks are stored in the current wiki and travel with **Save wiki**.
 
 **Open on IFDB** links to the catalogue entry, where the reader can find links
-to the publisher and downloads. **Import from file or link** accepts a local
-story file or a direct Twine HTML or Twee URL from a host that allows browser
-downloads. It keeps the selected catalogue entry as provenance. The file
-keeps its own notices and terms. **Sources with a license** shows entries with
+to the publisher and downloads. Cards only offer **Import a copy** when the
+reviewed story file is included and the button can import that exact story
+directly. External listings keep their reading/source links and bookmarks;
+they do not offer a generic file picker as if it imported the listed story.
+**Sources with a license** shows entries with
 reviewed reuse terms. **Ready for direct import** shows copies included with
 the plugin. The general **Import** toolbar button accepts a local Twine HTML
 or Twee file. Check the author's reuse terms before sharing a copy.
