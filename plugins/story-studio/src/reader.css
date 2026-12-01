@@ -11,7 +11,7 @@
 .classroom-reader .reader-fullscreen{margin-left:auto}
 .classroom-reader .reader-motion{border:1px solid var(--line)!important}
 .classroom-reader .collection-home{color:var(--ink);font-weight:750;text-decoration:none;margin-right:auto;font-size:14px;display:inline-flex;align-items:center;gap:10px}
-.classroom-reader .collection-home:before{content:'↖';font-size:24px;color:var(--accent)}
+.classroom-reader .collection-home:before{content:'';display:block;width:9px;height:9px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 3px;color:var(--accent)}
 .classroom-reader #reader-status:empty{display:none}
 .classroom-reader #reader-status{max-width:1600px;padding:8px clamp(18px,3vw,48px)}
 .classroom-reader .classroom-scene{max-width:1600px;margin:0 auto;padding:clamp(20px,2.4vw,36px) clamp(18px,3vw,48px) 28px;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.5fr);gap:clamp(28px,3.8vw,60px);align-items:start}
@@ -36,6 +36,7 @@
 .classroom-reader .try-another{border:0;background:var(--deep);color:#fffaf0;font-weight:650;border-radius:6px;padding:15px 20px;font-size:18px}
 .classroom-reader .try-another:hover{background:var(--accent)}
 .classroom-reader .reader-credit{max-width:1600px;padding:0 clamp(18px,3vw,48px) 24px;color:#74817a;font-size:11px;letter-spacing:.05em}
+.classroom-reader .reader-credit a{color:inherit;text-underline-offset:3px}
 .classroom-reader button:focus-visible,.classroom-reader a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .classroom-reader button[hidden]{display:none}
 @keyframes story-drift{from{transform:scale(1)}to{transform:scale(1.035)}}
