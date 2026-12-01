@@ -21,7 +21,7 @@ All Editions are **test versions**; a working automated test does not mean every
 | Edition | What it is for |
 | --- | --- |
 | **Demo** | A small wiki for trying editing and saving. |
-| **[Twister](editions/twister/README.md)** | Write, map, play and publish branching stories, with optional Twine/Twee exchange. Working name. |
+| **[Twister](editions/twister/README.md)** | Write, map, play and publish branching stories; discover and import stories in the [library](docs/twister-library.md), with optional Twine/Twee exchange. Working name. |
 | **HUPedia** | Editable articles, fact boxes and bilingual article views. |
 | **Music** | ABC notation, playback, a mixer, teaching examples and MuseScore-to-ABC import. |
 | **AI** | OpenAI, Claude, Gemini and local models; manual sessions or approved ForgeShare Vault, including screenshot analysis. |

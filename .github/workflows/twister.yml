@@ -12,6 +12,7 @@ on:
       - 'fixtures/twine-examples/**'
       - 'scripts/build-story-*.mjs'
       - 'scripts/import-twine-examples.mjs'
+      - 'scripts/update-story-library.mjs'
       - 'tests/story-*.test.mjs'
       - 'tests/twister-*.test.mjs'
       - 'tests/site-publisher-api.test.mjs'
@@ -30,6 +31,7 @@ on:
       - 'fixtures/twine-examples/**'
       - 'scripts/build-story-*.mjs'
       - 'scripts/import-twine-examples.mjs'
+      - 'scripts/update-story-library.mjs'
       - 'tests/story-*.test.mjs'
       - 'tests/twister-*.test.mjs'
       - 'tests/site-publisher-api.test.mjs'
@@ -56,6 +58,7 @@ jobs:
           FORGE_STORY_DOM_MODULE: ${{ runner.temp }}/twister-tools/node_modules/jsdom/lib/api.js
         run: |
           node scripts/build-story-formats.mjs --check
+          node scripts/update-story-library.mjs --check
           node scripts/build-story-studio.mjs --check
           node scripts/import-twine-examples.mjs --check
           git diff --check
