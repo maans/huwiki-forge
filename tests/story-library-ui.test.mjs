@@ -9,6 +9,7 @@ const plain=value=>JSON.parse(JSON.stringify(value));
 const tw=require('tiddlywiki').TiddlyWiki();tw.boot.argv=['--output','.'];
 await new Promise(resolve=>tw.boot.boot(resolve));
 const sources=Object.fromEntries(await Promise.all(['model','interop','reader','publisher','preview','library','library-ui','editor'].map(async name=>[base+name+'.js',await readFile(new URL('../plugins/story-studio/src/'+name+'.js',import.meta.url),'utf8')])));
+const readerCss=await readFile(new URL('../plugins/story-studio/src/reader.css',import.meta.url),'utf8');
 const fullCatalog=JSON.parse(await readFile(new URL('../plugins/story-studio/data/library-catalog.json',import.meta.url),'utf8'));
 const examples=Object.fromEntries(await Promise.all([['quack','twister-quack'],['couloirs','twister-couloirs']].map(async([id,edition])=>[id,await readFile(new URL('../editions/'+edition+'/tiddlers/story.json',import.meta.url),'utf8')])));
 const bundledFiles=Object.fromEntries(await Promise.all(['tbc.html','chapbook-variables.twee','mad-wizard.html'].map(async filename=>[filename,await readFile(new URL('../fixtures/twine-library/'+filename,import.meta.url),'utf8')])));
@@ -27,6 +28,7 @@ function fixture(options={}){
   const row=tw.wiki.getTiddler(title);if(row)wiki.addTiddler(row);
  }
  wiki.readPluginInfo();wiki.registerPluginTiddlers('plugin');wiki.unpackPluginTiddlers();
+ wiki.addTiddler({title:base+'reader.css',type:'text/plain',text:readerCss});
  wiki.addTiddler({title:'$:/language',text:options.da?'$:/languages/da-DK':'$:/languages/en-GB'});
  wiki.addTiddler({title:base+'library/catalog',type:'application/json',text:JSON.stringify({...fullCatalog,entries:options.entries||testEntries})});
  for(const [id,text] of Object.entries(examples))wiki.addTiddler({title:base+'library/examples/'+id,type:'application/json',text});
@@ -63,6 +65,20 @@ function fixture(options={}){
 }
 function deferred(){let resolve,reject;const promise=new Promise((res,rej)=>{resolve=res;reject=rej;});return {promise,resolve,reject};}
 async function settle(){await new Promise(resolve=>setImmediate(resolve));}
+
+test('reading a bundled library story keeps the draft intact and copies only on request',domOptions,async()=>{
+ const f=fixture();
+ try{
+  const before=JSON.stringify(f.stored());f.openLibrary();
+  f.card('Histoire de couloirs').querySelector('.fs-library-read-button').click();await settle();
+  assert.equal(f.model.listStories(f.wiki).length,1);assert.equal(f.editor.storyTitle,f.originalTitle);
+  const dialog=f.document.querySelector('dialog');assert.ok(dialog);assert.match(dialog.querySelector('iframe').srcdoc,/Histoire de couloirs/);
+  f.button('Make your own copy',dialog).click();await settle();
+  assert.equal(f.model.listStories(f.wiki).length,2);assert.equal(f.stored().title,'Histoire de couloirs');
+  assert.equal(f.stored().metadata.library.id,'example:couloirs');
+  assert.equal(JSON.stringify(f.stored(f.originalTitle)),before);assert.equal(f.editor.tab,'write');
+ }finally{f.close();}
+});
 
 test('live library search retains input focus and caret while source and saved filters update results',domOptions,()=>{
  const f=fixture();
@@ -268,23 +284,28 @@ test('closing the library before a queued example action runs prevents an unexpe
  try{
   const before=f.model.listStories(f.wiki).length;
   f.openLibrary();
-  f.button('Try an example').click();
-  f.button('Back to writing').click();
+  f.card('Quack of Duckness').querySelector('.fs-library-read-button').click();
+  f.button('Home').click();
   await settle();
   assert.equal(f.model.listStories(f.wiki).length,before);
   assert.equal(f.editor.storyTitle,f.originalTitle);
-  assert.equal(f.editor.tab,'write');
+  assert.equal(f.editor.tab,'home');
  }finally{f.close();}
 });
 
-test('Try an example opens Quack of Duckness in Play in one click',domOptions,async()=>{
+test('Try an example opens a short Danish reader without importing in one click',domOptions,async()=>{
  const f=fixture({empty:true,startLibrary:true,da:true});
  try {
   f.button('Prøv et eksempel').click();
   await settle();
-  assert.equal(f.stored().title,'Quack of Duckness');
-  assert.equal(f.editor.tab,'play');
-  assert.ok(f.document.querySelector('.fs-player-frame'));
+  assert.equal(f.model.listStories(f.wiki).length,0);
+  assert.equal(f.editor.tab,'library');
+  assert.match(f.document.querySelector('.fs-reader-preview-frame').srcdoc,/Døren i træet/);
+  f.button('Lav din egen kopi').click();
+  assert.equal(f.stored().title,'Døren i træet');
+  assert.equal(f.stored().passages.length,3);
+  assert.equal(f.stored().passages[0].choices.length,2);
+  assert.equal(f.editor.tab,'write');
  } finally {f.close();}
 });
 

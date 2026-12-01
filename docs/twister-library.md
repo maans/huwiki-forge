@@ -9,7 +9,10 @@ Both use the same editor, preview and publication tools.
 The library includes 3,440 IFDB entries from 1 December 2026. Search title,
 author or format. Filter by source, language and story format. An IFDB entry
 with an unspecified format or language remains discoverable under **All**.
-**Try an example** opens a new playable copy of *Quack of Duckness*.
+**Try an example** opens the short introductory story *The door in the tree*
+directly in the reader without adding a project. **Make your own copy** creates
+an editable story. Reviewed library examples also offer **Read story**, followed
+by the same explicit copy action.
 Bookmarks are stored in the current wiki and travel with **Save wiki**.
 
 **Open on IFDB** links to the catalogue entry, where the reader can find links
@@ -19,7 +22,7 @@ directly. External listings keep their reading/source links and bookmarks;
 they do not offer a generic file picker as if it imported the listed story.
 **Sources with a license** shows entries with
 reviewed reuse terms. **Ready for direct import** shows copies included with
-the plugin. The general **Import** toolbar button accepts a local Twine HTML
+the plugin. The **More options → Import** button accepts a local Twine HTML
 or Twee file. Check the author's reuse terms before sharing a copy.
 
 | Direct import | Source and terms |

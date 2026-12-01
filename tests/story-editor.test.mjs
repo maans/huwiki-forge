@@ -14,7 +14,7 @@ let JSDOM;
 if(process.env.FORGE_STORY_DOM_MODULE)({JSDOM}=require(process.env.FORGE_STORY_DOM_MODULE));
 const domOptions=JSDOM?{}:{skip:'Set FORGE_STORY_DOM_MODULE to run the real editor keyboard-save checks'};
 
-function fixture(){
+function fixture(options={}){
  const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'https://twister.test/'}),document=dom.window.document;
  const wiki=new tw.Wiki();
  for(const title of ['$:/core','$:/boot/boot.js','$:/boot/bootprefix.js']){
@@ -38,7 +38,7 @@ function fixture(){
  const model=load(base+'model.js'),project=model.newProject('Keyboard save','en');
  project.passages[0].text='Original text';model.saveProject(wiki,project);
  const Editor=load(base+'editor.js')['forge-story-studio'];
- const editor=new Editor({type:'forge-story-studio',attributes:{}},{wiki,document,parentWidget:host.rootWidget});
+ const editor=new Editor({type:'forge-story-studio',attributes:options.home?{home:{type:'string',value:'yes'}}:{}},{wiki,document,parentWidget:host.rootWidget});
  editor.render(document.body,null);
  const saves=[];
  host.rootWidget.addEventListener('tm-save-wiki',event=>{
@@ -58,6 +58,44 @@ function fixture(){
  }
  return {dom,document,wiki,host,editor,model,saves,key,type,stored:()=>model.fromWiki(wiki,editor.storyTitle),close(){editor.destroy();dom.window.close();}};
 }
+
+test('the home screen leads from a new story through writing, trying and sharing without losing the draft',domOptions,()=>{
+ const f=fixture({home:true});
+ const click=label=>{const b=[...f.document.querySelectorAll('button')].find(x=>x.textContent===label);assert.ok(b,label);b.click();};
+ try{
+  assert.equal(f.editor.tab,'home');assert.equal(f.document.querySelector('.fs-tabs'),null);
+  click('Write a story');
+  const title=f.document.querySelector('.fs-new-story input');title.value='My first branching story';
+  f.document.querySelector('.fs-new-story').dispatchEvent(new f.dom.window.Event('submit',{bubbles:true,cancelable:true}));
+  assert.equal(f.stored().title,'My first branching story');assert.equal(f.stored().passages.length,1);
+  assert.deepEqual([...f.document.querySelectorAll('.fs-tabs button')].map(b=>b.textContent),['Write','Try','Share']);
+  f.type(f.document.querySelector('[name="scene-text"]'),'You find a door in a tree.');
+  click('Try');assert.match(f.document.querySelector('.fs-player-frame').srcdoc,/You find a door in a tree/);
+  assert.equal(f.document.querySelector('.fs-sidebar'),null);
+  click('Share');let download;f.editor.download=(...args)=>{download=args;};
+  click('View reader edition');assert.equal(download,undefined);
+  assert.match(f.document.querySelector('dialog iframe').srcdoc,/You find a door in a tree/);
+  click('Back to the editor');click('Download HTML file');assert.match(download[1],/You find a door in a tree/);
+  click('Write');assert.equal(f.document.querySelector('[name="scene-text"]').value,'You find a door in a tree.');
+  click('Story map');assert.equal(f.document.querySelector('.fs-tab[aria-current="page"]').textContent,'Write');
+  click('Scene text');assert.equal(f.document.querySelectorAll('.fs-add-scene').length,1);
+ }finally{f.close();}
+});
+
+test('trying the introductory story is read-only until an explicit copy, and preserves the existing draft',domOptions,()=>{
+ const f=fixture({home:true});
+ try{
+  const before=JSON.stringify(f.stored()),oldTitle=f.editor.storyTitle;
+  f.editor.previewIntroStory();
+  assert.equal(f.model.listStories(f.wiki).length,1);assert.equal(f.editor.storyTitle,oldTitle);
+  const dialog=f.document.querySelector('dialog');assert.match(dialog.querySelector('iframe').srcdoc,/The door in the tree/);
+  [...dialog.querySelectorAll('button')].find(b=>b.textContent==='Make your own copy').click();
+  assert.equal(f.model.listStories(f.wiki).length,2);assert.notEqual(f.editor.storyTitle,oldTitle);
+  assert.equal(JSON.stringify(f.model.fromWiki(f.wiki,oldTitle)),before);
+  assert.equal(f.stored().passages.length,3);assert.equal(f.stored().passages[0].choices.length,2);
+  assert.equal(f.model.validate(f.stored()).length,0);assert.equal(f.editor.tab,'write');
+ }finally{f.close();}
+});
 
 for(const [name,modifier] of [['Ctrl',{ctrlKey:true}],['Cmd',{metaKey:true}]]){
  test(name+'+S saves the focused scene text through the ordinary core saver',domOptions,()=>{
@@ -154,6 +192,8 @@ test('scene cards move the selection and editor together, including from the pub
  try{
   f.editor.addScene();const second=f.editor.sceneId;
   f.editor.go('publish');
+  assert.equal(f.document.querySelector('.fs-sidebar'),null,'Share focuses on the reader edition');
+  [...f.document.querySelectorAll('.fs-tab')].find(b=>b.textContent==='Write').click();
   let cards=f.document.querySelectorAll('.fs-scene-card');cards[0].click();
   assert.equal(f.editor.tab,'write');assert.equal(f.document.querySelector('.fs-scene-name').value,f.editor.project.passages[0].name);
   assert.equal(f.document.querySelectorAll('.fs-scene-card[aria-current="true"]').length,1);

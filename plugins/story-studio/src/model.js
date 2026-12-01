@@ -233,3 +233,21 @@ exports.toTiddlers=toTiddlers;
 exports.fromWiki=fromWiki;
 exports.listStories=listStories;
 exports.saveProject=saveProject;
+
+// A small first story, independent of the larger multimedia teaching examples.
+exports.introProject = function(language) {
+  var da = language === "da", project = newProject(da ? "Døren i træet" : "The door in the tree", language);
+  var start = project.passages[0], inside = newPassage(da ? "Inde i træet" : "Inside the tree"), outside = newPassage(da ? "På stien" : "On the path");
+  start.name = da ? "En lille dør" : "A tiny door";
+  start.text = da ? "På vej gennem skoven opdager du en lille dør i et gammelt træ. Bag døren høres musik. Ved siden af døren ligger en sølvklokke." : "Walking through the woods, you discover a tiny door in an old tree. Music drifts from behind it. A silver bell lies beside the door.";
+  start.choices = [
+    {id:uid(),label:da ? "Åbn døren" : "Open the door",target:inside.id,condition:null,effects:[]},
+    {id:uid(),label:da ? "Ring med klokken" : "Ring the bell",target:outside.id,condition:null,effects:[]}
+  ];
+  inside.text = da ? "En mus med violin bukker. ‘Vi ventede på dig!’ siger den. Du sætter dig blandt skovens dyr, og koncerten begynder." : "A mouse with a violin bows. ‘We were waiting for you!’ it says. You sit among the woodland animals, and the concert begins.";
+  outside.text = da ? "Klokken klinger. En lille ræv kommer ud med en lanterne og følger dig hjem gennem mørket. Næste gang ved du, hvor musikken bor." : "The bell rings. A little fox emerges with a lantern and walks you home through the dark. Next time, you will know where the music lives.";
+  inside.ending = outside.ending = true;
+  inside.x = -180; outside.x = 180; inside.y = outside.y = 200;
+  project.passages.push(inside, outside);
+  return project;
+};

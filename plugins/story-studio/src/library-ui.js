@@ -52,7 +52,7 @@ exports.render = function(owner, parent) {
   function runExample(button, entry, tab) {
     button.disabled = true;
     Promise.resolve().then(function() {
-      if(!destroyed) return owner.importLibraryExample(entry, tab);
+      if(!destroyed) return tab === "preview" ? owner.previewLibraryExample(entry) : owner.importLibraryExample(entry, tab);
     }).catch(function(error) {
       if(!destroyed) errorMessage(error);
     }).finally(function() {
@@ -62,13 +62,8 @@ exports.render = function(owner, parent) {
   var intro = owner.el("div", "fs-library-intro", null, root);
   var introCopy = owner.el("div", "fs-library-intro-copy", null, intro);
   owner.el("h2", "", tr("Historiebibliotek", "Story library"), introCopy);
-  owner.el("p", "fs-library-lead", tr("Historier mærket Klar til import kan åbnes som redigerbare kopier med ét klik. Brug læselinket ved de øvrige historier.", "Stories marked Ready to import open as editable copies in one click. Use the reading link for other stories."), introCopy);
-  var demo = catalog.entries.find(function(entry) { return entry.id === "example:quack"; });
-  if(demo && library.canImport(owner.wiki, demo)) {
-    var exampleButton = owner.button(intro, tr("Prøv et eksempel", "Try an example"), function() {
-      runExample(exampleButton, demo, "play");
-    }, "fs-secondary fs-library-example-button");
-  }
+  owner.el("p", "fs-library-lead", tr("Prøv et eksempel direkte her. Vælg Lav din egen kopi i læsevisningen, hvis du vil skrive videre. Åbn på IFDB viser oplysninger og læselinks til andre historier.", "Try an example here. Choose Make your own copy in the reader to start writing. Open on IFDB shows details and reading links for other stories."), introCopy);
+  owner.button(intro, tr("Prøv et eksempel", "Try an example"), function() { owner.previewIntroStory(); }, "fs-secondary fs-library-example-button");
 
   var views = owner.el("nav", "fs-library-views", null, root);
   views.setAttribute("aria-label", tr("Bibliotekets visninger", "Library views"));
@@ -178,11 +173,18 @@ exports.render = function(owner, parent) {
     if(entry.adaptation === "itch") owner.el("p", "fs-library-adaptation", tr("Twister-kopi med original afspiller. itch.io’s afspillerside følger særskilt via læselinket.", "Twister copy with the original engine. Read the itch.io edition via the original link."), card);
     if(entry.adaptation === "text" || entry.example === "couloirs") owner.el("p", "fs-library-adaptation", tr("Tekstudgave uden originalens eksterne foto.", "Text edition without the original external photograph."), card);
     var actions = owner.el("div", "fs-library-card-actions", null, card);
-    link(actions, entry.source === "ifdb" ? tr("Åbn på IFDB", "Open on IFDB") : tr("Læs originalen", "Read the original"), entry.url);
-    link(actions, tr("Se kilde", "View source"), entry.sourceUrl);
-    if(entry.ifdbId) link(actions, "IFDB", "https://ifdb.org/viewgame?id=" + encodeURIComponent(entry.ifdbId.slice(5)));
+    var sourceActions = actions;
+    if(canImport) {
+      var readButton = owner.button(actions, tr("Læs historien", "Read story"), function() { runExample(readButton, entry, "preview"); }, "fs-primary fs-library-read-button");
+      var more = owner.el("details", "fs-library-more", null, actions);
+      owner.el("summary", "", tr("Flere muligheder", "More options"), more);
+      sourceActions = owner.el("div", "fs-library-extra-actions", null, more);
+    }
+    link(sourceActions, entry.source === "ifdb" ? tr("Åbn på IFDB", "Open on IFDB") : tr("Læs originalen", "Read the original"), entry.url);
+    link(sourceActions, tr("Se kilde", "View source"), entry.sourceUrl);
+    if(entry.ifdbId) link(sourceActions, "IFDB", "https://ifdb.org/viewgame?id=" + encodeURIComponent(entry.ifdbId.slice(5)));
     if(entry.source === "example" && /^twister-[a-z0-9-]+$/.test(entry.edition || "")) {
-      link(actions, tr("Åbn eksempelwiki", "Open example wiki"), "https://forge.xn--mns-ula.dk/demo/?edition=" + encodeURIComponent(entry.edition) + "&lang=" + tr("da", "en"));
+      link(sourceActions, tr("Åbn eksempelwiki", "Open example wiki"), "https://forge.xn--mns-ula.dk/demo/?edition=" + encodeURIComponent(entry.edition) + "&lang=" + tr("da", "en"));
     }
     var saveButton = owner.button(actions, "", function() {
       try {
@@ -196,7 +198,7 @@ exports.render = function(owner, parent) {
     updateSaveButton(saveButton, savedIds.has(entry.id));
     cardBindings.push({id:entry.id, button:saveButton});
     if(canImport) {
-      var copyButton = owner.button(actions, tr("Importér en kopi", "Import a copy"), function() {
+      var copyButton = owner.button(sourceActions, tr("Importér en kopi", "Import a copy"), function() {
         runExample(copyButton, entry);
       }, "fs-secondary fs-library-import-button");
     }

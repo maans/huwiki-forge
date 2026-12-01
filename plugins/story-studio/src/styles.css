@@ -210,7 +210,7 @@
   .forge-story-studio .fs-scene-list { flex-direction: row; overflow-x: auto; overflow-y: hidden; max-height: 100px; padding: 4px; scroll-snap-type: x proximity; }
   .forge-story-studio .fs-scene-card { width: 155px; flex: 0 0 155px; padding: 10px; min-height: 67px; scroll-snap-align: start; }
   .forge-story-studio .fs-scene-card-body strong { font-size: 12px; }
-  .forge-story-studio button.fs-add-scene { display: none; }
+  .forge-story-studio button.fs-add-scene { width: auto; }
   .forge-story-studio .fs-sidebar-note { display: none; }
   .forge-story-studio .fs-tabs { padding: 0 12px; }
   .forge-story-studio button.fs-tab { padding: 13px 8px 11px; min-height: 47px; }
@@ -231,3 +231,27 @@
   .forge-story-studio .fs-new-story { padding: 20px 18px; }
   .forge-story-studio .fs-footer { padding: 12px 18px; }
 }
+
+.forge-story-studio .fs-workspace-wide { grid-template-columns: minmax(0, 1fr); }
+.forge-story-studio .fs-home { padding: 30px; }
+.forge-story-studio .fs-home-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.forge-story-studio .fs-home-card { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 26px; border: 1px solid var(--fs-line, #ddd); border-radius: 12px; }
+.forge-story-studio .fs-home-card p { flex: 1; }
+.forge-story-studio .fs-resume { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; padding-top: 28px; }
+.forge-story-studio .fs-resume h3 { flex-basis: 100%; }
+.forge-story-studio .fs-resume .fs-field { flex: 1 1 220px; }
+.forge-story-studio .fs-more-options { position: relative; }
+.forge-story-studio .fs-more-options > summary { cursor: pointer; padding: 10px; font-size: 14px; }
+.forge-story-studio .fs-more-menu { position: absolute; z-index: 3; right: 0; top: 100%; display: flex; flex-direction: column; gap: 8px; width: 230px; padding: 12px; background: var(--fs-paper, #fff); border: 1px solid var(--fs-line, #ddd); border-radius: 10px; box-shadow: 0 8px 24px #0002; }
+.forge-story-studio .fs-write-views { display: flex; gap: 10px; margin-bottom: 20px; }
+.forge-story-studio .fs-write-views [aria-pressed=true] { color: var(--fs-ink, #243544); background: var(--fs-tint); }
+.forge-story-studio { font-size: 16px; }
+.forge-story-studio button.fs-button, .forge-story-studio .fs-label { font-size: 14px; }
+@media (max-width: 700px) {
+  .forge-story-studio .fs-home { padding: 20px 16px; }
+  .forge-story-studio .fs-home-cards { grid-template-columns: 1fr; }
+  .forge-story-studio .fs-home-card { padding: 20px; }
+}
+
+.forge-story-studio .fs-library-more > summary { cursor: pointer; font-size: 14px; padding: 8px; }
+.forge-story-studio .fs-library-extra-actions { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px 0; }

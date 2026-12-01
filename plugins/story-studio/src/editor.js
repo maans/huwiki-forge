@@ -223,6 +223,7 @@ StoryStudio.prototype.currentScene = function() {
 StoryStudio.prototype.go = function(tab, sceneId) {
   if(!this.commit()) return;
   this.tab = tab;
+  this._newStory = false;
   if(sceneId) this.sceneId = sceneId;
   this._confirmDelete = "";
   this._error = "";
@@ -237,6 +238,7 @@ StoryStudio.prototype.render = function(parent, nextSibling) {
   parent.insertBefore(root, nextSibling);
   this.domNodes.push(root);
   this.root = root;
+  if(this.getAttribute("home", "") === "yes" && !this.getAttribute("story", "")) this.tab = "home";
   if(this.getAttribute("library", "") === "yes") this.tab = "library";
   if(!$tw.browser) {
     root.textContent = "Twister";
@@ -276,21 +278,20 @@ StoryStudio.prototype.renderUi = function() {
   this.el("h1", "", "Twister", brand);
   this.el("p", "fs-lead", this.tr("Skriv historien. Lad læseren vælge vejen.", "Write the story. Let the reader choose the way."), brand);
   var tools = this.el("div", "fs-header-tools", null, header);
-  this.button(tools, this.tab === "library" ? this.tr("Til værkstedet", "Back to writing") : this.tr("Bibliotek", "Library"), function() {
-    self.go(self.tab === "library" ? "write" : "library");
-  }, "fs-secondary");
-  this.button(tools, this.tr("Ny historie", "New story"), function() {
-    if(!self.commit()) return;
-    self._newStory = !self._newStory;
+  this.button(tools, this.tr("Start", "Home"), function() { self._newStory = false; self.go("home"); }, "fs-quiet");
+  var more = this.el("details", "fs-more-options", null, tools);
+  this.el("summary", "", this.tr("Flere muligheder", "More options"), more);
+  var menu = this.el("div", "fs-more-menu", null, more);
+  this.button(menu, this.tr("Bibliotek", "Library"), function() { self.go("library"); }, "fs-secondary");
+  this.button(menu, this.tr("Ny historie", "New story"), function() {
+    if(!self.commitFocusedField()) return;
+    self._newStory = true;
+    self.tab = "home";
     self.renderUi();
   }, "fs-secondary");
-  this.button(tools, this.tr("Importér", "Import"), function() { self.importFile.click(); }, "fs-secondary");
-  this.button(tools, this.tr("Gem wiki", "Save wiki"), function() {
-    if(!self.commit()) return;
-    self.dispatchEvent({type:"tm-save-wiki", param:"$:/core/save/all", event:undefined});
-    self._notice = self.tr("Gem den hentede HTML-fil for at beholde din redigerbare wiki.", "Keep the downloaded HTML file to preserve your editable wiki.");
-    self.updateStatus();
-  }, "fs-primary");
+  this.button(menu, this.tr("Importér", "Import"), function() { self.importFile.click(); }, "fs-secondary");
+  if(this.project) this.button(menu, this.tr("Historieindstillinger", "Story settings"), function() { self.go("settings"); }, "fs-secondary");
+  this.button(menu, this.tr("Gem wiki", "Save wiki"), function() { self.saveWiki(); }, "fs-secondary");
   this.importFile = this.el("input", "fs-file-input", null, tools);
   this.importFile.type = "file";
   this.importFile.accept = ".twee,.tw,.html,.htm,.json";
@@ -301,7 +302,12 @@ StoryStudio.prototype.renderUi = function() {
     self.importFile.value = "";
   });
   this._messages = this.el("div", "fs-messages", null, this.root);
-  if(this._newStory || (!this.project && this.tab !== "library")) this.renderNewStory(this.root);
+  if(this._newStory || (!this.project && this.tab !== "library" && this.tab !== "home")) this.renderNewStory(this.root);
+  if(this.tab === "home") {
+    if(!this._newStory) this.renderHome(this.root);
+    this.updateStatus();
+    return;
+  }
   if(this.tab === "library") {
     var libraryPane = this.el("main", "fs-library-pane", null, this.root);
     this._libraryCleanup = libraryUi.render(this, libraryPane);
@@ -313,17 +319,27 @@ StoryStudio.prototype.renderUi = function() {
     this.updateStatus();
     return;
   }
-  var workspace = this.el("div", "fs-workspace", null, this.root);
-  var sidebar = this.el("aside", "fs-sidebar", null, workspace);
-  this.renderSidebar(sidebar);
+  var writing = this.tab === "write" || this.tab === "map" || this.tab === "settings";
+  var workspace = this.el("div", "fs-workspace" + (writing ? "" : " fs-workspace-wide"), null, this.root);
+  if(writing) {
+    var sidebar = this.el("aside", "fs-sidebar", null, workspace);
+    this.renderSidebar(sidebar);
+  }
   var main = this.el("main", "fs-main", null, workspace);
   var tabs = this.el("nav", "fs-tabs", null, main);
   tabs.setAttribute("aria-label", this.tr("Historiens værktøjer", "Story tools"));
-  [["write","Skriv","Write"],["map","Historiekort","Story map"],["play","Prøv","Play"],["publish","Udgiv","Publish"],["settings","Historie","Story"]].forEach(function(tab) {
-    var b = self.button(tabs, self.tr(tab[1], tab[2]), function() { self.go(tab[0]); }, "fs-tab" + (self.tab === tab[0] ? " fs-active" : ""));
-    if(self.tab === tab[0]) b.setAttribute("aria-current", "page");
+  [["write","Skriv","Write"],["play","Prøv","Try"],["publish","Del","Share"]].forEach(function(tab) {
+    var active = self.tab === tab[0] || tab[0] === "write" && (self.tab === "map" || self.tab === "settings");
+    var b = self.button(tabs, self.tr(tab[1], tab[2]), function() { self.go(tab[0]); }, "fs-tab" + (active ? " fs-active" : ""));
+    if(active) b.setAttribute("aria-current", "page");
   });
   var pane = this.el("div", "fs-pane fs-pane-" + this.tab, null, main);
+  if(this.tab === "write" || this.tab === "map" || this.tab === "settings") {
+    var views = this.el("nav", "fs-write-views", null, pane);
+    views.setAttribute("aria-label", this.tr("Visning i skriveområdet", "Writing view"));
+    this.button(views, this.tr("Scenetekst", "Scene text"), function() { self.go("write"); }, "fs-quiet").setAttribute("aria-pressed", String(this.tab === "write"));
+    this.button(views, this.tr("Historiekort", "Story map"), function() { self.go("map"); }, "fs-quiet").setAttribute("aria-pressed", String(this.tab === "map"));
+  }
   if(this.tab === "map") this.renderMap(pane);
   else if(this.tab === "play") this.renderPlay(pane);
   else if(this.tab === "publish") this.renderPublish(pane);
@@ -331,8 +347,50 @@ StoryStudio.prototype.renderUi = function() {
   else this.renderScene(pane);
   var footer = this.el("footer", "fs-footer", null, this.root);
   this._status = this.el("span", "fs-save-status", "", footer);
-  this.el("span", "fs-muted", this.tr("Brug Gem wiki, når du vil gemme filen på din enhed.", "Use Save wiki to keep the file on your device."), footer);
+  this.el("span", "fs-muted", this.tr("Gem dit arbejde via Flere muligheder · Gem wiki.", "Keep your work with More options · Save wiki."), footer);
   this.updateStatus();
+};
+StoryStudio.prototype.saveWiki = function() {
+  if(!this.commitFocusedField()) return;
+  this.dispatchEvent({type:"tm-save-wiki", param:"$:/core/save/all", event:undefined});
+  this._notice = this.tr("Gem den hentede HTML-fil for at beholde din redigerbare wiki.", "Keep the downloaded HTML file to preserve your editable wiki.");
+  this.updateStatus();
+};
+StoryStudio.prototype.renderHome = function(parent) {
+  var self = this, home = this.el("main", "fs-home", null, parent);
+  this.heading(home, this.tr("Hvad vil du lave?", "What would you like to do?"), this.tr("Skriv en historie, hvor læseren bestemmer, hvad der sker.", "Write a story where the reader decides what happens next."));
+  var cards = this.el("div", "fs-home-cards", null, home);
+  var write = this.el("section", "fs-home-card", null, cards);
+  this.el("h3", "", this.tr("Skriv en historie", "Write a story"), write);
+  this.el("p", "", this.tr("Begynd med en scene. Tilføj de valg, læseren kan tage.", "Begin with a scene. Add the choices your reader can make."), write);
+  this.button(write, this.tr("Skriv en historie", "Write a story"), function() { self._newStory = true; self.renderUi(); }, "fs-primary");
+  var read = this.el("section", "fs-home-card", null, cards);
+  this.el("h3", "", this.tr("Prøv en historie", "Try a story"), read);
+  this.el("p", "", this.tr("Læs et kort eksempel med to valg, eller find en historie i biblioteket.", "Read a short example with two choices, or find a story in the library."), read);
+  this.button(read, this.tr("Prøv en historie", "Try a story"), function() { self.previewIntroStory(); }, "fs-secondary");
+  this.button(read, this.tr("Find historier i biblioteket", "Find stories in the library"), function() { self.go("library"); }, "fs-text-button");
+  var rows = model.listStories(this.wiki);
+  if(rows.length) {
+    var resume = this.el("section", "fs-resume", null, home);
+    this.el("h3", "", this.tr("Skriv videre", "Continue writing"), resume);
+    this.select(resume, this.tr("Din historie", "Your story"), rows.map(function(row) { return {value:row.title,label:row.name}; }), this.storyTitle, function(title) {
+      if(self.commitFocusedField()) self.loadProject(title);
+    });
+    this.button(resume, this.tr("Fortsæt historien", "Continue story"), function() { self.go("write"); }, "fs-secondary");
+  }
+};
+StoryStudio.prototype.previewIntroStory = function() {
+  var self = this, project = model.introProject(this.da() ? "da" : "en");
+  this.openReaderPreview({project:project, copy:function() {
+    var serial = self.beginImport();
+    if(serial) self.finishImport({project:project,warnings:[]}, null, serial);
+  }});
+};
+StoryStudio.prototype.previewLibraryExample = function(entry) {
+  try {
+    var self = this, result = this.readLibraryExample(entry);
+    this.openReaderPreview({project:result.project, copy:function() { self.importLibraryExample(entry); }});
+  } catch(error) { this.alert(error); }
 };
 StoryStudio.prototype.renderNewStory = function(parent) {
   var self = this;
@@ -348,7 +406,7 @@ StoryStudio.prototype.renderNewStory = function(parent) {
   input.setAttribute("aria-label", this.tr("Ny histories titel", "New story title"));
   var submit = this.el("button", "fs-button fs-primary", this.tr("Opret historie", "Create story"), row);
   submit.type = "submit";
-  if(this.project) this.button(row, this.tr("Annullér", "Cancel"), function() { self._newStory = false; self.renderUi(); }, "fs-quiet");
+  this.button(row, this.tr("Annullér", "Cancel"), function() { self._newStory = false; self.renderUi(); }, "fs-quiet");
   panel.addEventListener("submit", function(event) {
     event.preventDefault();
     var title = input.value.trim();
@@ -384,7 +442,6 @@ StoryStudio.prototype.renderSidebar = function(parent) {
   if(this.project.mode === "twine") this.el("span", "fs-format-badge", (this.project.format || "Twine") + (this.project.formatVersion ? " " + this.project.formatVersion : ""), info);
   var listHeading = this.el("div", "fs-list-heading", null, parent);
   this.el("h2", "", this.tr("Scener", "Scenes"), listHeading);
-  this.button(listHeading, "+", function() { self.addScene(); }, "fs-icon-button", this.tr("Tilføj scene", "Add scene")).setAttribute("aria-label", this.tr("Tilføj scene", "Add scene"));
   var list = this.el("div", "fs-scene-list", null, parent);
   this.project.passages.forEach(function(scene, index) {
     var button = self.el("button", "fs-scene-card" + (scene.id === self.sceneId ? " fs-selected" : ""), null, list);
@@ -398,7 +455,7 @@ StoryStudio.prototype.renderSidebar = function(parent) {
     self.el("small", "", detail, body);
     button.addEventListener("click", function() { self.go("write", scene.id); });
   });
-  this.button(parent, this.tr("+ Tilføj scene", "+ Add scene"), function() { self.addScene(); }, "fs-add-scene");
+  this.button(parent, this.tr("Tilføj scene", "Add scene"), function() { self.addScene(); }, "fs-add-scene");
   var hint = this.el("div", "fs-sidebar-note", null, parent);
   this.el("span", "fs-small-heading", this.tr("FRA IDÉ TIL HISTORIE", "FROM IDEA TO STORY"), hint);
   this.el("p", "", this.tr("Skriv en scene, forbind den med et valg, og prøv den vej, læseren skal gå.", "Write a scene, connect it with a choice, and try the path your reader will take."), hint);
@@ -467,7 +524,7 @@ StoryStudio.prototype.renderScene = function(parent) {
     multiline:true, rows:12, className:"fs-prose-field", name:"scene-text", spellcheck:!isTwine,
     placeholder:this.tr("Det er sent, da du opdager lyset i det tomme hus…", "It is late when you notice the light in the empty house…")
   });
-  this.el("p", "fs-editor-tip", isTwine ? this.tr("Historien beholder sit Twine-format. Prøv og Udgiv bruger den tilhørende afspiller, når formatet er understøttet.", "The story keeps its Twine format. Play and Publish use its matching player when the format is supported.") : this.tr("Brug tomme linjer til afsnit, **fed**, *kursiv* og # til en overskrift. Tilføj læserens valgmuligheder nedenfor.", "Use blank lines for paragraphs, **bold**, *italic*, and # for a heading. Add the reader’s choices below."), parent);
+  this.el("p", "fs-editor-tip", isTwine ? this.tr("Historien beholder sit Twine-format. Prøv og Del bruger den tilhørende afspiller, når formatet er understøttet.", "The story keeps its Twine format. Try and Share use its matching player when the format is supported.") : this.tr("Brug tomme linjer til afsnit, **fed**, *kursiv* og # til en overskrift. Tilføj læserens valgmuligheder nedenfor.", "Use blank lines for paragraphs, **bold**, *italic*, and # for a heading. Add the reader’s choices below."), parent);
   if(isTwine) {
     this.renderTwineLinks(parent, scene);
   } else {
@@ -476,7 +533,6 @@ StoryStudio.prototype.renderScene = function(parent) {
   }
   var actions = this.el("div", "fs-scene-actions", null, parent);
   this.button(actions, this.tr("Prøv historien", "Play story"), function() { self.go("play"); }, "fs-secondary");
-  this.button(actions, this.tr("Se på historiekortet", "Show story map"), function() { self.go("map"); }, "fs-quiet");
   if(this._confirmDelete === scene.id) {
     var confirm = this.el("div", "fs-delete-confirm", null, parent);
     this.el("p", "", this.tr("Slet scenen “", "Delete the scene “") + scene.name + this.tr("”? Valg, der peger på den, skal forbindes på ny.", "”? Choices pointing to it will need a new destination."), confirm);
@@ -580,7 +636,7 @@ StoryStudio.prototype.renderMedia = function(parent, scene) {
         if(scene.source.type === "slideshow") self.dispatchEvent({type:"tm-huwiki-slideshow-open",param:scene.source.title});
         else self.dispatchEvent({type:"tm-navigate",navigateTo:scene.source.title,navigateFromTitle:self.getVariable("currentTiddler"),navigateFromNode:self,navigateSuppressNavigation:false});
       }, "fs-secondary");
-      this.el("p", "fs-muted", this.tr("Prøv og Udgiv henter den aktuelle udgave af indholdet fra wikien.", "Play and Publish include the current version of this content from the wiki."), body);
+      this.el("p", "fs-muted", this.tr("Prøv og Del henter den aktuelle udgave af indholdet fra wikien.", "Try and Share include the current version of this content from the wiki."), body);
     }
   }
 };
@@ -601,7 +657,7 @@ StoryStudio.prototype.renderChoices = function(parent, scene) {
       scene.ending = false;
     });
   }, "fs-secondary");
-  if(!(scene.choices || []).length) this.el("p", "fs-muted", scene.ending ? this.tr("Dette er en slutning. Læseren kan begynde forfra eller gå tilbage.", "This is an ending. The reader can restart or go back.") : this.tr("Tilføj et valg, eller markér scenen som en slutning.", "Add a choice, or mark this scene as an ending."), section);
+  if(!(scene.choices || []).length) this.el("p", "fs-muted", scene.ending ? this.tr("Dette er en slutning. Læseren kan begynde forfra eller gå tilbage.", "This is an ending. The reader can restart or go back.") : this.tr("Hvad skal læseren kunne vælge? Tilføj et valg, skriv fx ‘Åbn døren’, og vælg eller opret den næste scene. Er historien slut her, så markér Slutning ovenfor.", "What should the reader choose? Add a choice such as ‘Open the door’, then choose or create the next scene. If the story ends here, mark Ending above."), section);
   var vars = Object.keys(this.project.variables || {});
   (scene.choices || []).forEach(function(choice, index) {
     var card = self.el("div", "fs-choice", null, section);
@@ -774,7 +830,8 @@ StoryStudio.prototype.validation = function(parent) {
 StoryStudio.prototype.renderPlay = function(parent) {
   var self = this;
   var heading = this.el("div", "fs-play-heading", null, parent);
-  this.heading(heading, this.tr("Prøv som læser", "Try it as a reader"), this.tr("Her afspilles den samme udgave, som du kan udgive. Dine valg ændrer kun denne prøvekørsel.", "This plays the same version you can publish. Your choices only affect this playthrough."));
+  this.heading(heading, this.tr("Prøv som læser", "Try it as a reader"), this.tr("Afprøv læserens valg. Gå tilbage til Skriv for at ændre en scene, eller vælg Del, når du er klar.", "Try the reader’s choices. Return to Write to change a scene, or choose Share when you are ready."));
+  this.button(heading, this.tr("Se læserudgaven", "View reader edition"), function() { self.openReaderPreview(); }, "fs-primary");
   this.button(heading, this.tr("Start ny prøvekørsel", "Start a new playthrough"), function() { self.renderUi(); }, "fs-secondary");
   var issues = this.validation(parent);
   if(issues.some(function(issue) { return issue.level === "error"; })) return;
@@ -841,8 +898,9 @@ StoryStudio.prototype.renderPublish = function(parent) {
   card("Twee 3", this.tr("Redigerbar tekst med scener, forbindelser og historiemetadata til Twine og andre Twee-værktøjer.", "Editable text with passages, links, and story metadata for Twine and other Twee tools."), this.tr("Eksportér Twee", "Export Twee"), "twee");
   card(this.tr("Historieprojekt · JSON", "Story project · JSON"), this.tr("Historiedata, noter og læserklare kopier af medierne. Importér filen igen i Twister for at skrive videre. Gem wiki bevarer også de originale, redigerbare medieprojekter.", "Story data, notes, and reader-ready copies of the media. Import it into Twister to continue writing. Save wiki also preserves the original, editable media projects."), this.tr("Hent historieprojekt", "Download story project"), "json");
   var note = this.el("div", "fs-publication-note", null, parent);
-  this.el("h3", "", this.tr("Gem også dit skriveværksted", "Keep your writing workspace too"), note);
-  this.el("p", "", this.tr("Gem wiki øverst henter hele den redigerbare TiddlyWiki med værktøjer og alle historier. Læserudgaven indeholder den valgte histories udgivne indhold.", "Save wiki at the top downloads the editable TiddlyWiki with its tools and all stories. The reader edition contains the selected story’s published content."), note);
+  this.el("h3", "", this.tr("Vil du skrive videre senere?", "Want to keep writing later?"), note);
+  this.el("p", "", this.tr("Gem hele dit værksted med alle historier og værktøjer. HTML-filen ovenfor er til dine læsere.", "Save your whole workspace with all stories and tools. The HTML file above is for your readers."), note);
+  this.button(note, this.tr("Gem wiki", "Save wiki"), function() { self.saveWiki(); }, "fs-secondary");
 };
 StoryStudio.prototype.closeReaderPreview = function() {
   var dialog = this._readerPreview;
@@ -855,16 +913,18 @@ StoryStudio.prototype.closeReaderPreview = function() {
   if(dialog.open && typeof dialog.close === "function") dialog.close();
   dialog.remove();
 };
-StoryStudio.prototype.openReaderPreview = function() {
+StoryStudio.prototype.openReaderPreview = function(options) {
+  options = options || {};
   if(!this.commitFocusedField()) return;
   this.closeReaderPreview();
   try {
-    var html = publisher.publish(this.project, this.wiki, {language:this.da() ? "da" : "en"});
+    var project = options.project || this.project;
+    var html = publisher.publish(project, this.wiki, {language:this.da() ? "da" : "en"});
     var self = this, dialog = this.el("dialog", "fs-reader-preview", null, this.root);
     this._readerPreview = dialog;
-    dialog.setAttribute("aria-label", this.tr("Læserforhåndsvisning: ", "Reader preview: ") + this.project.title);
+    dialog.setAttribute("aria-label", this.tr("Læserforhåndsvisning: ", "Reader preview: ") + project.title);
     var bar = this.el("header", "fs-reader-preview-bar", null, dialog);
-    this.el("strong", "", this.tr("Forhåndsvisning · ", "Preview · ") + this.project.title, bar);
+    this.el("strong", "", this.tr("Forhåndsvisning · ", "Preview · ") + project.title, bar);
     var fullscreen = this.button(bar, this.tr("Fuld skærm", "Full screen"), function() {
       try {
         // HTML dialogs cannot themselves enter fullscreen. Expand the wiki's
@@ -891,12 +951,13 @@ StoryStudio.prototype.openReaderPreview = function() {
       status.textContent = "";
     };
     this.document.addEventListener("fullscreenchange", dialog._onFullscreenChange);
-    this.button(bar, this.tr("Tilbage til værkstedet", "Back to the editor"), function() { self.closeReaderPreview(); }, "fs-primary");
+    if(options.copy) this.button(bar, this.tr("Lav din egen kopi", "Make your own copy"), options.copy, "fs-primary");
+    this.button(bar, options.project ? this.tr("Tilbage", "Back") : this.tr("Tilbage til værkstedet", "Back to the editor"), function() { self.closeReaderPreview(); }, options.copy ? "fs-secondary" : "fs-primary");
     var status = this.el("p", "fs-reader-preview-status", "", dialog);
     status.setAttribute("role", "status");
     dialog._onFullscreenChange();
     var frame = this.el("iframe", "fs-reader-preview-frame", null, dialog);
-    frame.title = this.tr("Prøv historien", "Play story") + ": " + this.project.title;
+    frame.title = this.tr("Prøv historien", "Play story") + ": " + project.title;
     frame.setAttribute("sandbox", "allow-scripts");
     frame.setAttribute("allow", "autoplay; fullscreen");
     frame.srcdoc = preview.prepare(html);
@@ -1015,16 +1076,20 @@ StoryStudio.prototype.importStory = async function(file, entry) {
     return this.finishImport(this.parseImport(text, file.name), entry, serial);
   } catch(error) { if(this.root && serial === this._importSerial) this.alert(error); return false; }
 };
+StoryStudio.prototype.readLibraryExample = function(entry) {
+  entry = library.normalizeEntry(entry);
+  if(!entry.example) throw new Error("Missing library import source.");
+  var file = this.wiki.getTiddler(library.BASE + "library/files/" + entry.example);
+  var result = file ? this.parseImport(file.fields.text, file.fields.filename) :
+    {project:library.exampleProject(this.wiki, entry.example),warnings:[]};
+  if(entry.language) result.project.language = entry.language;
+  return result;
+};
 StoryStudio.prototype.importLibraryExample = function(entry, tab) {
   var serial = this.beginImport();
   if(!serial) return false;
   try {
-    entry = library.normalizeEntry(entry);
-    if(!entry.example) throw new Error("Missing library import source.");
-    var file = this.wiki.getTiddler(library.BASE + "library/files/" + entry.example);
-    var result = file ? this.parseImport(file.fields.text, file.fields.filename) :
-      {project:library.exampleProject(this.wiki, entry.example),warnings:[]};
-    return this.finishImport(result, entry, serial, {bundled:true,tab:tab});
+    return this.finishImport(this.readLibraryExample(entry), entry, serial, {bundled:true,tab:tab});
   } catch(error) { this.alert(error); return false; }
 };
 StoryStudio.prototype.importLibraryUrl = async function(value, entry) {
@@ -1059,7 +1124,7 @@ StoryStudio.prototype.importLibraryUrl = async function(value, entry) {
 };
 StoryStudio.prototype.refresh = function(changedTiddlers) {
   var attributes = this.computeAttributes();
-  if(attributes.story || attributes.library) { this.refreshSelf(); return true; }
+  if(attributes.story || attributes.library || attributes.home) { this.refreshSelf(); return true; }
   if(!this.root || !$tw.browser) return false;
   if(changedTiddlers["$:/language"]) { this.commit(); this.renderUi(); return true; }
   if(this.tab === "library" && this._libraryCleanup && this._libraryCleanup.refresh && Object.keys(changedTiddlers).some(function(title) { return title.indexOf(library.SAVED_PREFIX) === 0; })) {

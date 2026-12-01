@@ -6,13 +6,15 @@
 
 [Manifest](manifest.json) · [Story Studio details](../../plugins/story-studio/README.md) · [Forge Assembler](../../assembler/README.md) · [Reuse audit, Danish](../../docs/twister-reuse-audit.md)
 
+The start page offers **Write a story** and **Try a story**. The short example opens in the reader with two choices; **Make your own copy** creates an editable project. Writing follows **Write → Try → Share**. Import and settings are under **More options**.
+
 ## From first scene to reader
 
-1. Open **Twister · Historieværksted**. Choose **New story**, enter a title and write the opening scene. The supplied Danish and English lighthouse stories demonstrate choices, a value that remembers a key, a presentation and an animation.
-2. In **Write**, use ordinary paragraphs, `**bold**`, `*emphasis*` and `#` headings. Choose **Add scene**, or the **+** beside **Scenes**. Use **Add choice** to enter a label and destination; **Create a scene for this choice** makes the destination for you. Mark the opening as **Start passage** and completed branches as **Ending**.
-3. Under **Story**, add a title, author, description and writing notes. Create a boolean, number or text value if a later choice should depend on an earlier action. A choice's **Condition and consequence** can check one value and assign values or add to numbers.
-4. Open **Story map** to inspect the branches. Drag scenes to arrange them; click a scene to edit it. Use **Play** to follow the choices. In the native reader, **Back** also restores the preceding values, and **Restart** returns to the beginning.
-5. In **Publish**, resolve any errors and choose **Download reader edition · HTML**. Share that file or host it as a static page. Use **Save wiki** to keep your editable writing workspace.
+1. Open **Twister · Historieværksted**. Choose **Write a story**, enter a title and write the opening scene. The supplied Danish and English lighthouse stories demonstrate choices, a value that remembers a key, a presentation and an animation.
+2. In **Write**, use ordinary paragraphs, `**bold**`, `*emphasis*` and `#` headings. Choose **Add scene**. Use **Add choice** to enter a label and destination; **Create a scene for this choice** makes the destination for you. Mark the opening as **Start passage** and completed branches as **Ending**.
+3. Under **More options → Story settings**, add a title, author, description and writing notes. Create a boolean, number or text value if a later choice should depend on an earlier action. A choice's **Condition and consequence** can check one value and assign values or add to numbers.
+4. Open **Write → Story map** to inspect the branches. Drag scenes to arrange them; click a scene to edit it. Use **Try** to follow the choices. In the native reader, **Back** also restores the preceding values, and **Restart** returns to the beginning.
+5. In **Share**, resolve any errors and choose **View reader edition** to read directly in the browser, including **Full screen**. **Download HTML file** separately saves a reader copy. Share that file or host it as a static page. Use **Save wiki** to keep your editable writing workspace.
 
 The UI follows TiddlyWiki's language. Initial story selection prefers a story matching that language; a story you select yourself stays selected. Changes in the workspace are recorded in the open wiki. They are not an automatic online backup.
 
@@ -25,7 +27,7 @@ Open **Twine examples** from the workspace or sidebar. Each card opens a separat
 | [Quack of Duckness](https://forge.xn--mns-ula.dk/demo/?edition=twister-quack&lang=en), by Leon Arnott | A complete short English story, with eight passages and two endings. The imported HTML preserves its original Harlowe 3.2.2 runtime. Story text and macros are public domain under the statement in the author's [Example stories section](https://twine2.neocities.org/#introduction_example-stories). Engine notices are retained separately. |
 | [Histoire de couloirs · text adaptation](https://forge.xn--mns-ula.dk/demo/?edition=twister-couloirs&lang=en), by lightlogic | Four short French passages using SugarCube 2.37.3. One external photograph is omitted; original story text and choices are retained. The author's [CC0 statement](https://github.com/lightlogic/twine-stories/blob/9a1820c1030a322924d144225b48ba9969d307c2/LICENSE) covers story text and code; SugarCube retains its own license. |
 
-Each example links to its original source and a source/license page. Choose **Play** to read it, **Write** to inspect the imported source, and **Save wiki** to keep an editable copy. The two example editions share Twister's tools and gallery without including the main edition's seed stories.
+Each example links to its original source and a source/license page. Choose **Try** to read it, **Write** to inspect the imported source, and **Save wiki** to keep an editable copy. The two example editions share Twister's tools and gallery without including the main edition's seed stories.
 
 ## Pictures, presentations and animation
 
@@ -43,7 +45,7 @@ Text, native choices and embedded pictures work without a hosted story service. 
 | --- | --- |
 | **Save wiki** | Continue working with the complete editable wiki, tools, stories and original Slideshow/PasteUp/AniMus projects. Referenced external files need their own copy or embedding. |
 | **Story project · JSON** | Move story data, notes and reader-ready media snapshots to another Twister wiki. Original editable media projects are not included. |
-| **Download reader edition · HTML** | Give readers the published story. Native author notes and editor source links are omitted. |
+| **Download HTML file** | Give readers the published story. Native author notes and editor source links are omitted. |
 | **Twine · HTML / Twee 3** | Exchange the story with Twine and compatible source tools. Native exports use SugarCube 2.37.3 and omit author notes. |
 
 ## Importing Twine stories
@@ -58,13 +60,15 @@ The bundled runtime versions are **Harlowe 3.3.9**, **SugarCube 2.37.3** and **C
 
 [Manifest](manifest.json) · [Story Studio](../../plugins/story-studio/README.md#dansk) · [Forge Assembler](../../assembler/README.md) · [Genbrugsgennemgang](../../docs/twister-reuse-audit.md)
 
+Startsiden har **Skriv en historie** og **Prøv en historie**. Det korte eksempel **Døren i træet** åbner direkte i læseren med to valg; **Lav din egen kopi** opretter et redigerbart projekt. Arbejdet følger **Skriv → Prøv → Del**. Import og indstillinger findes under **Flere muligheder**.
+
 ### Fra første scene til læser
 
-1. Åbn **Twister · Historieværksted**. Vælg **Ny historie**, skriv en titel, og begynd den første scene. De medfølgende danske og engelske fyrtårnshistorier viser valg, en værdi, som husker en nøgle, en præsentation og en animation.
-2. Under **Skriv** bruges almindelige afsnit, `**fed**`, `*kursiv*` og `#` til overskrifter. Vælg **Tilføj scene** eller **+** ved **Scener**. Brug **Tilføj valg**, skriv valgets tekst, og vælg målscene. **Opret ny scene til valget** opretter målet. Markér begyndelsen som **Startscene** og færdige grene som **Slutning**.
-3. Under **Historie** angives titel, forfatter, beskrivelse og arbejdsnoter. Opret en ja/nej-, tal- eller tekstværdi, hvis et senere valg skal afhænge af en tidligere handling. Valgets **Betingelse og konsekvens** kan kontrollere én værdi og ændre værdier eller lægge til tal.
-4. Brug **Historiekort** til at se forløbet. Træk scenerne på plads, og klik for at redigere. Vælg **Prøv**, og følg valgene. I den native læser gendanner **Tilbage** også de tidligere værdier; **Start forfra** vender tilbage til begyndelsen.
-5. Under **Udgiv** rettes eventuelle fejl. Vælg **Hent læserudgave · HTML**. Del filen, eller læg den på en hjemmeside. Brug **Gem wiki** til at beholde dit redigerbare værksted.
+1. Åbn **Twister · Historieværksted**. Vælg **Skriv en historie**, skriv en titel, og begynd den første scene. De medfølgende danske og engelske fyrtårnshistorier viser valg, en værdi, som husker en nøgle, en præsentation og en animation.
+2. Under **Skriv** bruges almindelige afsnit, `**fed**`, `*kursiv*` og `#` til overskrifter. Vælg **Tilføj scene**. Brug **Tilføj valg**, skriv valgets tekst, og vælg målscene. **Opret ny scene til valget** opretter målet. Markér begyndelsen som **Startscene** og færdige grene som **Slutning**.
+3. Under **Flere muligheder → Historieindstillinger** angives titel, forfatter, beskrivelse og arbejdsnoter. Opret en ja/nej-, tal- eller tekstværdi, hvis et senere valg skal afhænge af en tidligere handling. Valgets **Betingelse og konsekvens** kan kontrollere én værdi og ændre værdier eller lægge til tal.
+4. Brug **Skriv → Historiekort** til at se forløbet. Træk scenerne på plads, og klik for at redigere. Vælg **Prøv**, og følg valgene. I den native læser gendanner **Tilbage** også de tidligere værdier; **Start forfra** vender tilbage til begyndelsen.
+5. Under **Del** rettes eventuelle fejl. **Se læserudgaven** åbner historien direkte i browseren med mulighed for **Fuld skærm**. **Hent HTML-fil** gemmer en separat læserkopi. Del filen, eller læg den på en hjemmeside. Brug **Gem wiki** til at beholde dit redigerbare værksted.
 
 Brugerfladen følger TiddlyWikis sprog. Første historie vælges om muligt på samme sprog; en historie, du selv har valgt, forbliver valgt. Ændringer bliver gemt i den åbne wiki. Det er ikke en automatisk sikkerhedskopi på nettet.
 
@@ -95,7 +99,7 @@ Tekst, native valg og indlejrede billeder kræver ingen historietjeneste. AniMus
 | --- | --- |
 | **Gem wiki** | Arbejd videre med hele den redigerbare wiki, værktøjer, historier og originale Slideshow/PasteUp/AniMus-projekter. Eksterne filer skal kopieres eller indlejres særskilt. |
 | **Historieprojekt · JSON** | Flyt historiedata, noter og læserklare mediekopier til en anden Twister-wiki. Originale redigerbare medieprojekter følger ikke med. |
-| **Hent læserudgave · HTML** | Giv læseren den udgivne historie. Native arbejdsnoter og links til kildernes editorer udelades. |
+| **Hent HTML-fil** | Giv læseren den udgivne historie. Native arbejdsnoter og links til kildernes editorer udelades. |
 | **Twine · HTML / Twee 3** | Udveksl historien med Twine og tilsvarende kildeværktøjer. Native eksporter bruger SugarCube 2.37.3 og udelader arbejdsnoter. |
 
 ### Import af Twine-historier

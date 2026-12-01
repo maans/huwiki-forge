@@ -11,10 +11,12 @@
 Open **Twister · Historieværksted**, or place this widget in a tiddler:
 
 ```html
-<$forge-story-studio/>
+<$forge-story-studio home="yes"/>
 ```
 
-Choose **New story**, enter a title, then use **Write**, **Story map**, **Play**, **Publish** and **Story**. **Add scene**, the **+** beside **Scenes**, and **Create a scene for this choice** add scenes. The map supports moving scenes and opening one for editing. **Story** holds metadata, writing notes and initial values. Changes are stored in the current wiki; use **Save wiki** to preserve the editable file through TiddlyWiki's normal saver.
+The start page offers **Write a story** and **Try a story**. Writing follows three steps: **Write**, **Try** and **Share**. **Story map** is a view within **Write**. **More options** contains import, story settings and saving the wiki. **Add scene** and **Create a scene for this choice** add scenes. Changes are stored in the open wiki; **More options → Save wiki** preserves the editable file with TiddlyWiki's normal saver.
+
+**Try a story** opens a short example with two choices directly in the reader. **Make your own copy** creates an editable project while keeping your existing stories. Under **Share**, **View reader edition** opens the whole story without a download, with **Full screen** and a return button. **Download HTML file** is separate; exchange formats are under **More formats**.
 
 ## Discover stories
 
@@ -53,7 +55,7 @@ Native stories export to Twine/Twee using **SugarCube 2.37.3**. A Twee import wi
 | --- | --- |
 | **Save wiki** | The editable TiddlyWiki, its stories, tools and original media-project tiddlers. External files referenced by the wiki still need their own copy or embedding. |
 | **Story project · JSON** | Story data, writing notes, initial values and reader-ready media snapshots. It does not package the original editable Slideshow, PasteUp or AniMus projects. |
-| **Download reader edition · HTML** | The selected story and its reader. Native publication omits author notes and source-editor links. |
+| **Download HTML file** | The selected story and its reader. Native publication omits author notes and source-editor links. |
 | **Twine · HTML / Twee 3** | Passages, story metadata and the format-specific source needed for exchange. Native exports include a snapshot allowing unchanged source to return to native mode; externally changed source imports in advanced mode. These exports do not include native author notes. |
 
 Play and publication use the same publisher. Missing destinations and invalid conditions must be resolved before publication. Incomplete drafts can still be saved in the wiki or project JSON.
@@ -93,7 +95,9 @@ Use `node scripts/build-story-studio.mjs --html` to also assemble Danish and Eng
 
 ### Brug værkstedet
 
-Åbn **Twister · Historieværksted**, eller indsæt `<$forge-story-studio/>` i en tiddler. Vælg **Ny historie**, skriv en titel, og brug **Skriv**, **Historiekort**, **Prøv**, **Udgiv** og **Historie**. **Tilføj scene**, **+** ved **Scener** og **Opret ny scene til valget** opretter scener. Kortet kan flytte og åbne scener. Under **Historie** findes titel, forfatter, arbejdsnoter og startværdier. Ændringer gemmes i den aktuelle wiki; brug **Gem wiki** til at bevare den redigerbare fil med TiddlyWikis normale gemmefunktion.
+Åbn **Twister · Historieværksted**, eller indsæt `<$forge-story-studio home="yes"/>` i en tiddler. Startsiden har **Skriv en historie** og **Prøv en historie**. Arbejdet følger tre trin: **Skriv**, **Prøv** og **Del**. **Historiekort** er en visning under **Skriv**. Import, historieindstillinger og **Gem wiki** findes under **Flere muligheder**. **Tilføj scene** og **Opret ny scene til valget** opretter scener. Ændringer gemmes i den åbne wiki; **Flere muligheder → Gem wiki** bevarer den redigerbare fil.
+
+**Prøv en historie** åbner det korte eksempel **Døren i træet** direkte i læseren. **Lav din egen kopi** opretter et redigerbart projekt og bevarer dine andre historier. Under **Del** åbner **Se læserudgaven** hele historien uden download, med **Fuld skærm** og en tilbageknap. **Hent HTML-fil** er en separat handling; udvekslingsformater findes under **Flere formater**.
 
 ### Find historier
 
@@ -116,7 +120,7 @@ Story Formats medleverer **Harlowe 3.3.9**, **SugarCube 2.37.3** og **Chapbook 2
 
 - **Gem wiki** bevarer den redigerbare wiki med historier, værktøjer og originale medieprojekter. Eksterne filer skal stadig kopieres eller indlejres.
 - **Historieprojekt · JSON** indeholder historiedata, arbejdsnoter, startværdier og læserklare mediekopier. De originale redigerbare Slideshow-, PasteUp- og AniMus-projekter pakkes ikke med.
-- **Hent læserudgave · HTML** indeholder den valgte historie og afspilleren. Native udgivelse udelader arbejdsnoter og links til kildernes editorer.
+- **Hent HTML-fil** indeholder den valgte historie og afspilleren. Native udgivelse udelader arbejdsnoter og links til kildernes editorer.
 - **Twine · HTML / Twee 3** udveksler scener, metadata og formatspecifik kilde. Uændrede native eksporter kan vende tilbage til native tilstand via et medfølgende snapshot. Eksternt ændret kilde importeres i avanceret tilstand. Native arbejdsnoter følger ikke med.
 
 Prøv og Udgiv bruger samme publisher. Manglende målscener og ugyldige betingelser skal rettes før udgivelse. Ufærdige kladder kan fortsat gemmes i wikien og som projekt-JSON.
