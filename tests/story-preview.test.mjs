@@ -52,6 +52,8 @@ test('opaque preview storage provides named keys, non-enumerable methods and ind
   assert.equal(local.getItem('first'),'3');assert.equal(local.second,'two');assert.equal(local.getItem('__proto__'),'safe');
   assert.equal(local.length,3);assert.equal(local.key(0),'first');assert.equal(local.key(999),null);
   assert.deepEqual(Object.keys(local),['first','second','__proto__']);assert.equal(local.getItem('missing'),null);
+  assert.equal(local.hasOwnProperty('first'),true);
+  assert.equal(local.hasOwnProperty('missing'),false);
   assert.equal(session.length,0);session.setItem('separate','yes');assert.equal(local.getItem('separate'),null);
   delete local.second;assert.equal(local.getItem('second'),null);local.removeItem('first');assert.equal(local.length,1);
   local.clear();assert.deepEqual(Object.keys(local),[]);assert.equal(session.getItem('separate'),'yes');

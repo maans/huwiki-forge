@@ -4,7 +4,8 @@
 function installMemoryStorageWhenUnavailable() {
   'use strict';
   function memoryStorage() {
-    var values=new Map(),prototype=Object.create(null);
+    // Older SugarCube runtimes call storage.hasOwnProperty(key) directly.
+    var values=new Map(),prototype=Object.create(Object.prototype);
     Object.defineProperties(prototype,{
       getItem:{value:function(key){key=String(key);return values.has(key)?values.get(key):null;}},
       setItem:{value:function(key,value){values.set(String(key),String(value));}},
