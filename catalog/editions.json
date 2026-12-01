@@ -82,6 +82,51 @@
       "status": "test"
     },
     {
+      "id": "twister-dilemma-returneringen",
+      "name": "Twister · De ekstra 5.000 kroner",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-returneringen/manifest.json",
+      "description": "Open this illustrated Danish classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "De ekstra 5.000 kroner",
+        "headingEn": "De ekstra 5.000 kroner",
+        "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
+    },
+    {
+      "id": "twister-dilemma-vennen",
+      "name": "Twister · Min ven søger jobbet",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-vennen/manifest.json",
+      "description": "Open this illustrated Danish classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "Min ven søger jobbet",
+        "headingEn": "Min ven søger jobbet",
+        "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
+    },
+    {
+      "id": "twister-dilemma-ulykken",
+      "name": "Twister · På vej til ulykken",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-ulykken/manifest.json",
+      "description": "Open this illustrated Danish classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "På vej til ulykken",
+        "headingEn": "På vej til ulykken",
+        "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
+    },
+    {
       "id": "twister-library",
       "name": "Twister · Story library",
       "version": "0.2.0",

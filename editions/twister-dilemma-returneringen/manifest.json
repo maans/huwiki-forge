@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "twister-dilemma-returneringen",
+  "name": "Twister · De ekstra 5.000 kroner",
+  "version": "0.1.0",
+  "coreVersion": "5.4.1",
+  "tiddlers": [
+    "../shared/libraries.json",
+    "../twister/tiddlers/twine-examples.json",
+    "tiddlers/start.json",
+    "../../stories/dilemmas/returneringen/story.json"
+  ],
+  "plugins": [
+    "../../themes/modern/dist/theme.json",
+    "../../languages/da-DK/plugin.json",
+    "../../plugins/flibbles-graph/dist/plugin.json",
+    "../../plugins/flibbles-vis-network/dist/plugin.json",
+    "../../plugins/graph-studio/dist/plugin.json",
+    "../../plugins/cutout/dist/plugin.json",
+    "../../plugins/pasteup/dist/plugin.json",
+    "../../plugins/slideshow/dist/plugin.json",
+    "../../plugins/abc/dist/plugin.json",
+    "../../plugins/musical/dist/plugin.json",
+    "../../plugins/site-publisher/dist/plugin.json",
+    "../../plugins/story-formats/dist/plugin.json",
+    "../../plugins/story-studio/dist/plugin.json"
+  ]
+}

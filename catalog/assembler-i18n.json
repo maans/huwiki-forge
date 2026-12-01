@@ -223,6 +223,36 @@
         "name": "Twister · Story library",
         "description": "Find Twine stories, save bookmarks and import reviewed examples."
       }
+    },
+    "twister-dilemma-returneringen": {
+      "da": {
+        "name": "Twister · De ekstra 5.000 kroner",
+        "description": "Åbn historien til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · De ekstra 5.000 kroner",
+        "description": "Open the story for editing and save the complete Twister wiki with your changes."
+      }
+    },
+    "twister-dilemma-vennen": {
+      "da": {
+        "name": "Twister · Min ven søger jobbet",
+        "description": "Åbn historien til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · Min ven søger jobbet",
+        "description": "Open the story for editing and save the complete Twister wiki with your changes."
+      }
+    },
+    "twister-dilemma-ulykken": {
+      "da": {
+        "name": "Twister · På vej til ulykken",
+        "description": "Åbn historien til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · På vej til ulykken",
+        "description": "Open the story for editing and save the complete Twister wiki with your changes."
+      }
     }
   },
   "packages": {

@@ -99,17 +99,6 @@ function runtime(project, api) {
       },toolbar,'reader-fullscreen');
       document.addEventListener('fullscreenchange',function() { full.textContent=document.fullscreenElement?word('Afslut fuld skærm','Exit full screen'):word('Fuld skærm','Full screen'); });
     }
-    if(toolbar) {
-      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.body.classList.toggle('motion-off',!!reduced);
-      var motion = button(reduced?word('Slå bevægelse til','Enable motion'):word('Ro på','Pause motion'),function() {
-        var stopped=document.body.classList.toggle('motion-off');
-        document.body.classList.toggle('motion-on',!stopped);
-        motion.textContent=stopped?word('Slå bevægelse til','Enable motion'):word('Ro på','Pause motion');
-        motion.setAttribute('aria-pressed',String(stopped));
-      },toolbar,'reader-motion');
-      motion.setAttribute('aria-pressed',String(!!reduced));
-    }
   }
   function render() {
     root.replaceChildren();

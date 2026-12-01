@@ -21,10 +21,11 @@ for (const name of ['model', 'interop', 'reader', 'publisher']) {
 }
 const {model, publisher} = modules;
 const artwork = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+const readerStyles = await readFile(new URL('plugins/story-studio/src/reader.css', root), 'utf8');
 
 function wiki() {
   const rows = new Map([
-    ['$:/plugins/huwiki/story-studio/reader.css', 'body { color: #234; }'],
+    ['$:/plugins/huwiki/story-studio/reader.css', readerStyles],
     ['$:/plugins/huwiki/story-studio/LICENSE', 'MIT test license']
   ]);
   return {
@@ -228,39 +229,39 @@ test('classroom Back and Try a different choice restore both numeric and boolean
   await assertNoScriptErrors(page);
 });
 
-test('classroom motion control toggles and keeps its setting through choices, Back and Restart', domOptions, async t => {
+test('classroom toolbar stays free of a motion control through choices, Back and Restart', domOptions, async t => {
   const page = makeDom(publisher.publish(story(), wiki()));
   t.after(() => page.dom.window.close());
-  const {document} = page, motion = document.querySelector('.reader-motion');
-  assert.equal(motion.textContent, 'Ro på');
-  assert.equal(motion.getAttribute('aria-pressed'), 'false');
-  assert.equal(document.body.classList.contains('motion-off'), false);
-  motion.click();
-  assert.equal(motion.textContent, 'Slå bevægelse til');
-  assert.equal(motion.getAttribute('aria-pressed'), 'true');
+  const {document} = page;
+  const checkToolbar = () => {
+    assert.equal(document.querySelector('.reader-motion'), null);
+    assert.deepEqual([...document.querySelectorAll('.reader-toolbar button')].filter(button => !button.hidden).map(button => button.id), ['back', 'restart']);
+  };
+  checkToolbar();
   choose(document, 'Vi tager nøglen med.');
-  assert.ok(document.body.classList.contains('motion-off'));
+  checkToolbar();
   document.getElementById('back').click();
-  assert.ok(document.body.classList.contains('motion-off'));
+  checkToolbar();
   document.getElementById('restart').click();
-  assert.ok(document.body.classList.contains('motion-off'));
-  motion.click();
-  assert.equal(document.body.classList.contains('motion-off'), false);
-  assert.equal(motion.getAttribute('aria-pressed'), 'false');
-  assert.equal(motion.textContent, 'Ro på');
+  checkToolbar();
   await assertNoScriptErrors(page);
 });
 
-test('classroom reader starts with motion paused when the browser requests reduced motion', domOptions, async t => {
+test('classroom stylesheet respects reduced motion automatically without a manual override', domOptions, async t => {
   const page = makeDom(publisher.publish(story(), wiki()), {reducedMotion: true});
   t.after(() => page.dom.window.close());
   const {document} = page;
-  assert.ok(page.probe.mediaQueries.includes('(prefers-reduced-motion: reduce)'));
-  assert.ok(document.body.classList.contains('motion-off'));
-  assert.equal(document.querySelector('.reader-motion').getAttribute('aria-pressed'), 'true');
-  assert.equal(document.querySelector('.reader-motion').textContent, 'Slå bevægelse til');
+  const mediaRules = [...document.styleSheets].flatMap(sheet => [...sheet.cssRules]).filter(rule => rule.media && /^\(prefers-reduced-motion:\s*reduce\)$/.test(rule.media.mediaText));
+  const classroomRule = mediaRules.flatMap(rule => [...rule.cssRules]).find(rule => rule.selectorText === '.classroom-reader *');
+  assert.ok(classroomRule, 'the published CSS applies the browser preference to the whole classroom reader');
+  assert.equal(classroomRule.style.getPropertyValue('animation'), 'none');
+  assert.equal(classroomRule.style.getPropertyPriority('animation'), 'important');
+  assert.equal(classroomRule.style.getPropertyValue('transition'), 'none');
+  assert.equal(classroomRule.style.getPropertyPriority('transition'), 'important');
+  assert.doesNotMatch(readerStyles, /\.motion-(?:on|off)/, 'there is no manual override of the browser preference');
+  assert.equal(document.querySelector('.reader-motion'), null);
   choose(document, 'Vi lader nøglen ligge.');
-  assert.ok(document.body.classList.contains('motion-off'));
+  assert.equal(document.querySelector('.reader-motion'), null);
   await assertNoScriptErrors(page);
 });
 

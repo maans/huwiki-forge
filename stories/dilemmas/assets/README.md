@@ -4,7 +4,7 @@ De tre illustrationer er genereret med OpenAI image generation til denne samling
 
 ## Fælles udtryk
 
-Malet gouache, papirstruktur, varmt ravlys og dybe petrolskygger. Format ca. 16:9: 1672 × 941 pixels for returneringen og vennen; 1671 × 941 for ulykken. Valget skal ikke fremstilles som afgjort af billedet. Animationen består af en langsom bevægelse i billedet og et roligt lysskift i læserens CSS; personerne animeres ikke. `Ro på` og `prefers-reduced-motion` stopper bevægelsen.
+Malet gouache, papirstruktur, varmt ravlys og dybe petrolskygger. Format ca. 16:9: 1672 × 941 pixels for returneringen og vennen; 1671 × 941 for ulykken. Valget skal ikke fremstilles som afgjort af billedet. Animationen består af en langsom bevægelse i billedet og et roligt lysskift i læserens CSS; personerne animeres ikke. Browserens `prefers-reduced-motion` stopper bevægelsen automatisk.
 
 ## Genereringsprompter
 

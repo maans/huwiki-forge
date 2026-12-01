@@ -1,5 +1,29 @@
 # Twister integration validation
 
+## Direct classroom editing · Story Studio 0.4.1
+
+Each classroom story now has a complete Twister edition that opens its own
+start scene under Write. The teacher guide and public readers link to those
+editions through **Redigér historien i Twister**. Project JSON remains an
+internal exchange artifact. In an existing wiki, the library's explicit copy
+action continues to create the editable project alongside existing stories.
+
+The focused Twister suite passes **144 tests, 0 failures, 0 skipped** with
+jsdom 26.1.0; the three Forge homepage checks also pass (**147 total**).
+The new edition checks cover all three stories in both UI languages, the
+complete Twister plugin set, and the guide/reader destinations. For each story,
+the actual bundled widget edits a focused scene field, invokes normal
+`tm-save-wiki` / `$:/core/save/all`, reopens the resulting HTML and edits/saves
+again. Story branches, artwork, themes, every plugin, an additional story and
+teacher notes survive both saves. These are DOM and native serialization
+checks; browser download behavior is checked separately.
+
+The redundant motion button and its manual state have been removed from the
+shared reader. The published CSS respects `prefers-reduced-motion` directly.
+Classroom tests verify that the control stays absent through choices, Back and
+Restart. Generated plugins, classroom pages, Forge homepage, InstantWiki,
+original Twine examples and the library snapshot pass their build checks.
+
 ## Classroom dilemmas · Story Studio 0.4.0
 
 The three Danish classroom stories add 73 scenes, 31 distinct endings and 77
