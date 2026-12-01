@@ -29,7 +29,7 @@ const stories=[
 ];
 const locales={
  da:{
-  folder:'',guide:'vejledning.html',other:'en',otherLabel:'English',collection:'Dilemmaer til klassen',nav:'Hovedmenu',teacher:'Til læreren',studio:'Åbn værkstedet →',
+  folder:'',guide:'vejledning.html',collection:'Dilemmaer til klassen',nav:'Hovedmenu',teacher:'Til læreren',studio:'Åbn værkstedet →',
   edit:'Redigér historien i Twister',readerGuide:'Lærervejledning og kilde',open:'Åbn historien',openLabel:'Åbn ',
   hubDescription:'Tre illustrerede historier med fælles valg, diskussion og flere mulige afslutninger. Åbn dem direkte på tavlen eller i grupper.',
   eyebrow:'Twister · Fælles fortællinger',hero:'Hvad vælger <em>I?</em>',intro:'Én situation. Flere mulige veje. Læs højt, tal sammen, og lad jeres beslutninger forme historien.',pill:'3 historier · plads til uenighed',choose:'Vælg en historie',play:'Spil på tavlen eller i grupper',
@@ -45,7 +45,7 @@ const locales={
   rights:prefix=>'Originalartiklen beholder sine rettigheder. Den nye tekst og forgreningerne udgives under <a href="'+prefix+'LICENSE.txt">MIT</a>. <a href="'+prefix+'assets/README.md">Billedproveniens</a>.'
  },
  en:{
-  folder:'en/',guide:'guide.html',other:'da',otherLabel:'Dansk',collection:'Classroom dilemmas',nav:'Main menu',teacher:'For teachers',studio:'Open the writing studio →',
+  folder:'en/',guide:'guide.html',collection:'Classroom dilemmas',nav:'Main menu',teacher:'For teachers',studio:'Open the writing studio →',
   edit:'Edit this story in Twister',readerGuide:'Teacher guide and source',open:'Open the story',openLabel:'Open ',
   hubDescription:'Three illustrated stories with shared choices, discussion and different possible endings. Play together on a shared screen or in small groups.',
   eyebrow:'Twister · Shared stories',hero:'What will <em>you</em> choose?',intro:'One situation. Several possible paths. Read aloud, talk together and let your decisions shape the story.',pill:'3 stories · room to disagree',choose:'Choose a story',play:'Play on a shared screen or in groups',
@@ -73,10 +73,9 @@ async function output(relative,text){
 const json=value=>JSON.stringify(value,null,2)+'\n';
 const logo='<span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 19V12M12 12L5 5M12 12L19 5" stroke="currentColor" stroke-width="1.7"/><circle cx="5" cy="5" r="2" fill="currentColor"/><circle cx="19" cy="5" r="2" fill="currentColor"/></svg></span>';
 function page(lang,title,description,body,isGuide=false){
- const c=locales[lang],other=locales[c.other];
- const alternate=isGuide?guideUrl(c.other):collectionRoot+other.folder;
- const languageLink='<a class="language-switch" lang="'+c.other+'" hreflang="'+c.other+'" href="'+alternate+'"'+(isGuide?' data-guide-language="'+alternate+'"':'')+'>'+c.otherLabel+'</a>';
- const masthead='<header class="masthead"><a class="brand" href="./">'+logo+'Twister</a><nav aria-label="'+c.nav+'"><a href="'+c.guide+'">'+c.teacher+'</a>'+languageLink+'<a class="studio-link" href="'+origin+'/demo/?edition=twister&amp;lang='+lang+'">'+c.studio+'</a></nav></header>';
+ const c=locales[lang];
+ const teacherLink=isGuide?'':'<a href="'+c.guide+'">'+c.teacher+'</a>';
+ const masthead='<header class="masthead"><a class="brand" href="./">'+logo+'Twister</a><nav aria-label="'+c.nav+'">'+teacherLink+'<a class="studio-link" href="'+origin+'/demo/?edition=twister&amp;lang='+lang+'">'+c.studio+'</a></nav></header>';
  const footer='<footer class="collection-footer"><p>'+c.footer+'</p><a href="'+c.guide+'">'+c.footerLink+'</a></footer>';
  const alternates=isGuide?alternateLinks(guideUrl('da'),guideUrl('en')):alternateLinks(collectionRoot,collectionRoot+'en/');
  return '<!doctype html>\n<html lang="'+lang+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="'+escape(description)+'">'+alternates+'<title>'+escape(title)+'</title><style>'+collectionCss+'</style></head><body><div class="shell">'+masthead+body+footer+'</div></body></html>\n';
@@ -106,7 +105,7 @@ function markdown(text){
  }
  return out.join('\n');
 }
-const guideScript='<script>function openGuide(){var id;try{id=decodeURIComponent(location.hash.slice(1));}catch(_){id="";}var target=document.getElementById(id);if(target&&target.tagName==="DETAILS")target.open=true;document.querySelectorAll("[data-guide-language]").forEach(function(link){link.href=link.getAttribute("data-guide-language")+location.hash;});}window.addEventListener("hashchange",openGuide);openGuide();window.addEventListener("beforeprint",function(){document.querySelectorAll("details.guide").forEach(function(d){d.open=true;});});</script>';
+const guideScript='<script>function openGuide(){var id;try{id=decodeURIComponent(location.hash.slice(1));}catch(_){id="";}var target=document.getElementById(id);if(target&&target.tagName==="DETAILS")target.open=true;}window.addEventListener("hashchange",openGuide);openGuide();window.addEventListener("beforeprint",function(){document.querySelectorAll("details.guide").forEach(function(d){d.open=true;});});</script>';
 const built=[];
 for(const [lang,c] of Object.entries(locales)){
  const localized=[];
@@ -128,7 +127,7 @@ for(const [lang,c] of Object.entries(locales)){
   const html=publisher.publish(project,wiki)
    .replace('<header class="reader-toolbar">','<header class="reader-toolbar"><a class="collection-home" href="'+collectionRoot+c.folder+'">'+c.collection+'</a>')
    .replace('</head>','<meta name="description" content="'+escape(s.description)+'">'+alternateLinks(storyUrl(entry.slug,'da'),storyUrl(entry.slug,'en'))+'</head>')
-   .replace('<footer class="reader-credit">','<footer class="reader-credit"><a href="'+escape(editUrl(entry.slug,lang))+'">'+c.edit+'</a> · <a href="'+guideUrl(lang)+'#'+entry.slug+'">'+c.readerGuide+'</a> · <a class="language-switch" href="'+storyUrl(entry.slug,c.other)+'" hreflang="'+c.other+'" lang="'+c.other+'">'+c.otherLabel+'</a> · ');
+   .replace('<footer class="reader-credit">','<footer class="reader-credit"><a href="'+escape(editUrl(entry.slug,lang))+'">'+c.edit+'</a> · <a href="'+guideUrl(lang)+'#'+entry.slug+'">'+c.readerGuide+'</a> · ');
   await output(c.folder+entry.slug+'/index.html',html+'\n');
  }
  const assetsPrefix=lang==='en'?'../':'';

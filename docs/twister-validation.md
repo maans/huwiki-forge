@@ -9,6 +9,10 @@ original choices and consequences, and retain the Danish setting and source
 credits. The public collection, teacher guide, reader controls and editing
 destinations are available in both languages.
 
+The wiki's native language control determines which public collection, teacher
+guide and editor links Twister opens. The standalone classroom pages use that
+language without adding a separate language menu.
+
 The classroom library opens the three editions matching the wiki's UI
 language. Its language filter can show either language or both. Switching UI
 language updates the collection, language labels, licence wording and public

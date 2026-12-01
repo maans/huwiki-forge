@@ -20,7 +20,7 @@ Læs direkte fra samlingen. **Redigér historien i Twister** i læseren eller l�
 
 I en allerede åben Twister-wiki findes historierne under **Dilemmaer til klassen** på startsiden eller i biblioteket. **Læs historien** åbner den uden at oprette et projekt. **Lav din egen kopi** tilføjer et selvstændigt redigerbart projekt uden at erstatte eksisterende historier.
 
-Samlingssider, lærervejledninger og læsernes footer har et **English/Dansk**-link til den tilsvarende udgave. Sprogskift i lærervejledningen bevarer den åbne histories anker. De engelske sider ligger under `en/`; deres **Edit this story in Twister** åbner den engelske historie i en komplet wiki under **Write**, og **More options → Save wiki** gemmer hele wikien.
+Sproget vælges i TiddlyWikis værktøjslinje. Twisters brugerflade, demobanner og bibliotek følger wikiens sprogvalg, og bibliotekets links åbner den tilsvarende offentlige samling og lærervejledning. De engelske sider ligger under `en/`; deres **Edit this story in Twister** åbner den engelske historie i en komplet wiki under **Write**, og **More options → Save wiki** gemmer hele wikien.
 
 De interne udvekslingsfiler er fortsat til rådighed for værktøjer; redigeringslinkene åbner en wiki. Hver histories `project.json` er et native `forge-story-1`-projekt. `story.json` er den samme fortælling som TiddlyWiki-tiddlers. `index.html` er en selvstændig læser med indlejret billede, CSS, historie og afspiller. Historien kan derfor læses uden netværk, når HTML-filen er hentet; navigationslinks til samlingen og lærervejledningen peger på hjemmesiden.
 

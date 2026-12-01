@@ -85,23 +85,40 @@ let JSDOM,VirtualConsole;
 if(process.env.FORGE_STORY_DOM_MODULE)({JSDOM,VirtualConsole}=createRequire(import.meta.url)(process.env.FORGE_STORY_DOM_MODULE));
 const domOptions=JSDOM?{}:{skip:'Set FORGE_STORY_DOM_MODULE to verify English reader rendering and navigation'};
 
-test('English collection, guide and reader links preserve the chosen content language and offer the Danish counterpart',domOptions,async()=>{
+test('collection, guide and reader links preserve the content language without separate language switches',domOptions,async()=>{
  const origin='https://forge.xn--mns-ula.dk';
- for(const page of ['en/','en/guide.html',...samples.map(sample=>'en/'+sample.slug+'/')]){
-  const file=page.endsWith('/')?page+'index.html':page;
-  const dom=new JSDOM(await read('stories/dilemmas/'+file),{url:origin+'/stories/dilemmas/'+page});
-  try{
-   const document=dom.window.document;
-   assert.equal(document.documentElement.lang,'en');
-   const alternate=document.querySelector('a.language-switch[hreflang="da"]');assert.ok(alternate);
-   const counterpart=page==='en/'?'':page==='en/guide.html'?'vejledning.html':page.slice(3);
-   assert.equal(alternate.href,origin+'/stories/dilemmas/'+counterpart);
-   for(const link of document.querySelectorAll('a[href*="/demo/"],a[href*="/assembler/"]'))assert.equal(new URL(link.href).searchParams.get('lang'),'en');
-   assert.doesNotMatch(document.querySelector('main')?.textContent||'',/Hent redigerbart Twister-projekt|Åbn historien|Ro på/);
-   if(page==='en/')for(const sample of samples){
-    assert.ok([...document.querySelectorAll('a')].some(link=>link.href===origin+'/stories/dilemmas/en/'+sample.slug+'/'));
-   }
-  }finally{dom.window.close();}
+ for(const language of ['da','en']){
+  const folder=language==='en'?'en/':'',guide=folder+(language==='en'?'guide.html':'vejledning.html');
+  const editUrl=slug=>origin+'/demo/?edition=twister-dilemma-'+slug+(language==='en'?'-en':'')+'&lang='+language;
+  for(const page of [folder,guide,...samples.map(sample=>folder+sample.slug+'/')]){
+   const file=!page||page.endsWith('/')?page+'index.html':page;
+   const dom=new JSDOM(await read('stories/dilemmas/'+file),{url:origin+'/stories/dilemmas/'+page});
+   try{
+    const document=dom.window.document;
+    const links=[...document.querySelectorAll('a')],hasLink=href=>assert.ok(links.some(link=>link.href===href),'Navigation retains '+href);
+    assert.equal(document.documentElement.lang,language);
+    assert.equal(document.querySelector('.language-switch,a[hreflang],[data-guide-language]'),null,'Language selection belongs to the native wiki toolbar');
+    for(const link of document.querySelectorAll('nav a,.reader-credit a'))assert.doesNotMatch(link.textContent.trim(),/^(?:English|Dansk)$/);
+    for(const link of document.querySelectorAll('a[href*="/demo/"],a[href*="/assembler/"]'))assert.equal(new URL(link.href).searchParams.get('lang'),language);
+    if(language==='en')assert.doesNotMatch(document.querySelector('main')?.textContent||'',/Hent redigerbart Twister-projekt|Åbn historien|Ro på/);
+    if(page===folder||page===guide){
+     hasLink(origin+'/stories/dilemmas/'+guide);
+     hasLink(origin+'/demo/?edition=twister&lang='+language);
+     const teacherLinks=[...document.querySelectorAll('.masthead nav a')].filter(link=>link.textContent.trim()===(language==='en'?'For teachers':'Til læreren'));
+     assert.equal(teacherLinks.length,page===folder?1:0,'The teacher link is shown only when the guide is not already open');
+     if(page===folder)assert.equal(teacherLinks[0].href,origin+'/stories/dilemmas/'+guide);
+     for(const sample of samples){
+      hasLink(origin+'/stories/dilemmas/'+folder+sample.slug+'/');
+      if(page===guide)hasLink(editUrl(sample.slug));
+     }
+    }else{
+     const slug=page.slice(folder.length,-1);
+     hasLink(origin+'/stories/dilemmas/'+folder);
+     hasLink(editUrl(slug));
+     hasLink(origin+'/stories/dilemmas/'+guide+'#'+slug);
+    }
+   }finally{dom.window.close();}
+  }
  }
 });
 
