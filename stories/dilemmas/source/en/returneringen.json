@@ -1,0 +1,700 @@
+{
+  "schema": "forge-story-1",
+  "id": "dilemma-returneringen-en",
+  "title": "The Extra 5,000 Kroner",
+  "author": "TiddlyWiki Forge",
+  "description": "A computer is returned, but the refund is wrong. Make choices together, follow their consequences and go back to explore another path.",
+  "language": "en",
+  "mode": "forge",
+  "format": "Forge",
+  "formatVersion": "1.0.0",
+  "start": "ret-start",
+  "variables": {},
+  "passages": [
+    {
+      "id": "ret-start",
+      "name": "Five thousand too much",
+      "text": "The computer usually cost 15,000 Danish kroner (DKK), but you bought it in a sale for DKK 10,000. You have now returned it. The friendly sales assistant counts out DKK 15,000 on the counter. That is DKK 5,000 more than you paid.\n\nTheir name badge says “New to the job”. You know the manager has a reputation for being strict, and you fear a serious mistake could cost the assistant their job. You do not know whether that will actually happen.\n\n**Talk together:** Who do you have a responsibility towards in this situation, and what will you do first?",
+      "tags": [
+        "choice"
+      ],
+      "x": 0,
+      "y": 0,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "ret-start-valg-1",
+          "label": "We immediately point out the extra DKK 5,000.",
+          "target": "ret-kassen",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-start-valg-2",
+          "label": "We step aside and check both receipts.",
+          "target": "ret-kvitteringer",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-start-valg-3",
+          "label": "We ask to speak to the assistant discreetly.",
+          "target": "ret-diskret",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-start-valg-4",
+          "label": "We go home with the money without saying anything.",
+          "target": "ret-hjemme",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ret-kassen",
+      "name": "Pointing out the mistake",
+      "text": "“There is DKK 5,000 too much,” you say. The assistant looks at the receipt showing the sale price and falls silent. The queue behind you is growing.\n\n“I used the usual price. Can I just have the DKK 5,000 back?” the assistant asks. You could hand it over straight away. But you do not know how the correction will be recorded or who will see it. The assistant would rather avoid calling the manager.\n\n**Talk together:** Is returning the money enough, or does the way you do it matter too?",
+      "tags": [
+        "choice"
+      ],
+      "x": -600,
+      "y": 280,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "ret-kassen-valg-1",
+          "label": "We ask for a receipt confirming the correction.",
+          "target": "ret-dokumentation",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-kassen-valg-2",
+          "label": "We ask whether a colleague can help without calling the manager.",
+          "target": "ret-kollega",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ret-kvitteringer",
+      "name": "Two receipts",
+      "text": "At the packing counter, you put the receipts side by side. The purchase receipt shows DKK 10,000. The refund receipt shows DKK 15,000. Neither mentions any extra compensation. The extra DKK 5,000 is not simply a mistake in your own counting.\n\nThe assistant is already serving the next customer. You could go back now, contact the shop later or leave the matter alone. You still have the money.\n\n**Talk together:** What has checking the receipts changed? Have you found new reasons to act?",
+      "tags": [
+        "choice"
+      ],
+      "x": -200,
+      "y": 280,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "ret-kvitteringer-valg-1",
+          "label": "We show both receipts and ask for the correction to be recorded.",
+          "target": "ret-dokumentation",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-kvitteringer-valg-2",
+          "label": "We go home and telephone the shop.",
+          "target": "ret-opkald",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-kvitteringer-valg-3",
+          "label": "We wait a week and leave the extra money untouched.",
+          "target": "ret-afventning",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ret-diskret",
+      "name": "Out of earshot of the queue",
+      "text": "You ask the assistant to come to the side of the counter and show them the two amounts. “Oh no. I am still learning how the system works,” they say.\n\n“I do not know what the manager will say. Can we sort this out without calling him?” You can hear their worry, but you do not know the shop's rules or what the manager will do next. Nothing has been corrected yet, and you still have all DKK 15,000.\n\n**Talk together:** What can you promise the assistant, and what is beyond your control?",
+      "tags": [
+        "choice"
+      ],
+      "x": 200,
+      "y": 280,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "ret-diskret-valg-1",
+          "label": "We suggest asking an experienced colleague to help.",
+          "target": "ret-kollega",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-diskret-valg-2",
+          "label": "We ask for the manager to be called.",
+          "target": "ret-chef",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-diskret-valg-3",
+          "label": "We take the money home and think about it for a week.",
+          "target": "ret-afventning",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ret-hjemme",
+      "name": "The money on the table",
+      "text": "At home, you count the money again. You put the DKK 10,000 you paid for the computer in one pile. The extra DKK 5,000 goes in another.\n\nA friend asks what happened. “The shop is big enough to take the loss,” they say. “But perhaps the assistant will get the blame?” You still do not know whether anyone has noticed the mistake. There has been no message from the shop.\n\n**Talk together:** Do the size of the shop or your own needs make a difference?",
+      "tags": [
+        "choice"
+      ],
+      "x": 600,
+      "y": 280,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "ret-hjemme-valg-1",
+          "label": "We put the extra money aside and telephone the shop.",
+          "target": "ret-opkald",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-hjemme-valg-2",
+          "label": "We decide what to use the extra money for.",
+          "target": "ret-brug",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-hjemme-valg-3",
+          "label": "We wait a week without spending the DKK 5,000.",
+          "target": "ret-afventning",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ret-dokumentation",
+      "name": "A record in the system",
+      "text": "The assistant works out how to correct the amount. If you hand over DKK 5,000, you can have a receipt showing that the difference has been repaid.\n\n“The correction will stay on the system with the original transaction,” the assistant says. “My staff number is on it.” A receipt makes things clear for you and the shop, but it does not hide the mistake. You do not know whether the manager will look at the record.\n\n**Talk together:** Should a written record protect the customer, the employee or both? What can it not guarantee?",
+      "tags": [
+        "choice"
+      ],
+      "x": -1000,
+      "y": 620,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "ret-dokumentation-valg-1",
+          "label": "We hand over the DKK 5,000 and get the correction in writing.",
+          "target": "ret-slut-registreret",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-dokumentation-valg-2",
+          "label": "We ask whether we can hand back the money without a record being made.",
+          "target": "ret-privatretur",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ret-kollega",
+      "name": "The experienced colleague",
+      "text": "A colleague comes over and looks at the receipts. “We can correct the amount. I can show you how,” they say.\n\nThe correction will still be visible in the system. The new assistant will not have to deal with it alone, but neither employee can promise how the manager will react later. The colleague will not promise to keep the mistake between you, either.\n\n**Talk together:** Is helping someone deal with a mistake the same as protecting them from its consequences?",
+      "tags": [
+        "choice"
+      ],
+      "x": -600,
+      "y": 620,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "ret-kollega-valg-1",
+          "label": "We hand over the DKK 5,000 and let the colleague help with the correction.",
+          "target": "ret-slut-registreret",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-kollega-valg-2",
+          "label": "We ask the assistant about handing back the money without a receipt.",
+          "target": "ret-privatretur",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-kollega-valg-3",
+          "label": "We take the money home and write to the shop.",
+          "target": "ret-skriftligt",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ret-opkald",
+      "name": "A voice on the phone",
+      "text": "You telephone and explain that you have been refunded DKK 5,000 too much. The employee on the phone asks for the time of the transaction and the refund receipt number so they can find it.\n\nThose details could lead back to the assistant. You could send them in writing and wait for a reply. You could also go to the shop and have the amount corrected straight away. You still have the money, untouched.\n\n**Talk together:** What do you want to achieve by contacting the shop, and what information is needed to do that?",
+      "tags": [
+        "choice"
+      ],
+      "x": -200,
+      "y": 620,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "ret-opkald-valg-1",
+          "label": "We write to the shop so our explanation can be kept with the record.",
+          "target": "ret-skriftligt",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-opkald-valg-2",
+          "label": "We go to the shop and repay the difference in exchange for a receipt.",
+          "target": "ret-slut-registreret",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-opkald-valg-3",
+          "label": "We end the call without giving the transaction details and keep the money untouched.",
+          "target": "ret-slut-urort",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ret-afventning",
+      "name": "A week without a word",
+      "text": "A week has passed. Nobody from the shop has contacted you. The extra DKK 5,000 remains untouched, separate from your own DKK 10,000.\n\n“If the money was really missing, surely they would have called?” your friend says. But the silence tells you nothing about whether the mistake has been noticed, whether it is being investigated or whether the shop can identify you. You do not know how the assistant is doing, either.\n\n**Talk together:** Does waiting give you any new claim to the money, or does it simply make the decision easier to put off?",
+      "tags": [
+        "choice"
+      ],
+      "x": 200,
+      "y": 620,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "ret-afventning-valg-1",
+          "label": "We go back and hand over the DKK 5,000 in exchange for a receipt.",
+          "target": "ret-slut-registreret",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-afventning-valg-2",
+          "label": "We leave the money untouched and make no further contact.",
+          "target": "ret-slut-urort",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-afventning-valg-3",
+          "label": "We spend DKK 2,000 on new equipment.",
+          "target": "ret-koeb",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ret-chef",
+      "name": "The manager comes to the counter",
+      "text": "The manager reads the receipts. “The refund should have been DKK 10,000. We need the extra DKK 5,000 back, and the correction needs to be recorded,” he says.\n\nThe assistant stands beside him. The manager does not say what the mistake means for their job. You could stick to discussing the amount, mention the friendly service or try to make repayment depend on a promise. You have not handed over any money yet.\n\n**Talk together:** Is it your responsibility to influence how the manager treats the assistant? How far will you go?",
+      "tags": [
+        "choice"
+      ],
+      "x": 600,
+      "y": 620,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "ret-chef-valg-1",
+          "label": "We hand over the money and stick to the amounts and receipts in our explanation.",
+          "target": "ret-slut-chef",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-chef-valg-2",
+          "label": "We hand over the money and ask the manager to help the new employee.",
+          "target": "ret-slut-stoette",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-chef-valg-3",
+          "label": "We first demand a promise that the assistant will keep their job.",
+          "target": "ret-beskyttelse",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ret-brug",
+      "name": "What could five thousand do?",
+      "text": "An extra DKK 5,000 makes a difference to your budget. You need some equipment costing DKK 2,000. You also know a local food charity that is raising money. Both seem more tangible than a mistake in the shop's accounts.\n\nBut deciding how to spend the money does not change where it came from. All DKK 5,000 is still untouched. Your own DKK 10,000 for a replacement computer is kept separately.\n\n**Talk together:** Can a good cause make it reasonable to keep money you received by mistake?",
+      "tags": [
+        "choice"
+      ],
+      "x": 1000,
+      "y": 620,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "ret-brug-valg-1",
+          "label": "We buy the equipment for DKK 2,000 using the extra money.",
+          "target": "ret-koeb",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-brug-valg-2",
+          "label": "We give all of the extra DKK 5,000 to the food charity.",
+          "target": "ret-donation",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-brug-valg-3",
+          "label": "We go back and hand over the extra money in exchange for a receipt.",
+          "target": "ret-slut-registreret",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ret-privatretur",
+      "name": "An envelope without a receipt",
+      "text": "The assistant suggests putting the DKK 5,000 in an envelope, which can be set aside while the mistake is sorted out. “Then we do not have to deal with it in front of everyone right now,” they say.\n\nThat could make things calmer at the counter. But without a receipt, you cannot prove you handed the money back. You also do not know when or how the envelope will be entered in the accounts. The assistant does not promise that the manager will never find out.\n\n**Talk together:** How much trust will you place in an arrangement that leaves a gap in the records?",
+      "tags": [
+        "choice"
+      ],
+      "x": -800,
+      "y": 980,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "ret-privatretur-valg-1",
+          "label": "We hand over the DKK 5,000 in the envelope without a receipt.",
+          "target": "ret-slut-uformelt",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-privatretur-valg-2",
+          "label": "We ask for a recorded correction instead and hand over the money.",
+          "target": "ret-slut-registreret",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ret-skriftligt",
+      "name": "Before the message is sent",
+      "text": "You write a short message with the two amounts, the time and the receipt number. You also mention the assistant's friendly service and say you hope the mistake will be used as an opportunity for training.\n\nThe message gives the shop a way to find the transaction. It includes a request, but no guarantee for the employee. You have not sent it or handed over the money yet. A written reply may take time; a trip to the shop could settle the repayment now.\n\n**Talk together:** What matters more here: settling things quickly or making sure your explanation is included?",
+      "tags": [
+        "choice"
+      ],
+      "x": -400,
+      "y": 980,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "ret-skriftligt-valg-1",
+          "label": "We send the message and keep the DKK 5,000 untouched while we wait for a reply.",
+          "target": "ret-slut-skriftligt",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-skriftligt-valg-2",
+          "label": "We go to the shop and hand over the DKK 5,000 in exchange for a receipt.",
+          "target": "ret-slut-registreret",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ret-koeb",
+      "name": "Two thousand spent on equipment",
+      "text": "You have spent DKK 2,000 of the extra money on equipment. There is DKK 3,000 left in that pile. Your own DKK 10,000 is still set aside for the next computer.\n\nYou have started using the equipment. To repay the full difference now, you could add DKK 2,000 of your own money to the remaining DKK 3,000. That would leave DKK 8,000 for the computer. You could also keep the purchase and say nothing.\n\n**Talk together:** Does having made a purchase change your responsibility for the money?",
+      "tags": [
+        "choice"
+      ],
+      "x": 0,
+      "y": 980,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "ret-koeb-valg-1",
+          "label": "We add DKK 2,000 of our own money and repay the full DKK 5,000.",
+          "target": "ret-slut-koeb-egen",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-koeb-valg-2",
+          "label": "We keep the equipment and the remaining DKK 3,000 without contacting the shop.",
+          "target": "ret-slut-koeb",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ret-beskyttelse",
+      "name": "A promise you cannot get",
+      "text": "“I cannot make agreements with customers about staffing matters,” the manager says. He wants to correct the amount but makes no promises about how he will deal with the mistake afterwards.\n\nThe assistant looks from you to the manager without speaking. Your attempt to protect the employee has not brought the certainty you asked for. The extra DKK 5,000 is still in front of you. You could repay it and make your request, or insist on your condition and take the money away.\n\n**Talk together:** Does your condition help the assistant, or does it add another source of pressure?",
+      "tags": [
+        "choice"
+      ],
+      "x": 400,
+      "y": 980,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "ret-beskyttelse-valg-1",
+          "label": "We hand over the DKK 5,000 and ask for training rather than punishment.",
+          "target": "ret-slut-stoette",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-beskyttelse-valg-2",
+          "label": "We take the money away and continue to insist on a promise.",
+          "target": "ret-slut-graense",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ret-donation",
+      "name": "The money has been given away",
+      "text": "You have given DKK 5,000 to the local food charity. The transfer has gone through, and you no longer have that money. Your own DKK 10,000 for a new computer is still untouched.\n\n“At least it is doing some good now,” your friend says. “But what do we tell the shop?” You could repay the DKK 5,000 from your own money. You would then have paid for the donation yourselves, with DKK 5,000 left for the computer. You could also decide not to contact the shop.\n\n**Talk together:** Who has actually made the donation?",
+      "tags": [
+        "choice"
+      ],
+      "x": 800,
+      "y": 980,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "ret-donation-valg-1",
+          "label": "We repay the shop DKK 5,000 from our own money.",
+          "target": "ret-slut-donation-egen",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-donation-valg-2",
+          "label": "We leave the donation as it is and do not contact the shop.",
+          "target": "ret-slut-donation",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ret-slut-registreret",
+      "name": "The amount is corrected",
+      "text": "You hand over DKK 5,000 and receive a receipt confirming the correction. You now have DKK 10,000 left, exactly what you paid for the computer. The shop has its money back, and there is a record of what happened.\n\nThe assistant's mistake has not been hidden. You do not know whether the manager will investigate it or what that will mean for the employee. The repayment is settled; the uncertainty is not.\n\n**Talk together:** What did you achieve, and what could you not guarantee? Use **Back** and compare this with returning the money without a receipt.",
+      "tags": [
+        "ending"
+      ],
+      "x": -1500,
+      "y": 1380,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "ret-slut-uformelt",
+      "name": "The money is back, but the record is missing",
+      "text": "You hand over the extra DKK 5,000 in an envelope. The assistant accepts it, and you leave with your own DKK 10,000. Things are calmer at the counter, and you have avoided calling the manager at that moment.\n\nYou have no receipt to show you returned the money. You do not know when it will be recorded or who will later see the mistake. Your solution also depends on the assistant keeping to the agreement.\n\n**Talk together:** What did you gain by placing your trust in the assistant, and what did you give up? Use **Back** and try the documented route.",
+      "tags": [
+        "ending"
+      ],
+      "x": -1200,
+      "y": 1380,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "ret-slut-skriftligt",
+      "name": "Waiting for a reply",
+      "text": "The message has been sent. The shop now has the information it needs to find the purchase, and your request to support the new assistant is included in your explanation.\n\nThe extra DKK 5,000 remains untouched in your possession, separate from your own DKK 10,000. You have made contact, but the repayment has not happened. There is no reply yet, and you do not know how the shop will respond.\n\n**Talk together:** At what point is your responsibility fulfilled? Use **Back** and compare this with settling the repayment at the shop.",
+      "tags": [
+        "ending"
+      ],
+      "x": -900,
+      "y": 1380,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "ret-slut-urort",
+      "name": "Five thousand on hold",
+      "text": "You choose to leave the extra DKK 5,000 untouched without making further contact. Your own DKK 10,000 for the computer is still kept separately. You can repay the difference if you decide to do so later.\n\nThere is no agreement about what should happen. The silence tells you neither that the shop has accepted the loss nor that the assistant has avoided trouble. You have kept your options open but have not resolved the situation.\n\n**Talk together:** Is waiting a choice? Use **Back** and explore what happens when you make contact.",
+      "tags": [
+        "ending"
+      ],
+      "x": -600,
+      "y": 1380,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "ret-slut-chef",
+      "name": "A matter of numbers",
+      "text": "You return the extra DKK 5,000 to the shop and get the correction in writing. You once again have your own DKK 10,000 for a new computer. The manager has seen the mistake, and you have explained the amounts without commenting on the employee's work.\n\nThe money has been settled. You do not know whether your factual explanation helps the assistant or leaves the manager without information about how it happened. Nobody has told you what will happen to the employee's job.\n\n**Talk together:** Was your restraint fair? Use **Back** and try speaking up for the employee.",
+      "tags": [
+        "ending"
+      ],
+      "x": -300,
+      "y": 1380,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "ret-slut-stoette",
+      "name": "A correction and a request",
+      "text": "You hand over DKK 5,000 and receive a receipt. Your own DKK 10,000 is available for the computer again. You tell the manager that the assistant was friendly and ask for help with learning the system rather than a harsh response.\n\nThe manager has heard your request but gives no guarantee. The amount is corrected, and you have spoken up in support of the assistant. You still do not know what will happen to their job.\n\n**Talk together:** Does your support have value without a certain result? Use **Back** and compare this with discussing only the amount.",
+      "tags": [
+        "ending"
+      ],
+      "x": 0,
+      "y": 1380,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "ret-slut-graense",
+      "name": "The condition remains",
+      "text": "You leave with all DKK 15,000, insisting that you will return the extra DKK 5,000 only when the manager promises to let the assistant keep their job. The manager has made no such promise. He now knows about both the mistake and your condition.\n\nYou have tried to use the money to protect someone else. The repayment is still unresolved, and you do not know whether the pressure helps the employee or makes the conversation harder. The extra money remains untouched in your possession.\n\n**Talk together:** What could change your decision? Use **Back** and try offering support without a condition.",
+      "tags": [
+        "ending"
+      ],
+      "x": 300,
+      "y": 1380,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "ret-slut-koeb-egen",
+      "name": "The purchase becomes your own",
+      "text": "You add DKK 2,000 of your own money to the remaining DKK 3,000 and repay the full DKK 5,000 difference. The shop gives you a receipt.\n\nYou keep the equipment but now have DKK 8,000 for a new computer. You have therefore paid for the equipment yourselves. The mistake is recorded; you do not know what that means for the assistant. Your first decision has still had a financial consequence, even though the amount has been corrected.\n\n**Talk together:** Is this the same as repaying the money straight away? Use **Back** and compare.",
+      "tags": [
+        "ending"
+      ],
+      "x": 600,
+      "y": 1380,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "ret-slut-koeb",
+      "name": "The equipment and the rest",
+      "text": "You keep the equipment worth DKK 2,000 and the remaining DKK 3,000 from the excessive refund. Your own DKK 10,000 for the computer is still untouched. You have gained something tangible and have not contacted the shop about it.\n\nYou do not know whether the shop will discover the mistake later or ask for the money back. You do not know what will happen to the assistant, either. There will be no clarification until you make contact or hear from someone else. That uncertainty comes with your choice.\n\n**Talk together:** Would your reasoning still stand if the shop never discovered anything? Use **Back** and try repaying the money.",
+      "tags": [
+        "ending"
+      ],
+      "x": 900,
+      "y": 1380,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "ret-slut-donation-egen",
+      "name": "A donation paid for by you",
+      "text": "You repay DKK 5,000 to the shop from your own money and receive a receipt. The food charity keeps the DKK 5,000 donation. As a result, you now have only DKK 5,000 left of the DKK 10,000 you had set aside for the computer.\n\nThe shop is no longer missing the difference. You have now paid for the donation yourselves. You still do not know how the recorded mistake affects the assistant.\n\n**Talk together:** Were you willing to make the same donation with your own money? Use **Back** and compare this with leaving the shop to bear the cost.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1200,
+      "y": 1380,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "ret-slut-donation",
+      "name": "A donation without repayment",
+      "text": "The food charity has received DKK 5,000. Your own DKK 10,000 for the computer is still untouched. You do not contact the shop, and the excessive refund has not been corrected. You have decided for yourselves where the extra money should do some good.\n\nThere is no news of what happens to the shop or the assistant afterwards. The donation makes a difference to its recipient, but that alone does not settle the question of your responsibility for the money.\n\n**Talk together:** Can you defend both the purpose and the way you achieved it? Use **Back** and try paying for the donation with your own money.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1500,
+      "y": 1380,
+      "ending": true,
+      "image": "",
+      "choices": []
+    }
+  ],
+  "notes": "",
+  "stylesheet": "",
+  "script": "",
+  "metadata": {
+    "ifid": "E63C69CB-2EDD-5AD5-A7C9-0CCA2CB1C6C1",
+    "classroom": true,
+    "collection": "moralske-dilemmaer",
+    "source": {
+      "title": "10 moralske dilemmaer, der udfordrer din samvittighed",
+      "author": "Matilde Hørmand Pallesen",
+      "publisher": "Kristeligt Dagblad",
+      "url": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "section": "Returneringen",
+      "relationship": "The initial situation provided the inspiration. This is an English translation of a new Danish story, dialogue, branches and endings written for classroom play."
+    },
+    "teaching": {
+      "groupPlay": true,
+      "discussionBeforeChoice": true,
+      "estimatedMinutes": "20–35",
+      "decisionsPerRoute": "3–4"
+    },
+    "version": "1.0.0",
+    "translationOf": "dilemma-returneringen"
+  }
+}

@@ -138,5 +138,20 @@
     "title": "$:/huwiki/forge/card-icon/twister-dilemma-ulykken",
     "type": "text/vnd.tiddlywiki",
     "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/twister-dilemma-returneringen-en",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/twister-dilemma-vennen-en",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/twister-dilemma-ulykken-en",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
   }
 ]

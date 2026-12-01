@@ -20,6 +20,8 @@ on:
       - 'tests/site-publisher-api.test.mjs'
       - 'assembler/**'
       - 'catalog/**'
+      - 'demo/**'
+      - 'tests/demo-*.test.mjs'
   push:
     branches: [main]
     paths:
@@ -41,6 +43,8 @@ on:
       - 'tests/site-publisher-api.test.mjs'
       - 'assembler/**'
       - 'catalog/**'
+      - 'demo/**'
+      - 'tests/demo-*.test.mjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -70,4 +74,4 @@ jobs:
       - name: Exercise native writing, real story engines and separate example wikis
         env:
           FORGE_STORY_DOM_MODULE: ${{ runner.temp }}/twister-tools/node_modules/jsdom/lib/api.js
-        run: node --test tests/story-*.test.mjs tests/twister-*.test.mjs tests/site-publisher-api.test.mjs
+        run: node --test tests/story-*.test.mjs tests/twister-*.test.mjs tests/site-publisher-api.test.mjs tests/demo-*.test.mjs

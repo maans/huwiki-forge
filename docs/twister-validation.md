@@ -1,5 +1,35 @@
 # Twister integration validation
 
+## English classroom stories and live demo language · Story Studio 0.5.0
+
+All three classroom stories and teacher guides now have complete English
+editions: 73 scenes, 31 endings and the same 77 playable routes as the Danish
+originals. The translations have separate project IDs and IFIDs, preserve the
+original choices and consequences, and retain the Danish setting and source
+credits. The public collection, teacher guide, reader controls and editing
+destinations are available in both languages.
+
+The classroom library opens the three editions matching the wiki's UI
+language. Its language filter can show either language or both. Switching UI
+language updates the collection, language labels, licence wording and public
+links while preserving existing projects and focused edits. Choosing an
+English library copy adds an independent English project to the same wiki.
+
+The demo banner observes the normal `$:/language` wiki change event. It updates
+status, explanatory text, edition name, customization link and the address's
+`lang` parameter without navigating, rebuilding the iframe or rewriting story
+content. Tests exercise actual wiki events, da → en → da, focused scene text
+and names, iframe replacement and browser page-cache lifecycle.
+
+The focused release suite passes **163 tests, 0 failures, 0 skipped** with
+jsdom 26.1.0; the three Forge homepage checks also pass (**166 total**).
+The release gate includes the demo regression tests. The English route tests
+traverse every branch with the real session engine and check backward
+navigation. All six full classroom editions pass edit/save/reopen checks with
+their bundled editor. Generated Story Studio, readers, collections, guides,
+Forge homepage and InstantWiki match their sources. The IFDB snapshot is
+unchanged.
+
 ## Direct classroom editing · Story Studio 0.4.1
 
 Each classroom story now has a complete Twister edition that opens its own

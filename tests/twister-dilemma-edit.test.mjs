@@ -13,10 +13,15 @@ const read=path=>readFile(new URL(path,root),'utf8');
 const plain=value=>JSON.parse(JSON.stringify(value));
 const digest=value=>createHash('sha256').update(value).digest('hex');
 const samples=[
- {slug:'returneringen',name:'De ekstra 5.000 kroner',theme:'amber'},
- {slug:'vennen',name:'Min ven søger jobbet',theme:'teal'},
- {slug:'ulykken',name:'På vej til ulykken',theme:'blue'}
-].map(sample=>({...sample,id:'dilemma-'+sample.slug,edition:'twister-dilemma-'+sample.slug}));
+ {slug:'returneringen',name:'De ekstra 5.000 kroner',english:'The Extra 5,000 Kroner',theme:'amber'},
+ {slug:'vennen',name:'Min ven søger jobbet',english:'My Friend Wants the Job',theme:'teal'},
+ {slug:'ulykken',name:'På vej til ulykken',english:'On the Way to the Accident',theme:'blue'}
+].flatMap(sample=>['da','en'].map(language=>({
+ ...sample,language,name:language==='en'?sample.english:sample.name,
+ path:(language==='en'?'en/':'')+sample.slug,
+ id:'dilemma-'+sample.slug+(language==='en'?'-en':''),
+ edition:'twister-dilemma-'+sample.slug+(language==='en'?'-en':'')
+})));
 
 async function localFetch(location){
  const url=new URL(location);
@@ -28,7 +33,7 @@ async function localFetch(location){
 }
 const choices=await loadChoices(origin+'/assembler/',localFetch);
 const assemblies=new Map();
-function assemble(sample,language='da-DK'){
+function assemble(sample,language=sample.language==='en'?'en-GB':'da-DK'){
  const key=sample.edition+':'+language;
  if(!assemblies.has(key))assemblies.set(key,composeWiki({choices,editionId:sample.edition,language},localFetch));
  return assemblies.get(key);
@@ -67,14 +72,14 @@ test('each classroom edit edition assembles the full Twister workspace with only
   const catalog=choices.editions.find(entry=>entry.id===sample.edition);
   assert.ok(catalog,sample.edition+' is available through the normal demo assembler');
   assert.equal(catalog.home.hidden,true);
-  const original=model.normalize(JSON.parse(await read('stories/dilemmas/'+sample.slug+'/project.json')));
-  for(const language of ['da-DK','en-GB']){
+  const original=model.normalize(JSON.parse(await read('stories/dilemmas/'+sample.path+'/project.json')));
+  for(const language of sample.language==='en'?['en-GB']:['da-DK','en-GB']){
    const {tiddlers}=await assemble(sample,language),wiki=wikiFor(tiddlers);
    const stories=model.listStories(wiki);
    assert.equal(stories.length,1,'The main edition seed must not accompany the selected story');
    const project=model.fromWiki(wiki,stories[0].title);
    assert.equal(project.id,sample.id);assert.equal(project.title,sample.name);
-   assert.equal(project.mode,'forge');assert.equal(project.language,'da');
+   assert.equal(project.mode,'forge');assert.equal(project.language,sample.language);
    assert.equal(project.metadata.classroom,true);assert.equal(project.metadata.theme,sample.theme);
    assert.ok(/^data:image\/(?:png|jpeg|webp);base64,/.test(project.passages.find(scene=>scene.id===project.start).image));
    assertProject(project,original);
@@ -90,24 +95,30 @@ test('each classroom edit edition assembles the full Twister workspace with only
  }
 });
 
-test('teacher and reader edit links open the corresponding wiki edition without downloading JSON',async()=>{
- const guide=await read('stories/dilemmas/vejledning.html');
- assert.doesNotMatch(guide,/href=["'][^"']*project\.json["']/i);
- assert.doesNotMatch(guide,/Hent redigerbart Twister-projekt/);
+test('teacher and reader edit links open the corresponding language edition without downloading JSON',async()=>{
+ const guides={da:await read('stories/dilemmas/vejledning.html'),en:await read('stories/dilemmas/en/guide.html')};
  for(const sample of samples){
+  const guide=guides[sample.language];
+  assert.doesNotMatch(guide,/href=["'][^"']*project\.json["']/i);
+  assert.doesNotMatch(guide,/Hent redigerbart Twister-projekt/);
   const section=new RegExp('<details\\b[^>]*\\bid="'+sample.slug+'"[^>]*>([\\s\\S]*?)</details>').exec(guide);
-  assert.ok(section,'The teacher guide contains '+sample.slug);
-  const links=[...section[1].matchAll(/<a\b([^>]*)>Redigér historien i Twister<\/a>/g)];
+  assert.ok(section,'The teacher guide contains '+sample.path);
+  const links=[...section[1].matchAll(/<a\b([^>]*)>([^<]+)<\/a>/g)].filter(link=>{
+   const href=/\bhref="([^"]+)"/.exec(link[1]);
+   return href&&new URL(href[1].replaceAll('&amp;','&'),'https://forge.xn--mns-ula.dk').searchParams.get('edition')===sample.edition;
+  });
   assert.equal(links.length,1,'Each story has one direct editing action');
-  assert.doesNotMatch(links[0][1],/\bdownload(?:\s|=|$)/i);
-  const href=/\bhref="([^"]+)"/.exec(links[0][1]);assert.ok(href);
+  const [,attributes,label]=links[0];
+  assert.match(label,sample.language==='en'?/^Edit .*in Twister$/:/^Redigér historien i Twister$/);
+  assert.doesNotMatch(attributes,/\bdownload(?:\s|=|$)/i);
+  const href=/\bhref="([^"]+)"/.exec(attributes);assert.ok(href);
   const url=new URL(href[1].replaceAll('&amp;','&'));
   assert.equal(url.origin,'https://forge.xn--mns-ula.dk');
   assert.equal(url.pathname,'/demo/');assert.equal(url.searchParams.get('edition'),sample.edition);
-  assert.equal(url.searchParams.get('lang'),'da');
+  assert.equal(url.searchParams.get('lang'),sample.language);
   assert.ok(choices.editions.some(entry=>entry.id===url.searchParams.get('edition')),'The edit link resolves to a registered edition');
-  const reader=await read('stories/dilemmas/'+sample.slug+'/index.html');
-  assert.ok(reader.includes('href="'+href[1]+'">Redigér historien i Twister</a>'),'The public reader offers the same editing destination');
+  const reader=await read('stories/dilemmas/'+sample.path+'/index.html');
+  assert.ok(reader.includes('href="'+href[1]+'">'+label+'</a>'),'The public reader offers the same editing destination');
  }
 });
 
@@ -155,13 +166,14 @@ function openEditor(html){
 }
 
 for(const sample of samples){
- test(sample.slug+': edit, save the whole wiki, reopen and continue writing with artwork, branches and other stories intact',domOptions,async()=>{
+ test(sample.path+': edit, save the whole wiki, reopen and continue writing with artwork, branches and other stories intact',domOptions,async()=>{
+  const tr=(da,en)=>sample.language==='en'?en:da;
   const {tiddlers}=await assemble(sample),html=assembleHtml(await read('core/empty.html'),tiddlers);
   const first=openEditor(html);let reopened;
   try{
    const original=first.stored(),start=original.passages.find(scene=>scene.id===original.start);
    assert.equal(first.editor.tab,'write');assert.equal(first.editor.sceneId,original.start);
-   assert.equal(first.document.querySelector('.fs-tab[aria-current="page"]').textContent,'Skriv');
+   assert.equal(first.document.querySelector('.fs-tab[aria-current="page"]').textContent,tr('Skriv','Write'));
    assert.equal(first.document.querySelector('textarea[name="scene-text"]').value,start.text);
    const other=first.model.introProject('da');other.title='En anden historie i samme wiki';
    other.passages[0].text='Denne kladde og dens to valg skal bevares.';
@@ -171,7 +183,7 @@ for(const sample of samples){
    first.type(edited);
    assert.equal(first.stored().passages.find(scene=>scene.id===original.start).text,start.text,'The focused draft has not emitted change yet');
    first.document.querySelector('.fs-more-options').open=true;
-   first.button('Gem wiki',first.document.querySelector('.fs-more-options')).click();
+   first.button(tr('Gem wiki','Save wiki'),first.document.querySelector('.fs-more-options')).click();
    assert.equal(first.saves.length,1);assert.equal(first.saves[0].template,'$:/core/save/all');
    assert.match(first.saves[0].html,/<!doctype html>/i,'The normal saver produces a complete HTML wiki');
    const expected=plain(original);expected.passages.find(scene=>scene.id===original.start).text=edited;
@@ -195,18 +207,18 @@ for(const sample of samples){
    session.choose(routes[1].id);assert.equal(session.scene().id,routes[1].target);
    assert.notEqual(routes[1].target,routes[0].target,'Going back still allows a different branch');
 
-   reopened.button('Prøv').click();
+   reopened.button(tr('Prøv','Try')).click();
    const preview=reopened.document.querySelector('.fs-player-frame').srcdoc;
    const payload=/<script\b(?=[^>]*\bid="forge-story-data")[^>]*>([\s\S]*?)<\/script>/i.exec(preview);
    assert.ok(payload,'The restored wiki can still generate its reader directly');
    const published=JSON.parse(payload[1]);
    assert.equal(published.metadata.theme,sample.theme);assert.deepEqual(artwork(published),artwork(original));
    assert.equal(published.passages.find(scene=>scene.id===published.start).text,edited);
-   reopened.button('Skriv').click();
+   reopened.button(tr('Skriv','Write')).click();
    const secondEdit=edited+'\nVi skrev videre efter at have åbnet den gemte wiki.';
    reopened.type(secondEdit);
    reopened.document.querySelector('.fs-more-options').open=true;
-   reopened.button('Gem wiki',reopened.document.querySelector('.fs-more-options')).click();
+   reopened.button(tr('Gem wiki','Save wiki'),reopened.document.querySelector('.fs-more-options')).click();
    assert.equal(reopened.saves.length,1);assert.equal(reopened.saves[0].template,'$:/core/save/all');
    const finalWiki=wikiFor(reopened.wiki.deserializeTiddlers('text/html',reopened.saves[0].html));
    expected.passages.find(scene=>scene.id===original.start).text=secondEdit;

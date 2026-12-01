@@ -7,16 +7,21 @@ module-type: library
 
 var library = require("$:/plugins/huwiki/story-studio/library.js");
 var CLASSROOM_COLLECTION = "moralske-dilemmaer";
-var CLASSROOM_IDS = new Set(["example:dilemma-returneringen", "example:dilemma-vennen", "example:dilemma-ulykken"]);
+var CLASSROOM_IDS = new Set(["example:dilemma-returneringen", "example:dilemma-vennen", "example:dilemma-ulykken", "example:dilemma-returneringen-en", "example:dilemma-vennen-en", "example:dilemma-ulykken-en"]);
 
-exports.classroomState = function() {
-  return {query:"", source:"all", language:"da", format:"forge", savedOnly:false, sort:"title", page:1, collection:CLASSROOM_COLLECTION};
+exports.classroomState = function(language) {
+  language = language === "en" ? "en" : "da";
+  return {query:"", source:"all", language:language, uiLanguage:language, format:"forge", savedOnly:false, sort:"title", page:1, collection:CLASSROOM_COLLECTION};
 };
 
 // This pane belongs to the Story Studio widget. It keeps searches in memory;
 // only an explicit bookmark action writes a persistent tiddler.
 exports.render = function(owner, parent) {
   var state = owner._libraryState || {query:"", source:"all", language:"", format:"", savedOnly:false, sort:"title", page:1};
+  var uiLanguage = owner.da() ? "da" : "en";
+  if(state.collection === CLASSROOM_COLLECTION && state.uiLanguage !== uiLanguage) {
+    state.language = uiLanguage; state.uiLanguage = uiLanguage; state.page = 1;
+  }
   owner._libraryState = state;
   var destroyed = false;
   var cardBindings = [], renderedPageKey = "", classroomProjects = Object.create(null);
@@ -95,7 +100,7 @@ exports.render = function(owner, parent) {
   var introLead = owner.el("p", "fs-library-lead", "", introCopy);
   var exampleButton = owner.button(intro, tr("Prøv et eksempel", "Try an example"), function() { owner.previewIntroStory(); }, "fs-secondary fs-library-example-button");
   var collectionLink = owner.el("p", "fs-library-collection-link", null, introCopy);
-  link(collectionLink, tr("Åbn samlingen til klassen", "Open the classroom collection"), "https://forge.xn--mns-ula.dk/stories/dilemmas/");
+  link(collectionLink, tr("Åbn samlingen til klassen", "Open the classroom collection"), "https://forge.xn--mns-ula.dk/stories/dilemmas/" + (uiLanguage === "en" ? "en/" : ""));
 
   var views = owner.el("nav", "fs-library-views", null, root);
   views.setAttribute("aria-label", tr("Bibliotekets visninger", "Library views"));
@@ -106,7 +111,7 @@ exports.render = function(owner, parent) {
     renderResults(false);
   }, "fs-library-view");
   var classroomButton = owner.button(views, tr("Dilemmaer til klassen", "Classroom dilemmas"), function() {
-    Object.assign(state, exports.classroomState());
+    Object.assign(state, exports.classroomState(uiLanguage));
     syncFilters();
     renderResults(false);
   }, "fs-library-view");
@@ -207,8 +212,9 @@ exports.render = function(owner, parent) {
     owner.el("p", "fs-library-author", entry.author || tr("Forfatter ikke oplyst", "Author not listed"), card);
     if(project && project.description) owner.el("p", "fs-library-description", project.description, card);
     var details = owner.el("p", "fs-library-details", null, card);
-    var detailParts = [classroom ? tr("Dansk", "Danish") : entry.system || "Twine"];
-    if(entry.language && !classroom) detailParts.push(entry.language === "da" ? tr("Dansk", "Danish") : entry.language);
+    var languageName = entry.language === "da" ? tr("Dansk", "Danish") : entry.language === "en" ? tr("Engelsk", "English") : entry.language;
+    var detailParts = [classroom ? languageName : entry.system || "Twine"];
+    if(entry.language && !classroom) detailParts.push(languageName);
     if(entry.minutes) detailParts.push(entry.minutes + " min");
     details.textContent = detailParts.join(" · ");
     if(typeof entry.rating === "number" && entry.ratingCount) {
@@ -216,7 +222,8 @@ exports.render = function(owner, parent) {
     }
     if(entry.license) {
       var license = owner.el("p", "fs-library-rights", null, card);
-      if(!link(license, entry.license, entry.licenseUrl)) license.textContent = entry.license;
+      var licenseLabel = CLASSROOM_IDS.has(entry.id) ? tr("MIT (ny tekst og forgreninger)", "MIT (new text and branching)") : entry.license;
+      if(!link(license, licenseLabel, entry.licenseUrl)) license.textContent = licenseLabel;
     }
     if(entry.rights === "noncommercial") owner.el("p", "fs-library-adaptation", tr("Kun ikke-kommercielt. Del bearbejdelser under samme licens og kreditér ophavspersonen.", "Noncommercial use only. Credit the author and share adaptations under the same license."), card);
     if(entry.rights === "same-license") owner.el("p", "fs-library-adaptation", tr("Kreditér kilden og del bearbejdelser under samme licens.", "Credit the source and share adaptations under the same license."), card);
@@ -266,7 +273,7 @@ exports.render = function(owner, parent) {
     savedButton.setAttribute("aria-pressed", String(state.savedOnly));
     savedButton.textContent = tr("Mit bibliotek", "My library") + " (" + savedCount + ")";
     introTitle.textContent = classroom ? tr("Dilemmaer til klassen", "Classroom dilemmas") : tr("Historiebibliotek", "Story library");
-    introLead.textContent = classroom ? tr("Tre danske historier til fælles valg og samtale. Læs direkte her; vælg Lav din egen kopi i læsevisningen, hvis I vil ændre historien.", "Three stories in Danish for shared choices and discussion. Read them here; choose Make your own copy in the reader if you want to change a story.") : tr("Prøv et eksempel direkte her. Vælg Lav din egen kopi i læsevisningen, hvis du vil skrive videre. Åbn på IFDB viser oplysninger og læselinks til andre historier.", "Try an example here. Choose Make your own copy in the reader to start writing. Open on IFDB shows details and reading links for other stories.");
+    introLead.textContent = classroom ? tr("Tre historier på dansk og engelsk til fælles valg og samtale. Læs direkte her; vælg Lav din egen kopi i læsevisningen, hvis I vil ændre historien.", "Three stories in Danish and English for shared choices and discussion. Read them here; choose Make your own copy in the reader if you want to change a story.") : tr("Prøv et eksempel direkte her. Vælg Lav din egen kopi i læsevisningen, hvis du vil skrive videre. Åbn på IFDB viser oplysninger og læselinks til andre historier.", "Try an example here. Choose Make your own copy in the reader to start writing. Open on IFDB shows details and reading links for other stories.");
     exampleButton.hidden = classroom;
     collectionLink.hidden = !classroom;
   }

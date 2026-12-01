@@ -253,6 +253,36 @@
         "name": "Twister · På vej til ulykken",
         "description": "Open the story for editing and save the complete Twister wiki with your changes."
       }
+    },
+    "twister-dilemma-returneringen-en": {
+      "da": {
+        "name": "Twister · The Extra 5,000 Kroner",
+        "description": "Åbn den engelske historie til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · The Extra 5,000 Kroner",
+        "description": "Open the English story for editing and save the complete Twister wiki with your changes."
+      }
+    },
+    "twister-dilemma-vennen-en": {
+      "da": {
+        "name": "Twister · My Friend Wants the Job",
+        "description": "Åbn den engelske historie til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · My Friend Wants the Job",
+        "description": "Open the English story for editing and save the complete Twister wiki with your changes."
+      }
+    },
+    "twister-dilemma-ulykken-en": {
+      "da": {
+        "name": "Twister · On the Way to the Accident",
+        "description": "Åbn den engelske historie til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · On the Way to the Accident",
+        "description": "Open the English story for editing and save the complete Twister wiki with your changes."
+      }
     }
   },
   "packages": {

@@ -14,7 +14,10 @@ const fullCatalog=JSON.parse(await readFile(new URL('../plugins/story-studio/dat
 const exampleFiles=[
  ['quack','../editions/twister-quack/tiddlers/story.json'],
  ['couloirs','../editions/twister-couloirs/tiddlers/story.json'],
- ...['returneringen','vennen','ulykken'].map(id=>['dilemma-'+id,'../stories/dilemmas/'+id+'/story.json'])
+ ...['returneringen','vennen','ulykken'].flatMap(id=>[
+  ['dilemma-'+id,'../stories/dilemmas/'+id+'/story.json'],
+  ['dilemma-'+id+'-en','../stories/dilemmas/en/'+id+'/story.json']
+ ])
 ];
 const examples=Object.fromEntries(await Promise.all(exampleFiles.map(async([id,path])=>[id,await readFile(new URL(path,import.meta.url),'utf8')])));
 const bundledFiles=Object.fromEntries(await Promise.all(['tbc.html','chapbook-variables.twee','mad-wizard.html'].map(async filename=>[filename,await readFile(new URL('../fixtures/twine-library/'+filename,import.meta.url),'utf8')])));
@@ -63,7 +66,7 @@ function fixture(options={}){
  function button(label,parent=document){const node=[...parent.querySelectorAll('button')].find(x=>x.textContent===label);assert.ok(node,'button '+label);return node;}
  function type(target,value){assert.ok(target);target.focus();target.value=value;target.setSelectionRange(value.length,value.length);target.dispatchEvent(new dom.window.Event('input',{bubbles:true}));}
  function select(target,value){target.value=value;target.dispatchEvent(new dom.window.Event('change',{bubbles:true}));}
- function openLibrary(){if(!document.querySelector('.fs-library'))button(options.da?'Bibliotek':'Library').click();}
+ function openLibrary(){if(!document.querySelector('.fs-library'))button(wiki.getTiddlerText('$:/language').startsWith('$:/languages/da')?'Bibliotek':'Library').click();}
  function card(title){const result=[...document.querySelectorAll('.fs-library-card')].find(x=>x.querySelector('.fs-library-title')?.textContent===title);assert.ok(result,'card '+title);return result;}
  return {dom,document,wiki,host,editor,model,library,interop,project,originalTitle,button,type,select,openLibrary,card,
   stored:(title=editor.storyTitle)=>model.fromWiki(wiki,title),
@@ -124,6 +127,97 @@ test('home opens the three illustrated classroom stories, preserves the draft un
   filters=f.document.querySelectorAll('.fs-library-search select');
   assert.equal(filters[1].value,'');assert.equal(filters[2].value,'');
   assert.equal(f.button('Dilemmaer til klassen').getAttribute('aria-pressed'),'false');
+ }finally{f.close();}
+});
+
+test('changing UI language flushes focused scene text and scene names before rendering the translated workspace',domOptions,()=>{
+ const f=fixture({da:true});
+ try{
+  const text='The current draft has not lost focus yet.';
+  f.type(f.document.querySelector('textarea[name="scene-text"]'),text);
+  assert.equal(f.stored().passages[0].text,'The original draft.');
+  f.wiki.addTiddler({title:'$:/language',text:'$:/languages/en-GB'});
+  f.editor.refresh({'$:/language':{modified:true}});
+  assert.equal(f.stored().passages[0].text,text);
+  assert.equal(f.document.querySelector('textarea[name="scene-text"]').value,text);
+  assert.ok(f.button('Write'));
+  const name=f.document.querySelector('.fs-scene-name');
+  f.type(name,'The scene name also survives');
+  f.wiki.addTiddler({title:'$:/language',text:'$:/languages/da-DK'});
+  f.editor.refresh({'$:/language':{modified:true}});
+  assert.equal(f.stored().passages[0].name,'The scene name also survives');
+  assert.equal(f.document.querySelector('.fs-scene-name').value,'The scene name also survives');
+  assert.equal(f.stored().passages[0].text,text);assert.ok(f.button('Skriv'));
+  assert.equal(f.model.listStories(f.wiki).length,1);
+ }finally{f.close();}
+});
+
+test('switching classroom UI language selects the matching three stories and translates license text without changing a draft',domOptions,()=>{
+ const f=fixture({da:true});
+ const daTitles=['De ekstra 5.000 kroner','Min ven søger jobbet','På vej til ulykken'];
+ const enTitles=['The Extra 5,000 Kroner','My Friend Wants the Job','On the Way to the Accident'];
+ const titles=()=>[...f.document.querySelectorAll('.fs-library-title')].map(node=>node.textContent).sort();
+ const filter=()=>f.document.querySelectorAll('.fs-library-search select')[1];
+ const licenses=()=>[...f.document.querySelectorAll('.fs-library-rights a')].map(node=>node.textContent);
+ const switchLanguage=code=>{
+  f.wiki.addTiddler({title:'$:/language',text:'$:/languages/'+code});
+  f.editor.refresh({'$:/language':{modified:true}});
+ };
+ try{
+  f.type(f.document.querySelector('textarea[name="scene-text"]'),'Vores egen historie skal bevares, når sproget skifter.');
+  f.button('Start').click();
+  f.document.querySelector('button.fs-classroom-entry').click();
+  const before=JSON.stringify(f.stored(f.originalTitle));
+  assert.deepEqual(titles(),daTitles.slice().sort());
+  switchLanguage('en-GB');
+  assert.deepEqual(titles(),enTitles.slice().sort());
+  assert.equal(filter().value,'en');
+  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'3 stories');
+  assert.deepEqual(licenses(),Array(3).fill('MIT (new text and branching)'));
+  assert.equal(f.document.querySelector('.fs-library-collection-link a').href,'https://forge.xn--mns-ula.dk/stories/dilemmas/en/');
+  assert.match(f.document.querySelector('.fs-library-lead').textContent,/English/);
+  assert.equal(JSON.stringify(f.stored(f.originalTitle)),before);
+
+  // Content language remains selectable independently of the surrounding UI.
+  f.select(filter(),'da');
+  assert.deepEqual(titles(),daTitles.slice().sort());
+  assert.deepEqual(licenses(),Array(3).fill('MIT (new text and branching)'));
+  switchLanguage('da-DK');
+  assert.deepEqual(titles(),daTitles.slice().sort());assert.equal(filter().value,'da');
+  assert.deepEqual(licenses(),Array(3).fill('MIT (ny tekst og forgreninger)'));
+  assert.equal(f.document.querySelector('.fs-library-collection-link a').href,'https://forge.xn--mns-ula.dk/stories/dilemmas/');
+  switchLanguage('en-GB');
+  assert.deepEqual(titles(),enTitles.slice().sort());
+  assert.equal(f.model.listStories(f.wiki).length,1);assert.equal(JSON.stringify(f.stored(f.originalTitle)),before);
+ }finally{f.close();}
+});
+
+test('English classroom reading and copying retain English prose, artwork and provenance alongside the existing story',domOptions,async()=>{
+ const f=fixture();
+ try{
+  f.type(f.document.querySelector('textarea[name="scene-text"]'),'A draft written before reading the translated story.');
+  f.openLibrary();f.button('Classroom dilemmas').click();
+  const before=JSON.stringify(f.stored(f.originalTitle));
+  assert.equal(f.document.querySelectorAll('.fs-library-card').length,3);
+  f.card('My Friend Wants the Job').querySelector('.fs-library-read-button').click();await settle();
+  const dialog=f.document.querySelector('dialog'),frame=dialog.querySelector('iframe');
+  const htmlDoc=new f.dom.window.DOMParser().parseFromString(frame.srcdoc,'text/html');
+  const payload=JSON.parse(htmlDoc.getElementById('forge-story-data').textContent);
+  assert.equal(payload.language,'en');assert.equal(payload.title,'My Friend Wants the Job');
+  assert.match(payload.passages[0].text,/\*\*Talk together:\*\*/);
+  assert.equal(payload.metadata.classroom,true);assert.equal(payload.metadata.theme,'teal');
+  assert.match(payload.passages[0].image,/^data:image\/webp;base64,/);
+  assert.equal(f.model.listStories(f.wiki).length,1);assert.equal(JSON.stringify(f.stored(f.originalTitle)),before);
+  f.button('Make your own copy',dialog).click();await settle();
+  const copied=f.stored();
+  assert.equal(copied.language,'en');assert.equal(copied.title,payload.title);
+  assert.notEqual(copied.id,'dilemma-vennen-en');
+  assert.equal(copied.metadata.library.id,'example:dilemma-vennen-en');
+  assert.equal(copied.metadata.library.url,'https://forge.xn--mns-ula.dk/stories/dilemmas/en/vennen/');
+  assert.equal(copied.passages[0].text,payload.passages[0].text);
+  assert.equal(copied.passages[0].image,payload.passages[0].image);
+  assert.equal(copied.passages.length,25);assert.equal(f.editor.tab,'write');
+  assert.equal(f.model.listStories(f.wiki).length,2);assert.equal(JSON.stringify(f.stored(f.originalTitle)),before);
  }finally{f.close();}
 });
 

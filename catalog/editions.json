@@ -97,6 +97,21 @@
       "status": "test"
     },
     {
+      "id": "twister-dilemma-returneringen-en",
+      "name": "Twister · The Extra 5,000 Kroner",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-returneringen-en/manifest.json",
+      "description": "Open this illustrated English classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "The Extra 5,000 Kroner",
+        "headingEn": "The Extra 5,000 Kroner",
+        "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
+    },
+    {
       "id": "twister-dilemma-vennen",
       "name": "Twister · Min ven søger jobbet",
       "version": "0.1.0",
@@ -112,6 +127,21 @@
       "status": "test"
     },
     {
+      "id": "twister-dilemma-vennen-en",
+      "name": "Twister · My Friend Wants the Job",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-vennen-en/manifest.json",
+      "description": "Open this illustrated English classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "My Friend Wants the Job",
+        "headingEn": "My Friend Wants the Job",
+        "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
+    },
+    {
       "id": "twister-dilemma-ulykken",
       "name": "Twister · På vej til ulykken",
       "version": "0.1.0",
@@ -123,6 +153,21 @@
         "headingEn": "På vej til ulykken",
         "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
         "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
+    },
+    {
+      "id": "twister-dilemma-ulykken-en",
+      "name": "Twister · On the Way to the Accident",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-ulykken-en/manifest.json",
+      "description": "Open this illustrated English classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "On the Way to the Accident",
+        "headingEn": "On the Way to the Accident",
+        "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
       },
       "status": "test"
     },

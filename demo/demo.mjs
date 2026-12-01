@@ -4,17 +4,12 @@
  */
 import {assembleHtml,loadOfficialCore} from '../assembler/assemble.mjs';
 import {loadChoices,composeWiki,resolveEditionId} from '../assembler/compose.mjs?v=repertoire-016';
+import {initialDemoLanguage,createDemoBanner} from './i18n.mjs?v=20261202';
 
 const params=new URL(location.href).searchParams;
-const explicit=params.get('lang')?.toLowerCase();
-const preferred=navigator.languages?.find(x=>/^(da|en)(-|$)/i.test(x))||navigator.language||'en';
-const da=explicit==='da'||(explicit!=='en'&&/^da(-|$)/i.test(preferred));
-const lang=da?'da':'en';
-document.documentElement.lang=lang;
 const $=id=>document.getElementById(id);
-$('status').textContent=da?'Bygger demo…':'Building demo…';
-$('note').textContent=da?'Prøv wikien her. Brug TiddlyWikis Gem-knap for at beholde dine ændringer.':'Try this wiki here. Use TiddlyWiki’s Save button to keep your changes.';
-$('customize').textContent=da?'Tilpas og hent':'Customize & download';
+const banner=createDemoBanner({document,location,history,language:initialDemoLanguage(location.href,navigator)});
+const iframe=$('wiki');
 
 // Always obtain a fresh Edition recipe when opening a public demo. A previously
 // cached manifest can otherwise reintroduce plugins removed from Forge main.
@@ -51,6 +46,14 @@ const fetchFreshEditionManifest=(resource,options)=>{
 };
 
 let blobUrl;
+function onWikiLoad(){
+ banner.setState('ready');
+ iframe.style.display='block';
+ // This frame is our own same-origin assembled wiki. If a reader navigates it
+ // elsewhere, leave that page alone and stop observing the previous wiki.
+ try{banner.attachWiki(iframe.contentWindow?.$tw?.wiki);}
+ catch(_){banner.detachWiki();}
+}
 async function start(){
  let editionId=params.get('edition')||'';
  // Fetch the same catalog and compose with the same defaults as Assembler:
@@ -58,28 +61,29 @@ async function start(){
  const choices=await loadChoices(new URL('../assembler/',location.href).href,fetchFreshEditionManifest);
  editionId=resolveEditionId(choices,editionId);
  const edition=choices.editions.find(e=>e.id===editionId);
- if(!edition)throw Error(da?'Ukendt Edition. Vælg en Edition på Forge-forsiden.':'Unknown Edition. Choose an Edition on the Forge homepage.');
- $('name').textContent=edition.display?.[lang]?.name||edition.name;
- $('customize').href='../assembler/?edition='+encodeURIComponent(editionId)+'&lang='+lang;
- document.title='TiddlyWiki Forge · '+$('name').textContent;
+ if(!edition)throw Error(banner.language==='da'?'Ukendt Edition. Vælg en Edition på Forge-forsiden.':'Unknown Edition. Choose an Edition on the Forge homepage.');
+ banner.setEdition(edition);
  const [core,assembled]=await Promise.all([
   loadOfficialCore(location.href),
-  composeWiki({choices,editionId,language:da?'da-DK':'en-GB'},fetchFreshEditionManifest)
+  composeWiki({choices,editionId,language:banner.language==='da'?'da-DK':'en-GB'},fetchFreshEditionManifest)
  ]);
  if(assembled.manifest.id!==editionId)throw Error('Unexpected Edition build');
  const html=assembleHtml(core.html,assembled.tiddlers);
  blobUrl=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
- const iframe=$('wiki');
- iframe.addEventListener('load',()=>{
-  $('status').textContent=da?'Demo klar':'Demo ready';
-  iframe.style.display='block';
- },{once:true});
+ iframe.addEventListener('load',onWikiLoad);
  iframe.src=blobUrl;
 }
 start().catch(error=>{
- $('status').textContent=da?'Kunne ikke åbne demo':'Could not open demo';
+ banner.setState('error');
  $('error').textContent=error.message||String(error);
  $('error').style.display='block';
 });
-window.addEventListener('pagehide',()=>{if(blobUrl)URL.revokeObjectURL(blobUrl);});
+window.addEventListener('pagehide',event=>{
+ banner.detachWiki();
+ iframe.removeEventListener('load',onWikiLoad);
+ if(blobUrl&&!event.persisted)URL.revokeObjectURL(blobUrl);
+});
+window.addEventListener('pageshow',event=>{
+ if(blobUrl&&event.persisted){iframe.addEventListener('load',onWikiLoad);onWikiLoad();}
+});
 

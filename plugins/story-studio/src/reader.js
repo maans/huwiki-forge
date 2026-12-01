@@ -119,7 +119,7 @@ function runtime(project, api) {
     if (scene.image && !classroom) { var img=document.createElement('img'); img.src=scene.image; img.alt=scene.name; img.className='scene-image'; content.appendChild(img); }
     if (scene.mediaHtml) { var frame=document.createElement('iframe'); frame.title=scene.name; frame.className='scene-media'; frame.setAttribute('sandbox','allow-scripts allow-downloads'); frame.setAttribute('allow','autoplay; fullscreen'); frame.srcdoc=scene.mediaHtml; content.appendChild(frame); }
     var prose=document.createElement('div'); prose.className='prose'; prose.innerHTML=api.renderProse(scene.text); content.appendChild(prose);
-    if(classroom) Array.prototype.forEach.call(prose.querySelectorAll('p'),function(p) { if(/^(Tal sammen|Sammenlign|Drøft|Eftertanke):/.test(p.textContent)) p.classList.add('discussion'); });
+    if(classroom) Array.prototype.forEach.call(prose.querySelectorAll('p'),function(p) { if(/^(Tal sammen|Sammenlign|Drøft|Eftertanke|Talk together|Compare|Discuss|Reflect):/.test(p.textContent)) p.classList.add('discussion'); });
     var choices=document.createElement('nav'); choices.className='choices'; choices.setAttribute('aria-label',word('Dine valg','Your choices')); content.appendChild(choices);
     var visible=session.choices();
     visible.forEach(function (choice,index) {

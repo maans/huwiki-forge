@@ -29,6 +29,19 @@
       "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
     },
     {
+      "id": "example:dilemma-returneringen-en",
+      "source": "example",
+      "example": "dilemma-returneringen-en",
+      "title": "The Extra 5,000 Kroner",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/dilemmas/en/returneringen/",
+      "sourceUrl": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "system": "Forge",
+      "language": "en",
+      "license": "MIT (new text and branching)",
+      "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
+    },
+    {
       "id": "example:dilemma-vennen",
       "source": "example",
       "example": "dilemma-vennen",
@@ -42,6 +55,19 @@
       "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
     },
     {
+      "id": "example:dilemma-vennen-en",
+      "source": "example",
+      "example": "dilemma-vennen-en",
+      "title": "My Friend Wants the Job",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/dilemmas/en/vennen/",
+      "sourceUrl": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "system": "Forge",
+      "language": "en",
+      "license": "MIT (new text and branching)",
+      "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
+    },
+    {
       "id": "example:dilemma-ulykken",
       "source": "example",
       "example": "dilemma-ulykken",
@@ -52,6 +78,19 @@
       "system": "Forge",
       "language": "da",
       "license": "MIT (ny tekst og forgreninger)",
+      "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
+    },
+    {
+      "id": "example:dilemma-ulykken-en",
+      "source": "example",
+      "example": "dilemma-ulykken-en",
+      "title": "On the Way to the Accident",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/dilemmas/en/ulykken/",
+      "sourceUrl": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "system": "Forge",
+      "language": "en",
+      "license": "MIT (new text and branching)",
       "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
     },
     {

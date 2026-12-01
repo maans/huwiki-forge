@@ -85,9 +85,13 @@ Eksemplerne linker til originalkilden og en side med kilde- og licensoplysninger
 
 ### Dilemmaer til klassen
 
-[Åbn samlingen](https://forge.xn--mns-ula.dk/stories/dilemmas/) med **De ekstra 5.000 kroner**, **Min ven søger jobbet** og **På vej til ulykken**. Historierne er skrevet til fælles beslutninger på tavlen eller i grupper, med illustrationer, diskussionsspørgsmål, tre–fire valg pr. forløb og forskellige afslutninger. Brug **Tilbage** til at afprøve en anden vej. **Ro på** standser den diskrete billedanimation.
+[Åbn samlingen](https://forge.xn--mns-ula.dk/stories/dilemmas/) med **De ekstra 5.000 kroner**, **Min ven søger jobbet** og **På vej til ulykken**. Historierne er skrevet til fælles beslutninger på tavlen eller i grupper, med illustrationer, diskussionsspørgsmål, tre–fire valg pr. forløb og forskellige afslutninger. Brug **Tilbage** til at afprøve en anden vej.
 
 Den samme samling findes på startside og i bibliotek under **Dilemmaer til klassen**. Læs først, og vælg derefter **Lav din egen kopi**, hvis I vil redigere historien. [Lærervejledningen](https://forge.xn--mns-ula.dk/stories/dilemmas/vejledning.html) har forslag til samtaler, forløb og sammenligninger.
+
+Alle tre historier og lærervejledninger findes også på engelsk. Ved engelsk brugerflade åbner **Classroom dilemmas** de engelske udgaver; sprogfilteret giver adgang til begge sprog. Egne historier og rettelser skifter ikke sprog automatisk. Demobanneret følger wikien, når sproget ændres i kontrolpanelet.
+
+[Open the English collection](https://forge.xn--mns-ula.dk/stories/dilemmas/en/) with **The Extra 5,000 Kroner**, **My Friend Wants the Job** and **On the Way to the Accident**. Read together, discuss each choice, then use **Back** to explore a different outcome. The [teacher guide](https://forge.xn--mns-ula.dk/stories/dilemmas/en/guide.html) includes discussion prompts and routes. **Edit this story in Twister** opens a complete writing wiki; **More options → Save wiki** saves the whole editable workspace.
 
 ### Billeder, præsentationer og animation
 

@@ -372,11 +372,11 @@ StoryStudio.prototype.renderHome = function(parent) {
   var classroom = this.el("button", "fs-classroom-entry", null, home);
   classroom.type = "button";
   this.el("span", "fs-classroom-entry-title", this.tr("Dilemmaer til klassen", "Classroom dilemmas"), classroom);
-  this.el("span", "fs-classroom-entry-description", this.tr("Tre danske historier. Vælg sammen, og tal om det, valgene betyder.", "Three stories in Danish. Choose together and discuss what your decisions mean."), classroom);
+  this.el("span", "fs-classroom-entry-description", this.tr("Tre historier på dansk og engelsk. Vælg sammen, og tal om det, valgene betyder.", "Three stories in Danish and English. Choose together and discuss what your decisions mean."), classroom);
   this.el("span", "fs-classroom-entry-arrow", "→", classroom).setAttribute("aria-hidden", "true");
   classroom.addEventListener("click", function() {
     if(!self.commitFocusedField()) return;
-    self._libraryState = libraryUi.classroomState();
+    self._libraryState = libraryUi.classroomState(self.da() ? "da" : "en");
     self.go("library");
   });
   var rows = model.listStories(this.wiki);
@@ -1136,7 +1136,7 @@ StoryStudio.prototype.refresh = function(changedTiddlers) {
   var attributes = this.computeAttributes();
   if(attributes.story || attributes.library || attributes.home) { this.refreshSelf(); return true; }
   if(!this.root || !$tw.browser) return false;
-  if(changedTiddlers["$:/language"]) { this.commit(); this.renderUi(); return true; }
+  if(changedTiddlers["$:/language"]) { if(this.commitFocusedField()) this.renderUi(); return true; }
   if(this.tab === "library" && this._libraryCleanup && this._libraryCleanup.refresh && Object.keys(changedTiddlers).some(function(title) { return title.indexOf(library.SAVED_PREFIX) === 0; })) {
     this._libraryCleanup.refresh();
   }

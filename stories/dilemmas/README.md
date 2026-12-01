@@ -1,14 +1,16 @@
 # Dilemmaer til klassen · Twister
 
-[Åbn samlingen](https://forge.xn--mns-ula.dk/stories/dilemmas/) · [Lærervejledning](https://forge.xn--mns-ula.dk/stories/dilemmas/vejledning.html)
+[Dansk samling](https://forge.xn--mns-ula.dk/stories/dilemmas/) · [Dansk lærervejledning](https://forge.xn--mns-ula.dk/stories/dilemmas/vejledning.html) · [English collection](https://forge.xn--mns-ula.dk/stories/dilemmas/en/) · [English teacher guide](https://forge.xn--mns-ula.dk/stories/dilemmas/en/guide.html)
 
-Tre danske, illustrerede historier til en fælles tavle eller mindre grupper. Eleverne læser, drøfter og vælger sammen. Hvert forløb indeholder tre eller fire beslutninger. Afspillerens **Tilbage** og **Prøv et andet valg** genåbner faktiske tidligere valg; en alternativ vej erstatter den tidligere fremtid.
+Tre illustrerede historier på dansk og engelsk til en fælles tavle eller mindre grupper. Eleverne læser, drøfter og vælger sammen. Hvert forløb indeholder tre eller fire beslutninger. Afspillerens **Tilbage** og **Prøv et andet valg** genåbner faktiske tidligere valg; en alternativ vej erstatter den tidligere fremtid.
 
 | Historie | Scener | Afslutninger | Mulige forløb |
 | --- | ---: | ---: | ---: |
 | De ekstra 5.000 kroner | 27 | 11 | 45 |
 | Min ven søger jobbet | 25 | 12 | 16 |
 | På vej til ulykken | 21 | 8 | 16 |
+
+De engelske udgaver hedder **The Extra 5,000 Kroner**, **My Friend Wants the Job** og **On the Way to the Accident**. Hver oversættelse bevarer originalens scene- og valgstruktur, udfald, danske ramme og beløb. Den har sit eget projekt-ID og IFID samt `metadata.translationOf`, så begge sprog kan redigeres og gemmes side om side. Antallene i tabellen gælder for hver sprogudgave.
 
 Alle første scener har fire muligheder. Senere valg har to eller tre. Ingen point, tidsfrister eller automatisk videregang. Browserens indstilling for reduceret bevægelse respekteres automatisk. Tekst og valgkort bevæger sig ikke.
 
@@ -18,9 +20,11 @@ Læs direkte fra samlingen. **Redigér historien i Twister** i læseren eller l�
 
 I en allerede åben Twister-wiki findes historierne under **Dilemmaer til klassen** på startsiden eller i biblioteket. **Læs historien** åbner den uden at oprette et projekt. **Lav din egen kopi** tilføjer et selvstændigt redigerbart projekt uden at erstatte eksisterende historier.
 
+Samlingssider, lærervejledninger og læsernes footer har et **English/Dansk**-link til den tilsvarende udgave. Sprogskift i lærervejledningen bevarer den åbne histories anker. De engelske sider ligger under `en/`; deres **Edit this story in Twister** åbner den engelske historie i en komplet wiki under **Write**, og **More options → Save wiki** gemmer hele wikien.
+
 De interne udvekslingsfiler er fortsat til rådighed for værktøjer; redigeringslinkene åbner en wiki. Hver histories `project.json` er et native `forge-story-1`-projekt. `story.json` er den samme fortælling som TiddlyWiki-tiddlers. `index.html` er en selvstændig læser med indlejret billede, CSS, historie og afspiller. Historien kan derfor læses uden netværk, når HTML-filen er hentet; navigationslinks til samlingen og lærervejledningen peger på hjemmesiden.
 
-De rene, redigerbare fortællingskilder ligger i `source/`; byggescriptet tilføjer illustration og farvetema. Lærervejledninger ligger i `guides/`. Kildeangivelser og rettigheder findes i vejledningen og `LICENSE.txt`. Billedprompter og fremstillingsoplysninger ligger i `assets/README.md`.
+De rene, redigerbare fortællingskilder ligger i `source/` og `source/en/`; byggescriptet tilføjer illustration og farvetema. Lærervejledninger ligger i `guides/` og `guides/en/`. De to udgaver deler illustrationer. Kildeangivelser og rettigheder findes i vejledningerne og `LICENSE.txt`. Originalartiklen er ikke oversat eller genudgivet; oversættelserne omfatter de nye Twister-fortællinger og deres vejledninger. Billedprompter og fremstillingsoplysninger ligger i `assets/README.md`.
 
 ## Byg og kontroller
 
@@ -32,6 +36,6 @@ node scripts/build-story-studio.mjs
 node scripts/build-forge-plugin-library.mjs
 ```
 
-`build-story-dilemmas.mjs --check` kontrollerer de genererede projektfiler, tiddlers, læsere, forsiden og lærervejledningen mod de indtjekkede kilder. Det deler model, publiceringskode og læser med Twisters forhåndsvisning og HTML-eksport. Det henter ingen eksterne ressourcer.
+`build-story-dilemmas.mjs --check` kontrollerer de genererede projektfiler, tiddlers, læsere, forsider og lærervejledninger på begge sprog mod de indtjekkede kilder. Det deler model, publiceringskode og læser med Twisters forhåndsvisning og HTML-eksport. Det henter ingen eksterne ressourcer.
 
 De fokuserede tests `story-dilemmas.test.mjs` gennemspiller samtlige ruter med den faktiske sessionmotor, kontrollerer tilbagegang, forskellig konsekvenstekst, import og de genererede HTML-filer. `story-classroom-reader.test.mjs` kontrollerer klassevisning, reduceret bevægelse, fuldskærms-API, tilstandsgenoprettelse og adskillelse fra almindelige native historier. DOM-tests kræver jsdom 26.1.0 via `FORGE_STORY_DOM_MODULE`; det er et testværktøj og følger ikke med udgivelsen.
