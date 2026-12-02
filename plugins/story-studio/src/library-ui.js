@@ -233,7 +233,8 @@ exports.render = function(owner, parent) {
     var actions = owner.el("div", "fs-library-card-actions", null, card);
     var sourceActions = actions;
     if(canImport) {
-      var readButton = owner.button(actions, tr("Læs historien", "Read story"), function() { runExample(readButton, entry, "preview"); }, "fs-primary fs-library-read-button");
+      var copyButton = owner.button(actions, tr("Redigér en kopi", "Edit a copy"), function() { runExample(copyButton, entry); }, "fs-primary fs-library-import-button");
+      var readButton = owner.button(actions, tr("Læs historien", "Read story"), function() { runExample(readButton, entry, "preview"); }, "fs-secondary fs-library-read-button");
       var more = owner.el("details", "fs-library-more", null, actions);
       owner.el("summary", "", tr("Flere muligheder", "More options"), more);
       sourceActions = owner.el("div", "fs-library-extra-actions", null, more);
@@ -255,11 +256,6 @@ exports.render = function(owner, parent) {
     }, "fs-quiet fs-library-save");
     updateSaveButton(saveButton, savedIds.has(entry.id));
     cardBindings.push({id:entry.id, button:saveButton});
-    if(canImport) {
-      var copyButton = owner.button(sourceActions, tr("Importér en kopi", "Import a copy"), function() {
-        runExample(copyButton, entry);
-      }, "fs-secondary fs-library-import-button");
-    }
   }
   function updateSaveButton(button, saved) {
     button.textContent = saved ? tr("Gemt", "Saved") : tr("Gem i mit bibliotek", "Save to my library");
@@ -273,7 +269,7 @@ exports.render = function(owner, parent) {
     savedButton.setAttribute("aria-pressed", String(state.savedOnly));
     savedButton.textContent = tr("Mit bibliotek", "My library") + " (" + savedCount + ")";
     introTitle.textContent = classroom ? tr("Dilemmaer til klassen", "Classroom dilemmas") : tr("Historiebibliotek", "Story library");
-    introLead.textContent = classroom ? tr("Ti historier på dansk og engelsk til fælles valg og samtale. Læs direkte her; vælg Lav din egen kopi i læsevisningen, hvis I vil ændre historien.", "Ten stories in Danish and English for shared choices and discussion. Read them here; choose Make your own copy in the reader if you want to change a story.") : tr("Prøv et eksempel direkte her. Vælg Lav din egen kopi i læsevisningen, hvis du vil skrive videre. Åbn på IFDB viser oplysninger og læselinks til andre historier.", "Try an example here. Choose Make your own copy in the reader to start writing. Open on IFDB shows details and reading links for other stories.");
+    introLead.textContent = classroom ? tr("Ti historier på dansk og engelsk til fælles valg og samtale. Vælg Redigér en kopi på en historie for at ændre tekst og valg, eller Læs historien for at læse sammen.", "Ten stories in Danish and English for shared choices and discussion. Choose Edit a copy on a story to change its text and choices, or Read story to read together.") : tr("Prøv et eksempel direkte her. Vælg Redigér en kopi på et eksempel, hvis du vil skrive videre. Åbn på IFDB viser oplysninger og læselinks til andre historier.", "Try an example here. Choose Edit a copy on an example to start writing. Open on IFDB shows details and reading links for other stories.");
     exampleButton.hidden = classroom;
     collectionLink.hidden = !classroom;
   }

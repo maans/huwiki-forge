@@ -89,7 +89,7 @@ test('trying the introductory story is read-only until an explicit copy, and pre
   f.editor.previewIntroStory();
   assert.equal(f.model.listStories(f.wiki).length,1);assert.equal(f.editor.storyTitle,oldTitle);
   const dialog=f.document.querySelector('dialog');assert.match(dialog.querySelector('iframe').srcdoc,/The door in the tree/);
-  [...dialog.querySelectorAll('button')].find(b=>b.textContent==='Make your own copy').click();
+  [...dialog.querySelectorAll('button')].find(b=>b.textContent==='Edit a copy').click();
   assert.equal(f.model.listStories(f.wiki).length,2);assert.notEqual(f.editor.storyTitle,oldTitle);
   assert.equal(JSON.stringify(f.model.fromWiki(f.wiki,oldTitle)),before);
   assert.equal(f.stored().passages.length,3);assert.equal(f.stored().passages[0].choices.length,2);

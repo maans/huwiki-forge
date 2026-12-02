@@ -115,7 +115,7 @@
 .forge-story-studio .fs-library .fs-library-result-count:focus-visible { outline: 3px solid #deb68a; outline-offset: 4px; }
 .forge-story-studio .fs-library button.fs-library-save { padding: 8px 0; font-size: 14px; text-align: left; justify-content: flex-start; }
 .forge-story-studio .fs-library button.fs-library-save[aria-pressed=true] { color: var(--fs-success); }
-.forge-story-studio .fs-library button.fs-library-import-button { width: 100%; margin-top: 3px; }
+.forge-story-studio .fs-library button.fs-library-import-button { width: auto; margin-top: 0; }
 .forge-story-studio .fs-library .fs-library-empty { grid-column: 1 / -1; padding: 35px 20px; border: 1px dashed var(--fs-line, #ddd); border-radius: 10px; text-align: center; }
 .forge-story-studio .fs-library .fs-library-empty h3 { font-size: 21px; margin-bottom: 10px; }
 .forge-story-studio .fs-library .fs-library-empty p { max-width: 540px; margin: 0 auto 18px; color: var(--fs-muted, #65717a); }

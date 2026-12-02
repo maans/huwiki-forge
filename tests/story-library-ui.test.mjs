@@ -82,7 +82,7 @@ test('reading a bundled library story keeps the draft intact and copies only on 
   f.card('Histoire de couloirs').querySelector('.fs-library-read-button').click();await settle();
   assert.equal(f.model.listStories(f.wiki).length,1);assert.equal(f.editor.storyTitle,f.originalTitle);
   const dialog=f.document.querySelector('dialog');assert.ok(dialog);assert.match(dialog.querySelector('iframe').srcdoc,/Histoire de couloirs/);
-  f.button('Make your own copy',dialog).click();await settle();
+  f.button('Edit a copy',dialog).click();await settle();
   assert.equal(f.model.listStories(f.wiki).length,2);assert.equal(f.stored().title,'Histoire de couloirs');
   assert.equal(f.stored().metadata.library.id,'example:couloirs');
   assert.equal(JSON.stringify(f.stored(f.originalTitle)),before);assert.equal(f.editor.tab,'write');
@@ -115,7 +115,7 @@ test('home opens the ten illustrated classroom stories, preserves the draft unti
   assert.equal(f.model.listStories(f.wiki).length,1);
   assert.equal(f.editor.storyTitle,f.originalTitle);
   assert.equal(JSON.stringify(f.stored(f.originalTitle)),before);
-  f.button('Lav din egen kopi',dialog).click();await settle();
+  f.button('Redigér en kopi',dialog).click();await settle();
   assert.equal(f.model.listStories(f.wiki).length,2);
   assert.equal(f.stored().title,'Min ven søger jobbet');
   assert.notEqual(f.stored().id,'dilemma-vennen');
@@ -208,7 +208,7 @@ test('English classroom reading and copying retain English prose, artwork and pr
   assert.equal(payload.metadata.classroom,true);assert.equal(payload.metadata.theme,'teal');
   assert.match(payload.passages[0].image,/^data:image\/webp;base64,/);
   assert.equal(f.model.listStories(f.wiki).length,1);assert.equal(JSON.stringify(f.stored(f.originalTitle)),before);
-  f.button('Make your own copy',dialog).click();await settle();
+  f.button('Edit a copy',dialog).click();await settle();
   const copied=f.stored();
   assert.equal(copied.language,'en');assert.equal(copied.title,payload.title);
   assert.notEqual(copied.id,'dilemma-vennen-en');
@@ -445,7 +445,7 @@ test('Try an example opens a short Danish reader without importing in one click'
   assert.equal(f.model.listStories(f.wiki).length,0);
   assert.equal(f.editor.tab,'library');
   assert.match(f.document.querySelector('.fs-reader-preview-frame').srcdoc,/Døren i træet/);
-  f.button('Lav din egen kopi').click();
+  f.button('Redigér en kopi',f.document.querySelector('dialog')).click();
   assert.equal(f.stored().title,'Døren i træet');
   assert.equal(f.stored().passages.length,3);
   assert.equal(f.stored().passages[0].choices.length,2);
@@ -520,3 +520,26 @@ for(const da of [false,true])test('Couloirs reader preview and download preserve
  }finally{f.close();}
 });
 
+
+for(const da of [true,false])test('classroom cards expose direct editing and preserve the existing draft ('+(da?'da':'en')+')',domOptions,async()=>{
+ const f=fixture({da});
+ try{
+  f.type(f.document.querySelector('textarea[name="scene-text"]'),'Unfinished work before choosing a classroom story.');
+  f.button(da?'Start':'Home').click();
+  f.document.querySelector('button.fs-classroom-entry').click();
+  const before=JSON.stringify(f.stored(f.originalTitle));
+  const card=f.document.querySelector('.fs-library-card');
+  const title=card.querySelector('.fs-library-title').textContent;
+  const edit=f.button(da?'Redigér en kopi':'Edit a copy',card);
+  assert.equal(edit.closest('details'),null);
+  assert.ok(edit.classList.contains('fs-primary'));
+  edit.click();await settle();
+  assert.equal(f.editor.tab,'write');
+  assert.ok(f.document.querySelector('textarea[name="scene-text"]'));
+  assert.equal(f.model.listStories(f.wiki).length,2);
+  assert.equal(f.stored().title,title);
+  assert.equal(f.stored().language,da?'da':'en');
+  assert.equal(JSON.stringify(f.stored(f.originalTitle)),before);
+  assert.equal(f.stored(f.originalTitle).passages[0].text,'Unfinished work before choosing a classroom story.');
+ }finally{f.close();}
+});

@@ -961,7 +961,7 @@ StoryStudio.prototype.openReaderPreview = function(options) {
       status.textContent = "";
     };
     this.document.addEventListener("fullscreenchange", dialog._onFullscreenChange);
-    if(options.copy) this.button(bar, this.tr("Lav din egen kopi", "Make your own copy"), options.copy, "fs-primary");
+    if(options.copy) this.button(bar, this.tr("Redigér en kopi", "Edit a copy"), options.copy, "fs-primary");
     this.button(bar, options.project ? this.tr("Tilbage", "Back") : this.tr("Tilbage til værkstedet", "Back to the editor"), function() { self.closeReaderPreview(); }, options.copy ? "fs-secondary" : "fs-primary");
     var status = this.el("p", "fs-reader-preview-status", "", dialog);
     status.setAttribute("role", "status");
