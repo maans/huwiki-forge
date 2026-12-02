@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const root=new URL('../',import.meta.url),read=path=>readFile(new URL(path,root),'utf8');
 const plain=value=>JSON.parse(JSON.stringify(value)),modules={};
-const samples=[{slug:'returneringen',scenes:27,endings:11,routes:45},{slug:'vennen',scenes:25,endings:12,routes:16},{slug:'ulykken',scenes:21,endings:8,routes:16}];
+const samples=[{slug:'returneringen',scenes:27,endings:11,routes:45},{slug:'vennen',scenes:25,endings:12,routes:16},{slug:'ulykken',scenes:21,endings:8,routes:16},{slug:'robin-hood',scenes:29,endings:16,routes:16}];
 for(const name of ['model','interop','reader']){
  const exports={};
  vm.runInNewContext(await read('plugins/story-studio/src/'+name+'.js'),{exports,console,require:title=>modules[title.split('/').at(-1).replace(/\.js$/,'')]},{filename:name+'.js'});
@@ -63,10 +63,10 @@ test('English source stories translate every scene and choice while preserving m
    for(const choice of scene.choices)assert.match(choice.label,/^We\s+\S/);
   }
  }
- assert.equal(identities.size,6);assert.equal(ifids.size,3);
+ assert.equal(identities.size,samples.length*2);assert.equal(ifids.size,samples.length);
 });
 
-test('all 77 English story routes reach the same distinct outcomes and support Back as their Danish originals',async()=>{
+test('all English story routes reach the same distinct outcomes and support Back as their Danish originals',async()=>{
  let count=0;
  for(const sample of samples){
   const [da,en]=await Promise.all([source(sample.slug,'da'),source(sample.slug,'en')]);
@@ -78,7 +78,7 @@ test('all 77 English story routes reach the same distinct outcomes and support B
   assert.equal(new Set(consequences).size,sample.endings,'Translated endings still describe distinct consequences');
   count+=routes.length;
  }
- assert.equal(count,77);
+ assert.equal(count,samples.reduce((sum,sample)=>sum+sample.routes,0));
 });
 
 let JSDOM,VirtualConsole;

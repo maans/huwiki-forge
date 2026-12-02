@@ -94,6 +94,32 @@
       "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
     },
     {
+      "id": "example:dilemma-robin-hood",
+      "source": "example",
+      "example": "dilemma-robin-hood",
+      "title": "Robin Hood – pengenes pris",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/dilemmas/robin-hood/",
+      "sourceUrl": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "system": "Forge",
+      "language": "da",
+      "license": "MIT (ny tekst og forgreninger)",
+      "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
+    },
+    {
+      "id": "example:dilemma-robin-hood-en",
+      "source": "example",
+      "example": "dilemma-robin-hood-en",
+      "title": "Robin Hood – The Price of a Gift",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/dilemmas/en/robin-hood/",
+      "sourceUrl": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "system": "Forge",
+      "language": "en",
+      "license": "MIT (new text and branching)",
+      "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
+    },
+    {
       "id": "example:quack",
       "source": "example",
       "example": "quack",

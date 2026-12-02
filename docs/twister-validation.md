@@ -1,5 +1,41 @@
 # Twister integration validation
 
+## Robin Hood classroom addition · 2 December 2026
+
+The fourth dilemma is **Robin Hood – pengenes pris / Robin Hood – The Price of a Gift**:
+29 scenes, 16 independent endings and 16 routes of exactly three decisions per
+language. The collection now contains 102 scenes, 47 endings and 93 routes per
+language. The exact Kristeligt Dagblad source premise is retained: all robbery
+proceeds go to a children’s home and reporting risks the children’s support.
+Characters, amount, dialogue, later decisions and consequences are original;
+the guides explicitly distinguish the fictional case assumptions from legal guidance.
+
+Both editions use the existing classroom reader, native language selection,
+copy/import and complete wiki save flow. Each has a separate ID and IFID;
+the English source retains the same branch graph and a translationOf reference.
+The shared illustration is embedded for offline reading. The prior three stories,
+IFDB snapshot and reader/editor mechanics are unchanged. Only the classroom
+membership and the displayed story count change in the shared interface.
+
+The focused suite covered 170 tests with no skipped checks. After correcting
+the legacy count assertion, the affected 32-test recheck passed with zero
+failures; all remaining tests had passed in the full run.
+
+The expanded tests traverse every branch, compare bilingual mechanics, verify
+source/build/import equivalence, retain existing drafts while switching language,
+and edit/save/reopen all eight classroom editions with artwork and other stories
+intact. A legacy direct-library assertion was updated to derive the importable
+example count from the curated examples instead of hardcoding the old count.
+
+An isolated Chrome check exercised the Danish and English collection, three
+reader decisions, Back, a different ending, anchored guide and 390px mobile
+layout. Desktop and mobile screenshots were visually inspected. The build
+checks cover Story Formats, the offline catalogue, both classroom collections,
+Story Studio and pinned Twine imports. No new runtime or external asset
+requests are introduced by this story.
+
+Earlier release records follow.
+
 ## English classroom stories and live demo language · Story Studio 0.5.0
 
 All three classroom stories and teacher guides now have complete English

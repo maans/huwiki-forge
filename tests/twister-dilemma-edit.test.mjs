@@ -15,7 +15,8 @@ const digest=value=>createHash('sha256').update(value).digest('hex');
 const samples=[
  {slug:'returneringen',name:'De ekstra 5.000 kroner',english:'The Extra 5,000 Kroner',theme:'amber'},
  {slug:'vennen',name:'Min ven søger jobbet',english:'My Friend Wants the Job',theme:'teal'},
- {slug:'ulykken',name:'På vej til ulykken',english:'On the Way to the Accident',theme:'blue'}
+ {slug:'ulykken',name:'På vej til ulykken',english:'On the Way to the Accident',theme:'blue'},
+ {slug:'robin-hood',name:'Robin Hood – pengenes pris',english:'Robin Hood – The Price of a Gift',theme:'amber'}
 ].flatMap(sample=>['da','en'].map(language=>({
  ...sample,language,name:language==='en'?sample.english:sample.name,
  path:(language==='en'?'en/':'')+sample.slug,

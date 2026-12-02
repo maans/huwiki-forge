@@ -489,6 +489,36 @@
         "descriptionDa": "Brug den græske havn som kulisse. Vælg dine figurer, og giv dem deres første bevægelser på scenen.",
         "descriptionEn": "Use the Greek harbour as your backdrop. Choose your characters and give them their first movements on stage."
       }
+    },
+    {
+      "id": "twister-dilemma-robin-hood",
+      "name": "Twister · Robin Hood – pengenes pris",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-robin-hood/manifest.json",
+      "description": "Open this illustrated Danish classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "Robin Hood – pengenes pris",
+        "headingEn": "Robin Hood – pengenes pris",
+        "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
+    },
+    {
+      "id": "twister-dilemma-robin-hood-en",
+      "name": "Twister · Robin Hood – The Price of a Gift",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-robin-hood-en/manifest.json",
+      "description": "Open this illustrated English classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "Robin Hood – The Price of a Gift",
+        "headingEn": "Robin Hood – The Price of a Gift",
+        "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
     }
   ],
   "plugins": [

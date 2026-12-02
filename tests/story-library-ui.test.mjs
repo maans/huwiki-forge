@@ -14,7 +14,7 @@ const fullCatalog=JSON.parse(await readFile(new URL('../plugins/story-studio/dat
 const exampleFiles=[
  ['quack','../editions/twister-quack/tiddlers/story.json'],
  ['couloirs','../editions/twister-couloirs/tiddlers/story.json'],
- ...['returneringen','vennen','ulykken'].flatMap(id=>[
+ ...['returneringen','vennen','ulykken','robin-hood'].flatMap(id=>[
   ['dilemma-'+id,'../stories/dilemmas/'+id+'/story.json'],
   ['dilemma-'+id+'-en','../stories/dilemmas/en/'+id+'/story.json']
  ])
@@ -89,7 +89,7 @@ test('reading a bundled library story keeps the draft intact and copies only on 
  }finally{f.close();}
 });
 
-test('home opens the three illustrated classroom stories, preserves the draft until copying, and Explore leaves the collection',domOptions,async()=>{
+test('home opens the four illustrated classroom stories, preserves the draft until copying, and Explore leaves the collection',domOptions,async()=>{
  const f=fixture({da:true});
  try{
   f.type(f.document.querySelector('textarea[name="scene-text"]'),'My draft before exploring the classroom stories.');
@@ -98,9 +98,9 @@ test('home opens the three illustrated classroom stories, preserves the draft un
   assert.equal(f.stored(f.originalTitle).passages[0].text,'My draft before exploring the classroom stories.');
   const classroomEntry=f.document.querySelector('button.fs-classroom-entry');assert.ok(classroomEntry);
   classroomEntry.click();
-  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'3 historier');
+  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'4 historier');
   assert.deepEqual([...f.document.querySelectorAll('.fs-library-title')].map(node=>node.textContent),[
-   'De ekstra 5.000 kroner','Min ven søger jobbet','På vej til ulykken'
+   'De ekstra 5.000 kroner','Min ven søger jobbet','På vej til ulykken','Robin Hood – pengenes pris'
   ]);
   for(const card of f.document.querySelectorAll('.fs-library-card')){
    const image=card.querySelector('.fs-library-cover');assert.ok(image);
@@ -152,10 +152,10 @@ test('changing UI language flushes focused scene text and scene names before ren
  }finally{f.close();}
 });
 
-test('switching classroom UI language selects the matching three stories and translates license text without changing a draft',domOptions,()=>{
+test('switching classroom UI language selects the matching four stories and translates license text without changing a draft',domOptions,()=>{
  const f=fixture({da:true});
- const daTitles=['De ekstra 5.000 kroner','Min ven søger jobbet','På vej til ulykken'];
- const enTitles=['The Extra 5,000 Kroner','My Friend Wants the Job','On the Way to the Accident'];
+ const daTitles=['De ekstra 5.000 kroner','Min ven søger jobbet','På vej til ulykken','Robin Hood – pengenes pris'];
+ const enTitles=['The Extra 5,000 Kroner','My Friend Wants the Job','On the Way to the Accident','Robin Hood – The Price of a Gift'];
  const titles=()=>[...f.document.querySelectorAll('.fs-library-title')].map(node=>node.textContent).sort();
  const filter=()=>f.document.querySelectorAll('.fs-library-search select')[1];
  const licenses=()=>[...f.document.querySelectorAll('.fs-library-rights a')].map(node=>node.textContent);
@@ -172,8 +172,8 @@ test('switching classroom UI language selects the matching three stories and tra
   switchLanguage('en-GB');
   assert.deepEqual(titles(),enTitles.slice().sort());
   assert.equal(filter().value,'en');
-  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'3 stories');
-  assert.deepEqual(licenses(),Array(3).fill('MIT (new text and branching)'));
+  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'4 stories');
+  assert.deepEqual(licenses(),Array(4).fill('MIT (new text and branching)'));
   assert.equal(f.document.querySelector('.fs-library-collection-link a').href,'https://forge.xn--mns-ula.dk/stories/dilemmas/en/');
   assert.match(f.document.querySelector('.fs-library-lead').textContent,/English/);
   assert.equal(JSON.stringify(f.stored(f.originalTitle)),before);
@@ -181,10 +181,10 @@ test('switching classroom UI language selects the matching three stories and tra
   // Content language remains selectable independently of the surrounding UI.
   f.select(filter(),'da');
   assert.deepEqual(titles(),daTitles.slice().sort());
-  assert.deepEqual(licenses(),Array(3).fill('MIT (new text and branching)'));
+  assert.deepEqual(licenses(),Array(4).fill('MIT (new text and branching)'));
   switchLanguage('da-DK');
   assert.deepEqual(titles(),daTitles.slice().sort());assert.equal(filter().value,'da');
-  assert.deepEqual(licenses(),Array(3).fill('MIT (ny tekst og forgreninger)'));
+  assert.deepEqual(licenses(),Array(4).fill('MIT (ny tekst og forgreninger)'));
   assert.equal(f.document.querySelector('.fs-library-collection-link a').href,'https://forge.xn--mns-ula.dk/stories/dilemmas/');
   switchLanguage('en-GB');
   assert.deepEqual(titles(),enTitles.slice().sort());
@@ -198,7 +198,7 @@ test('English classroom reading and copying retain English prose, artwork and pr
   f.type(f.document.querySelector('textarea[name="scene-text"]'),'A draft written before reading the translated story.');
   f.openLibrary();f.button('Classroom dilemmas').click();
   const before=JSON.stringify(f.stored(f.originalTitle));
-  assert.equal(f.document.querySelectorAll('.fs-library-card').length,3);
+  assert.equal(f.document.querySelectorAll('.fs-library-card').length,4);
   f.card('My Friend Wants the Job').querySelector('.fs-library-read-button').click();await settle();
   const dialog=f.document.querySelector('dialog'),frame=dialog.querySelector('iframe');
   const htmlDoc=new f.dom.window.DOMParser().parseFromString(frame.srcdoc,'text/html');

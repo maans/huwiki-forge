@@ -2,15 +2,16 @@
 
 [Dansk samling](https://forge.xn--mns-ula.dk/stories/dilemmas/) · [Dansk lærervejledning](https://forge.xn--mns-ula.dk/stories/dilemmas/vejledning.html) · [English collection](https://forge.xn--mns-ula.dk/stories/dilemmas/en/) · [English teacher guide](https://forge.xn--mns-ula.dk/stories/dilemmas/en/guide.html)
 
-Tre illustrerede historier på dansk og engelsk til en fælles tavle eller mindre grupper. Eleverne læser, drøfter og vælger sammen. Hvert forløb indeholder tre eller fire beslutninger. Afspillerens **Tilbage** og **Prøv et andet valg** genåbner faktiske tidligere valg; en alternativ vej erstatter den tidligere fremtid.
+Fire illustrerede historier på dansk og engelsk til en fælles tavle eller mindre grupper. Eleverne læser, drøfter og vælger sammen. Hvert forløb indeholder tre eller fire beslutninger. Afspillerens **Tilbage** og **Prøv et andet valg** genåbner faktiske tidligere valg; en alternativ vej erstatter den tidligere fremtid.
 
 | Historie | Scener | Afslutninger | Mulige forløb |
 | --- | ---: | ---: | ---: |
 | De ekstra 5.000 kroner | 27 | 11 | 45 |
 | Min ven søger jobbet | 25 | 12 | 16 |
 | På vej til ulykken | 21 | 8 | 16 |
+| Robin Hood – pengenes pris | 29 | 16 | 16 |
 
-De engelske udgaver hedder **The Extra 5,000 Kroner**, **My Friend Wants the Job** og **On the Way to the Accident**. Hver oversættelse bevarer originalens scene- og valgstruktur, udfald, danske ramme og beløb. Den har sit eget projekt-ID og IFID samt `metadata.translationOf`, så begge sprog kan redigeres og gemmes side om side. Antallene i tabellen gælder for hver sprogudgave.
+De engelske udgaver hedder **The Extra 5,000 Kroner**, **My Friend Wants the Job**, **On the Way to the Accident** og **Robin Hood – The Price of a Gift**. Hver oversættelse bevarer originalens scene- og valgstruktur, udfald, danske ramme og beløb. Den har sit eget projekt-ID og IFID samt `metadata.translationOf`, så begge sprog kan redigeres og gemmes side om side. Antallene i tabellen gælder for hver sprogudgave.
 
 Alle første scener har fire muligheder. Senere valg har to eller tre. Ingen point, tidsfrister eller automatisk videregang. Browserens indstilling for reduceret bevægelse respekteres automatisk. Tekst og valgkort bevæger sig ikke.
 

@@ -7,7 +7,7 @@ module-type: library
 
 var library = require("$:/plugins/huwiki/story-studio/library.js");
 var CLASSROOM_COLLECTION = "moralske-dilemmaer";
-var CLASSROOM_IDS = new Set(["example:dilemma-returneringen", "example:dilemma-vennen", "example:dilemma-ulykken", "example:dilemma-returneringen-en", "example:dilemma-vennen-en", "example:dilemma-ulykken-en"]);
+var CLASSROOM_IDS = new Set(["example:dilemma-returneringen", "example:dilemma-vennen", "example:dilemma-ulykken", "example:dilemma-returneringen-en", "example:dilemma-vennen-en", "example:dilemma-ulykken-en", "example:dilemma-robin-hood", "example:dilemma-robin-hood-en"]);
 
 exports.classroomState = function(language) {
   language = language === "en" ? "en" : "da";
@@ -273,7 +273,7 @@ exports.render = function(owner, parent) {
     savedButton.setAttribute("aria-pressed", String(state.savedOnly));
     savedButton.textContent = tr("Mit bibliotek", "My library") + " (" + savedCount + ")";
     introTitle.textContent = classroom ? tr("Dilemmaer til klassen", "Classroom dilemmas") : tr("Historiebibliotek", "Story library");
-    introLead.textContent = classroom ? tr("Tre historier på dansk og engelsk til fælles valg og samtale. Læs direkte her; vælg Lav din egen kopi i læsevisningen, hvis I vil ændre historien.", "Three stories in Danish and English for shared choices and discussion. Read them here; choose Make your own copy in the reader if you want to change a story.") : tr("Prøv et eksempel direkte her. Vælg Lav din egen kopi i læsevisningen, hvis du vil skrive videre. Åbn på IFDB viser oplysninger og læselinks til andre historier.", "Try an example here. Choose Make your own copy in the reader to start writing. Open on IFDB shows details and reading links for other stories.");
+    introLead.textContent = classroom ? tr("Fire historier på dansk og engelsk til fælles valg og samtale. Læs direkte her; vælg Lav din egen kopi i læsevisningen, hvis I vil ændre historien.", "Four stories in Danish and English for shared choices and discussion. Read them here; choose Make your own copy in the reader if you want to change a story.") : tr("Prøv et eksempel direkte her. Vælg Lav din egen kopi i læsevisningen, hvis du vil skrive videre. Åbn på IFDB viser oplysninger og læselinks til andre historier.", "Try an example here. Choose Make your own copy in the reader to start writing. Open on IFDB shows details and reading links for other stories.");
     exampleButton.hidden = classroom;
     collectionLink.hidden = !classroom;
   }

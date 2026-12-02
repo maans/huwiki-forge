@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import vm from 'node:vm';
 
 const root = new URL('../', import.meta.url);
-const slugs = ['returneringen', 'vennen', 'ulykken'];
+const slugs = ['returneringen', 'vennen', 'ulykken', 'robin-hood'];
 const read = path => readFile(new URL(path, root), 'utf8');
 const plain = value => JSON.parse(JSON.stringify(value));
 const modules = {};
@@ -120,7 +120,7 @@ function explore(project) {
   return {paths, endings};
 }
 
-test('the three classroom sources have independent identities and readable editable content', async () => {
+test('the classroom sources have independent identities and readable editable content', async () => {
   const projects = await Promise.all(slugs.map(source));
   assert.equal(new Set(projects.map(project => project.id)).size, slugs.length);
   assert.equal(new Set(projects.map(project => project.title)).size, slugs.length);

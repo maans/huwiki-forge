@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {assembleHtml,loadEdition} from '../assembler/assemble.mjs';
+import {examples} from '../scripts/update-story-library.mjs';
 import {checkShadowConflicts,listTitles} from '../assembler/compose.mjs';
 
 const root=new URL('../',import.meta.url),origin='https://twister.test';
@@ -25,7 +26,7 @@ test('the direct library edition opens a full independent writing studio without
  assert.match(shadows['Twister · Bibliotek'].text,/library="yes"/);
  const catalog=JSON.parse(shadows[plugin.title+'/library/catalog'].text);
  assert.equal(catalog.entries.filter(row=>row.source==='ifdb').length,catalog.count);
- assert.equal(catalog.entries.filter(row=>row.source==='example'&&row.example).length,11);
+ assert.equal(catalog.entries.filter(row=>row.source==='example'&&row.example).length,examples.filter(row=>row.example).length);
  const tw=createRequire(import.meta.url)('tiddlywiki').TiddlyWiki();tw.boot.argv=['--output','.'];
  await new Promise(resolve=>tw.boot.boot(resolve));
  const html=assembleHtml(await readFile(new URL('core/empty.html',root),'utf8'),tiddlers);

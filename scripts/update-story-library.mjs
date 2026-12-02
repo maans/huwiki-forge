@@ -11,7 +11,8 @@ export const examples=[
  ...[
   ['returneringen','De ekstra 5.000 kroner','The Extra 5,000 Kroner'],
   ['vennen','Min ven søger jobbet','My Friend Wants the Job'],
-  ['ulykken','På vej til ulykken','On the Way to the Accident']
+  ['ulykken','På vej til ulykken','On the Way to the Accident'],
+  ['robin-hood','Robin Hood – pengenes pris','Robin Hood – The Price of a Gift']
  ].flatMap(([slug,danish,english])=>['da','en'].map(language=>{
   const id='dilemma-'+slug+(language==='en'?'-en':'');
   return {id:'example:'+id,source:'example',example:id,title:language==='da'?danish:english,author:'TiddlyWiki Forge',url:'https://forge.xn--mns-ula.dk/stories/dilemmas/'+(language==='en'?'en/':'')+slug+'/',sourceUrl:'https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed',system:'Forge',language,license:language==='da'?'MIT (ny tekst og forgreninger)':'MIT (new text and branching)',licenseUrl:'https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt'};

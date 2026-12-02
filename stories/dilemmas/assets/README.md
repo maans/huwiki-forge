@@ -1,6 +1,6 @@
 # Illustrationer til Dilemmaer til klassen
 
-De tre illustrationer er genereret med OpenAI image generation til denne samling. De fremstiller fiktive situationer og personer. Ingen fotografier fra kildeartiklen er brugt. Originale billedudgaver er bevaret i produktionens billedarkiv; webudgaverne er kodet som WebP (kvalitet 90) uden beskæring.
+De fire illustrationer er genereret med OpenAI image generation til denne samling. De fremstiller fiktive situationer og personer. Ingen fotografier fra kildeartiklen er brugt. Originale billedudgaver er bevaret i produktionens billedarkiv; webudgaverne er kodet som WebP (kvalitet 90) uden beskæring.
 
 ## Fælles udtryk
 
@@ -31,3 +31,11 @@ Use case: illustration-story. Create a polished editorial narrative illustration
 Mode: edit. Et ekstra redningsmedlem fra første generering blev fjernet, så billedet stemmer med historiens situation med én redder på stedet.
 
 Remove only the extra rescue colleague beside the ambulance; retain the main woman rescuer and seated older man, framing, style, road, ambulance, light and colors. Exactly two people, no added text, injuries or props.
+
+### robin-hood.webp
+
+Genereret 2. december 2026 med OpenAI image generation (indbygget værktøj). 1672 × 941 pixels. WebP-kodning med kvalitet 85 uden beskæring; samme billede i dansk og engelsk version. Original PNG er bevaret i produktionens billedarkiv. Visuelt kontrolleret: to voksne og to unge, neutral samtale, ingen tekst eller dramatiseret kriminalitet.
+
+Mode: generate. Prompt:
+
+Use case: illustration-story. Asset: cover for Robin Hood classroom ethical dilemma, matching a collection of painted gouache narrative illustrations with subtle paper grain, warm amber light and deep petrol shadows. Wide 16:9 composition. One coherent scene inside the modest common room of a contemporary Danish children's residential home. In the foreground an adult woman volunteer pauses thoughtfully at a wooden table, holding an unmarked mobile phone low at her side; another adult woman, the home's manager, stands across the table with an open plain account folder. In the background two teenagers arrange a new winter coat and a pair of sturdy shoes beside an ordinary dining table, quietly absorbed in their own activity. Restrained human expressions, respectful equal treatment, beautiful crafted book-cover quality for teens and adults. The scene concerns uncertainty about a donation, not celebration or crime in progress. No cash, no weapons, no Robin Hood costume, no distressed helpless children, no hero or villain cues. No text, numbers, logos, signage, watermarks, borders or split panels. Keep people and important objects comfortably inside frame for responsive cropping.
