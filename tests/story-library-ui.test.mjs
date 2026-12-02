@@ -94,7 +94,7 @@ test('reading a bundled library story keeps the draft intact and copies only on 
  }finally{f.close();}
 });
 
-test('home opens the ten illustrated classroom stories, preserves the draft until copying, and Explore leaves the collection',domOptions,async()=>{
+test('home opens the fourteen illustrated classroom stories, preserves the draft until copying, and Explore leaves the collection',domOptions,async()=>{
  const f=fixture({da:true});
  try{
   f.type(f.document.querySelector('textarea[name="scene-text"]'),'My draft before exploring the classroom stories.');
@@ -105,7 +105,7 @@ test('home opens the ten illustrated classroom stories, preserves the draft unti
   classroomEntry.click();
   assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'14 historier');
   assert.deepEqual([...f.document.querySelectorAll('.fs-library-title')].map(node=>node.textContent),[
-   'Achilleus og skildpadden','De ekstra 5.000 kroner','Den sidste pille','Den sjette patient','Dommen og datteren','Et ønske, et ansvar','Gyges’ ring','Hvem bliver i båden?','Min ven søger jobbet','Platons hulelignelse','På vej til ulykken','Robin Hood – pengenes pris','Theseus’ skib','Under vagtens tvang'
+   'Achilleus og skildpadden','De ekstra 5.000 kroner','Den sidste pille','Den sjette patient','Dommen og datteren','Et ønske, et ansvar','Gyges’ ring','Hvem bliver i båden?','Min ven søger jobbet','På vej til ulykken','Platons hulelignelse','Robin Hood – pengenes pris','Theseus’ skib','Under vagtens tvang'
   ]);
   for(const card of f.document.querySelectorAll('.fs-library-card')){
    const image=card.querySelector('.fs-library-cover');assert.ok(image);
@@ -291,6 +291,7 @@ test('the example import button creates a distinct copy while preserving runtime
   const original=f.model.fromWiki(f.wiki,originalRows[0].title),draft=f.stored(f.originalTitle);
   f.openLibrary();
   const entry=exampleEntries.find(x=>x.example==='quack');
+  f.type(f.document.querySelector('.fs-library-search input[type="search"]'),entry.title);
   f.card(entry.title).querySelector('.fs-library-import-button').click();await settle();
   const imported=f.stored();
   assert.notEqual(imported.id,original.id);assert.notEqual(imported.id,draft.id);
@@ -433,6 +434,7 @@ test('closing the library before a queued example action runs prevents an unexpe
  try{
   const before=f.model.listStories(f.wiki).length;
   f.openLibrary();
+  f.type(f.document.querySelector('.fs-library-search input[type="search"]'),'Quack of Duckness');
   f.card('Quack of Duckness').querySelector('.fs-library-read-button').click();
   f.button('Home').click();
   await settle();
