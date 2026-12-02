@@ -14,7 +14,8 @@ const communityUrl="https://tiddlywiki.com/#Community";
 
 test("Every Edition keeps the native library and links to TiddlyWiki Community without a sidebar tab",async()=>{
  const config=await json("editions/shared/libraries.json");
- assert.equal(config.length,10);
+ assert.equal(config.length,11);
+ assert.equal(config.find(t=>t.title==="$:/config/PageControlButtons/Visibility/$:/core/ui/Buttons/home").text,"show","The native Home tool is selected by default, with no custom button or forced visibility");
  const plugin=config.find(t=>t.title==="$:/config/HUWikiPluginLibrary");
  const community=config.find(t=>t.title==="$:/config/HUWikiCommunity");
  const card=config.find(t=>t.title==="HUWiki Community");
