@@ -20,6 +20,11 @@ const exampleFiles=[
  ])
 ];
 const examples=Object.fromEntries(await Promise.all(exampleFiles.map(async([id,path])=>[id,await readFile(new URL(path,import.meta.url),'utf8')])));
+const builtPlugin=JSON.parse(await readFile(new URL('../plugins/story-studio/dist/plugin.json',import.meta.url),'utf8'));
+const bundledTiddlers=JSON.parse(builtPlugin.text).tiddlers;
+for(const entry of fullCatalog.entries.filter(entry=>entry.example?.startsWith('filosofi-'))) {
+ examples[entry.example]=bundledTiddlers[base+'library/examples/'+entry.example].text;
+}
 const bundledFiles=Object.fromEntries(await Promise.all(['tbc.html','chapbook-variables.twee','mad-wizard.html'].map(async filename=>[filename,await readFile(new URL('../fixtures/twine-library/'+filename,import.meta.url),'utf8')])));
 const importableFixtureCount=Object.keys(examples).length+Object.keys(bundledFiles).length;
 const exampleEntries=fullCatalog.entries.filter(x=>x.source==='example');
@@ -98,9 +103,9 @@ test('home opens the ten illustrated classroom stories, preserves the draft unti
   assert.equal(f.stored(f.originalTitle).passages[0].text,'My draft before exploring the classroom stories.');
   const classroomEntry=f.document.querySelector('button.fs-classroom-entry');assert.ok(classroomEntry);
   classroomEntry.click();
-  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'10 historier');
+  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'14 historier');
   assert.deepEqual([...f.document.querySelectorAll('.fs-library-title')].map(node=>node.textContent),[
-   'De ekstra 5.000 kroner','Den sidste pille','Den sjette patient','Dommen og datteren','Et ønske, et ansvar','Hvem bliver i båden?','Min ven søger jobbet','På vej til ulykken','Robin Hood – pengenes pris','Under vagtens tvang'
+   'Achilleus og skildpadden','De ekstra 5.000 kroner','Den sidste pille','Den sjette patient','Dommen og datteren','Et ønske, et ansvar','Gyges’ ring','Hvem bliver i båden?','Min ven søger jobbet','Platons hulelignelse','På vej til ulykken','Robin Hood – pengenes pris','Theseus’ skib','Under vagtens tvang'
   ]);
   for(const card of f.document.querySelectorAll('.fs-library-card')){
    const image=card.querySelector('.fs-library-cover');assert.ok(image);
@@ -152,10 +157,10 @@ test('changing UI language flushes focused scene text and scene names before ren
  }finally{f.close();}
 });
 
-test('switching classroom UI language selects the matching ten stories and translates license text without changing a draft',domOptions,()=>{
+test('switching classroom UI language selects the matching fourteen stories and translates license text without changing a draft',domOptions,()=>{
  const f=fixture({da:true});
- const daTitles=['De ekstra 5.000 kroner','Min ven søger jobbet','På vej til ulykken','Robin Hood – pengenes pris','Den sidste pille','Hvem bliver i båden?','Den sjette patient','Dommen og datteren','Under vagtens tvang','Et ønske, et ansvar'];
- const enTitles=['The Extra 5,000 Kroner','My Friend Wants the Job','On the Way to the Accident','Robin Hood – The Price of a Gift','The Last Pill','Who Stays in the Boat?','The Sixth Patient','The Verdict and the Daughter','Under the Guard’s Coercion','A Wish, a Responsibility'];
+ const daTitles=['De ekstra 5.000 kroner','Min ven søger jobbet','På vej til ulykken','Robin Hood – pengenes pris','Den sidste pille','Hvem bliver i båden?','Den sjette patient','Dommen og datteren','Under vagtens tvang','Et ønske, et ansvar','Achilleus og skildpadden','Gyges’ ring','Platons hulelignelse','Theseus’ skib'];
+ const enTitles=['The Extra 5,000 Kroner','My Friend Wants the Job','On the Way to the Accident','Robin Hood – The Price of a Gift','The Last Pill','Who Stays in the Boat?','The Sixth Patient','The Verdict and the Daughter','Under the Guard’s Coercion','A Wish, a Responsibility','Achilles and the Tortoise','The Ring of Gyges','Plato’s Cave','The Ship of Theseus'];
  const titles=()=>[...f.document.querySelectorAll('.fs-library-title')].map(node=>node.textContent).sort();
  const filter=()=>f.document.querySelectorAll('.fs-library-search select')[1];
  const licenses=()=>[...f.document.querySelectorAll('.fs-library-rights a')].map(node=>node.textContent);
@@ -172,7 +177,7 @@ test('switching classroom UI language selects the matching ten stories and trans
   switchLanguage('en-GB');
   assert.deepEqual(titles(),enTitles.slice().sort());
   assert.equal(filter().value,'en');
-  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'10 stories');
+  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'14 stories');
   assert.deepEqual(licenses(),Array(10).fill('MIT (new text and branching)'));
   assert.equal(f.document.querySelector('.fs-library-collection-link a').href,'https://forge.xn--mns-ula.dk/stories/dilemmas/en/');
   assert.match(f.document.querySelector('.fs-library-lead').textContent,/English/);
@@ -198,7 +203,7 @@ test('English classroom reading and copying retain English prose, artwork and pr
   f.type(f.document.querySelector('textarea[name="scene-text"]'),'A draft written before reading the translated story.');
   f.openLibrary();f.button('Classroom dilemmas').click();
   const before=JSON.stringify(f.stored(f.originalTitle));
-  assert.equal(f.document.querySelectorAll('.fs-library-card').length,10);
+  assert.equal(f.document.querySelectorAll('.fs-library-card').length,14);
   f.card('My Friend Wants the Job').querySelector('.fs-library-read-button').click();await settle();
   const dialog=f.document.querySelector('dialog'),frame=dialog.querySelector('iframe');
   const htmlDoc=new f.dom.window.DOMParser().parseFromString(frame.srcdoc,'text/html');

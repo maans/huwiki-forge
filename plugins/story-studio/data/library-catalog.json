@@ -276,6 +276,94 @@
       "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
     },
     {
+      "id": "example:filosofi-hulen",
+      "source": "example",
+      "example": "filosofi-hulen",
+      "title": "Platons hulelignelse",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/filosofi/hulen/",
+      "system": "Forge",
+      "language": "da",
+      "license": "MIT (ny tekst og forgreninger)"
+    },
+    {
+      "id": "example:filosofi-hulen-en",
+      "source": "example",
+      "example": "filosofi-hulen-en",
+      "title": "Plato’s Cave",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/filosofi/en/hulen/",
+      "system": "Forge",
+      "language": "en",
+      "license": "MIT (new text and branching)"
+    },
+    {
+      "id": "example:filosofi-ringen",
+      "source": "example",
+      "example": "filosofi-ringen",
+      "title": "Gyges’ ring",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/filosofi/ringen/",
+      "system": "Forge",
+      "language": "da",
+      "license": "MIT (ny tekst og forgreninger)"
+    },
+    {
+      "id": "example:filosofi-ringen-en",
+      "source": "example",
+      "example": "filosofi-ringen-en",
+      "title": "The Ring of Gyges",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/filosofi/en/ringen/",
+      "system": "Forge",
+      "language": "en",
+      "license": "MIT (new text and branching)"
+    },
+    {
+      "id": "example:filosofi-skibet",
+      "source": "example",
+      "example": "filosofi-skibet",
+      "title": "Theseus’ skib",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/filosofi/skibet/",
+      "system": "Forge",
+      "language": "da",
+      "license": "MIT (ny tekst og forgreninger)"
+    },
+    {
+      "id": "example:filosofi-skibet-en",
+      "source": "example",
+      "example": "filosofi-skibet-en",
+      "title": "The Ship of Theseus",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/filosofi/en/skibet/",
+      "system": "Forge",
+      "language": "en",
+      "license": "MIT (new text and branching)"
+    },
+    {
+      "id": "example:filosofi-kaploebet",
+      "source": "example",
+      "example": "filosofi-kaploebet",
+      "title": "Achilleus og skildpadden",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/filosofi/kaploebet/",
+      "system": "Forge",
+      "language": "da",
+      "license": "MIT (ny tekst og forgreninger)"
+    },
+    {
+      "id": "example:filosofi-kaploebet-en",
+      "source": "example",
+      "example": "filosofi-kaploebet-en",
+      "title": "Achilles and the Tortoise",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/filosofi/en/kaploebet/",
+      "system": "Forge",
+      "language": "en",
+      "license": "MIT (new text and branching)"
+    },
+    {
       "id": "example:quack",
       "source": "example",
       "example": "quack",

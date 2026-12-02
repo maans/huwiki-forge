@@ -372,7 +372,7 @@ StoryStudio.prototype.renderHome = function(parent) {
   var classroom = this.el("button", "fs-classroom-entry", null, home);
   classroom.type = "button";
   this.el("span", "fs-classroom-entry-title", this.tr("Dilemmaer til klassen", "Classroom dilemmas"), classroom);
-  this.el("span", "fs-classroom-entry-description", this.tr("Ti historier på dansk og engelsk. Vælg sammen, og tal om det, valgene betyder.", "Ten stories in Danish and English. Choose together and discuss what your decisions mean."), classroom);
+  this.el("span", "fs-classroom-entry-description", this.tr("Fjorten historier på dansk og engelsk. Vælg sammen, og tal om det, valgene betyder.", "Fourteen stories in Danish and English. Choose together and discuss what your decisions mean."), classroom);
   this.el("span", "fs-classroom-entry-arrow", "→", classroom).setAttribute("aria-hidden", "true");
   classroom.addEventListener("click", function() {
     if(!self.commitFocusedField()) return;

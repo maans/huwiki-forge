@@ -23,6 +23,15 @@ export const examples=[
   const id='dilemma-'+slug+(language==='en'?'-en':'');
   return {id:'example:'+id,source:'example',example:id,title:language==='da'?danish:english,author:'TiddlyWiki Forge',url:'https://forge.xn--mns-ula.dk/stories/dilemmas/'+(language==='en'?'en/':'')+slug+'/',sourceUrl:'https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed',system:'Forge',language,license:language==='da'?'MIT (ny tekst og forgreninger)':'MIT (new text and branching)',licenseUrl:'https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt'};
  })),
+ ...[
+  ['hulen','Platons hulelignelse','Plato’s Cave'],
+  ['ringen','Gyges’ ring','The Ring of Gyges'],
+  ['skibet','Theseus’ skib','The Ship of Theseus'],
+  ['kaploebet','Achilleus og skildpadden','Achilles and the Tortoise']
+ ].flatMap(([slug,danish,english])=>['da','en'].map(language=>{
+  const id='filosofi-'+slug+(language==='en'?'-en':'');
+  return {id:'example:'+id,source:'example',example:id,title:language==='da'?danish:english,author:'TiddlyWiki Forge',url:'https://forge.xn--mns-ula.dk/stories/filosofi/'+(language==='en'?'en/':'')+slug+'/',system:'Forge',language,license:language==='da'?'MIT (ny tekst og forgreninger)':'MIT (new text and branching)'};
+ })),
  {id:'example:quack',source:'example',example:'quack',title:'Quack of Duckness',author:'Leon Arnott',url:'https://twine2.neocities.org/Quack_of_Duckness.html',system:'Harlowe 3.2.2',published:'2020-08-22',language:'en',license:'Public domain (story); Zlib (Harlowe)',licenseUrl:'https://twine2.neocities.org/#introduction_example-stories',edition:'twister-quack'},
  {id:'example:couloirs',source:'example',example:'couloirs',title:'Histoire de couloirs',author:'lightlogic',url:'https://lightlogic.github.io/twine-stories/HistoiresCouloirs/',system:'SugarCube 2.37.3',published:'2026-09-27',language:'fr',license:'CC0 (story); BSD-2-Clause (SugarCube)',licenseUrl:'https://github.com/lightlogic/twine-stories/blob/9a1820c1030a322924d144225b48ba9969d307c2/LICENSE',adaptation:'text',edition:'twister-couloirs'},
  {id:'example:tbc',source:'example',example:'tbc',title:'The Basics of TBC',author:'Leon Arnott',url:'https://twine2.neocities.org/The_Basics_of_TBC',sourceUrl:'https://twine2.neocities.org/The_Basics_of_TBC.html',system:'Harlowe 3.2.2',language:'en',license:'Public domain (story); Zlib (Harlowe)',licenseUrl:'https://twine2.neocities.org/#introduction_example-stories'},

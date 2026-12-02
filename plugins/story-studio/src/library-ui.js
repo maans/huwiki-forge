@@ -9,6 +9,10 @@ var library = require("$:/plugins/huwiki/story-studio/library.js");
 var CLASSROOM_COLLECTION = "moralske-dilemmaer";
 var CLASSROOM_IDS = new Set(["example:dilemma-doedshjaelp", "example:dilemma-doedshjaelp-en", "example:dilemma-vagten", "example:dilemma-vagten-en", "example:dilemma-dommeren", "example:dilemma-dommeren-en", "example:dilemma-laegen", "example:dilemma-laegen-en", "example:dilemma-redningsbaaden", "example:dilemma-redningsbaaden-en", "example:dilemma-pillen", "example:dilemma-pillen-en", "example:dilemma-returneringen", "example:dilemma-vennen", "example:dilemma-ulykken", "example:dilemma-returneringen-en", "example:dilemma-vennen-en", "example:dilemma-ulykken-en", "example:dilemma-robin-hood", "example:dilemma-robin-hood-en"]);
 
+function inClassroom(id) {
+  return CLASSROOM_IDS.has(id) || /^example:filosofi-(hulen|ringen|skibet|kaploebet)(-en)?$/.test(id);
+}
+
 exports.classroomState = function(language) {
   language = language === "en" ? "en" : "da";
   return {query:"", source:"all", language:language, uiLanguage:language, format:"forge", savedOnly:false, sort:"title", page:1, collection:CLASSROOM_COLLECTION};
@@ -61,7 +65,7 @@ exports.render = function(owner, parent) {
   }
   function focusSummary() { summary.focus(); }
   function classroomProject(entry) {
-    if(!CLASSROOM_IDS.has(entry.id)) return null;
+    if(!inClassroom(entry.id)) return null;
     if(Object.prototype.hasOwnProperty.call(classroomProjects, entry.id)) return classroomProjects[entry.id];
     var project = null;
     try {
@@ -101,6 +105,8 @@ exports.render = function(owner, parent) {
   var exampleButton = owner.button(intro, tr("Prøv et eksempel", "Try an example"), function() { owner.previewIntroStory(); }, "fs-secondary fs-library-example-button");
   var collectionLink = owner.el("p", "fs-library-collection-link", null, introCopy);
   link(collectionLink, tr("Åbn samlingen til klassen", "Open the classroom collection"), "https://forge.xn--mns-ula.dk/stories/dilemmas/" + (uiLanguage === "en" ? "en/" : ""));
+  collectionLink.appendChild(owner.document.createTextNode(" · "));
+  link(collectionLink, tr("Filosofi til klassen", "Classroom philosophy"), "https://forge.xn--mns-ula.dk/stories/filosofi/" + (uiLanguage === "en" ? "en/" : ""));
 
   var views = owner.el("nav", "fs-library-views", null, root);
   views.setAttribute("aria-label", tr("Bibliotekets visninger", "Library views"));
@@ -195,7 +201,7 @@ exports.render = function(owner, parent) {
 
   function renderCard(entry, savedIds) {
     var canImport = library.canImport(owner.wiki, entry);
-    var classroom = CLASSROOM_IDS.has(entry.id), project = classroomProject(entry);
+    var classroom = inClassroom(entry.id), project = classroomProject(entry);
     var card = owner.el("article", "fs-library-card" + (entry.source === "example" ? " fs-library-example" : "") + (classroom ? " fs-library-classroom" : ""), null, results);
     var artwork = project && project.passages.length ? project.passages[0].image : "";
     if(/^data:image\/(?:png|jpeg|gif|webp|avif);base64,[A-Za-z0-9+/=\r\n]+$/.test(artwork)) {
@@ -222,7 +228,7 @@ exports.render = function(owner, parent) {
     }
     if(entry.license) {
       var license = owner.el("p", "fs-library-rights", null, card);
-      var licenseLabel = CLASSROOM_IDS.has(entry.id) ? tr("MIT (ny tekst og forgreninger)", "MIT (new text and branching)") : entry.license;
+      var licenseLabel = inClassroom(entry.id) ? tr("MIT (ny tekst og forgreninger)", "MIT (new text and branching)") : entry.license;
       if(!link(license, licenseLabel, entry.licenseUrl)) license.textContent = licenseLabel;
     }
     if(entry.rights === "noncommercial") owner.el("p", "fs-library-adaptation", tr("Kun ikke-kommercielt. Del bearbejdelser under samme licens og kreditér ophavspersonen.", "Noncommercial use only. Credit the author and share adaptations under the same license."), card);
@@ -269,7 +275,7 @@ exports.render = function(owner, parent) {
     savedButton.setAttribute("aria-pressed", String(state.savedOnly));
     savedButton.textContent = tr("Mit bibliotek", "My library") + " (" + savedCount + ")";
     introTitle.textContent = classroom ? tr("Dilemmaer til klassen", "Classroom dilemmas") : tr("Historiebibliotek", "Story library");
-    introLead.textContent = classroom ? tr("Ti historier på dansk og engelsk til fælles valg og samtale. Vælg Redigér en kopi på en historie for at ændre tekst og valg, eller Læs historien for at læse sammen.", "Ten stories in Danish and English for shared choices and discussion. Choose Edit a copy on a story to change its text and choices, or Read story to read together.") : tr("Prøv et eksempel direkte her. Vælg Redigér en kopi på et eksempel, hvis du vil skrive videre. Åbn på IFDB viser oplysninger og læselinks til andre historier.", "Try an example here. Choose Edit a copy on an example to start writing. Open on IFDB shows details and reading links for other stories.");
+    introLead.textContent = classroom ? tr("Fjorten historier på dansk og engelsk til fælles valg og samtale. Vælg Redigér en kopi på en historie for at ændre tekst og valg, eller Læs historien for at læse sammen.", "Fourteen stories in Danish and English for shared choices and discussion. Choose Edit a copy on a story to change its text and choices, or Read story to read together.") : tr("Prøv et eksempel direkte her. Vælg Redigér en kopi på et eksempel, hvis du vil skrive videre. Åbn på IFDB viser oplysninger og læselinks til andre historier.", "Try an example here. Choose Edit a copy on an example to start writing. Open on IFDB shows details and reading links for other stories.");
     exampleButton.hidden = classroom;
     collectionLink.hidden = !classroom;
   }
@@ -279,7 +285,7 @@ exports.render = function(owner, parent) {
     var entries = catalog.entries.slice();
     var knownIds = new Set(entries.map(function(entry) { return entry.id; }));
     saved.forEach(function(entry) { if(!knownIds.has(entry.id)) { entries.push(entry); knownIds.add(entry.id); } });
-    if(state.collection === CLASSROOM_COLLECTION) entries = entries.filter(function(entry) { return CLASSROOM_IDS.has(entry.id); });
+    if(state.collection === CLASSROOM_COLLECTION) entries = entries.filter(function(entry) { return inClassroom(entry.id); });
     if(state.source === "ready") entries = entries.filter(function(entry) { return library.canImport(owner.wiki, entry); });
     var page = library.search(entries, {
       query:state.query, source:state.source, savedOnly:state.savedOnly,

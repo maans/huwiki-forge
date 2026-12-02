@@ -1,3 +1,4 @@
+import vm from 'node:vm';
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -6,9 +7,11 @@ import {assembleHtml, loadEdition} from '../assembler/assemble.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const base='$:/plugins/huwiki/story-studio/';
 const info={title:'$:/plugins/huwiki/story-studio',name:'Twister · Story Studio',description:'Write, map, play and publish branching stories; discover stories in an offline library and import or export Twine and Twee.',version:'0.5.0',author:'TiddlyWiki Forge',license:'Mixed: see LICENSE and adapter provenance','plugin-type':'plugin',type:'application/json','core-version':'>=5.4.1',dependents:'$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher'};
+const storyModel={};
+vm.runInNewContext(await readFile(path.join(root,'plugins/story-studio/src/model.js'),'utf8'),{exports:storyModel});
 const tiddlers={};
 for(const name of ['model','interop','reader','publisher','preview','library','library-ui','editor']) tiddlers[base+name+'.js']={title:base+name+'.js',type:'application/javascript','module-type':name==='editor'?'widget':'library',text:await readFile(path.join(root,'plugins/story-studio/src/'+name+'.js'),'utf8')};
-const {validateCatalog}=await import('./update-story-library.mjs');
+const {validateCatalog,examples}=await import('./update-story-library.mjs');
 const catalogText=await readFile(path.join(root,'plugins/story-studio/data/library-catalog.json'),'utf8');
 validateCatalog(JSON.parse(catalogText));
 tiddlers[base+'library/catalog']={title:base+'library/catalog',type:'application/json',text:catalogText};
@@ -16,6 +19,13 @@ for(const id of ['quack','couloirs']) tiddlers[base+'library/examples/'+id]={tit
 for(const id of ['returneringen','vennen','ulykken','robin-hood','doedshjaelp','vagten','dommeren','laegen','redningsbaaden','pillen']) for(const language of ['da','en']) {
  const key='dilemma-'+id+(language==='en'?'-en':'');
  tiddlers[base+'library/examples/'+key]={title:base+'library/examples/'+key,type:'application/json',text:await readFile(path.join(root,'stories/dilemmas/'+(language==='en'?'en/':'')+id+'/story.json'),'utf8')};
+}
+// The philosophy readers carry their editable native project in the standard export.
+for(const entry of examples.filter(item => item.example?.startsWith('filosofi-'))) {
+ const page = await readFile(path.join(root, new URL(entry.url).pathname, 'index.html'), 'utf8');
+ const project = JSON.parse(page.match(/id="forge-story-data">([^<]+)<\/script>/)[1]);
+ const title = base+'library/examples/'+entry.example;
+ tiddlers[title] = {title,type:'application/json',text:JSON.stringify(storyModel.toTiddlers(project))};
 }
 for(const file of ['tbc.html','chapbook-variables.twee','mad-wizard.html']){
  const id=file.split('.')[0];
