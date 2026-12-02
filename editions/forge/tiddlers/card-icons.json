@@ -153,5 +153,15 @@
     "title": "$:/huwiki/forge/card-icon/twister-dilemma-ulykken-en",
     "type": "text/vnd.tiddlywiki",
     "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/twister-dilemma-robin-hood",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/twister-dilemma-robin-hood-en",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
   }
 ]
