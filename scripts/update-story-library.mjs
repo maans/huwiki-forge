@@ -13,6 +13,8 @@ export const examples=[
   ['vennen','Min ven søger jobbet','My Friend Wants the Job'],
   ['ulykken','På vej til ulykken','On the Way to the Accident'],
   ['robin-hood','Robin Hood – pengenes pris','Robin Hood – The Price of a Gift'],
+  ["dommeren", "Dommen og datteren", "The Verdict and the Daughter"],
+  ["laegen", "Den sjette patient", "The Sixth Patient"],
   ["redningsbaaden", "Hvem bliver i båden?", "Who Stays in the Boat?"],
   ["pillen", "Den sidste pille", "The Last Pill"]
  ].flatMap(([slug,danish,english])=>['da','en'].map(language=>{

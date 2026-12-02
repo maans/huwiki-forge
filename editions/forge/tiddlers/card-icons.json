@@ -183,5 +183,25 @@
     "title": "$:/huwiki/forge/card-icon/twister-dilemma-redningsbaaden-en",
     "type": "text/vnd.tiddlywiki",
     "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/twister-dilemma-laegen",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/twister-dilemma-laegen-en",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/twister-dilemma-dommeren",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/twister-dilemma-dommeren-en",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
   }
 ]

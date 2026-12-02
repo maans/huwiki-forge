@@ -1,0 +1,594 @@
+{
+  "schema": "forge-story-1",
+  "id": "dilemma-dommeren-en",
+  "title": "The Verdict and the Daughter",
+  "author": "TiddlyWiki Forge",
+  "description": "Can responsibility for your own child justify convicting an innocent person?",
+  "language": "en",
+  "mode": "forge",
+  "format": "Forge",
+  "formatVersion": "1.0.0",
+  "start": "dommeren-start",
+  "variables": {},
+  "passages": [
+    {
+      "id": "dommeren-start",
+      "name": "The Verdict and the Daughter",
+      "text": "You decide for Mikkel, a judge. He must decide a bank robbery case and knows that the defendant, Adam, is innocent. Adam’s enemies have kidnapped Mikkel’s nine-year-old daughter, Freja. The police search has failed; nobody knows where she is. A message promises her release if Mikkel convicts Adam. Mikkel fears that she will be harmed.\n\nThe promise comes from the kidnappers. Mikkel does not know whether they will keep it. The story offers no certain rescue and does not depict violence against the child. Court procedure is simplified fiction, not a description of a particular country’s justice system. You choose how Mikkel acts under pressure without knowing how things end for Freja.\n\n**Talk together:** Can responsibility for your own child justify convicting an innocent person?",
+      "tags": [],
+      "x": 0,
+      "y": 0,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "dommeren-start-valg-1",
+          "label": "We intend to acquit Adam because he is innocent.",
+          "target": "dommeren-frifind",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "dommeren-start-valg-2",
+          "label": "We intend to convict Adam to try to free Freja.",
+          "target": "dommeren-doemme",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "dommeren-start-valg-3",
+          "label": "We disclose the threat and intend to withdraw from the case.",
+          "target": "dommeren-afslore",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "dommeren-start-valg-4",
+          "label": "We seek a short delay and give the police the new message.",
+          "target": "dommeren-tid",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "dommeren-frifind",
+      "name": "A boundary under pressure",
+      "text": "Mikkel believes he must not make Adam a means to Freja’s rescue. But as a father he cannot set aside his fear. A colleague, Vera, notices his distress. He can tell her about the threat or try to carry it alone before deciding.\n\n**Talk together:** Is a sound reason enough when the person who must act faces severe pressure alone?",
+      "tags": [],
+      "x": -1800.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "dommeren-frifind-valg-1",
+          "label": "We tell Vera about the threat before any verdict.",
+          "target": "dommeren-dele",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "dommeren-frifind-valg-2",
+          "label": "We keep the threat to ourselves until the decision.",
+          "target": "dommeren-alene",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "dommeren-dele",
+      "name": "A further choice: tell Vera about the threat before any verdict.",
+      "text": "Vera thinks Mikkel should leave the decision to someone else. She can help keep the threat apart from the assessment of evidence, but cannot promise Freja’s safety. Mikkel fears that giving up control also means giving up on his daughter.\n\n**Talk together:** What is the difference between giving up control and giving up responsibility?",
+      "tags": [],
+      "x": -2100.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "dommeren-dele-valg-1",
+          "label": "We step aside and ask for an independent decision.",
+          "target": "dommeren-dele-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "dommeren-dele-valg-2",
+          "label": "We insist on acquitting Adam ourselves while Vera knows about the pressure.",
+          "target": "dommeren-dele-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "dommeren-dele-slut-1",
+      "name": "After the choice: step aside and ask for an independent decision",
+      "text": "In the story’s simplified court another judge takes over and acquits Adam on the case itself. Mikkel continues helping the search for Freja but cannot control the kidnappers’ response. Adam’s freedom is secured; his daughter’s fate remains unknown.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -2250.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "dommeren-dele-slut-2",
+      "name": "After the choice: insist on acquitting Adam ourselves while Vera knows about the pressure",
+      "text": "In this branch Mikkel delivers the acquittal himself. Vera knows of the threat and can later explain the pressure he faced. Adam is not convicted, but the question of Mikkel’s fitness to decide the case has not vanished merely because the outcome was correct.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -1950.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "dommeren-alene",
+      "name": "A further choice: keep the threat to ourselves until the decision.",
+      "text": "Mikkel has the acquittal before him. He imagines Freja waiting for him, but receives no new information about her. He can maintain his boundary or change the decision in the hope that the promise will be kept.\n\n**Talk together:** How should fear count when it grows stronger without our knowledge improving?",
+      "tags": [],
+      "x": -1500.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "dommeren-alene-valg-1",
+          "label": "We acquit Adam and disclose the threat afterwards.",
+          "target": "dommeren-alene-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "dommeren-alene-valg-2",
+          "label": "We change course and convict Adam in an attempt to save Freja.",
+          "target": "dommeren-alene-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "dommeren-alene-slut-1",
+      "name": "After the choice: acquit Adam and disclose the threat afterwards",
+      "text": "Adam is acquitted. Only afterwards can Vera and the police respond to the full pressure on Mikkel. Silence gave him control of the decision but prevented others from helping beforehand. No confirmation of Freja’s release arrives.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -1650.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "dommeren-alene-slut-2",
+      "name": "After the choice: change course and convict Adam in an attempt to save Freja",
+      "text": "Adam is wrongfully convicted. Mikkel has acted on a promise he cannot verify, and there is still no confirmation of release. Fear explains his reversal but does not make Adam’s innocence or loss less real.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -1350.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "dommeren-doemme",
+      "name": "A promise from those making the threat",
+      "text": "Mikkel knows the verdict will be false. He thinks he can explain himself later. Vera asks whether a later explanation can restore Adam’s lost freedom, and whether the kidnappers’ promise can be trusted at all.\n\n**Talk together:** When does hope of repairing harm later become an excuse for causing it now?",
+      "tags": [],
+      "x": -600.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "dommeren-doemme-valg-1",
+          "label": "We maintain the conviction but intend to disclose the pressure afterwards.",
+          "target": "dommeren-senere",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "dommeren-doemme-valg-2",
+          "label": "We let uncertainty about the promise challenge our plan.",
+          "target": "dommeren-usikkert",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "dommeren-senere",
+      "name": "A further choice: maintain the conviction but intend to disclose the pressure afterwards.",
+      "text": "Mikkel cannot promise that a later review will quickly free Adam. Immediate disclosure may also affect the kidnappers’ response. Both concerns existed before the verdict; the plan to wait has not removed them.\n\n**Talk together:** Can you borrow another person’s freedom when you cannot promise to return it?",
+      "tags": [],
+      "x": -900.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "dommeren-senere-valg-1",
+          "label": "We convict and immediately disclose that the decision resulted from blackmail.",
+          "target": "dommeren-senere-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "dommeren-senere-valg-2",
+          "label": "We convict and delay disclosure until we know more about Freja.",
+          "target": "dommeren-senere-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "dommeren-senere-slut-1",
+      "name": "After the choice: convict and immediately disclose that the decision resulted from blackmail",
+      "text": "Adam has been convicted, and Mikkel now asks for an independent review. He discloses his own role but cannot undo the harm by explaining it or guarantee prompt redress. Freja’s release is unconfirmed. Both people remain in uncertainty.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -1050.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "dommeren-senere-slut-2",
+      "name": "After the choice: convict and delay disclosure until we know more about Freja",
+      "text": "Adam bears a false verdict while Mikkel waits for news. The waiting has no certain end. Mikkel’s care for Freja now also makes Adam’s chance of having the truth heard depend on the kidnappers.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -750.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "dommeren-usikkert",
+      "name": "A further choice: let uncertainty about the promise challenge our plan.",
+      "text": "Vera separates two objections: the verdict is unjust to Adam, and it does not secure Freja’s freedom. Mikkel realizes he has treated hope as a guarantee. He can change course or maintain that even an uncertain chance is decisive.\n\n**Talk together:** Would your reason change if the promise were certain, or is there a boundary regardless of the chance?",
+      "tags": [],
+      "x": -300.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "dommeren-usikkert-valg-1",
+          "label": "We abandon the false verdict and ask someone else to take over.",
+          "target": "dommeren-usikkert-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "dommeren-usikkert-valg-2",
+          "label": "We convict Adam because even an uncertain chance for Freja matters most to us.",
+          "target": "dommeren-usikkert-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "dommeren-usikkert-slut-1",
+      "name": "After the choice: abandon the false verdict and ask someone else to take over",
+      "text": "Mikkel reveals the threat before Adam is convicted. In the story someone else takes over and acquits him. Mikkel has refused to stake Adam’s freedom on an uncertain promise, but has not yet explained what he would do if it were certain. Freja’s situation remains unresolved.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -450.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "dommeren-usikkert-slut-2",
+      "name": "After the choice: convict Adam because even an uncertain chance for Freja matters most to us",
+      "text": "Adam is convicted. Mikkel now describes his act as a risk imposed on an innocent person, not a certain rescue. This makes the description more honest. It does not change that Adam pays for Mikkel’s priority for his own child, without confirmation that the child is saved.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -150.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "dommeren-afslore",
+      "name": "Handing over authority",
+      "text": "Mikkel tells Vera about the message. In the story’s simplified court another person can take over. Mikkel retains his responsibility as a father but must give up his power over Adam. The kidnappers have promised nothing in this situation.\n\n**Talk together:** Is stepping aside an escape from the dilemma or a way of addressing a conflict of interest?",
+      "tags": [],
+      "x": 600.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "dommeren-afslore-valg-1",
+          "label": "We tell the successor everything without asking for a particular result.",
+          "target": "dommeren-paavirke",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "dommeren-afslore-valg-2",
+          "label": "We consider what Adam should be told about pressure on his case.",
+          "target": "dommeren-indsigt",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "dommeren-paavirke",
+      "name": "A further choice: tell the successor everything without asking for a particular result.",
+      "text": "The successor says Adam must be judged on the case. Mikkel understands this points towards acquittal. He wants to call again and ask her to think of Freja. He has handed over authority but can still try to influence it.\n\n**Talk together:** When does sharing fear become an attempt to make others carry your compromise?",
+      "tags": [],
+      "x": 300.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "dommeren-paavirke-valg-1",
+          "label": "We let the successor decide without further pressure.",
+          "target": "dommeren-paavirke-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "dommeren-paavirke-valg-2",
+          "label": "We nevertheless ask the successor to let concern for Freja determine the verdict.",
+          "target": "dommeren-paavirke-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "dommeren-paavirke-slut-1",
+      "name": "After the choice: let the successor decide without further pressure",
+      "text": "Adam is acquitted. Mikkel has made his conflict visible and avoided passing the blackmail on to a colleague. He remains afraid and continues working with the police. There is no promise that a proper process protects Freja from the kidnappers’ choices.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 150.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "dommeren-paavirke-slut-2",
+      "name": "After the choice: nevertheless ask the successor to let concern for Freja determine the verdict",
+      "text": "The successor refuses and acquits Adam. Mikkel did not obtain the false verdict, but tried to obtain it through someone else. Failure does not make his own action a neutral withdrawal. Freja’s fate remains unknown.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 450.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "dommeren-indsigt",
+      "name": "A further choice: consider what Adam should be told about pressure on his case.",
+      "text": "The police now know the whole message. Vera says Adam should be able to have any influence on his case examined. Mikkel fears wider knowledge could harm the search. The story does not establish that publicity either helps or harms Freja.\n\n**Talk together:** How can the affected person’s need for scrutiny be respected without making the child a public spectacle?",
+      "tags": [],
+      "x": 900.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "dommeren-indsigt-valg-1",
+          "label": "We request a protected review in which Adam can have his case examined.",
+          "target": "dommeren-indsigt-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "dommeren-indsigt-valg-2",
+          "label": "We ask to delay any explanation to Adam until Freja is found.",
+          "target": "dommeren-indsigt-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "dommeren-indsigt-slut-1",
+      "name": "After the choice: request a protected review in which Adam can have his case examined",
+      "text": "The successor acquits Adam, and Mikkel supports a separate review of the pressure. He asks that personal information about Freja be limited. He cannot promise complete secrecy or safety, but does not make privacy an argument against all scrutiny.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 750.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "dommeren-indsigt-slut-2",
+      "name": "After the choice: ask to delay any explanation to Adam until Freja is found",
+      "text": "The successor acquits Adam, but Mikkel tries to postpone his knowledge of the hidden pressure. Freja has still not been found, so the delay may be long. A correct verdict does not by itself answer Adam’s questions about what happened to his case.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1050.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "dommeren-tid",
+      "name": "Time is not a guarantee",
+      "text": "Mikkel hopes more time can help. In this fictional branch he gets a short pause, but the continuing police search yields no new information about Freja’s location. Adam is waiting too. The pause is not a hidden rescue route.\n\n**Talk together:** When is delay responsible caution, and when does it merely move the cost onto others?",
+      "tags": [],
+      "x": 1800.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "dommeren-tid-valg-1",
+          "label": "We set a limit on delay so Adam is not left waiting indefinitely.",
+          "target": "dommeren-frist",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "dommeren-tid-valg-2",
+          "label": "We examine whether another delay can be justified.",
+          "target": "dommeren-mere",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "dommeren-frist",
+      "name": "A further choice: set a limit on delay so Adam is not left waiting indefinitely.",
+      "text": "The pause ends without news. Mikkel had promised himself to decide on the case if the search brought no breakthrough. He now feels how hard it is to follow a rule he made while still hoping for a solution.\n\n**Talk together:** What is a self-imposed boundary worth when the moment comes that following it hurts?",
+      "tags": [],
+      "x": 1500.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "dommeren-frist-valg-1",
+          "label": "We follow the boundary and acquit Adam.",
+          "target": "dommeren-frist-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "dommeren-frist-valg-2",
+          "label": "We break our own boundary and convict Adam to try to save Freja.",
+          "target": "dommeren-frist-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "dommeren-frist-slut-1",
+      "name": "After the choice: follow the boundary and acquit Adam",
+      "text": "Adam is acquitted after the wait. Mikkel has given the search time without making its success a condition of Adam’s freedom. He still does not know what happens to Freja. His consistency removes neither his fear nor responsibility for the delay Adam bore.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1350.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "dommeren-frist-slut-2",
+      "name": "After the choice: break our own boundary and convict Adam to try to save Freja",
+      "text": "Adam receives a false verdict after first being made to wait. There has been no new information, only stronger fear. Mikkel must explain both his reversal and the harm he imposes on Adam. The kidnappers’ promise remains unverified.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1650.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "dommeren-mere",
+      "name": "A further choice: examine whether another delay can be justified.",
+      "text": "Vera asks what specifically has changed. The police continue working but have no new lead. Mikkel wants more time because the final choice frightens him. In this branch he can ask for another pause, but cannot promise it will solve anything.\n\n**Talk together:** Must delay require a new reason, or can unchanged severity be reason enough?",
+      "tags": [],
+      "x": 2100.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "dommeren-mere-valg-1",
+          "label": "We ask for more time and openly acknowledge that we have no new lead.",
+          "target": "dommeren-mere-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "dommeren-mere-valg-2",
+          "label": "We forgo further delay and immediately hand the case to someone else.",
+          "target": "dommeren-mere-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "dommeren-mere-slut-1",
+      "name": "After the choice: ask for more time and openly acknowledge that we have no new lead",
+      "text": "In this branch another short pause is granted. No verdict has been delivered when the story ends, and Adam must keep waiting. Mikkel has avoided a false verdict for now, but has not chosen a solution. Both Adam and the family bear uncertainty for longer.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1950.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "dommeren-mere-slut-2",
+      "name": "After the choice: forgo further delay and immediately hand the case to someone else",
+      "text": "The successor acquits Adam while the police work continues. Mikkel has separated the court’s decision from his wish for more time. He can still act as a father, but can no longer use Adam’s waiting as his own opportunity to postpone the choice.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 2250.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    }
+  ],
+  "notes": "Fictional ethical thought experiment. See teacher guide. Source: https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+  "stylesheet": "",
+  "script": "",
+  "metadata": {
+    "classroom": true,
+    "collection": "moralske-dilemmaer",
+    "source": {
+      "title": "10 moralske dilemmaer, der udfordrer din samvittighed",
+      "author": "Matilde Hørmand Pallesen",
+      "publisher": "Kristeligt Dagblad",
+      "url": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "dilemma": "Dommerens kidnappede datter"
+    },
+    "adaptation": "Original classroom adaptation; fictional characters, dialogue, later choices and outcomes.",
+    "estimatedMinutes": 30,
+    "decisionsPerRoute": 3,
+    "ifid": "9D51D4FA-C88E-5302-8646-FA22148C176A",
+    "translationOf": "dilemma-dommeren"
+  }
+}

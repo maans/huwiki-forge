@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const root=new URL('../',import.meta.url),read=path=>readFile(new URL(path,root),'utf8');
 const plain=value=>JSON.parse(JSON.stringify(value)),modules={};
-const samples=[{slug:'returneringen',scenes:27,endings:11,routes:45},{slug:'vennen',scenes:25,endings:12,routes:16},{slug:'ulykken',scenes:21,endings:8,routes:16},{slug:'robin-hood',scenes:29,endings:16,routes:16},{slug:'pillen',scenes:29,endings:16,routes:16},{slug:'redningsbaaden',scenes:29,endings:16,routes:16}];
+const samples=[{slug:'returneringen',scenes:27,endings:11,routes:45},{slug:'vennen',scenes:25,endings:12,routes:16},{slug:'ulykken',scenes:21,endings:8,routes:16},{slug:'robin-hood',scenes:29,endings:16,routes:16},{slug:'pillen',scenes:29,endings:16,routes:16},{slug:'redningsbaaden',scenes:29,endings:16,routes:16},{slug:'laegen',scenes:29,endings:16,routes:16},{slug:'dommeren',scenes:29,endings:16,routes:16}];
 for(const name of ['model','interop','reader']){
  const exports={};
  vm.runInNewContext(await read('plugins/story-studio/src/'+name+'.js'),{exports,console,require:title=>modules[title.split('/').at(-1).replace(/\.js$/,'')]},{filename:name+'.js'});

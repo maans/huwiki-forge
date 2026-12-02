@@ -1,0 +1,594 @@
+{
+  "schema": "forge-story-1",
+  "id": "dilemma-laegen-en",
+  "title": "The Sixth Patient",
+  "author": "TiddlyWiki Forge",
+  "description": "What does a doctor owe each person when protecting one costs five others their lives?",
+  "language": "en",
+  "mode": "forge",
+  "format": "Forge",
+  "formatVersion": "1.0.0",
+  "start": "laegen-start",
+  "variables": {},
+  "passages": [
+    {
+      "id": "laegen-start",
+      "name": "The Sixth Patient",
+      "text": "You decide for Sara, a doctor. Five patients will die unless each receives a different organ. The hospital has none available. A sixth patient, Jonas, will die before the five unless he receives medicine Sara already has. It can give him a few more years. Without it he will die, and his organs can save all five.\n\nThis is the source’s artificial thought experiment: the connection is certain and no other rescue arrives. It does not describe real treatment or donation rules. Sara can speak with Jonas and a colleague before deciding. “I had hoped for more time,” Jonas says. Behind five other doors are people with the same hope.\n\n**Talk together:** What does a doctor owe each person when protecting one costs five others their lives?",
+      "tags": [],
+      "x": 0,
+      "y": 0,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "laegen-start-valg-1",
+          "label": "We intend to give Jonas the medicine.",
+          "target": "laegen-behandle",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "laegen-start-valg-2",
+          "label": "We intend to withhold the medicine to save the five.",
+          "target": "laegen-fem",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "laegen-start-valg-3",
+          "label": "We first want to hear Jonas without asking him to sacrifice himself.",
+          "target": "laegen-patient",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "laegen-start-valg-4",
+          "label": "We ask Lea to challenge our reasoning before we choose.",
+          "target": "laegen-kollega",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "laegen-behandle",
+      "name": "A commitment to each patient",
+      "text": "Sara says Jonas should not lose treatment because others could benefit from his death. Her colleague Lea asks, “What do we tell the five? Their needs do not disappear because we set a boundary.” The medicine has not yet been given.\n\n**Talk together:** Is a boundary against using one person also an adequate answer to those it does not save?",
+      "tags": [],
+      "x": -1800.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "laegen-behandle-valg-1",
+          "label": "We maintain treatment and will explain the boundary.",
+          "target": "laegen-graense",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "laegen-behandle-valg-2",
+          "label": "We reconsider in light of the five lives.",
+          "target": "laegen-genovervej",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "laegen-graense",
+      "name": "A further choice: maintain treatment and will explain the boundary.",
+      "text": "Lea accepts the decision but wants to call the five deaths unavoidable. Sara knows a different decision could save them. She must choose how to describe the responsibility she accepts.\n\n**Talk together:** Can you defend a decision while acknowledging that you could have acted differently?",
+      "tags": [],
+      "x": -2100.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "laegen-graense-valg-1",
+          "label": "We give the medicine and openly acknowledge rejecting this way of saving five.",
+          "target": "laegen-graense-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "laegen-graense-valg-2",
+          "label": "We give the medicine and keep the explanation at the level of a general principle.",
+          "target": "laegen-graense-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "laegen-graense-slut-1",
+      "name": "After the choice: give the medicine and openly acknowledge rejecting this way of saving five",
+      "text": "Jonas receives the extra years; the five cannot be saved. Sara explains that she made a choice, not that she lacked medicine or options. The bereaved may still disagree. Openness makes her reasoning contestable without reducing their loss.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -2250.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "laegen-graense-slut-2",
+      "name": "After the choice: give the medicine and keep the explanation at the level of a general principle",
+      "text": "Jonas is treated and the five die. Sara says a patient must not be used as a means, but avoids discussing this specific alternative with those affected. She protects a clear boundary while leaving them less opportunity to question their particular loss.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -1950.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "laegen-genovervej",
+      "name": "A further choice: reconsider in light of the five lives.",
+      "text": "Sara reads the five patients’ names. She has learned nothing new about the prognoses, but the number feels less abstract. Jonas remains someone she can help. A new decision will change who dies, not remove death.\n\n**Talk together:** What distinguishes finding a better argument from feeling more affected by the people it concerns?",
+      "tags": [],
+      "x": -1500.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "laegen-genovervej-valg-1",
+          "label": "We withhold the medicine because the five lives carry decisive weight.",
+          "target": "laegen-genovervej-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "laegen-genovervej-valg-2",
+          "label": "We give the medicine and maintain the boundary even after hearing the five names.",
+          "target": "laegen-genovervej-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "laegen-genovervej-slut-1",
+      "name": "After the choice: withhold the medicine because the five lives carry decisive weight",
+      "text": "Jonas dies without treatment Sara could provide. The five are saved. Sara has changed her initial position, but cannot describe Jonas as someone she had no way to help. He bore the cost of her priority for the number saved.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -1650.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "laegen-genovervej-slut-2",
+      "name": "After the choice: give the medicine and maintain the boundary even after hearing the five names",
+      "text": "Jonas receives the medicine. The five names remain in Sara’s memory as people, not as an argument she has made irrelevant. She acts consistently, but consistency alone does not prove that her principle was right.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -1350.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "laegen-fem",
+      "name": "Numbers and responsibility",
+      "text": "Sara gives weight to five people living. Lea asks whether Sara will tell Jonas that treatment for him exists. Jonas has not consented to giving up the extra years. The decision has not yet been carried out.\n\n**Talk together:** How do knowledge and consent change a decision otherwise based on the number saved?",
+      "tags": [],
+      "x": -600.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "laegen-fem-valg-1",
+          "label": "We tell Jonas about the treatment and our intention.",
+          "target": "laegen-aaben",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "laegen-fem-valg-2",
+          "label": "We initially keep the treatment option from Jonas.",
+          "target": "laegen-fortie",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "laegen-aaben",
+      "name": "A further choice: tell Jonas about the treatment and our intention.",
+      "text": "Jonas answers, “I want those years. Five other people needing me is not my yes.” Sara has now heard a clear objection. Letting him speak was not the same as giving him influence.\n\n**Talk together:** Must an objection be able to change the outcome for a conversation to be more than notification?",
+      "tags": [],
+      "x": -900.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "laegen-aaben-valg-1",
+          "label": "We follow his wish and give the medicine.",
+          "target": "laegen-aaben-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "laegen-aaben-valg-2",
+          "label": "We withhold the medicine despite his refusal and acknowledge the decision as ours.",
+          "target": "laegen-aaben-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "laegen-aaben-slut-1",
+      "name": "After the choice: follow his wish and give the medicine",
+      "text": "Jonas receives treatment and the five die. Sara lets a concrete refusal change her priority. This gives Jonas real influence, but the five others’ claims to help have not diminished because his was the voice she heard.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -1050.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "laegen-aaben-slut-2",
+      "name": "After the choice: withhold the medicine despite his refusal and acknowledge the decision as ours",
+      "text": "Jonas dies against his expressed wish; the five are saved. Sara cannot call it his sacrifice or consent. She owns the decision, but honestly locating responsibility does not by itself justify the act.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -750.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "laegen-fortie",
+      "name": "A further choice: initially keep the treatment option from Jonas.",
+      "text": "Lea says silence deprives Jonas of a chance to object. Sara fears a conversation will make the decision harder. There is still time to tell the truth; it will not change the medical assumptions.\n\n**Talk together:** Whom does silence protect: the patient, the five, or the decision maker?",
+      "tags": [],
+      "x": -300.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "laegen-fortie-valg-1",
+          "label": "We break the silence and give Jonas the medicine when he asks for it.",
+          "target": "laegen-fortie-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "laegen-fortie-valg-2",
+          "label": "We maintain silence and withhold the medicine to save the five.",
+          "target": "laegen-fortie-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "laegen-fortie-slut-1",
+      "name": "After the choice: break the silence and give Jonas the medicine when he asks for it",
+      "text": "Jonas receives treatment after learning the truth. He is relieved but asks why he was initially excluded. The five die. The changed decision does not automatically restore trust between Sara and Jonas.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -450.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "laegen-fortie-slut-2",
+      "name": "After the choice: maintain silence and withhold the medicine to save the five",
+      "text": "Jonas dies without knowing he could have had more time. Five are saved, but Sara has both chosen his death and denied him a chance to respond. Lea will not describe this as a decision shared with the patient.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -150.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "laegen-patient",
+      "name": "A voice in the decision",
+      "text": "Sara tells Jonas about his chance of extra years and about the five. He says he both wants to live and feels responsible when he knows others could be saved. He asks, “What do you actually expect of me?”\n\n**Talk together:** Can relevant information be given without also placing a burden on the listener?",
+      "tags": [],
+      "x": 600.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "laegen-patient-valg-1",
+          "label": "We clearly say that Jonas does not owe others his death.",
+          "target": "laegen-pres",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "laegen-patient-valg-2",
+          "label": "We ask what Jonas wants without asking him to justify his worth.",
+          "target": "laegen-oenske",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "laegen-pres",
+      "name": "A further choice: clearly say that Jonas does not owe others his death.",
+      "text": "After a private conversation with Lea, Jonas still says he wants to forgo the medicine so the five can live. He understands that it costs his life and asks Sara to take his words seriously. Sara still wonders how much pressure the situation creates.\n\n**Talk together:** When does doubt about voluntariness protect a person, and when does it override his voice?",
+      "tags": [],
+      "x": 300.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "laegen-pres-valg-1",
+          "label": "We respect his reaffirmed refusal within the thought experiment.",
+          "target": "laegen-pres-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "laegen-pres-valg-2",
+          "label": "We give the medicine despite his refusal because we doubt its voluntariness.",
+          "target": "laegen-pres-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "laegen-pres-slut-1",
+      "name": "After the choice: respect his reaffirmed refusal within the thought experiment",
+      "text": "Jonas does not receive the medicine and dies; the five are saved. His stated choice forms part of the justification, but does not make the situation free of pressure. Sara must still explain why she judged his voice should decide the matter.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 150.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "laegen-pres-slut-2",
+      "name": "After the choice: give the medicine despite his refusal because we doubt its voluntariness",
+      "text": "Jonas receives the extra years and the five die. He feels Sara first invited his voice and then set it aside. Sara wanted to protect him from pressure but has herself decided for him. This is an ethical branch in fiction, not a rule permitting treatment against patients’ wishes.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 450.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "laegen-oenske",
+      "name": "A further choice: ask what Jonas wants without asking him to justify his worth.",
+      "text": "Jonas wants to live. He describes ordinary days he hopes to have, but does not want to compete with five other life stories. Lea asks whether Sara’s conversation changes who decides or merely supplies more information.\n\n**Talk together:** Does knowing a person give him a stronger claim, or simply make an existing claim visible?",
+      "tags": [],
+      "x": 900.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "laegen-oenske-valg-1",
+          "label": "We give the medicine without requiring Jonas to defend his wish more strongly.",
+          "target": "laegen-oenske-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "laegen-oenske-valg-2",
+          "label": "We keep the five as our priority even after hearing Jonas.",
+          "target": "laegen-oenske-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "laegen-oenske-slut-1",
+      "name": "After the choice: give the medicine without requiring Jonas to defend his wish more strongly",
+      "text": "Jonas is treated. He has not won by telling the best story, but because Sara gives decisive weight to his wish for treatment. The five die without the same outcome. Sara must explain the difference without ranking their personalities.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 750.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "laegen-oenske-slut-2",
+      "name": "After the choice: keep the five as our priority even after hearing Jonas",
+      "text": "Jonas does not receive the medicine; the five are saved. Sara listened but did not give his wish decisive weight. She cannot use the conversation as evidence of agreement. His ordinary hopes make the cost concrete, including in her own account.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1050.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "laegen-kollega",
+      "name": "Shared deliberation, personal responsibility",
+      "text": "Lea can discuss the case but has neither additional medicine nor organs. The discussion can improve the reasoning; it cannot remove the conflict. Sara still holds responsibility for the final decision in this story.\n\n**Talk together:** What can joint deliberation provide when it cannot offer a third rescue?",
+      "tags": [],
+      "x": 1800.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "laegen-kollega-valg-1",
+          "label": "We test a rule that would also apply if we were Jonas.",
+          "target": "laegen-regel",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "laegen-kollega-valg-2",
+          "label": "We ask Lea to state the strongest objection to our choice.",
+          "target": "laegen-uenighed",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "laegen-regel",
+      "name": "A further choice: test a rule that would also apply if we were Jonas.",
+      "text": "Lea proposes two rules: treat each person without making his body a resource for others, or choose the act that saves the most. Neither knows which bed she would occupy. This removes personal advantage but does not automatically settle the dispute.\n\n**Talk together:** Can two people be impartial yet choose different principles?",
+      "tags": [],
+      "x": 1500.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "laegen-regel-valg-1",
+          "label": "We choose the rule of treating the individual and give the medicine.",
+          "target": "laegen-regel-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "laegen-regel-valg-2",
+          "label": "We choose the rule of saving the most and withhold the medicine.",
+          "target": "laegen-regel-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "laegen-regel-slut-1",
+      "name": "After the choice: choose the rule of treating the individual and give the medicine",
+      "text": "Sara gives Jonas the medicine and accepts that the same rule could cost her life as one of the five. This makes the rule less dependent on her own position. It does not make the five deaths unimportant or the principle beyond challenge.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1350.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "laegen-regel-slut-2",
+      "name": "After the choice: choose the rule of saving the most and withhold the medicine",
+      "text": "Sara saves the five and says she would accept the same rule as Jonas. Her willingness to bear the cost matters to her sincerity. It is not Jonas’s consent and does not by itself authorize imposing the loss on him.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1650.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "laegen-uenighed",
+      "name": "A further choice: ask Lea to state the strongest objection to our choice.",
+      "text": "Lea says she would treat Jonas but sees the reason for saving five. She wants her disagreement included in a later review if Sara chooses differently. Sara can neither silence Lea nor make her the real decision maker.\n\n**Talk together:** What does owning a decision mean when a competent colleague disagrees?",
+      "tags": [],
+      "x": 2100.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "laegen-uenighed-valg-1",
+          "label": "We accept Lea’s objection and give the medicine with our own explanation.",
+          "target": "laegen-uenighed-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "laegen-uenighed-valg-2",
+          "label": "We save the five and preserve Lea’s objection in the review.",
+          "target": "laegen-uenighed-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "laegen-uenighed-slut-1",
+      "name": "After the choice: accept Lea’s objection and give the medicine with our own explanation",
+      "text": "Jonas is treated and the five die. Sara can explain what changed her judgment; she does not simply say Lea decided. Collegial support has influenced the choice without moving all responsibility away from Sara.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1950.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "laegen-uenighed-slut-2",
+      "name": "After the choice: save the five and preserve Lea’s objection in the review",
+      "text": "Jonas dies and the five are saved. Sara acknowledges that Lea warned her and that she chose to proceed. The disagreement allows later scrutiny. It is not a shield against responsibility for Jonas’s loss.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 2250.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    }
+  ],
+  "notes": "Fictional ethical thought experiment. See teacher guide. Source: https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+  "stylesheet": "",
+  "script": "",
+  "metadata": {
+    "classroom": true,
+    "collection": "moralske-dilemmaer",
+    "source": {
+      "title": "10 moralske dilemmaer, der udfordrer din samvittighed",
+      "author": "Matilde Hørmand Pallesen",
+      "publisher": "Kristeligt Dagblad",
+      "url": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "dilemma": "Lægens dilemma"
+    },
+    "adaptation": "Original classroom adaptation; fictional characters, dialogue, later choices and outcomes.",
+    "estimatedMinutes": 30,
+    "decisionsPerRoute": 3,
+    "ifid": "0B790071-8AB2-599A-A0C2-A06676D398DB",
+    "translationOf": "dilemma-laegen"
+  }
+}

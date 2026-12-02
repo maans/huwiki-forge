@@ -343,6 +343,46 @@
         "name": "Twister · Who Stays in the Boat?",
         "description": "Open the English story for editing and save the complete Twister wiki with your changes."
       }
+    },
+    "twister-dilemma-laegen": {
+      "da": {
+        "name": "Twister · Den sjette patient",
+        "description": "Åbn historien til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · Den sjette patient",
+        "description": "Open the story for editing and save the complete Twister wiki with your changes."
+      }
+    },
+    "twister-dilemma-laegen-en": {
+      "da": {
+        "name": "Twister · The Sixth Patient",
+        "description": "Åbn den engelske historie til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · The Sixth Patient",
+        "description": "Open the English story for editing and save the complete Twister wiki with your changes."
+      }
+    },
+    "twister-dilemma-dommeren": {
+      "da": {
+        "name": "Twister · Dommen og datteren",
+        "description": "Åbn historien til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · Dommen og datteren",
+        "description": "Open the story for editing and save the complete Twister wiki with your changes."
+      }
+    },
+    "twister-dilemma-dommeren-en": {
+      "da": {
+        "name": "Twister · The Verdict and the Daughter",
+        "description": "Åbn den engelske historie til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · The Verdict and the Daughter",
+        "description": "Open the English story for editing and save the complete Twister wiki with your changes."
+      }
     }
   },
   "packages": {

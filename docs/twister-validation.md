@@ -1,5 +1,15 @@
 # Twister integration validation
 
+## Doctor and judge classroom additions · 2 December 2026
+
+Added **Den sjette patient / The Sixth Patient** and **Dommen og datteren / The Verdict and the Daughter**, adapting source dilemmas 1 and 10. Each language edition has 29 scenes, 16 independent endings and 16 three-decision routes. The eight-story collection has sixteen distinct editable language projects.
+
+The doctor story retains the source’s distinction between withholding available life-extending treatment and having no treatment: one patient can live a few more years, or his death can save five. The consent, disclosure and collegial-review branches are original additions. The judge story retains a known innocent defendant, a kidnapped nine-year-old daughter, an unsuccessful police search and the kidnappers’ promise. Her fate remains unknown in every ending; a correct process does not guarantee rescue, and conviction does not guarantee release. Recusal and delay branches use explicitly simplified fictional procedure. Guides separate these premises from clinical or legal rules and offer an observer option without soliciting personal disclosures.
+
+New illustrations are embedded for offline use. The normal native language selector, editor and save mechanism are unchanged. Registration includes classroom membership, native payloads, catalogue labels, edition icons, reader links and bilingual teacher guides. Three inherited Danish edition titles still contained template placeholders; manifest names and startup titles now match their stories, with assertions for every classroom edition.
+
+The local focused suite passes all 210 tests with zero failures or skips. Parameterized tests cover every route and bilingual graph, source/import/publication equivalence, all sixteen editing editions, complete save/reopen, preservation of other drafts and the native language switch. Library tests retain the existing eighteen-card pagination as the example collection grows. Reproducibility checks cover Story Formats, catalogue snapshot, classroom outputs, Story Studio, pinned imports, Forge homepage and InstantWiki. Isolated Chrome checks exercise all four new readers and editors, including alternative endings, Back, anchored guides and 390px mobile layout; screenshots are inspected. Physical iPad behavior is not tested.
+
 ## Two classroom additions · 2 December 2026
 
 Added **Den sidste pille / The Last Pill** and **Hvem bliver i båden? / Who Stays in the Boat?**, based on the exact source article’s Dødelig sygdom and Overfyldt redningsbåd premises. Each language edition has 29 scenes, 16 independent endings and 16 routes of three decisions. Dialogue and branching are original. Both guides distinguish fictional certainties from medicine or rescue advice and offer an observer option for sensitive classroom discussions.

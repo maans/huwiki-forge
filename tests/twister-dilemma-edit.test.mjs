@@ -18,7 +18,9 @@ const samples=[
  {slug:'ulykken',name:'På vej til ulykken',english:'On the Way to the Accident',theme:'blue'},
  {slug:'robin-hood',name:'Robin Hood – pengenes pris',english:'Robin Hood – The Price of a Gift',theme:'amber'},
  {slug:'pillen',name:'Den sidste pille',english:'The Last Pill',theme:'teal'},
- {slug:'redningsbaaden',name:'Hvem bliver i båden?',english:'Who Stays in the Boat?',theme:'blue'}
+ {slug:'redningsbaaden',name:'Hvem bliver i båden?',english:'Who Stays in the Boat?',theme:'blue'},
+ {slug:'laegen',name:'Den sjette patient',english:'The Sixth Patient',theme:'teal'},
+ {slug:'dommeren',name:'Dommen og datteren',english:'The Verdict and the Daughter',theme:'amber'}
 ].flatMap(sample=>['da','en'].map(language=>({
  ...sample,language,name:language==='en'?sample.english:sample.name,
  path:(language==='en'?'en/':'')+sample.slug,
@@ -75,6 +77,10 @@ test('each classroom edit edition assembles the full Twister workspace with only
   const catalog=choices.editions.find(entry=>entry.id===sample.edition);
   assert.ok(catalog,sample.edition+' is available through the normal demo assembler');
   assert.equal(catalog.home.hidden,true);
+  const manifest=JSON.parse(await read('editions/'+sample.edition+'/manifest.json'));
+  assert.equal(manifest.name,'Twister · '+sample.name);
+  const startup=JSON.parse(await read('editions/'+sample.edition+'/tiddlers/start.json'));
+  assert.equal(startup.find(row=>row.title==='$:/SiteTitle').text,'Twister · '+sample.name);
   const original=model.normalize(JSON.parse(await read('stories/dilemmas/'+sample.path+'/project.json')));
   for(const language of sample.language==='en'?['en-GB']:['da-DK','en-GB']){
    const {tiddlers}=await assemble(sample,language),wiki=wikiFor(tiddlers);

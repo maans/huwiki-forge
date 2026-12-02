@@ -2,7 +2,7 @@
 
 [Dansk samling](https://forge.xn--mns-ula.dk/stories/dilemmas/) · [Dansk lærervejledning](https://forge.xn--mns-ula.dk/stories/dilemmas/vejledning.html) · [English collection](https://forge.xn--mns-ula.dk/stories/dilemmas/en/) · [English teacher guide](https://forge.xn--mns-ula.dk/stories/dilemmas/en/guide.html)
 
-Seks illustrerede historier på dansk og engelsk til en fælles tavle eller mindre grupper. Eleverne læser, drøfter og vælger sammen. Hvert forløb indeholder tre eller fire beslutninger. Afspillerens **Tilbage** og **Prøv et andet valg** genåbner faktiske tidligere valg; en alternativ vej erstatter den tidligere fremtid.
+Otte illustrerede historier på dansk og engelsk til en fælles tavle eller mindre grupper. Eleverne læser, drøfter og vælger sammen. Hvert forløb indeholder tre eller fire beslutninger. Afspillerens **Tilbage** og **Prøv et andet valg** genåbner faktiske tidligere valg; en alternativ vej erstatter den tidligere fremtid.
 
 | Historie | Scener | Afslutninger | Mulige forløb |
 | --- | ---: | ---: | ---: |
@@ -12,8 +12,10 @@ Seks illustrerede historier på dansk og engelsk til en fælles tavle eller mind
 | Robin Hood – pengenes pris | 29 | 16 | 16 |
 | Den sidste pille | 29 | 16 | 16 |
 | Hvem bliver i båden? | 29 | 16 | 16 |
+| Den sjette patient | 29 | 16 | 16 |
+| Dommen og datteren | 29 | 16 | 16 |
 
-De engelske udgaver hedder **The Extra 5,000 Kroner**, **My Friend Wants the Job**, **On the Way to the Accident** **Robin Hood – The Price of a Gift**, **The Last Pill** og **Who Stays in the Boat?**. Hver oversættelse bevarer originalens scene- og valgstruktur, udfald, danske ramme og beløb. Den har sit eget projekt-ID og IFID samt `metadata.translationOf`, så begge sprog kan redigeres og gemmes side om side. Antallene i tabellen gælder for hver sprogudgave.
+De engelske udgaver hedder **The Extra 5,000 Kroner**, **My Friend Wants the Job**, **On the Way to the Accident**, **Robin Hood – The Price of a Gift**, **The Last Pill**, **Who Stays in the Boat?**, **The Sixth Patient** og **The Verdict and the Daughter**. Hver oversættelse bevarer originalens scene- og valgstruktur, udfald, danske ramme og beløb. Den har sit eget projekt-ID og IFID samt `metadata.translationOf`, så begge sprog kan redigeres og gemmes side om side. Antallene i tabellen gælder for hver sprogudgave.
 
 Alle første scener har fire muligheder. Senere valg har to eller tre. Ingen point, tidsfrister eller automatisk videregang. Browserens indstilling for reduceret bevægelse respekteres automatisk. Tekst og valgkort bevæger sig ikke.
 

@@ -1,6 +1,6 @@
 # Illustrationer til Dilemmaer til klassen
 
-De seks illustrationer er genereret med OpenAI image generation til denne samling. De fremstiller fiktive situationer og personer. Ingen fotografier fra kildeartiklen er brugt. Originale billedudgaver er bevaret i produktionens billedarkiv; webudgaverne er kodet som WebP (kvalitet 90) uden beskæring.
+De otte illustrationer er genereret med OpenAI image generation til denne samling. De fremstiller fiktive situationer og personer. Ingen fotografier fra kildeartiklen er brugt. Originale billedudgaver er bevaret i produktionens billedarkiv; webudgaverne er kodet som WebP (kvalitet 90) uden beskæring.
 
 ## Fælles udtryk
 
@@ -47,3 +47,11 @@ Genereret 2. december 2026 med OpenAI image generation. Begge 1672 × 941 pixels
 Prompt, pillen: Wide 16:9 painted gouache editorial illustration, subtle paper grain, amber light and deep petrol shadows, matching thoughtful Danish classroom dilemma book covers. Two adult friends sit at a modest improvised shelter on a deserted island, looking thoughtfully at each other across a plain closed small medicine tin on a blanket. They appear tired but alert, no injuries, no graphic distress, no medical treatment. Sea and distant empty horizon, calm solemn mood, equal respectful treatment, neither person heroic or villainous. One coherent scene, no other people or rescue craft, no text, numbers, brands, logos or watermarks. Subjects safely inside frame. The theme is two equal lives and one scarce resource, with no answer suggested.
 
 Prompt, redningsbaaden: Wide 16:9 painted gouache editorial illustration, subtle paper grain, muted amber light and deep petrol blue shadows matching thoughtful Danish classroom dilemma covers. A close interior view from one end of an overcrowded small wooden lifeboat on a grey sea. Several adult passengers sit crowded shoulder to shoulder, with more people implied beyond the close crop; do not imply this is the whole passenger count. Three foreground adults of different ages listen seriously to each other. Oars rest unused along the side. Equal human dignity, quiet grave uncertainty, no heroic leader or villain. No one standing, no one in water, no violence, no wounds, no graphic distress, no rescue ship or visible shore. No text, numbers, logos or watermarks. The illustration frames a discussion about responsibility without suggesting who should survive.
+
+## Den sjette patient / The Sixth Patient
+
+`laegen.webp` is original AI-generated artwork made for these classroom editions on 2 December 2026. A doctor listens at eye level to a conscious adult patient, with a quiet corridor behind them. No clinical procedure is depicted. Warm ochre/cream gouache, petrol shadows, fictional people, no text or moral verdict. Generated with the built-in image tool; original `exec-6c19b45e-1f52-404f-a553-8ae594c7363a.png`, encoded without cropping as 1672×941 WebP, quality 78. Shared between both languages and embedded in offline publications.
+
+## Dommen og datteren / The Verdict and the Daughter
+
+`dommeren.webp` is original AI-generated artwork made for these classroom editions on 2 December 2026. A fictional judge considers a note beside a framed family drawing; an empty courtroom is visible behind him. No child in danger, violence or readable text. Warm ochre/cream gouache with petrol shadows, thoughtful rather than sensational. Generated with the built-in image tool; original `exec-48a842cf-c786-41ff-9fff-6b6172293072.png`, encoded without cropping as 1672×941 WebP, quality 78. Shared between both languages and embedded in offline publications.

@@ -120,6 +120,58 @@
       "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
     },
     {
+      "id": "example:dilemma-dommeren",
+      "source": "example",
+      "example": "dilemma-dommeren",
+      "title": "Dommen og datteren",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/dilemmas/dommeren/",
+      "sourceUrl": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "system": "Forge",
+      "language": "da",
+      "license": "MIT (ny tekst og forgreninger)",
+      "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
+    },
+    {
+      "id": "example:dilemma-dommeren-en",
+      "source": "example",
+      "example": "dilemma-dommeren-en",
+      "title": "The Verdict and the Daughter",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/dilemmas/en/dommeren/",
+      "sourceUrl": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "system": "Forge",
+      "language": "en",
+      "license": "MIT (new text and branching)",
+      "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
+    },
+    {
+      "id": "example:dilemma-laegen",
+      "source": "example",
+      "example": "dilemma-laegen",
+      "title": "Den sjette patient",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/dilemmas/laegen/",
+      "sourceUrl": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "system": "Forge",
+      "language": "da",
+      "license": "MIT (ny tekst og forgreninger)",
+      "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
+    },
+    {
+      "id": "example:dilemma-laegen-en",
+      "source": "example",
+      "example": "dilemma-laegen-en",
+      "title": "The Sixth Patient",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/dilemmas/en/laegen/",
+      "sourceUrl": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "system": "Forge",
+      "language": "en",
+      "license": "MIT (new text and branching)",
+      "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
+    },
+    {
       "id": "example:dilemma-redningsbaaden",
       "source": "example",
       "example": "dilemma-redningsbaaden",

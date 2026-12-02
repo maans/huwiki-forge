@@ -579,6 +579,66 @@
         "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
       },
       "status": "test"
+    },
+    {
+      "id": "twister-dilemma-laegen",
+      "name": "Twister · Den sjette patient",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-laegen/manifest.json",
+      "description": "Open this illustrated Danish classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "Den sjette patient",
+        "headingEn": "Den sjette patient",
+        "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
+    },
+    {
+      "id": "twister-dilemma-laegen-en",
+      "name": "Twister · The Sixth Patient",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-laegen-en/manifest.json",
+      "description": "Open this illustrated English classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "The Sixth Patient",
+        "headingEn": "The Sixth Patient",
+        "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
+    },
+    {
+      "id": "twister-dilemma-dommeren",
+      "name": "Twister · Dommen og datteren",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-dommeren/manifest.json",
+      "description": "Open this illustrated Danish classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "Dommen og datteren",
+        "headingEn": "Dommen og datteren",
+        "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
+    },
+    {
+      "id": "twister-dilemma-dommeren-en",
+      "name": "Twister · The Verdict and the Daughter",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-dommeren-en/manifest.json",
+      "description": "Open this illustrated English classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "The Verdict and the Daughter",
+        "headingEn": "The Verdict and the Daughter",
+        "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
     }
   ],
   "plugins": [
