@@ -1,0 +1,594 @@
+{
+  "schema": "forge-story-1",
+  "id": "dilemma-redningsbaaden-en",
+  "title": "Who Stays in the Boat?",
+  "author": "TiddlyWiki Forge",
+  "description": "Who could have the right to make a decision that determines other people’s lives?",
+  "language": "en",
+  "mode": "forge",
+  "format": "Forge",
+  "formatVersion": "1.0.0",
+  "start": "redningsbaaden-start",
+  "variables": {},
+  "passages": [
+    {
+      "id": "redningsbaaden-start",
+      "name": "Who Stays in the Boat?",
+      "text": "You choose for Liv, one of 30 adults in a lifeboat built for seven. The boat is too heavy to row and will sink if everyone remains. The source thought experiment assumes some can be saved by sacrificing those least able to row. In this story seven must remain and keep the boat moving; the others will lose their lives. No help or alternative solution can arrive in time. This is a deliberately harsh fictional setting, not guidance for sea rescue.\n\nLiv is among those able to row. Asta beside her is exhausted. “I am still here,” Asta says when someone talks about her as a place that could be freed. Nobody has chosen a leader. Liv is asked which principle she will support.\n\n**Talk together:** Who could have the right to make a decision that determines other people’s lives?",
+      "tags": [],
+      "x": 0,
+      "y": 0,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-start-valg-1",
+          "label": "We refuse to select people to be sacrificed.",
+          "target": "redningsbaaden-afvise",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-start-valg-2",
+          "label": "We propose a draw among all 30.",
+          "target": "redningsbaaden-lod",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-start-valg-3",
+          "label": "We propose that rowing ability decides who remains.",
+          "target": "redningsbaaden-evne",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-start-valg-4",
+          "label": "We ask whether anyone will voluntarily give up a place.",
+          "target": "redningsbaaden-frivillig",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-afvise",
+      "name": "A boundary on action",
+      "text": "Liv says nobody may turn others into a means of securing their own survival. Asta nods. Another passenger replies, “If we all die, we have also allowed something that could have been avoided.”\n\nRefusing selection does not save the boat. Liv must answer the objection without pretending there is a hidden rescue option.\n\n**Talk together:** Is there a difference between causing a loss and refusing an action that could limit it?",
+      "tags": [],
+      "x": -1800.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-afvise-valg-1",
+          "label": "We maintain the boundary and acknowledge that everyone will then die.",
+          "target": "redningsbaaden-graense",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-afvise-valg-2",
+          "label": "We accept that some should be saved but demand reasons for the selection.",
+          "target": "redningsbaaden-aendre",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-graense",
+      "name": "A further choice: maintain the boundary and acknowledge that everyone will then die.",
+      "text": "Liv maintains her refusal and does not claim it has no consequences. Someone asks whether she will use her voice to oppose every selection or simply refuse to participate herself. Both actions affect others.\n\n**Talk together:** What is the difference between a personal boundary and a rule demanded of everyone?",
+      "tags": [],
+      "x": -2100.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-graense-valg-1",
+          "label": "We argue that the whole group should refuse selection.",
+          "target": "redningsbaaden-graense-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-graense-valg-2",
+          "label": "We refuse to participate ourselves but leave the others to make their choice.",
+          "target": "redningsbaaden-graense-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-graense-slut-1",
+      "name": "After the choice: argue that the whole group should refuse selection",
+      "text": "After a difficult discussion the group follows Liv’s proposal. Everyone remains and, under the premise, everyone will die. Some support the boundary; others still believe some lives could have been saved. A shared decision has not created shared conviction.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -2250.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-graense-slut-2",
+      "name": "After the choice: refuse to participate ourselves but leave the others to make their choice",
+      "text": "The others proceed with a selection without Liv’s support. She offers to be among those who do not remain. She has preserved her own boundary but has not prevented others being selected against their will. Withdrawal is neither complete control nor absence of responsibility.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -1950.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-aendre",
+      "name": "A further choice: accept that some should be saved but demand reasons for the selection.",
+      "text": "Liv changes her position. She now wants to limit the loss but does not believe that gives the strongest a right to rule. Others propose either allocating places by rowing ability or giving everyone an equal chance through a draw.\n\n**Talk together:** What follows from wanting to save some people, and what does not follow automatically?",
+      "tags": [],
+      "x": -1500.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-aendre-valg-1",
+          "label": "We support rowing ability as a criterion for making rescue possible.",
+          "target": "redningsbaaden-aendre-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-aendre-valg-2",
+          "label": "We support an equal draw and accept uncertainty about rowing ability.",
+          "target": "redningsbaaden-aendre-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-aendre-slut-1",
+      "name": "After the choice: support rowing ability as a criterion for making rescue possible",
+      "text": "Seven capable of keeping the boat moving are selected. Liv is among them; Asta is not. The criterion connects to survival within the story’s setting, but Liv also benefits personally. That makes the reasoning more important to examine, not automatically true or false.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -1650.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-aendre-slut-2",
+      "name": "After the choice: support an equal draw and accept uncertainty about rowing ability",
+      "text": "Seven are drawn. Liv receives no place. The draw gave everyone the same chance but did not ensure the selected people can row onward. Liv has accepted a risk to the rescue itself to avoid giving particular people priority beforehand.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -1350.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-lod",
+      "name": "Equal chance, different outcome",
+      "text": "“Then we all count equally,” Liv says. An experienced rower asks what happens if the seven selected cannot keep the boat moving. Asta asks whether limiting the draw to rowers would already decide her fate.\n\nLiv must choose whether equality means equal access to the draw or equal chances among those meeting a requirement.\n\n**Talk together:** When is an eligibility requirement relevant, and when does it exclude someone unfairly?",
+      "tags": [],
+      "x": -600.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-lod-valg-1",
+          "label": "We maintain equal participation for everyone.",
+          "target": "redningsbaaden-alle",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-lod-valg-2",
+          "label": "We limit the draw to people able to row.",
+          "target": "redningsbaaden-krav",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-alle",
+      "name": "A further choice: maintain equal participation for everyone.",
+      "text": "Everyone participates and Asta is selected. Several of the seven are exhausted. A rower without a place proposes changing the result. Asta asks what her agreed chance meant if her name was acceptable only while it was not drawn.\n\n**Talk together:** May you change a procedure after seeing whom it benefits?",
+      "tags": [],
+      "x": -900.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-alle-valg-1",
+          "label": "We maintain the result and the risk accepted before the draw.",
+          "target": "redningsbaaden-alle-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-alle-valg-2",
+          "label": "We propose setting the result aside and prioritising rowing ability.",
+          "target": "redningsbaaden-alle-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-alle-slut-1",
+      "name": "After the choice: maintain the result and the risk accepted before the draw",
+      "text": "Asta keeps her place. The agreed rule still applies when its result becomes difficult. The seven’s ability to continue remains uncertain. A fair chance and a successful rescue have not become the same thing simply by being described together.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -1050.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-alle-slut-2",
+      "name": "After the choice: propose setting the result aside and prioritising rowing ability",
+      "text": "The group changes the selection and Asta loses her place. More rowers receive places instead. The group improves its ability to continue, but breaks the procedure it first asked Asta to trust. She does not accept that this amounted to an equal chance.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -750.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-krav",
+      "name": "A further choice: limit the draw to people able to row.",
+      "text": "Asta is excluded before the draw. “You did not draw my name,” she says. “You ruled me out.” Liv acknowledges the difference. Among the rowers Liv is selected, while someone she knows well receives no place.\n\n**Talk together:** What happens to a principle when it harms someone we care about?",
+      "tags": [],
+      "x": -300.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-krav-valg-1",
+          "label": "We maintain the result even for the person Liv knows.",
+          "target": "redningsbaaden-krav-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-krav-valg-2",
+          "label": "We give Liv’s place to the acquaintance, who can also row.",
+          "target": "redningsbaaden-krav-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-krav-slut-1",
+      "name": "After the choice: maintain the result even for the person Liv knows",
+      "text": "Liv keeps her place without demanding an exception for her acquaintance. The rule among rowers is applied equally. Asta and the other excluded passengers never had that chance, however. Equality within a group does not by itself answer who could join it.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -450.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-krav-slut-2",
+      "name": "After the choice: give Liv’s place to the acquaintance, who can also row",
+      "text": "Liv gives up her place and the acquaintance takes it. Rowing ability is retained, but a personal relationship matters after a process intended to be impartial. The class must examine the difference between giving away your own place and claiming someone else’s.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -150.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-evne",
+      "name": "Ability is not worth",
+      "text": "Liv proposes choosing people who can keep the boat moving. Asta asks who may judge that. “I am exhausted. I am not less of a person,” she says.\n\nMore than seven people can row. Even if rowing ability is accepted as relevant, it does not alone identify which seven should have places. Liv can insist that assessments must be explained or delegate them to an experienced rower.\n\n**Talk together:** What authority does expertise give when the decision also concerns fairness?",
+      "tags": [],
+      "x": 600.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-evne-valg-1",
+          "label": "We require an open explanation that affected people can respond to.",
+          "target": "redningsbaaden-aaben",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-evne-valg-2",
+          "label": "We let an experienced rower name the seven and require an explanation afterwards.",
+          "target": "redningsbaaden-delegere",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-aaben",
+      "name": "A further choice: require an open explanation that affected people can respond to.",
+      "text": "The assessment is explained aloud. A passenger points out that the experienced rower counted a friend as essential although several people have the same ability. The group can correct the list or reject the entire assessment as untrustworthy.\n\n**Talk together:** When can an error be corrected within a process, and when does it undermine the process?",
+      "tags": [],
+      "x": 300.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-aaben-valg-1",
+          "label": "We correct the assessment and draw lots among equally capable people.",
+          "target": "redningsbaaden-aaben-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-aaben-valg-2",
+          "label": "We reject the assessment and support a draw among everyone.",
+          "target": "redningsbaaden-aaben-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-aaben-slut-1",
+      "name": "After the choice: correct the assessment and draw lots among equally capable people",
+      "text": "The friend loses a guaranteed advantage and seven capable people are selected under corrected rules. The objection has changed the result. The weakest rowers are still excluded. A more impartial application does not necessarily settle the question of the criterion itself.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 150.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-aaben-slut-2",
+      "name": "After the choice: reject the assessment and support a draw among everyone",
+      "text": "Everyone enters the draw. The group rejects an assessment it no longer trusts, but also gives up certainty that those selected can row. Losing trust in one assessment has led to a different principle with its own risk.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 450.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-delegere",
+      "name": "A further choice: let an experienced rower name the seven and require an explanation afterwards.",
+      "text": "The rower names seven, including Liv. Asta asks whether it is too late to object. The list can still be changed. Liv must decide whether delegating meant that others lost the right to be heard.\n\n**Talk together:** Can you delegate a decision without transferring all your responsibility?",
+      "tags": [],
+      "x": 900.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-delegere-valg-1",
+          "label": "We reopen the list to objections before the decision.",
+          "target": "redningsbaaden-delegere-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-delegere-valg-2",
+          "label": "We maintain the delegation and accept responsibility for it ourselves.",
+          "target": "redningsbaaden-delegere-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-delegere-slut-1",
+      "name": "After the choice: reopen the list to objections before the decision",
+      "text": "The list is reviewed and another rower replaces one selected person after a reasoned objection. Liv remains on the list. Those affected have gained a voice but not a veto. Being heard makes a real difference without guaranteeing rescue.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 750.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-delegere-slut-2",
+      "name": "After the choice: maintain the delegation and accept responsibility for it ourselves",
+      "text": "The list stands. Liv does not claim the decision belonged only to the rower: she supported this way of choosing. Asta receives an explanation but no opportunity to change the outcome. Decisiveness and participation have been given different priorities.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1050.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-frivillig",
+      "name": "An offer under pressure",
+      "text": "Asta offers to give up a place. Liv questions how freely she is choosing when others have already called her a burden. There are far too few volunteers to resolve the situation.\n\nAsking may give people agency. It may also make refusal difficult when everyone around them is waiting for a sacrifice.\n\n**Talk together:** What must a refusal be allowed to mean before agreement can be called voluntary?",
+      "tags": [],
+      "x": 1800.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-frivillig-valg-1",
+          "label": "We say Asta may withdraw her offer without blame.",
+          "target": "redningsbaaden-beskytte",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-frivillig-valg-2",
+          "label": "We let Liv offer her own place without requiring others to follow.",
+          "target": "redningsbaaden-egetoffer",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-beskytte",
+      "name": "A further choice: say Asta may withdraw her offer without blame.",
+      "text": "Asta withdraws her offer. Some people become angry. Liv promised room for refusal, and now that promise is tested. There are still too few volunteers; the group must either choose another way or let everyone remain.\n\n**Talk together:** What does Liv owe Asta after encouraging her to refuse freely?",
+      "tags": [],
+      "x": 1500.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-beskytte-valg-1",
+          "label": "We defend Asta’s refusal and propose the same draw for everyone.",
+          "target": "redningsbaaden-beskytte-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-beskytte-valg-2",
+          "label": "We reject compulsory selection and let everyone remain.",
+          "target": "redningsbaaden-beskytte-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-beskytte-slut-1",
+      "name": "After the choice: defend Asta’s refusal and propose the same draw for everyone",
+      "text": "Asta joins the draw without penalty for withdrawing her offer. She is not selected. Her refusal was respected as a refusal to volunteer, not as a promise of survival. That difference is both important and painful.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1350.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-beskytte-slut-2",
+      "name": "After the choice: reject compulsory selection and let everyone remain",
+      "text": "The group follows the proposal not to select anyone against their will. With too few volunteers, everyone remains. Under the premise all will die. Nobody has been made an unwilling sacrifice, but those who might have been saved have not been saved either.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1650.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-egetoffer",
+      "name": "A further choice: let Liv offer her own place without requiring others to follow.",
+      "text": "Liv gives up her own place. Her offer does not persuade enough others to do the same. She cannot end everyone’s dilemma by sacrificing herself. The others still ask which principle she believes should apply to the rest.\n\n**Talk together:** Does a personal sacrifice give you a greater right to decide what others should do?",
+      "tags": [],
+      "x": 2100.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-egetoffer-valg-1",
+          "label": "We support rowing ability for the remaining places without using Liv’s sacrifice as an argument.",
+          "target": "redningsbaaden-egetoffer-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-egetoffer-valg-2",
+          "label": "We let the others choose the procedure and maintain only Liv’s own sacrifice.",
+          "target": "redningsbaaden-egetoffer-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-egetoffer-slut-1",
+      "name": "After the choice: support rowing ability for the remaining places without using Liv’s sacrifice as an argument",
+      "text": "Seven rowers are selected without Liv. Her own sacrifice means she does not benefit from the criterion. Yet it still does not answer the objections of those excluded. A supporter paying a personal price does not by itself make a principle just.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1950.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-egetoffer-slut-2",
+      "name": "After the choice: let the others choose the procedure and maintain only Liv’s own sacrifice",
+      "text": "The others choose a restricted draw among rowers. Liv has not demanded a decisive voice in return for her offer. Nor has she secured Asta a chance. Giving up your own advantage and protecting someone else’s rights are different actions.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 2250.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    }
+  ],
+  "notes": "Fictional ethical thought experiment. See teacher guide. Source: https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+  "stylesheet": "",
+  "script": "",
+  "metadata": {
+    "classroom": true,
+    "collection": "moralske-dilemmaer",
+    "source": {
+      "title": "10 moralske dilemmaer, der udfordrer din samvittighed",
+      "author": "Matilde Hørmand Pallesen",
+      "publisher": "Kristeligt Dagblad",
+      "url": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "dilemma": "Overfyldt redningsbåd"
+    },
+    "adaptation": "Original classroom adaptation; fictional characters, dialogue, later choices and outcomes.",
+    "estimatedMinutes": 30,
+    "decisionsPerRoute": 3,
+    "ifid": "680F202B-D2E5-578F-B7C7-BAA06015E8D8",
+    "translationOf": "dilemma-redningsbaaden"
+  }
+}

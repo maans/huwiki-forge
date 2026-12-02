@@ -120,6 +120,58 @@
       "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
     },
     {
+      "id": "example:dilemma-redningsbaaden",
+      "source": "example",
+      "example": "dilemma-redningsbaaden",
+      "title": "Hvem bliver i båden?",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/dilemmas/redningsbaaden/",
+      "sourceUrl": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "system": "Forge",
+      "language": "da",
+      "license": "MIT (ny tekst og forgreninger)",
+      "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
+    },
+    {
+      "id": "example:dilemma-redningsbaaden-en",
+      "source": "example",
+      "example": "dilemma-redningsbaaden-en",
+      "title": "Who Stays in the Boat?",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/dilemmas/en/redningsbaaden/",
+      "sourceUrl": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "system": "Forge",
+      "language": "en",
+      "license": "MIT (new text and branching)",
+      "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
+    },
+    {
+      "id": "example:dilemma-pillen",
+      "source": "example",
+      "example": "dilemma-pillen",
+      "title": "Den sidste pille",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/dilemmas/pillen/",
+      "sourceUrl": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "system": "Forge",
+      "language": "da",
+      "license": "MIT (ny tekst og forgreninger)",
+      "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
+    },
+    {
+      "id": "example:dilemma-pillen-en",
+      "source": "example",
+      "example": "dilemma-pillen-en",
+      "title": "The Last Pill",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/dilemmas/en/pillen/",
+      "sourceUrl": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "system": "Forge",
+      "language": "en",
+      "license": "MIT (new text and branching)",
+      "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
+    },
+    {
       "id": "example:quack",
       "source": "example",
       "example": "quack",

@@ -1,6 +1,6 @@
 # Illustrationer til Dilemmaer til klassen
 
-De fire illustrationer er genereret med OpenAI image generation til denne samling. De fremstiller fiktive situationer og personer. Ingen fotografier fra kildeartiklen er brugt. Originale billedudgaver er bevaret i produktionens billedarkiv; webudgaverne er kodet som WebP (kvalitet 90) uden beskæring.
+De seks illustrationer er genereret med OpenAI image generation til denne samling. De fremstiller fiktive situationer og personer. Ingen fotografier fra kildeartiklen er brugt. Originale billedudgaver er bevaret i produktionens billedarkiv; webudgaverne er kodet som WebP (kvalitet 90) uden beskæring.
 
 ## Fælles udtryk
 
@@ -39,3 +39,11 @@ Genereret 2. december 2026 med OpenAI image generation (indbygget værktøj). 16
 Mode: generate. Prompt:
 
 Use case: illustration-story. Asset: cover for Robin Hood classroom ethical dilemma, matching a collection of painted gouache narrative illustrations with subtle paper grain, warm amber light and deep petrol shadows. Wide 16:9 composition. One coherent scene inside the modest common room of a contemporary Danish children's residential home. In the foreground an adult woman volunteer pauses thoughtfully at a wooden table, holding an unmarked mobile phone low at her side; another adult woman, the home's manager, stands across the table with an open plain account folder. In the background two teenagers arrange a new winter coat and a pair of sturdy shoes beside an ordinary dining table, quietly absorbed in their own activity. Restrained human expressions, respectful equal treatment, beautiful crafted book-cover quality for teens and adults. The scene concerns uncertainty about a donation, not celebration or crime in progress. No cash, no weapons, no Robin Hood costume, no distressed helpless children, no hero or villain cues. No text, numbers, logos, signage, watermarks, borders or split panels. Keep people and important objects comfortably inside frame for responsive cropping.
+
+### pillen.webp og redningsbaaden.webp
+
+Genereret 2. december 2026 med OpenAI image generation. Begge 1672 × 941 pixels, WebP-kvalitet 78 uden beskæring. Original PNG bevaret i produktionens billedarkiv. Visuelt kontrolleret. Fiktive voksne, ingen grafisk skade, tekst eller antydet facit. Bådbilledet er et udsnit, ikke en optælling af de 30 passagerer.
+
+Prompt, pillen: Wide 16:9 painted gouache editorial illustration, subtle paper grain, amber light and deep petrol shadows, matching thoughtful Danish classroom dilemma book covers. Two adult friends sit at a modest improvised shelter on a deserted island, looking thoughtfully at each other across a plain closed small medicine tin on a blanket. They appear tired but alert, no injuries, no graphic distress, no medical treatment. Sea and distant empty horizon, calm solemn mood, equal respectful treatment, neither person heroic or villainous. One coherent scene, no other people or rescue craft, no text, numbers, brands, logos or watermarks. Subjects safely inside frame. The theme is two equal lives and one scarce resource, with no answer suggested.
+
+Prompt, redningsbaaden: Wide 16:9 painted gouache editorial illustration, subtle paper grain, muted amber light and deep petrol blue shadows matching thoughtful Danish classroom dilemma covers. A close interior view from one end of an overcrowded small wooden lifeboat on a grey sea. Several adult passengers sit crowded shoulder to shoulder, with more people implied beyond the close crop; do not imply this is the whole passenger count. Three foreground adults of different ages listen seriously to each other. Oars rest unused along the side. Equal human dignity, quiet grave uncertainty, no heroic leader or villain. No one standing, no one in water, no violence, no wounds, no graphic distress, no rescue ship or visible shore. No text, numbers, logos or watermarks. The illustration frames a discussion about responsibility without suggesting who should survive.

@@ -163,5 +163,25 @@
     "title": "$:/huwiki/forge/card-icon/twister-dilemma-robin-hood-en",
     "type": "text/vnd.tiddlywiki",
     "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/twister-dilemma-pillen",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/twister-dilemma-pillen-en",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/twister-dilemma-redningsbaaden",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/twister-dilemma-redningsbaaden-en",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
   }
 ]

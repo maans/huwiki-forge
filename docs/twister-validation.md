@@ -1,5 +1,15 @@
 # Twister integration validation
 
+## Two classroom additions · 2 December 2026
+
+Added **Den sidste pille / The Last Pill** and **Hvem bliver i båden? / Who Stays in the Boat?**, based on the exact source article’s Dødelig sygdom and Overfyldt redningsbåd premises. Each language edition has 29 scenes, 16 independent endings and 16 routes of three decisions. Dialogue and branching are original. Both guides distinguish fictional certainties from medicine or rescue advice and offer an observer option for sensitive classroom discussions.
+
+The six-story collection and twelve independently editable language editions include embedded original illustrations, unique IDs/IFIDs, aligned bilingual graphs, library membership, catalogue labels and Forge icons. Native TiddlyWiki language and save mechanics remain unchanged.
+
+The focused run covered 196 tests without skips. All story, bilingual graph, composition, editor, save/reopen and reader checks passed. Three library tests assumed external examples were on the first page; the expanded catalogue now requires the existing source filter. These test assumptions were corrected and checked separately. No production pagination change was needed.
+
+Isolated Chrome checks passed for all four new readers and editing editions: collection links, three decisions, distinct endings, Back, guide anchors, 390px mobile layout, native UI language and preserving a focused local edit. Desktop/mobile screenshots were inspected. Story Formats, catalogue snapshot, classroom outputs, Story Studio, pinned imports and Forge homepage pass reproducibility checks. Physical iPad behavior was not tested.
+
 ## Robin Hood classroom addition · 2 December 2026
 
 The fourth dilemma is **Robin Hood – pengenes pris / Robin Hood – The Price of a Gift**:

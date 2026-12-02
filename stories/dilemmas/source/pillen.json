@@ -1,0 +1,593 @@
+{
+  "schema": "forge-story-1",
+  "id": "dilemma-pillen",
+  "title": "Den sidste pille",
+  "author": "TiddlyWiki Forge",
+  "description": "Hvad kan begrunde, at ét menneske får muligheden for at leve, når begge har lige meget på spil?",
+  "language": "da",
+  "mode": "forge",
+  "format": "Forge",
+  "formatVersion": "1.0.0",
+  "start": "pillen-start",
+  "variables": {},
+  "passages": [
+    {
+      "id": "pillen-start",
+      "name": "Den sidste pille",
+      "text": "I vælger for Noor. Hun og hendes ven Emil er strandet på en ø og er begge dødeligt syge. I tasken ligger én antibiotikapille. I dette opdigtede tankeeksperiment kan den med sikkerhed redde præcis én af dem. Deling hjælper ingen, og anden hjælp kan ikke nå frem. Det er fortællingens regler, ikke en beskrivelse af, hvordan medicin virker.\n\nNoor og Emil er lige syge. Ingen af dem har større chance for at overleve med pillen. De har begge mennesker, de savner. Emil lægger æsken mellem dem. »Jeg vil gerne hjem,« siger han. Noor vil det samme. De har tid til at tale, men samtalen kan ikke skabe endnu en pille.\n\n**Tal sammen:** Hvad kan begrunde, at ét menneske får muligheden for at leve, når begge har lige meget på spil?",
+      "tags": [],
+      "x": 0,
+      "y": 0,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-start-valg-1",
+          "label": "Vi siger, at Noor vil tage pillen selv.",
+          "target": "pillen-eget",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-start-valg-2",
+          "label": "Vi tilbyder Emil pillen.",
+          "target": "pillen-give",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-start-valg-3",
+          "label": "Vi foreslår lige chancer ved lodtrækning.",
+          "target": "pillen-lod",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-start-valg-4",
+          "label": "Vi lader begge fortælle, hvad de håber at vende hjem til.",
+          "target": "pillen-grunde",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-eget",
+      "name": "Retten til at ønske sit eget liv",
+      "text": "Noor siger højt, at hun vil leve. Emil svarer: »Det vil jeg også. Hvorfor skal dit ønske bestemme over mit?« Han råber ikke, men flytter heller ikke æsken hen til hende.\n\nNoor kan stå ved sit ønske uden at påstå, at hendes liv er mere værd. Hun kan også ændre fremgangsmåden, fordi Emils indsigelse viser, at hendes ønske ikke er en fælles begrundelse.\n\n**Tal sammen:** Er et forståeligt ønske også en tilstrækkelig grund til at bestemme?",
+      "tags": [],
+      "x": -1800.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-eget-valg-1",
+          "label": "Vi fastholder ønsket og lader Emil svare uden at kalde det egoistisk.",
+          "target": "pillen-fastholde",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-eget-valg-2",
+          "label": "Vi foreslår en lige lodtrækning i stedet for at tage fortrinnet.",
+          "target": "pillen-skifte",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-fastholde",
+      "name": "Et nyt valg: fastholder ønsket og lader Emil svare uden at kalde det egoistisk.",
+      "text": "Noor fastholder, at hun vil tage pillen. Emil siger tydeligt, at han ikke samtykker. Hun kan stadig vælge at tage den, men kan ikke beskrive det som en aftale. Æsken ligger stadig mellem dem.\n\n**Tal sammen:** Hvad betyder Emils nej for det, Noor nu vil gøre?",
+      "tags": [],
+      "x": -2100.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-fastholde-valg-1",
+          "label": "Vi tager pillen og anerkender, at Emil ikke gav samtykke.",
+          "target": "pillen-fastholde-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-fastholde-valg-2",
+          "label": "Vi opgiver fortrinnet og giver Emil pillen.",
+          "target": "pillen-fastholde-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-fastholde-slut-1",
+      "name": "Efter valget: tager pillen og anerkender, at Emil ikke gav samtykke",
+      "text": "Noor tager pillen. Hendes liv bliver reddet under fortællingens forudsætninger; Emils bliver ikke. Hun har handlet ud fra sit eget ønske uden at gøre hans tavshed til et ja. At beskrive beslutningen ærligt ophæver ikke det, hun har besluttet for ham.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": -2250.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-fastholde-slut-2",
+      "name": "Efter valget: opgiver fortrinnet og giver Emil pillen",
+      "text": "Noor giver Emil pillen. Hun ændrer sin beslutning efter hans indsigelse, men siger også, at hun stadig ønskede at leve. Emil bliver reddet. Noor behøver ikke have mistet sit eget ønske, for at hendes afkald er virkeligt.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": -1950.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-skifte",
+      "name": "Et nyt valg: foreslår en lige lodtrækning i stedet for at tage fortrinnet.",
+      "text": "Emil accepterer lodtrækningen. De aftaler, at begge har samme chance, og at resultatet skal gælde. Loddet falder på Noor. Emil beder hende nu om at tænke en gang til. Aftalen var ægte; frygten efter resultatet er det også.\n\n**Tal sammen:** Hvad kan en aftale forpligte til, når dens alvor først mærkes bagefter?",
+      "tags": [],
+      "x": -1500.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-skifte-valg-1",
+          "label": "Vi følger den aftalte lodtrækning og tager pillen.",
+          "target": "pillen-skifte-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-skifte-valg-2",
+          "label": "Vi giver afkald på resultatet og giver Emil pillen.",
+          "target": "pillen-skifte-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-skifte-slut-1",
+      "name": "Efter valget: følger den aftalte lodtrækning og tager pillen",
+      "text": "Noor følger resultatet. Emil får ikke pillen, selv om han beder om det. Begge havde samme chance før lodtrækningen; efter den står de i helt forskellige situationer. Fremgangsmåden kan forklares, men den gør ikke tabet mindre for Emil.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": -1650.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-skifte-slut-2",
+      "name": "Efter valget: giver afkald på resultatet og giver Emil pillen",
+      "text": "Noor giver sin vundne mulighed til Emil. Han bliver reddet på grund af hendes nye beslutning, ikke fordi han vandt lodtrækningen. Hun kan vælge at afstå sin chance; det betyder ikke, at alle tabere kan kræve en ny afgørelse.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": -1350.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-give",
+      "name": "Et tilbud med en pris",
+      "text": "»Du kan få den,« siger Noor. Emil spørger, om hun mener det, eller om hun tror, at en god ven bør sige sådan. Noor er bange. Tilbuddet er ikke blevet mindre alvorligt af, at hun selv sagde ordene.\n\nEmil vil ikke tage imod et svar, hun ikke har haft mulighed for at genoverveje. Han vil heller ikke gøre hendes valg ugyldigt, blot fordi det er smertefuldt.\n\n**Tal sammen:** Hvordan kan Emil respektere tilbuddet uden at presse Noor til at fastholde det?",
+      "tags": [],
+      "x": -600.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-give-valg-1",
+          "label": "Vi bekræfter tilbuddet efter at have sagt højt, hvad det koster.",
+          "target": "pillen-bekraefte",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-give-valg-2",
+          "label": "Vi trækker tilbuddet tilbage og siger, at Noor ikke kan stå ved det.",
+          "target": "pillen-traekke",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-bekraefte",
+      "name": "Et nyt valg: bekræfter tilbuddet efter at have sagt højt, hvad det koster.",
+      "text": "Noor siger, at hun ved, at hun selv mister livet, hvis Emil får pillen. Hun ønsker ikke at blive fremstillet som frygtløs. Emil spørger, om der er noget, hun vil bede ham om at gøre bagefter.\n\n**Tal sammen:** Hvilke ønsker kan man give videre uden at gøre et andet menneskes liv til en gæld?",
+      "tags": [],
+      "x": -900.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-bekraefte-valg-1",
+          "label": "Vi beder Emil fortælle sandt om beslutningen, også om Noors frygt.",
+          "target": "pillen-bekraefte-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-bekraefte-valg-2",
+          "label": "Vi giver pillen uden at bede om et løfte.",
+          "target": "pillen-bekraefte-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-bekraefte-slut-1",
+      "name": "Efter valget: beder Emil fortælle sandt om beslutningen, også om Noors frygt",
+      "text": "Emil tager pillen og lover at fortælle, at Noor både var bange og gav den frivilligt. Han modtager et ønske om en sand fortælling, ikke en færdig rolle som evigt taknemmelig. Han kan stadig ikke bestemme, hvordan andre vil forstå hendes valg.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": -1050.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-bekraefte-slut-2",
+      "name": "Efter valget: giver pillen uden at bede om et løfte",
+      "text": "Emil tager pillen uden at afgive et løfte om sit senere liv. Noor ønsker, at han skal kunne leve det som sit eget. Det fjerner ikke hans sorg eller hans følelse af gæld, men hun har ikke gjort en bestemt fremtid til vilkår for gaven.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": -750.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-traekke",
+      "name": "Et nyt valg: trækker tilbuddet tilbage og siger, at Noor ikke kan stå ved det.",
+      "text": "Emil bliver stille, da Noor trækker tilbuddet tilbage. Han havde allerede forestillet sig at komme hjem. Hun har endnu ikke givet ham pillen, men hendes ord har ændret hans forventning. De står igen uden en fælles afgørelse.\n\n**Tal sammen:** Hvad skylder man et menneske, når man trækker et alvorligt tilbud tilbage?",
+      "tags": [],
+      "x": -300.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-traekke-valg-1",
+          "label": "Vi tager pillen og erkender, at vi har brudt en forventning.",
+          "target": "pillen-traekke-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-traekke-valg-2",
+          "label": "Vi genovervejer endnu en gang og giver Emil pillen uden at kræve tilgivelse.",
+          "target": "pillen-traekke-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-traekke-slut-1",
+      "name": "Efter valget: tager pillen og erkender, at vi har brudt en forventning",
+      "text": "Noor tager pillen. Hun bliver reddet og kan ikke indfri det tilbud, Emil først hørte. Hun beskriver ikke hans skuffelse som urimelig. Hendes ret til at genoverveje og hans oplevelse af svigt står tilbage som to forskellige spørgsmål.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": -450.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-traekke-slut-2",
+      "name": "Efter valget: genovervejer endnu en gang og giver Emil pillen uden at kræve tilgivelse",
+      "text": "Emil får pillen. Noor giver den nu efter at have mærket, at hun kunne trække tilbuddet tilbage. Hun beder ikke ham kalde forløbet let eller tilgive hende på stedet. Den endelige gave sletter ikke den frygt, begge nåede at opleve.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": -150.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-lod",
+      "name": "En lige chance",
+      "text": "Emil spørger, om tilfældighed er retfærdighed eller blot en måde at slippe for at vælge. Noor svarer, at de ikke har en grund til at sætte det ene liv over det andet. Men hun kan ikke på egen hånd gøre hans deltagelse frivillig.\n\nDe kan aftale regler før resultatet eller først give plads til, at en af dem siger nej til fremgangsmåden.\n\n**Tal sammen:** Hvad gør en lodtrækning mere end blot tilfældighed?",
+      "tags": [],
+      "x": 600.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-lod-valg-1",
+          "label": "Vi aftaler bindende regler, som begge accepterer før lodtrækningen.",
+          "target": "pillen-regler",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-lod-valg-2",
+          "label": "Vi spørger først, om Emil overhovedet vil acceptere lodtrækning.",
+          "target": "pillen-samtykke",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-regler",
+      "name": "Et nyt valg: aftaler bindende regler, som begge accepterer før lodtrækningen.",
+      "text": "Begge accepterer én lige lodtrækning. Emil vinder. Noor mærker først nu, hvor meget hun havde håbet, at proceduren ville redde hende. Emil spørger, om hun stadig anerkender resultatet.\n\n**Tal sammen:** Bør en regel vurderes anderledes, efter at vi ved, hvem den gavner?",
+      "tags": [],
+      "x": 300.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-regler-valg-1",
+          "label": "Vi anerkender resultatet og giver Emil pillen.",
+          "target": "pillen-regler-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-regler-valg-2",
+          "label": "Vi beder Emil om frivilligt at give afkald på sin vundne mulighed.",
+          "target": "pillen-regler-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-regler-slut-1",
+      "name": "Efter valget: anerkender resultatet og giver Emil pillen",
+      "text": "Emil får pillen efter den aftalte regel. Noor fastholder sin begrundelse, selv om resultatet rammer hende. Det viser sammenhæng mellem hendes regel og handling, men er ikke et bevis for, at alle alvorlige fordelinger bør afgøres ved lodtrækning.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": 150.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-regler-slut-2",
+      "name": "Efter valget: beder Emil om frivilligt at give afkald på sin vundne mulighed",
+      "text": "Emil siger nej til at give afkald og tager pillen efter aftalen. Noor har givet sin frygt en stemme, men hendes bøn har også lagt et nyt pres på vinderen. At hun fik lov at spørge, gav hende ikke krav på det svar, hun ønskede.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": 450.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-samtykke",
+      "name": "Et nyt valg: spørger først, om Emil overhovedet vil acceptere lodtrækning.",
+      "text": "Emil siger nej. Han vil hellere træffe en beslutning selv end lade tilfældet afgøre den. Han tilbyder Noor pillen. Nu er det Noor, der må overveje, om tilbuddet er et frit valg eller en flugt fra en uudholdelig afgørelse.\n\n**Tal sammen:** Kan man respektere et valg, som man ikke selv ville have truffet?",
+      "tags": [],
+      "x": 900.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-samtykke-valg-1",
+          "label": "Vi spørger én gang til og tager imod, da Emil bekræfter tilbuddet.",
+          "target": "pillen-samtykke-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-samtykke-valg-2",
+          "label": "Vi afslår at modtage og giver i stedet Emil pillen.",
+          "target": "pillen-samtykke-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-samtykke-slut-1",
+      "name": "Efter valget: spørger én gang til og tager imod, da Emil bekræfter tilbuddet",
+      "text": "Noor tager imod efter Emils bekræftelse. Han får sin beslutning respekteret, men har stadig kun valgt inden for en forfærdelig ramme. Hun kan anerkende hans handlefrihed uden at kalde situationen fri for pres.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": 750.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-samtykke-slut-2",
+      "name": "Efter valget: afslår at modtage og giver i stedet Emil pillen",
+      "text": "Noor afstår pillen til Emil, som til sidst tager imod. Hans første tilbud afgør ikke udfaldet. Hun vil beskytte ham, men har samtidig sat sit eget afkald over det, han ønskede at gøre for hende. Begges omsorg har forsøgt at bestemme over den anden.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": 1050.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-grunde",
+      "name": "Liv, der ikke kan tælles sammen",
+      "text": "Emil fortæller om sin far. Noor fortæller om sin søster og om planer, hun aldrig har sagt højt. Da de er færdige, kan ingen af dem tælle historierne sammen til en rangorden.\n\nSamtalen kan vise dem, hvad der står på spil. Den kan også udvikle sig til en konkurrence om, hvem der kan gøre sit liv mest overbevisende for den anden.\n\n**Tal sammen:** Hvilken viden hjælper os til at forstå et liv uden at sætte en pris på det?",
+      "tags": [],
+      "x": 1800.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-grunde-valg-1",
+          "label": "Vi siger, at deres relationer skal høres, men ikke tælles som point.",
+          "target": "pillen-naerhed",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-grunde-valg-2",
+          "label": "Vi undersøger, om særlige forpligtelser bør give nogen forrang.",
+          "target": "pillen-ansvar",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-naerhed",
+      "name": "Et nyt valg: siger, at deres relationer skal høres, men ikke tælles som point.",
+      "text": "Noor og Emil afviser at tælle pårørende eller fremtidsplaner. Det giver dem en grænse for argumenterne, men ingen modtager. Emil spørger Noor, om hun selv vil træffe det sidste valg og stå ved, at det er hendes.\n\n**Tal sammen:** Kan man tage ansvar for en beslutning uden at hævde, at den følger af et neutralt regnestykke?",
+      "tags": [],
+      "x": 1500.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-naerhed-valg-1",
+          "label": "Vi vælger Noor og siger, at hendes liv ikke derfor er mere værd.",
+          "target": "pillen-naerhed-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-naerhed-valg-2",
+          "label": "Vi vælger Emil uden at gøre hans relationer til mere værd end Noors.",
+          "target": "pillen-naerhed-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-naerhed-slut-1",
+      "name": "Efter valget: vælger Noor og siger, at hendes liv ikke derfor er mere værd",
+      "text": "Noor tager pillen. Hun kan fortælle, at begge liv var lige værdifulde for deres ejere, og at hun alligevel valgte sit eget. Hun har ikke løst modsigelsen med et regnestykke. At tage ansvar betyder her at lade den stå synlig.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": 1350.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-naerhed-slut-2",
+      "name": "Efter valget: vælger Emil uden at gøre hans relationer til mere værd end Noors",
+      "text": "Emil får pillen. Noor begrunder det med, hvad hun selv vil give, ikke med at hendes søster eller hendes planer tæller mindre. Hendes valg fordeler muligheden for at leve; det behøver ikke samtidig være en dom over værdien af de to liv.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": 1650.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-ansvar",
+      "name": "Et nyt valg: undersøger, om særlige forpligtelser bør give nogen forrang.",
+      "text": "Emil fortæller, at hans far er afhængig af hans hjælp. Noor har ikke et tilsvarende omsorgsansvar. Hun ser en grund, som handler om et tredje menneskes tab, men frygter, at de dermed gør mennesker uden forsørgerrolle mindre berettigede til at leve.\n\n**Tal sammen:** Hvornår er hensynet til andre relevant uden at blive en målestok for menneskeværd?",
+      "tags": [],
+      "x": 2100.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-ansvar-valg-1",
+          "label": "Vi giver Emil pillen med hensyn til hans konkrete omsorgsansvar.",
+          "target": "pillen-ansvar-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-ansvar-valg-2",
+          "label": "Vi afviser forrang på den grund og vælger Noor.",
+          "target": "pillen-ansvar-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-ansvar-slut-1",
+      "name": "Efter valget: giver Emil pillen med hensyn til hans konkrete omsorgsansvar",
+      "text": "Emil får pillen. Noor har lagt vægt på et konkret menneske, der også vil blive ramt, og ikke på hans status eller indkomst. Alligevel har de givet en forskel mellem deres liv afgørende vægt. Klassen må undersøge, om begrundelsen kunne forsvares som en regel for andre.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": 1950.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-ansvar-slut-2",
+      "name": "Efter valget: afviser forrang på den grund og vælger Noor",
+      "text": "Noor tager pillen. Emils omsorgsansvar gav ham ikke forrang, men afvisningen af netop dét argument gav heller ikke automatisk Noor en bedre ret. Hun må forklare både, hvorfor hun afviste argumentet, og hvorfor hun selv fik muligheden.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": 2250.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    }
+  ],
+  "notes": "Fiktivt etisk tankeeksperiment. Se lærervejledningen. Kilde: https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+  "stylesheet": "",
+  "script": "",
+  "metadata": {
+    "classroom": true,
+    "collection": "moralske-dilemmaer",
+    "source": {
+      "title": "10 moralske dilemmaer, der udfordrer din samvittighed",
+      "author": "Matilde Hørmand Pallesen",
+      "publisher": "Kristeligt Dagblad",
+      "url": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "dilemma": "Dødelig sygdom"
+    },
+    "adaptation": "Original classroom adaptation; fictional characters, dialogue, later choices and outcomes.",
+    "estimatedMinutes": 30,
+    "decisionsPerRoute": 3,
+    "ifid": "294705D8-F340-5C59-8516-B7BD4195D48B"
+  }
+}

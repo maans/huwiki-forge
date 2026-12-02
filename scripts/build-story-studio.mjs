@@ -13,7 +13,7 @@ const catalogText=await readFile(path.join(root,'plugins/story-studio/data/libra
 validateCatalog(JSON.parse(catalogText));
 tiddlers[base+'library/catalog']={title:base+'library/catalog',type:'application/json',text:catalogText};
 for(const id of ['quack','couloirs']) tiddlers[base+'library/examples/'+id]={title:base+'library/examples/'+id,type:'application/json',text:await readFile(path.join(root,'editions/twister-'+id+'/tiddlers/story.json'),'utf8')};
-for(const id of ['returneringen','vennen','ulykken','robin-hood']) for(const language of ['da','en']) {
+for(const id of ['returneringen','vennen','ulykken','robin-hood','redningsbaaden','pillen']) for(const language of ['da','en']) {
  const key='dilemma-'+id+(language==='en'?'-en':'');
  tiddlers[base+'library/examples/'+key]={title:base+'library/examples/'+key,type:'application/json',text:await readFile(path.join(root,'stories/dilemmas/'+(language==='en'?'en/':'')+id+'/story.json'),'utf8')};
 }

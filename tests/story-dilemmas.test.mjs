@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import vm from 'node:vm';
 
 const root = new URL('../', import.meta.url);
-const slugs = ['returneringen', 'vennen', 'ulykken', 'robin-hood'];
+const slugs = ['returneringen', 'vennen', 'ulykken', 'robin-hood', 'pillen', 'redningsbaaden'];
 const read = path => readFile(new URL(path, root), 'utf8');
 const plain = value => JSON.parse(JSON.stringify(value));
 const modules = {};

@@ -14,7 +14,7 @@ const fullCatalog=JSON.parse(await readFile(new URL('../plugins/story-studio/dat
 const exampleFiles=[
  ['quack','../editions/twister-quack/tiddlers/story.json'],
  ['couloirs','../editions/twister-couloirs/tiddlers/story.json'],
- ...['returneringen','vennen','ulykken','robin-hood'].flatMap(id=>[
+ ...['returneringen','vennen','ulykken','robin-hood','pillen','redningsbaaden'].flatMap(id=>[
   ['dilemma-'+id,'../stories/dilemmas/'+id+'/story.json'],
   ['dilemma-'+id+'-en','../stories/dilemmas/en/'+id+'/story.json']
  ])
@@ -89,7 +89,7 @@ test('reading a bundled library story keeps the draft intact and copies only on 
  }finally{f.close();}
 });
 
-test('home opens the four illustrated classroom stories, preserves the draft until copying, and Explore leaves the collection',domOptions,async()=>{
+test('home opens the six illustrated classroom stories, preserves the draft until copying, and Explore leaves the collection',domOptions,async()=>{
  const f=fixture({da:true});
  try{
   f.type(f.document.querySelector('textarea[name="scene-text"]'),'My draft before exploring the classroom stories.');
@@ -98,9 +98,9 @@ test('home opens the four illustrated classroom stories, preserves the draft unt
   assert.equal(f.stored(f.originalTitle).passages[0].text,'My draft before exploring the classroom stories.');
   const classroomEntry=f.document.querySelector('button.fs-classroom-entry');assert.ok(classroomEntry);
   classroomEntry.click();
-  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'4 historier');
+  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'6 historier');
   assert.deepEqual([...f.document.querySelectorAll('.fs-library-title')].map(node=>node.textContent),[
-   'De ekstra 5.000 kroner','Min ven søger jobbet','På vej til ulykken','Robin Hood – pengenes pris'
+   'De ekstra 5.000 kroner','Den sidste pille','Hvem bliver i båden?','Min ven søger jobbet','På vej til ulykken','Robin Hood – pengenes pris'
   ]);
   for(const card of f.document.querySelectorAll('.fs-library-card')){
    const image=card.querySelector('.fs-library-cover');assert.ok(image);
@@ -123,10 +123,10 @@ test('home opens the four illustrated classroom stories, preserves the draft unt
   assert.equal(JSON.stringify(f.stored(f.originalTitle)),before);
   f.openLibrary();f.button('Udforsk').click();
   assert.equal(f.document.querySelector('.fs-library-result-count').textContent,testEntries.length+' historier');
-  assert.ok(f.card(ifdbEntry.title));
   filters=f.document.querySelectorAll('.fs-library-search select');
   assert.equal(filters[1].value,'');assert.equal(filters[2].value,'');
   assert.equal(f.button('Dilemmaer til klassen').getAttribute('aria-pressed'),'false');
+  f.select(filters[0],'ifdb');assert.ok(f.card(ifdbEntry.title));
  }finally{f.close();}
 });
 
@@ -152,10 +152,10 @@ test('changing UI language flushes focused scene text and scene names before ren
  }finally{f.close();}
 });
 
-test('switching classroom UI language selects the matching four stories and translates license text without changing a draft',domOptions,()=>{
+test('switching classroom UI language selects the matching six stories and translates license text without changing a draft',domOptions,()=>{
  const f=fixture({da:true});
- const daTitles=['De ekstra 5.000 kroner','Min ven søger jobbet','På vej til ulykken','Robin Hood – pengenes pris'];
- const enTitles=['The Extra 5,000 Kroner','My Friend Wants the Job','On the Way to the Accident','Robin Hood – The Price of a Gift'];
+ const daTitles=['De ekstra 5.000 kroner','Min ven søger jobbet','På vej til ulykken','Robin Hood – pengenes pris','Den sidste pille','Hvem bliver i båden?'];
+ const enTitles=['The Extra 5,000 Kroner','My Friend Wants the Job','On the Way to the Accident','Robin Hood – The Price of a Gift','The Last Pill','Who Stays in the Boat?'];
  const titles=()=>[...f.document.querySelectorAll('.fs-library-title')].map(node=>node.textContent).sort();
  const filter=()=>f.document.querySelectorAll('.fs-library-search select')[1];
  const licenses=()=>[...f.document.querySelectorAll('.fs-library-rights a')].map(node=>node.textContent);
@@ -172,8 +172,8 @@ test('switching classroom UI language selects the matching four stories and tran
   switchLanguage('en-GB');
   assert.deepEqual(titles(),enTitles.slice().sort());
   assert.equal(filter().value,'en');
-  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'4 stories');
-  assert.deepEqual(licenses(),Array(4).fill('MIT (new text and branching)'));
+  assert.equal(f.document.querySelector('.fs-library-result-count').textContent,'6 stories');
+  assert.deepEqual(licenses(),Array(6).fill('MIT (new text and branching)'));
   assert.equal(f.document.querySelector('.fs-library-collection-link a').href,'https://forge.xn--mns-ula.dk/stories/dilemmas/en/');
   assert.match(f.document.querySelector('.fs-library-lead').textContent,/English/);
   assert.equal(JSON.stringify(f.stored(f.originalTitle)),before);
@@ -181,10 +181,10 @@ test('switching classroom UI language selects the matching four stories and tran
   // Content language remains selectable independently of the surrounding UI.
   f.select(filter(),'da');
   assert.deepEqual(titles(),daTitles.slice().sort());
-  assert.deepEqual(licenses(),Array(4).fill('MIT (new text and branching)'));
+  assert.deepEqual(licenses(),Array(6).fill('MIT (new text and branching)'));
   switchLanguage('da-DK');
   assert.deepEqual(titles(),daTitles.slice().sort());assert.equal(filter().value,'da');
-  assert.deepEqual(licenses(),Array(4).fill('MIT (ny tekst og forgreninger)'));
+  assert.deepEqual(licenses(),Array(6).fill('MIT (ny tekst og forgreninger)'));
   assert.equal(f.document.querySelector('.fs-library-collection-link a').href,'https://forge.xn--mns-ula.dk/stories/dilemmas/');
   switchLanguage('en-GB');
   assert.deepEqual(titles(),enTitles.slice().sort());
@@ -198,7 +198,7 @@ test('English classroom reading and copying retain English prose, artwork and pr
   f.type(f.document.querySelector('textarea[name="scene-text"]'),'A draft written before reading the translated story.');
   f.openLibrary();f.button('Classroom dilemmas').click();
   const before=JSON.stringify(f.stored(f.originalTitle));
-  assert.equal(f.document.querySelectorAll('.fs-library-card').length,4);
+  assert.equal(f.document.querySelectorAll('.fs-library-card').length,6);
   f.card('My Friend Wants the Job').querySelector('.fs-library-read-button').click();await settle();
   const dialog=f.document.querySelector('dialog'),frame=dialog.querySelector('iframe');
   const htmlDoc=new f.dom.window.DOMParser().parseFromString(frame.srcdoc,'text/html');
@@ -251,7 +251,7 @@ test('live library search retains input focus and caret while source and saved f
 test('saved library entries return in a freshly mounted wiki without relying on search state',domOptions,()=>{
  const f=fixture();let g;
  try{
-  f.openLibrary();f.card(ifdbEntry.title).querySelector('.fs-library-save').click();
+  f.openLibrary();f.select(f.document.querySelector('.fs-library-search select'),'ifdb');f.card(ifdbEntry.title).querySelector('.fs-library-save').click();
   const bookmarkRows=f.wiki.allTitles().filter(x=>x.startsWith(f.library.SAVED_PREFIX)).map(x=>plain(f.wiki.getTiddler(x).fields));
   g=fixture({rows:bookmarkRows,startLibrary:true});
   g.button('My library (1)').click();
@@ -304,6 +304,7 @@ test('external cards keep reading links without offering an import they cannot p
  const f=fixture();
  try{
   f.openLibrary();
+  f.select(f.document.querySelector('.fs-library-search select'),'ifdb');
   assert.ok(f.card(ifdbEntry.title).querySelector('a[href^="https://ifdb.org/"]'));
   const ifdbCard=f.card(ifdbEntry.title);
   assert.equal(ifdbCard.querySelector('.fs-library-import-button'),null);
@@ -312,6 +313,7 @@ test('external cards keep reading links without offering an import they cannot p
   assert.equal(ifdbCard.querySelector('input[type="file"],input[type="url"]'),null);
   assert.ok(f.button('Import'));
   const query=f.document.querySelector('.fs-library-search input[type="search"]');
+  f.select(f.document.querySelector('.fs-library-search select'),'all');
   f.type(query,'One King to Loot');
   const card=f.card('One King to Loot them All');
   assert.match(card.textContent,/Noncommercial use only/);

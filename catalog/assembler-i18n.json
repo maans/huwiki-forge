@@ -303,6 +303,46 @@
         "name": "Twister · Robin Hood – The Price of a Gift",
         "description": "Open the English story for editing and save the complete Twister wiki with your changes."
       }
+    },
+    "twister-dilemma-pillen": {
+      "da": {
+        "name": "Twister · Den sidste pille",
+        "description": "Åbn historien til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · Den sidste pille",
+        "description": "Open the story for editing and save the complete Twister wiki with your changes."
+      }
+    },
+    "twister-dilemma-pillen-en": {
+      "da": {
+        "name": "Twister · The Last Pill",
+        "description": "Åbn den engelske historie til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · The Last Pill",
+        "description": "Open the English story for editing and save the complete Twister wiki with your changes."
+      }
+    },
+    "twister-dilemma-redningsbaaden": {
+      "da": {
+        "name": "Twister · Hvem bliver i båden?",
+        "description": "Åbn historien til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · Hvem bliver i båden?",
+        "description": "Open the story for editing and save the complete Twister wiki with your changes."
+      }
+    },
+    "twister-dilemma-redningsbaaden-en": {
+      "da": {
+        "name": "Twister · Who Stays in the Boat?",
+        "description": "Åbn den engelske historie til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · Who Stays in the Boat?",
+        "description": "Open the English story for editing and save the complete Twister wiki with your changes."
+      }
     }
   },
   "packages": {

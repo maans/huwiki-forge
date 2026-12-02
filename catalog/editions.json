@@ -519,6 +519,66 @@
         "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
       },
       "status": "test"
+    },
+    {
+      "id": "twister-dilemma-pillen",
+      "name": "Twister · Den sidste pille",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-pillen/manifest.json",
+      "description": "Open this illustrated Danish classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "Den sidste pille",
+        "headingEn": "Den sidste pille",
+        "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
+    },
+    {
+      "id": "twister-dilemma-pillen-en",
+      "name": "Twister · The Last Pill",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-pillen-en/manifest.json",
+      "description": "Open this illustrated English classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "The Last Pill",
+        "headingEn": "The Last Pill",
+        "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
+    },
+    {
+      "id": "twister-dilemma-redningsbaaden",
+      "name": "Twister · Hvem bliver i båden?",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-redningsbaaden/manifest.json",
+      "description": "Open this illustrated Danish classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "Hvem bliver i båden?",
+        "headingEn": "Hvem bliver i båden?",
+        "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
+    },
+    {
+      "id": "twister-dilemma-redningsbaaden-en",
+      "name": "Twister · Who Stays in the Boat?",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-redningsbaaden-en/manifest.json",
+      "description": "Open this illustrated English classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "Who Stays in the Boat?",
+        "headingEn": "Who Stays in the Boat?",
+        "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
     }
   ],
   "plugins": [

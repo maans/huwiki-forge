@@ -1,0 +1,593 @@
+{
+  "schema": "forge-story-1",
+  "id": "dilemma-redningsbaaden",
+  "title": "Hvem bliver i båden?",
+  "author": "TiddlyWiki Forge",
+  "description": "Hvem kan have ret til at træffe en beslutning, der bestemmer over andres liv?",
+  "language": "da",
+  "mode": "forge",
+  "format": "Forge",
+  "formatVersion": "1.0.0",
+  "start": "redningsbaaden-start",
+  "variables": {},
+  "passages": [
+    {
+      "id": "redningsbaaden-start",
+      "name": "Hvem bliver i båden?",
+      "text": "I vælger for Liv, en af 30 voksne i en redningsbåd bygget til syv. Båden er for tung at ro og vil synke, hvis alle bliver. Kildens tankeeksperiment forudsætter, at nogle kan reddes ved at ofre dem, der er svagest til at ro. I denne fortælling skal syv kunne blive og holde båden i bevægelse; de øvrige vil miste livet. Ingen hjælp eller anden løsning kan nå frem. Det er en bevidst hård, fiktiv ramme, ikke vejledning i søredning.\n\nLiv er blandt dem, der kan ro. Asta ved siden af hende er udmattet. »Jeg er stadig her,« siger Asta, da nogen taler om hende som en plads, der kan frigøres. Ingen har valgt en leder. Liv bliver spurgt, hvilket princip hun vil støtte.\n\n**Tal sammen:** Hvem kan have ret til at træffe en beslutning, der bestemmer over andres liv?",
+      "tags": [],
+      "x": 0,
+      "y": 0,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-start-valg-1",
+          "label": "Vi afviser at udpege mennesker, der skal ofres.",
+          "target": "redningsbaaden-afvise",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-start-valg-2",
+          "label": "Vi foreslår lodtrækning blandt alle 30.",
+          "target": "redningsbaaden-lod",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-start-valg-3",
+          "label": "Vi foreslår, at evnen til at ro afgør, hvem der bliver.",
+          "target": "redningsbaaden-evne",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-start-valg-4",
+          "label": "Vi undersøger, om nogen frivilligt vil give afkald på en plads.",
+          "target": "redningsbaaden-frivillig",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-afvise",
+      "name": "En grænse for at handle",
+      "text": "Liv siger, at ingen må gøre andre til midler for deres egen overlevelse. Asta nikker. En anden passager svarer: »Hvis vi alle dør, har vi også ladet noget ske, som kunne være undgået.«\n\nAt afvise udvælgelsen redder ikke båden. Liv må svare på indvendingen uden at lade, som om der findes en skjult redningsmulighed.\n\n**Tal sammen:** Er der forskel på at forvolde et tab og at afvise en handling, som kunne begrænse det?",
+      "tags": [],
+      "x": -1800.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-afvise-valg-1",
+          "label": "Vi fastholder grænsen og anerkender, at alle dermed vil dø.",
+          "target": "redningsbaaden-graense",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-afvise-valg-2",
+          "label": "Vi accepterer, at nogle skal reddes, men kræver en begrundelse for udvælgelsen.",
+          "target": "redningsbaaden-aendre",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-graense",
+      "name": "Et nyt valg: fastholder grænsen og anerkender, at alle dermed vil dø.",
+      "text": "Liv fastholder sit nej. Hun siger ikke, at det er uden konsekvenser. En af de andre spørger, om hun vil bruge sin stemme til at forhindre enhver udvælgelse eller blot nægte selv at deltage. Begge handlinger får betydning for andre.\n\n**Tal sammen:** Hvad er forskellen på en personlig grænse og en regel, man vil kræve af alle?",
+      "tags": [],
+      "x": -2100.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-graense-valg-1",
+          "label": "Vi argumenterer for, at hele gruppen skal afvise udvælgelsen.",
+          "target": "redningsbaaden-graense-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-graense-valg-2",
+          "label": "Vi nægter selv at deltage, men lader de andre afgøre deres valg.",
+          "target": "redningsbaaden-graense-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-graense-slut-1",
+      "name": "Efter valget: argumenterer for, at hele gruppen skal afvise udvælgelsen",
+      "text": "Gruppen følger efter en svær diskussion Livs forslag. Alle bliver, og under præmissen vil alle miste livet. Nogle støtter grænsen; andre mener stadig, at de kunne have reddet nogen. Den fælles beslutning har ikke skabt fælles overbevisning.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": -2250.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-graense-slut-2",
+      "name": "Efter valget: nægter selv at deltage, men lader de andre afgøre deres valg",
+      "text": "De andre går videre med en udvælgelse uden Livs støtte. Hun tilbyder at være blandt dem, der ikke bliver. Hun har bevaret sin egen grænse, men ikke forhindret, at andre bliver udpeget mod deres vilje. Tilbagetrækningen er hverken fuld kontrol eller fravær af ansvar.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": -1950.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-aendre",
+      "name": "Et nyt valg: accepterer, at nogle skal reddes, men kræver en begrundelse for udvælgelsen.",
+      "text": "Liv ændrer sit standpunkt. Hun vil nu begrænse tabet, men mener ikke, at de stærkeste dermed har ret til at bestemme. De andre foreslår enten at lade roevnen afgøre pladserne eller at give alle samme chance ved lodtrækning.\n\n**Tal sammen:** Hvad følger af ønsket om at redde nogle — og hvad følger ikke automatisk?",
+      "tags": [],
+      "x": -1500.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-aendre-valg-1",
+          "label": "Vi støtter roevne som kriterium for at gøre redning mulig.",
+          "target": "redningsbaaden-aendre-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-aendre-valg-2",
+          "label": "Vi støtter lige lodtrækning og accepterer usikkerheden om roevnen.",
+          "target": "redningsbaaden-aendre-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-aendre-slut-1",
+      "name": "Efter valget: støtter roevne som kriterium for at gøre redning mulig",
+      "text": "Syv, der kan holde båden i bevægelse, bliver udpeget. Liv er iblandt dem; Asta er ikke. Kriteriet har forbindelse til overlevelse i fortællingens ramme, men Liv har også selv fordel af det. Det gør begrundelsen vigtigere at undersøge, ikke automatisk sand eller falsk.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": -1650.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-aendre-slut-2",
+      "name": "Efter valget: støtter lige lodtrækning og accepterer usikkerheden om roevnen",
+      "text": "Syv bliver udtrukket. Liv får ingen plads. Lodtrækningen gav alle samme chance, men sikrede ikke, at de udtrukne kan ro båden videre. Liv har accepteret en risiko for selve redningen for ikke på forhånd at give bestemte personer forrang.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": -1350.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-lod",
+      "name": "Lige chance, forskelligt udfald",
+      "text": "»Så tæller vi alle lige,« siger Liv. En erfaren roer spørger, hvad der sker, hvis de syv udtrukne ikke kan holde båden i bevægelse. Asta spørger, om en begrænsning til roere ikke allerede afgør hendes skæbne.\n\nLiv må vælge, om ligheden skal ligge i adgangen til lodtrækningen eller i chancerne mellem dem, der opfylder et krav.\n\n**Tal sammen:** Hvornår er et adgangskrav relevant, og hvornår udelukker det nogen urimeligt?",
+      "tags": [],
+      "x": -600.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-lod-valg-1",
+          "label": "Vi fastholder, at alle deltager på lige vilkår.",
+          "target": "redningsbaaden-alle",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-lod-valg-2",
+          "label": "Vi begrænser lodtrækningen til dem, der kan ro.",
+          "target": "redningsbaaden-krav",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-alle",
+      "name": "Et nyt valg: fastholder, at alle deltager på lige vilkår.",
+      "text": "Alle deltager, og Asta bliver udtrukket. Flere af de syv er udmattede. En roer uden plads foreslår nu at ændre resultatet. Asta spørger, hvad en aftalt chance var værd, hvis hendes navn kun kunne accepteres, når det ikke blev trukket.\n\n**Tal sammen:** Må man ændre en fremgangsmåde efter at have set, hvem den gavner?",
+      "tags": [],
+      "x": -900.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-alle-valg-1",
+          "label": "Vi fastholder resultatet og den risiko, vi accepterede før trækket.",
+          "target": "redningsbaaden-alle-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-alle-valg-2",
+          "label": "Vi foreslår at tilsidesætte resultatet og prioritere roevne.",
+          "target": "redningsbaaden-alle-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-alle-slut-1",
+      "name": "Efter valget: fastholder resultatet og den risiko, vi accepterede før trækket",
+      "text": "Asta beholder sin plads. Den aftalte regel gælder også, da resultatet bliver besværligt. De syvs mulighed for at komme videre er stadig usikker. En retfærdig chance og en vellykket redning er ikke blevet det samme ved at få samme navn.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": -1050.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-alle-slut-2",
+      "name": "Efter valget: foreslår at tilsidesætte resultatet og prioritere roevne",
+      "text": "Gruppen ændrer udvælgelsen, og Asta mister sin plads. Flere roere får plads i stedet. Gruppen øger sin mulighed for at komme videre, men har brudt den procedure, den først bad Asta stole på. Hun accepterer ikke, at det derfor var en lige chance.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": -750.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-krav",
+      "name": "Et nyt valg: begrænser lodtrækningen til dem, der kan ro.",
+      "text": "Asta bliver udelukket før lodtrækningen. Hun siger: »I har ikke trukket lod om mig. I har valgt mig fra.« Liv anerkender forskellen. Blandt roerne bliver Liv udtrukket, mens en person, hun kender godt, ikke får plads.\n\n**Tal sammen:** Hvad sker der med et princip, når det rammer en person, vi holder af?",
+      "tags": [],
+      "x": -300.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-krav-valg-1",
+          "label": "Vi fastholder resultatet også for den, Liv kender.",
+          "target": "redningsbaaden-krav-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-krav-valg-2",
+          "label": "Vi giver Livs plads til den bekendte, som også kan ro.",
+          "target": "redningsbaaden-krav-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-krav-slut-1",
+      "name": "Efter valget: fastholder resultatet også for den, Liv kender",
+      "text": "Liv beholder sin plads uden at kræve en undtagelse for sin bekendte. Reglen mellem roerne bliver anvendt ens. Asta og de andre udelukkede fik dog aldrig samme chance. Lighed inden for en gruppe svarer ikke i sig selv på, hvem der måtte være med.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": -450.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-krav-slut-2",
+      "name": "Efter valget: giver Livs plads til den bekendte, som også kan ro",
+      "text": "Liv afgiver sin plads, og den bekendte overtager den. Roevnen bevares, men relationen får betydning efter en proces, der skulle være upartisk. Klassen må undersøge forskellen mellem at give sin egen plads væk og at kræve en andens plads.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": -150.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-evne",
+      "name": "Evne er ikke værdi",
+      "text": "Liv foreslår at vælge dem, der kan holde båden i bevægelse. Asta spørger, hvem der må vurdere det. »Jeg er udmattet. Jeg er ikke mindre menneske,« siger hun.\n\nDer er flere end syv, der kan ro. Selv hvis roevne accepteres som et relevant krav, afgør det ikke alene, hvilke syv der skal have plads. Liv kan insistere på, at vurderingen kan begrundes, eller overlade den til en erfaren roer.\n\n**Tal sammen:** Hvilken myndighed giver erfaring, når beslutningen også handler om retfærdighed?",
+      "tags": [],
+      "x": 600.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-evne-valg-1",
+          "label": "Vi kræver en åben begrundelse, som de berørte kan svare på.",
+          "target": "redningsbaaden-aaben",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-evne-valg-2",
+          "label": "Vi lader en erfaren roer udpege de syv og kræver en forklaring bagefter.",
+          "target": "redningsbaaden-delegere",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-aaben",
+      "name": "Et nyt valg: kræver en åben begrundelse, som de berørte kan svare på.",
+      "text": "Vurderingen bliver forklaret højt. En passager peger på, at den erfarne roer har regnet sin egen ven blandt de nødvendige, selv om flere kan det samme. Gruppen kan rette listen eller afvise hele vurderingen som utroværdig.\n\n**Tal sammen:** Hvornår kan en fejl rettes inden for en proces, og hvornår undergraver den processen?",
+      "tags": [],
+      "x": 300.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-aaben-valg-1",
+          "label": "Vi retter vurderingen og trækker lod mellem lige egnede.",
+          "target": "redningsbaaden-aaben-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-aaben-valg-2",
+          "label": "Vi afviser vurderingen og støtter lodtrækning blandt alle.",
+          "target": "redningsbaaden-aaben-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-aaben-slut-1",
+      "name": "Efter valget: retter vurderingen og trækker lod mellem lige egnede",
+      "text": "Vennen mister sit sikre fortrin, og syv egnede bliver valgt efter de rettede regler. Indsigelsen har ændret resultatet. De svageste roere er stadig udelukket. En mere upartisk anvendelse løser ikke nødvendigvis spørgsmålet om selve kriteriet.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": 150.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-aaben-slut-2",
+      "name": "Efter valget: afviser vurderingen og støtter lodtrækning blandt alle",
+      "text": "Alle får adgang til lodtrækningen. Gruppen afviser en vurdering, den ikke længere stoler på, men opgiver samtidig sikkerheden for, at de valgte kan ro. Tab af tillid til én vurdering har ført til et nyt princip med sin egen risiko.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": 450.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-delegere",
+      "name": "Et nyt valg: lader en erfaren roer udpege de syv og kræver en forklaring bagefter.",
+      "text": "Roeren udpeger syv, herunder Liv. Asta spørger, om det er for sent at gøre indsigelse. Der er endnu mulighed for at ændre listen. Liv må afgøre, om delegation betød, at andre mistede retten til at blive hørt.\n\n**Tal sammen:** Kan man overdrage en beslutning uden at overdrage alt sit ansvar?",
+      "tags": [],
+      "x": 900.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-delegere-valg-1",
+          "label": "Vi genåbner listen for indsigelser før afgørelsen.",
+          "target": "redningsbaaden-delegere-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-delegere-valg-2",
+          "label": "Vi fastholder delegationen og står selv ved ansvaret for den.",
+          "target": "redningsbaaden-delegere-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-delegere-slut-1",
+      "name": "Efter valget: genåbner listen for indsigelser før afgørelsen",
+      "text": "Listen bliver gennemgået, og en anden roer erstatter én af de udpegede efter en begrundet indsigelse. Liv står stadig på listen. De berørte har fået en stemme, men ikke en vetoret. At blive hørt er en reel forskel uden at være en garanti for at blive reddet.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": 750.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-delegere-slut-2",
+      "name": "Efter valget: fastholder delegationen og står selv ved ansvaret for den",
+      "text": "Listen står ved magt. Liv siger ikke, at det alene var roerens beslutning: hun støttede den måde at vælge på. Asta får en forklaring, men ikke mulighed for at ændre udfaldet. Effektiv afgørelse og medbestemmelse er blevet prioriteret forskelligt.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": 1050.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-frivillig",
+      "name": "Et tilbud under pres",
+      "text": "Asta tilbyder at give afkald. Liv er i tvivl om, hvor frit tilbuddet er, når andre allerede har kaldt Asta en belastning. Der er langt fra nok frivillige til at løse situationen.\n\nAt spørge kan give mennesker indflydelse. Det kan også gøre det svært at sige nej, hvis alle omkring dem venter på et offer.\n\n**Tal sammen:** Hvad skal et nej kunne betyde, før et ja kan kaldes frivilligt?",
+      "tags": [],
+      "x": 1800.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-frivillig-valg-1",
+          "label": "Vi siger, at Asta må trække tilbuddet tilbage uden bebrejdelser.",
+          "target": "redningsbaaden-beskytte",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-frivillig-valg-2",
+          "label": "Vi lader Liv tilbyde sin egen plads uden at kræve, at andre følger hende.",
+          "target": "redningsbaaden-egetoffer",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-beskytte",
+      "name": "Et nyt valg: siger, at Asta må trække tilbuddet tilbage uden bebrejdelser.",
+      "text": "Asta trækker tilbuddet tilbage. Nogle bliver vrede. Liv har lovet plads til et nej, og nu bliver løftet prøvet. Der er stadig ikke nok frivillige, og gruppen må enten vælge på en anden måde eller lade alle blive.\n\n**Tal sammen:** Hvad skylder Liv Asta, efter at hun har opfordret hende til at sige frit fra?",
+      "tags": [],
+      "x": 1500.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-beskytte-valg-1",
+          "label": "Vi forsvarer Astas nej og foreslår samme lodtrækning for alle.",
+          "target": "redningsbaaden-beskytte-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-beskytte-valg-2",
+          "label": "Vi afviser at udvælge nogen med tvang og lader alle blive.",
+          "target": "redningsbaaden-beskytte-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-beskytte-slut-1",
+      "name": "Efter valget: forsvarer Astas nej og foreslår samme lodtrækning for alle",
+      "text": "Asta deltager i lodtrækningen uden straf for at have trukket sit tilbud tilbage. Hun bliver ikke udtrukket. Hendes nej blev respekteret som et nej til at melde sig frivilligt, ikke som et løfte om overlevelse. Den forskel er både vigtig og smertefuld.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": 1350.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-beskytte-slut-2",
+      "name": "Efter valget: afviser at udvælge nogen med tvang og lader alle blive",
+      "text": "Gruppen følger forslaget om ikke at udvælge nogen mod deres vilje. Da der ikke er nok frivillige, bliver alle. Under præmissen vil alle dø. Ingen er gjort til et tvungent offer, men de mulige reddede er heller ikke blevet reddet.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": 1650.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-egetoffer",
+      "name": "Et nyt valg: lader Liv tilbyde sin egen plads uden at kræve, at andre følger hende.",
+      "text": "Liv giver selv afkald. Hendes tilbud får ikke tilstrækkeligt mange til at følge hende. Hun kan ikke afslutte alles dilemma ved at ofre sig selv. De andre beder hende stadig sige, hvilket princip hun mener skal gælde for resten.\n\n**Tal sammen:** Giver et personligt offer større ret til at bestemme, hvad andre bør gøre?",
+      "tags": [],
+      "x": 2100.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "redningsbaaden-egetoffer-valg-1",
+          "label": "Vi støtter roevne for de resterende pladser uden at bruge Livs offer som argument.",
+          "target": "redningsbaaden-egetoffer-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "redningsbaaden-egetoffer-valg-2",
+          "label": "Vi lader de andre vælge fremgangsmåde og fastholder kun Livs eget afkald.",
+          "target": "redningsbaaden-egetoffer-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "redningsbaaden-egetoffer-slut-1",
+      "name": "Efter valget: støtter roevne for de resterende pladser uden at bruge Livs offer som argument",
+      "text": "Syv roere bliver udpeget uden Liv. Hendes eget afkald gør hende ikke til en af dem, der får fordel af kriteriet. Men det besvarer stadig ikke de udelukkedes indsigelse. At en fortaler selv betaler en pris, gør ikke alene et princip retfærdigt.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": 1950.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "redningsbaaden-egetoffer-slut-2",
+      "name": "Efter valget: lader de andre vælge fremgangsmåde og fastholder kun Livs eget afkald",
+      "text": "De andre vælger en begrænset lodtrækning blandt roere. Liv har ikke krævet, at hendes tilbud skulle give hende en afgørende stemme. Hun har heller ikke sikret Asta nogen mulighed. At afstå egen fordel og at beskytte andres ret er forskellige handlinger.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "tags": [
+        "afslutning"
+      ],
+      "x": 2250.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    }
+  ],
+  "notes": "Fiktivt etisk tankeeksperiment. Se lærervejledningen. Kilde: https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+  "stylesheet": "",
+  "script": "",
+  "metadata": {
+    "classroom": true,
+    "collection": "moralske-dilemmaer",
+    "source": {
+      "title": "10 moralske dilemmaer, der udfordrer din samvittighed",
+      "author": "Matilde Hørmand Pallesen",
+      "publisher": "Kristeligt Dagblad",
+      "url": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "dilemma": "Overfyldt redningsbåd"
+    },
+    "adaptation": "Original classroom adaptation; fictional characters, dialogue, later choices and outcomes.",
+    "estimatedMinutes": 30,
+    "decisionsPerRoute": 3,
+    "ifid": "0377F56D-5E88-5BA9-9C8A-6B917CDF88B6"
+  }
+}

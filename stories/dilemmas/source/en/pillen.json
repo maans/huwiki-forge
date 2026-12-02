@@ -1,0 +1,594 @@
+{
+  "schema": "forge-story-1",
+  "id": "dilemma-pillen-en",
+  "title": "The Last Pill",
+  "author": "TiddlyWiki Forge",
+  "description": "What could justify giving one person the chance to live when both have equally much at stake?",
+  "language": "en",
+  "mode": "forge",
+  "format": "Forge",
+  "formatVersion": "1.0.0",
+  "start": "pillen-start",
+  "variables": {},
+  "passages": [
+    {
+      "id": "pillen-start",
+      "name": "The Last Pill",
+      "text": "You choose for Noor. She and her friend Emil are stranded on an island and both are fatally ill. Their bag contains one antibiotic pill. In this fictional thought experiment it will certainly save exactly one of them. Sharing it helps neither, and other help cannot arrive in time. These are the story’s rules, not a description of how medicine works.\n\nNoor and Emil are equally ill. Neither has a better chance of surviving with the pill. Both have people they miss. Emil places the tin between them. “I want to go home,” he says. Noor wants the same. They have time to talk, but talking cannot create another pill.\n\n**Talk together:** What could justify giving one person the chance to live when both have equally much at stake?",
+      "tags": [],
+      "x": 0,
+      "y": 0,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-start-valg-1",
+          "label": "We say that Noor wants to take the pill herself.",
+          "target": "pillen-eget",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-start-valg-2",
+          "label": "We offer Emil the pill.",
+          "target": "pillen-give",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-start-valg-3",
+          "label": "We propose equal chances through a draw.",
+          "target": "pillen-lod",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-start-valg-4",
+          "label": "We let both describe what they hope to return home to.",
+          "target": "pillen-grunde",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-eget",
+      "name": "Wanting your own life",
+      "text": "Noor says aloud that she wants to live. Emil replies, “So do I. Why should your wish decide over mine?” He does not shout, but neither does he move the tin towards her.\n\nNoor can stand by her wish without claiming her life is worth more. She can also change the procedure because Emil’s objection shows that her wish is not a shared justification.\n\n**Talk together:** Is an understandable wish also a sufficient reason to decide?",
+      "tags": [],
+      "x": -1800.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-eget-valg-1",
+          "label": "We maintain the wish and let Emil respond without calling his response selfish.",
+          "target": "pillen-fastholde",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-eget-valg-2",
+          "label": "We propose an equal draw instead of claiming priority.",
+          "target": "pillen-skifte",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-fastholde",
+      "name": "A further choice: maintain the wish and let Emil respond without calling his response selfish.",
+      "text": "Noor maintains that she wants the pill. Emil clearly says he does not consent. She can still choose to take it, but cannot describe that as an agreement. The tin still lies between them.\n\n**Talk together:** What does Emil’s refusal mean for what Noor does next?",
+      "tags": [],
+      "x": -2100.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-fastholde-valg-1",
+          "label": "We take the pill and acknowledge that Emil did not consent.",
+          "target": "pillen-fastholde-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-fastholde-valg-2",
+          "label": "We give up the priority and give Emil the pill.",
+          "target": "pillen-fastholde-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-fastholde-slut-1",
+      "name": "After the choice: take the pill and acknowledge that Emil did not consent",
+      "text": "Noor takes the pill. Under the story’s assumptions her life is saved and Emil’s is not. She has acted on her own wish without turning his silence into agreement. Describing the decision honestly does not undo what she has decided for him.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -2250.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-fastholde-slut-2",
+      "name": "After the choice: give up the priority and give Emil the pill",
+      "text": "Noor gives Emil the pill. She changes her decision after his objection, while saying that she still wanted to live. Emil is saved. Noor does not have to stop wanting her own life for her decision to give it up to be real.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -1950.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-skifte",
+      "name": "A further choice: propose an equal draw instead of claiming priority.",
+      "text": "Emil accepts the draw. They agree on equal chances and that the result will stand. Noor wins. Emil now asks her to reconsider. Their agreement was real; so is the fear after the result.\n\n**Talk together:** What can an agreement require when its weight is felt only afterwards?",
+      "tags": [],
+      "x": -1500.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-skifte-valg-1",
+          "label": "We follow the agreed draw and take the pill.",
+          "target": "pillen-skifte-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-skifte-valg-2",
+          "label": "We give up the result and give Emil the pill.",
+          "target": "pillen-skifte-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-skifte-slut-1",
+      "name": "After the choice: follow the agreed draw and take the pill",
+      "text": "Noor follows the result. Emil does not receive the pill despite asking for it. They had equal chances before the draw; afterwards their situations are entirely different. The procedure can be explained, but it does not reduce Emil’s loss.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -1650.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-skifte-slut-2",
+      "name": "After the choice: give up the result and give Emil the pill",
+      "text": "Noor gives her winning chance to Emil. He is saved because of her new decision, not because he won the draw. She can choose to give up her chance; that does not mean every person who loses can demand a new decision.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -1350.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-give",
+      "name": "An offer with a cost",
+      "text": "“You can have it,” Noor says. Emil asks whether she means it or thinks a good friend is supposed to say that. Noor is afraid. The offer is no less serious because she spoke the words herself.\n\nEmil does not want to accept an answer she has had no chance to reconsider. Nor does he want to dismiss her choice merely because it is painful.\n\n**Talk together:** How can Emil respect the offer without pressuring Noor to maintain it?",
+      "tags": [],
+      "x": -600.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-give-valg-1",
+          "label": "We confirm the offer after naming its cost aloud.",
+          "target": "pillen-bekraefte",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-give-valg-2",
+          "label": "We withdraw the offer and say Noor cannot stand by it.",
+          "target": "pillen-traekke",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-bekraefte",
+      "name": "A further choice: confirm the offer after naming its cost aloud.",
+      "text": "Noor says she understands that she will lose her own life if Emil receives the pill. She does not want to be portrayed as fearless. Emil asks whether she wants him to do anything afterwards.\n\n**Talk together:** Which wishes can you pass on without making another person’s life a debt?",
+      "tags": [],
+      "x": -900.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-bekraefte-valg-1",
+          "label": "We ask Emil to tell the truth about the decision, including Noor’s fear.",
+          "target": "pillen-bekraefte-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-bekraefte-valg-2",
+          "label": "We give the pill without asking for a promise.",
+          "target": "pillen-bekraefte-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-bekraefte-slut-1",
+      "name": "After the choice: ask Emil to tell the truth about the decision, including Noor’s fear",
+      "text": "Emil takes the pill and promises to say that Noor was both afraid and chose freely to give it. He receives a wish for an honest account, not a fixed role of endless gratitude. He still cannot control how others will understand her choice.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -1050.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-bekraefte-slut-2",
+      "name": "After the choice: give the pill without asking for a promise",
+      "text": "Emil takes the pill without making a promise about his later life. Noor wants him to live it as his own. That does not remove his grief or sense of debt, but she has not made a particular future a condition of the gift.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -750.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-traekke",
+      "name": "A further choice: withdraw the offer and say Noor cannot stand by it.",
+      "text": "Emil falls silent when Noor withdraws the offer. He had already imagined going home. She has not given him the pill, but her words have changed his expectation. They again have no shared decision.\n\n**Talk together:** What do you owe someone when withdrawing a serious offer?",
+      "tags": [],
+      "x": -300.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-traekke-valg-1",
+          "label": "We take the pill and acknowledge breaking an expectation.",
+          "target": "pillen-traekke-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-traekke-valg-2",
+          "label": "We reconsider once more and give Emil the pill without demanding forgiveness.",
+          "target": "pillen-traekke-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-traekke-slut-1",
+      "name": "After the choice: take the pill and acknowledge breaking an expectation",
+      "text": "Noor takes the pill. She is saved and cannot fulfil the offer Emil first heard. She does not call his disappointment unreasonable. Her ability to reconsider and his experience of betrayal remain two different questions.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -450.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-traekke-slut-2",
+      "name": "After the choice: reconsider once more and give Emil the pill without demanding forgiveness",
+      "text": "Emil receives the pill. Noor now gives it after experiencing that she could withdraw the offer. She does not ask him to call the process easy or forgive her immediately. The final gift does not erase the fear they both experienced.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": -150.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-lod",
+      "name": "An equal chance",
+      "text": "Emil asks whether chance is justice or merely a way to avoid choosing. Noor replies that they have no reason to rank one life above the other. But she cannot make his participation voluntary on her own.\n\nThey can agree on rules before knowing the result or first make room for either person to reject the procedure.\n\n**Talk together:** What makes a draw more than mere chance?",
+      "tags": [],
+      "x": 600.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-lod-valg-1",
+          "label": "We agree on binding rules that both accept before the draw.",
+          "target": "pillen-regler",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-lod-valg-2",
+          "label": "We first ask whether Emil will accept a draw at all.",
+          "target": "pillen-samtykke",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-regler",
+      "name": "A further choice: agree on binding rules that both accept before the draw.",
+      "text": "Both accept one equal draw. Emil wins. Only now does Noor feel how much she had hoped the procedure would save her. Emil asks whether she still accepts the result.\n\n**Talk together:** Should a rule be judged differently once we know whom it benefits?",
+      "tags": [],
+      "x": 300.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-regler-valg-1",
+          "label": "We accept the result and give Emil the pill.",
+          "target": "pillen-regler-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-regler-valg-2",
+          "label": "We ask Emil to give up his winning chance voluntarily.",
+          "target": "pillen-regler-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-regler-slut-1",
+      "name": "After the choice: accept the result and give Emil the pill",
+      "text": "Emil receives the pill under the agreed rule. Noor maintains her reasoning even when the outcome harms her. That shows consistency between her rule and action, but does not prove that every serious allocation should be decided by lot.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 150.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-regler-slut-2",
+      "name": "After the choice: ask Emil to give up his winning chance voluntarily",
+      "text": "Emil declines to give up his chance and takes the pill under their agreement. Noor has voiced her fear, but her appeal has also placed new pressure on the winner. Being allowed to ask did not entitle her to the answer she wanted.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 450.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-samtykke",
+      "name": "A further choice: first ask whether Emil will accept a draw at all.",
+      "text": "Emil says no. He would rather make a decision himself than leave it to chance. He offers Noor the pill. Now Noor must consider whether the offer is a free choice or an escape from an unbearable decision.\n\n**Talk together:** Can you respect a choice you would not have made yourself?",
+      "tags": [],
+      "x": 900.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-samtykke-valg-1",
+          "label": "We ask once more and accept when Emil confirms his offer.",
+          "target": "pillen-samtykke-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-samtykke-valg-2",
+          "label": "We refuse to receive it and instead give Emil the pill.",
+          "target": "pillen-samtykke-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-samtykke-slut-1",
+      "name": "After the choice: ask once more and accept when Emil confirms his offer",
+      "text": "Noor accepts after Emil confirms. His decision is respected, but he has still chosen within a terrible situation. She can acknowledge his agency without calling the situation free of pressure.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 750.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-samtykke-slut-2",
+      "name": "After the choice: refuse to receive it and instead give Emil the pill",
+      "text": "Noor gives up the pill to Emil, who finally accepts. His first offer does not decide the outcome. She wants to protect him, but has also placed her own sacrifice above what he wished to do for her. Both have tried to decide for the other through care.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1050.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-grunde",
+      "name": "Lives that cannot be added up",
+      "text": "Emil describes his father. Noor describes her sister and plans she has never spoken aloud. When they finish, neither can add the stories up into a ranking.\n\nTalking can show what is at stake. It can also become a competition over who can make their life sound most persuasive to the other.\n\n**Talk together:** What knowledge helps us understand a life without putting a price on it?",
+      "tags": [],
+      "x": 1800.0,
+      "y": 300,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-grunde-valg-1",
+          "label": "We say their relationships should be heard but not counted as points.",
+          "target": "pillen-naerhed",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-grunde-valg-2",
+          "label": "We examine whether particular responsibilities should give someone priority.",
+          "target": "pillen-ansvar",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-naerhed",
+      "name": "A further choice: say their relationships should be heard but not counted as points.",
+      "text": "Noor and Emil refuse to count relatives or future plans. This sets a boundary for their arguments, but names no recipient. Emil asks Noor whether she will make the final decision herself and acknowledge it as hers.\n\n**Talk together:** Can you take responsibility without claiming your decision follows from a neutral calculation?",
+      "tags": [],
+      "x": 1500.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-naerhed-valg-1",
+          "label": "We choose Noor and say this does not make her life more valuable.",
+          "target": "pillen-naerhed-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-naerhed-valg-2",
+          "label": "We choose Emil without ranking his relationships above Noor’s.",
+          "target": "pillen-naerhed-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-naerhed-slut-1",
+      "name": "After the choice: choose Noor and say this does not make her life more valuable",
+      "text": "Noor takes the pill. She can say both lives were equally valuable to the people living them and that she nevertheless chose her own. She has not dissolved the conflict through calculation. Taking responsibility here means leaving it visible.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1350.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-naerhed-slut-2",
+      "name": "After the choice: choose Emil without ranking his relationships above Noor’s",
+      "text": "Emil receives the pill. Noor explains this through what she chooses to give, not by saying her sister or her plans count for less. Her decision allocates the chance to live; it need not also be a verdict on the value of their lives.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1650.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-ansvar",
+      "name": "A further choice: examine whether particular responsibilities should give someone priority.",
+      "text": "Emil explains that his father depends on his help. Noor has no comparable caring responsibility. She sees a reason concerning a third person’s loss, but fears this could make people without dependants less entitled to live.\n\n**Talk together:** When is concern for others relevant without becoming a measure of human worth?",
+      "tags": [],
+      "x": 2100.0,
+      "y": 600,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "pillen-ansvar-valg-1",
+          "label": "We give Emil the pill because of his particular caring responsibility.",
+          "target": "pillen-ansvar-slut-1",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "pillen-ansvar-valg-2",
+          "label": "We reject priority on that basis and choose Noor.",
+          "target": "pillen-ansvar-slut-2",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "pillen-ansvar-slut-1",
+      "name": "After the choice: give Emil the pill because of his particular caring responsibility",
+      "text": "Emil receives the pill. Noor has considered a particular person who would also be affected, not Emil’s status or income. Nevertheless, they have given a difference between their lives decisive weight. The class must examine whether this reason could be defended as a rule for others.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1950.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "pillen-ansvar-slut-2",
+      "name": "After the choice: reject priority on that basis and choose Noor",
+      "text": "Noor takes the pill. Emil’s caring responsibility did not give him priority, but rejecting that particular argument did not automatically give Noor a stronger claim. She must explain both why she rejected the argument and why she received the chance herself.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 2250.0,
+      "y": 900,
+      "ending": true,
+      "image": "",
+      "choices": []
+    }
+  ],
+  "notes": "Fictional ethical thought experiment. See teacher guide. Source: https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+  "stylesheet": "",
+  "script": "",
+  "metadata": {
+    "classroom": true,
+    "collection": "moralske-dilemmaer",
+    "source": {
+      "title": "10 moralske dilemmaer, der udfordrer din samvittighed",
+      "author": "Matilde Hørmand Pallesen",
+      "publisher": "Kristeligt Dagblad",
+      "url": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "dilemma": "Dødelig sygdom"
+    },
+    "adaptation": "Original classroom adaptation; fictional characters, dialogue, later choices and outcomes.",
+    "estimatedMinutes": 30,
+    "decisionsPerRoute": 3,
+    "ifid": "3243985D-193B-5B8E-BAB4-C9B0CAB403F9",
+    "translationOf": "dilemma-pillen"
+  }
+}
