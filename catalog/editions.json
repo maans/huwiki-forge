@@ -639,6 +639,66 @@
         "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
       },
       "status": "test"
+    },
+    {
+      "id": "twister-dilemma-vagten",
+      "name": "Twister · Under vagtens tvang",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-vagten/manifest.json",
+      "description": "Open this illustrated Danish classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "Under vagtens tvang",
+        "headingEn": "Under vagtens tvang",
+        "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
+    },
+    {
+      "id": "twister-dilemma-vagten-en",
+      "name": "Twister · Under the Guard’s Coercion",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-vagten-en/manifest.json",
+      "description": "Open this illustrated English classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "Under the Guard’s Coercion",
+        "headingEn": "Under the Guard’s Coercion",
+        "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
+    },
+    {
+      "id": "twister-dilemma-doedshjaelp",
+      "name": "Twister · Et ønske, et ansvar",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-doedshjaelp/manifest.json",
+      "description": "Open this illustrated Danish classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "Et ønske, et ansvar",
+        "headingEn": "Et ønske, et ansvar",
+        "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
+    },
+    {
+      "id": "twister-dilemma-doedshjaelp-en",
+      "name": "Twister · A Wish, a Responsibility",
+      "version": "0.1.0",
+      "manifest": "../editions/twister-dilemma-doedshjaelp-en/manifest.json",
+      "description": "Open this illustrated English classroom story directly in the complete Twister writing studio.",
+      "home": {
+        "hidden": true,
+        "headingDa": "A Wish, a Responsibility",
+        "headingEn": "A Wish, a Responsibility",
+        "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+      },
+      "status": "test"
     }
   ],
   "plugins": [

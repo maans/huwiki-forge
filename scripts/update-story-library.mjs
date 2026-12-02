@@ -13,6 +13,8 @@ export const examples=[
   ['vennen','Min ven søger jobbet','My Friend Wants the Job'],
   ['ulykken','På vej til ulykken','On the Way to the Accident'],
   ['robin-hood','Robin Hood – pengenes pris','Robin Hood – The Price of a Gift'],
+  ["doedshjaelp", "Et ønske, et ansvar", "A Wish, a Responsibility"],
+  ["vagten", "Under vagtens tvang", "Under the Guard’s Coercion"],
   ["dommeren", "Dommen og datteren", "The Verdict and the Daughter"],
   ["laegen", "Den sjette patient", "The Sixth Patient"],
   ["redningsbaaden", "Hvem bliver i båden?", "Who Stays in the Boat?"],

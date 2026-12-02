@@ -2,7 +2,7 @@
 
 [Dansk samling](https://forge.xn--mns-ula.dk/stories/dilemmas/) · [Dansk lærervejledning](https://forge.xn--mns-ula.dk/stories/dilemmas/vejledning.html) · [English collection](https://forge.xn--mns-ula.dk/stories/dilemmas/en/) · [English teacher guide](https://forge.xn--mns-ula.dk/stories/dilemmas/en/guide.html)
 
-Otte illustrerede historier på dansk og engelsk til en fælles tavle eller mindre grupper. Eleverne læser, drøfter og vælger sammen. Hvert forløb indeholder tre eller fire beslutninger. Afspillerens **Tilbage** og **Prøv et andet valg** genåbner faktiske tidligere valg; en alternativ vej erstatter den tidligere fremtid.
+Ti illustrerede historier på dansk og engelsk til en fælles tavle eller mindre grupper. Eleverne læser, drøfter og vælger sammen. Hvert forløb indeholder tre eller fire beslutninger. Afspillerens **Tilbage** og **Prøv et andet valg** genåbner faktiske tidligere valg; en alternativ vej erstatter den tidligere fremtid.
 
 | Historie | Scener | Afslutninger | Mulige forløb |
 | --- | ---: | ---: | ---: |
@@ -14,8 +14,10 @@ Otte illustrerede historier på dansk og engelsk til en fælles tavle eller mind
 | Hvem bliver i båden? | 29 | 16 | 16 |
 | Den sjette patient | 29 | 16 | 16 |
 | Dommen og datteren | 29 | 16 | 16 |
+| Under vagtens tvang | 29 | 16 | 16 |
+| Et ønske, et ansvar | 29 | 16 | 16 |
 
-De engelske udgaver hedder **The Extra 5,000 Kroner**, **My Friend Wants the Job**, **On the Way to the Accident**, **Robin Hood – The Price of a Gift**, **The Last Pill**, **Who Stays in the Boat?**, **The Sixth Patient** og **The Verdict and the Daughter**. Hver oversættelse bevarer originalens scene- og valgstruktur, udfald, danske ramme og beløb. Den har sit eget projekt-ID og IFID samt `metadata.translationOf`, så begge sprog kan redigeres og gemmes side om side. Antallene i tabellen gælder for hver sprogudgave.
+De engelske udgaver hedder **The Extra 5,000 Kroner**, **My Friend Wants the Job**, **On the Way to the Accident**, **Robin Hood – The Price of a Gift**, **The Last Pill**, **Who Stays in the Boat?**, **The Sixth Patient**, **The Verdict and the Daughter**, **Under the Guard’s Coercion** og **A Wish, a Responsibility**. Hver oversættelse bevarer originalens scene- og valgstruktur, udfald, danske ramme og beløb. Den har sit eget projekt-ID og IFID samt `metadata.translationOf`, så begge sprog kan redigeres og gemmes side om side. Antallene i tabellen gælder for hver sprogudgave.
 
 Alle første scener har fire muligheder. Senere valg har to eller tre. Ingen point, tidsfrister eller automatisk videregang. Browserens indstilling for reduceret bevægelse respekteres automatisk. Tekst og valgkort bevæger sig ikke.
 
@@ -44,3 +46,20 @@ node scripts/build-forge-plugin-library.mjs
 `build-story-dilemmas.mjs --check` kontrollerer de genererede projektfiler, tiddlers, læsere, forsider og lærervejledninger på begge sprog mod de indtjekkede kilder. Det deler model, publiceringskode og læser med Twisters forhåndsvisning og HTML-eksport. Det henter ingen eksterne ressourcer.
 
 De fokuserede tests `story-dilemmas.test.mjs` gennemspiller samtlige ruter med den faktiske sessionmotor, kontrollerer tilbagegang, forskellig konsekvenstekst, import og de genererede HTML-filer. `story-classroom-reader.test.mjs` kontrollerer klassevisning, reduceret bevægelse, fuldskærms-API, tilstandsgenoprettelse og adskillelse fra almindelige native historier. DOM-tests kræver jsdom 26.1.0 via `FORGE_STORY_DOM_MODULE`; det er et testværktøj og følger ikke med udgivelsen.
+
+## Alle ti dilemmaer fra kilden
+
+| Nr. i kilden | Kildens titel | Dansk bearbejdning | English adaptation |
+|---|---|---|---|
+| 1 | Lægens dilemma | Den sjette patient | The Sixth Patient |
+| 2 | Returneringen | De ekstra 5.000 kroner | The Extra 5,000 Kroner |
+| 3 | Vagten i koncentrationslejren | Under vagtens tvang | Under the Guard’s Coercion |
+| 4 | Venskaber og forpligtelser | Min ven søger jobbet | My Friend Wants the Job |
+| 5 | Dødelig sygdom | Den sidste pille | The Last Pill |
+| 6 | Robin Hood | Robin Hood – pengenes pris | Robin Hood – The Price of a Gift |
+| 7 | Aktiv dødshjælp | Et ønske, et ansvar | A Wish, a Responsibility |
+| 8 | Overfyldt redningsbåd | Hvem bliver i båden? | Who Stays in the Boat? |
+| 9 | Redderens onkel | På vej til ulykken | On the Way to the Accident |
+| 10 | Dommerens kidnappede datter | Dommen og datteren | The Verdict and the Daughter |
+
+Lejr- og dødshjælpsfortællingerne er til ældre elever og kræver lærerens vurdering af gruppen. Lejrfortællingen læses som tredjepersonsanalyse, aldrig som simulation. Dødshjælpsfortællingen handler om samtale og etiske forpligtelser, uden metoder eller udførelse. De særskilte vejledninger beskriver præcis, hvad der kommer fra kilden, og hvad der er tilføjet.

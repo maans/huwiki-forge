@@ -1,6 +1,6 @@
 # Illustrationer til Dilemmaer til klassen
 
-De otte illustrationer er genereret med OpenAI image generation til denne samling. De fremstiller fiktive situationer og personer. Ingen fotografier fra kildeartiklen er brugt. Originale billedudgaver er bevaret i produktionens billedarkiv; webudgaverne er kodet som WebP (kvalitet 90) uden beskæring.
+De ti illustrationer er genereret med OpenAI image generation til denne samling. De fremstiller fiktive situationer og personer. Ingen fotografier fra kildeartiklen er brugt. Originale billedudgaver er bevaret i produktionens billedarkiv; webudgaverne er kodet som WebP (kvalitet 90) uden beskæring.
 
 ## Fælles udtryk
 
@@ -55,3 +55,11 @@ Prompt, redningsbaaden: Wide 16:9 painted gouache editorial illustration, subtle
 ## Dommen og datteren / The Verdict and the Daughter
 
 `dommeren.webp` is original AI-generated artwork made for these classroom editions on 2 December 2026. A fictional judge considers a note beside a framed family drawing; an empty courtroom is visible behind him. No child in danger, violence or readable text. Warm ochre/cream gouache with petrol shadows, thoughtful rather than sensational. Generated with the built-in image tool; original `exec-48a842cf-c786-41ff-9fff-6b6172293072.png`, encoded without cropping as 1672×941 WebP, quality 78. Shared between both languages and embedded in offline publications.
+
+## Under vagtens tvang / Under the Guard’s Coercion
+
+`vagten.webp` is an original AI-generated fictional illustration, not an archival image or reconstruction of a named camp/person. A dignified adult prisoner in a bare barracks doorway, muted grey-blue/petrol gouache, with no execution, weapons, injuries, insignia or readable text. Built-in image tool, 2 December 2026; original `exec-1208fc89-02c5-4163-b129-5090e8e8d492.png`. Encoded without cropping as 1672×941 WebP, quality 78; embedded in both language editions for offline use.
+
+## Et ønske, et ansvar / A Wish, a Responsibility
+
+`doedshjaelp.webp` is original AI-generated artwork of two fictional adult spouses talking at equal eye level in a sitting room. Warm subdued gouache with petrol shadows, no medicines, equipment, harmful objects, injury or idealised depiction of death. Built-in image tool, 2 December 2026; original `exec-f3857769-6954-436f-93a2-412a02f50bc5.png`. Encoded without cropping as 1672×941 WebP, quality 78; embedded in both language editions for offline use.

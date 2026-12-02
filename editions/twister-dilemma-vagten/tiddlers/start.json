@@ -1,0 +1,39 @@
+[
+  {
+    "title": "$:/SiteTitle",
+    "text": "Twister · Under vagtens tvang"
+  },
+  {
+    "title": "$:/SiteSubtitle",
+    "text": "Historier med valg · Stories with choices"
+  },
+  {
+    "title": "$:/DefaultTiddlers",
+    "text": "[[Twister · Redigér historien]]"
+  },
+  {
+    "title": "$:/theme",
+    "text": "$:/themes/huwiki/modern"
+  },
+  {
+    "title": "$:/state/sidebar",
+    "text": "no"
+  },
+  {
+    "title": "$:/themes/tiddlywiki/vanilla/metrics/storyleft",
+    "text": "24px"
+  },
+  {
+    "title": "$:/themes/tiddlywiki/vanilla/metrics/storyright",
+    "text": "24px"
+  },
+  {
+    "title": "$:/themes/tiddlywiki/vanilla/metrics/tiddlerwidth",
+    "text": "1280px"
+  },
+  {
+    "title": "Twister · Redigér historien",
+    "type": "text/vnd.tiddlywiki",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\n<div class=\"twister-example-intro\"><p>Redigér historien her. Vælg <strong>Flere muligheder → Gem wiki</strong> for at beholde hele wikien med dine ændringer.</p></div>\n\n<%else%>\n\n<div class=\"twister-example-intro\"><p>Edit the story here. Choose <strong>More options → Save wiki</strong> to keep the whole wiki with your changes.</p></div>\n\n<%endif%>\n\n<$forge-story-studio story=\"dilemma-vagten\"/>"
+  }
+]

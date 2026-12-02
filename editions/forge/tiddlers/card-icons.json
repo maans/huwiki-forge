@@ -203,5 +203,25 @@
     "title": "$:/huwiki/forge/card-icon/twister-dilemma-dommeren-en",
     "type": "text/vnd.tiddlywiki",
     "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/twister-dilemma-vagten",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/twister-dilemma-vagten-en",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/twister-dilemma-doedshjaelp",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/twister-dilemma-doedshjaelp-en",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
   }
 ]

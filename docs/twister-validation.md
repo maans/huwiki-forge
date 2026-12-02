@@ -1,5 +1,17 @@
 # Twister integration validation
 
+## Complete ten-dilemma collection · 2 December 2026
+
+Added **Under vagtens tvang / Under the Guard’s Coercion** and **Et ønske, et ansvar / A Wish, a Responsibility**, adapting source dilemmas 3 and 7. All ten source premises now have independent Danish and English adaptations, classroom library entries, teacher guides, embedded original artwork and complete editing editions. Each new language project has 29 scenes, 16 endings and 16 routes of three decisions. The README maps all ten source titles to their adaptations.
+
+The guard story retains the prisoner/father as protagonist and the guard’s certain threat against his other son. It omits the execution mechanism, explicitly assigns responsibility for the abuse to the guard and is framed as third-person analysis rather than roleplay. Its final choices concern testimony, grief and responsibility after the coerced event. Characters, adult ages and conversations are inventions, not historical testimony; the illustration is explicitly non-archival. The guide links USHMM’s recommendations against simulations and distinguishes the thought experiment from source-based history teaching.
+
+The assisted-dying story retains the spouse’s incurable illness, persistent pain, request and the source’s fictional illegality premise. Its branches end at conversation, ethical commitments and relational consequences, with no methods or implementation. Understanding, listening, a moral position and personal promises remain distinct. Neither professional support nor any other branch guarantees cure, full relief or a predetermined moral answer. Both sensitive guides target older students, provide an alternative to participation and avoid personal disclosures or enactments.
+
+The focused run covered 224 tests with no skips: 222 passed initially; two library tests assumed The Basics of TBC remained on the first page. They now use the existing search, and the complete 24-test library UI recheck passes. All twenty classroom editing editions pass composition, native language and whole-wiki save/reopen checks. Every story route and bilingual graph passes. Isolated Chrome checks pass for all four new readers and editors, including Back, alternative endings, guide anchors, 390px mobile layout and preserving local draft text during native language switching. Screenshots were inspected. Physical iPad behavior was not tested.
+
+Story Formats, catalogue snapshot, classroom publications, Story Studio, pinned imports, Forge homepage and InstantWiki rebuild checks pass. Shared runtime mechanics are unchanged; only collection membership, copy and bundled content grow.
+
 ## Doctor and judge classroom additions · 2 December 2026
 
 Added **Den sjette patient / The Sixth Patient** and **Dommen og datteren / The Verdict and the Daughter**, adapting source dilemmas 1 and 10. Each language edition has 29 scenes, 16 independent endings and 16 three-decision routes. The eight-story collection has sixteen distinct editable language projects.

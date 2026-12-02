@@ -383,6 +383,46 @@
         "name": "Twister · The Verdict and the Daughter",
         "description": "Open the English story for editing and save the complete Twister wiki with your changes."
       }
+    },
+    "twister-dilemma-vagten": {
+      "da": {
+        "name": "Twister · Under vagtens tvang",
+        "description": "Åbn historien til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · Under vagtens tvang",
+        "description": "Open the story for editing and save the complete Twister wiki with your changes."
+      }
+    },
+    "twister-dilemma-vagten-en": {
+      "da": {
+        "name": "Twister · Under the Guard’s Coercion",
+        "description": "Åbn den engelske historie til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · Under the Guard’s Coercion",
+        "description": "Open the English story for editing and save the complete Twister wiki with your changes."
+      }
+    },
+    "twister-dilemma-doedshjaelp": {
+      "da": {
+        "name": "Twister · Et ønske, et ansvar",
+        "description": "Åbn historien til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · Et ønske, et ansvar",
+        "description": "Open the story for editing and save the complete Twister wiki with your changes."
+      }
+    },
+    "twister-dilemma-doedshjaelp-en": {
+      "da": {
+        "name": "Twister · A Wish, a Responsibility",
+        "description": "Åbn den engelske historie til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · A Wish, a Responsibility",
+        "description": "Open the English story for editing and save the complete Twister wiki with your changes."
+      }
     }
   },
   "packages": {

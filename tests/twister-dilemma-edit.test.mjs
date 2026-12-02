@@ -20,7 +20,9 @@ const samples=[
  {slug:'pillen',name:'Den sidste pille',english:'The Last Pill',theme:'teal'},
  {slug:'redningsbaaden',name:'Hvem bliver i båden?',english:'Who Stays in the Boat?',theme:'blue'},
  {slug:'laegen',name:'Den sjette patient',english:'The Sixth Patient',theme:'teal'},
- {slug:'dommeren',name:'Dommen og datteren',english:'The Verdict and the Daughter',theme:'amber'}
+ {slug:'dommeren',name:'Dommen og datteren',english:'The Verdict and the Daughter',theme:'amber'},
+ {slug:'vagten',name:'Under vagtens tvang',english:'Under the Guard’s Coercion',theme:'blue'},
+ {slug:'doedshjaelp',name:'Et ønske, et ansvar',english:'A Wish, a Responsibility',theme:'teal'}
 ].flatMap(sample=>['da','en'].map(language=>({
  ...sample,language,name:language==='en'?sample.english:sample.name,
  path:(language==='en'?'en/':'')+sample.slug,

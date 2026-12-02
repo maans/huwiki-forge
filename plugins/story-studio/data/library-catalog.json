@@ -120,6 +120,58 @@
       "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
     },
     {
+      "id": "example:dilemma-doedshjaelp",
+      "source": "example",
+      "example": "dilemma-doedshjaelp",
+      "title": "Et ønske, et ansvar",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/dilemmas/doedshjaelp/",
+      "sourceUrl": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "system": "Forge",
+      "language": "da",
+      "license": "MIT (ny tekst og forgreninger)",
+      "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
+    },
+    {
+      "id": "example:dilemma-doedshjaelp-en",
+      "source": "example",
+      "example": "dilemma-doedshjaelp-en",
+      "title": "A Wish, a Responsibility",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/dilemmas/en/doedshjaelp/",
+      "sourceUrl": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "system": "Forge",
+      "language": "en",
+      "license": "MIT (new text and branching)",
+      "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
+    },
+    {
+      "id": "example:dilemma-vagten",
+      "source": "example",
+      "example": "dilemma-vagten",
+      "title": "Under vagtens tvang",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/dilemmas/vagten/",
+      "sourceUrl": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "system": "Forge",
+      "language": "da",
+      "license": "MIT (ny tekst og forgreninger)",
+      "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
+    },
+    {
+      "id": "example:dilemma-vagten-en",
+      "source": "example",
+      "example": "dilemma-vagten-en",
+      "title": "Under the Guard’s Coercion",
+      "author": "TiddlyWiki Forge",
+      "url": "https://forge.xn--mns-ula.dk/stories/dilemmas/en/vagten/",
+      "sourceUrl": "https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed",
+      "system": "Forge",
+      "language": "en",
+      "license": "MIT (new text and branching)",
+      "licenseUrl": "https://forge.xn--mns-ula.dk/stories/dilemmas/LICENSE.txt"
+    },
+    {
       "id": "example:dilemma-dommeren",
       "source": "example",
       "example": "dilemma-dommeren",
