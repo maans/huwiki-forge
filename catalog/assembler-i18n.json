@@ -283,6 +283,26 @@
         "name": "Twister · On the Way to the Accident",
         "description": "Open the English story for editing and save the complete Twister wiki with your changes."
       }
+    },
+    "twister-dilemma-robin-hood": {
+      "da": {
+        "name": "Twister · Robin Hood – pengenes pris",
+        "description": "Åbn historien til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · Robin Hood – pengenes pris",
+        "description": "Open the story for editing and save the complete Twister wiki with your changes."
+      }
+    },
+    "twister-dilemma-robin-hood-en": {
+      "da": {
+        "name": "Twister · Robin Hood – The Price of a Gift",
+        "description": "Åbn den engelske historie til redigering, og gem hele Twister-wikien med dine ændringer."
+      },
+      "en": {
+        "name": "Twister · Robin Hood – The Price of a Gift",
+        "description": "Open the English story for editing and save the complete Twister wiki with your changes."
+      }
     }
   },
   "packages": {
