@@ -16,7 +16,7 @@ The start page offers **Write a story** and **Try a story**. The short example o
 4. Open **Write → Story map** to inspect the branches. Drag scenes to arrange them; click a scene to edit it. Use **Try** to follow the choices. In the native reader, **Back** also restores the preceding values, and **Restart** returns to the beginning.
 5. In **Share**, resolve any errors and choose **View reader edition** to read directly in the browser, including **Full screen**. **Download HTML file** separately saves a reader copy. Share that file or host it as a static page. Use **Save wiki** to keep your editable writing workspace.
 
-The UI follows TiddlyWiki's language. Initial story selection prefers a story matching that language; a story you select yourself stays selected. Changes in the workspace are recorded in the open wiki. They are not an automatic online backup.
+The UI, workspace page headings and navigation follow TiddlyWiki's language. Initial story selection prefers a story matching that language; a story you select yourself stays selected. Changes in the workspace are recorded in the open wiki. They are not an automatic online backup.
 
 ## Existing Twine stories to explore
 
@@ -70,7 +70,7 @@ Startsiden har **Skriv en historie** og **Prøv en historie**. Det korte eksempe
 4. Brug **Skriv → Historiekort** til at se forløbet. Træk scenerne på plads, og klik for at redigere. Vælg **Prøv**, og følg valgene. I den native læser gendanner **Tilbage** også de tidligere værdier; **Start forfra** vender tilbage til begyndelsen.
 5. Under **Del** rettes eventuelle fejl. **Se læserudgaven** åbner historien direkte i browseren med mulighed for **Fuld skærm**. **Hent HTML-fil** gemmer en separat læserkopi. Del filen, eller læg den på en hjemmeside. Brug **Gem wiki** til at beholde dit redigerbare værksted.
 
-Brugerfladen følger TiddlyWikis sprog. Første historie vælges om muligt på samme sprog; en historie, du selv har valgt, forbliver valgt. Ændringer bliver gemt i den åbne wiki. Det er ikke en automatisk sikkerhedskopi på nettet.
+Brugerfladen, værkstedssidernes overskrifter og navigation følger TiddlyWikis sprog. Første historie vælges om muligt på samme sprog; en historie, du selv har valgt, forbliver valgt. Ændringer bliver gemt i den åbne wiki. Det er ikke en automatisk sikkerhedskopi på nettet.
 
 ### Eksisterende Twine-historier at gå på opdagelse i
 
