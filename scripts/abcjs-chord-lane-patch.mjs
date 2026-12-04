@@ -7,3 +7,11 @@ export function patchChordLanes(source){
  if(source.split(original).length!==2)throw Error('Unrecognized ABCJS chord lane assignment');
  return source.replace(original,corrected);
 }
+
+const spacerOriginal="var w=p*this.tripletmultiplier;e.rest&&\"multimeasure\"===e.rest.type&&(w=1)";
+const spacerCorrected="var w=p*this.tripletmultiplier;e.rest&&\"spacer\"===e.rest.type&&(w=0);e.rest&&\"multimeasure\"===e.rest.type&&(w=1)";
+export function patchSpacerTiming(source){
+ if(source.includes(spacerCorrected))return source;
+ if(source.split(spacerOriginal).length!==2)throw Error('Unrecognized ABCJS spacer timing code');
+ return source.replace(spacerOriginal,spacerCorrected);
+}

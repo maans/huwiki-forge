@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {patchTabCollisions} from './abcjs-tab-collision-patch.mjs';
 import {patchFinalBars} from './abcjs-final-bar-patch.mjs';
-import {patchChordLanes} from './abcjs-chord-lane-patch.mjs';
+import {patchChordLanes,patchSpacerTiming} from './abcjs-chord-lane-patch.mjs';
 
 const directory=fileURLToPath(new URL('../plugins/abc/',import.meta.url));
 const target=path.join(directory,'dist/plugin.json');
@@ -17,6 +17,7 @@ const vendor=payload.tiddlers['$:/plugins/huwiki/abc/vendor/abcjs.js'];
 vendor.text=patchTabCollisions(vendor.text);
 vendor.text=patchFinalBars(vendor.text);
 vendor.text=patchChordLanes(vendor.text);
+vendor.text=patchSpacerTiming(vendor.text);
 for(const name of (await readdir(path.join(directory,'src'))).sort()){
  if(!/\.(?:js|tid)$/.test(name))continue;
  const source=await readFile(path.join(directory,'src',name),'utf8');
