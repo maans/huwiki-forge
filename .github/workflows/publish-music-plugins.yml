@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/abcjs-*-patch.mjs'
+      - 'scripts/build-abc-ui.mjs'
       - 'plugins/abc/src/popup-behavior.js'
       - 'tests/abc-mini-youtube.test.mjs'
       - 'tests/abc-playback-feedback.test.mjs'

@@ -3,6 +3,8 @@ on:
   push:
     branches: [main, fix/print-workflow-086]
     paths:
+      - 'scripts/abcjs-*-patch.mjs'
+      - 'scripts/build-abc-ui.mjs'
       - 'plugins/abc/src/popup-behavior.js'
       - 'tests/abc-mini-youtube.test.mjs'
       - 'tests/abc-playback-feedback.test.mjs'
@@ -45,7 +47,7 @@ jobs:
           node scripts/build-abc-ui.mjs
           node scripts/build-repertoire-plugin.mjs
           node scripts/build-print-article.mjs
-          node --test tests/abc-score-parts.test.mjs tests/abc-staff-groups.test.mjs tests/abc-ensemble-groups.test.mjs tests/abc-boundary-signatures.test.mjs tests/abc-print-menu.test.mjs tests/print-output-actions.test.mjs tests/repertoire-mixed-publication.test.mjs tests/repertoire-mixed-notation.test.mjs tests/abc-repeat-volta.test.mjs
+          node --test tests/abc-final-bars.test.mjs tests/abc-score-parts.test.mjs tests/abc-staff-groups.test.mjs tests/abc-ensemble-groups.test.mjs tests/abc-boundary-signatures.test.mjs tests/abc-print-menu.test.mjs tests/print-output-actions.test.mjs tests/repertoire-mixed-publication.test.mjs tests/repertoire-mixed-notation.test.mjs tests/abc-repeat-volta.test.mjs
       - uses: actions/checkout@v4
         with:
           repository: maans/hjem
