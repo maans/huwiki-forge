@@ -72,7 +72,7 @@ try{
    const pages=[...root.querySelectorAll('.huwabc-page')],bad=[];let checked=0,bracketsChecked=0,joinsChecked=0;
    for(let i=0;i<pages.length;i++){
     const bitmap=await createImageBitmap(new Blob([images[i]],{type:'image/jpeg'}));const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);
-    const body=pages[i].querySelector('.huwabc-page-body'),w=bitmap.width*parseFloat(body.style.width)/100,x=(bitmap.width-w)/2;let y=14*200/25.4;
+    const body=pages[i].querySelector('.huwabc-page-body'),w=bitmap.width*parseFloat(body.style.width)/100,x=(bitmap.width-w)/2;let y=bitmap.width*parseFloat(body.style.marginTop||body.style.margin)/100;
     for(const svg of body.querySelectorAll('.huwabc-system-block svg')){
      const vb=svg.viewBox.baseVal,groups=[...svg.querySelectorAll('.abcjs-bar')];
      const last=Math.max(-1,...groups.map(g=>Number(g.getAttribute('class').match(/abcjs-mm(\d+)/)[1])));
