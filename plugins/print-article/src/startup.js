@@ -440,6 +440,16 @@ async function renderAbcChapter(title,progress,pageOffset,autoFacing,countOnly,r
   if(geom.name!=='A4')throw new Error('Publisher expects A4 music pages: '+title+' ('+geom.name+')');
   var pageNodes=Array.prototype.map.call(root.querySelectorAll('.huwabc-page'),function(p){return modules.page.safeClone(p);});
   if(!pageNodes.length)throw new Error('No score pages: '+title);
+  // Width-fit zoom changes live body widths. Restore the page planner's
+  // physical print scale, just as ABC's own paperClone does for single tunes.
+  var pager=root._huwabcPager,plan=pager&&typeof pager.info==='function'?pager.info():null;
+  var scale=Math.min.apply(null,[1].concat(plan&&plan.pages?plan.pages.map(function(p){return p.scale;}):[]));
+  var margin=geom.margin/geom.width*100;
+  pageNodes.forEach(function(page){
+   var body=page.querySelector&&page.querySelector('.huwabc-page-body');if(!body)return;
+   page.style.aspectRatio=geom.width+' / '+geom.height;
+   body.style.width=(100-2*margin)*scale+'%';body.style.margin=margin+'% auto';
+  });
   attachScoreAgreements(pageNodes,geom,repertoireAgreements&&repertoireAgreements[title]);
   // The arranger can read the real number of score pages without creating a PDF.
   if(countOnly)return {images:[],pages:pageNodes.length,needsFacingBlank:false};
