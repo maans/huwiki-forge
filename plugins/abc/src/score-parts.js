@@ -26,7 +26,7 @@ function notation(ABC,source,mode){
  var bases=[['C',0],['_B',2],['_E',9],['D',-2],['E',-4],['F',-5],['G',-7],['A',-9],['B',-11],['_A',4],['_G',6],['_D',11]];
  var result=source.replace(/^V:\s*([^\s]+)([^\n]*)/gm,function(line,id,attrs){
   if(/\bscore\s*=/.test(attrs))return line;var trans=/\btranspose\s*=\s*(-?\d+)/.exec(attrs),base=trans?Number(trans[1]):0,shift=mode==='written'?(base?0:shiftFor(names[id])):base;
-  if(!shift)return line;var item=bases.find(function(pair){return Number.isInteger((shift-pair[1])/12);});if(!item)return line;
+  if(!shift)return line;if(mode==='written'&&!base&&shiftFor(names[id]))attrs=attrs.replace(/\bclef\s*=\s*bass\b/,'clef=treble');var item=bases.find(function(pair){return Number.isInteger((shift-pair[1])/12);});if(!item)return line;
   var oct=/\boctave\s*=\s*(-?\d+)/.exec(attrs),octave=(oct?Number(oct[1]):0)+(shift-item[1])/12;
   attrs=attrs.replace(/\b(?:transpose|octave)\s*=\s*-?\d+/g,'');return 'V:'+id+attrs+' score='+item[0]+(octave?' octave='+octave:'')+' transpose='+(base-shift);
  });

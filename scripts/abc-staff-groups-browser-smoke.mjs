@@ -56,7 +56,7 @@ try{
  await grouping.getByRole('button',{name:'Brug kildens gruppering',exact:true}).click();await geometry('#group-test .huwabc-page',9,3,1);
  // Exact screen paging and shared fullscreen controls.
  panel=await sfOptions(book);await panel.getByLabel('Stemme eller gruppe',{exact:true}).selectOption('all');await book.getByLabel('Takter pr. side',{exact:true}).selectOption('4');
- await page.waitForFunction(()=>groupBook._score._pager.info().count>=26);await book.getByRole('button',{name:'Nodepult',exact:true}).click();assert.equal(await book.locator('.huwabc-ensemble-desk').count(),1);await book.getByRole('button',{name:'Tilbage',exact:true}).click();
+ await page.waitForFunction(()=>groupBook._score._pager.info().count>=26);await book.getByRole('button',{name:'Nodepult',exact:true}).click();assert.equal(await page.locator('.huwabc-ensemble-desk').count(),1);await page.locator('.huwabc-ensemble-desk').getByRole('button',{name:'Tilbage',exact:true}).click();
  console.log('Shared reader: group dropdowns, add/remove groups, selections, written/concert, paging, fullscreen and PDF passed');
 }catch(error){await mkdir('test-results/printing',{recursive:true});if(page){await page.screenshot({path:'test-results/printing/grouping-failure.png',fullPage:true}).catch(()=>{});console.error(await page.locator('#group-test').innerText().catch(()=>''));}throw error;}
 finally{await browser.close();await new Promise(r=>server.close(r));}

@@ -18,7 +18,7 @@ test("Normal view is a real compact player, not hidden but mounted advanced cont
  assert.match(compact,/PageView\.mount\(paper/,"The normal page turner is intact");
  assert.match(compact,/controller\.load\(controls/,"Play button is intact");
  assert.match(compact,/installMixerButton\(\)/,"Mixer can still be opened on demand");
- assert.match(compact,/InstrumentView\.observe/,"Other instrument views can update Normal scores");
+ assert.match(compact,/instrumentView\.observe/,"Other instrument views can update Normal scores");
  assert.match(compact,/stopInstrumentObserver\(\)/,"Destroy must unsubscribe from instrument updates");
 });
 test("No redundant upper rows, but the music stand remains navigable",()=>{
@@ -27,8 +27,8 @@ test("No redundant upper rows, but the music stand remains navigable",()=>{
  assert.match(css,/\.huwabc-score\.huwabc-minimal \.huwabc-page-shell:not\(\.huwabc-page-is-desk\)>\.huwabc-page-toolbar\{display:none!important\}/);
  assert.match(css,/\.huw-music-media-abc:has\(>\.huwabc-score\.huwabc-standalone\.huwabc-minimal\)>\.huw-music-section-label\{display:none!important\}/);
  assert.ok(!css.includes(".huwabc-page-nav{display:none"),"Page navigation remains visible");
- assert.match(full,/InstrumentView\.mount\(instrumentBar/,"Advanced has instrument controls");
- assert.match(full,/button\("PDF \/ Udskriv"/,"Advanced retains printing");
+ assert.match(full,/instrumentView\.mount\(instrumentBar/,"Advanced has instrument controls");
+ assert.match(full,/openPrintPreview/,"Printing remains available");
  assert.match(full,/Avanceret visning/);
  assert.match(full,/Normal visning/);
  assert.doesNotMatch(full,/minimal\?\(danish\?'Avanceret visning':'Advanced view'\):\(danish\?'Minimal visning'/);
