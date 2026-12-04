@@ -425,7 +425,7 @@ async function renderAbcChapter(title,progress,pageOffset,autoFacing,countOnly,r
    document.body.appendChild(holder);
    var safe=String(title).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
    var parser=$tw.wiki.parseText('text/vnd.tiddlywiki','<$huwiki-abc tiddler="'+safe+'" view="full" preview="yes"/>');
-   widget=$tw.wiki.makeWidget(parser,{document:document,parentWidget:$tw.rootWidget,variables:{currentTiddler:title,storyTiddler:title,'huwabc-notation-settings':notation?JSON.stringify(notation):'','huwabc-repertoire-agreement':repertoireAgreements&&repertoireAgreements[title]?JSON.stringify(repertoireAgreements[title]):''}});
+   widget=$tw.wiki.makeWidget(parser,{document:document,parentWidget:$tw.rootWidget,variables:{currentTiddler:title,storyTiddler:title,'huwabc-notation-settings':notation?JSON.stringify(notation):'','huwabc-score-mode':notation&&notation.scoreMode||'concert','huwabc-repertoire-agreement':repertoireAgreements&&repertoireAgreements[title]?JSON.stringify(repertoireAgreements[title]):''}});
    widget.render(holder,null);
    // The ABC widget finishes rendering asynchronously. Never fall back to
    // a screenshot of just its first visible page if the full pages fail.

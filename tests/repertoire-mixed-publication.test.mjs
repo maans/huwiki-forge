@@ -67,8 +67,8 @@ test('set PDF follows each entry’s capo/key/TAB instead of copying the open re
   const result=f.printing.open(f.wiki,f.set,widget,{scores:true,instrumentId:'current'});
   assert.equal(events[0].paramObject.instrumentId,id);
   const sources=JSON.parse(f.wiki.getTiddler(result.summary).fields['repertoire-publication-sources']);
-  assert.deepEqual(sources.Song.notation,state);
-  assert.deepEqual(sources['Another ABC'].notation,{id,capo:null,tab:null,transpose:0});
+  assert.deepEqual(sources.Song.notation,{...state,scoreMode:'concert'});
+  assert.deepEqual(sources['Another ABC'].notation,{id,capo:null,tab:null,transpose:0,scoreMode:'concert'});
   assert.doesNotMatch(f.wiki.getTiddler(result.summary).fields.text,/Nodeindstillinger|Capo 3|klingende noder/);
   assert.deepEqual(state,{id,capo:3,tab:'guitar',transpose:2});
   f.printing.open(f.wiki,f.set,widget,{scores:true,instrumentId:'c'});
@@ -113,4 +113,13 @@ test('per-song print layout is isolated, compact for large ensembles and physica
  assert.deepEqual(Array.from(pages,p=>p.systems),[2,2,1]);
  assert.ok(pages.every(p=>p.height*p.scale<=geometry.capacity+1e-8));
  assert.equal(layout.printFields({'abc-print-bars-per-line':'8','abc-print-bars-per-page':'0'})['abc-lines-per-page'],'0');
+});
+
+test('written score printing selects each instrument’s own key instead of a uniform Bb/Eb shift',async()=>{
+ const instrument={};runInNewContext(await read('plugins/abc/src/instrument-view.js'),{exports:instrument,require:()=>({language:()=> 'da'})});
+ const f=await fixture(instrument),events=[];
+ const result=f.printing.open(f.wiki,f.set,{dispatchEvent:e=>events.push(e)},{scores:true,instrumentId:'written'});
+ const sources=JSON.parse(f.wiki.getTiddler(result.summary).fields['repertoire-publication-sources']);
+ assert.equal(sources.Song.notation.id,'c');assert.equal(sources.Song.notation.scoreMode,'written');
+ assert.equal(events[0].paramObject.instrumentId,'written');
 });

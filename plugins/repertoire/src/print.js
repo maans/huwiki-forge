@@ -40,7 +40,7 @@ function open(wiki,setlistTitle,widget,options){
  var instrument=null;try{instrument=require("$:/plugins/huwiki/abc/instrument-view.js");}catch(ignore){}
  var current=widget._instrumentView?widget._instrumentView.current():instrument&&typeof instrument.current==="function"?instrument.current():{id:"c"};
  var instrumentId=instrument&&instrument.profiles&&instrument.profiles[options.instrumentId]?options.instrumentId:
-  /^(c|bb|eb|ebalto)$/.test(options.instrumentId)?options.instrumentId:current.id;
+  /^(c|bb|eb|ebalto|written)$/.test(options.instrumentId)?options.instrumentId:current.id;
  var instrumentName=instrument&&typeof instrument.printLabel==="function"&&instrumentId===current.id?instrument.printLabel(wiki):
   {c:"C · klingende noder",bb:"B♭ · transponeret",eb:"E♭ · sopranino",ebalto:"E♭ · altsaxofon"}[instrumentId]||instrumentId;
  var orch=wiki.getTiddler(set.fields["orchestra-title"]),orchName=orch&&(orch.fields.name||orch.fields.title)||"Repertoire",setName=set.fields.name||set.fields.title;
@@ -49,7 +49,8 @@ function open(wiki,setlistTitle,widget,options){
   var source=scores&&!site?printSource(wiki,setlistTitle,id):null;
   if(source&&source.format==='abc'){
    source.notation=Object.assign({id:instrument&&instrument.current?instrument.current().id:current.id,capo:null,tab:null,transpose:0},model.notationSettings(wiki,setlistTitle,id));
-   if(options.instrumentId&&options.instrumentId!=='current')source.notation.id=instrumentId;
+   if(options.instrumentId&&options.instrumentId!=='current')source.notation.id=instrumentId==='written'?'c':instrumentId;
+   source.notation.scoreMode=options.instrumentId==='written'?'written':'concert';
   }
   return {number:index+1,title:title,shortTitle:shortTitle(title,orchName),agreement:model.effective(wiki,setlistTitle,id),source:source};
  });

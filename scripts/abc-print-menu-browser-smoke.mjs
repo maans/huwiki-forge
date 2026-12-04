@@ -154,8 +154,8 @@ try{
   window.printSetTitle=model.createSetlist($tw.wiki,printOrchestraTitle,'Print test set');model.setEntries($tw.wiki,printSetTitle,[first.title]);
  });
  book=await mount(null,null,await page.evaluate(()=>printSetTitle));await book.locator('.huwabc-page svg').first().waitFor();await book.getByRole('button',{name:'Udskriv',exact:true}).click();dialog=page.locator('.huwabc-print-overlay');await dialog.getByLabel('Indhold',{exact:true}).selectOption('set');let publisher=page.locator('.huprint-overlay');await publisher.waitFor();assert.equal(await dialog.count(),0);await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor();
- await publisher.getByRole('button',{name:/Indstillinger/}).click();assert.equal(await publisher.getByLabel('Instrument for hele sættet',{exact:true}).isVisible(),true);await publisher.getByLabel('Indhold',{exact:true}).selectOption(await page.evaluate(()=>'repertoire:'+encodeURIComponent(printOrchestraTitle)));publisher=page.locator('.huprint-overlay');await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor();assert.equal(await publisher.locator('.huprint-row').count(),3,'Whole repertoire includes both tunes plus its overview, even though the set contains one');
- await publisher.getByRole('button',{name:/Indstillinger/}).click();assert.equal(await publisher.getByLabel('Instrument for hele repertoiret',{exact:true}).isVisible(),true);
+ await publisher.getByRole('button',{name:/Indstillinger/}).click();assert.equal(await publisher.getByLabel('Tonehøjde for hele sættet',{exact:true}).isVisible(),true);await publisher.getByLabel('Indhold',{exact:true}).selectOption(await page.evaluate(()=>'repertoire:'+encodeURIComponent(printOrchestraTitle)));publisher=page.locator('.huprint-overlay');await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor();assert.equal(await publisher.locator('.huprint-row').count(),3,'Whole repertoire includes both tunes plus its overview, even though the set contains one');
+ await publisher.getByRole('button',{name:/Indstillinger/}).click();assert.equal(await publisher.getByLabel('Tonehøjde for hele repertoiret',{exact:true}).isVisible(),true);
  await publisher.getByLabel('Indhold',{exact:true}).selectOption('agreements');publisher=page.locator('.huprint-overlay');await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor();await publisher.getByLabel('Indhold',{exact:true}).selectOption('piece');await page.locator('.huwabc-print-overlay').waitFor();assert.equal(await publisher.count(),0);await page.locator('.huwabc-print-overlay').getByRole('button',{name:'Luk',exact:true}).click();
 
  // Print the real large scores through Publisher, not only the single-score dialog.
@@ -170,7 +170,7 @@ try{
    const checks=pages.map((p,i)=>{
     const body=p.querySelector('.huwabc-page-body'),svgs=[...body.querySelectorAll('.huwabc-system-block svg')],width=g.width*(parseFloat(body.style.width)||100)/100;
     const used=svgs.reduce((sum,s)=>sum+width*s.viewBox.baseVal.height/s.viewBox.baseVal.width,0);
-    return {page:i+1,used,available:g.height-2*g.margin,systems:svgs.filter(s=>s.querySelector('.abcjs-staff')).length};
+    return {page:i+1,used,available:g.height-2*g.margin,systems:svgs.filter(s=>s.querySelector('.abcjs-staff')).length,keySigns:svgs.reduce((n,s)=>n+s.querySelectorAll('.abcjs-key-signature').length,0)};
    });publisherScoreChecks.push(checks);return render.call(this,pages,g,...args);
   };
   return orch;
@@ -183,6 +183,7 @@ try{
  publisher=page.locator('.huprint-overlay');await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor({timeout:120000});
  const scoreChecks=await page.evaluate(()=>publisherScoreChecks);
  assert.equal(scoreChecks.length,2,'Both real scores included in whole-repertoire PDF');
+ assert.equal(scoreChecks[1].reduce((n,p)=>n+p.keySigns,0),0,'C score has no Bb/Eb written key signatures');
  assert.ok(scoreChecks.every(chapter=>chapter.length>5),'All large-score pages included');
  assert.deepEqual(scoreChecks.flat().filter(p=>!Number.isFinite(p.used)||p.used>p.available+.5),[],'No staff system clipped by physical A4');
  const pdfCheck=await publisher.getByRole('link',{name:'Gem PDF',exact:true}).evaluate(async a=>{const b=await(await fetch(a.href)).arrayBuffer();return {size:b.byteLength,header:new TextDecoder().decode(b.slice(0,5))};});
@@ -204,6 +205,14 @@ try{
  await publisher.locator('.huprint-status').click();
  assert.equal(await settings.isVisible(),false,'Outside click closes settings');
  await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor({timeout:120000});
+ await publisher.getByRole('button',{name:/Indstillinger/}).click();
+ await page.evaluate(()=>{publisherScoreChecks=[];});
+ await publisher.getByLabel('Tonehøjde for hele repertoiret',{exact:true}).selectOption('written');
+ publisher=page.locator('.huprint-overlay');
+ await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor({timeout:120000});
+ const writtenChecks=await page.evaluate(()=>publisherScoreChecks);
+ assert.equal(writtenChecks.length,2);
+ assert.ok(writtenChecks[1].reduce((n,p)=>n+p.keySigns,0)>0,'Written score restores the instruments’ own key signatures');
  await publisher.getByRole('button',{name:'Luk',exact:true}).click();
  // The native standalone tiddler also has a direct print command.
  await page.evaluate(()=>{$tw.wiki.addTiddler({title:'Print standalone','music-template':'off','abc-source':'X:1\nK:C\nC D E F|]',text:'<$huwiki-abc/>'});$tw.wiki.addTiddler({title:'$:/StoryList',list:['Print standalone']});});

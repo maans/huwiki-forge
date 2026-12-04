@@ -527,9 +527,9 @@ Book.prototype.draw=function(){
   choices.push({value:'cues',label:'Stiknoder og stemmer…'});
   var context={value:scope||'piece',choices:choices,beforeOpen:function(){self.setFullscreen(false);},onChange:function(value){choosePrint(value,instrumentId);}};
   if(scope==='set'||String(scope).startsWith('repertoire:')){
-   context.instrumentLabel=scope==='set'?'Instrument for hele sættet':'Instrument for hele repertoiret';
+   context.instrumentLabel=scope==='set'?'Tonehøjde for hele sættet':'Tonehøjde for hele repertoiret';
    context.instrumentId=instrumentId||'current';
-   context.instrumentOptions=[['current','Hvert nummers nodeindstillinger'],['c','C · klingende'],['bb','B♭ · +2 halvtoner'],['eb','E♭ · sopranino'],['ebalto','E♭ · altsaxofon']];
+   context.instrumentOptions=[['current','Hvert nummers nodeindstillinger'],['c','C-partitur · klingende toner'],['written','Skrevne stemmer · instrumenternes egne tonearter'],['bb','Hele partituret +2 halvtoner (B♭)'],['eb','Hele partituret −3 halvtoner (E♭)'],['ebalto','Hele partituret +9 halvtoner (E♭ alto)']];
    context.onInstrument=function(value){choosePrint(scope,value);};
   }
   return context;

@@ -635,6 +635,7 @@ ABCWidget.prototype.draw=function(){
     if(!host.isConnected || renderToken!==self._renderToken)return;
     ABC=lib;
     var current=self.editing ? self.draft : tools.getSource(self.wiki,self.title);
+    if(self.getAttribute('preview')==='yes')current=require('$:/plugins/huwiki/abc/score-parts.js').notation(ABC,current,self.getVariable('huwabc-score-mode','concert'));
     working=!self.editing&&self._repertoireScore?self._repertoireScore(ABC,current):current;
     abcText.value=working;
     if(pianoFollow)pianoFollow.setSource(ABC,working);
