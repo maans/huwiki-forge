@@ -46,16 +46,16 @@ try{
    const rows=[];
    for(const svg of svgs){
     const staves=[...svg.querySelectorAll('.abcjs-staff')].map(staff=>staff.getBBox());
-    const bars=[...svg.querySelectorAll('.abcjs-bar path')].map(path=>path.getBBox());
+    const bars=[...svg.querySelectorAll('.abcjs-bar')].flatMap(group=>{const measure=Number(group.getAttribute('class').match(/abcjs-mm(\d+)/)[1]);return [...group.querySelectorAll('path')].map(path=>{const b=path.getBBox();return {x:b.x,y:b.y,width:b.width,height:b.height,measure};});});
     for(let i=0;i<staves.length-1;i++){
      const part=i%voices;if(part===voices-1)continue;
      const y=(staves[i].y+staves[i].height+staves[i+1].y)/2;
      // Inspect internal measure bars; the renderer draws system-edge lines separately.
-     const left=Math.max(staves[i].x,staves[i+1].x)+40,right=Math.min(staves[i].x+staves[i].width,staves[i+1].x+staves[i+1].width)-4;
-     const crossing=bars.filter(b=>b.x>left&&b.x<right&&b.y+.5<y&&b.y+b.height-.5>y);
+     const lastMeasure=Math.max(...bars.filter(b=>b.y<=staves[i+1].y+staves[i+1].height&&b.y+b.height>=staves[i].y).map(b=>b.measure));
+     const crossing=bars.filter(b=>b.measure<lastMeasure&&b.y+.5<y&&b.y+b.height-.5>y);
      const joined=crossing.length>0;
      const expected=voices===5||voices===17&&[0,1,2,3,5,6,7,9,10,11].includes(part);
-     rows.push({part,joined,expected,...(joined!==expected?{top:{x:staves[i].x,y:staves[i].y,w:staves[i].width,h:staves[i].height},bottom:{x:staves[i+1].x,y:staves[i+1].y,w:staves[i+1].width,h:staves[i+1].height},crossing:crossing.slice(0,5).map(b=>({x:b.x,y:b.y,w:b.width,h:b.height})),svg:svg.outerHTML.slice(0,500)}:{})});
+     rows.push({part,joined,expected});
     }
    }
    return rows;
@@ -89,12 +89,12 @@ try{
       bracketsChecked++;if(!dark)bad.push({page:i+1,kind:'group bracket',x:px,y:py});
      }
      const staves=[...svg.querySelectorAll('.abcjs-staff')].map(staff=>staff.getBBox());
-     const barPaths=[...svg.querySelectorAll('.abcjs-bar path')].map(path=>path.getBBox());
+     const barPaths=[...svg.querySelectorAll('.abcjs-bar')].flatMap(group=>{const measure=Number(group.getAttribute('class').match(/abcjs-mm(\d+)/)[1]);return [...group.querySelectorAll('path')].map(path=>{const b=path.getBBox();return {x:b.x,y:b.y,width:b.width,height:b.height,measure};});});
      for(let si=0;si<staves.length-1;si++){
       if(![0,1,2,3,5,6,7,9,10,11].includes(si%17))continue;
       const middle=(staves[si].y+staves[si].height+staves[si+1].y)/2;
-      const left=Math.max(staves[si].x,staves[si+1].x)+40,right=Math.min(staves[si].x+staves[si].width,staves[si+1].x+staves[si+1].width)-4;
-      const b=barPaths.find(b=>b.x>left&&b.x<right&&b.y+.5<middle&&b.y+b.height-.5>middle);if(!b)throw Error('Missing wind section barline');
+      const lastMeasure=Math.max(...barPaths.filter(b=>b.y<=staves[si+1].y+staves[si+1].height&&b.y+b.height>=staves[si].y).map(b=>b.measure));
+      const b=barPaths.find(b=>b.measure<lastMeasure&&b.y+.5<middle&&b.y+b.height-.5>middle);if(!b)throw Error('Missing wind section barline');
       const px=x+(b.x+b.width/2-vb.x)*w/vb.width,py=y+(middle-vb.y)*w/vb.width;
       const data=ctx.getImageData(Math.round(px)-2,Math.round(py)-1,5,3).data;let dark=0;
       for(let p=0;p<data.length;p+=4)if(data[p]<215&&data[p+1]<215&&data[p+2]<215)dark++;
