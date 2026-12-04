@@ -513,7 +513,7 @@ Book.prototype.draw=function(){
   orchestras.forEach(function(o){choices.push({value:'repertoire:'+encodeURIComponent(o.fields.title),label:'Hele repertoiret'+(orchestras.length>1?' · '+(o.fields.name||o.fields.title):'')});});
   if(!self.pieceTitle){if(!selectedCollection||selectedCollection.fields['repertoire-kind']!=='orchestra')choices.push({value:'set',label:'Hele sættets noder'});choices.push({value:'agreements',label:selectedCollection&&selectedCollection.fields['repertoire-kind']==='orchestra'?'Repertoireoversigt og aftaler':'Sætliste og aftaler'});}
   choices.push({value:'cues',label:'Stiknoder og stemmer…'});
-  var context={value:scope||'piece',choices:choices,onChange:function(value){choosePrint(value,instrumentId);}};
+  var context={value:scope||'piece',choices:choices,beforeOpen:function(){self.setFullscreen(false);},onChange:function(value){choosePrint(value,instrumentId);}};
   if(scope==='set'||String(scope).startsWith('repertoire:')){
    context.instrumentLabel=scope==='set'?'Instrument for hele sættet':'Instrument for hele repertoiret';
    context.instrumentId=instrumentId||'current';

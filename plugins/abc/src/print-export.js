@@ -129,6 +129,7 @@ function open(options){
  options=options||{};var d=options.doc||document,body=d.body,lang=options.language||'da',nav=(d.defaultView||window).navigator||navigator;
  if((!options.pages||!options.pages.length)&&!options.prepare)return false;
  if(current&&current.close)current.close();
+ if(options.context&&options.context.beforeOpen)options.context.beforeOpen();
  var oldOverflow=body.style.overflow,oldFocus=d.activeElement;
  var overlay=el(d,'section','huwabc-print-overlay'),bar=el(d,'header','huwabc-print-actions');
  overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',text('Udskriftsvisning','Print preview',lang));
