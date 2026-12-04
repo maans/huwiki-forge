@@ -143,7 +143,7 @@ function printFields(fields){
  fields=fields||{};
  var bars=value(fields['abc-print-bars-per-line'],[2,3,4,6,8])||
   (fields['abc-ensemble-data']?8:value(fields['abc-bars-per-line'],[2,3,4,6,8])||4);
- var perPage=value(fields['abc-print-bars-per-page'],[2,3,4,6,8,12,16,24,32]);
+ var perPage=Number(fields['abc-print-bars-per-page']);if(!Number.isInteger(perPage)||perPage<2||perPage>32)perPage=0;
  if(!Object.prototype.hasOwnProperty.call(fields,'abc-print-bars-per-page')&&fields['abc-ensemble-data'])perPage=8;
  if(perPage&&bars>perPage)bars=perPage;
  return {'abc-bars-per-line':String(bars),'abc-lines-per-page':perPage?String(Math.ceil(perPage/bars)):'0',

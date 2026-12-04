@@ -107,6 +107,7 @@ test('per-song print layout is isolated, compact for large ensembles and physica
  const compact=layout.printFields(original);assert.equal(compact['abc-bars-per-line'],'8');assert.equal(compact['abc-lines-per-page'],'1');
  assert.equal(original['abc-bars-per-line'],'4');assert.equal(original['abc-print-bars-per-line'],undefined);
  const fields=layout.printFields({'abc-print-bars-per-line':'4','abc-print-bars-per-page':'8'});
+ assert.equal(layout.printFields({'abc-print-bars-per-line':'3','abc-print-bars-per-page':'9'})['abc-lines-per-page'],'3');
  const geometry=page.geometry(fields),items=Array.from({length:5},()=>({system:true,height:1}));
  const pages=page.pack(items,geometry);
  assert.deepEqual(Array.from(pages,p=>p.systems),[2,2,1]);
