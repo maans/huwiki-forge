@@ -30,16 +30,15 @@ export const regularizeRhythm = function(group){
   if(!row){for(const r of inside)if(r.e.abcelem.el_type!=='bar')r.e.setX(r.x+carry);for(const r of closing)r.e.setX(r.x+carry);continue;}
   const count=row.length,step=row[0].e.duration,last=end-step;
   // Slash centres occupy the middle of equal beat cells. The final beat's
-  // subdivisions fit between its slash and the closing bar, with real glyph
-  // clearance determining the width of ALL cells rather than one local gap.
+  // subdivisions fit between its slash and the closing bar. Glyph widths
+  // do not change this grid; all parts use the same time-to-position map.
   const phase=time=>time>=end-EPS?count:time>last?count-.5+(time-last)/step*.5:.5+(time-start)/step;
   const opening=inside.filter(r=>r.time===start&&r.e.abcelem.el_type==='bar');
   let left=opening.length?Math.max(...opening.map(r=>r.x)):Math.max(group.startx||0,...inside.filter(r=>r.time===start&&r.e.type?.startsWith('staff-extra')).map(r=>r.x+r.e.w+(r.e.minspacing||0)));
   const right=Math.max(...closing.map(r=>r.x));let cell=Math.max(1,(right-left)/count);
-  const first=notes.filter(r=>r.time===start);cell=Math.max(cell,...first.map(r=>2*(Math.max(0,-(r.e.extraw||0))+5)));
-  for(const v of voices){const seq=v.filter(r=>r.time>=start&&r.time<end&&r.e.duration>0&&r.e.abcelem.el_type==='note');const bar=closing.find(r=>v.includes(r));if(bar)seq.push(bar);
-   for(let i=1;i<seq.length;i++){const a=seq[i-1],b=seq[i],gap=phase(b.time)-phase(a.time);if(gap>EPS)cell=Math.max(cell,((a.e.w||0)+(a.e.minspacing||0)-Math.min(0,b.e.extraw||0))/gap);}
-  }
+  const first=notes.filter(r=>r.time===start);
+  // The allocated measure width is authoritative. Accidentals and rests
+  // must not stretch the beat cells or move later slashes out of their grid.
   const width=count*cell,extra=Math.max(0,width-(right-left)),firstOld=Math.min(...first.map(r=>r.x));
   for(const r of inside){if(r.e.abcelem.el_type==='bar')continue;let x;
    if(r.e.abcelem.el_type==='note')x=left+carry+cell*phase(r.time);
