@@ -183,9 +183,9 @@ try{
      for(let j=2;j<row.length;j++)gridError=Math.max(gridError,Math.abs(row[j].e.x-row[j-1].e.x-cell));
      for(const v of inside)for(let j=0;j<v.length;j++){
       const r=v[j];if(r.e.abcelem.el_type!=='note')continue;
-      overflow=Math.max(overflow,r.e.x+(r.e.w||0)+(r.e.minspacing||0)+2-right);
+      overflow=Math.max(overflow,r.e.x+(r.e.w||0)+(r.e.minspacing||0)+6-right);
       const n=v[j+1],beat=(r.time-start)/step;
-      if(n&&Math.abs(beat-Math.round(beat))<1e-6&&Math.abs(r.e.duration/step-.75)<1e-6&&Math.abs(n.time-r.time-r.e.duration)<1e-6){dotted++;error=Math.max(error,Math.abs((n.e.x-r.e.x)/cell-.65));}
+      if(n&&Math.abs(beat-Math.round(beat))<1e-6&&Math.abs(r.e.duration/step-.75)<1e-6&&Math.abs(n.time-r.time-r.e.duration)<1e-6){dotted++;error=Math.max(error,Math.abs((n.e.x-r.e.x)/cell-.56));}
      }
      publisherRhythmChecks.push({overflow,dotted,error,gridError});
     }

@@ -29,11 +29,11 @@ export const regularizeRhythm = function(group){
   const row=voices.map(v=>v.filter(r=>r.time>=start&&r.time<end&&r.e.duration>0)).find(v=>v.length>=2&&v.every((r,i)=>r.e.abcelem.style==='rhythm'&&Math.abs(r.e.duration-v[0].e.duration)<EPS&&Math.abs(r.time-start-i*v[0].e.duration)<EPS)&&Math.abs(v.length*v[0].e.duration-(end-start))<EPS);
   if(!row){for(const r of inside)if(r.e.abcelem.el_type!=='bar')r.e.setX(r.x+carry);for(const r of closing)r.e.setX(r.x+carry);continue;}
   const count=row.length,step=row[0].e.duration;
-  // Keep eighth-note onsets at half a beat, but make dotted eighth/sixteenth
-  // pairs closer to two eighths optically. This changes positions, not time.
-  // The final beat uses the same map as every other beat, without squeezing
-  // its subdivisions into half a cell at the closing bar.
-  const phase=time=>{const t=(time-start)/step,beat=Math.floor(t+EPS),f=Math.max(0,t-beat);return beat+(f<=.5?f:f<=.75?.5+(f-.5)*.6:.65+(f-.75)*1.4);};
+  // Give dotted eighth/sixteenth pairs nearly equal optical spacing. Compress
+  // all simultaneous subdivisions consistently, so a four-sixteenth group
+  // in another voice keeps equal gaps. Ordinary eighths/sixteenths stay regular.
+  const dottedBeats=new Set(notes.filter(r=>Math.abs(r.e.duration/step-.75)<EPS&&Math.abs((r.time-start)/step-Math.round((r.time-start)/step))<EPS).map(r=>Math.round((r.time-start)/step)));
+  const phase=time=>{const t=(time-start)/step,beat=Math.floor(t+EPS),f=Math.max(0,t-beat);return beat+(dottedBeats.has(beat)?f<=.75?f*(.56/.75):.56+(f-.75)*1.76:f);};
   const opening=inside.filter(r=>r.time===start&&r.e.abcelem.el_type==='bar');
   let left=opening.length?Math.max(...opening.map(r=>r.x)):Math.max(group.startx||0,...inside.filter(r=>r.time===start&&r.e.type?.startsWith('staff-extra')).map(r=>r.x+r.e.w+(r.e.minspacing||0)));
   const right=Math.max(...closing.map(r=>r.x)),span=right-left;let cell=Math.max(1,span/count);
@@ -41,7 +41,10 @@ export const regularizeRhythm = function(group){
   // Reclaim the old half-cell opening gap. Reserve real accidental clearance
   // at the start and the complete final notehead/flag before the closing bar.
   const leading=Math.max(3,cell*.22,...first.map(r=>Math.max(0,-(r.e.extraw||0))+2));
-  for(const r of notes){const p=phase(r.time);if(p>EPS)cell=Math.min(cell,(span-leading-(r.e.w||0)-(r.e.minspacing||0)-2)/p);}
+  // Leave visible white space after the complete glyph, not only enough room
+  // to avoid clipping. Two source pixels were almost invisible in an 8-bar PDF.
+  const trailing=Math.max(6,cell*.12);
+  for(const r of notes){const p=phase(r.time);if(p>EPS)cell=Math.min(cell,(span-leading-(r.e.w||0)-(r.e.minspacing||0)-trailing)/p);}
   // Extremely narrow source measures retain their original optical layout.
   if(!(cell>0)){for(const r of inside)if(r.e.abcelem.el_type!=='bar')r.e.setX(r.x+carry);for(const r of closing)r.e.setX(r.x+carry);continue;}
   const extra=0,firstOld=Math.min(...first.map(r=>r.x)),position=time=>left+leading+cell*phase(time);

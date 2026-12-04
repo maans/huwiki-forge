@@ -24,7 +24,7 @@ test('dotted eighths use optical spacing while the final beat has the same subdi
  const m=g.voices[0].children,s=g.voices[1].children,cell=s[2].x-s[1].x;
  for(let beat=0;beat<4;beat++){
   assert.equal(m[1+2*beat].x,s[1+beat].x);
-  assert.ok(Math.abs((m[2+2*beat].x-m[1+2*beat].x)/cell-.65)<1e-6);
+  assert.ok(Math.abs((m[2+2*beat].x-m[1+2*beat].x)/cell-.56)<1e-6);
  }
  assert.deepEqual(g.voices.map(v=>v.children.map(e=>e.duration)),before);
  assert.equal(g.w,240);
@@ -33,8 +33,28 @@ test('final sixteenth noteheads and flags fit before the bar without widening th
  for(const width of [100,160,240,400]){
   const g=dotted(width),m=g.voices[0].children;m.at(-2).w=17;m.at(-2).minspacing=3;
   regularizeRhythm(g);
-  for(const n of m.slice(1,-1))assert.ok(n.x+n.w+n.minspacing+2<=width+1e-6);
+  for(const n of m.slice(1,-1))assert.ok(n.x+n.w+n.minspacing+6<=width+1e-6);
   assert.equal(g.w,width);assert.equal(m.at(-1).x,width);
+ }
+});
+test('four final sixteenths stay evenly spaced with visible clearance before the next measure',()=>{
+ for(const width of [100,160,240]){
+  const g=dotted(width),m=g.voices[0].children;
+  m.splice(1,8,item(10,.75),...Array.from({length:4},(_,i)=>item(30+i*12,.0625)));
+  const durations=m.map(e=>e.duration);regularizeRhythm(g);
+  const last=m.slice(-5,-1),gap=last[1].x-last[0].x;
+  for(let i=2;i<4;i++)assert.ok(Math.abs(last[i].x-last[i-1].x-gap)<1e-6);
+  assert.ok(last[3].x+last[3].w+last[3].minspacing+6<=width+1e-6);
+  assert.deepEqual(m.map(e=>e.duration),durations);assert.equal(g.w,width);
+ }
+});
+test('simultaneous four-sixteenth groups keep equal gaps beside a dotted pair',()=>{
+ const g=dotted(),v=[item(0,0,'bar')];for(let i=0;i<16;i++)v.push(item(i*10,.0625));v.push(item(240,0,'bar'));
+ g.voices.push({children:v});regularizeRhythm(g);
+ for(let beat=0;beat<4;beat++){
+  const a=v.slice(1+beat*4,5+beat*4),gap=a[1].x-a[0].x;
+  for(let i=2;i<4;i++)assert.ok(Math.abs(a[i].x-a[i-1].x-gap)<1e-6);
+  assert.equal(a[3].x,g.voices[0].children[2+beat*2].x);
  }
 });
 test('opening accidentals fit after the bar while all voices keep common onsets',()=>{
