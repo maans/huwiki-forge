@@ -165,12 +165,25 @@ try{
   const model=$tw.modules.execute('$:/plugins/huwiki/repertoire/model.js'),orch=model.orchestra($tw.wiki,'Print complete scores');
   for(const name of ['Alone Together','I Left My Heart in San Francisco'])model.addItem($tw.wiki,orch,name);
   const pdf=$tw.modules.execute('$:/plugins/huwiki/abc/print-export.js'),render=pdf.renderImages;
-  window.publisherScoreChecks=[];window.publisherInkChecks=[];
+  window.publisherScoreChecks=[];window.publisherInkChecks=[];window.publisherSectionChecks=[];
   pdf.renderImages=async function(pages,g,...args){
    const measure=document.createElement('div');measure.style.cssText='position:absolute;left:-20000px;top:0;width:900px;visibility:hidden';document.body.appendChild(measure);
    pages.forEach(p=>{p.hidden=false;measure.appendChild(p);});
    const ink=[...measure.querySelectorAll('.huwabc-system-block svg')].filter(s=>s.querySelector('.abcjs-staff')).map(s=>{const b=s.getBBox(),v=s.viewBox.baseVal;return {left:b.x-v.x,right:v.x+v.width-b.x-b.width,top:b.y-v.y,bottom:v.y+v.height-b.y-b.height};});
    publisherInkChecks.push(ink);
+   const boundary=[...measure.querySelectorAll('svg')].find(s=>s.querySelector('.abcjs-bar.abcjs-mm35')&&s.querySelector('.abcjs-chord.abcjs-v14.abcjs-mm36'));
+   if(boundary){
+    const edges=[...boundary.querySelectorAll('.abcjs-bar.abcjs-mm35')].map(e=>Math.max(...[...e.querySelectorAll('path')].map(p=>{const b=p.getBBox();return b.x+b.width;})));
+    const rows=[13,14].map(v=>{
+     const annotations=[...boundary.querySelectorAll('.abcjs-annotation.abcjs-v'+v)].filter(e=>e.textContent.includes('Tenor solo'));
+     const chords=[...boundary.querySelectorAll('.abcjs-chord.abcjs-v'+v+'.abcjs-mm36')];
+     return {annotations:annotations.map(e=>{const b=e.getBBox();return b.y+b.height;}),chords:chords.map(e=>e.getBBox().y)};
+    });
+    const tenorChords=boundary.querySelectorAll('.abcjs-chord.abcjs-v2.abcjs-mm36').length;
+    const tenorPaths=boundary.querySelectorAll('.abcjs-note.abcjs-v2.abcjs-mm36 path').length;
+    publisherSectionChecks.push({spread:Math.max(...edges)-Math.min(...edges),rows,tenorChords,tenorPaths});
+   }
+
    pages.forEach(p=>p.remove());measure.remove();
    const checks=pages.map((p,i)=>{
     const body=p.querySelector('.huwabc-page-body'),svgs=[...body.querySelectorAll('.huwabc-system-block svg')],width=g.width*(parseFloat(body.style.width)||100)/100;
@@ -222,6 +235,20 @@ try{
  const writtenChecks=await page.evaluate(()=>publisherScoreChecks);
  assert.equal(writtenChecks.length,2);
  assert.ok(writtenChecks[1].reduce((n,p)=>n+p.keySigns,0)>0,'Written score restores the instruments’ own key signatures');
+ const sections=await page.evaluate(()=>publisherSectionChecks);
+ console.log('Section C engraving',sections);
+ assert.ok(sections.length>=2,'Concert and written section C inspected');
+ for(const section of sections){
+  assert.ok(section.spread<.05,'All double bar strokes before C align across the complete score');
+  for(const row of section.rows){
+   assert.ok(row.annotations.length&&row.chords.length,'Tenor solo and chord row present in guitar and piano');
+   assert.ok(Math.max(...row.annotations)<Math.min(...row.chords),'Solo instruction stays above the chords');
+   assert.ok(Math.max(...row.chords)-Math.min(...row.chords)<.1,'C and F9 share one chord row');
+  }
+  assert.ok(section.tenorChords>=2,'Tenor retains the solo chord symbols');
+  assert.equal(section.tenorPaths,0,'Tenor solo has chord symbols without rhythmic slash noteheads');
+ }
+
  await publisher.getByRole('button',{name:'Luk',exact:true}).click();
  // The native standalone tiddler also has a direct print command.
  await page.evaluate(()=>{$tw.wiki.addTiddler({title:'Print standalone','music-template':'off','abc-source':'X:1\nK:C\nC D E F|]',text:'<$huwiki-abc/>'});$tw.wiki.addTiddler({title:'$:/StoryList',list:['Print standalone']});});

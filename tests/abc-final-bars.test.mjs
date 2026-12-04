@@ -33,3 +33,9 @@ test('Patch is idempotent and fails on an unknown vendor instead of silently omi
  assert.equal(patchFinalBars(vendor),vendor);
  assert.throws(()=>patchFinalBars('unrecognized source'),/Unrecognized ABCJS/);
 });
+
+test('internal section double bars align by musical time despite chord spacing in one voice',()=>{
+ const make=(x)=>{const b=bar(x);b.abcelem.type='bar_thin_thin';return b;},bars=[make(100),make(80),make(120)];
+ const voices=bars.map((b,i)=>({children:[{abcelem:{el_type:'note'},duration:1},b,{abcelem:{el_type:'note'},duration:1},bar(200)]}));
+ align(voices);assert.ok(bars.every(b=>b.x===120));assert.ok(bars.every(b=>b.children[1].x===123));
+});
