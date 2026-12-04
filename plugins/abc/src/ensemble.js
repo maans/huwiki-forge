@@ -58,7 +58,7 @@ exports.printSource=function(ABC,wiki,tiddler,source,mode){
  let current=saved?D.restore(base,saved):base;
  const group=value=>tiddler.fields['abc-staff-groups']?Grouping.apply(value,tiddler.fields['abc-staff-groups']):value;
  const canonical=E.generate(current,{mode:'written'});
- const unjoined=canonical.replace(/^%%score .*$/m,line=>line.replace(/ \\| /g,' '));
+ const unjoined=canonical.replace(/^%%score .*$/m,line=>line.replace(/ \| /g,' '));
  const legacy=canonical.replace(/^%%score .*$/m,'%%score '+E.select(current,'all').map(p=>p.id).join(' '));
  const header=value=>(value.match(/^%%score .*$/m)||[])[0];
  const baseline=[canonical,unjoined,legacy].map(group).find(value=>header(value)===header(source))||canonical;
