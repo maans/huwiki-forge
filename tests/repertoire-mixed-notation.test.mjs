@@ -4,6 +4,9 @@ import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 import {svgDocument} from './helpers/svg-test-dom.mjs';
 
+const popupBehavior={};runInNewContext(await readFile(new URL('../plugins/abc/src/popup-behavior.js',import.meta.url),'utf8'),{exports:popupBehavior});
+
+
 const root=new URL('../plugins/repertoire/src/',import.meta.url);
 const read=name=>readFile(new URL(name,root),'utf8');
 const performanceSurface={};runInNewContext(await read('performance-surface.js'),{exports:performanceSurface});
@@ -94,6 +97,7 @@ async function bookFixture(){
  const f=await pdfFixture(),bookModule={};
  function Widget(){}
  runInNewContext(await read('book-widget.js'),{exports:bookModule,$tw,require(name){
+  if(name.endsWith('/popup-behavior.js'))return popupBehavior;
   if(name==='$:/core/modules/widgets/widget.js')return {widget:Widget};
   if(name.endsWith('/performance-surface.js'))return performanceSurface;
   if(name.endsWith('/model.js'))return f.model;if(name.endsWith('/book-layout.js'))return f.layout;
@@ -147,6 +151,7 @@ async function drawnBookFixture(){
  Score.prototype.render=function(host){const body=f.doc.createElement('div');body.className='test-abc-score';body.textContent='ABC rendered from '+this.title;host.appendChild(body);this._pager={element:body,info:()=>({count:2,page:1,shown:2}),next(){},previous(){},go(){}};};
  Score.prototype.onDestroy=function(){this.destroyed=true;};
  runInNewContext(await read('book-widget.js'),{exports:bookExports,$tw,require(name){
+  if(name.endsWith('/popup-behavior.js'))return popupBehavior;
   if(name==='$:/core/modules/widgets/widget.js')return {widget:Widget};
   if(name.endsWith('/performance-surface.js'))return performanceSurface;
   if(name.endsWith('/model.js'))return f.model;if(name.endsWith('/book-layout.js'))return f.layout;

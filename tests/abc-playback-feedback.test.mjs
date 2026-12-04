@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 import {svgDocument} from './helpers/svg-test-dom.mjs';
+
+const popupBehavior={};runInNewContext(await readFile(new URL('../plugins/abc/src/popup-behavior.js',import.meta.url),'utf8'),{exports:popupBehavior});
+
 const read=name=>readFile(new URL('../plugins/abc/src/'+name,import.meta.url),'utf8');
 const code={feedback:await read('playback-feedback.js'),mixer:await read('floating-mixer.js'),minimal:await read('minimal-player.js'),youtube:await read('mini-youtube.js')};
 function shared(){
@@ -13,6 +16,7 @@ function shared(){
  const accompaniment={clean:v=>({...config,...v}),read:()=>({...config}),activeSolo:()=>false,createDrone:()=>({stop(){},start(){},configure(){}}),prepare:(_A,t)=>({tune:t}),liveConfigChange:()=>false};
  const youtube={};runInNewContext(code.youtube,{exports:youtube});
  const modules={
+  '$:/plugins/huwiki/abc/popup-behavior.js':popupBehavior,
   '$:/plugins/huwiki/abc/mini-youtube.js':youtube,
   '$:/plugins/huwiki/abc/playback-feedback.js':feedback,
   '$:/plugins/huwiki/abc/voice-routing.js':{clean:v=>v||{},describe:()=>[],bassSource:v=>v},

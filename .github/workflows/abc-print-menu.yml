@@ -3,6 +3,11 @@ on:
   push:
     branches: [main, fix/print-workflow-086]
     paths:
+      - 'plugins/abc/src/popup-behavior.js'
+      - 'tests/abc-mini-youtube.test.mjs'
+      - 'tests/abc-playback-feedback.test.mjs'
+      - 'tests/repertoire-mixed-notation.test.mjs'
+      - 'tests/repertoire-notation-tools.test.mjs'
       - 'plugins/abc/src/score-reader.js'
       - 'plugins/abc/src/score-parts.js'
       - 'plugins/abc/src/reader-controls.js'

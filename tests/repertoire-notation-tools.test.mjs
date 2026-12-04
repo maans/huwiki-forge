@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {svgDocument} from './helpers/svg-test-dom.mjs';
+
+const popupBehavior={};runInNewContext(readFileSync(new URL('../plugins/abc/src/popup-behavior.js',import.meta.url),'utf8'),{exports:popupBehavior});
+
 const exports={};
 runInNewContext(readFileSync(new URL('../plugins/repertoire/src/book-widget.js',import.meta.url),'utf8'),{exports,require:()=>({widget:function(){}})});
 const allowed=(source,extra={},notation={abc:true})=>exports.singlePartNotation(notation,{'abc-source':source,...extra});
@@ -26,6 +29,7 @@ test('the rendered toolbar follows the visible source and both print entries ope
   const view={mount:()=>{mounted++;return {destroy(){}};},create(){return this;}};
   const wiki={getTiddler:title=>title==='Tune'?{fields}:null,getTiddlerText:(_title,fallback)=>fallback};
   const module={};runInNewContext(readFileSync(new URL('../plugins/repertoire/src/book-widget.js',import.meta.url),'utf8'),{exports:module,require:name=>{
+   if(name.endsWith('/popup-behavior.js'))return popupBehavior;
    if(name.endsWith('/model.js'))return model;
    if(name.endsWith('/instrument-view.js'))return view;
    if(name.endsWith('/performance-surface.js'))return {create:()=>({element:doc.createElement('div')})};

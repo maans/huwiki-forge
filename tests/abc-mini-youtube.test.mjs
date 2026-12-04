@@ -4,6 +4,9 @@ import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 import {svgDocument} from './helpers/svg-test-dom.mjs';
 
+const popupBehavior={};runInNewContext(await readFile(new URL('../plugins/abc/src/popup-behavior.js',import.meta.url),'utf8'),{exports:popupBehavior});
+
+
 async function setup({ready=true}={}){
  const doc=svgDocument(),players=[];
  Object.assign(doc.defaultView,{innerWidth:1200,innerHeight:900,location:{origin:'https://example.com'},requestAnimationFrame(){},addEventListener(){},removeEventListener(){},sessionStorage:{getItem(){return null;},setItem(){}}});
@@ -17,7 +20,7 @@ async function setup({ready=true}={}){
  }};
  const wiki={getTiddler(title){return {fields:{title,'repertoire-youtube':'https://youtu.be/abcdefghijk'}};},getTiddlerText(){return 'da';}};
  const youtube={};runInNewContext(await readFile(new URL('../plugins/abc/src/mini-youtube.js',import.meta.url),'utf8'),{exports:youtube});
- const mixer={};runInNewContext(await readFile(new URL('../plugins/abc/src/floating-mixer.js',import.meta.url),'utf8'),{exports:mixer,require(name){if(name.endsWith('/mini-youtube.js'))return youtube;if(name.endsWith('/accompaniment.js'))return {clean:()=>({reverb:0,voiceSettings:{},backingModes:{},bassSource:'auto'}),activeSolo:()=>false};if(name.endsWith('/voice-routing.js'))return {clean:()=>({}),describe:()=>[]};if(name.endsWith('/chord-chart.js'))return {extract:()=>({chords:[],measures:[],noteTimes:{}})};if(name.endsWith('/playback-feedback.js'))return {update(){}};return {};}});
+ const mixer={};runInNewContext(await readFile(new URL('../plugins/abc/src/floating-mixer.js',import.meta.url),'utf8'),{exports:mixer,require(name){if(name.endsWith('/popup-behavior.js'))return popupBehavior;if(name.endsWith('/mini-youtube.js'))return youtube;if(name.endsWith('/accompaniment.js'))return {clean:()=>({reverb:0,voiceSettings:{},backingModes:{},bassSource:'auto'}),activeSolo:()=>false};if(name.endsWith('/voice-routing.js'))return {clean:()=>({}),describe:()=>[]};if(name.endsWith('/chord-chart.js'))return {extract:()=>({chords:[],measures:[],noteTimes:{}})};if(name.endsWith('/playback-feedback.js'))return {update(){}};return {};}});
  const host=doc.createElement('div');doc.body.appendChild(host);
  return {doc,players,host,wiki,youtube,mixer,settle:async()=>{await Promise.resolve();await Promise.resolve();}};
 }
