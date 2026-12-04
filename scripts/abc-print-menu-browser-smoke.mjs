@@ -165,7 +165,18 @@ try{
   const model=$tw.modules.execute('$:/plugins/huwiki/repertoire/model.js'),orch=model.orchestra($tw.wiki,'Print complete scores');
   for(const name of ['Alone Together','I Left My Heart in San Francisco'])model.addItem($tw.wiki,orch,name);
   const pdf=$tw.modules.execute('$:/plugins/huwiki/abc/print-export.js'),render=pdf.renderImages;
-  window.publisherScoreChecks=[];window.publisherInkChecks=[];window.publisherSectionChecks=[];
+  window.publisherScoreChecks=[];window.publisherInkChecks=[];window.publisherSectionChecks=[];window.sectionModelChecks=[];
+  const engraving=$tw.modules.execute('$:/plugins/huwiki/abc/ensemble-layout.js'),finish=engraving.finish;
+  engraving.finish=function(tune,...args){
+   const result=finish.call(this,tune,...args);
+   for(const group of tune.engraver&&tune.engraver.staffgroups||[]){
+    const rows=group.voices.map((v,voice)=>{let time=0;const bars=[];for(const b of v.children){
+     if(b.abcelem.el_type==='bar'&&b.children.filter(c=>c.type==='bar').length===2)bars.push({voice,time,x:b.x,type:b.abcelem.type,barNumber:b.abcelem.barNumber,strokes:b.children.filter(c=>c.type==='bar').map(c=>({x:c.x,dx:c.dx}))});
+     if(b.abcelem.el_type==='note')time+=Number(b.duration)||0;
+    }return bars;});
+    if(rows.length===17&&rows.some(row=>row.some(b=>b.time>0&&b.time<2)))sectionModelChecks.push(rows);
+   }return result;
+  };
   pdf.renderImages=async function(pages,g,...args){
    const measure=document.createElement('div');measure.style.cssText='position:absolute;left:-20000px;top:0;width:900px;visibility:hidden';document.body.appendChild(measure);
    pages.forEach(p=>{p.hidden=false;measure.appendChild(p);});
@@ -181,7 +192,7 @@ try{
     });
     const tenorChords=boundary.querySelectorAll('.abcjs-chord.abcjs-v2.abcjs-mm36').length;
     const tenorPaths=boundary.querySelectorAll('.abcjs-note.abcjs-v2.abcjs-mm36 path').length;
-    publisherSectionChecks.push({spread:Math.max(...edges)-Math.min(...edges),rows,tenorChords,tenorPaths});
+    publisherSectionChecks.push({edges,spread:Math.max(...edges)-Math.min(...edges),rows,tenorChords,tenorPaths});
    }
 
    pages.forEach(p=>p.remove());measure.remove();
@@ -236,7 +247,7 @@ try{
  assert.equal(writtenChecks.length,2);
  assert.ok(writtenChecks[1].reduce((n,p)=>n+p.keySigns,0)>0,'Written score restores the instruments’ own key signatures');
  const sections=await page.evaluate(()=>publisherSectionChecks);
- console.log('Section C engraving',JSON.stringify(sections));
+ console.log('Section C engraving',JSON.stringify(sections));console.log('Section C models',JSON.stringify(await page.evaluate(()=>sectionModelChecks.slice(-2))));
  assert.ok(sections.length>=2,'Concert and written section C inspected');
  for(const section of sections){
   assert.ok(section.spread<.05,'All double bar strokes before C align across the complete score');
