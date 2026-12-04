@@ -67,14 +67,16 @@ try{
  });
  book=await mount('Print test ordinary ABC','abc');await book.locator('.huwabc-page svg').first().waitFor();
  await preview(book,1,true);console.log('Ordinary ABC book printed');
- // The compact standalone reader has no Advanced print button either.
+ // Use a real story tiddler: an explicit embedded widget is intentionally unpaged.
  await page.evaluate(()=>{
-  const host=document.createElement('div');document.body.appendChild(host);
-  const Score=$tw.modules.execute('$:/plugins/huwiki/abc/score-widget.js')['huwiki-abc'];
-  window.compactPrint=new Score({type:'huwiki-abc',attributes:{tiddler:{type:'string',value:'Print test ordinary ABC'},view:{type:'string',value:'auto'}}},{wiki:$tw.wiki,parentWidget:$tw.rootWidget,document});compactPrint.setVariable('currentTiddler','Print test ordinary ABC');compactPrint.setVariable('storyTiddler','Print test ordinary ABC');compactPrint.render(host,null);
+  $tw.wiki.addTiddler({title:'Print test standalone ABC','music-template':'off','abc-source':'X:1\nT:Standalone print\nM:4/4\nL:1/4\nK:C\nC D E F|G A B c|]',text:'<$huwiki-abc/>'});
+  $tw.wiki.addTiddler({title:'$:/StoryList',list:['Print test standalone ABC']});
  });
- await page.waitForFunction(()=>window.compactPrint?._minimalPlayer?.pager,null,{timeout:5000}).catch(async error=>{console.log('Standalone fixture state',await page.evaluate(()=>({standalone:compactPrint._standaloneView,view:compactPrint._scoreView,player:!!compactPrint._minimalPlayer,text:compactPrint.host?.textContent})));throw error;});
- assert.equal(await page.evaluate(()=>compactPrint.openPrintPreview()),true);await page.locator('.huwabc-print-overlay').waitFor();
+ await page.locator('.huwabc-standalone[data-huwabc-title="Print test standalone ABC"] .huwabc-page svg').first().waitFor();
+ assert.equal(await page.evaluate(()=>{
+  function find(widget){if(widget.title==='Print test standalone ABC'&&widget.openPrintPreview&&widget.host?.isConnected)return widget;for(const child of widget.children||[]){const result=find(child);if(result)return result;}}
+  return find($tw.rootWidget).openPrintPreview();
+ }),true);await page.locator('.huwabc-print-overlay').waitFor();
  await page.locator('.huwabc-print-overlay').getByRole('button',{name:/Tilbage|Back/}).click();
  assert.deepEqual(errors,[]);console.log('Compact ABC reader printed; no runtime errors');
  await context.close();
