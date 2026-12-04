@@ -3,6 +3,11 @@ on:
   push:
     branches: [main, fix/print-workflow-086]
     paths:
+      - 'plugins/abc/src/staff-groups.js'
+      - 'plugins/abc/src/loader.js'
+      - 'plugins/abc/src/refresh-policy.js'
+      - 'plugins/abc/src/floating-mixer.js'
+      - 'scripts/abc-staff-groups-browser-smoke.mjs'
       - 'plugins/abc/src/engraving-rules.js'
       - 'plugins/abc/src/print-export.js'
       - 'plugins/abc/src/page-view.js'
@@ -31,7 +36,7 @@ jobs:
           node scripts/build-abc-ui.mjs
           node scripts/build-repertoire-plugin.mjs
           node scripts/build-print-article.mjs
-          node --test tests/abc-ensemble-groups.test.mjs tests/abc-boundary-signatures.test.mjs tests/abc-print-menu.test.mjs tests/print-output-actions.test.mjs tests/repertoire-mixed-publication.test.mjs tests/repertoire-mixed-notation.test.mjs tests/abc-repeat-volta.test.mjs
+          node --test tests/abc-staff-groups.test.mjs tests/abc-ensemble-groups.test.mjs tests/abc-boundary-signatures.test.mjs tests/abc-print-menu.test.mjs tests/print-output-actions.test.mjs tests/repertoire-mixed-publication.test.mjs tests/repertoire-mixed-notation.test.mjs tests/abc-repeat-volta.test.mjs
       - uses: actions/checkout@v4
         with:
           repository: maans/hjem
@@ -46,6 +51,7 @@ jobs:
           python3 scripts/update_abc_plugin.py --title '$:/plugins/huwiki/print-article' --plugin plugins/print-article/dist/plugin.json .print-fixture/wiki/bjarke/index.html
           npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
           node scripts/abc-print-menu-browser-smoke.mjs
+          node scripts/abc-staff-groups-browser-smoke.mjs
         env:
           CHROME_BIN: /usr/bin/google-chrome
       - uses: actions/upload-artifact@v4

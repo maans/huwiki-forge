@@ -5,6 +5,7 @@ module-type: library
 \*/
 /* Native ABC reader integration for an explicitly attached ensemble model. */
 'use strict';
+const Grouping=require('$:/plugins/huwiki/abc/staff-groups.js');
 const E=require('$:/plugins/huwiki/abc/ensemble-engine.js');
 const D=require('$:/plugins/huwiki/abc/ensemble-edit.js');
 const UI=require('$:/plugins/huwiki/abc/ensemble-reader.js');
@@ -21,28 +22,29 @@ exports.mount=function(widget,body,ABC,tiddler,source){
  let saved=JSON.parse(wiki.getTiddlerText(patchTitle,'null')),current=saved?D.restore(base,saved):base;
  // A native ABC draft is authoritative. Reconcile supported edits before using
  // structured playback; never silently play stale notes after native editing.
+ const groupSource=value=>{const fields=wiki.getTiddler?wiki.getTiddler(title)?.fields||tiddler.fields:tiddler.fields;return fields['abc-staff-groups']?Grouping.apply(value,fields['abc-staff-groups']):value;};
  const canonical=E.generate(current,{mode:'written'});
  // Accept earlier generated headers (flat or bracketed without barline joins)
  // without mistaking a presentation change for an edit to the saved notes.
  const unjoinedCanonical=canonical.replace(/^%%score .*$/m,line=>line.replace(/ \| /g,' '));
  const legacyCanonical=canonical.replace(/^%%score .*$/m,'%%score '+E.select(current,'all').map(p=>p.id).join(' '));
  const header=value=>(value.match(/^%%score .*$/m)||[])[0];
- const baseline=[canonical,unjoinedCanonical,legacyCanonical].find(candidate=>header(candidate)===header(source))||canonical;
+ const baseline=[canonical,unjoinedCanonical,legacyCanonical].map(groupSource).find(candidate=>header(candidate)===header(source))||canonical;
  if(source!==baseline){
   const result=D.update(ABC,E,current,{selection:'all',mode:'written'},source,baseline);
   current=result.score;saved=D.patch(base,current);
   wiki.addTiddler({title:patchTitle,type:'application/json',text:JSON.stringify(saved)});
  }
- const engine=Object.assign({},E,{playbackDefaults:base.playbackDefaults||E.playbackDefaults});
+ const engine=Object.assign({},E,{playbackDefaults:base.playbackDefaults||E.playbackDefaults,generate:(score,options)=>groupSource(E.generate(score,options))});
  let session,disposed=false,expectedSource=source;
  const owner={huwikiStop:()=>session?.stop()};Playback.register(owner);
- const store={wiki,mixerTitle:title,mixerSettingsTitle:mixTitle,compact:true,sidebarMixer:!widget._scoreView.embedded&&!widget._scoreView.range,
+ const store={grouping:{source:()=>E.generate(current,{mode:'written'}),mount:host=>Grouping.mount(host,{wiki,title,source:E.generate(current,{mode:'written'})})},wiki,mixerTitle:title,mixerSettingsTitle:mixTitle,compact:true,sidebarMixer:!widget._scoreView.embedded&&!widget._scoreView.range,
   beforePlay:()=>Playback.start(owner),fileAction:(kind,source,config,score,ids)=>require('$:/plugins/huwiki/abc/ensemble-files.js').run(kind,{widget,ABC,tiddler:wiki.getTiddler(title),source,config:{...config,printContext:config.printContext||widget._printContext},score,ids}),load:()=>saved,
-  save:patch=>{saved=patch;const score=D.restore(base,patch),t=wiki.getTiddler(title);wiki.addTiddler({title:patchTitle,type:'application/json',text:JSON.stringify(patch)});expectedSource=E.generate(score,{mode:'written'});wiki.addTiddler(new $tw.Tiddler(t,{'abc-source':expectedSource}));}
+  save:patch=>{saved=patch;const score=D.restore(base,patch),t=wiki.getTiddler(title);wiki.addTiddler({title:patchTitle,type:'application/json',text:JSON.stringify(patch)});const raw=E.generate(score,{mode:'written'});expectedSource=groupSource(raw);wiki.addTiddler(new $tw.Tiddler(t,{'abc-source':raw}));}
  };
  try{session=UI.mount(body,ABC,engine,base,S,D,M,store);}catch(e){Playback.unregister(owner);throw e;}
  const unbind=Shortcuts.register(body,{Space:()=>{session.togglePlayback();return true;},Escape:()=>{if(session.isDesk())session.toggleDesk();else session.stop();return true;},Stand:()=>session.toggleDesk(),PageDown:()=>session.nextPage(1),PageUp:()=>session.nextPage(-1),Home:()=>session.firstPage()},{ownsTarget:target=>session.ownsTarget(target)});
  const observer=new MutationObserver(()=>{if(!body.isConnected)destroy();});observer.observe(body.ownerDocument.body,{childList:true,subtree:true});
  function destroy(){if(disposed)return;disposed=true;observer.disconnect();unbind();Playback.unregister(owner);session.destroy();}
- return {acceptsSource:value=>value===expectedSource,destroy,openMixer:session.openMixer,openPrintPreview:session.openPrintPreview,update:()=>{},updateConfig:()=>{},session,source:E.generate(current,{mode:'written'})};
+ return {updateGrouping:()=>{expectedSource=groupSource(wiki.getTiddler(title).fields['abc-source']);session.draw(true);},acceptsSource:value=>value===expectedSource,destroy,openMixer:session.openMixer,openPrintPreview:session.openPrintPreview,update:()=>{},updateConfig:()=>{},session,source:E.generate(current,{mode:'written'})};
 };

@@ -707,7 +707,7 @@ ABCWidget.prototype.drawMinimal=function(tiddler,source,renderToken){
   var displayed=I18n.localizedSource(prepared.source,prepared.fields,I18n.language(self.wiki));
   body.textContent='';
   if(current.fields['abc-ensemble-data']&&!view.range&&!view.embedded&&view.view!=='follow'&&view.view!=='chords'){
-   try{self._minimalPlayer=require('$:/plugins/huwiki/abc/ensemble.js').mount(self,body,ABC,current,tools.getSource(self.wiki,self.title));if(self._minimalPlayer){self._refreshMusic=function(next,plan){if(plan.source&&!self._minimalPlayer.acceptsSource(tools.getSource(self.wiki,self.title))){self.refreshSelf();return;}self._renderFields=next.fields;};return;}}
+   try{self._minimalPlayer=require('$:/plugins/huwiki/abc/ensemble.js').mount(self,body,ABC,current,tools.getSource(self.wiki,self.title));if(self._minimalPlayer){self._refreshMusic=function(next,plan){if(plan.source&&!self._minimalPlayer.acceptsSource(tools.getSource(self.wiki,self.title))){self.refreshSelf();return;}self._renderFields=next.fields;if(plan.score&&self._minimalPlayer.updateGrouping)self._minimalPlayer.updateGrouping();};return;}}
    catch(error){var message=el('p','huwabc-error','Partiturvalgene kunne ikke indlæses: '+error.message+' Den gemte ABC vises nedenfor.');body.appendChild(message);self.drawViewToggle();}
   }
   self._minimalPlayer=MinimalPlayer.mount(body,{instrumentView:self._instrumentView||InstrumentView,ABC:ABC,source:displayed,fields:prepared.fields,wiki:self.wiki,audio:view.audio,showTitle:view.showTitle,
