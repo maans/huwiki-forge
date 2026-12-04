@@ -94,10 +94,10 @@ try{
  await options(book);await book.getByLabel('Stemme eller gruppe',{exact:true}).selectOption('saxes');await book.getByLabel('Rytmegruppe',{exact:true}).selectOption('off');await book.locator('.huwabc-ensemble-options-button').click();await preview(book,5,'Skrevne stemmer');
  await options(book);await book.getByLabel('Stemme eller gruppe',{exact:true}).selectOption('TS1');await book.getByLabel('Tonehøjde',{exact:true}).selectOption('concert');await book.locator('.huwabc-ensemble-options-button').click();await preview(book,1,'C-partitur');
  await page.evaluate(()=>{$tw.wiki.addTiddler({title:'Print test ordinary ABC','repertoire-kind':'piece','abc-source':'X:1\nT:Print test\nM:4/4\nL:1/4\nK:C\nC D E F|G A B c|]',text:''});});
- book=await mount('Print test ordinary ABC');await book.locator('.huwabc-page svg').first().waitFor();await preview(book,1);
+ book=await mount('Print test ordinary ABC');await book.locator('.huwabc-page svg').first().waitFor();assert.equal(await book.locator('.huwrep-edit-score').count(),1);assert.equal(await book.locator('.huwrep-note-settings').count(),1);assert.equal(await book.locator('.huwrep-print-score svg').count(),1);await preview(book,1);
  await writeFile(path.join(base,'original-print-test.pdf'),ordinaryPdf);
  await page.evaluate(origin=>{$tw.wiki.addTiddler({title:'Print test original PDF','repertoire-kind':'piece','repertoire-pdf':origin+'/original-print-test.pdf',text:''});},origin);
- book=await mount('Print test original PDF','pdf');await book.getByRole('button',{name:'Udskriv',exact:true}).click();let dialog=page.locator('.huwabc-print-overlay');await dialog.getByRole('link',{name:'Gem PDF',exact:true}).waitFor();
+ book=await mount('Print test original PDF','pdf');assert.equal(await book.locator('.huwrep-edit-score').count(),0);assert.equal(await book.locator('.huwrep-note-settings').count(),0);assert.equal(await book.locator('.huwrep-save-pdf').count(),1);await book.getByRole('button',{name:'Udskriv',exact:true}).click();let dialog=page.locator('.huwabc-print-overlay');await dialog.getByRole('link',{name:'Gem PDF',exact:true}).waitFor();
  const [pdfDownload]=await Promise.all([page.waitForEvent('download'),dialog.getByRole('link',{name:'Gem PDF',exact:true}).click()]);assert.deepEqual(await readFile(await pdfDownload.path()),ordinaryPdf,'Original PDF bytes must be preserved');await dialog.getByRole('button',{name:'Luk',exact:true}).click();
  await page.evaluate(()=>{
   const model=$tw.modules.execute('$:/plugins/huwiki/repertoire/model.js');
