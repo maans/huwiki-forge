@@ -10,6 +10,20 @@ try{
  const page=await browser.newPage();
  await page.setContent('<div id="score"></div>');
  await page.addScriptTag({content:vendor});
+ const internal=await page.evaluate(source=>{
+  const tune=ABCJS.renderAbc('score',source,{staffwidth:1100,add_classes:true,lineBreaks:[[7]],wrap:null})[0];
+  return tune.engraver.staffgroups.map(group=>group.voices.map((v,voice)=>{
+   let time=0,bars=[];for(const b of v.children){
+    if(b.abcelem.el_type==='bar')bars.push({voice,time,x:b.x,type:b.abcelem.type,strokes:b.children.filter(c=>c.type==='bar').map(c=>({x:c.x,dx:c.dx}))});
+    if(b.abcelem.el_type==='note')time+=Number(b.duration)||0;
+   }return bars;
+  }));
+ },source);
+ console.log('Internal boundary model',JSON.stringify(internal));
+ for(const group of internal){
+  const doubles=group.flat().filter(b=>b.type==='bar_thin_thin'&&b.time>0&&b.time<2);
+  if(doubles.length){const edges=doubles.map(b=>Math.max(...b.strokes.map(s=>s.x)));assert.ok(Math.max(...edges)-Math.min(...edges)<.05,'Internal double strokes align');}
+ }
  for(const width of [650,1100,1600])for(const transpose of [0,2]){
   const result=await page.evaluate(({source,width,transpose})=>{
    const tune=ABCJS.renderAbc('score',source,{staffwidth:width,visualTranspose:transpose,add_classes:true})[0];

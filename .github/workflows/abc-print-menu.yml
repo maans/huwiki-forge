@@ -61,6 +61,7 @@ jobs:
           python3 scripts/update_abc_plugin.py --title '$:/plugins/huwiki/repertoire' --plugin plugins/repertoire/dist/plugin.json .print-fixture/wiki/bjarke/index.html
           python3 scripts/update_abc_plugin.py --title '$:/plugins/huwiki/print-article' --plugin plugins/print-article/dist/plugin.json .print-fixture/wiki/bjarke/index.html
           npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
+          node scripts/abc-final-bars-browser-smoke.mjs
           node scripts/abc-print-menu-browser-smoke.mjs
           node scripts/abc-staff-groups-browser-smoke.mjs
         env:
