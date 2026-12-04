@@ -21,10 +21,22 @@ function select(source,ids){
  return G.project(header+out,ids);
 }
 function shiftFor(label){var name=String(label).toLowerCase();if(/(?:bary|bari|baritone).*sax|sax.*(?:bary|bari|baritone)/.test(name))return 21;if(/tenor.*sax|sax.*tenor|(?:bas|bass).*klar|(?:bas|bass).*clar/.test(name))return 14;if(/alto.*sax|sax.*alto|alt.*sax/.test(name))return 9;if(/trompet|trumpet|klarinet|clarinet/.test(name))return 2;if(/horn|engelsk.*horn/.test(name))return 7;return 0;}
+function octaveReading(attrs,label,mode){
+ var name=String(label).toLowerCase(),clef=/\bclef\s*=\s*(treble|bass)(?![\w+-])/.exec(attrs);
+ if(!clef||/\bscore\s*=/.test(attrs)||/\btranspose\s*=\s*(?!0\b)-?\d+/.test(attrs))return null;
+ var tenor=mode!=='written'&&/tenor.*sax|sax.*tenor/.test(name)&&clef[1]==='treble';
+ var bass=/\b(?:bas|bass|contrabass|kontrabas)\b/.test(name)&&clef[1]==='bass';
+ if(!tenor&&!bass)return null;
+ var old=/\boctave\s*=\s*(-?\d+)/.exec(attrs),octave=(old?Number(old[1]):0)+1;
+ // The little 8 below the clef supplies playback transposition. Raising the
+ // parsed notes by one octave keeps the original sound; no MIDI shift is added.
+ return attrs.replace(clef[0],'clef='+clef[1]+'-8').replace(/\boctave\s*=\s*-?\d+/g,'')+' octave='+octave;
+}
 function notation(ABC,source,mode){
  var names=Object.create(null);G.parse(source).units.forEach(function(unit){unit.voices.forEach(function(id){names[id]=unit.label;});});
  var bases=[['C',0],['_B',2],['_E',9],['D',-2],['E',-4],['F',-5],['G',-7],['A',-9],['B',-11],['_A',4],['_G',6],['_D',11]];
  var result=source.replace(/^V:\s*([^\s]+)([^\n]*)/gm,function(line,id,attrs){
+  var readable=octaveReading(attrs,names[id],mode);if(readable!==null)return 'V:'+id+readable;
   if(/\bscore\s*=/.test(attrs))return line;var trans=/\btranspose\s*=\s*(-?\d+)/.exec(attrs),base=trans?Number(trans[1]):0,shift=mode==='written'?(base?0:shiftFor(names[id])):base;
   if(!shift)return line;if(mode==='written'&&!base&&shiftFor(names[id]))attrs=attrs.replace(/\bclef\s*=\s*bass\b/,'clef=treble');var item=bases.find(function(pair){return Number.isInteger((shift-pair[1])/12);});if(!item)return line;
   var oct=/\boctave\s*=\s*(-?\d+)/.exec(attrs),octave=(oct?Number(oct[1]):0)+(shift-item[1])/12;
@@ -35,3 +47,4 @@ function notation(ABC,source,mode){
 }
 exports.select=select;exports.notation=notation;
 })();
+

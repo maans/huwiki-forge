@@ -22,4 +22,28 @@ test('written and concert views keep pitch, duration and MIDI instruments identi
  for(const mode of ['concert','written'])assert.equal(audio(P.notation(ABC,source,mode)),audio(source));
  const written=P.notation(ABC,source,'written');assert.match(written,/V:1[^\n]*score=_B/);assert.match(written,/V:5[^\n]*score=_E octave=1/);
 });
+function staffPitches(raw,index){return ABC.parseOnly(raw)[0].lines.flatMap(line=>(line.staff&&line.staff[index]?line.staff[index].voices:[]).flatMap(voice=>voice.flatMap(e=>(e.pitches||[]).map(p=>p.pitch))));}
+test('concert tenor and bass read an octave higher with an explicit octave clef and unchanged sound',()=>{
+ const concert=P.notation(ABC,source,'concert');
+ assert.match(concert,/V:4[^\n]*clef=treble-8[^\n]*octave=1/);
+ assert.match(concert,/V:8[^\n]*clef=bass-8[^\n]*octave=1/);
+ assert.match(concert,/V:5 name="Barytonsax" clef=bass\n/,'Baritone uses concert bass clef, without an artificial octave shift');
+ for(const index of [3,7])assert.deepEqual(staffPitches(concert,index),staffPitches(source,index).map(p=>p+7));
+ for(const index of [0,1,2,4,5,6,8])assert.deepEqual(staffPitches(concert,index),staffPitches(source,index));
+ assert.equal(audio(concert),audio(source));
+ assert.equal(P.notation(ABC,concert,'concert'),concert,'Repeated rendering never adds a second octave');
+});
+test('written tenor and baritone retain ordinary treble clefs and their Bb/Eb transposition',()=>{
+ const written=P.notation(ABC,source,'written');
+ assert.match(written,/V:4[^\n]*clef=treble score=_B octave=1 transpose=-14/);
+ assert.match(written,/V:5[^\n]*clef=treble score=_E octave=1 transpose=-21/);
+ assert.match(written,/V:8[^\n]*clef=bass-8[^\n]*octave=1/);
+ assert.equal(audio(written),audio(source));
+});
+test('octave reading survives instrument selection without changing piano or percussion',()=>{
+ for(const ids of [['4'],['8'],['4','8'],['3','4','5','8','9','10']]){
+  const subset=P.select(source,ids);assert.equal(audio(P.notation(ABC,subset,'concert')),audio(subset));
+ }
+});
+
 
