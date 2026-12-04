@@ -179,7 +179,7 @@ try{
  await book.getByRole('button',{name:'Udskriv',exact:true}).click();
  await page.locator('.huwabc-print-overlay').getByRole('link',{name:'Gem PDF',exact:true}).waitFor();
  await page.evaluate(()=>{publisherScoreChecks=[];});
- await page.locator('.huwabc-print-overlay').getByLabel('Indhold',{exact:true}).selectOption('set');
+ await page.locator('.huwabc-print-overlay').getByLabel('Indhold',{exact:true}).selectOption('repertoire:'+encodeURIComponent(realSet));
  publisher=page.locator('.huprint-overlay');await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor({timeout:120000});
  const scoreChecks=await page.evaluate(()=>publisherScoreChecks);
  assert.equal(scoreChecks.length,2,'Both real scores included in whole-repertoire PDF');
