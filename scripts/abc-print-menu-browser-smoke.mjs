@@ -73,7 +73,7 @@ try{
   const Score=$tw.modules.execute('$:/plugins/huwiki/abc/score-widget.js')['huwiki-abc'];
   window.compactPrint=new Score({type:'huwiki-abc',attributes:{tiddler:{type:'string',value:'Print test ordinary ABC'},view:{type:'string',value:'auto'}}},{wiki:$tw.wiki,parentWidget:$tw.rootWidget,document});compactPrint.setVariable('currentTiddler','Print test ordinary ABC');compactPrint.setVariable('storyTiddler','Print test ordinary ABC');compactPrint.render(host,null);
  });
- await page.waitForFunction(()=>window.compactPrint?._minimalPlayer?.pager);
+ await page.waitForFunction(()=>window.compactPrint?._minimalPlayer?.pager,null,{timeout:5000}).catch(async error=>{console.log('Standalone fixture state',await page.evaluate(()=>({standalone:compactPrint._standaloneView,view:compactPrint._scoreView,player:!!compactPrint._minimalPlayer,text:compactPrint.host?.textContent})));throw error;});
  assert.equal(await page.evaluate(()=>compactPrint.openPrintPreview()),true);await page.locator('.huwabc-print-overlay').waitFor();
  await page.locator('.huwabc-print-overlay').getByRole('button',{name:/Tilbage|Back/}).click();
  assert.deepEqual(errors,[]);console.log('Compact ABC reader printed; no runtime errors');
