@@ -51,13 +51,23 @@ try{
  // Exercise the actual book fullscreen surface, including automatic control hiding.
  for(const viewport of [{width:1180,height:850},{width:768,height:1024}]){
   await page.setViewportSize(viewport);await page.evaluate(()=>groupBook.setFullscreen(true,false));
-  await page.waitForFunction(()=>document.querySelector('#group-test .huwabc-page-viewport').getBoundingClientRect().height>200);
-  await page.waitForFunction(()=>document.querySelector('#group-test .huwabc-ensemble-controls').classList.contains('bb-controls-hidden'));
-  assert.ok(await book.locator('.huwabc-page-viewport').evaluate(n=>n.getBoundingClientRect().height)>200,'fullscreen notation stays visible after toolbar hides');
+  await page.waitForFunction(()=>groupBook.host.querySelector('.huwabc-page-viewport')?.getBoundingClientRect().height>200);
+  await page.waitForFunction(()=>groupBook.host.querySelector('.huwabc-ensemble-controls')?.classList.contains('bb-controls-hidden'));
+  assert.ok(await page.locator('.huwrep-book-fullscreen .huwabc-page-viewport').evaluate(n=>n.getBoundingClientRect().height)>200,'fullscreen notation stays visible after toolbar hides');
   await page.evaluate(()=>groupBook.setFullscreen(false));
   assert.ok(await book.locator('.huwabc-page-viewport').evaluate(n=>n.getBoundingClientRect().height)>100,'normal book notation stays visible');
  }
  await page.setViewportSize({width:1180,height:850});
+ await page.evaluate(()=>groupBook._score._minimalPlayer.openMixer());
+ const mini=page.locator('.huwabc-mini-mixer--floating');await mini.waitFor();
+ assert.equal(await mini.locator('.huwabc-mini-mixer-list').evaluate(n=>n.firstElementChild.classList.contains('huwabc-staff-groups')),true);
+ await mini.locator('.huwabc-staff-groups > summary').click();assert.equal(await mini.locator('.huwabc-staff-group-row').count(),3);
+ assert.ok(await mini.locator('.huwabc-staff-group-row').first().evaluate(n=>{const a=n.getBoundingClientRect(),b=n.closest('.huwabc-mini-mixer').getBoundingClientRect();return a.top>=b.top&&a.bottom<=b.bottom;}),'first group is inside mixer viewport');
+ await mini.evaluate(n=>n.style.height='500px');
+ await mini.locator('.huwabc-mini-mixer-title').click();assert.ok(await mini.evaluate(n=>n.getBoundingClientRect().height)<70,'resized mixer collapses to header');
+ await mini.locator('.huwabc-mini-mixer-title').click();assert.ok(await mini.evaluate(n=>n.getBoundingClientRect().height)>=499,'expanded mixer restores resized height');
+ await mini.getByRole('button',{name:'Skjul mixeren',exact:true}).click();
+
 
  panel=await sfOptions(book);grouping=panel.locator('.huwabc-staff-groups');await grouping.locator('summary').first().click();rows=grouping.locator('.huwabc-staff-group-row');assert.equal(await rows.count(),3);assert.equal(await rows.first().locator('.huwabc-group-instruments input').count(),8);
  await grouping.getByRole('button',{name:'+ Tilføj gruppe',exact:true}).click();added=rows.last();await added.getByLabel('Gruppenavn',{exact:true}).fill('Blæsere');await added.locator('.huwabc-group-instruments summary').click();for(let i=0;i<5;i++)await added.locator('.huwabc-group-instruments input').nth(i).check();await added.locator('.huwabc-group-instruments summary').click();await added.getByLabel('Gennemgående taktstreger',{exact:true}).check();

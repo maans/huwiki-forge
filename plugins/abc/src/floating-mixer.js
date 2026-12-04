@@ -380,7 +380,7 @@ module-type: library
       var scoreRecord=wiki&&wiki.getTiddler&&wiki.getTiddler(musicTitle);
       if(!options.videoOnly&&scoreRecord&&scoreRecord.fields&&scoreRecord.fields['abc-source']&&!(options.host.closest&&options.host.closest('.huwrep-audio-only'))){
         var grouping=require('$:/plugins/huwiki/abc/staff-groups.js');
-        if(typeof grouping.mount==='function')grouping.mount(list,{wiki:wiki,title:musicTitle,source:typeof options.groupingSource==='function'?options.groupingSource():undefined});
+        if(typeof grouping.mount==='function'){var groupUI=grouping.mount(list,{wiki:wiki,title:musicTitle,source:typeof options.groupingSource==='function'?options.groupingSource():undefined});if(groupUI)list.insertBefore(groupUI.element,list.firstChild);}
       }
       if (!voices.length) list.appendChild(node('p','huwabc-mini-mixer-empty',word('Ingen noterede stemmer','No notated voices')));
       refreshControls();

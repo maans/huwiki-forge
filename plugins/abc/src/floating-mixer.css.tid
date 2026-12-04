@@ -93,3 +93,5 @@ body:has(.tc-show-sidebar-btn) .huwabc-mini-mixer:not(.huwabc-mini-mixer--floati
 .huwabc-mini-mixer-zoom:disabled{opacity:.32;cursor:default;}
 
 .huwabc-mini-mixer button.huwabc-mini-mixer-chord{background:transparent;font:650 var(--huwabc-chord-font-size,10px)/1.12 system-ui,sans-serif;color:#2a6652;border-radius:3px;padding:2px 3px}.huwabc-mini-mixer button.huwabc-mini-mixer-chord--active{background:#236e5a;color:#fff}.huwabc-mini-mixer button.huwabc-mini-mixer-chord:focus-visible{outline:2px solid #17503e;outline-offset:2px}
+/* Native resizing stores an inline height; collapse overrides it temporarily. */
+.huwabc-mini-mixer--floating.huwabc-mini-mixer--collapsed{height:auto!important;min-height:0!important;resize:none;overflow:hidden}
