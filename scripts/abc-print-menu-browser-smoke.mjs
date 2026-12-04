@@ -71,7 +71,7 @@ try{
  await page.evaluate(()=>{
   const host=document.createElement('div');document.body.appendChild(host);
   const Score=$tw.modules.execute('$:/plugins/huwiki/abc/score-widget.js')['huwiki-abc'];
-  window.compactPrint=new Score({type:'huwiki-abc',attributes:{tiddler:{type:'string',value:'Print test ordinary ABC'},view:{type:'string',value:'minimal'}}},{wiki:$tw.wiki,parentWidget:$tw.rootWidget,document});compactPrint.render(host,null);
+  window.compactPrint=new Score({type:'huwiki-abc',attributes:{tiddler:{type:'string',value:'Print test ordinary ABC'},view:{type:'string',value:'auto'}}},{wiki:$tw.wiki,parentWidget:$tw.rootWidget,document});compactPrint.setVariable('currentTiddler','Print test ordinary ABC');compactPrint.setVariable('storyTiddler','Print test ordinary ABC');compactPrint.render(host,null);
  });
  await page.waitForFunction(()=>window.compactPrint?._minimalPlayer?.pager);
  assert.equal(await page.evaluate(()=>compactPrint.openPrintPreview()),true);await page.locator('.huwabc-print-overlay').waitFor();
