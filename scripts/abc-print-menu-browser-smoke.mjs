@@ -168,7 +168,7 @@ try{
   window.publisherScoreChecks=[];window.publisherInkChecks=[];
   pdf.renderImages=async function(pages,g,...args){
    const measure=document.createElement('div');measure.style.cssText='position:absolute;left:-20000px;top:0;width:900px;visibility:hidden';document.body.appendChild(measure);
-   pages.forEach(p=>measure.appendChild(p));
+   pages.forEach(p=>{p.hidden=false;measure.appendChild(p);});
    const ink=[...measure.querySelectorAll('.huwabc-system-block svg')].filter(s=>s.querySelector('.abcjs-staff')).map(s=>{const b=s.getBBox(),v=s.viewBox.baseVal;return {left:b.x-v.x,right:v.x+v.width-b.x-b.width,top:b.y-v.y,bottom:v.y+v.height-b.y-b.height};});
    publisherInkChecks.push(ink);
    pages.forEach(p=>p.remove());measure.remove();
