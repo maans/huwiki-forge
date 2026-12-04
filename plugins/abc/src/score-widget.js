@@ -180,6 +180,9 @@ ABCWidget.prototype.draw=function(){
   if(this._audioController){this._audioController._disposed=true;playback.unregister(this._audioController);try{this._audioController.destroy();}catch(_ignored){}this._audioController=null;}
   host.innerHTML="";
   var t=this.wiki.getTiddler(this.title),source=tools.getSource(this.wiki,this.title);
+  if(t&&this.getAttribute('preview')==='yes'){
+   t=new $tw.Tiddler(t,require('$:/plugins/huwiki/abc/sheet-layout.js').printFields(t.fields));
+  }
   this._renderFields=t?t.fields:{};
   if(this._viewError){host.appendChild(el('p','huwabc-error',this._viewError.message));return;}
   if(!t||!source){host.appendChild(el('p','huwabc-error','Ingen ABC-kilde fundet.'));return;}
@@ -412,12 +415,12 @@ ABCWidget.prototype.draw=function(){
           if(pitches.length){pianoDetails.open=true;ensurePiano();pianoFollow.explain(pitches,I18n.language(self.wiki)==='da'?'Valgte toner':'Selected notes');if(audio.classList.contains('huwabc-playing'))floatingPiano.show(analysis&&analysis.selectableElement||event&&event.target);}
           cueStart(abcElem.startChar,analysis&&analysis.selectableElement||event&&event.target,abcElem.currentTrackMilliseconds);
           auditionNotes(abcElem.midiPitches).catch(function(e){showStatus('Nodelyd: '+e.message,true);});
-         },afterParsing:function(tune){sheetLayout.prepare(tune,self.wiki.getTiddler(self.title).fields,displayed);if(t.fields['abc-ensemble-data'])require('$:/plugins/huwiki/abc/ensemble-layout.js').prepare(tune);tune.formatting.staffsep=tabConfig.rhythm?145:90;if(tabConfig.rhythm)tune.formatting.sysstaffsep=120;tabs.notation.project(ABC,tune,tabConfig,tabView.enabled);if(tabOptions.options.length)tune.tablatures=ABC.parseOnly(displayed,{visualTranspose:instrumentView.current().semitones,tablature:tabOptions.options})[0].tablatures;},responsive:"resize",staffwidth:720,scale:layout==="kompakt"?0.88:1,jazzchords:jazzChords,format:jazzFont.formatFonts(useJazz,{stretchlast:true,gchordfont:useJazz?"PetalumaScript 20":jazzChords?"Helvetica 18 bold":"Helvetica 16"}),add_classes:true,oneSvgPerLine:true,expandToWidest:true,wrap:{minSpacing:1.5,maxSpacing:2.8,preferredMeasuresPerLine:layout==="jazz"?4:3}},sheetLayout.options(ABC,displayed,self.wiki.getTiddler(self.title).fields))));});
+         },afterParsing:function(tune){sheetLayout.prepare(tune,self.getAttribute('preview')==='yes'?t.fields:self.wiki.getTiddler(self.title).fields,displayed);if(t.fields['abc-ensemble-data'])require('$:/plugins/huwiki/abc/ensemble-layout.js').prepare(tune);tune.formatting.staffsep=tabConfig.rhythm?145:self.getAttribute('preview')==='yes'?24:90;if(self.getAttribute('preview')==='yes'&&!tabConfig.rhythm)tune.formatting.sysstaffsep=24;if(tabConfig.rhythm)tune.formatting.sysstaffsep=120;tabs.notation.project(ABC,tune,tabConfig,tabView.enabled);if(tabOptions.options.length)tune.tablatures=ABC.parseOnly(displayed,{visualTranspose:instrumentView.current().semitones,tablature:tabOptions.options})[0].tablatures;},responsive:"resize",staffwidth:720,scale:layout==="kompakt"?0.88:1,jazzchords:jazzChords,format:jazzFont.formatFonts(useJazz,{stretchlast:true,gchordfont:useJazz?"PetalumaScript 20":jazzChords?"Helvetica 18 bold":"Helvetica 16"}),add_classes:true,oneSvgPerLine:true,expandToWidest:true,wrap:{minSpacing:1.5,maxSpacing:2.8,preferredMeasuresPerLine:layout==="jazz"?4:3}},sheetLayout.options(ABC,displayed,self.getAttribute('preview')==='yes'?t.fields:self.wiki.getTiddler(self.title).fields))));});
       if(!result || !result.length){showStatus("Kunne ikke danne noder. Kontrollér ABC-teksten.",true);return null;}
       result[0]._huwabcConcertKey=ABC.parseOnly(text)[0].getKeySignature();
       var tabWarning=tabOptions.options.length?tabs.finish(result[0],tabConfig):'';
       if(tabOptions.options.length&&!tabControls.showNotes())tabs.only(into,result[0]);if(tabOptions.options.length)tabs.rhythm(into,result[0],tabConfig);
-      if(t.fields['abc-ensemble-data'])require('$:/plugins/huwiki/abc/ensemble-layout.js').finish(result[0],into);if(into===score&&self._pager){self._pager.layout(result[0],self.wiki.getTiddler(self.title).fields);if(self._reader)self._reader.update();}
+      if(t.fields['abc-ensemble-data'])require('$:/plugins/huwiki/abc/ensemble-layout.js').finish(result[0],into);if(into===score&&self._pager){self._pager.layout(result[0],self.getAttribute('preview')==='yes'?t.fields:self.wiki.getTiddler(self.title).fields);if(self._reader)self._reader.update();}
       var warnings=result[0]&&result[0].warnings;
       if(warnings&&warnings.length)showStatus("ABCJS: "+warnings.slice(0,2).join(" · "),true);
       else showStatus(tabOptions.message||tabWarning);

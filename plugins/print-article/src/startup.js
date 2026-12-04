@@ -330,7 +330,7 @@ function abcExportModules(){
  try{
   var p=$tw.modules.execute('$:/plugins/huwiki/abc/print-export.js');
   if(!p||typeof p.renderImages!=='function')return null;
-  return {pdf:p,page:$tw.modules.execute('$:/plugins/huwiki/abc/page-view.js'),
+  return {pdf:p,layout:$tw.modules.execute('$:/plugins/huwiki/abc/sheet-layout.js'),page:$tw.modules.execute('$:/plugins/huwiki/abc/page-view.js'),
    instrument:$tw.modules.execute('$:/plugins/huwiki/abc/instrument-view.js'),
    jazz:$tw.modules.execute('$:/plugins/huwiki/abc/jazz-font.js')};
  }catch(ignore){return null;}
@@ -436,7 +436,7 @@ async function renderAbcChapter(title,progress,pageOffset,autoFacing,countOnly,r
    }
   }
   if(!root)throw new Error(publicationText[language()].scoreNotReady+title);
-  var t=$tw.wiki.getTiddler(title),geom=modules.page.geometry(t?t.fields:{});
+  var t=$tw.wiki.getTiddler(title),geom=modules.page.geometry(Object.assign({},t?t.fields:{},modules.layout?modules.layout.printFields(t?t.fields:{}):{}));
   if(geom.name!=='A4')throw new Error('Publisher expects A4 music pages: '+title+' ('+geom.name+')');
   var pageNodes=Array.prototype.map.call(root.querySelectorAll('.huwabc-page'),function(p){return modules.page.safeClone(p);});
   if(!pageNodes.length)throw new Error('No score pages: '+title);
@@ -553,7 +553,21 @@ function buildPreview(title,preset) {
  var overlay=E("section","huprint-overlay");overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label",w.print);
  var bar=E("header","huprint-bar"),label=E("strong","huprint-label",w.print),back=EButton(tr.close,close),prepare=EButton(w.prepare,prepareNow),share=EButton(isAppleTouch()?tr.share:lang==="da"?"Udskriv PDF":"Print PDF",shareNow),save=E("a","huprint-btn",tr.save),status=E("div","huprint-status","");
  share.classList.add("huprint-primary");share.disabled=true;save.hidden=true;status.setAttribute("role","status");
- var optionsBtn=EButton(lang==="da"?"⚙ Indstillinger":"⚙ Settings",function(){settings.hidden=!settings.hidden;optionsBtn.setAttribute("aria-expanded",String(!settings.hidden));optionsBtn.textContent=settings.hidden?(lang==="da"?"⚙ Indstillinger":"⚙ Settings"):(lang==="da"?"✕ Skjul indstillinger":"✕ Hide settings");});
+ function showSettings(show){
+  settings.hidden=!show;optionsBtn.setAttribute('aria-expanded',String(show));
+  optionsBtn.textContent=show?(lang==='da'?'✕ Skjul indstillinger':'✕ Hide settings'):(lang==='da'?'⚙ Indstillinger':'⚙ Settings');
+  if(show)positionSettings();
+ }
+ function positionSettings(){
+  if(!settings||settings.hidden)return;
+  var bottom=bar.getBoundingClientRect().bottom;
+  settings.style.top=bottom+'px';settings.style.maxHeight=Math.max(100,window.innerHeight-bottom-16)+'px';
+ }
+ function dismissSettings(ev){
+  if(!settings.hidden&&!settings.contains(ev.target)&&!optionsBtn.contains(ev.target))showSettings(false);
+  if(shareMore.open&&!shareMore.contains(ev.target))shareMore.open=false;
+ }
+ var optionsBtn=EButton(lang==="da"?"⚙ Indstillinger":"⚙ Settings",function(){showSettings(settings.hidden);});
  optionsBtn.setAttribute("aria-expanded","false");
  bar.appendChild(label);bar.appendChild(optionsBtn);bar.appendChild(back);bar.appendChild(share);bar.appendChild(save);bar.appendChild(status);back.textContent=lang==="da"?"Luk":"Close";
  var settings=E("section","huprint-settings"),controls=E("div","huprint-controls"),sourceLabel=E("label","huprint-setting"),sourceSelect=E("select","huprint-select"),specificLabel=E("label","huprint-setting"),tagSelect=E("select","huprint-select"),listInput=E("input","huprint-input"),listHints=E("datalist"),headerLabel=E("label","huprint-setting"),headerSelect=E("select","huprint-select"),headerText=E("input","huprint-input"),tocLabel=E("label","huprint-setting"),tocCheck=E("input"),titlesLabel=E("label","huprint-setting"),titlesCheck=E("input"),autoFacingLabel=E("label","huprint-setting huprint-auto-facing"),autoFacingCheck=E("input"),selection=E("div","huprint-selection"),selectionHeading=E("strong","huprint-selection-heading",w.contents),selectionActions=E("div","huprint-selection-actions"),paperWrap=E("div","huprint-paper-wrap");
@@ -583,17 +597,17 @@ function buildPreview(title,preset) {
  overviewBtn.setAttribute("aria-pressed","true");spreadsBtn.setAttribute("aria-pressed","false");
  viewBar.setAttribute("aria-label",lang==="da"?"Forhåndsvisning":"Preview");
  viewBar.appendChild(overviewBtn);viewBar.appendChild(spreadsBtn);viewBar.appendChild(viewHint);
- overlay.appendChild(bar);overlay.appendChild(settings);overlay.appendChild(viewBar);overlay.appendChild(paperWrap);settings.hidden=true;
+ overlay.appendChild(bar);overlay.appendChild(settings);overlay.appendChild(viewBar);overlay.appendChild(paperWrap);settings.hidden=true;overlay.addEventListener('pointerdown',dismissSettings);window.addEventListener('resize',positionSettings);
  var style=E("style");style.textContent=[
  ".huprint-overlay{position:fixed!important;inset:0!important;z-index:2147483000!important;overflow:auto!important;background:#e7eaee!important;color:#1b2737!important;font:15px system-ui,sans-serif!important}",
  ".huprint-bar{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;background:#fff;border-bottom:1px solid #cbd5e1;box-shadow:0 2px 4px #0001}",
  ".huprint-label{flex:1;min-width:140px;font-size:15px;color:#1c334d}.huprint-btn{font:600 14px system-ui,sans-serif!important;background:white;color:#223044!important;border:1px solid #94a3b8!important;border-radius:6px;padding:9px 12px;cursor:pointer;text-decoration:none!important}",
  ".huprint-primary{background:#17634f!important;color:#fff!important;border-color:#17634f!important}.huprint-btn[disabled],.huprint-reorder[disabled]{opacity:.45}.huprint-btn[hidden]{display:none!important}",
- ".huprint-share-more{position:relative;font-size:13px}.huprint-share-more>summary{cursor:pointer;padding:9px}.huprint-share-more[hidden]{display:none!important}.huprint-share-more[open]{background:#eef3f6;border-radius:6px}.huprint-bar .huwabc-print-scope{display:flex;align-items:center;gap:6px;font-size:13px}.huprint-bar .huwabc-print-scope select{max-width:100%;padding:8px}.huprint-status{font-size:12px;flex-basis:100%;color:#555}.huprint-settings{background:white!important;border-bottom:1px solid #d1d5db;padding:12px 16px;max-height:43vh;overflow:auto}.huprint-settings[hidden]{display:none!important}.huprint-view-bar{position:relative;z-index:3;display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px 14px;background:#f8fafc;border-bottom:1px solid #cbd5e1}.huprint-view-bar .huprint-btn{font-size:12px!important;padding:6px 11px}.huprint-view-bar .huprint-btn[aria-pressed=true]{background:#205a50!important;border-color:#205a50!important;color:#fff!important}.huprint-view-hint{font-size:12px;color:#526477;margin-left:auto}",
+ ".huprint-share-more{position:relative;font-size:13px}.huprint-share-more>summary{cursor:pointer;padding:9px}.huprint-share-more[hidden]{display:none!important}.huprint-share-more[open]{background:#eef3f6;border-radius:6px}.huprint-bar .huwabc-print-scope{display:flex;align-items:center;gap:6px;font-size:13px}.huprint-bar .huwabc-print-scope select{max-width:100%;padding:8px}.huprint-status{font-size:12px;flex-basis:100%;color:#555}.huprint-settings{position:fixed;left:0;right:0;z-index:5;box-shadow:0 10px 24px #0003;box-sizing:border-box;background:white!important;border-bottom:1px solid #d1d5db;padding:12px 16px;max-height:43vh;overflow:auto}.huprint-settings[hidden]{display:none!important}.huprint-view-bar{position:relative;z-index:3;display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px 14px;background:#f8fafc;border-bottom:1px solid #cbd5e1}.huprint-view-bar .huprint-btn{font-size:12px!important;padding:6px 11px}.huprint-view-bar .huprint-btn[aria-pressed=true]{background:#205a50!important;border-color:#205a50!important;color:#fff!important}.huprint-view-hint{font-size:12px;color:#526477;margin-left:auto}",
  ".huprint-controls{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.huprint-setting{display:flex;align-items:center;gap:6px;font-size:13px}.huprint-setting:has(select){flex-direction:column;align-items:flex-start}",
  ".huprint-select,.huprint-input{font:14px system-ui,sans-serif!important;max-width:260px;width:auto;min-width:130px;padding:7px;border:1px solid #94a3b8;border-radius:5px;background:white!important;color:#222!important}.huprint-input[hidden],.huprint-setting[hidden]{display:none!important}",
- ".huprint-selection-heading{display:block;font-size:13px;margin-top:10px}.huprint-selection{display:flex;flex-direction:column;gap:3px;max-height:190px;overflow:auto;border:1px solid #e2e8f0;margin-top:5px;border-radius:5px;padding:4px}",
- ".huprint-row{display:flex;align-items:center;gap:7px;padding:6px;border:1px solid transparent;border-radius:4px;background:#f8fafc;touch-action:pan-y}.huprint-row[draggable=true]{cursor:grab}.huprint-row.huprint-dragover{border-color:#1b7b63;background:#e1f2ea}",
+ ".huprint-selection-heading{display:block;font-size:13px;margin-top:10px}.huprint-selection{display:flex;flex-direction:column;gap:3px;max-height:none;overflow:visible;border:1px solid #e2e8f0;margin-top:5px;border-radius:5px;padding:4px}",
+ ".huprint-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:6px;border:1px solid transparent;border-radius:4px;background:#f8fafc;touch-action:pan-y}.huprint-row[draggable=true]{cursor:grab}.huprint-row.huprint-dragover{border-color:#1b7b63;background:#e1f2ea}",
  ".huprint-row-label{flex:1;min-width:60px;overflow-wrap:anywhere;font-size:13px}.huprint-pagecount{flex:0 0 auto;max-width:33%;white-space:normal;font:600 11px/1.2 system-ui,sans-serif!important;color:#476176;background:#e8f1f7;padding:4px 6px;border-radius:5px}.huprint-pagecount-auto{color:#0b5f4c!important;background:#e1f4e9}.huprint-auto-plan{padding:4px 10px;margin:3px 0 0 12px;border-left:3px solid #0d876e;background:#e8f5ee;color:#0a644d;font:600 11px system-ui,sans-serif!important}.huprint-reorder{border:1px solid #cbd5e1!important;background:white!important;border-radius:5px;padding:5px 9px;font-size:14px;color:#334155!important}.huprint-face{display:flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap}.huprint-blank-row{background:#f0f4f8;border:1px dashed #b6c3d2}.huprint-selection-actions{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.huprint-selection-actions .huprint-btn{font-size:12px!important;padding:6px 9px}",
  ".huprint-spread-heading{text-align:center;margin:8px auto 16px;font-weight:700;color:#334155}.huprint-spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 auto 24px;max-width:950px}.huprint-sheet{min-width:0;text-align:center}.huprint-sheet-paper{width:100%;aspect-ratio:210 / 297;background:#fff;box-shadow:0 2px 8px #0002;border:1px solid #d5dde7;display:flex;align-items:center;justify-content:center}.huprint-sheet-paper img{display:block;width:100%;height:100%;object-fit:contain}.huprint-sheet-note{font:12px system-ui,sans-serif;color:#64748b;margin-top:4px}.huprint-blank-marker{font:12px system-ui,sans-serif;color:#8994a3}.huprint-cover-space{background:transparent!important;border:1px dashed #c2cbd5!important;box-shadow:none!important}.huprint-overview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-width:1260px;gap:16px;margin:0 auto;align-items:start}.huprint-thumb{display:block;min-width:0;border:0;padding:0;background:none;color:inherit;text-align:center;cursor:zoom-in}.huprint-thumb .huprint-sheet-paper{transition:box-shadow .15s,border-color .15s}.huprint-thumb:hover .huprint-sheet-paper,.huprint-thumb:focus-visible .huprint-sheet-paper{border-color:#237e69;box-shadow:0 4px 16px #1b644444}.huprint-focused-page{max-width:min(850px,94vw);margin:0 auto}.huprint-focus-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 16px;flex-wrap:wrap}.huprint-focus-nav .huprint-btn{min-height:36px}.huprint-first-gap{color:#687a88;font:12px/1.4 system-ui;text-align:center;padding:10px}.huprint-paper-wrap{padding:16px 12px 34px;overflow:auto}.huprint-paper{box-sizing:border-box!important;display:block!important;width:min(100%,790px)!important;max-width:790px!important;margin:0 auto 16px!important;padding:26px 30px!important;background:#fff!important;color:#20252b!important;box-shadow:0 3px 18px #0002!important;border:0!important;border-radius:0!important}",
  ".huprint-stage{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;color:#20252b!important;background:#fff!important;overflow:visible!important}",
@@ -609,8 +623,8 @@ function buildPreview(title,preset) {
  function revokePreviews(){previewUrls.forEach(function(url){URL.revokeObjectURL(url);});previewUrls=[];}
  function schedulePreview(){clearTimeout(refreshTimer);if(closed)return;status.textContent=lang==="da"?"Forhåndsvisningen opdateres automatisk …":"Preview updating automatically …";refreshTimer=setTimeout(function(){refreshTimer=null;if(busy){refreshQueued=true;return;}prepareNow();},750);}
  function resetFile(skipAuto){output.reset();printedPlan=Object.create(null);Array.prototype.forEach.call(selection.querySelectorAll(".huprint-auto-plan"),function(n){n.remove();});updatePageBadges();file=null;share.disabled=true;save.hidden=true;shareMore.hidden=true;if(pdfUrl){URL.revokeObjectURL(pdfUrl);pdfUrl=null;}settingsVersion++;status.textContent=w.pending;if(automatic&&!skipAuto)schedulePreview();}
- function close(){if(closed)return;closed=true;output.destroy();clearTimeout(refreshTimer);lastPreviewImages=null;if(restoreInstrument)restoreInstrument();docBody.style.overflow=overflow;overlay.remove();style.remove();revokePreviews();if(pdfUrl)URL.revokeObjectURL(pdfUrl);document.removeEventListener("keydown",keys,true);if(active&&active.close===close)active=null;try{if(prevFocus&&prevFocus.isConnected)prevFocus.focus();}catch(ignore){}}
- function keys(ev){if(ev.key==="Escape"){ev.preventDefault();close();}}
+ function close(){if(closed)return;closed=true;output.destroy();clearTimeout(refreshTimer);lastPreviewImages=null;if(restoreInstrument)restoreInstrument();docBody.style.overflow=overflow;overlay.remove();style.remove();revokePreviews();if(pdfUrl)URL.revokeObjectURL(pdfUrl);document.removeEventListener("keydown",keys,true);window.removeEventListener("resize",positionSettings);if(active&&active.close===close)active=null;try{if(prevFocus&&prevFocus.isConnected)prevFocus.focus();}catch(ignore){}}
+ function keys(ev){if(ev.key==="Escape"){ev.preventDefault();if(!settings.hidden)showSettings(false);else close();}}
  function currentTitles(){return entries.filter(function(e){return e.kind==="tiddler"&&e.checked;}).map(function(e){return e.title;});}
  function updatePageBadges(){
   Array.prototype.forEach.call(selection.querySelectorAll('.huprint-pagecount'),function(n){
@@ -648,6 +662,25 @@ function buildPreview(title,preset) {
     var check=E("input");check.type="checkbox";check.checked=e.checked;check.setAttribute("aria-label",w.include+" "+e.title);
     check.addEventListener("change",function(){e.checked=check.checked;resetFile();});
     row.appendChild(check);row.appendChild(E("span","huprint-row-label",publicationPdfTitle(e.title,preset&&preset.repertoireOrchestra)));
+    var sourceTitle=repertoireSources[e.title]&&repertoireSources[e.title].sourceTitle||e.title;
+    if(isAbcScoreTitle(sourceTitle)){
+     var saved=$tw.wiki.getTiddler(sourceTitle).fields,layout=abcExportModules().layout.printFields(saved);
+     var printControls=E('span','huprint-song-layout');printControls.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+     function layoutSelect(field,label,values,current){
+      var wrap=E('label','huprint-setting'),input=E('select','huprint-select');
+      wrap.appendChild(E('span',null,label));input.setAttribute('aria-label',label+' · '+e.title);
+      values.forEach(function(n){var option=E('option',null,n?String(n):lang==='da'?'Automatisk':'Automatic');option.value=String(n);input.appendChild(option);});
+      input.value=String(current);wrap.appendChild(input);printControls.appendChild(wrap);
+      input.addEventListener('change',function(){
+       $tw.wiki.setText(sourceTitle,field,undefined,input.value);
+       if(field==='abc-print-bars-per-line'&&Number(saved['abc-print-bars-per-page'])&&Number(saved['abc-print-bars-per-page'])<Number(input.value))$tw.wiki.setText(sourceTitle,'abc-print-bars-per-page',undefined,input.value);
+       delete pageCounts[e.title];printedPlan={};resetFile();renderSelection();
+      });
+     }
+     layoutSelect('abc-print-bars-per-line',lang==='da'?'Takter pr. linje':'Bars per line',[2,3,4,6,8],layout['abc-bars-per-line']);
+     layoutSelect('abc-print-bars-per-page',lang==='da'?'Takter pr. side':'Bars per page',[0,Number(layout['abc-bars-per-line']),2*Number(layout['abc-bars-per-line']),3*Number(layout['abc-bars-per-line']),4*Number(layout['abc-bars-per-line'])].filter(function(n){return n<=32;}),layout['abc-print-fixed-page']==='yes'?Number(layout['abc-bars-per-line'])*Number(layout['abc-lines-per-page']):0);
+     row.appendChild(printControls);
+    }
     var countBadge=E("span","huprint-pagecount","");countBadge.setAttribute("data-huprint-title",e.title);row.appendChild(countBadge);
     var face=E("label","huprint-face"),faceCheck=E("input");faceCheck.type="checkbox";faceCheck.checked=!!e.startLeft;
     faceCheck.title=w.facingTip;faceCheck.addEventListener("change",function(){e.startLeft=faceCheck.checked;resetFile();});

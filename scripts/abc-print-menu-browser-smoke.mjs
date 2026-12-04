@@ -183,11 +183,27 @@ try{
  publisher=page.locator('.huprint-overlay');await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor({timeout:120000});
  const scoreChecks=await page.evaluate(()=>publisherScoreChecks);
  assert.equal(scoreChecks.length,2,'Both real scores included in whole-repertoire PDF');
- assert.ok(scoreChecks.every(chapter=>chapter.length>10),'All large-score pages included');
+ assert.ok(scoreChecks.every(chapter=>chapter.length>5),'All large-score pages included');
  assert.deepEqual(scoreChecks.flat().filter(p=>!Number.isFinite(p.used)||p.used>p.available+.5),[],'No staff system clipped by physical A4');
  const pdfCheck=await publisher.getByRole('link',{name:'Gem PDF',exact:true}).evaluate(async a=>{const b=await(await fetch(a.href)).arrayBuffer();return {size:b.byteLength,header:new TextDecoder().decode(b.slice(0,5))};});
  assert.equal(pdfCheck.header,'%PDF-');assert.ok(pdfCheck.size>100000);
  console.log('Whole repertoire A4 geometry',scoreChecks.map(p=>({pages:p.length,systems:p.reduce((n,x)=>n+x.systems,0),maxUsed:Math.max(...p.map(x=>x.used))})));
+ // Opening settings from the bottom must expose the controls below the pinned bar.
+ await publisher.evaluate(n=>{n.scrollTop=n.scrollHeight;});
+ await publisher.getByRole('button',{name:/Indstillinger/}).click();
+ const settings=publisher.locator('.huprint-settings');
+ const bounds=await settings.boundingBox();assert.ok(bounds.y>=0&&bounds.y<700,'Settings visible when preview is scrolled');
+ const sfLine=publisher.getByLabel('Takter pr. linje · I Left My Heart in San Francisco',{exact:true});
+ const sfPage=publisher.getByLabel('Takter pr. side · I Left My Heart in San Francisco',{exact:true});
+ assert.equal(await sfLine.inputValue(),'8');assert.equal(await sfPage.inputValue(),'8');
+ const beforeFields=await page.evaluate(()=>({sf:$tw.wiki.getTiddler('I Left My Heart in San Francisco').fields['abc-bars-per-line'],alone:$tw.wiki.getTiddler('Alone Together').fields['abc-print-bars-per-line']}));
+ await sfLine.selectOption('4');
+ await sfPage.selectOption('4');
+ assert.deepEqual(await page.evaluate(()=>({sf:$tw.wiki.getTiddler('I Left My Heart in San Francisco').fields['abc-bars-per-line'],alone:$tw.wiki.getTiddler('Alone Together').fields['abc-print-bars-per-line']})),beforeFields,'Print preferences leave the screen and other song unchanged');
+ await sfLine.selectOption('8');await sfPage.selectOption('8');
+ await publisher.locator('.huprint-paper-wrap').click({position:{x:10,y:30},force:true});
+ assert.equal(await settings.isVisible(),false,'Outside click closes settings');
+ await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor({timeout:120000});
  await publisher.getByRole('button',{name:'Luk',exact:true}).click();
  // The native standalone tiddler also has a direct print command.
  await page.evaluate(()=>{$tw.wiki.addTiddler({title:'Print standalone','music-template':'off','abc-source':'X:1\nK:C\nC D E F|]',text:'<$huwiki-abc/>'});$tw.wiki.addTiddler({title:'$:/StoryList',list:['Print standalone']});});

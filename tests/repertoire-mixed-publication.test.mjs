@@ -98,3 +98,18 @@ test('PDF chapters render their own notation even when another live score is alr
  assert.match(labels[0],/Capo 3/);assert.doesNotMatch(labels[1],/Capo/);
  assert.equal(disposed,3);assert.ok(holders.every(holder=>holder.removed));assert.equal(instrument.current().capo,null);
 });
+
+test('per-song print layout is isolated, compact for large ensembles and physically fits its requested page groups',async()=>{
+ const layout={},page={};
+ runInNewContext(await read('plugins/abc/src/sheet-layout.js'),{exports:layout,require:()=>({dictionary:{}})});
+ runInNewContext(await read('plugins/abc/src/page-view.js'),{exports:page,require:()=>({})});
+ const original={'abc-ensemble-data':'{}','abc-bars-per-line':'4'};
+ const compact=layout.printFields(original);assert.equal(compact['abc-bars-per-line'],'8');assert.equal(compact['abc-lines-per-page'],'1');
+ assert.equal(original['abc-bars-per-line'],'4');assert.equal(original['abc-print-bars-per-line'],undefined);
+ const fields=layout.printFields({'abc-print-bars-per-line':'4','abc-print-bars-per-page':'8'});
+ const geometry=page.geometry(fields),items=Array.from({length:5},()=>({system:true,height:1}));
+ const pages=page.pack(items,geometry);
+ assert.deepEqual(Array.from(pages,p=>p.systems),[2,2,1]);
+ assert.ok(pages.every(p=>p.height*p.scale<=geometry.capacity+1e-8));
+ assert.equal(layout.printFields({'abc-print-bars-per-line':'8','abc-print-bars-per-page':'0'})['abc-lines-per-page'],'0');
+});

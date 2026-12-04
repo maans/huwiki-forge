@@ -18,7 +18,7 @@ function geometry(fields){
  var letter=fields['abc-paper-size']==='Letter',w=letter?215.9:210,h=letter?279.4:297;
  var m=Number(fields['abc-page-margin']);if(!Number.isFinite(m)||m<5||m>30)m=14;
  var lines=Number(fields['abc-lines-per-page']);if(!Number.isInteger(lines)||lines<1||lines>20)lines=0;
- return {width:w,height:h,margin:m,capacity:(h-2*m)/(w-2*m),lines:lines,name:letter?'Letter':'A4'};
+ return {width:w,height:h,margin:m,capacity:(h-2*m)/(w-2*m),lines:lines,fixed:fields['abc-print-fixed-page']==='yes'&&lines>0,name:letter?'Letter':'A4'};
 }
 // Heights are width-normalised SVG units, not CSS pixels. Zoom, hidden pages,
 // browser size and device orientation therefore cannot change the page plan.
@@ -32,7 +32,7 @@ function pack(items,g){
  if(pending.length){if(groups.length)groups[groups.length-1]=groups[groups.length-1].concat(pending);else groups.push(pending);}
  groups.forEach(function(group){
   var height=group.reduce(function(n,x){return n+x.height;},0),systems=group.filter(function(x){return x.system;}).length;
-  if(!current||(current.items.length&&(group.some(function(x){return x.breakBefore;})||current.height+height>g.capacity+1e-7||(g.lines&&current.systems+systems>g.lines)))){
+  if(!current||(current.items.length&&(group.some(function(x){return x.breakBefore;})||(!g.fixed&&current.height+height>g.capacity+1e-7)||(g.lines&&current.systems+systems>g.lines)))){
    current={items:[],groups:[],height:0,systems:0,scale:1};pages.push(current);
   }
   current.groups.push(group);current.items=current.items.concat(group);current.height+=height;current.systems+=systems;

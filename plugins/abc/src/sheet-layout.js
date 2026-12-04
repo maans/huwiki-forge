@@ -138,6 +138,18 @@ function mount(parent,fields,onChange){
   help.textContent=balancedHelp;
   details.appendChild(help);parent.appendChild(details);details.update=function(next){sectionCheck.checked=Engraving.partLines(next);Object.keys(controls).forEach(function(k){controls[k].value=next[k]||(k==='abc-font'?'standard':k==='abc-paper-size'?'A4':k==='abc-page-margin'?'14':0);});};return details;
 }
+// Print preferences are independent of the interactive reader's page choices.
+function printFields(fields){
+ fields=fields||{};
+ var bars=value(fields['abc-print-bars-per-line'],[2,3,4,6,8])||
+  (fields['abc-ensemble-data']?8:value(fields['abc-bars-per-line'],[2,3,4,6,8])||4);
+ var perPage=value(fields['abc-print-bars-per-page'],[2,3,4,6,8,12,16,24,32]);
+ if(!Object.prototype.hasOwnProperty.call(fields,'abc-print-bars-per-page')&&fields['abc-ensemble-data'])perPage=8;
+ if(perPage&&bars>perPage)bars=perPage;
+ return {'abc-bars-per-line':String(bars),'abc-lines-per-page':perPage?String(Math.ceil(perPage/bars)):'0',
+  'abc-print-fixed-page':perPage?'yes':'no'};
+}
+exports.printFields=printFields;
 exports.prepare=Engraving.prepare;exports.read=read;exports.options=options;exports.mount=mount;
 // Pure functions also exported for regression testing.
 exports.hasPickup=hasPickup;
