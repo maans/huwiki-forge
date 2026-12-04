@@ -173,7 +173,7 @@ try{
    publisherInkChecks.push(ink);
    const boundary=[...measure.querySelectorAll('svg')].find(s=>s.querySelector('.abcjs-bar.abcjs-mm35')&&s.querySelector('.abcjs-chord.abcjs-v14.abcjs-mm36'));
    if(boundary){
-    const edges=[...boundary.querySelectorAll('.abcjs-bar.abcjs-mm35')].map(e=>Math.max(...[...e.querySelectorAll('path')].map(p=>{const b=p.getBBox();return b.x+b.width;})));
+    const edges=[...boundary.querySelectorAll('.abcjs-bar.abcjs-mm35')].map(e=>Math.max(...[...e.querySelectorAll('path')].map(p=>p.getBBox()).filter(b=>b.height>4&&b.width<4).map(b=>b.x+b.width)));
     const rows=[13,14].map(v=>{
      const annotations=[...boundary.querySelectorAll('.abcjs-annotation.abcjs-v'+v)].filter(e=>e.textContent.includes('Tenor solo'));
      const chords=[...boundary.querySelectorAll('.abcjs-chord.abcjs-v'+v+'.abcjs-mm36')];
@@ -236,7 +236,7 @@ try{
  assert.equal(writtenChecks.length,2);
  assert.ok(writtenChecks[1].reduce((n,p)=>n+p.keySigns,0)>0,'Written score restores the instruments’ own key signatures');
  const sections=await page.evaluate(()=>publisherSectionChecks);
- console.log('Section C engraving',sections);
+ console.log('Section C engraving',JSON.stringify(sections));
  assert.ok(sections.length>=2,'Concert and written section C inspected');
  for(const section of sections){
   assert.ok(section.spread<.05,'All double bar strokes before C align across the complete score');
