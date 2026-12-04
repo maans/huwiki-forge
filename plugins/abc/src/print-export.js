@@ -140,6 +140,11 @@ function open(options){
  var share=el(d,'button','',text('Del…','Share…',lang));share.type='button';more.appendChild(share);
  var status=el(d,'div','huwabc-print-status',text('Forbereder sider …','Preparing pages …',lang));status.setAttribute('role','status');
  bar.appendChild(heading);var scope=contextControl(d,options.context,close);if(scope)bar.appendChild(scope);
+ if(options.context&&options.context.onNoteScale){
+  var sizeLabel=el(d,'label','huwabc-print-scope',text('Nodestørrelse','Notation size',lang)),sizeSelect=el(d,'select');sizeSelect.setAttribute('aria-label',text('Nodestørrelse','Notation size',lang));
+  [60,70,75,80,85,90,95,100,110,125].forEach(function(n){var option=el(d,'option','',n+' %');option.value=String(n);sizeSelect.appendChild(option);});sizeSelect.value=String(options.context.noteScale||100);sizeLabel.appendChild(sizeSelect);bar.appendChild(sizeLabel);
+  sizeSelect.addEventListener('change',function(){var value=Number(sizeSelect.value);close();options.context.onNoteScale(value);});
+ }
  [primary,download,more,closeButton,status].forEach(function(n){bar.appendChild(n);});
  var list=el(d,'main','huwabc-print-pages');overlay.appendChild(bar);overlay.appendChild(list);
  var style=el(d,'style');d.head.appendChild(style);
@@ -182,3 +187,4 @@ function open(options){
 exports.contextControl=contextControl;
 exports.open=open;exports.pdfFromJpegs=pdfFromJpegs;exports.makePdf=makePdf;exports.renderImages=renderImages;
 })();
+

@@ -28,7 +28,7 @@ try{
    window.printBook=new Book({type:'huwiki-repertoire-book',attributes:attrs},{wiki:$tw.wiki,parentWidget:$tw.rootWidget,document});printBook.render(root,null);root.scrollIntoView();
   },{piece,role,setlist});return page.locator('#print-test .huwrep-book');
  }
- async function options(book){const reveal=book.getByRole('button',{name:'Vis betjening',exact:true});if(await reveal.isVisible())await reveal.click();await book.locator('.huwabc-ensemble-options-button').click();}
+ async function options(book){await book.locator('.huwabc-ensemble-toolbar').hover({position:{x:10,y:15}});const reveal=book.getByRole('button',{name:'Vis betjening',exact:true});if(await reveal.isVisible())await reveal.click();await book.locator('.huwabc-ensemble-options-button').click();}
  async function checkBars(dialog){
   const result=await dialog.locator('svg').evaluateAll(svgs=>svgs.flatMap(svg=>{
    const groups=[...svg.querySelectorAll('.abcjs-bar')];if(!groups.length)return [];
@@ -286,6 +286,45 @@ try{
  }
 
  await publisher.getByRole('button',{name:'Luk',exact:true}).click();
+
+ // A directly opened full score keeps print available after the toolbar hides,
+ // and carries its repertoire scopes into the very same PDF publisher.
+ await page.evaluate(()=>{$tw.wiki.setText('Alone Together','abc-print-note-scale',undefined,'100');$tw.wiki.addTiddler({title:'$:/StoryList',list:['Alone Together']});});
+ const direct=page.locator('.huwabc-standalone[data-huwabc-title="Alone Together"]');
+ await direct.locator('.huwabc-page svg').first().waitFor();
+ await direct.locator('.huwabc-ensemble-controls.bb-controls-hidden').waitFor({state:'attached'});
+ const directPrint=direct.locator('.huwabc-reader-print-actions').getByRole('button',{name:'Udskriv',exact:true});
+ for(const width of [540,1180]){
+  await page.setViewportSize({width,height:850});assert.equal(await directPrint.isVisible(),true);
+  const boxes=await directPrint.evaluate(n=>{const a=n.getBoundingClientRect(),r=n.closest('.huwabc-score-reader').querySelector('.bb-reveal-controls').getBoundingClientRect();return {left:a.left,right:a.right,overlap:Math.max(0,Math.min(a.right,r.right)-Math.max(a.left,r.left))};});
+  assert.ok(boxes.left>=0&&boxes.right<=width);assert.equal(boxes.overlap,0,'Print does not overlap the reveal control');
+ }
+ await directPrint.click();dialog=page.locator('.huwabc-print-overlay');await dialog.getByRole('link',{name:'Gem PDF',exact:true}).waitFor();
+ async function notationSize(){
+  return page.locator('.huwabc-print-overlay').evaluate(root=>{
+   const svg=[...root.querySelectorAll('svg')].find(s=>s.querySelector('.abcjs-staff'));
+   const box=selector=>svg.querySelector(selector).getBoundingClientRect();
+   return {note:box('.abcjs-note').height,label:box('.abcjs-voice-name').height,staff:box('.abcjs-staff').width,body:root.querySelector('.huwabc-page-body').getBoundingClientRect().width};
+  });
+ }
+ const normalSize=await notationSize();await dialog.getByLabel('Nodestørrelse',{exact:true}).selectOption('75');
+ dialog=page.locator('.huwabc-print-overlay');await dialog.getByRole('link',{name:'Gem PDF',exact:true}).waitFor();
+ assert.equal(await dialog.getByLabel('Nodestørrelse',{exact:true}).inputValue(),'75');
+ const smallSize=await notationSize();
+ assert.ok(smallSize.note<normalSize.note*.9,'Actual note glyphs shrink relative to the system');
+ assert.ok(smallSize.label<normalSize.label*.9,'Instrument names shrink with the notation');
+ assert.ok(Math.abs(smallSize.body-normalSize.body)<1,'Paper content keeps its width');
+ assert.ok(smallSize.staff>normalSize.staff*.95,'Staff lines still fill the available system width');
+ console.log('Print notation proportions',{normalSize,smallSize});
+ await dialog.getByLabel('Indhold',{exact:true}).selectOption('repertoire:'+encodeURIComponent(realSet));
+ publisher=page.locator('.huprint-overlay');await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor({timeout:120000});
+ assert.equal(await publisher.locator('.huprint-row').count(),3,'Direct score can print the whole repertoire');
+ await publisher.getByRole('button',{name:/Indstillinger/}).click();
+ assert.equal(await publisher.getByLabel('Nodestørrelse · Alone Together',{exact:true}).inputValue(),'75','Shared notation size is available for each tune in the whole-repertoire PDF');
+ await publisher.getByLabel('Nodestørrelse · Alone Together',{exact:true}).selectOption('85');
+ await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor({timeout:120000});
+ await publisher.getByRole('button',{name:'Luk',exact:true}).click();
+
  // The native standalone tiddler also has a direct print command.
  await page.evaluate(()=>{$tw.wiki.addTiddler({title:'Print standalone','music-template':'off','abc-source':'X:1\nK:C\nC D E F|]',text:'<$huwiki-abc/>'});$tw.wiki.addTiddler({title:'$:/StoryList',list:['Print standalone']});});
  const standalone=page.locator('.huwabc-standalone[data-huwabc-title="Print standalone"]');await standalone.locator('.huwabc-page svg').waitFor();await standalone.getByRole('button',{name:'Udskriv',exact:true}).click();await page.locator('.huwabc-print-overlay').getByRole('link',{name:'Gem PDF',exact:true}).waitFor();await page.locator('.huwabc-print-overlay').getByRole('button',{name:'Luk',exact:true}).click();
@@ -296,3 +335,4 @@ try{
  await context.close();
 }catch(error){if(page){await page.screenshot({path:'test-results/printing/failure.png',fullPage:true});console.log((await page.locator('body').innerText()).slice(0,4000));}throw error;}
 finally{await browser.close();await new Promise(r=>server.close(r));}
+

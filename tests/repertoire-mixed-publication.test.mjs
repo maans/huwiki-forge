@@ -14,6 +14,20 @@ async function fixture(instrument){
  const orch=model.orchestra(wiki,'Helles'),titles=['Song','PDF only','Words','Image'],items=titles.map(t=>model.addItem(wiki,orch,t).title),set=model.createSetlist(wiki,orch,'Mixed');model.setEntries(wiki,set,items);model.setPresentation(wiki,set,null,'leadsheet');model.setPresentation(wiki,set,items[1],'guitar');
  return {rows,wiki,model,printing,orch,items,set,$tw};
 }
+test('standalone print context offers its full orchestra and can switch back to the current tune',async()=>{
+ const f=await fixture(),events=[],pieces=[],widget={wiki:f.wiki,dispatchEvent:e=>events.push(e)};
+ const context=f.printing.pieceContext(widget,'Song',c=>pieces.push(c));
+ const repertoire=context.choices.find(c=>c.value.startsWith('repertoire:'));
+ assert.ok(repertoire);assert.equal(repertoire.label,'Hele repertoiret');
+ context.onChange(repertoire.value);assert.equal(events.length,1);
+ const event=events[0];assert.equal(event.type,'tm-huwiki-print-article');
+ const summary=f.wiki.getTiddler(event.param);assert.equal(summary.fields['repertoire-publication-count'],'4');
+ const whole=event.paramObject.printContext;assert.equal(whole.value,repertoire.value);assert.equal(whole.instrumentLabel,'Tonehøjde for hele repertoiret');
+ whole.onInstrument('written');assert.equal(events.length,2);
+ const sources=JSON.parse(f.wiki.getTiddler(events[1].param).fields['repertoire-publication-sources']);
+ assert.equal(sources.Song.notation.scoreMode,'written');
+ whole.onChange('piece');assert.equal(pieces.length,1);assert.equal(pieces[0].value,'piece');
+});
 test('one set hands off its selected ABC, original PDF, words and image in order without changing source records',async()=>{
  const f=await fixture(),before=JSON.stringify([...f.rows.values()].map(t=>t.fields)),events=[];
  const result=f.printing.open(f.wiki,f.set,{dispatchEvent:e=>events.push(e)},{scores:true});
@@ -123,3 +137,4 @@ test('written score printing selects each instrument’s own key instead of a un
  assert.equal(sources.Song.notation.id,'c');assert.equal(sources.Song.notation.scoreMode,'written');
  assert.equal(events[0].paramObject.instrumentId,'written');
 });
+

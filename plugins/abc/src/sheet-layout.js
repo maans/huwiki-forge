@@ -139,6 +139,7 @@ function mount(parent,fields,onChange){
   details.appendChild(help);parent.appendChild(details);details.update=function(next){sectionCheck.checked=Engraving.partLines(next);Object.keys(controls).forEach(function(k){controls[k].value=next[k]||(k==='abc-font'?'standard':k==='abc-paper-size'?'A4':k==='abc-page-margin'?'8':0);});};return details;
 }
 // Print preferences are independent of the interactive reader's page choices.
+function noteScale(fields){var n=Number(fields&&fields['abc-print-note-scale']);return Number.isFinite(n)&&n>=60&&n<=125?n/100:1;}
 function printFields(fields){
  fields=fields||{};
  var bars=value(fields['abc-print-bars-per-line'],[2,3,4,6,8])||
@@ -150,10 +151,12 @@ function printFields(fields){
   'abc-parts-new-line':'no','abc-print-fixed-page':perPage?'yes':'no'};
 }
 exports.printFields=printFields;
+exports.noteScale=noteScale;
 exports.prepare=Engraving.prepare;exports.read=read;exports.options=options;exports.mount=mount;
 // Pure functions also exported for regression testing.
 exports.hasPickup=hasPickup;
 exports.lineBreaksForVoice=lineBreaksForVoice;
 })();
+
 
 

@@ -101,6 +101,35 @@ exports.cues=function(wiki,setlist,widget){
  wiki.setText("$:/temp/huwiki/repertoire/active-setlist","text",undefined,setlist);
  widget.navigate(exports.cueLabel(wiki)==="Cue sheets and parts"?"Repertoire – Cue sheets and parts":"Repertoire – Stiknoder");
 };
+// Print scopes for the native ABC reader when a tune is opened directly.
+// Discover the orchestra from its existing repertoire entries, as the book does.
+function pieceContext(widget,title,openPiece){
+ var wiki=widget.wiki,orchestras=model.orchestras(wiki),related=orchestras.filter(function(o){return model.items(wiki,o.fields.title).some(function(item){return item.fields['music-title']===title;});});
+ if(related.length)orchestras=related;if(!orchestras.length)return null;
+ function context(scope,instrumentId){
+  var choices=[{value:'piece',label:'Dette nummer'}];
+  orchestras.forEach(function(o){choices.push({value:'repertoire:'+encodeURIComponent(o.fields.title),label:'Hele repertoiret'+(orchestras.length>1?' · '+(o.fields.name||o.fields.title):'')});});
+  choices.push({value:'cues',label:'Stiknoder og stemmer…'});
+  var ctx={value:scope||'piece',choices:choices,onChange:function(value){choose(value,instrumentId);}};
+  if(String(scope).startsWith('repertoire:')){
+   ctx.instrumentLabel='Tonehøjde for hele repertoiret';ctx.instrumentId=instrumentId||'current';
+   ctx.instrumentOptions=[['current','Hvert nummers nodeindstillinger'],['c','C-partitur · klingende toner'],['written','Skrevne stemmer · instrumenternes egne tonearter'],['bb','Hele partituret +2 halvtoner (B♭)'],['eb','Hele partituret −3 halvtoner (E♭)'],['ebalto','Hele partituret +9 halvtoner (E♭ alto)']];
+   ctx.onInstrument=function(value){choose(scope,value);};
+  }
+  return ctx;
+ }
+ function choose(scope,instrumentId){
+  if(scope==='piece')return openPiece(context('piece'));
+  if(scope==='cues'){wiki.setText('$:/temp/huwiki/abc/cue-selection','text',undefined,title);widget.dispatchEvent({type:'tm-navigate',navigateTo:exports.cueLabel(wiki)==='Cue sheets and parts'?'Cue sheets and parts':'Stiknoder'});return;}
+  if(String(scope).startsWith('repertoire:')){
+   var result=open(wiki,decodeURIComponent(scope.slice(11)),widget,{scores:true,instrumentId:instrumentId||'current',printContext:context(scope,instrumentId)});
+   if(result.error)throw Error(result.error);
+  }
+ }
+ return context('piece');
+}
+exports.pieceContext=pieceContext;
 exports.open=open;
 exports.printSource=printSource;
 })();
+

@@ -669,7 +669,7 @@ function buildPreview(title,preset) {
      function layoutSelect(field,label,values,current){
       var wrap=E('label','huprint-setting'),input=E('select','huprint-select');
       wrap.appendChild(E('span',null,label));input.setAttribute('aria-label',label+' · '+e.title);
-      values.forEach(function(n){var option=E('option',null,n?String(n):lang==='da'?'Automatisk':'Automatic');option.value=String(n);input.appendChild(option);});
+      values.forEach(function(n){var option=E('option',null,n?String(n)+(field==='abc-print-note-scale'?' %':''):lang==='da'?'Automatisk':'Automatic');option.value=String(n);input.appendChild(option);});
       input.value=String(current);wrap.appendChild(input);printControls.appendChild(wrap);
       input.addEventListener('change',function(){
        $tw.wiki.setText(sourceTitle,field,undefined,input.value);
@@ -678,6 +678,7 @@ function buildPreview(title,preset) {
       });
      }
      layoutSelect('abc-print-bars-per-line',lang==='da'?'Takter pr. linje':'Bars per line',[2,3,4,6,8],layout['abc-bars-per-line']);
+     layoutSelect('abc-print-note-scale',lang==='da'?'Nodestørrelse':'Notation size',[60,70,75,80,85,90,95,100,110,125],Math.round(abcExportModules().layout.noteScale(saved)*100));
      layoutSelect('abc-print-bars-per-page',lang==='da'?'Takter pr. side':'Bars per page',[0,Number(layout['abc-bars-per-line']),2*Number(layout['abc-bars-per-line']),3*Number(layout['abc-bars-per-line']),4*Number(layout['abc-bars-per-line'])].filter(function(n){return n<=32;}),layout['abc-print-fixed-page']==='yes'?Number(layout['abc-bars-per-line'])*Number(layout['abc-lines-per-page']):0);
      row.appendChild(printControls);
     }
@@ -827,3 +828,4 @@ exports.startup=function(){
  });
 };
 })();
+
