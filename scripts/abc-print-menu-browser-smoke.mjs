@@ -177,6 +177,8 @@ try{
  });
  book=await mount(null,null,realSet);await book.locator('.huwabc-page svg').first().waitFor();
  await book.getByRole('button',{name:'Udskriv',exact:true}).click();
+ await page.locator('.huwabc-print-overlay').getByRole('link',{name:'Gem PDF',exact:true}).waitFor();
+ await page.evaluate(()=>{publisherScoreChecks=[];});
  await page.locator('.huwabc-print-overlay').getByLabel('Indhold',{exact:true}).selectOption('set');
  publisher=page.locator('.huprint-overlay');await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor({timeout:120000});
  const scoreChecks=await page.evaluate(()=>publisherScoreChecks);
