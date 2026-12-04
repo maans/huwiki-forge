@@ -7,7 +7,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/us
 try{
  const context=await browser.newContext({viewport:{width:1024,height:768},hasTouch:true});
  await context.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());
- const page=await context.newPage();page.setDefaultTimeout(120000);
+ const page=await context.newPage();page.setDefaultTimeout(30000);
  await page.goto(pathToFileURL(path.resolve(file)).href,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.$tw&&$tw.rootWidget);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -22,6 +22,13 @@ try{
    printBook.render(root,null);root.scrollIntoView();
   },{piece,role});
   return page.locator('#print-test .huwrep-book');
+ }
+ async function openOptions(book){
+  const settings=book.locator('.huwrep-session-settings');
+  if(await settings.getAttribute('open')!==null)await settings.locator(':scope>summary').click();
+  const reveal=book.getByRole('button',{name:'Vis betjening',exact:true});
+  if(await reveal.isVisible())await reveal.click();
+  await book.getByRole('button',{name:'Stemmer og øvning',exact:true}).click();
  }
  async function preview(book,expectedVoices,download=false,expectedMode){
   await book.locator('.huwrep-session-settings>summary').click();
@@ -44,13 +51,13 @@ try{
  let book=await mount(title,'abc');await book.locator('.bb-notes svg').first().waitFor();
  assert.equal(await book.locator('.huwrep-book-print-menu').getAttribute('hidden'),null);
  await preview(book,17,true,'C-partitur');console.log('Full 17-part C score printed');
- await book.getByRole('button',{name:'Stemmer og øvning',exact:true}).click();
+ await openOptions(book);
  await book.getByLabel('Stemme eller gruppe',{exact:true}).selectOption('saxes');
  await book.getByLabel('Rytmegruppe',{exact:true}).selectOption('off');
  await book.getByLabel('Tonehøjde',{exact:true}).selectOption('written');
  await book.getByRole('button',{name:'Stemmer og øvning',exact:true}).click();
  await preview(book,5,true,'Skrevne stemmer');console.log('Five written saxophone parts printed');
- await book.getByRole('button',{name:'Stemmer og øvning',exact:true}).click();
+ await openOptions(book);
  await book.getByLabel('Stemme eller gruppe',{exact:true}).selectOption('TS1');
  await book.getByLabel('Tonehøjde',{exact:true}).selectOption('concert');
  await book.getByRole('button',{name:'Stemmer og øvning',exact:true}).click();
