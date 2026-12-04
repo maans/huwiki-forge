@@ -83,8 +83,8 @@ try{
    assert.match(await dialog.locator('.huwabc-print-header').textContent(),new RegExp(mode));
    const expected=voices===17?4:voices===5?1:0;
    for(const root of [book.locator('.bb-notes'),dialog]){
-    const counts=await root.locator('svg').evaluateAll(svgs=>svgs.filter(svg=>svg.querySelector('.abcjs-staff')).map(svg=>svg.querySelectorAll('.abcjs-bracket').length));
-    assert.ok(counts.length);assert.ok(counts.every(n=>n===expected),'Group brackets: '+JSON.stringify(counts));
+    const counts=await root.locator('svg').evaluateAll((svgs,voices)=>svgs.filter(svg=>svg.querySelector('.abcjs-staff')).map(svg=>({brackets:svg.querySelectorAll('.abcjs-bracket').length,systems:svg.querySelectorAll('.abcjs-staff').length/voices})),voices);
+    assert.ok(counts.length);assert.ok(counts.every(n=>Number.isInteger(n.systems)&&n.systems>0&&n.brackets===expected*n.systems),'Group brackets: '+JSON.stringify(counts));
    }
   }
   if(voices){await dialog.locator('.huwabc-page svg').first().waitFor();const count=await dialog.locator('svg').evaluateAll(svgs=>new Set(svgs.flatMap(svg=>[...svg.querySelectorAll('[class]')].flatMap(e=>[...e.classList].filter(c=>/^abcjs-v\d+$/.test(c))))).size);assert.equal(count,voices);console.log('Bar geometry',await checkBars(dialog));}
