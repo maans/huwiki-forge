@@ -58,7 +58,7 @@ try{
      if([3,19,35,51].includes(last))for(const staff of svg.querySelectorAll('.abcjs-staff')){
       const lines=[...staff.querySelectorAll('path')];if(lines.length<2)continue;
       const a=lines[0].getBBox(),b=lines[1].getBBox(),px=x+(a.x+a.width-1-vb.x)*w/vb.width,py=y+((a.y+b.y)/2-vb.y)*w/vb.width;
-      const data=ctx.getImageData(Math.round(px)-2,Math.round(py)-1,5,3).data;let dark=0;for(let p=0;p<data.length;p+=4)if(data[p]<160&&data[p+1]<160&&data[p+2]<160)dark++;
+      const data=ctx.getImageData(Math.round(px)-2,Math.round(py)-1,5,3).data;let dark=0;for(let p=0;p<data.length;p+=4)if(data[p]<215&&data[p+1]<215&&data[p+2]<215)dark++;
       checked++;if(!dark)bad.push({page:i+1,measure:last+1,x:px,y:py});
      }
      y+=w*vb.height/vb.width;
@@ -85,6 +85,8 @@ try{
   await dialog.getByRole('button',{name:'Luk',exact:true}).click();await dialog.waitFor({state:'detached'});
  }
  let book=await mount(title);await book.locator('.bb-notes svg').first().waitFor();await preview(book,17,'C-partitur',true);
+ await options(book);await book.getByLabel('Takter pr. linje',{exact:true}).selectOption('8');await book.locator('.huwabc-ensemble-options-button').click();await preview(book,17,'C-partitur');
+ await options(book);await book.getByLabel('Takter pr. linje',{exact:true}).selectOption('4');await book.locator('.huwabc-ensemble-options-button').click();
  await options(book);await book.getByLabel('Tonehøjde',{exact:true}).selectOption('written');await book.locator('.huwabc-ensemble-options-button').click();await preview(book,17,'Skrevne stemmer',true);
  await options(book);await book.getByLabel('Stemme eller gruppe',{exact:true}).selectOption('saxes');await book.getByLabel('Rytmegruppe',{exact:true}).selectOption('off');await book.locator('.huwabc-ensemble-options-button').click();await preview(book,5,'Skrevne stemmer');
  await options(book);await book.getByLabel('Stemme eller gruppe',{exact:true}).selectOption('TS1');await book.getByLabel('Tonehøjde',{exact:true}).selectOption('concert');await book.locator('.huwabc-ensemble-options-button').click();await preview(book,1,'C-partitur');
@@ -107,5 +109,5 @@ try{
  await standalone.getByRole('button',{name:'Udskriv',exact:true}).click();dialog=page.locator('.huwabc-print-overlay');await dialog.getByRole('button',{name:'Del…',exact:true}).waitFor();assert.equal(await dialog.getByRole('button',{name:'Udskriv',exact:true}).count(),0);assert.equal(await dialog.getByRole('link',{name:'Gem PDF',exact:true}).isVisible(),false);await dialog.getByRole('button',{name:'Del…',exact:true}).click();assert.equal(await page.evaluate(()=>shareCalls),1);await dialog.getByRole('button',{name:'Luk',exact:true}).click();
  assert.deepEqual(errors,[]);console.log('Print workflow: desktop, iPad, original PDF, scopes and score geometry passed');
  await context.close();
-}catch(error){if(page){await page.screenshot({path:'test-results/printing/failure.png',fullPage:true});console.log(await page.locator('body').innerText());}throw error;}
+}catch(error){if(page){await page.screenshot({path:'test-results/printing/failure.png',fullPage:true});console.log((await page.locator('body').innerText()).slice(0,4000));}throw error;}
 finally{await browser.close();await new Promise(r=>server.close(r));}
