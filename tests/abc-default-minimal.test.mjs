@@ -79,19 +79,22 @@ test("Ordinary opened scores start minimal despite older abc-view:full field",()
  assert.equal(reader._scoreView.view,"minimal","another tune must start minimized");
 });
 
+function toggle(reader){return reader.host.children.at(-1).children.find(node=>node.className.split(/\s+/).includes("huwabc-view-toggle"));}
+
 test("Advanced mode only lasts in the current reader and does not write original ABC",()=>{
  const {reader,writes,tiddlers}=fixture();
  reader.execute();
  reader.drawViewToggle();
- let control=reader.host.children.at(-1).children.at(-1);
+ let control=toggle(reader);
+ assert.ok(reader.host.children.at(-1).children.some(node=>node.className.includes("huwabc-print-score")),"Normal view offers printing directly");
  assert.equal(control.textContent,"Avanceret visning");
  assert.equal(control.attributes["aria-label"],"Skift til avanceret visning");
  control.click();
  assert.equal(reader._manualMode,"full");
  assert.equal(reader._scoreView.view,"full");
- assert.equal(reader.host.children.at(-1).children.at(-1).textContent,"Normal visning");
- assert.equal(reader.host.children.at(-1).children.at(-1).attributes["aria-label"],"Skift til normal visning");
- reader.host.children.at(-1).children.at(-1).click();
+ assert.equal(toggle(reader).textContent,"Normal visning");
+ assert.equal(toggle(reader).attributes["aria-label"],"Skift til normal visning");
+ toggle(reader).click();
  assert.equal(reader._scoreView.view,"minimal");
  assert.equal(writes.length,0,"changing the view must not create or edit a tiddler");
  assert.equal(tiddlers["A · Old import"].fields["abc-view"],"full");
@@ -100,9 +103,9 @@ test("Advanced mode only lasts in the current reader and does not write original
 test("English interface uses Advanced view rather than Normal view",()=>{
  const {reader}=fixture("en");
  reader.execute();reader.drawViewToggle();
- assert.equal(reader.host.children.at(-1).children.at(-1).textContent,"Advanced view");
- reader.host.children.at(-1).children.at(-1).click();
- assert.equal(reader.host.children.at(-1).children.at(-1).textContent,"Normal view");
+ assert.equal(toggle(reader).textContent,"Advanced view");
+ toggle(reader).click();
+ assert.equal(toggle(reader).textContent,"Normal view");
 });
 
 test("Explicit full embedded nodebooks stay in full notation mode",()=>{

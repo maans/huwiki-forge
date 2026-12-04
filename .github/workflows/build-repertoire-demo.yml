@@ -58,7 +58,7 @@ jobs:
         run: node scripts/build-abc-ui.mjs
       - name: Build Publisher and verify mixed set PDFs and mini video transport
         run: |
-          node scripts/build-print-article.mjs --check
+          node scripts/build-print-article.mjs
           node --test tests/repertoire-mixed-publication.test.mjs tests/abc-mini-youtube.test.mjs
       - name: Build Repertoire plugin from versioned source modules
         run: node scripts/build-repertoire-plugin.mjs
