@@ -270,7 +270,7 @@ function compactLayout(){
  lineChoice.onchange=()=>{const from=Number(host.dataset.from)||1;barsPerSystem=Number(lineChoice.value);if(barsPerPage()<barsPerSystem)bars.value=String(barsPerSystem);page=Math.floor((from-1)/barCount());draw(host.dataset.audioState==='playing');};
  controls.append(bars.parentElement);for(const o of bars.options)o.textContent=o.value==='auto'?'Auto · takter pr. side':o.value==='68'?'Alle 68 på én side':o.value+' pr. side';
  bars.title='Antal takter før næste nodeside. Alle 68 giver ét langt, rulleligt nodeark.';
- lineChoice.title='Antal takter ved siden af hinanden på én nodelinje.';
+ lineChoice.title='Maksimalt antal takter pr. nodelinje. Nye formdele begynder på en ny linje.';
  const pagesChoice=choice('Visning',[['1','Én side'],['2','To sider'],['3','Tre sider'],['4','Fire sider'],['stack','Sider under hinanden'],['flow','Rullende linje — vandret']],controls);pagesChoice.value=pageView;
  const zoomChoice=choice('Zoom',[['width','Tilpas bredde'],['page','Hele siden'],['125','125 %'],['150','150 %'],['200','200 %']],controls);
  pagesChoice.onchange=()=>{const from=Number(host.dataset.from)||1;pageView=pagesChoice.value;bars.parentElement.hidden=pageView==='flow';lineChoice.parentElement.hidden=pageView==='flow';zoomChoice.parentElement.hidden=pageView==='flow';pageTools.hidden=pageView==='flow';page=Math.floor((from-1)/barCount());draw(host.dataset.audioState==='playing');};
