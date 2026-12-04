@@ -31,7 +31,7 @@ exports.mount=function(widget,body,ABC,tiddler,source){
  let session,disposed=false,expectedSource=E.generate(current,{mode:'written'});
  const owner={huwikiStop:()=>session?.stop()};Playback.register(owner);
  const store={wiki,mixerTitle:title,mixerSettingsTitle:mixTitle,compact:true,sidebarMixer:!widget._scoreView.embedded&&!widget._scoreView.range,
-  beforePlay:()=>Playback.start(owner),fileAction:(kind,source,config,score,ids)=>require('$:/plugins/huwiki/abc/ensemble-files.js').run(kind,{widget,ABC,tiddler:wiki.getTiddler(title),source,config,score,ids}),load:()=>saved,
+  beforePlay:()=>Playback.start(owner),fileAction:(kind,source,config,score,ids)=>require('$:/plugins/huwiki/abc/ensemble-files.js').run(kind,{widget,ABC,tiddler:wiki.getTiddler(title),source,config:{...config,printContext:config.printContext||widget._printContext},score,ids}),load:()=>saved,
   save:patch=>{saved=patch;const score=D.restore(base,patch),t=wiki.getTiddler(title);wiki.addTiddler({title:patchTitle,type:'application/json',text:JSON.stringify(patch)});expectedSource=E.generate(score,{mode:'written'});wiki.addTiddler(new $tw.Tiddler(t,{'abc-source':expectedSource}));}
  };
  try{session=UI.mount(body,ABC,engine,base,S,D,M,store);}catch(e){Playback.unregister(owner);throw e;}

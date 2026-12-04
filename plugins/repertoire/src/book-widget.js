@@ -507,22 +507,26 @@ Book.prototype.draw=function(){
  // inside the preview, never in an absolutely positioned submenu.
  function printContext(scope,instrumentId){
   var choices=[{value:'piece',label:'Dette nummer'}];
-  if(!self.pieceTitle)choices.push({value:'set',label:'Hele sættets noder'},{value:'agreements',label:'Sætliste og aftaler'});
+  var selectedCollection=wiki.getTiddler(self.setlistTitle),knownOrchestra=selectedCollection&&(selectedCollection.fields['repertoire-kind']==='orchestra'?selectedCollection.fields.title:selectedCollection.fields['orchestra-title']);
+  var orchestras=model.orchestras(wiki).filter(function(o){return knownOrchestra?o.fields.title===knownOrchestra:!self.pieceTitle||model.items(wiki,o.fields.title).some(function(item){return item.fields['music-title']===self.pieceTitle;});});
+  orchestras.forEach(function(o){choices.push({value:'repertoire:'+encodeURIComponent(o.fields.title),label:'Hele repertoiret'+(orchestras.length>1?' · '+(o.fields.name||o.fields.title):'')});});
+  if(!self.pieceTitle){if(!selectedCollection||selectedCollection.fields['repertoire-kind']!=='orchestra')choices.push({value:'set',label:'Hele sættets noder'});choices.push({value:'agreements',label:selectedCollection&&selectedCollection.fields['repertoire-kind']==='orchestra'?'Repertoireoversigt og aftaler':'Sætliste og aftaler'});}
   choices.push({value:'cues',label:'Stiknoder og stemmer…'});
   var context={value:scope||'piece',choices:choices,onChange:function(value){choosePrint(value,instrumentId);}};
-  if(scope==='set'){
+  if(scope==='set'||String(scope).startsWith('repertoire:')){
+   context.instrumentLabel=scope==='set'?'Instrument for hele sættet':'Instrument for hele repertoiret';
    context.instrumentId=instrumentId||'current';
    context.instrumentOptions=[['current','Hvert nummers nodeindstillinger'],['c','C · klingende'],['bb','B♭ · +2 halvtoner'],['eb','E♭ · sopranino'],['ebalto','E♭ · altsaxofon']];
-   context.onInstrument=function(value){choosePrint('set',value);};
+   context.onInstrument=function(value){choosePrint(scope,value);};
   }
   return context;
  }
  function choosePrint(scope,instrumentId){
   settings.open=false;
   if(scope==='cues'){self.setFullscreen(false);if(self.pieceTitle){wiki.setText('$:/temp/huwiki/abc/cue-selection','text',undefined,self.pieceTitle);self.navigate(Printing.cueLabel(wiki)==='Cue sheets and parts'?'Cue sheets and parts':'Stiknoder');}else Printing.cues(wiki,self.setlistTitle,self);return;}
-  if(scope==='set'||scope==='agreements'){
+  if(scope==='set'||scope==='agreements'||String(scope).startsWith('repertoire:')){
    self.setFullscreen(false);
-   var result=Printing.open(wiki,self.setlistTitle,self,{scores:scope==='set',instrumentId:instrumentId||'current',printContext:printContext(scope,instrumentId)});
+   var result=Printing.open(wiki,String(scope).startsWith('repertoire:')?decodeURIComponent(scope.slice(11)):self.setlistTitle,self,{scores:scope!=='agreements',instrumentId:instrumentId||'current',printContext:printContext(scope,instrumentId)});
    if(result&&result.error&&self._win&&self._win.alert)self._win.alert(result.error);
    return;
   }
@@ -640,7 +644,7 @@ Book.prototype.draw=function(){
   var Score=require("$:/plugins/huwiki/abc/score-widget.js")["huwiki-abc"];
   var scoreHost=el(doc,"div","huwrep-book-score");stage.appendChild(scoreHost);
   this._score=new Score({type:"huwiki-abc",attributes:{tiddler:{type:"string",value:ensemble.fields.title},view:{type:"string",value:"minimal"}}},{wiki:wiki,parentWidget:this,document:doc});
-  this.children=[this._score];this._score.render(scoreHost,null);this._scoreHost=scoreHost;
+  this._score._printContext=printContext('piece');this.children=[this._score];this._score.render(scoreHost,null);this._scoreHost=scoreHost;
   return;
  }
  var audioView=notation.role==="youtube"?null:notation.abc?notation:variants.find(function(v){return notation.role==="guitar"&&v.role==="chord-stabs"||notation.role==="score"&&v.role==="abc";})||variants.find(function(v){return v.role==="leadsheet";})||variants.find(function(v){return v.abc;});

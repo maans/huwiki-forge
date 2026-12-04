@@ -115,7 +115,7 @@ async function makePdf(pages,geom,label,extraCss){
  return pdfFromJpegs(images.map(function(im){return {bytes:im.data,width:im.width,height:im.height};}),geom);
 }
 function makeFilename(s,label){
- var instrument=label&&label.indexOf('B♭')!==-1?'-Bb-sopransax':label&&label.indexOf('E♭')!==-1?'-Eb-sopranino':'-C';
+ var instrument=label&&label.indexOf('Skrevne stemmer')!==-1?'-skrevne-stemmer':label&&label.indexOf('B♭')!==-1?'-Bb-sopransax':label&&label.indexOf('E♭')!==-1?'-Eb-sopranino':'-C';
  return String(s||'HUWiki Nodeark').replace(/[\\/:*?"<>|]/g,'-').trim().slice(0,90)+instrument+'.pdf';
 }
 // A scope switch closes the previous preview before opening another renderer.
