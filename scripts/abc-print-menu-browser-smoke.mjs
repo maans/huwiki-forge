@@ -55,7 +55,7 @@ try{
      const crossing=bars.filter(b=>b.x>left&&b.x<right&&b.y+.5<y&&b.y+b.height-.5>y);
      const joined=crossing.length>0;
      const expected=voices===5||voices===17&&[0,1,2,3,5,6,7,9,10,11].includes(part);
-     rows.push({part,joined,expected});
+     rows.push({part,joined,expected,...(joined!==expected?{top:{x:staves[i].x,y:staves[i].y,w:staves[i].width,h:staves[i].height},bottom:{x:staves[i+1].x,y:staves[i+1].y,w:staves[i+1].width,h:staves[i+1].height},crossing:crossing.slice(0,5).map(b=>({x:b.x,y:b.y,w:b.width,h:b.height})),svg:svg.outerHTML.slice(0,500)}:{})});
     }
    }
    return rows;
