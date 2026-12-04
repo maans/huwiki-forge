@@ -201,7 +201,7 @@ try{
  await sfPage.selectOption('4');
  assert.deepEqual(await page.evaluate(()=>({sf:$tw.wiki.getTiddler('I Left My Heart in San Francisco').fields['abc-bars-per-line'],alone:$tw.wiki.getTiddler('Alone Together').fields['abc-print-bars-per-line']})),beforeFields,'Print preferences leave the screen and other song unchanged');
  await sfLine.selectOption('8');await sfPage.selectOption('8');
- await publisher.locator('.huprint-paper-wrap').click({position:{x:10,y:30},force:true});
+ await publisher.locator('.huprint-status').click();
  assert.equal(await settings.isVisible(),false,'Outside click closes settings');
  await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor({timeout:120000});
  await publisher.getByRole('button',{name:'Luk',exact:true}).click();
