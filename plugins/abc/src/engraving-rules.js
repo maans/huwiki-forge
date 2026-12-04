@@ -63,6 +63,24 @@ function moveTrailing(line,next){
   Array.prototype.unshift.apply(target,moved);
  });});
 }
+// ABCJS may append the next system's clef/key to the previous voice as
+// courtesy elements *after* its final bar. The next header already owns the
+// identical signatures. Keep them there, without widening the old system.
+function sameSignature(a,b){
+ function clean(value){if(Array.isArray(value))return value.map(clean);if(value&&typeof value==='object'){var result={};Object.keys(value).sort().forEach(function(k){if(!['el_type','startChar','endChar'].includes(k))result[k]=clean(value[k]);});return result;}return value;}
+ return !!b&&JSON.stringify(clean(a))===JSON.stringify(clean(b));
+}
+function boundarySignatures(line,next){
+ if(!line.staff||!next||!next.staff)return;
+ line.staff.forEach(function(staff,si){var following=next.staff[si];if(!following)return;
+  staff.voices.forEach(function(voice){var last=-1;voice.forEach(function(e,i){if(note(e))last=i;});if(last<0)return;
+   var bar=last+1;while(bar<voice.length&&voice[bar].el_type!=='bar')bar++;
+   if(bar>=voice.length-1)return;
+   var trailing=voice.slice(bar+1);
+   if(trailing.every(function(e){return (e.el_type==='clef'||e.el_type==='key')&&sameSignature(e,following[e.el_type]);}))voice.splice(bar+1);
+  });
+ });
+}
 function combineBars(voice){
  for(var i=1;i<voice.length;i++){var a=voice[i-1],b=voice[i];if(a.el_type!=='bar'||b.el_type!=='bar'||b.type!=='bar_left_repeat')continue;
   // Endings and decorations can carry different meanings; retain unusual
@@ -90,7 +108,7 @@ function prepare(tune,fields,source){
   var matched=false,short=s.title.map(function(full){var candidates=names.filter(function(v){return v.name===full&&v.hasShort;});if(candidates.length===1){matched=true;return candidates[0].short;}return full;});
   if(matched)s.abbrevTitle=short;
  });});
- for(var i=0;i<lines.length-1;i++)if(lines[i].staff&&lines[i+1].staff)moveTrailing(lines[i],lines[i+1]);
+ for(var i=0;i<lines.length-1;i++)if(lines[i].staff&&lines[i+1].staff){moveTrailing(lines[i],lines[i+1]);boundarySignatures(lines[i],lines[i+1]);}
  if(force){
   var result=[];for(var j=0;j<lines.length;j++){var original=lines[j];if(!original.staff){result.push(original);continue;}var pending=original,guard=0;
    while(guard++<256){var candidates=[];pending.staff.forEach(function(s){s.voices.forEach(function(v){var scan=times(v);scan.events.forEach(function(r){var initialPickup=pending===firstMusic&&pickup>EPS&&Math.abs(r.time-pickup)<EPS;if(part(r.e)&&!initialPickup&&r.time>EPS&&r.time<scan.total-EPS&&!candidates.some(function(t){return Math.abs(t-r.time)<EPS;}))candidates.push(r.time);});});});
