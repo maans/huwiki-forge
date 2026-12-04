@@ -374,7 +374,9 @@ test('notation settings stay behind one icon, offer capo/key/TAB, and replace th
  assert.equal(f.host.querySelector('.huwrep-open-minimixer'),null);
  assert.ok(menu.querySelector('.huwabc-key-select'));assert.ok(menu.querySelector('.huwabc-capo-select'));assert.ok(menu.querySelector('.huwabc-tab-select'));
  assert.equal(menu.querySelector('.huwrep-print-score'),null,'print is not nested inside notation settings');
- assert.equal(f.host.querySelector('.huwrep-print-score').textContent,'Udskriv');
+ assert.equal(f.host.querySelector('.huwrep-print-score').getAttribute('aria-label'),'Udskriv');
+ assert.match(f.host.querySelector('.huwrep-print-score').innerHTML,/<svg/);
+ assert.equal(f.host.querySelector('.huwrep-save-pdf').textContent,'Gem PDF');
  assert.equal(f.host.querySelector('.huwrep-book-print-menu'),null,'no nested print submenu');
  const before=f.wiki.getTiddler('Four Brothers').fields['abc-source'];
  const capo=menu.querySelector('.huwabc-capo-select');capo.value='4';capo.dispatch('change');
