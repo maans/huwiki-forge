@@ -165,11 +165,30 @@ try{
   const model=$tw.modules.execute('$:/plugins/huwiki/repertoire/model.js'),orch=model.orchestra($tw.wiki,'Print complete scores');
   for(const name of ['Alone Together','I Left My Heart in San Francisco'])model.addItem($tw.wiki,orch,name);
   const pdf=$tw.modules.execute('$:/plugins/huwiki/abc/print-export.js'),render=pdf.renderImages;
-  window.publisherScoreChecks=[];window.publisherInkChecks=[];window.publisherSectionChecks=[];window.sectionModelChecks=[];
+  window.publisherScoreChecks=[];window.publisherInkChecks=[];window.publisherSectionChecks=[];window.sectionModelChecks=[];window.publisherRhythmChecks=[];
   const engraving=$tw.modules.execute('$:/plugins/huwiki/abc/ensemble-layout.js'),finish=engraving.finish;
   engraving.finish=function(tune,...args){
    const result=finish.call(this,tune,...args);
    for(const group of tune.engraver&&tune.engraver.staffgroups||[]){
+    // Inspect the exact engraving models used by Publisher in concert and
+    // written pitch, at both four and eight bars per system.
+    const all=group.voices.map(v=>{let time=0;return v.children.map(e=>{const r={e,time:Math.round(time*1e8)/1e8};time+=e.duration||0;return r;});});
+    const ends=[...new Set([0,...all[0].filter(r=>r.e.abcelem.el_type==='bar').map(r=>r.time)])].sort((a,b)=>a-b);
+    for(let i=1;i<ends.length;i++){
+     const start=ends[i-1],end=ends[i],inside=all.map(v=>v.filter(r=>r.time>=start&&r.time<end&&r.e.duration>0));
+     const row=inside.find(v=>v.length>=2&&v.every((r,j)=>r.e.abcelem.style==='rhythm'&&Math.abs(r.e.duration-v[0].e.duration)<1e-7&&Math.abs(r.time-start-j*v[0].e.duration)<1e-7)&&Math.abs(v.length*v[0].e.duration-(end-start))<1e-7);
+     if(!row)continue;
+     const closing=all.flat().filter(r=>r.time===end&&r.e.abcelem.el_type==='bar'),right=Math.max(...closing.map(r=>r.e.x)),step=row[0].e.duration,cell=row[1].e.x-row[0].e.x;
+     let overflow=-Infinity,dotted=0,error=0,gridError=0;
+     for(let j=2;j<row.length;j++)gridError=Math.max(gridError,Math.abs(row[j].e.x-row[j-1].e.x-cell));
+     for(const v of inside)for(let j=0;j<v.length;j++){
+      const r=v[j];if(r.e.abcelem.el_type!=='note')continue;
+      overflow=Math.max(overflow,r.e.x+(r.e.w||0)+(r.e.minspacing||0)+2-right);
+      const n=v[j+1],beat=(r.time-start)/step;
+      if(n&&Math.abs(beat-Math.round(beat))<1e-6&&Math.abs(r.e.duration/step-.75)<1e-6&&Math.abs(n.time-r.time-r.e.duration)<1e-6){dotted++;error=Math.max(error,Math.abs((n.e.x-r.e.x)/cell-.65));}
+     }
+     publisherRhythmChecks.push({overflow,dotted,error,gridError});
+    }
     const rows=group.voices.map((v,voice)=>{let time=0;const bars=[];for(const b of v.children){
      if(b.abcelem.el_type==='bar'&&b.children.filter(c=>c.type==='bar').length===2)bars.push({voice,time,x:b.x,type:b.abcelem.type,barNumber:b.abcelem.barNumber,strokes:b.children.filter(c=>c.type==='bar').map(c=>({x:c.x,dx:c.dx}))});
      if(b.abcelem.el_type==='note')time+=Number(b.duration)||0;
@@ -246,6 +265,12 @@ try{
  const writtenChecks=await page.evaluate(()=>publisherScoreChecks);
  assert.equal(writtenChecks.length,2);
  assert.ok(writtenChecks[1].reduce((n,p)=>n+p.keySigns,0)>0,'Written score restores the instruments’ own key signatures');
+ const rhythm=await page.evaluate(()=>publisherRhythmChecks);
+ assert.ok(rhythm.length>100,'Real-score measures with complete slash rows were checked');
+ assert.ok(rhythm.reduce((n,r)=>n+r.dotted,0)>0,'Real dotted eighth/sixteenth pairs were checked');
+ assert.deepEqual(rhythm.filter(r=>r.overflow>.1||r.error>.001||r.gridError>.001),[],'Optical subdivisions, equal beat spacing and final glyph clearance in all print modes');
+ console.log('Optical rhythm geometry',{measures:rhythm.length,dottedPairs:rhythm.reduce((n,r)=>n+r.dotted,0),maxOverflow:Math.max(...rhythm.map(r=>r.overflow))});
+
  const sections=await page.evaluate(()=>publisherSectionChecks);
  console.log('Section C engraving',JSON.stringify(sections));console.log('Section C models',JSON.stringify(await page.evaluate(()=>sectionModelChecks.slice(-2))));
  assert.ok(sections.length>=2,'Concert and written section C inspected');

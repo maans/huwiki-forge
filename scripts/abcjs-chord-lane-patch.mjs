@@ -16,8 +16,8 @@ export function patchSpacerTiming(source){
  return patchRhythmicSpacing(source.replace(spacerOriginal,spacerCorrected));
 }
 
-// Complete comping slash rows define symmetric beat cells before beam layout.
-// All voices follow their time grid; the same calculation is used for PDF.
+// Complete comping rows define equal beat spacing before beam layout.
+// Optical subdivisions and glyph bounds share one map across every voice.
 export const regularizeRhythm = function(group){
  const EPS=1e-7,round=t=>Math.round(t*1e8)/1e8,records=[],voices=[],boundaries=new Set([0]);
  group.voices.forEach((v,vi)=>{let time=0;const rows=[];v.children.forEach(e=>{const r={e,time:round(time),x:e.x};rows.push(r);records.push(r);if(e.abcelem.el_type==='bar'&&vi===0)boundaries.add(round(time));time+=e.duration||0;});voices.push(rows);});
@@ -28,22 +28,27 @@ export const regularizeRhythm = function(group){
   const notes=inside.filter(r=>r.e.duration>0&&r.e.abcelem.el_type==='note');
   const row=voices.map(v=>v.filter(r=>r.time>=start&&r.time<end&&r.e.duration>0)).find(v=>v.length>=2&&v.every((r,i)=>r.e.abcelem.style==='rhythm'&&Math.abs(r.e.duration-v[0].e.duration)<EPS&&Math.abs(r.time-start-i*v[0].e.duration)<EPS)&&Math.abs(v.length*v[0].e.duration-(end-start))<EPS);
   if(!row){for(const r of inside)if(r.e.abcelem.el_type!=='bar')r.e.setX(r.x+carry);for(const r of closing)r.e.setX(r.x+carry);continue;}
-  const count=row.length,step=row[0].e.duration,last=end-step;
-  // Slash centres occupy the middle of equal beat cells. The final beat's
-  // subdivisions fit between its slash and the closing bar. Glyph widths
-  // do not change this grid; all parts use the same time-to-position map.
-  const phase=time=>time>=end-EPS?count:time>last?count-.5+(time-last)/step*.5:.5+(time-start)/step;
+  const count=row.length,step=row[0].e.duration;
+  // Keep eighth-note onsets at half a beat, but make dotted eighth/sixteenth
+  // pairs closer to two eighths optically. This changes positions, not time.
+  // The final beat uses the same map as every other beat, without squeezing
+  // its subdivisions into half a cell at the closing bar.
+  const phase=time=>{const t=(time-start)/step,beat=Math.floor(t+EPS),f=Math.max(0,t-beat);return beat+(f<=.5?f:f<=.75?.5+(f-.5)*.6:.65+(f-.75)*1.4);};
   const opening=inside.filter(r=>r.time===start&&r.e.abcelem.el_type==='bar');
   let left=opening.length?Math.max(...opening.map(r=>r.x)):Math.max(group.startx||0,...inside.filter(r=>r.time===start&&r.e.type?.startsWith('staff-extra')).map(r=>r.x+r.e.w+(r.e.minspacing||0)));
-  const right=Math.max(...closing.map(r=>r.x));let cell=Math.max(1,(right-left)/count);
+  const right=Math.max(...closing.map(r=>r.x)),span=right-left;let cell=Math.max(1,span/count);
   const first=notes.filter(r=>r.time===start);
-  // The allocated measure width is authoritative. Accidentals and rests
-  // must not stretch the beat cells or move later slashes out of their grid.
-  const width=count*cell,extra=Math.max(0,width-(right-left)),firstOld=Math.min(...first.map(r=>r.x));
+  // Reclaim the old half-cell opening gap. Reserve real accidental clearance
+  // at the start and the complete final notehead/flag before the closing bar.
+  const leading=Math.max(3,cell*.22,...first.map(r=>Math.max(0,-(r.e.extraw||0))+2));
+  for(const r of notes){const p=phase(r.time);if(p>EPS)cell=Math.min(cell,(span-leading-(r.e.w||0)-(r.e.minspacing||0)-2)/p);}
+  // Extremely narrow source measures retain their original optical layout.
+  if(!(cell>0)){for(const r of inside)if(r.e.abcelem.el_type!=='bar')r.e.setX(r.x+carry);for(const r of closing)r.e.setX(r.x+carry);continue;}
+  const extra=0,firstOld=Math.min(...first.map(r=>r.x)),position=time=>left+leading+cell*phase(time);
   for(const r of inside){if(r.e.abcelem.el_type==='bar')continue;let x;
-   if(r.e.abcelem.el_type==='note')x=left+carry+cell*phase(r.time);
+   if(r.e.abcelem.el_type==='note')x=position(r.time)+carry;
    else if(r.time===start&&r.e.type?.startsWith('staff-extra'))x=r.x+carry;
-   else x=r.x+carry+(left+cell*phase(r.time)-(r.time===start?firstOld:r.x));
+   else x=r.x+carry+(position(r.time)-(r.time===start?firstOld:r.x));
    if(Math.abs(x-r.x)>EPS)changed=true;r.e.setX(x);
   }
   carry+=extra;for(const r of closing)r.e.setX(right+carry);
@@ -66,4 +71,5 @@ export function patchRhythmicSpacing(source){
  if(source.split(before).length!==2||source.split(oldWidth).length!==2)throw Error('Unrecognized ABCJS horizontal spacing code');
  return source.replace(before,after).replace(oldWidth,newWidth);
 }
+
 
