@@ -7,6 +7,7 @@ on:
       - 'plugins/abc/src/page-view.js'
       - 'plugins/abc/src/score-widget.js'
       - 'plugins/repertoire/src/print.js'
+      - 'plugins/repertoire/src/styles.css'
       - 'plugins/print-article/src/**'
       - 'plugins/abc/src/ensemble*.js'
       - 'plugins/repertoire/src/book-widget.js'
