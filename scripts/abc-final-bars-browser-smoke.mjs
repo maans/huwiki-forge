@@ -21,7 +21,7 @@ try{
  },source);
  console.log('Internal boundary model',JSON.stringify(internal));
  for(const group of internal){
-  const doubles=group.flat().filter(b=>b.type==='bar_thin_thin'&&b.time>0&&b.time<2);
+  const doubles=group.flat().filter(b=>b.type==='bar_thin_thin'&&b.time>0&&b.time<8);
   if(doubles.length){const edges=doubles.map(b=>Math.max(...b.strokes.map(s=>s.x)));assert.ok(Math.max(...edges)-Math.min(...edges)<.05,'Internal double strokes align');}
  }
  for(const width of [650,1100,1600])for(const transpose of [0,2]){

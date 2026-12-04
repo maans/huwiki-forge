@@ -174,7 +174,7 @@ try{
      if(b.abcelem.el_type==='bar'&&b.children.filter(c=>c.type==='bar').length===2)bars.push({voice,time,x:b.x,type:b.abcelem.type,barNumber:b.abcelem.barNumber,strokes:b.children.filter(c=>c.type==='bar').map(c=>({x:c.x,dx:c.dx}))});
      if(b.abcelem.el_type==='note')time+=Number(b.duration)||0;
     }return bars;});
-    if(rows.length===17&&rows.some(row=>row.some(b=>b.time>0&&b.time<2)))sectionModelChecks.push(rows);
+    if(rows.length===17&&rows.some(row=>row.some(b=>b.time>0&&b.time<8)))sectionModelChecks.push(rows);
    }return result;
   };
   pdf.renderImages=async function(pages,g,...args){

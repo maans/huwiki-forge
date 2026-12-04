@@ -71,7 +71,7 @@ for(const p of ps){out.push('V:'+p.id,'[K:'+(mode==='written'?p.key:'C')+']','%%
    if(e.tuplet&&(e.tupletStart===true||(e.tupletStart===undefined&&gi%3===0)))tokens.push('(3');
    let dur=length(e.tuplet?.5:e.duration),v='';
    if(e.kind==='rest')v=e.annotations.map(a=>'!'+a+'!').join('')+'z'+dur;
-   else if(e.kind==='slash')v=e.annotations.map(a=>'!'+a+'!').join('')+(options.hideSoloRhythm&&p.id==='TS1'?'x':'sB')+dur;
+   else if(e.kind==='slash')v=e.annotations.map(a=>'!'+a+'!').join('')+(options.hideSoloRhythm&&['TS1','GTR'].includes(p.id)?'x':'sB')+dur;
    else {const effects=(e.effects||[]).map(a=>a==='fall'?'"_fall"':a==='trem3'?'"^Rulle"':a==='glissando('?'"^Glissando"!glissando(!':'!'+a+'!').join('');const pre=effects+'('.repeat(e.slurStart||0)+e.annotations.map(a=>a==='fp'?'"_fp"':a==='staccato'?'.':'!'+a+'!').join('');v=pre+(g.length>1?'['+g.map(n=>notePrint(n)).join('')+']':notePrint(e))+dur+(e.tie&&!(m.number===to&&gi===groups.length-1)?'-':'')+')'.repeat(e.slurEnd||0);}
    const prev=gi?groups[gi-1][0]:null;if(prev&&e.beam&&prev.beam&&JSON.stringify(e.beam)===JSON.stringify(prev.beam)&&!e.tuplet)tokens[tokens.length-1]+=v;else tokens.push(v);
    // Preserve the printed quarter-note comping slash; place the anticipated harmony after it.
