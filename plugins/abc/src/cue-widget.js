@@ -66,7 +66,7 @@ CueWidget.prototype.draw=function(){
  function save(){wiki.setTiddlerData(key,{options:g,rows:saved});}
  var tools=node(d,"div");tools.className="huwabc-cue-tools";host.appendChild(tools);
  if(choices.length>1)select(tools,tr("Sætliste","Set list"),choices,id,function(v){self.selected=v;self.draw();});
- var print=node(d,"button",tr("Udskriv / PDF","Print / PDF"));print.type="button";print.className="huwabc-cue-print";tools.appendChild(print);
+ var print=node(d,"button",tr("Udskriv","Print"));print.type="button";print.className="huwabc-cue-print";tools.appendChild(print);
  var opt=group(host,tr("Udskrift","Print settings"));
  function update(k,v){g[k]=v;save();self.draw();}
  var scopeChoices=[["excerpt",tr("Stiknoder","Cue excerpts")],["full",tr("Hele nummeret","Full piece")],["parts",tr("Valgte formdele","Selected form sections")]];

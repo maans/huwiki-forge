@@ -290,6 +290,7 @@ function compactLayout(){
  bar.remove();pageTools.append(prev,nav.parentElement,next);
  const harmonyDetails=el('details');harmonyDetails.className='huwabc-ensemble-harmony';el('summary','Becifringer og pedalbas',harmonyDetails);harmonyDetails.append(harmony);
  const quickControls=el('div','',controls);quickControls.className='huwabc-ensemble-quick';
+ if(storage.fileAction&&!host.closest('.huwrep-book')){const print=el('button','Udskriv',controls);print.type='button';print.onclick=()=>fileAction('print');}
  for(const child of [...controls.children])if(child!==quickControls)quickControls.append(child);
  quickControls.append(pageTools);controls.append(optionsButton);
  host.append(toolbar,performanceInfo,editor,notes,status,harmonyDetails,audioEl);
