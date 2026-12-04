@@ -28,7 +28,7 @@ try{
   if(await settings.getAttribute('open')!==null)await settings.locator(':scope>summary').click();
   const reveal=book.getByRole('button',{name:'Vis betjening',exact:true});
   if(await reveal.isVisible())await reveal.click();
-  await book.getByRole('button',{name:'Stemmer og øvning',exact:true}).click();
+  await book.locator('.huwabc-ensemble-options-button').click();
  }
  async function preview(book,expectedVoices,download=false,expectedMode){
   await book.locator('.huwrep-session-settings>summary').click();
@@ -55,12 +55,12 @@ try{
  await book.getByLabel('Stemme eller gruppe',{exact:true}).selectOption('saxes');
  await book.getByLabel('Rytmegruppe',{exact:true}).selectOption('off');
  await book.getByLabel('Tonehøjde',{exact:true}).selectOption('written');
- await book.getByRole('button',{name:'Stemmer og øvning',exact:true}).click();
+ await book.locator('.huwabc-ensemble-options-button').click();
  await preview(book,5,true,'Skrevne stemmer');console.log('Five written saxophone parts printed');
  await openOptions(book);
  await book.getByLabel('Stemme eller gruppe',{exact:true}).selectOption('TS1');
  await book.getByLabel('Tonehøjde',{exact:true}).selectOption('concert');
- await book.getByRole('button',{name:'Stemmer og øvning',exact:true}).click();
+ await book.locator('.huwabc-ensemble-options-button').click();
  await preview(book,1,true,'C-partitur');console.log('Single tenor part printed');
  await page.evaluate(()=>{
   $tw.wiki.addTiddler({title:'Print test ordinary ABC','repertoire-kind':'piece','abc-source':'X:1\nT:Print test\nM:4/4\nL:1/4\nK:C\nC D E F|G A B c|]',text:''});
