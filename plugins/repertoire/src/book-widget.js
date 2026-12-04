@@ -27,6 +27,17 @@ function btn(doc,label,onClick,css){
 function choice(doc,id,label){
  var o=el(doc,"option","",label);o.value=id;return o;
 }
+// Inspect the displayed notation, never the ABC used only for PDF playback.
+function singlePartNotation(notation,fields){
+ if(!notation||!notation.abc||!fields||fields['abc-ensemble-data'])return false;
+ var source=String(fields['abc-source']||'').replace(/%[^\n]*/g,'');
+ if(!source.trim())return false;
+ var voices=new Set(),match,pattern=/(?:^V:\s*|\[V:\s*)([^\s\]]+)/gm;
+ while((match=pattern.exec(source)))voices.add(match[1]);
+ return voices.size<=1;
+}
+var printerIcon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9M18 18v3H6v-7h12z"/><path d="M17 11h1"/></svg>';
+
 function notationSignature(views){return JSON.stringify(views.map(function(v){return [v.role,v.label,v.sourceTitle,v.pdf,v.video||null];}));}
 function printDisplayedScore(book,context){
  if(book._score&&book._score.openPrintPreview&&book._score.openPrintPreview(context))return;
@@ -535,8 +546,10 @@ Book.prototype.draw=function(){
   if(self._selectedNotation&&self._selectedNotation.pdf){Printing.singlePdf(self,self._selectedNotation.pdf,shortName(wiki,self.activeItem),context);return;}
   printDisplayedScore(self,context);
  }
- var printButton=btn(doc,'Udskriv',function(){choosePrint('piece');},'huwrep-print-score');
+ var printButton=icon(doc,'Udskriv','',function(){choosePrint('piece');},'huwrep-print-score');
+ printButton.innerHTML=printerIcon;
  printButton.setAttribute('aria-label','Udskriv');toolbar.insertBefore(printButton,settings);
+ settingsBody.appendChild(btn(doc,'Gem PDF',function(){choosePrint('piece');},'huwrep-save-pdf'));
  if(!this.pieceTitle&&wiki.getTiddler("$:/plugins/huwiki/site-publisher"))settingsBody.appendChild(btn(doc,"Udgiv site",function(){
   self.setFullscreen(false);
   var result=Printing.open(wiki,self.setlistTitle,self,{scores:true,site:true,instrumentId:"current"});
@@ -650,27 +663,27 @@ Book.prototype.draw=function(){
  }
  var audioView=notation.role==="youtube"?null:notation.abc?notation:variants.find(function(v){return notation.role==="guitar"&&v.role==="chord-stabs"||notation.role==="score"&&v.role==="abc";})||variants.find(function(v){return v.role==="leadsheet";})||variants.find(function(v){return v.abc;});
  this._selectedNotation=notation;
- if(audioView)toolbar.insertBefore(icon(doc,notation.abc?"Redigér ABC-noder":"Redigér lydkildens ABC-noder","✎",function(){if(self._score&&self._score._reader)self._score._reader.openEditor();},"huwrep-edit-score"),settings);
+ if(notation.abc)toolbar.insertBefore(icon(doc,"Redigér ABC-noder","✎",function(){if(self._score&&self._score._reader)self._score._reader.openEditor();},"huwrep-edit-score"),settings);
  this._performance=Performance.create(this,notation,audioView);host.insertBefore(this._performance.element,stage);
  // Playback opens the mixer; no separate toolbar button is needed.
  if(!audioView){
   var videoPlay=icon(doc,"Afspil · YouTube","▶",function(){self.openMiniMixer(videoPlay);if(self._videoMixer){self._videoMixer.selectTab("youtube");self._videoMixer.togglePlayback();}},"huwrep-video-play");
   toolbar.insertBefore(videoPlay,settings);
  }
+ var noteSource=notation.abc&&wiki.getTiddler(notation.sourceTitle||source.fields.title),noteFields=noteSource&&noteSource.fields||{};
+ var singlePart=singlePartNotation(notation,noteFields);
+ if(notation.abc&&!singlePart){try{self._instrumentView=require("$:/plugins/huwiki/abc/instrument-view.js").create({id:"c"});}catch(ignore){}}
+ // A PDF audio source never grants editing tools for the visible PDF.
  var noteMenu=el(doc,"details","huwrep-note-settings"),noteSummary=el(doc,"summary","","♯");
  noteSummary.title="Nodeindstillinger · toneart, capo og tabulatur";noteSummary.setAttribute("aria-label",noteSummary.title);noteMenu.appendChild(noteSummary);
- var noteBody=el(doc,"div","huwrep-note-settings-body");noteMenu.appendChild(noteBody);toolbar.insertBefore(noteMenu,settings);
+ var noteBody=el(doc,"div","huwrep-note-settings-body");noteMenu.appendChild(noteBody);if(singlePart)toolbar.insertBefore(noteMenu,settings);
  noteMenu.addEventListener("toggle",function(){if(noteMenu.open){settings.open=false;host.classList.remove("huwrep-show-reading-controls");}});
  settings.addEventListener("toggle",function(){if(settings.open)noteMenu.open=false;});
  noteMenu.addEventListener("keydown",function(event){if(event.key==="Escape"){noteMenu.open=false;noteSummary.focus();event.stopPropagation();}});
- if(notation.abc){
-  var noteSource=wiki.getTiddler(notation.sourceTitle||source.fields.title),noteFields=noteSource&&noteSource.fields||{};
+ if(singlePart){
   self._notationControls=(self._instrumentView||require("$:/plugins/huwiki/abc/instrument-view.js")).mount(noteBody,{wiki:wiki,key:noteFields["abc-key"]||(/^K:\s*(.+)$/m.exec(noteFields["abc-source"]||"")||[])[1]});
   noteBody.appendChild(el(doc,'small','huwrep-muted',this.pieceTitle?'Kun dette nummer.':'Kun dette nummer i sættet.'));
 
- }else{
-  noteBody.appendChild(el(doc,"p","huwrep-muted","Originale PDF-noder kan ikke ændres med capo, toneart eller tabulatur."));
-  variants.filter(function(v){return v.abc;}).forEach(function(v){noteBody.appendChild(btn(doc,"Åbn "+v.label,function(){self.changeItemView(v.role);}));});
  }
  if(audioView){
   var readingControls=btn(doc,"Flere lydindstillinger",function(){
@@ -806,5 +819,7 @@ Book.prototype._onKeyDown=function(event){
   this.setFullscreen(false);return;
  }
 };
+exports.singlePartNotation=singlePartNotation;
 exports["huwiki-repertoire-book"]=Book;
 })();
+
