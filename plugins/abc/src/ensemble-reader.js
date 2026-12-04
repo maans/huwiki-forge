@@ -41,8 +41,9 @@ for(const [id,title] of [['saxes','Saxofoner'],['trumpets','Trompeter'],['trombo
 function prepareCustom(){if(isPracticing()&&practiceMode.value!=='custom')picked=new Set(playParts().map(p=>p.id));}
 customize.onclick=()=>{prepareCustom();picker.open=true;selection.value='custom';if(isPracticing()){practiceMode.value='custom';changedSelection();}picker.scrollIntoView({block:'nearest'});};
 function isPracticing(){return practiceMode.value!=='normal';}
-function selectedParts(){return isPracticing()?score.parts.filter(p=>p.id===ownPart.value):score.parts.filter(p=>picked.has(p.id));}
-function playParts(){return E.practiceParts(score,{mode:practiceMode.value,own:ownPart.value,rhythm:practiceRhythm,picked:[...picked]});}
+function ordered(parts){return storage?.grouping?.order?storage.grouping.order(parts):parts;}
+function selectedParts(){return ordered(isPracticing()?score.parts.filter(p=>p.id===ownPart.value):score.parts.filter(p=>picked.has(p.id)));}
+function playParts(){return ordered(E.practiceParts(score,{mode:practiceMode.value,own:ownPart.value,rhythm:practiceRhythm,picked:[...picked]}));}
 function activeMix(){return isPracticing()?practiceMix:mixerConfig;}
 function activeLevels(){return isPracticing()?practiceLevels:voiceLevels;}
 function barCount(){return Math.min(68,barsPerPage()*visiblePageCount());}
@@ -249,13 +250,13 @@ function compactLayout(){
  host.classList.add('huwabc-ensemble-reader');
  for(const n of [...host.children])if(![css,bar,picker,editor,revisionTools,revisionInfo,playbackBar,performanceInfo,status,notes,audioEl,agreements,questions,practiceBox,harmony].includes(n))n.remove();
  questions.remove();
- const toolbar=el('div');toolbar.className='huwabc-ensemble-toolbar';
- const controls=el('div','',toolbar);controls.className='huwabc-ensemble-controls huwabc-minimal-controls';
- const options=el('details','',toolbar);options.className='huwabc-ensemble-options';
- const optionsSummary=el('summary','Stemmer og øvning',options);optionsSummary.hidden=true;
- options.id='huwabc-ensemble-options-'+(++mount.panelId);options.setAttribute('role','region');options.setAttribute('aria-label','Stemmer og øvning');
- const optionsButton=el('button','⋯');optionsButton.title='Stemmer og øvning';optionsButton.setAttribute('aria-label','Stemmer og øvning');optionsButton.type='button';optionsButton.className='huwabc-ensemble-options-button';optionsButton.setAttribute('aria-controls',options.id);optionsButton.setAttribute('aria-expanded','false');
- const pageTools=el('div');pageTools.className='huwabc-ensemble-pages';
+ const common=storage?.controls?.create(host);
+ const toolbar=common?common.toolbar:el('div');toolbar.className='huwabc-ensemble-toolbar';
+ const controls=common?common.controls:el('div','',toolbar);controls.className='huwabc-ensemble-controls huwabc-minimal-controls';
+ const options=common?common.options:el('details','',toolbar);options.className='huwabc-ensemble-options';
+ if(!common){const summary=el('summary','Stemmer og øvning',options);summary.hidden=true;options.id='huwabc-ensemble-options-'+(++mount.panelId);options.setAttribute('role','region');options.setAttribute('aria-label','Stemmer og øvning');}
+ const optionsButton=common?common.optionsButton:el('button','⋯');optionsButton.type='button';optionsButton.className='huwabc-ensemble-options-button';optionsButton.title='Stemmer og øvning';optionsButton.setAttribute('aria-label','Stemmer og øvning');optionsButton.setAttribute('aria-controls',options.id);optionsButton.setAttribute('aria-expanded','false');
+ const pageTools=common?common.pageTools:el('div');pageTools.className='huwabc-ensemble-pages';
  play.setAttribute("aria-keyshortcuts","Shift+Space");
  controls.append(play);stop.remove();
  const deskButton=el('button','Nodepult',controls);deskButton.type='button';deskButton.setAttribute('aria-keyshortcuts','Shift+N');deskButton.onclick=()=>setDesk(!desk);
@@ -290,12 +291,11 @@ function compactLayout(){
 
  bar.remove();pageTools.append(prev,nav.parentElement,next);
  const harmonyDetails=el('details');harmonyDetails.className='huwabc-ensemble-harmony';el('summary','Becifringer og pedalbas',harmonyDetails);harmonyDetails.append(harmony);
- const quickControls=el('div','',controls);quickControls.className='huwabc-ensemble-quick';
+ const quickControls=common?common.quick:el('div','',controls);quickControls.className='huwabc-ensemble-quick';
  if(storage.fileAction){const print=el('button','',controls);print.title='Udskriv';print.setAttribute('aria-label','Udskriv');print.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6z"/><path d="M17 11h1"/></svg>';print.type='button';print.className='huwabc-ensemble-print-score';print.onclick=()=>fileAction('print');}
- for(const child of [...controls.children])if(child!==quickControls)quickControls.append(child);
- quickControls.append(pageTools);controls.append(optionsButton);
+ if(common)common.finish();else{for(const child of [...controls.children])if(child!==quickControls)quickControls.append(child);quickControls.append(pageTools);controls.append(optionsButton);}
  host.append(toolbar,performanceInfo,editor,notes,status,harmonyDetails,audioEl);
- disposeToolbar=setupToolbar(controls,options,optionsButton);
+ disposeToolbar=common?storage.controls.bind(host,controls,options,optionsButton):setupToolbar(controls,options,optionsButton);
  mode.onchange=()=>draw(host.dataset.audioState==='playing');bars.onchange=()=>{const from=Number(host.dataset.from)||1;page=Math.floor((from-1)/barCount());draw(host.dataset.audioState==='playing');};form.onchange=()=>{suspendFollowing();page=Math.floor((Number(form.value)-1)/barCount());draw(host.dataset.audioState==='playing');};
  nav.onchange=()=>{suspendFollowing();page=Number(nav.value);draw(host.dataset.audioState==='playing');};prev.onclick=()=>{suspendFollowing();page--;draw(host.dataset.audioState==='playing');};next.onclick=()=>{suspendFollowing();page++;draw(host.dataset.audioState==='playing');};
  const scoreFrame=host.closest('.huwabc-score');if(scoreFrame)scoreFrame.classList.add('huwabc-ensemble-frame');

@@ -56,7 +56,7 @@ exports.mount=function(host,options){
  if(controls)(externalControls?options.controlsHost:box).appendChild(controls);
  box.appendChild(paper);box.appendChild(status);host.appendChild(box);
  if(options.follow&&controls&&controls.parentNode===box)box.insertBefore(paper,controls);
- var pager=options.paged?PageView.mount(paper,{instrumentView:instrumentView,wiki:options.wiki,state:options.state,title:fields.title||"",audio:options.audio!==false,transport:function(){return controls;}}):null;
+ var pager=options.paged?PageView.mount(paper,{instrumentView:instrumentView,wiki:options.wiki,state:options.state,flexiblePages:!!options.compactReader,title:fields.title||"",audio:options.audio!==false,transport:function(){return controls;}}):null;
  function show(message,error){
   if(!alive())return;
   status.textContent=message?text(message):'';status.hidden=!message;
@@ -75,7 +75,7 @@ exports.mount=function(host,options){
  function playing(value){
   if(pager)pager.setPlaying(value);
   if(miniMixer)miniMixer.updatePlayback(value);
-  box.classList.toggle('huwabc-playing',!!value);
+  box.classList.toggle('huwabc-playing',!!value);if(options.onPlaying)options.onPlaying(value);
   if(playButton){playButton.setAttribute('aria-label',text(value?'Pause':'Afspil'));playButton.setAttribute('title',text(value?'Pause':'Afspil')+' · Shift+Space');playButton.setAttribute('aria-keyshortcuts','Space Shift+Space');}
  }
  function stopDrone(){if(drone)drone.stop();}
@@ -235,7 +235,7 @@ exports.mount=function(host,options){
  function ensureMiniMixer(){
   if(miniMixer)return miniMixer;
   miniMixer=FloatingMixer.mount({ABC:ABC,source:source,host:box,wiki:options.wiki,title:options.mixerTitle,
-   onChordNavigate:function(chord){ensureCueData();require('$:/plugins/huwiki/abc/chord-navigation.js').jump(chord,visual,controller,pager,function(ms){pendingStart=ms;});},anchor:mixerButton,initialFloating:!options.sidebarMixer,initiallyVisible:false,
+   onChordNavigate:function(chord){ensureCueData();require('$:/plugins/huwiki/abc/chord-navigation.js').jump(chord,visual,controller,pager,function(ms){pendingStart=ms;});},anchor:mixerButton,initialFloating:!options.sidebarMixer||!!(options.floatingMixer&&options.floatingMixer()),initiallyVisible:false,
    getConfig:function(){return config;},onVisibilityChange:mixerVisibility,
    onTogglePlayback:function(){if(controller)controller.play().catch(failure);},
    onTransportState:function(value,video){if(playButton){playButton.classList.toggle('abcjs-pushed',value);playButton.setAttribute('aria-pressed',String(value));playButton.title=(value?'Pause':'Afspil')+(video?' · YouTube':'');}},getPlaying:function(){return !!(controller&&controller.isStarted);},
@@ -247,6 +247,7 @@ exports.mount=function(host,options){
   mixerVisibility();return miniMixer;
  }
  function installMixerButton(){
+  if(options.compactReader)return;
   if(!playButton||!options.mixerButton||mixerButton)return;
   mixerButton=make('button','huwabc-mini-open');mixerButton.type='button';
   var svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');
@@ -389,7 +390,7 @@ exports.mount=function(host,options){
    controls.addEventListener('click',function(event){
     if(!options.mixerButton||!event.target.closest('.abcjs-midi-start'))return;
     event.preventDefault();event.stopImmediatePropagation();
-    var mixer=ensureMiniMixer();if(!mixer.isVisible())mixer.show({anchor:playButton});mixer.togglePlayback();
+    var mixer=ensureMiniMixer();if(!mixer.isVisible())mixer.show(Object.assign({anchor:playButton},options.floatingMixer?{floating:!!options.floatingMixer()}:{}));mixer.togglePlayback();
    },true);
    var soundfont=options.wiki&&options.wiki.getTiddlerText?options.wiki.getTiddlerText('$:/config/huwiki/abc/soundfont','https://paulrosen.github.io/midi-js-soundfonts/abcjs/').trim():'https://paulrosen.github.io/midi-js-soundfonts/abcjs/';
    controller.setTune(visual,false,{soundFontUrl:soundfont,swing:ScoreView.swingValue(fields,options.swing)}).catch(failure);
@@ -398,9 +399,9 @@ exports.mount=function(host,options){
    unbindShortcuts=Shortcuts.register(shortcutHost,{
     Space:function(){if(!alive()||!playButton)return false;playButton.click();return true;},
     Home:stopAndReset,
-    Stand:function(){if(!pager)return false;pager.setDesk(!pager.isDesk());return true;},
+    Stand:function(){if(options.onDesk)return options.onDesk();if(!pager)return false;pager.setDesk(!pager.isDesk());return true;},
     PageDown:function(){return pager?pager.next():false;},PageUp:function(){return pager?pager.previous():false;},
-    Escape:function(){if(pager&&pager.isDesk()){pager.setDesk(false);return true;}return stopAndReset();}
+    Escape:function(){if(options.isDesk&&options.isDesk()){options.onDesk();return true;}if(pager&&pager.isDesk()){pager.setDesk(false);return true;}return stopAndReset();}
    },{ownsTarget:function(target){return !!(miniMixer&&miniMixer.element.contains(target));}});
    shortcutHost.addEventListener('pointerdown',activateByPointer,true);
   }catch(error){failure(error);}
@@ -414,4 +415,5 @@ exports.mount=function(host,options){
  return api;
 };
 })();
+
 

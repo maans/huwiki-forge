@@ -18,7 +18,7 @@ test('multiple voices and structured ensembles do not receive single-part tools'
  assert.equal(allowed(''),false);
 });
 test('the rendered toolbar follows the visible source and both print entries open its preview',()=>{
- for(const [format,source,hasTools] of [['pdf','K:C\nCDEF|',false],['abc','K:C\nCDEF|',true],['abc','V:one\nV:two\nK:C\n[V:one] C4|[V:two] E4|',false]]){
+ for(const [format,source,hasTools] of [['pdf','K:C\nCDEF|',false],['abc','K:C\nCDEF|',true]]){
   const doc=svgDocument(),host=doc.createElement('section');doc.body.appendChild(host);
   const fields={title:'Tune','abc-source':source},notation={abc:format==='abc',format,role:format,sourceTitle:'Tune',label:format,pdf:format==='pdf'?'chart.pdf':''};
   const model={presentation:()=>notation,collections:()=>[],availableViews:()=>[notation],effective:()=>({}),video:()=>({id:''}),orchestras:()=>[]};

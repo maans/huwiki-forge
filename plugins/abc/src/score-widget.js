@@ -183,8 +183,8 @@ ABCWidget.prototype.draw=function(){
   this._renderFields=t?t.fields:{};
   if(this._viewError){host.appendChild(el('p','huwabc-error',this._viewError.message));return;}
   if(!t||!source){host.appendChild(el('p','huwabc-error','Ingen ABC-kilde fundet.'));return;}
-  if(this._standaloneView&&!(t.fields['abc-ensemble-data']&&this._scoreView.minimal))this.drawViewToggle();
-  if(this._scoreView.minimal){this.drawMinimal(t,source,renderToken);return;}
+  if(this._standaloneView&&(this._scoreView.range||this._scoreView.view==='follow'||this._scoreView.view==='chords'))this.drawViewToggle();
+  if(this._scoreView.minimal||!this._scoreView.embedded&&!this._scoreView.range&&this.getAttribute('preview')!=='yes'){this.drawMinimal(t,source,renderToken);return;}
   var top=el("div","huwabc-head");
   var branding=el("div","huwabc-head-label","HUWIKI · NODEARK");
   var actions=el("div","huwabc-actions");
@@ -709,6 +709,11 @@ ABCWidget.prototype.drawMinimal=function(tiddler,source,renderToken){
   if(current.fields['abc-ensemble-data']&&!view.range&&!view.embedded&&view.view!=='follow'&&view.view!=='chords'){
    try{self._minimalPlayer=require('$:/plugins/huwiki/abc/ensemble.js').mount(self,body,ABC,current,tools.getSource(self.wiki,self.title));if(self._minimalPlayer){self._refreshMusic=function(next,plan){if(plan.source&&!self._minimalPlayer.acceptsSource(tools.getSource(self.wiki,self.title))){self.refreshSelf();return;}self._renderFields=next.fields;if(plan.score&&self._minimalPlayer.updateGrouping)self._minimalPlayer.updateGrouping();};return;}}
    catch(error){var message=el('p','huwabc-error','Partiturvalgene kunne ikke indlæses: '+error.message+' Den gemte ABC vises nedenfor.');body.appendChild(message);self.drawViewToggle();}
+  }
+  if(!view.range&&!view.embedded&&view.view!=='follow'&&view.view!=='chords'){
+   self._minimalPlayer=require('$:/plugins/huwiki/abc/score-reader.js').mount(self,body,ABC,current,tools.getSource(self.wiki,self.title));
+   self._updateMixer=function(fields){self._minimalPlayer.update(fields,tools.getSource(self.wiki,self.title),{live:true});};
+   self._refreshMusic=function(next,plan){self._minimalPlayer.update(next.fields,tools.getSource(self.wiki,self.title),plan);};return;
   }
   self._minimalPlayer=MinimalPlayer.mount(body,{instrumentView:self._instrumentView||InstrumentView,ABC:ABC,source:displayed,fields:prepared.fields,wiki:self.wiki,audio:view.audio,showTitle:view.showTitle,
    controlsHost:self._minimalControlsHost,shortcutHost:host,paged:self._standaloneView&&!view.range&&view.view!=='follow'&&view.view!=='chords',state:self._viewState,follow:view.view==='follow'||view.view==='chords',followChordsOnly:view.view==='chords',followChords:view.chords,followChordVoice:view.chordVoice,followVoice:view.voice,followMeasures:view.measures,swing:self._viewAttributes.swing,

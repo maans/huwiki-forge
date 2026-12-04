@@ -652,7 +652,7 @@ Book.prototype.draw=function(){
  // The structured ABC reader owns its transport, parts and practice controls.
  // Keep this book's existing per-number source selector and PDF alternatives.
  var ensemble=notation.abc&&wiki.getTiddler(notation.sourceTitle||source.fields.title);
- if(ensemble&&ensemble.fields["abc-ensemble-data"]){
+ if(ensemble&&ensemble.fields["repertoire-sheet-format"]!=="chords"&&(ensemble.fields["abc-ensemble-data"]||new Set(Array.from(String(ensemble.fields["abc-source"]||"").matchAll(/(?:^V:\s*|\[V:\s*)([^\s\]]+)/gm),function(m){return m[1];})).size>1)){
   this._selectedNotation=notation;this._performance=null;
   mode.hidden=true;this._displayMode.hidden=true;
   var Score=require("$:/plugins/huwiki/abc/score-widget.js")["huwiki-abc"];

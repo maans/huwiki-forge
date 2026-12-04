@@ -1,0 +1,65 @@
+/*\
+title: $:/plugins/huwiki/abc/score-reader.js
+type: application/javascript
+module-type: library
+\*/
+(function(){
+'use strict';
+var Controls=require('$:/plugins/huwiki/abc/reader-controls.js'),G=require('$:/plugins/huwiki/abc/staff-groups.js'),Parts=require('$:/plugins/huwiki/abc/score-parts.js');
+var Player=require('$:/plugins/huwiki/abc/minimal-player.js'),Planner=require('$:/plugins/huwiki/abc/repeat-plan.js'),Pages=require('$:/plugins/huwiki/abc/page-view.js'),Font=require('$:/plugins/huwiki/abc/jazz-font.js'),Sheet=require('$:/plugins/huwiki/abc/sheet-layout.js'),Tools=require('$:/plugins/huwiki/abc/loader.js');
+exports.mount=function(widget,host,ABC,tiddler,source){
+ var wiki=widget.wiki,title=tiddler.fields.title,d=host.ownerDocument,win=d.defaultView,fields=tiddler.fields,base=source,ui=Controls.create(host),closed=false,player=null,displayed='',displayIDs=[],fullIDs=[],units=[],groupState,total=1;
+ var deskState=false,fullscreen=require('$:/plugins/huwiki/abc/fullscreen.js').mount({host:host,onExit:function(){setDesk(false);}});
+ function setDesk(value){deskState=!!value;host.classList.toggle('huwabc-ensemble-desk',deskState);if(deskState)fullscreen.enter(false);else fullscreen.exit();desk.textContent=deskState?'Tilbage':'Nodepult';if(deskState&&player&&player.controller&&player.controller.isStarted)player.openMixer();}
+ var previous=widget._scoreReaderState||{},chosen=new Set(previous.chosen||[]),selection=previous.selection||'all',lines=previous.lines||4,bars=previous.bars||'auto',mode=previous.mode||'concert',view=previous.view||(win.innerWidth>=1000?'2':'1'),zoom=previous.zoom||'width',checks=[];
+ function el(tag,text,parent){var n=d.createElement(tag);if(text)n.textContent=text;if(parent)parent.appendChild(n);return n;}
+ var playSlot=el('div','',ui.controls),desk=ui.button('Nodepult',ui.controls,function(){setDesk(!deskState);});
+ var lineSelect=ui.choice('Takter pr. linje',[['2','2 pr. linje'],['4','4 pr. linje'],['6','6 pr. linje'],['8','8 pr. linje']]);lineSelect.value=String(lines);
+ var barSelect=ui.choice('Takter pr. side',[['auto','Auto · takter pr. side']].concat([4,6,7,8,12,16,24,32].map(function(n){return [String(n),n+' pr. side'];})));barSelect.value=String(bars);
+ var viewSelect=ui.choice('Visning',ui.specs.pages);viewSelect.value=view;var zoomSelect=ui.choice('Zoom',ui.specs.zoom);zoomSelect.value=zoom;
+ var prev=ui.button('← Forrige',ui.pageTools,function(){player.pager.previous();}),pageSelect=ui.choice('Side',[],ui.pageTools),next=ui.button('Næste →',ui.pageTools,function(){player.pager.next();});
+ var print=ui.button('',ui.controls,function(){openPrint();});print.className='huwabc-ensemble-print-score';print.setAttribute('aria-label','Udskriv');print.title='Udskriv';print.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9M6 14h12v7H6z"/></svg>';
+ var choices=el('div','',ui.options);choices.className='bb-tools';var partSelect=ui.choice('Stemme eller gruppe',[],choices),rhythm=ui.choice('Rytmegruppe',[['off','Fra'],['on','Til — vis og afspil']],choices);rhythm.value='off';
+ var pitch=ui.choice('Tonehøjde',[['concert','C-partitur'],['written','Skrevne stemmer']],choices);pitch.value=mode;
+ var custom=el('details','',ui.options);el('summary','Frit stemmevalg',custom);var pickList=el('div','',custom);pickList.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:5px';
+ ui.button('Sammensæt stemmer',choices,function(){custom.open=true;});
+ ui.button('Rediger viste stemmer',choices,function(){widget.dispatchEvent({type:'tm-edit-tiddler',param:title,tiddlerTitle:title});});
+ var groupHost=el('div','',ui.options),groupUI=null;
+ var files=el('details','',ui.options);el('summary','Rettelser og filer',files);var actions=el('div','',files);actions.className='bb-tools';ui.button('Gem PDF',actions,function(){openPrint();});ui.button('Hent valgt ABC',actions,function(){Tools.download(displayed,Tools.fileName(title)+'.abc','text/vnd.abc;charset=utf-8');});ui.button('Åbn nodeeditor',actions,function(){widget.dispatchEvent({type:'tm-edit-tiddler',param:title,tiddlerTitle:title});});
+ var notes=el('div','',host);notes.className='huwabc-generic-notes';var status=el('p','',host);status.style.cssText='font-size:12px;margin:6px 12px';status.setAttribute('role','status');ui.finish();var unbind=Controls.bind(host,ui.controls,ui.options,ui.optionsButton);
+ function remember(){widget._scoreReaderState={chosen:Array.from(chosen),selection:partSelect.value,lines:lines,bars:bars,mode:mode,view:view,zoom:zoom};}
+ function describe(){
+  var model=G.parse(base);units=model.units.length?model.units:[{id:'__single',voices:['__single'],label:title,group:''}];fullIDs=model.units.length?G.voiceOrder(base):['__single'];groupState=G.initial(model,fields[G.FIELD]);
+  var parsed=Planner.collect(ABC.parseOnly(base)[0]);total=Math.max(1,...parsed.voices.map(function(v){return v.measures.length;}));
+  var options=[['all','Hele orkestret'],['custom','Frit stemmevalg']];groupState.order.forEach(function(name){if(units.some(function(u){return groupState.assignments[u.id]===name;}))options.push(['group:'+name,name]);});units.forEach(function(u){options.push(['part:'+u.id,u.label]);});
+  partSelect.textContent='';options.forEach(function(pair){var o=el('option',pair[1],partSelect);o.value=pair[0];});if(!options.some(function(pair){return pair[0]===selection;}))selection='all';partSelect.value=selection;
+  pickList.textContent='';checks=[];units.forEach(function(u){var label=el('label','',pickList);label.style.cssText='display:flex;align-items:center;gap:6px';var check=el('input','',label);check.type='checkbox';check.setAttribute('aria-label',u.label);el('span',u.label,label);check.addEventListener('change',function(){selection=partSelect.value='custom';chosen=new Set(checks.filter(function(item){return item.check.checked;}).map(function(item){return item.id;}));draw();});checks.push({id:u.id,check:check});});
+  if(groupUI)groupUI.destroy();groupUI=G.mount(groupHost,{wiki:wiki,title:title});
+ }
+ function selected(){var name=partSelect.value;var own=units.filter(function(u){return name==='all'||name==='custom'&&chosen.has(u.id)||name==='part:'+u.id||name.indexOf('group:')===0&&groupState.assignments[u.id]===name.slice(6);});if(rhythm.value==='on')units.forEach(function(u){if(/piano|klaver|guitar|tromm|drum|\bbas\b|\bbass\b/i.test(u.label)&&own.indexOf(u)<0)own.push(u);});return own;}
+ function viewFields(selectedIDs){var f=Object.assign({},fields),count=selected().length,n=bars==='auto'?(count>9?4:count>1?12:16):Number(bars);f['abc-bars-per-line']=String(lines);f['abc-lines-per-page']=String(view==='flow'?1:Math.max(1,Math.ceil(n/lines)));var config=JSON.parse(fields['abc-accompaniment']||'{}');f['abc-accompaniment']=JSON.stringify(G.remap(config,fullIDs,selectedIDs));return f;}
+ function draw(){
+  if(closed)return;try{
+   var parts=selected(),ids=[].concat.apply([],parts.map(function(u){return u.voices;}));if(!ids.length){status.textContent='Vælg mindst én stemme.';return;}
+   checks.forEach(function(item){item.check.checked=parts.some(function(u){return u.id===item.id;});});var nextSource=units[0].id==='__single'?base:Parts.select(base,ids);nextSource=Parts.notation(ABC,nextSource,mode);displayIDs=units[0].id==='__single'?['__single']:G.voiceOrder(nextSource);displayed=nextSource;var f=viewFields(displayIDs);remember();
+   if(player)player.update(f,nextSource,{score:true,audio:true});else{
+    player=Player.mount(notes,{ABC:ABC,source:nextSource,fields:f,wiki:wiki,paged:true,compactReader:true,showTitle:true,audio:widget._scoreView.audio!==false,controlsHost:playSlot,shortcutHost:host,mixerButton:true,mixerTitle:title,sidebarMixer:!widget._scoreView.embedded,
+     onDesk:function(){setDesk(!deskState);return true;},isDesk:function(){return deskState;},floatingMixer:function(){return deskState;},
+     onPlaying:function(playing){host.dataset.audioState=playing?'playing':'stopped';},
+     onMixerChange:function(next){var current=wiki.getTiddler(title),old=JSON.parse(current.fields['abc-accompaniment']||'{}'),mapped=G.remap(next,displayIDs,fullIDs);if(next.bassSource==='none'&&/^voice:/.test(old.bassSource||'')&&displayIDs.indexOf(fullIDs[Number(old.bassSource.slice(6))])<0)mapped.bassSource=old.bassSource;mapped.voiceSettings=Object.assign({},old.voiceSettings,mapped.voiceSettings);wiki.setText(title,'abc-accompaniment',undefined,JSON.stringify(Object.assign({},old,mapped)));}});
+    widget._pager=player.pager;player.pager.setView({'1':'single','2':'spread','3':'three','4':'four',stack:'stack',flow:'flow'}[view]);player.pager.setZoom(zoom);
+   }
+   host.dataset.voices=ids.join(',');status.textContent=parts.length+' instrumenter · '+(mode==='written'?'Skrevne stemmer':'C-partitur');sync();
+  }catch(error){status.textContent=error.message;}
+ }
+ var navigationKey='';
+ function sync(){if(!player||!player.pager)return;var info=player.pager.info(),key=info.count+':'+info.page;if(key!==navigationKey){navigationKey=key;pageSelect.textContent='';for(var i=0;i<info.count;i++){var o=el('option',(i+1)+' / '+info.count,pageSelect);o.value=String(i);}pageSelect.value=String(info.page-1);}prev.disabled=info.page<=1;next.disabled=info.page+info.shown-1>=info.count;desk.textContent=deskState?'Tilbage':'Nodepult';barSelect.parentElement.hidden=view==='flow';lineSelect.parentElement.hidden=view==='flow';zoomSelect.parentElement.hidden=view==='flow';ui.pageTools.hidden=view==='flow';}
+ function openPrint(context){if(!displayed)return false;var holder=el('div','',d.body);holder.style.cssText='position:absolute;left:-20000px;top:0;width:1100px';var paper=el('div','',holder),pager;
+  try{var f=viewFields(displayIDs),options=Object.assign({oneSvgPerLine:true,add_classes:true,responsive:'resize',staffwidth:1100},Sheet.options(ABC,displayed,f));var tune=ABC.renderAbc(paper,displayed,options)[0];pager=Pages.mount(paper,{wiki:wiki,title:title,audio:false});pager.layout(tune,f);return pager.openPrintPreview(Font.css(),mode==='written'?'Skrevne stemmer':'C-partitur',context||widget._printContext);}finally{if(pager)pager.destroy();holder.remove();}
+ }
+ partSelect.addEventListener('change',function(){selection=partSelect.value;rhythm.value='off';draw();});rhythm.addEventListener('change',draw);pitch.addEventListener('change',function(){mode=pitch.value;draw();});lineSelect.addEventListener('change',function(){lines=Number(lineSelect.value);draw();});barSelect.addEventListener('change',function(){bars=barSelect.value;draw();});
+ viewSelect.addEventListener('change',function(){view=viewSelect.value;player.pager.setView({'1':'single','2':'spread','3':'three','4':'four',stack:'stack',flow:'flow'}[view]);draw();});zoomSelect.addEventListener('change',function(){zoom=zoomSelect.value;player.pager.setZoom(zoom);remember();});pageSelect.addEventListener('change',function(){player.pager.go(Number(pageSelect.value),true);});
+ describe();draw();var observer=new win.MutationObserver(sync);if(player&&player.pager)observer.observe(player.pager.element,{attributes:true,attributeFilter:['data-page-mode','data-page-zoom','data-pages-shown','data-active-page']});
+ return {element:host,pager:player&&player.pager,openMixer:function(anchor){return player.openMixer(anchor);},openPrintPreview:openPrint,update:function(next,raw,plan){fields=next;base=raw;plan=plan||{score:true};if(plan.source||plan.score||plan.controls){describe();draw();}else player.update(viewFields(displayIDs),displayed,plan);},updateConfig:function(next){player.updateConfig(next);},destroy:function(){if(closed)return;closed=true;observer.disconnect();unbind();setDesk(false);fullscreen.destroy();if(groupUI)groupUI.destroy();if(player)player.destroy();}};
+};
+})();

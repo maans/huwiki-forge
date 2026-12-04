@@ -234,7 +234,7 @@ function mount(root,opts){
  function layout(nextTune,nextFields){
   if(closed)return;
   var saved=layoutSerial?anchor():{event:initialAnchor,page:initialPage};
-  manualScrollUntil=0;tune=nextTune||tune;fields=nextFields||fields;g=geometry(fields);blocks=[];svgIndex=new WeakMap();
+  manualScrollUntil=0;tune=nextTune||tune;fields=nextFields||fields;g=geometry(fields);if(opts.flexiblePages)g.capacity=Infinity;blocks=[];svgIndex=new WeakMap();
   notationStatus.textContent=tune&&typeof tune.getKeySignature==='function'?instrumentView.notationStatus(opts.wiki,tune._huwabcConcertKey,tune.getKeySignature()):'';
   notationStatus.hidden=!!opts.editor||!notationStatus.textContent;
   var svgs=Array.from(root.querySelectorAll('svg')).filter(function(s){return !s.ownerSVGElement;});
@@ -267,7 +267,7 @@ function mount(root,opts){
  }
  function scrollPage(){
   var p=pages[pageIndex];if(!p)return;
-  var a=p.element.getBoundingClientRect(),b=viewport.getBoundingClientRect();scrollViewport(viewport.scrollTop+a.top-b.top);
+  var a=p.element.getBoundingClientRect(),b=viewport.getBoundingClientRect();if(mode==='flow'&&opts.flexiblePages){viewport.scrollLeft+=a.left-b.left;scrollViewport(0);}else scrollViewport(viewport.scrollTop+a.top-b.top);
  }
  function revealNode(node,scroll){
   var b=blockOf(node);if(!b)return false;
@@ -311,7 +311,7 @@ function mount(root,opts){
  function resize(){
   var widthReading=zoom!=='page';
   var commonScale=Math.min.apply(null,[1].concat(pages.map(function(p){return p.scale;})));
-  pages.forEach(function(p){var body=p.element.firstElementChild,margin=widthReading?1:g.margin/g.width*100,scale=widthReading?1:commonScale;p.element.style.aspectRatio=widthReading?'auto':g.width+' / '+g.height;body.style.width=(100-2*margin)*scale+'%';body.style.margin=margin+'% auto';});
+  pages.forEach(function(p){var body=p.element.firstElementChild,margin=widthReading?1:g.margin/g.width*100,scale=widthReading?1:commonScale;p.element.style.aspectRatio=widthReading||opts.flexiblePages?'auto':g.width+' / '+g.height;body.style.width=(100-2*margin)*scale+'%';body.style.margin=margin+'% auto';});
   warning.hidden=widthReading||!pages.some(function(p){return p.scale<.999;});
   if(closed)return;var width=viewport.clientWidth;if(!width)return;
   var gap=12,shown=countShown(),pageWidth=(width-(shown-1)*gap)/shown;
@@ -320,7 +320,7 @@ function mount(root,opts){
     (nav.hidden?0:nav.offsetHeight)+(warning.hidden?0:warning.offsetHeight),!!opts.editor);
   var limit=desk?'none':height+'px';
   if(viewport.style.maxHeight!==limit)viewport.style.maxHeight=limit;
-  if(zoom==='page')pageWidth=Math.min(pageWidth,(height-8)*g.width/g.height);
+  if(zoom==='page')pageWidth=Math.min(pageWidth,opts.flexiblePages?(height-8)/Math.max(.1,...pages.map(p=>p.height)):(height-8)*g.width/g.height);
   else if(/^\d+$/.test(zoom))pageWidth*=Number(zoom)/100;
   var paperWidth=Math.max(120,pageWidth)+'px';
   var trackWidth=Math.max(width,pageWidth*shown+(shown-1)*gap)+'px';
@@ -450,7 +450,7 @@ function mount(root,opts){
  }
  var api={layout:layout,onEvent:onEvent,setPlaying:setPlaying,select:function(n){var b=blockOf(n);if(b){var r=records.find(function(r){return r.node===n||r.node.contains(n)||n.contains(r.node);});if(r)selectedOrdinal=r.ordinal;activatePage(b.page);}},
   anchor:anchor,revealNode:revealNode,revealOrdinal:revealOrdinal,next:function(){return turn(1,true);},previous:function(){return turn(-1,true);},first:function(){return go(0,false);},go:go,
-  isDesk:function(){return desk;},setDesk:setDesk,isFollowing:isFollowing,destroy:destroy,printTo:printTo,openPrintPreview:openPrintPreview,printLabel:printLabel,viewport:viewport,element:shell,
+  setView:function(value){views.value=value;views.dispatchEvent(new win.Event('change'));},setZoom:function(value){zooms.value=value;zooms.dispatchEvent(new win.Event('change'));},isDesk:function(){return desk;},setDesk:setDesk,isFollowing:isFollowing,destroy:destroy,printTo:printTo,openPrintPreview:openPrintPreview,printLabel:printLabel,viewport:viewport,element:shell,
   info:function(){return {page:pageIndex+1,activePage:activePage+1,count:pages.length,mode:mode,shown:countShown(),requested:requestedCount(),follow:isFollowing(),followEnabled:followEnabled,followSuspended:followSuspended,playing:playing,desk:desk,anchor:anchor(),pages:pages.map(function(p){return {height:p.height,scale:p.scale,systems:p.systems};})};}};
  root._huwabcPager=api;return api;
 }
