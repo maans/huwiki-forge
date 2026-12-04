@@ -165,8 +165,13 @@ try{
   const model=$tw.modules.execute('$:/plugins/huwiki/repertoire/model.js'),orch=model.orchestra($tw.wiki,'Print complete scores');
   for(const name of ['Alone Together','I Left My Heart in San Francisco'])model.addItem($tw.wiki,orch,name);
   const pdf=$tw.modules.execute('$:/plugins/huwiki/abc/print-export.js'),render=pdf.renderImages;
-  window.publisherScoreChecks=[];
+  window.publisherScoreChecks=[];window.publisherInkChecks=[];
   pdf.renderImages=async function(pages,g,...args){
+   const measure=document.createElement('div');measure.style.cssText='position:absolute;left:-20000px;top:0;width:900px;visibility:hidden';document.body.appendChild(measure);
+   pages.forEach(p=>measure.appendChild(p));
+   const ink=[...measure.querySelectorAll('.huwabc-system-block svg')].filter(s=>s.querySelector('.abcjs-staff')).map(s=>{const b=s.getBBox(),v=s.viewBox.baseVal;return {left:b.x-v.x,right:v.x+v.width-b.x-b.width,top:b.y-v.y,bottom:v.y+v.height-b.y-b.height};});
+   publisherInkChecks.push(ink);
+   pages.forEach(p=>p.remove());measure.remove();
    const checks=pages.map((p,i)=>{
     const body=p.querySelector('.huwabc-page-body'),svgs=[...body.querySelectorAll('.huwabc-system-block svg')],width=g.width*(parseFloat(body.style.width)||100)/100;
     const used=svgs.reduce((sum,s)=>sum+width*s.viewBox.baseVal.height/s.viewBox.baseVal.width,0);
@@ -184,6 +189,7 @@ try{
  const scoreChecks=await page.evaluate(()=>publisherScoreChecks);
  assert.equal(scoreChecks.length,2,'Both real scores included in whole-repertoire PDF');
  assert.equal(scoreChecks[1].reduce((n,p)=>n+p.keySigns,0),0,'C score has no Bb/Eb written key signatures');
+ assert.deepEqual((await page.evaluate(()=>publisherInkChecks)).flat().filter(b=>Object.values(b).some(n=>!Number.isFinite(n)||n<-.1)),[],'Every engraved note, barline and label fits inside its rasterized SVG');
  const sfBars=scoreChecks[1].flatMap(p=>p.bars);
  console.log('Concert score bars per system',sfBars);
  assert.deepEqual(sfBars,[8,8,8,8,8,8,8,8,4],'Chosen eight bars per line are honored, including rehearsal marks');

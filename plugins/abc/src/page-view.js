@@ -60,6 +60,24 @@ function elementOf(event){
  for(var i=0;i<heads.length;i++)if(heads[i].graphelem)return heads[i].graphelem;
  return flat(a.elemset)[0]||null;
 }
+// SVG overflow is visible on screen, but SVG-to-image rasterization clips at
+// viewBox. Include the actual engraving before planning physical page geometry.
+function fitSystemBounds(svgs){
+ var systems=[],right=0,left=0;
+ svgs.forEach(function(svg){
+  if(!svg.querySelector('.abcjs-staff-wrapper,.huwabc-tabs-only')||typeof svg.getBBox!=='function')return;
+  var vb=svg.viewBox.baseVal,b;
+  try{b=svg.getBBox();}catch(ignore){return;}
+  if(!(b.width>0&&b.height>0&&vb.width>0))return;
+  systems.push({svg:svg,vb:{x:vb.x,y:vb.y,width:vb.width,height:vb.height},box:b});
+  left=Math.min(left,vb.x,b.x-2);right=Math.max(right,vb.x+vb.width,b.x+b.width+2);
+ });
+ systems.forEach(function(item){
+  var top=Math.min(item.vb.y,item.box.y-2),bottom=Math.max(item.vb.y+item.vb.height,item.box.y+item.box.height+2);
+  item.svg.setAttribute('viewBox',[left,top,right-left,bottom-top].join(' '));
+ });
+}
+exports.fitSystemBounds=fitSystemBounds;
 function safeClone(node){
  var copy=node.cloneNode(true);
  copy.querySelectorAll('.huwabc-follow-line,.huwabc-minimal-cursor,.site-playhead').forEach(function(n){n.remove();});
@@ -238,6 +256,7 @@ function mount(root,opts){
   notationStatus.textContent=tune&&typeof tune.getKeySignature==='function'?instrumentView.notationStatus(opts.wiki,tune._huwabcConcertKey,tune.getKeySignature()):'';
   notationStatus.hidden=!!opts.editor||!notationStatus.textContent;
   var svgs=Array.from(root.querySelectorAll('svg')).filter(function(s){return !s.ownerSVGElement;});
+  fitSystemBounds(svgs);
   svgs.forEach(function(svg){
    var vb=svg.viewBox.baseVal;if(!(vb.width>0&&vb.height>=0))return;
    var node=svg.parentElement;
