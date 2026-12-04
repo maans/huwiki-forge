@@ -157,6 +157,36 @@ try{
  await publisher.getByRole('button',{name:/Indstillinger/}).click();assert.equal(await publisher.getByLabel('Instrument for hele sættet',{exact:true}).isVisible(),true);await publisher.getByLabel('Indhold',{exact:true}).selectOption(await page.evaluate(()=>'repertoire:'+encodeURIComponent(printOrchestraTitle)));publisher=page.locator('.huprint-overlay');await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor();assert.equal(await publisher.locator('.huprint-row').count(),3,'Whole repertoire includes both tunes plus its overview, even though the set contains one');
  await publisher.getByRole('button',{name:/Indstillinger/}).click();assert.equal(await publisher.getByLabel('Instrument for hele repertoiret',{exact:true}).isVisible(),true);
  await publisher.getByLabel('Indhold',{exact:true}).selectOption('agreements');publisher=page.locator('.huprint-overlay');await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor();await publisher.getByLabel('Indhold',{exact:true}).selectOption('piece');await page.locator('.huwabc-print-overlay').waitFor();assert.equal(await publisher.count(),0);await page.locator('.huwabc-print-overlay').getByRole('button',{name:'Luk',exact:true}).click();
+
+ // Print the real large scores through Publisher, not only the single-score dialog.
+ // Inspect the exact SVG pages passed to PDF rasterization: every entire system
+ // must fit inside the physical A4 body, including pages hidden in the reader.
+ const realSet=await page.evaluate(()=>{
+  const model=$tw.modules.execute('$:/plugins/huwiki/repertoire/model.js'),orch=model.orchestra($tw.wiki,'Print complete scores');
+  for(const name of ['Alone Together','I Left My Heart in San Francisco'])model.addItem($tw.wiki,orch,name);
+  const pdf=$tw.modules.execute('$:/plugins/huwiki/abc/print-export.js'),render=pdf.renderImages;
+  window.publisherScoreChecks=[];
+  pdf.renderImages=async function(pages,g,...args){
+   const checks=pages.map((p,i)=>{
+    const body=p.querySelector('.huwabc-page-body'),svgs=[...body.querySelectorAll('.huwabc-system-block svg')],width=g.width*(parseFloat(body.style.width)||100)/100;
+    const used=svgs.reduce((sum,s)=>sum+width*s.viewBox.baseVal.height/s.viewBox.baseVal.width,0);
+    return {page:i+1,used,available:g.height-2*g.margin,systems:svgs.filter(s=>s.querySelector('.abcjs-staff')).length};
+   });publisherScoreChecks.push(checks);return render.call(this,pages,g,...args);
+  };
+  return orch;
+ });
+ book=await mount(null,null,realSet);await book.locator('.huwabc-page svg').first().waitFor();
+ await book.getByRole('button',{name:'Udskriv',exact:true}).click();
+ await page.locator('.huwabc-print-overlay').getByLabel('Indhold',{exact:true}).selectOption('set');
+ publisher=page.locator('.huprint-overlay');await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor({timeout:120000});
+ const scoreChecks=await page.evaluate(()=>publisherScoreChecks);
+ assert.equal(scoreChecks.length,2,'Both real scores included in whole-repertoire PDF');
+ assert.ok(scoreChecks.every(chapter=>chapter.length>10),'All large-score pages included');
+ assert.deepEqual(scoreChecks.flat().filter(p=>!Number.isFinite(p.used)||p.used>p.available+.5),[],'No staff system clipped by physical A4');
+ const pdfCheck=await publisher.getByRole('link',{name:'Gem PDF',exact:true}).evaluate(async a=>{const b=await(await fetch(a.href)).arrayBuffer();return {size:b.byteLength,header:new TextDecoder().decode(b.slice(0,5))};});
+ assert.equal(pdfCheck.header,'%PDF-');assert.ok(pdfCheck.size>100000);
+ console.log('Whole repertoire A4 geometry',scoreChecks.map(p=>({pages:p.length,systems:p.reduce((n,x)=>n+x.systems,0),maxUsed:Math.max(...p.map(x=>x.used))})));
+ await publisher.getByRole('button',{name:'Luk',exact:true}).click();
  // The native standalone tiddler also has a direct print command.
  await page.evaluate(()=>{$tw.wiki.addTiddler({title:'Print standalone','music-template':'off','abc-source':'X:1\nK:C\nC D E F|]',text:'<$huwiki-abc/>'});$tw.wiki.addTiddler({title:'$:/StoryList',list:['Print standalone']});});
  const standalone=page.locator('.huwabc-standalone[data-huwabc-title="Print standalone"]');await standalone.locator('.huwabc-page svg').waitFor();await standalone.getByRole('button',{name:'Udskriv',exact:true}).click();await page.locator('.huwabc-print-overlay').getByRole('link',{name:'Gem PDF',exact:true}).waitFor();await page.locator('.huwabc-print-overlay').getByRole('button',{name:'Luk',exact:true}).click();

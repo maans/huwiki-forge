@@ -413,7 +413,8 @@ function attachScoreAgreements(pages,geom,details){
 }
 async function renderAbcChapter(title,progress,pageOffset,autoFacing,countOnly,repertoireAgreements,notation){
  var modules=abcExportModules();if(!modules)return null;
- var frame=findFrame(title),root=notation?null:liveScoreRoot(frame),holder=null,widget=null;
+ // Screen pages may be arbitrarily tall. Always paginate a dedicated print view.
+ var root=null,holder=null,widget=null;
  var written=notation&&modules.instrument.create?modules.instrument.create(notation):modules.instrument;
  try{
   if(!root){
@@ -423,7 +424,7 @@ async function renderAbcChapter(title,progress,pageOffset,autoFacing,countOnly,r
    holder.style.cssText='position:absolute;left:-10000px;top:0;width:950px;visibility:hidden;pointer-events:none;z-index:-1';
    document.body.appendChild(holder);
    var safe=String(title).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-   var parser=$tw.wiki.parseText('text/vnd.tiddlywiki','<$huwiki-abc tiddler="'+safe+'" view="full"/>');
+   var parser=$tw.wiki.parseText('text/vnd.tiddlywiki','<$huwiki-abc tiddler="'+safe+'" view="full" preview="yes"/>');
    widget=$tw.wiki.makeWidget(parser,{document:document,parentWidget:$tw.rootWidget,variables:{currentTiddler:title,storyTiddler:title,'huwabc-notation-settings':notation?JSON.stringify(notation):'','huwabc-repertoire-agreement':repertoireAgreements&&repertoireAgreements[title]?JSON.stringify(repertoireAgreements[title]):''}});
    widget.render(holder,null);
    // The ABC widget finishes rendering asynchronously. Never fall back to
