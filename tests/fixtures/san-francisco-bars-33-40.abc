@@ -1,0 +1,126 @@
+X:1
+% PROOFREAD 2026-12-03: all 1156 part-measures visually compared with original PDF.
+% Same-assistant separate visual pass, not a second human review. See report for engraving/playback limits.
+T:I Left My Heart in San Francisco
+T:C-partitur · takt 33–40
+M:4/4
+L:1/4
+Q:"Slow swing" 1/4=102
+%%score AS1 AS2 TS1 TS2 BS TP1 TP2 TP3 TP4 TB1 TB2 TB3 TB4 GTR PNO BASS DR
+%%MIDI gchordoff
+U:s=!style=rhythm!
+U:h=!style=harmonic!
+%%barnumbers 1
+%%partsbox 1
+%%setbarnb 33
+%%annotationfont Times-Italic 12
+V:AS1 name="Alto Saxophone 1" snm="AS1" clef=treble
+V:AS2 name="Alto Saxophone 2" snm="AS2" clef=treble
+V:TS1 name="Tenor Saxophone 1" snm="TS1" clef=treble-8
+V:TS2 name="Tenor Saxophone 2" snm="TS2" clef=treble-8
+V:BS name="Baritone Saxophone" snm="BS" clef=bass
+V:TP1 name="Trumpet in Bb 1" snm="TP1" clef=treble
+V:TP2 name="Trumpet in Bb 2" snm="TP2" clef=treble
+V:TP3 name="Trumpet in Bb 3" snm="TP3" clef=treble
+V:TP4 name="Trumpet in Bb 4" snm="TP4" clef=treble
+V:TB1 name="Trombone 1" snm="TB1" clef=bass
+V:TB2 name="Trombone 2" snm="TB2" clef=bass
+V:TB3 name="Trombone 3" snm="TB3" clef=bass
+V:TB4 name="Trombone 4" snm="TB4" clef=bass
+V:GTR name="Guitar" snm="GTR" clef=treble-8
+V:PNO name="Piano" snm="PNO" clef=treble
+V:BASS name="Bass" snm="BASS" clef=bass-8
+V:DR name="Drum Set" snm="DR" clef=perc
+K:C
+V:AS1
+[K:C]
+%%MIDI program 65
+"^Takt 33" !slide!F/ F3/2 z/ !slide!"^Glissando"!glissando(!!accent!G3/2 | !glissando)!E2 z/ !accent!E3/2 | !<(! (C E) F _B/!accent!G/- !<)!y | G/ z/ z z2 ||
+[P:C] z4 | z4 | z4 | z4 |
+V:AS2
+[K:C]
+%%MIDI program 65
+!slide!C/ C3/2 z/ !slide!"^Glissando"!glissando(!!accent!G3/2 | !glissando)!E2 z/ !accent!B,3/2 | !<(! (C E) F E/!accent!F/- !<)!y | F/ z/ z z2 ||
+z4 | z4 | z4 | z4 |
+V:TS1
+[K:C]
+%%MIDI program 66
+!slide!A/ A3/2 z2 | z4 | z4 | "^Solo" z E F A ||
+"C" sB sB "F9" sB sB | "Em7" sB sB "A7" sB sB | "Dm7" sB sB sB sB | "G7" sB sB "Bbdim" sB sB |
+V:TS2
+[K:C]
+%%MIDI program 66
+!slide!F/ F3/2 z/ !slide!"^Glissando"!glissando(!!accent!G3/2 | !glissando)!E2 z/ !accent!F3/2 | !<(! (C G) F c/!accent!G/- !<)!y | G/ z/ z z2 ||
+z4 | z4 | z4 | z4 |
+V:BS
+[K:C]
+%%MIDI program 67
+D,,/ D,,3/2 z/ !slide!"^Glissando"!glissando(!!accent!G,3/2 | !glissando)!E,2 z/ !accent!G,,3/2 | !<(! (C,, E,,) F,, (^F,, !<)!y | G,,/) z/ z z2 ||
+z4 | z4 | z4 | z4 |
+V:TP1
+[K:C]
+%%MIDI program 56
+!slide!f/ f3/2- f/ z/ z | z4 | !<(! e !mordent!g3/4e/4 !mordent!a3/4f/4 _b/!accent!g/- !<)!y | g/ z/ z z2 ||
+z4 | z4 | z4 | "^Still in hat" z2 z/ !p!A3/2 |
+V:TP2
+[K:C]
+%%MIDI program 56
+!slide!A/ A3/2- A/ z/ z | z4 | !<(! B !mordent!e3/4c/4 !mordent!f3/4_e/4 =e/!accent!f/- !<)!y | f/ z/ z z2 ||
+z4 | z4 | z4 | "^Still in hat" z2 z/ !p!^C3/2 |
+V:TP3
+[K:C]
+%%MIDI program 56
+!slide!F/ F3/2- F/ z/ z | z4 | !<(! G !mordent!c3/4_B/4 !mordent!c3/4A/4 c/!accent!c/- !<)!y | c/ z/ z z2 ||
+z4 | z4 | z4 | "^Still in hat" z2 z/ !p!B,3/2 |
+V:TP4
+[K:C]
+%%MIDI program 56
+!slide!c/ c3/2- c/ z/ z | z4 | !<(! D !mordent!_B3/4G/4 !mordent!A3/4F/4 ^F/!accent!A/- !<)!y | A/ z/ z z2 ||
+z4 | z4 | z4 | "^Still in hat" z2 z/ !p!E3/2 |
+V:TB1
+[K:C]
+%%MIDI program 57
+!slide!C/ C3/2- C/ z/ z | z4 | !<(! C, _B, _E =E/!accent!F/- !<)!y | F/ z/ z z2 ||
+z4 | z4 | z4 | "^Plunger" z2 z/ !p!^C3/2 |
+V:TB2
+[K:C]
+%%MIDI program 57
+!slide!F,/ F,3/2- F,/ z/ z | z4 | !<(! C, G, C C/C/- !<)!y | C/ z/ z z2 ||
+z4 | z4 | z4 | "^Plunger" z2 z/ !p!G,3/2 |
+V:TB3
+[K:C]
+%%MIDI program 57
+!slide!D,/ D,3/2- D,/ z/ z | z4 | !<(! C, G, A, _B,/A,/- !<)!y | A,/ z/ z z2 ||
+z4 | z4 | z4 | "^Plunger" z2 z/ !p!E,3/2 |
+V:TB4
+[K:C]
+%%MIDI program 57
+!slide!A,,/ A,,3/2- A,,/ z/ z | z4 | !<(! C, E, F, ^F,/G,/- !<)!y | G,/ z/ z z2 ||
+z4 | z4 | z4 | "^Plunger" z2 z/ !p!A,,3/2 |
+V:GTR
+[K:C]
+%%MIDI program 26
+"Dm7" sB sB sB sB | "G7sus4" sB sB "G7" sB sB | "Cmaj7" sB "C7" sB "F7" sB "F#7(b5)" sB y "G7sus4"y | "G7sus4" sB sB sB sB ||
+"^Tenor solo" "C" sB sB "F9" sB sB | "Em7" sB sB "A7" sB sB | "Dm7" sB sB sB sB | "G7" sB sB "Bbdim" sB sB |
+V:PNO
+[K:C]
+%%MIDI program 0
+"Dm7" sB sB sB sB | "G7sus4" sB sB "G7" sB sB | "Cmaj7" sB "C7" sB "F7" sB "F#7(b5)" sB y "G7sus4"y | "G7sus4" sB sB sB sB ||
+"^Tenor solo" "C" sB sB "F9" sB sB | "Em7" sB sB "A7" sB sB | "Dm7" sB sB sB sB | "G7" sB sB "Bbdim" sB sB |
+V:BASS
+[K:C]
+%%MIDI program 32
+D, E, F, A, | G, D, G, G,, | !<(! C, E, F, ^F,/G,/- !<)!y | G,/ z/ z z2 ||
+"^Tenor solo" C, G, F, F, | E, B,, A,, ^C, | D, E, F, A, | G, G,, _B,, ^C, |
+V:DR
+[K:C]
+%%MIDI program 0
+%%MIDI channel 10
+%%percmap F 36
+%%percmap e 38
+%%percmap d 47
+%%percmap c 45
+%%percmap f 50
+%%percmap g 49
+sB sB sB sB | sB sB sB sB | !<(! (3 !style=x!g/ e/ d/ (3 f/ e/ d/ (3 e/ d/ c/ d/d/- !<)!y | d/ z/ z z2 ||
+"^Tenor solo" sB sB sB sB | sB sB sB sB | sB sB sB sB | sB sB sB sB |
