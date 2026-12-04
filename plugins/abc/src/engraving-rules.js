@@ -96,6 +96,11 @@ function combineBars(voice){
 function partLines(fields){return !fields||fields['abc-parts-new-line']==='yes'||fields['abc-parts-new-line']!=='no'&&fields['abc-bars-per-line']!=='balanced';}
 function prepare(tune,fields,source){
  if(!tune||!Array.isArray(tune.lines))return tune;
+ // ABC spacers (y, including grace-note anchors) reserve visual space but no
+ // musical time. Their parser duration must never shift following barlines.
+ tune.lines.forEach(function(line){(line.staff||[]).forEach(function(staff){(staff.voices||[]).forEach(function(voice){voice.forEach(function(event){
+  if(event.el_type==='note'&&event.rest&&event.rest.type==='spacer')event.duration=0;
+ });});});});
  var lines=tune.lines,force=partLines(fields);
  // The first part label often follows the pickup's opening repeat. It marks
  // the beginning of the tune, not a request for a system containing only the

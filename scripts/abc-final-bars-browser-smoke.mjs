@@ -4,14 +4,16 @@ import {chromium} from 'playwright-core';
 const root=new URL('../',import.meta.url);
 const pkg=JSON.parse(await readFile(new URL('plugins/abc/dist/plugin.json',root),'utf8'));
 const vendor=JSON.parse(pkg.text).tiddlers['$:/plugins/huwiki/abc/vendor/abcjs.js'].text;
+const rules=await readFile(new URL('plugins/abc/src/engraving-rules.js',root),'utf8');
 const source=await readFile(new URL('tests/fixtures/san-francisco-bars-33-40.abc',root),'utf8');
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
 try{
  const page=await browser.newPage();
  await page.setContent('<div id="score"></div>');
  await page.addScriptTag({content:vendor});
+ await page.addScriptTag({content:'window.engravingRules={};(function(exports,require){'+rules+'})(window.engravingRules,()=>({scan:()=>[]}));'});
  const internal=await page.evaluate(source=>{
-  const tune=ABCJS.renderAbc('score',source,{staffwidth:1100,add_classes:true,lineBreaks:[[7]],wrap:null})[0];
+  const tune=ABCJS.renderAbc('score',source,{staffwidth:1100,add_classes:true,lineBreaks:[[7]],wrap:null,afterParsing:tune=>engravingRules.prepare(tune,{'abc-parts-new-line':'no'})})[0];
   return tune.engraver.staffgroups.map(group=>group.voices.map((v,voice)=>{
    let time=0,bars=[];for(const b of v.children){
     if(b.abcelem.el_type==='bar')bars.push({voice,time,x:b.x,type:b.abcelem.type,strokes:b.children.filter(c=>c.type==='bar').map(c=>({x:c.x,dx:c.dx}))});
@@ -19,7 +21,7 @@ try{
    }return bars;
   }));
  },source);
- console.log('Internal boundary model',JSON.stringify(internal));
+ console.log('Internal section bar edges',internal.map(g=>g.flat().filter(b=>b.type==='bar_thin_thin').map(b=>({voice:b.voice,time:b.time,x:b.x}))));
  for(const group of internal){
   const doubles=group.flat().filter(b=>b.type==='bar_thin_thin'&&b.time>0&&b.time<8);
   if(doubles.length){const edges=doubles.map(b=>Math.max(...b.strokes.map(s=>s.x)));assert.ok(Math.max(...edges)-Math.min(...edges)<.05,'Internal double strokes align');}
