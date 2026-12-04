@@ -147,7 +147,8 @@ function ensureMixer(){if(mixer){syncMixer();return mixer;}if(!mixerWiki.getTidd
 function config(){const n=barCount(),chosen=selectedParts(),withRhythm=chosen.some(p=>p.section!=='rhythm')&&chosen.some(p=>p.section==='rhythm');return {selection:chosen.map(p=>p.id),withRhythm,cPasses:Number(cPasses.value),mode:mode.value,from:page*n+1,to:Math.min(68,(page+1)*n),barsPerLine:Math.min(barsPerPage(),barsPerSystem)};}
 function fileAction(kind){
  if(!storage?.fileAction||!selectedParts().length)return false;
- storage.fileAction(kind,E.generate(score,{...config(),from:1,to:68}),{...getMixConfig(),voiceSettings:Object.fromEntries(selectedParts().map((p,i)=>[i,activeLevels()[p.id]||defaultVoice(p.id)]))},score,selectedParts().map(p=>p.id));
+ const c=config();
+ storage.fileAction(kind,E.generate(score,{...c,from:1,to:68}),{...getMixConfig(),notationMode:c.mode,printLinesPerPage:Math.ceil(barsPerPage()/c.barsPerLine),voiceSettings:Object.fromEntries(selectedParts().map((p,i)=>[i,activeLevels()[p.id]||defaultVoice(p.id)]))},score,selectedParts().map(p=>p.id));
  return true;
 }
 function playbackConfig(){const c={...config(),selection:playParts().map(p=>p.id)},ranges={intro:[1,4],A:[5,20],B:[21,36],C:[37,52],D:[53,68],all:[1,68]};let r=playArea.value==='range'?[Number(playFrom.value),Number(playTo.value)]:ranges[playArea.value];if(!r)return c;

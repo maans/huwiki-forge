@@ -23,12 +23,13 @@ try{
   },{piece,role});
   return page.locator('#print-test .huwrep-book');
  }
- async function preview(book,expectedVoices,download=false){
+ async function preview(book,expectedVoices,download=false,expectedMode){
   await book.locator('.huwrep-session-settings>summary').click();
   const menu=book.locator('.huwrep-book-print-menu');assert.equal(await menu.isVisible(),true);
   await menu.locator('summary').click();await menu.getByRole('button',{name:'Udskriv de viste noder',exact:true}).click();
   const dialog=page.locator('.huwabc-print-overlay');await dialog.waitFor();
   assert.ok(await dialog.locator('.huwabc-page svg').count()>0,'Preview has rendered music');
+  if(expectedMode){assert.match(await dialog.locator('.huwabc-print-header').textContent(),new RegExp(expectedMode));assert.match(await dialog.textContent(),/takt 1–68/);}
   const voices=await dialog.locator('svg').evaluateAll(svgs=>{
    const found=new Set();for(const svg of svgs)for(const e of svg.querySelectorAll('[class]'))for(const c of e.classList)if(/^abcjs-v\d+$/.test(c))found.add(c);return found.size;
   });
@@ -42,18 +43,18 @@ try{
  }
  let book=await mount(title,'abc');await book.locator('.bb-notes svg').first().waitFor();
  assert.equal(await book.locator('.huwrep-book-print-menu').getAttribute('hidden'),null);
- await preview(book,17,true);console.log('Full 17-part C score printed');
+ await preview(book,17,true,'C-partitur');console.log('Full 17-part C score printed');
  await book.getByRole('button',{name:'Stemmer og øvning',exact:true}).click();
  await book.getByLabel('Stemme eller gruppe',{exact:true}).selectOption('saxes');
  await book.getByLabel('Rytmegruppe',{exact:true}).selectOption('off');
  await book.getByLabel('Tonehøjde',{exact:true}).selectOption('written');
  await book.getByRole('button',{name:'Stemmer og øvning',exact:true}).click();
- await preview(book,5,true);console.log('Five written saxophone parts printed');
+ await preview(book,5,true,'Skrevne stemmer');console.log('Five written saxophone parts printed');
  await book.getByRole('button',{name:'Stemmer og øvning',exact:true}).click();
  await book.getByLabel('Stemme eller gruppe',{exact:true}).selectOption('TS1');
  await book.getByLabel('Tonehøjde',{exact:true}).selectOption('concert');
  await book.getByRole('button',{name:'Stemmer og øvning',exact:true}).click();
- await preview(book,1,true);console.log('Single tenor part printed');
+ await preview(book,1,true,'C-partitur');console.log('Single tenor part printed');
  await page.evaluate(()=>{
   $tw.wiki.addTiddler({title:'Print test ordinary ABC','repertoire-kind':'piece','abc-source':'X:1\nT:Print test\nM:4/4\nL:1/4\nK:C\nC D E F|G A B c|]',text:''});
  });
