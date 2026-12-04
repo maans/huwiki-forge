@@ -108,10 +108,10 @@ function ABCWidget(parseTreeNode,options){this.initialise(parseTreeNode,options)
 ABCWidget.prototype=new Widget();
 // Nodebooks call the active renderer directly, including compact readers that
 // deliberately have no Advanced action buttons in their DOM.
-ABCWidget.prototype.openPrintPreview=function(){
- if(this._minimalPlayer&&this._minimalPlayer.openPrintPreview)return this._minimalPlayer.openPrintPreview();
+ABCWidget.prototype.openPrintPreview=function(context){
+ if(this._minimalPlayer&&this._minimalPlayer.openPrintPreview)return this._minimalPlayer.openPrintPreview(context);
  var pager=this._minimalPlayer&&this._minimalPlayer.pager||this._pager;
- return pager?pager.openPrintPreview(jazzFont.css()):false;
+ return pager?pager.openPrintPreview(jazzFont.css(),null,context):false;
 };
 ABCWidget.prototype.openMiniMixer=function(anchor){
  if(this._minimalPlayer&&this._minimalPlayer.openMixer)return this._minimalPlayer.openMixer(anchor);
@@ -444,7 +444,7 @@ ABCWidget.prototype.draw=function(){
     return true;
   }
   if(this.getAttribute("preview")!=="yes")actions.appendChild(button("Redigér noder",function(){openEditor("notes");},"huwabc-primary"));
-  actions.appendChild(button("PDF / Udskriv",function(){
+  actions.appendChild(button("Udskriv",function(){
     if(!score.querySelector("svg")){showStatus("Der er endnu ingen noder at udskrive.",true);return;}
     if(!self._pager||!self._pager.openPrintPreview(jazzFont.css(),instrumentView.printLabel(self.wiki)))
       showStatus("Der er endnu ingen noder at udskrive.",true);
@@ -685,7 +685,7 @@ ABCWidget.prototype.drawViewToggle=function(){
  },'huwabc-view-toggle');
  control.setAttribute('title',minimal?(danish?'Vis avancerede værktøjer':'Show advanced tools'):(danish?'Vis kun noder og afspilning':'Show only score and player'));
  control.setAttribute('aria-label',minimal?(danish?'Skift til avanceret visning':'Switch to advanced view'):(danish?'Skift til normal visning':'Switch to normal view'));
- row.appendChild(control);this.host.appendChild(row);
+ row.appendChild(control);if(minimal)row.appendChild(button(danish?'Udskriv':'Print',function(){self.openPrintPreview();},'huwabc-print-score'));this.host.appendChild(row);
  if(this._toggleFocusPending){this._toggleFocusPending=false;try{control.focus({preventScroll:true});}catch(ignore){control.focus();}}
 };
 // A small example has its own light renderer, with the same audio engine.

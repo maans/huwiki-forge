@@ -145,10 +145,10 @@ function labelMixerVoices(){if(!mixer)return;const ps=playParts();mixer.element.
 function syncMixer(){if(!mixer)return;mixerIds=playParts().map(p=>p.id);if(!mixerIds.length){mixer.hide();return;}mixer.update(getMixConfig(),E.generate(score,{selection:mixerIds,mode:'concert',from:1,to:68}));labelMixerVoices();}
 function ensureMixer(){if(mixer){syncMixer();return mixer;}if(!mixerWiki.getTiddler(mixerTitle))mixerWiki.addTiddler({title:mixerTitle,text:''});const clip=M.video(mixerWiki,mixerTitle);if(!clip.id&&E.playbackDefaults.youtube?.url){const t=mixerWiki.getTiddler(clip.workTitle),ref=E.playbackDefaults.youtube;mixerWiki.addTiddler({...t.fields,'repertoire-youtube':ref.url,'repertoire-youtube-title':ref.title,'repertoire-youtube-match':'provisional','repertoire-youtube-note':ref.note});}mixerIds=playParts().map(p=>p.id);mixer=M.mount({host,ABC:A,wiki:mixerWiki,title:mixerTitle,source:E.generate(score,{selection:mixerIds,mode:'concert',from:1,to:68}),getChordSource:harmonySource,getChordChart:()=>E.harmonyChart(score),onChordNavigate:jumpToChord,initiallyVisible:false,initialFloating:!storage?.sidebarMixer,sidebarMixer:!!storage?.sidebarMixer,anchor:play,getConfig:getMixConfig,onPreview:c=>applyMixer(c,false),onChange:c=>applyMixer(c,true),onTransportState:(playing,video)=>{if(storage?.compact)play.textContent=playing?'Pause':'Afspil';if(video&&playing&&storage?.beforePlay)storage.beforePlay();play.setAttribute('aria-pressed',String(playing));play.title=(playing?'Pause':'Afspil')+(video?' · YouTube':'');},getPlaying:()=>host.dataset.audioState==='playing',getPreparing:()=>host.dataset.audioState==='loading',onStopPlayback:()=>{halt();status.textContent='Afspilning stoppet.';},onTogglePlayback:()=>{if(host.dataset.audioState==='loading'){halt();return;}if(player){if(player.paused)player.resume();else player.pause();}else startPlayback();}});const info=el('p','Akkompagnement følger de valgte rytmestemmer. Bas er altid den skrevne basstemme. Akkorder og pedalbasanvisninger følger klaverstemmen. YouTube er en selvstændig optagelse uden Music Minus One og følger ikke partiturets taktvalg eller cursor.',mixer.element);info.style.cssText='font-size:11px;padding:4px 10px;margin:0';if(storage?.compact)info.remove();labelMixerVoices();return mixer;}
 function config(){const n=barCount(),chosen=selectedParts(),withRhythm=chosen.some(p=>p.section!=='rhythm')&&chosen.some(p=>p.section==='rhythm');return {selection:chosen.map(p=>p.id),withRhythm,cPasses:Number(cPasses.value),mode:mode.value,from:page*n+1,to:Math.min(68,(page+1)*n),barsPerLine:Math.min(barsPerPage(),barsPerSystem)};}
-function fileAction(kind){
+function fileAction(kind,printContext){
  if(!storage?.fileAction||!selectedParts().length)return false;
  const c=config();
- storage.fileAction(kind,E.generate(score,{...c,from:1,to:68}),{...getMixConfig(),notationMode:c.mode,printLinesPerPage:Math.ceil(barsPerPage()/c.barsPerLine),voiceSettings:Object.fromEntries(selectedParts().map((p,i)=>[i,activeLevels()[p.id]||defaultVoice(p.id)]))},score,selectedParts().map(p=>p.id));
+ storage.fileAction(kind,E.generate(score,{...c,from:1,to:68}),{...getMixConfig(),printContext,notationMode:c.mode,printLinesPerPage:Math.ceil(barsPerPage()/c.barsPerLine),voiceSettings:Object.fromEntries(selectedParts().map((p,i)=>[i,activeLevels()[p.id]||defaultVoice(p.id)]))},score,selectedParts().map(p=>p.id));
  return true;
 }
 function playbackConfig(){const c={...config(),selection:playParts().map(p=>p.id)},ranges={intro:[1,4],A:[5,20],B:[21,36],C:[37,52],D:[53,68],all:[1,68]};let r=playArea.value==='range'?[Number(playFrom.value),Number(playTo.value)]:ranges[playArea.value];if(!r)return c;
@@ -177,8 +177,7 @@ function renderPages(c){
   const page=el('div','',notes);page.className='bb-reader-page';page.dataset.from=from;page.dataset.to=Math.min(c.to,from+n-1);
   const part={...c,from,to:Number(page.dataset.to),barsPerLine:pageView==='flow'?68:Math.min(n,barsPerSystem)};
   const musicWidth=pageView==='flow'?Math.max(1100,notes.clientWidth)*17:1100;page.dataset.musicWidth=musicWidth;
-  const tune=A.renderAbc(page,E.generate(score,part),{responsive:'resize',staffwidth:musicWidth,paddingleft:10,paddingright:10,paddingtop:16,paddingbottom:20,add_classes:true,partsBox:true,format:{stretchlast:true},afterParsing:t=>M.layout.prepare(t)})[0];
-  M.layout.finish(tune,page,from>1?selectedParts().map(p=>p.id):null);tune.setTiming(score.tempo,0);
+  const tune=M.layout.render(A,page,E.generate(score,part),{staffwidth:musicWidth,shortNames:from>1?selectedParts().map(p=>p.id):null});tune.setTiming(score.tempo,0);
   const offset=(from-c.from)*240000/score.tempo;
   const localEvents=(tune.noteTimings||[]).filter(e=>e.type==='event');
   visualEvents.push(...localEvents.map(e=>({...e,milliseconds:e.milliseconds+offset})));
@@ -286,7 +285,7 @@ function compactLayout(){
  agreements.open=false;for(const p of agreements.querySelectorAll('p'))p.remove();
  const styleTools=el('div','',options);styleTools.className='bb-tools';styleTools.append(style.parentElement);
  const files=el('details','',options);el('summary','Rettelser og filer',files);files.append(revisionTools,revisionInfo);
- if(storage.fileAction){const tools=el('div','',files);tools.className='bb-tools';for(const [kind,label] of [['print','PDF / Udskriv'],['midi','MIDI'],['abc','Hent hele stemmevalget som ABC'],['editor','Åbn nodeeditor'],['cues','Stiknoder og stemmer'],['site','Site-afspiller']]){const button=el('button',label,tools);button.type='button';button.onclick=()=>{try{fileAction(kind);}catch(e){status.textContent='Kunne ikke åbne '+label+': '+e.message;}};}}
+ if(storage.fileAction){const tools=el('div','',files);tools.className='bb-tools';for(const [kind,label] of [['midi','MIDI'],['abc','Hent hele stemmevalget som ABC'],['editor','Åbn nodeeditor'],['cues','Stiknoder og stemmer'],['site','Site-afspiller']]){const button=el('button',label,tools);button.type='button';button.onclick=()=>{try{fileAction(kind);}catch(e){status.textContent='Kunne ikke åbne '+label+': '+e.message;}};}}
 
  bar.remove();pageTools.append(prev,nav.parentElement,next);
  const harmonyDetails=el('details');harmonyDetails.className='huwabc-ensemble-harmony';el('summary','Becifringer og pedalbas',harmonyDetails);harmonyDetails.append(harmony);
@@ -303,8 +302,7 @@ function compactLayout(){
 }
 
 if(storage?.compact)compactLayout();
-draw();return {openMixer,openPrintPreview:()=>fileAction('print'),ownsTarget:target=>!!mixer?.element.contains(target),isDesk:()=>desk,toggleDesk:()=>setDesk(!desk),togglePlayback:()=>play.click(),stop:()=>{if(mixer)mixer.stopVideo();halt();},nextPage:delta=>{const target=page+delta;if(target<0||target>=Math.ceil(68/barCount()))return false;suspendFollowing();page=target;draw(host.dataset.audioState==='playing');return true;},firstPage:()=>{suspendFollowing();page=0;draw(host.dataset.audioState==='playing');return true;},destroy:()=>{disposeFollowing();closeDesk();halt();if(mixer)mixer.destroy();if(drone)drone.destroy();},draw,config,playbackConfig};}
+draw();return {openMixer,openPrintPreview:context=>fileAction('print',context),ownsTarget:target=>!!mixer?.element.contains(target),isDesk:()=>desk,toggleDesk:()=>setDesk(!desk),togglePlayback:()=>play.click(),stop:()=>{if(mixer)mixer.stopVideo();halt();},nextPage:delta=>{const target=page+delta;if(target<0||target>=Math.ceil(68/barCount()))return false;suspendFollowing();page=target;draw(host.dataset.audioState==='playing');return true;},firstPage:()=>{suspendFollowing();page=0;draw(host.dataset.audioState==='playing');return true;},destroy:()=>{disposeFollowing();closeDesk();halt();if(mixer)mixer.destroy();if(drone)drone.destroy();},draw,config,playbackConfig};}
 mount.panelId=0;
 return {mount};
 });
-

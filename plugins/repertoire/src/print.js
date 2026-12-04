@@ -75,10 +75,26 @@ function open(wiki,setlistTitle,widget,options){
    "repertoire-publication-agreements":JSON.stringify(agreements),"repertoire-publication-sources":JSON.stringify(sources),"repertoire-publication-count":String(entries.length)}));
   wiki.addTiddler(new $tw.Tiddler({title:orderTitle,type:"text/vnd.tiddlywiki",list:$tw.utils.stringifyList(titles),text:""}));
   widget.dispatchEvent({type:site?"tm-huwiki-sitepublisher":"tm-huwiki-print-article",param:summaryTitle,
-    paramObject:{title:summaryTitle,listTitle:orderTitle,siteTitle:orchName+" · "+setName+(scores?" · "+instrumentName:""),instrumentId:instrumentId,repertoireOrchestra:orchName}});
+    paramObject:{title:summaryTitle,listTitle:orderTitle,siteTitle:orchName+" · "+setName+(scores?" · "+instrumentName:""),instrumentId:instrumentId,repertoireOrchestra:orchName,printContext:options.printContext}});
   return {titles:titles,summary:summaryTitle,order:orderTitle,instrumentId:instrumentId};
  }catch(error){return {error:"Udgivelse kunne ikke åbnes: "+(error&&error.message||error)};}
 }
+// Keep original PDF bytes for Save/Share. PDF.js renders preview/print pages
+// only; it never replaces the source document with a re-encoded PDF.
+exports.singlePdf=function(widget,source,title,context){
+ var doc=widget.document,urls=[],Print=require('$:/plugins/huwiki/abc/print-export.js');
+ return Print.open({doc:doc,title:title,context:context,language:widget.wiki.getTiddlerText('$:/language','').includes('/da')?'da':'en',filename:require('$:/plugins/huwiki/abc/loader.js').fileName(title)+'.pdf',prepare:async function(){
+  var url=new URL(source,doc.defaultView.location.href);
+  var renderer=require('$:/plugins/huwiki/print-article/pdf-source.js');
+  var results=await Promise.all([renderer.render({document:doc,wiki:widget.wiki,title:title,source:url.href}),fetch(url.href).then(function(response){if(!response.ok)throw Error('PDF kunne ikke hentes ('+response.status+').');return response.blob();})]);
+  var pages=results[0].images.map(function(image,index){
+   var page=doc.createElement('section');page.className='huwabc-page';page.setAttribute('aria-label','Nodeside '+(index+1));
+   var img=doc.createElement('img');img.className='huwabc-original-page';img.alt='Side '+(index+1);var imageUrl=URL.createObjectURL(new Blob([image.data],{type:'image/jpeg'}));urls.push(imageUrl);img.src=imageUrl;page.appendChild(img);return page;
+  });
+  await Promise.all(pages.map(function(page){var img=page.firstElementChild;return img.decode();}));
+  return {pages:pages,geom:{width:210,height:297,margin:0},blob:results[1],cleanup:function(){urls.forEach(function(url){URL.revokeObjectURL(url);});}};
+ }});
+};
 exports.cueLabel=function(wiki){return wiki.getTiddlerText("$:/language","").startsWith("$:/languages/da")?"Stiknoder og stemmer":"Cue sheets and parts";};
 exports.cues=function(wiki,setlist,widget){
  wiki.setText("$:/temp/huwiki/abc/cue-selection","text",undefined,setlist);

@@ -28,8 +28,8 @@ function choice(doc,id,label){
  var o=el(doc,"option","",label);o.value=id;return o;
 }
 function notationSignature(views){return JSON.stringify(views.map(function(v){return [v.role,v.label,v.sourceTitle,v.pdf,v.video||null];}));}
-function printDisplayedScore(book){
- if(book._score&&book._score.openPrintPreview&&book._score.openPrintPreview())return;
+function printDisplayedScore(book,context){
+ if(book._score&&book._score.openPrintPreview&&book._score.openPrintPreview(context))return;
  if(book._win&&book._win.alert)book._win.alert('Noderne er ikke klar til udskrift endnu. Prøv igen, når noderne er indlæst.');
 }
 function icon(doc,label,glyph,action,css){
@@ -503,33 +503,38 @@ Book.prototype.draw=function(){
  var settings=el(doc,"details","huwrep-session-settings"),settingsSummary=el(doc,"summary","","⋯");
  settingsSummary.title="Visning og udskrift";settingsSummary.setAttribute("aria-label","Visning og udskrift");settings.appendChild(settingsSummary);
  var settingsBody=el(doc,"div","huwrep-session-settings-body");settings.appendChild(settingsBody);toolbar.appendChild(settings);
- var printMenu=el(doc,"details","huwrep-book-print-menu");
- printMenu.appendChild(el(doc,"summary","","PDF / Udskriv"));
- var printActions=el(doc,"div","huwrep-book-print-actions");
- var printInstrument=el(doc,"select","huwrep-input");
- printInstrument.setAttribute("aria-label","Instrument i udgivelsen");
- [["current","Følg nodeindstillingerne"],["c","C · klingende"],["bb","B♭ · +2 halvtoner"],["eb","E♭ · sopranino"],["ebalto","E♭ · altsaxofon"]].forEach(function(p){printInstrument.appendChild(choice(doc,p[0],p[1]));});
- printActions.appendChild(printInstrument);
- function openPrint(scores){
-  printMenu.open=false;
-  self.setFullscreen(false);
-  var result=Printing.open(wiki,self.setlistTitle,self,{scores:scores,instrumentId:printInstrument.value});
-  if(result&&result.error&&self._win&&self._win.alert)self._win.alert(result.error);
+ // One entry opens the active score immediately; publication scope belongs
+ // inside the preview, never in an absolutely positioned submenu.
+ function printContext(scope,instrumentId){
+  var choices=[{value:'piece',label:'Dette nummer'}];
+  if(!self.pieceTitle)choices.push({value:'set',label:'Hele sættets noder'},{value:'agreements',label:'Sætliste og aftaler'});
+  choices.push({value:'cues',label:'Stiknoder og stemmer…'});
+  var context={value:scope||'piece',choices:choices,onChange:function(value){choosePrint(value,instrumentId);}};
+  if(scope==='set'){
+   context.instrumentId=instrumentId||'current';
+   context.instrumentOptions=[['current','Hvert nummers nodeindstillinger'],['c','C · klingende'],['bb','B♭ · +2 halvtoner'],['eb','E♭ · sopranino'],['ebalto','E♭ · altsaxofon']];
+   context.onInstrument=function(value){choosePrint('set',value);};
+  }
+  return context;
  }
- if(!this.pieceTitle){
-  printActions.appendChild(btn(doc,Printing.cueLabel(wiki),function(){printMenu.open=false;self.setFullscreen(false);Printing.cues(wiki,self.setlistTitle,self);}));
-  printActions.appendChild(btn(doc,"Sætliste og aftaler",function(){openPrint(false);}));
-  printActions.appendChild(btn(doc,"Samlet PDF for sættet",function(){openPrint(true);},"huwrep-primary"));
+ function choosePrint(scope,instrumentId){
+  settings.open=false;
+  if(scope==='cues'){self.setFullscreen(false);if(self.pieceTitle){wiki.setText('$:/temp/huwiki/abc/cue-selection','text',undefined,self.pieceTitle);self.navigate(Printing.cueLabel(wiki)==='Cue sheets and parts'?'Cue sheets and parts':'Stiknoder');}else Printing.cues(wiki,self.setlistTitle,self);return;}
+  if(scope==='set'||scope==='agreements'){
+   self.setFullscreen(false);
+   var result=Printing.open(wiki,self.setlistTitle,self,{scores:scope==='set',instrumentId:instrumentId||'current',printContext:printContext(scope,instrumentId)});
+   if(result&&result.error&&self._win&&self._win.alert)self._win.alert(result.error);
+   return;
+  }
+  var context=printContext('piece');
+  if(self._selectedNotation&&self._selectedNotation.pdf){Printing.singlePdf(self,self._selectedNotation.pdf,shortName(wiki,self.activeItem),context);return;}
+  printDisplayedScore(self,context);
  }
- printActions.insertBefore(btn(doc,"Udskriv de viste noder",function(){
-  printMenu.open=false;
-  if(self._selectedNotation&&self._selectedNotation.pdf){var a=host.querySelector("a.huwrep-book-pdf-link");if(a)a.click();return;}
-  printDisplayedScore(self);
- }),printActions.firstChild);
- printMenu.appendChild(printActions);settingsBody.appendChild(printMenu);
+ var printButton=btn(doc,'Udskriv',function(){choosePrint('piece');},'huwrep-print-score');
+ printButton.setAttribute('aria-label','Udskriv');toolbar.insertBefore(printButton,settings);
  if(!this.pieceTitle&&wiki.getTiddler("$:/plugins/huwiki/site-publisher"))settingsBody.appendChild(btn(doc,"Udgiv site",function(){
   self.setFullscreen(false);
-  var result=Printing.open(wiki,self.setlistTitle,self,{scores:true,site:true,instrumentId:printInstrument.value});
+  var result=Printing.open(wiki,self.setlistTitle,self,{scores:true,site:true,instrumentId:"current"});
   if(result&&result.error&&self._win&&self._win.alert)self._win.alert(result.error);
  }));
  var selector=el(doc,"select","huwrep-input huwrep-book-select");
@@ -657,9 +662,7 @@ Book.prototype.draw=function(){
   var noteSource=wiki.getTiddler(notation.sourceTitle||source.fields.title),noteFields=noteSource&&noteSource.fields||{};
   self._notationControls=(self._instrumentView||require("$:/plugins/huwiki/abc/instrument-view.js")).mount(noteBody,{wiki:wiki,key:noteFields["abc-key"]||(/^K:\s*(.+)$/m.exec(noteFields["abc-source"]||"")||[])[1]});
   noteBody.appendChild(el(doc,'small','huwrep-muted',this.pieceTitle?'Kun dette nummer.':'Kun dette nummer i sættet.'));
-  noteBody.appendChild(btn(doc,"Udskriv de viste noder",function(){
-   printDisplayedScore(self);
-  }));
+
  }else{
   noteBody.appendChild(el(doc,"p","huwrep-muted","Originale PDF-noder kan ikke ændres med capo, toneart eller tabulatur."));
   variants.filter(function(v){return v.abc;}).forEach(function(v){noteBody.appendChild(btn(doc,"Åbn "+v.label,function(){self.changeItemView(v.role);}));});

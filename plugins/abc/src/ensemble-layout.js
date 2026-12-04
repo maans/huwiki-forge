@@ -4,9 +4,11 @@ type: application/javascript
 module-type: library
 \*/
 'use strict';
+const Engraving=require('$:/plugins/huwiki/abc/engraving-rules.js');
 // Reserve the same instrument-name gutter on every system. Only displayed labels
 // are shortened after engraving; note positions and the saved ABC are untouched.
 exports.prepare=function(tune){
+ Engraving.prepare(tune,{'abc-parts-new-line':'no'});
  const lines=(tune.lines||[]).filter(l=>l.staff),first=lines[0];if(!first)return;
  const full=first.staff.map(s=>(s.title||[]).slice()),labels=[];
  for(const line of lines)line.staff.forEach((staff,i)=>{
@@ -24,4 +26,10 @@ exports.finish=function(tune,root,shortNames){
   const value=shortNames?shortNames[i%shortNames.length]:labels[i];
   if(value){const text=node.matches('text')?node:node.querySelector('text');if(text){text.setAttribute('text-anchor','end');text.setAttribute('x',edge);const span=text.querySelector('tspan');if(span){span.setAttribute('x',edge);span.textContent=value;}else text.textContent=value;}}
  });
+};
+
+exports.render=function(ABC,root,source,options){
+ options=options||{};
+ const tune=ABC.renderAbc(root,source,{responsive:'resize',staffwidth:1100,paddingleft:10,paddingright:10,paddingtop:16,paddingbottom:20,add_classes:true,partsBox:true,format:{stretchlast:true},...options,afterParsing:exports.prepare})[0];
+ exports.finish(tune,root,options.shortNames);return tune;
 };

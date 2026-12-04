@@ -1,83 +1,111 @@
 import assert from 'node:assert/strict';
-import {pathToFileURL} from 'node:url';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {createServer} from 'node:http';
 import path from 'node:path';
 import {chromium} from 'playwright-core';
-const file=process.argv[2]||'.print-fixture/wiki/bjarke/index.html';
+const base=path.resolve('.print-fixture');
+const server=createServer(async(req,res)=>{try{const file=path.resolve(base,'.'+new URL(req.url,'http://localhost').pathname);if(!file.startsWith(base+path.sep))throw Error('path');const data=await readFile(file);res.setHeader('Content-Type',file.endsWith('.html')?'text/html':/\.m?js$/.test(file)?'text/javascript':file.endsWith('.pdf')?'application/pdf':'application/octet-stream');res.end(data);}catch(e){res.statusCode=404;res.end('Not found');}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+await mkdir('test-results/printing',{recursive:true});let page;
 try{
  const context=await browser.newContext({viewport:{width:1024,height:768},hasTouch:true});
- await context.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());
- const page=await context.newPage();page.setDefaultTimeout(30000);
- await page.goto(pathToFileURL(path.resolve(file)).href,{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>window.$tw&&$tw.rootWidget);
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await context.route('**/*',r=>r.request().url().startsWith(origin)||r.request().url().startsWith('blob:')?r.continue():r.abort());
+ page=await context.newPage();page.setDefaultTimeout(45000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(origin+'/wiki/bjarke/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.$tw&&$tw.rootWidget);
+ await page.evaluate(origin=>{
+  $tw.wiki.addTiddler({title:'$:/config/maans/repertoire/pdf-viewer',text:origin+'/wiki/birdland/pdf-viewer/'});
+  window.printCalls=0;window.shareCalls=0;window.print=()=>{printCalls++;};
+  Object.defineProperty(navigator,'share',{configurable:true,value:()=>{shareCalls++;return Promise.resolve();}});Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
+ },origin);
  const title='I Left My Heart in San Francisco';
- async function mount(piece,role){
-  await page.evaluate(({piece,role})=>{
-   if(window.printBook){printBook.disposeScore();printBook.host.remove();}
+ async function mount(piece,role='abc',setlist){
+  await page.evaluate(({piece,role,setlist})=>{
+   if(window.printBook){printBook.disposeScore();printBook.host.parentElement.remove();}
    const Book=$tw.modules.execute('$:/plugins/huwiki/repertoire/book-widget.js')['huwiki-repertoire-book'];
-   const attrs={piece:{type:'string',value:piece},role:{type:'string',value:role}};
+   const attrs=setlist?{setlist:{type:'string',value:setlist}}:{piece:{type:'string',value:piece},role:{type:'string',value:role}};
    const root=document.createElement('div');root.id='print-test';document.body.appendChild(root);
-   window.printBook=new Book({type:'huwiki-repertoire-book',attributes:attrs},{wiki:$tw.wiki,parentWidget:$tw.rootWidget,document});
-   printBook.render(root,null);root.scrollIntoView();
-  },{piece,role});
-  return page.locator('#print-test .huwrep-book');
+   window.printBook=new Book({type:'huwiki-repertoire-book',attributes:attrs},{wiki:$tw.wiki,parentWidget:$tw.rootWidget,document});printBook.render(root,null);root.scrollIntoView();
+  },{piece,role,setlist});return page.locator('#print-test .huwrep-book');
  }
- async function openOptions(book){
-  const settings=book.locator('.huwrep-session-settings');
-  if(await settings.getAttribute('open')!==null)await settings.locator(':scope>summary').click();
-  const reveal=book.getByRole('button',{name:'Vis betjening',exact:true});
-  if(await reveal.isVisible())await reveal.click();
-  await book.locator('.huwabc-ensemble-options-button').click();
+ async function options(book){const reveal=book.getByRole('button',{name:'Vis betjening',exact:true});if(await reveal.isVisible())await reveal.click();await book.locator('.huwabc-ensemble-options-button').click();}
+ async function checkBars(dialog){
+  const result=await dialog.locator('svg').evaluateAll(svgs=>svgs.flatMap(svg=>{
+   const groups=[...svg.querySelectorAll('.abcjs-bar')];if(!groups.length)return [];
+   const measures=groups.map(g=>Number(g.getAttribute('class').match(/abcjs-mm(\d+)/)[1])),last=Math.max(...measures);
+   return [3,19,35,51].filter(m=>measures.includes(m)).map(m=>{
+    const bars=groups.filter(g=>g.classList.contains('abcjs-mm'+m));const positions=bars.map(g=>[...g.querySelectorAll('path')].map(p=>p.getBBox().x));
+    const widths=bars.map(g=>g.getBBox().x+g.getBBox().width);const staff=svg.querySelector('.abcjs-staff path'),edge=staff.getBBox().x+staff.getBBox().width;
+    return {measure:m+1,voices:bars.length,strokes:positions.map(x=>x.length),spread:Math.max(...positions.map(x=>x.at(-1)))-Math.min(...positions.map(x=>x.at(-1))),gap:m===last?edge-Math.max(...widths):null};
+   });
+  }));
+  for(const row of result){assert.ok(row.strokes.every(n=>n===2),JSON.stringify(row));assert.ok(row.spread<.05,JSON.stringify(row));if(row.gap!==null)assert.ok(Math.abs(row.gap)<1.5,JSON.stringify(row));}return result;
  }
- async function preview(book,expectedVoices,download=false,expectedMode){
-  await book.locator('.huwrep-session-settings>summary').click();
-  const menu=book.locator('.huwrep-book-print-menu');assert.equal(await menu.isVisible(),true);
-  await menu.locator('summary').click();await menu.getByRole('button',{name:'Udskriv de viste noder',exact:true}).click();
-  const dialog=page.locator('.huwabc-print-overlay');await dialog.waitFor();
-  assert.ok(await dialog.locator('.huwabc-page svg').count()>0,'Preview has rendered music');
-  if(expectedMode){assert.match(await dialog.locator('.huwabc-print-header').textContent(),new RegExp(expectedMode));assert.match(await dialog.textContent(),/takt 1–68/);}
-  const voices=await dialog.locator('svg').evaluateAll(svgs=>{
-   const found=new Set();for(const svg of svgs)for(const e of svg.querySelectorAll('[class]'))for(const c of e.classList)if(/^abcjs-v\d+$/.test(c))found.add(c);return found.size;
+ async function checkPdfPixels(dialog){
+  // Read the downloaded PDF's embedded page images, then inspect the pixels at
+  // the expected staff-edge positions. A valid %PDF header alone is not enough.
+  const result=await dialog.evaluate(async root=>{
+   const link=[...root.querySelectorAll('a')].find(a=>a.download),bytes=new Uint8Array(await(await fetch(link.href)).arrayBuffer());
+   const binary=new TextDecoder('latin1').decode(bytes),re=/\/Subtype \/Image[\s\S]*?\/Length (\d+) >>\nstream\n/g;let m;const images=[];
+   while((m=re.exec(binary))){const start=m.index+m[0].length;images.push(bytes.slice(start,start+Number(m[1])));re.lastIndex=start+Number(m[1]);}
+   const pages=[...root.querySelectorAll('.huwabc-page')],bad=[];let checked=0;
+   for(let i=0;i<pages.length;i++){
+    const bitmap=await createImageBitmap(new Blob([images[i]],{type:'image/jpeg'}));const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);
+    const body=pages[i].querySelector('.huwabc-page-body'),w=bitmap.width*parseFloat(body.style.width)/100,x=(bitmap.width-w)/2;let y=14*200/25.4;
+    for(const svg of body.querySelectorAll('.huwabc-system-block svg')){
+     const vb=svg.viewBox.baseVal,groups=[...svg.querySelectorAll('.abcjs-bar')];
+     const last=Math.max(-1,...groups.map(g=>Number(g.getAttribute('class').match(/abcjs-mm(\d+)/)[1])));
+     if([3,19,35,51].includes(last))for(const staff of svg.querySelectorAll('.abcjs-staff')){
+      const lines=[...staff.querySelectorAll('path')];if(lines.length<2)continue;
+      const a=lines[0].getBBox(),b=lines[1].getBBox(),px=x+(a.x+a.width-1-vb.x)*w/vb.width,py=y+((a.y+b.y)/2-vb.y)*w/vb.width;
+      const data=ctx.getImageData(Math.round(px)-2,Math.round(py)-1,5,3).data;let dark=0;for(let p=0;p<data.length;p+=4)if(data[p]<160&&data[p+1]<160&&data[p+2]<160)dark++;
+      checked++;if(!dark)bad.push({page:i+1,measure:last+1,x:px,y:py});
+     }
+     y+=w*vb.height/vb.width;
+    }bitmap.close();
+   }
+   return {header:new TextDecoder().decode(bytes.slice(0,5)),size:bytes.length,pages:images.length,checked,bad};
   });
-  assert.equal(voices,expectedVoices,'Printed voices match the reader selection');
-  if(download){
-   const link=dialog.getByRole('link',{name:/Gem PDF|Save PDF/});await link.waitFor({state:'visible'});
-   const bytes=await link.evaluate(async a=>{const b=new Uint8Array(await(await fetch(a.href)).arrayBuffer());return {header:new TextDecoder().decode(b.slice(0,5)),size:b.length};});
-   assert.equal(bytes.header,'%PDF-');assert.ok(bytes.size>1000);console.log('PDF bytes',bytes.size);
-  }
-  await dialog.getByRole('button',{name:/Tilbage|Back/}).click();await dialog.waitFor({state:'detached'});
+  assert.equal(result.header,'%PDF-');assert.ok(result.checked>0);assert.deepEqual(result.bad,[]);console.log('Downloaded PDF pixel check',result);
  }
- let book=await mount(title,'abc');await book.locator('.bb-notes svg').first().waitFor();
- assert.equal(await book.locator('.huwrep-book-print-menu').getAttribute('hidden'),null);
- await preview(book,17,true,'C-partitur');console.log('Full 17-part C score printed');
- await openOptions(book);
- await book.getByLabel('Stemme eller gruppe',{exact:true}).selectOption('saxes');
- await book.getByLabel('Rytmegruppe',{exact:true}).selectOption('off');
- await book.getByLabel('Tonehøjde',{exact:true}).selectOption('written');
- await book.locator('.huwabc-ensemble-options-button').click();
- await preview(book,5,true,'Skrevne stemmer');console.log('Five written saxophone parts printed');
- await openOptions(book);
- await book.getByLabel('Stemme eller gruppe',{exact:true}).selectOption('TS1');
- await book.getByLabel('Tonehøjde',{exact:true}).selectOption('concert');
- await book.locator('.huwabc-ensemble-options-button').click();
- await preview(book,1,true,'C-partitur');console.log('Single tenor part printed');
+ let ordinaryPdf;
+ async function preview(book,voices,mode,pixels=false){
+  assert.equal(await book.locator('.huwrep-book-print-menu').count(),0,'No nested print menu');
+  await book.getByRole('button',{name:'Udskriv',exact:true}).click();const dialog=page.locator('.huwabc-print-overlay');await dialog.waitFor();
+  assert.equal(await dialog.locator('.huwabc-print-overlay').count(),0);
+  if(mode)assert.match(await dialog.locator('.huwabc-print-header').textContent(),new RegExp(mode));
+  if(voices){const count=await dialog.locator('svg').evaluateAll(svgs=>new Set(svgs.flatMap(svg=>[...svg.querySelectorAll('[class]')].flatMap(e=>[...e.classList].filter(c=>/^abcjs-v\d+$/.test(c))))).size);assert.equal(count,voices);console.log('Bar geometry',await checkBars(dialog));}
+  const save=dialog.getByRole('link',{name:'Gem PDF',exact:true});await save.waitFor({state:'visible'});
+  assert.equal(await dialog.getByRole('button',{name:'Del…',exact:true}).isVisible(),false,'Desktop sharing is behind More options');
+  const before=await page.evaluate(()=>printCalls);await dialog.getByRole('button',{name:'Udskriv',exact:true}).click();assert.equal(await page.evaluate(()=>printCalls),before+1);assert.equal(await page.evaluate(()=>shareCalls),0);
+  if(pixels)await checkPdfPixels(dialog);
+  const [download]=await Promise.all([page.waitForEvent('download'),save.click()]);const data=await readFile(await download.path());assert.equal(data.subarray(0,5).toString(),'%PDF-');
+  if(!mode)ordinaryPdf=data;
+  for(const width of [540,1024]){await page.setViewportSize({width,height:768});const clipped=await dialog.locator('.huwabc-print-actions').evaluate(n=>[...n.querySelectorAll('button,a,select,summary')].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).map(e=>({label:e.textContent,rect:e.getBoundingClientRect()})).filter(x=>x.rect.left<0||x.rect.right>innerWidth||x.rect.top<0||x.rect.bottom>innerHeight).map(x=>x.label));assert.deepEqual(clipped,[]);}
+  await dialog.getByRole('button',{name:'Luk',exact:true}).click();await dialog.waitFor({state:'detached'});
+ }
+ let book=await mount(title);await book.locator('.bb-notes svg').first().waitFor();await preview(book,17,'C-partitur',true);
+ await options(book);await book.getByLabel('Tonehøjde',{exact:true}).selectOption('written');await book.locator('.huwabc-ensemble-options-button').click();await preview(book,17,'Skrevne stemmer',true);
+ await options(book);await book.getByLabel('Stemme eller gruppe',{exact:true}).selectOption('saxes');await book.getByLabel('Rytmegruppe',{exact:true}).selectOption('off');await book.locator('.huwabc-ensemble-options-button').click();await preview(book,5,'Skrevne stemmer');
+ await options(book);await book.getByLabel('Stemme eller gruppe',{exact:true}).selectOption('TS1');await book.getByLabel('Tonehøjde',{exact:true}).selectOption('concert');await book.locator('.huwabc-ensemble-options-button').click();await preview(book,1,'C-partitur');
+ await page.evaluate(()=>{$tw.wiki.addTiddler({title:'Print test ordinary ABC','repertoire-kind':'piece','abc-source':'X:1\nT:Print test\nM:4/4\nL:1/4\nK:C\nC D E F|G A B c|]',text:''});});
+ book=await mount('Print test ordinary ABC');await book.locator('.huwabc-page svg').first().waitFor();await preview(book,1);
+ await writeFile(path.join(base,'original-print-test.pdf'),ordinaryPdf);
+ await page.evaluate(origin=>{$tw.wiki.addTiddler({title:'Print test original PDF','repertoire-kind':'piece','repertoire-pdf':origin+'/original-print-test.pdf',text:''});},origin);
+ book=await mount('Print test original PDF','pdf');await book.getByRole('button',{name:'Udskriv',exact:true}).click();let dialog=page.locator('.huwabc-print-overlay');await dialog.getByRole('link',{name:'Gem PDF',exact:true}).waitFor();
+ const [pdfDownload]=await Promise.all([page.waitForEvent('download'),dialog.getByRole('link',{name:'Gem PDF',exact:true}).click()]);assert.deepEqual(await readFile(await pdfDownload.path()),ordinaryPdf,'Original PDF bytes must be preserved');await dialog.getByRole('button',{name:'Luk',exact:true}).click();
  await page.evaluate(()=>{
-  $tw.wiki.addTiddler({title:'Print test ordinary ABC','repertoire-kind':'piece','abc-source':'X:1\nT:Print test\nM:4/4\nL:1/4\nK:C\nC D E F|G A B c|]',text:''});
+  $tw.wiki.addTiddler({title:'Print test set','repertoire-kind':'setlist',list:['Print test ordinary ABC'],name:'Print test set',text:''});
  });
- book=await mount('Print test ordinary ABC','abc');await book.locator('.huwabc-page svg').first().waitFor();
- await preview(book,1,true);console.log('Ordinary ABC book printed');
- // Use a real story tiddler: an explicit embedded widget is intentionally unpaged.
- await page.evaluate(()=>{
-  $tw.wiki.addTiddler({title:'Print test standalone ABC','music-template':'off','abc-source':'X:1\nT:Standalone print\nM:4/4\nL:1/4\nK:C\nC D E F|G A B c|]',text:'<$huwiki-abc/>'});
-  $tw.wiki.addTiddler({title:'$:/StoryList',list:['Print test standalone ABC']});
- });
- await page.locator('.huwabc-standalone[data-huwabc-title="Print test standalone ABC"] .huwabc-page svg').first().waitFor();
- assert.equal(await page.evaluate(()=>{
-  function find(widget){if(widget.title==='Print test standalone ABC'&&widget.openPrintPreview&&widget.host?.isConnected)return widget;for(const child of widget.children||[]){const result=find(child);if(result)return result;}}
-  return find($tw.rootWidget).openPrintPreview();
- }),true);await page.locator('.huwabc-print-overlay').waitFor();
- await page.locator('.huwabc-print-overlay').getByRole('button',{name:/Tilbage|Back/}).click();
- assert.deepEqual(errors,[]);console.log('Compact ABC reader printed; no runtime errors');
+ book=await mount(null,null,'Print test set');await book.locator('.huwabc-page svg').first().waitFor();await book.getByRole('button',{name:'Udskriv',exact:true}).click();dialog=page.locator('.huwabc-print-overlay');await dialog.getByLabel('Indhold',{exact:true}).selectOption('set');let publisher=page.locator('.huprint-overlay');await publisher.waitFor();assert.equal(await dialog.count(),0);await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor();
+ await publisher.getByRole('button',{name:/Indstillinger/}).click();assert.equal(await publisher.getByLabel('Instrument for hele sættet',{exact:true}).isVisible(),true);await publisher.getByLabel('Indhold',{exact:true}).selectOption('agreements');publisher=page.locator('.huprint-overlay');await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor();await publisher.getByLabel('Indhold',{exact:true}).selectOption('piece');await page.locator('.huwabc-print-overlay').waitFor();assert.equal(await publisher.count(),0);await page.locator('.huwabc-print-overlay').getByRole('button',{name:'Luk',exact:true}).click();
+ // The native standalone tiddler also has a direct print command.
+ await page.evaluate(()=>{$tw.wiki.addTiddler({title:'Print standalone','music-template':'off','abc-source':'X:1\nK:C\nC D E F|]',text:'<$huwiki-abc/>'});$tw.wiki.addTiddler({title:'$:/StoryList',list:['Print standalone']});});
+ const standalone=page.locator('.huwabc-standalone[data-huwabc-title="Print standalone"]');await standalone.locator('.huwabc-page svg').waitFor();await standalone.getByRole('button',{name:'Udskriv',exact:true}).click();await page.locator('.huwabc-print-overlay').getByRole('link',{name:'Gem PDF',exact:true}).waitFor();await page.locator('.huwabc-print-overlay').getByRole('button',{name:'Luk',exact:true}).click();
+ // A touch Mac user agent is how iPadOS often identifies itself.
+ await page.evaluate(()=>{Object.defineProperty(navigator,'userAgent',{configurable:true,value:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)'});Object.defineProperty(navigator,'maxTouchPoints',{configurable:true,value:5});});
+ await standalone.getByRole('button',{name:'Udskriv',exact:true}).click();dialog=page.locator('.huwabc-print-overlay');await dialog.getByRole('button',{name:'Del…',exact:true}).waitFor();assert.equal(await dialog.getByRole('button',{name:'Udskriv',exact:true}).count(),0);assert.equal(await dialog.getByRole('link',{name:'Gem PDF',exact:true}).isVisible(),false);await dialog.getByRole('button',{name:'Del…',exact:true}).click();assert.equal(await page.evaluate(()=>shareCalls),1);await dialog.getByRole('button',{name:'Luk',exact:true}).click();
+ assert.deepEqual(errors,[]);console.log('Print workflow: desktop, iPad, original PDF, scopes and score geometry passed');
  await context.close();
-}finally{await browser.close();}
+}catch(error){if(page){await page.screenshot({path:'test-results/printing/failure.png',fullPage:true});console.log(await page.locator('body').innerText());}throw error;}
+finally{await browser.close();await new Promise(r=>server.close(r));}

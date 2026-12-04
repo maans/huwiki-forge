@@ -425,10 +425,10 @@ function mount(root,opts){
  win.addEventListener('resize',scheduleResize);
  function printLabel(){return tune&&instrumentView.printDescription?instrumentView.printDescription(opts.wiki,tune._huwabcConcertKey,tune.getKeySignature()):instrumentView.printLabel(opts.wiki);}
  function paperClone(p){var copy=safeClone(p.element),body=copy.firstElementChild,scale=Math.min.apply(null,[1].concat(pages.map(function(x){return x.scale;}))),margin=g.margin/g.width*100;copy.style.aspectRatio=g.width+' / '+g.height;body.style.width=(100-2*margin)*scale+'%';body.style.margin=margin+'% auto';return copy;}
- function openPrintPreview(css,instrumentLabel){
+ function openPrintPreview(css,instrumentLabel,context){
   if(!pages.length)return false;
   return PrintExport.open({doc:doc,language:I18n.language(opts.wiki),title:opts.title||tr('HUWiki Nodeark','HUWiki Sheet Music'),geom:g,
-   css:css||'',instrumentLabel:tune?printLabel():instrumentLabel||'',pages:pages.map(function(p){return paperClone(p);})});
+   context:context,css:css||'',instrumentLabel:tune?printLabel():instrumentLabel||'',pages:pages.map(function(p){return paperClone(p);})});
  }
  function printTo(win,css,instrumentLabel){
   if(tune)instrumentLabel=printLabel();

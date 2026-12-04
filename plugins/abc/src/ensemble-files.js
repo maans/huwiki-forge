@@ -20,12 +20,12 @@ exports.run=function(kind,{widget,ABC,tiddler,source,config,score,ids}){
  if(kind==='print'){
   const holder=doc.createElement('div');holder.style.cssText='position:absolute;left:-20000px;top:0;width:1100px';doc.body.appendChild(holder);
   const root=doc.createElement('div');holder.appendChild(root);let pager;
-  try{const tune=ABC.renderAbc(root,source,{staffwidth:1100,responsive:'resize',oneSvgPerLine:true,add_classes:true,afterParsing:Layout.prepare})[0];Layout.finish(tune,root);
+  try{const tune=Layout.render(ABC,root,source,{oneSvgPerLine:true});
    // A multi-instrument score has its own notation mode. Do not label its
    // written saxophone/trumpet parts with the global single-instrument profile.
    const label=config.notationMode==='written'?'Skrevne stemmer':'C-partitur · klingende';
    const instrumentView={notationStatus:()=>label,printLabel:()=>label};
-   pager=Pages.mount(root,{wiki,title,audio:false,instrumentView});pager.layout(tune,{...tiddler.fields,'abc-lines-per-page':config.printLinesPerPage});pager.openPrintPreview(Font.css());
+   pager=Pages.mount(root,{wiki,title,audio:false,instrumentView});pager.layout(tune,{...tiddler.fields,'abc-lines-per-page':config.printLinesPerPage});pager.openPrintPreview(Font.css(),null,config.printContext);
   }finally{if(pager)pager.destroy();holder.remove();}return;
  }
  if(kind==='cues'){wiki.setText('$:/temp/huwiki/abc/cue-selection','text',undefined,title);widget.dispatchEvent({type:'tm-navigate',navigateTo:'Stiknoder',navigateFromNode:widget,navigateFromTitle:title});return;}

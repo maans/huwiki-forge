@@ -159,34 +159,6 @@
 
 /* Hide unloaded iPad reader while the native editor owns the song. */
 .huwrep-book[hidden]{display:none!important}
-.huwrep-book-print-menu{position:relative;z-index:70;flex:0 0 auto}
-.huwrep-book-print-menu>summary{list-style:none;cursor:pointer;border:1px solid #91b29d;border-radius:7px;padding:9px 12px;background:#fff;font-weight:650;min-height:42px;box-sizing:border-box}
-.huwrep-book-print-menu>summary::-webkit-details-marker{display:none}
-.huwrep-book-print-actions{position:absolute;z-index:75;top:calc(100% + 4px);left:0;display:flex;flex-direction:column;gap:5px;min-width:min(290px,85vw);padding:8px;background:#fff;border:1px solid #b3cbbd;border-radius:9px;box-shadow:0 12px 30px #132b2440}
-.huwrep-book-print-actions button{text-align:left;white-space:normal}
-@media(max-width:680px){.huwrep-book-print-actions{left:auto;right:0}}
-
-/* One canonical title may offer original PDF pages and an editable ABC variant. */
-.huwrep-library-filters{margin:.7rem 0;gap:.5rem}.huwrep-library-filters select{flex:1 1 170px}
-.huwrep-song-formats{display:block;font-size:.73em;font-weight:650;color:#527463;margin-top:.3rem}
-.huwrep-source-options{margin:.5rem 0;padding:.5rem;border:1px solid #cbdbd1;border-radius:6px;background:#fff}
-.huwrep-source-options>summary{cursor:pointer;font-weight:650}.huwrep-source-options>.huwrep-field{margin:.6rem 0}
-.huwrep-book-pdf{width:100%;min-width:0;display:flex;flex-direction:column;align-self:stretch}
-.huwrep-book-pdf-frame{display:block;width:100%;height:75vh;min-height:420px;border:0;background:#dce5de}
-.huwrep-book-pdf-status,.huwrep-book-pdf-link{margin:.5rem 1rem}.huwrep-book-pdf-status[hidden]{display:none!important}
-.huwrep-book-fullscreen .huwrep-book-pdf{height:100%}.huwrep-book-fullscreen .huwrep-book-pdf-frame{flex:1;height:100%;min-height:0}
-.huwrep-book-source{max-width:25rem}.huwrep-error{color:#9b312b}
-
-/* One performance surface for a single piece and every folder. */
-.huwrep-session[hidden],.huwrep-session [hidden]{display:none!important}
-.huwrep-session .huwabc-head,.huwrep-session .huwabc-quick-settings,.huwrep-session .huwabc-settings,.huwrep-session .huwabc-learn-panels,.huwrep-session .huwabc-open-reader,.huwrep-session .huwabc-page-toolbar,.huwrep-session .huwabc-reader-toolbar,.huwrep-session .huwabc-reader-edges{display:none!important}
-.huwrep-session .huwabc-score{margin:0;padding:0;border:0;box-shadow:none}
-.huwrep-session .huwabc-audio{margin:0;padding:0;border:0;background:transparent;box-shadow:none}
-.huwrep-session .huwabc-audio-caption{display:none}
-.huwrep-session .huwabc-audio-controls{margin:0;padding:.35rem 0}
-.huwrep-performance{position:relative;flex:none;padding:6px 12px;border-bottom:1px solid #cfddd3;background:#f3f8f4}
-.huwrep-performance-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.huwrep-audio-source{font-size:.8em;flex:1 1 240px}
 .huwrep-session .huwabc-accompaniment{margin:.5rem 0;padding:.6rem;border:1px solid #c6d9d0;border-radius:8px;max-height:40dvh;overflow:auto}
 .huwrep-session .huwrep-book-heading{flex-wrap:wrap}
 .huwrep-session .huwrep-book-source{width:auto;max-width:100%;font-size:.86em;min-height:40px}
@@ -363,3 +335,7 @@
 
 /* Keep the print choices clear without unloading a playing video. */
 body:has(.huwrep-note-settings[open]) .huwabc-mini-mixer{visibility:hidden}
+
+/* Printing is a sibling of Fullscreen, not a nested scrolling popover. */
+.huwrep-compact-header > .huwrep-print-score{order:6;flex:none;white-space:nowrap;min-height:36px;padding:4px 10px}
+.huwrep-session-settings-body{max-width:calc(100vw - 24px)}

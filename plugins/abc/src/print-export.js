@@ -26,6 +26,7 @@ function css(geom,additional){
  '.huwabc-print-actions button,.huwabc-print-actions a{display:inline-flex;align-items:center;justify-content:center;border:1px solid #8594a7;border-radius:7px;background:#fff;color:#1c293c;padding:9px 12px;font:600 14px system-ui,sans-serif;text-decoration:none;cursor:pointer;}',
  '.huwabc-print-actions .huwabc-print-primary{background:#17477c;color:white;border-color:#17477c;}',
  '.huwabc-print-actions [hidden]{display:none!important}',
+ '.huwabc-print-actions select{font:inherit;max-width:100%;padding:8px;border:1px solid #8594a7;border-radius:6px;background:white;color:#1c293c}.huwabc-print-scope{display:flex;align-items:center;gap:6px;max-width:100%;font-size:13px}.huwabc-print-more{position:relative}.huwabc-print-more>summary{cursor:pointer;padding:9px}.huwabc-print-more[open]{background:#f0f3f6;border-radius:6px}.huwabc-print-overlay .huwabc-page-body>img{display:block;width:100%;height:auto}.huwabc-print-overlay .huwabc-original-page{display:block;width:100%;height:100%;object-fit:contain}',
  '.huwabc-print-status{width:100%;font-size:12px;line-height:1.4;color:#4b5563;}',
  '.huwabc-print-header{flex:1;min-width:130px;font-weight:700}',
  '.huwabc-print-pages{padding:12px 0 24px;}',
@@ -117,72 +118,64 @@ function makeFilename(s,label){
  var instrument=label&&label.indexOf('B♭')!==-1?'-Bb-sopransax':label&&label.indexOf('E♭')!==-1?'-Eb-sopranino':'-C';
  return String(s||'HUWiki Nodeark').replace(/[\\/:*?"<>|]/g,'-').trim().slice(0,90)+instrument+'.pdf';
 }
+// A scope switch closes the previous preview before opening another renderer.
+function contextControl(d,context,close){
+ if(!context||!context.choices||context.choices.length<2)return null;
+ var label=el(d,'label','huwabc-print-scope','Indhold'),select=el(d,'select');select.setAttribute('aria-label','Indhold');
+ context.choices.forEach(function(c){var o=el(d,'option','',c.label);o.value=c.value;select.appendChild(o);});select.value=context.value||'piece';label.appendChild(select);
+ select.addEventListener('change',function(){var value=select.value;close();context.onChange(value);});return label;
+}
 function open(options){
- options=options||{};var d=options.doc||document,body=d.body,lang=options.language||'da';
- if(!options.pages||!options.pages.length)return false;
+ options=options||{};var d=options.doc||document,body=d.body,lang=options.language||'da',nav=(d.defaultView||window).navigator||navigator;
+ if((!options.pages||!options.pages.length)&&!options.prepare)return false;
  if(current&&current.close)current.close();
  var oldOverflow=body.style.overflow,oldFocus=d.activeElement;
  var overlay=el(d,'section','huwabc-print-overlay'),bar=el(d,'header','huwabc-print-actions');
  overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',text('Udskriftsvisning','Print preview',lang));
  var filename=options.filename||makeFilename(options.title,options.instrumentLabel);
  var heading=el(d,'div','huwabc-print-header',(options.title||text('Nodeark','Sheet music',lang))+(options.instrumentLabel?' · '+options.instrumentLabel:''));
- var closeButton=el(d,'button','',text('Tilbage til wikien','Back to wiki',lang));closeButton.type='button';
- var printButton=el(d,'button','huwabc-print-primary',text('Udskriv herfra','Print this view',lang));printButton.type='button';if(isAppleTouch())printButton.hidden=true;
- // The PDF is prepared automatically while the preview is shown. On Quine the
- // actual navigator.share() MUST run directly in a later user click to retain
- // iPadOS transient user activation. There is no separate 'Make PDF' button.
- var shareButton=el(d,'button','huwabc-print-primary',text('Del / udskriv PDF','Share / print PDF',lang));shareButton.type='button';shareButton.hidden=!isAppleTouch();shareButton.disabled=true;
- var downloadLink=el(d,'a','',text('Gem PDF','Save PDF',lang));downloadLink.hidden=true;downloadLink.setAttribute('download',filename);
- var status=el(d,'div','huwabc-print-status',text('Forbereder PDF automatisk …','Preparing the PDF automatically …',lang));status.setAttribute('role','status');
- [heading,closeButton,printButton,shareButton,downloadLink,status].forEach(function(n){bar.appendChild(n);});
- var list=el(d,'main','huwabc-print-pages'),pages=options.pages;
- pages.forEach(function(p){p.hidden=false;if(options.instrumentLabel){var mark=el(d,'div','huwabc-print-instrument',options.instrumentLabel);p.appendChild(mark);}list.appendChild(p);});
- overlay.appendChild(bar);overlay.appendChild(list);
- var style=el(d,'style');style.textContent=css(options.geom,options.css);d.head.appendChild(style);
- var url=null,file=null,finished=false;
- function close(){if(finished)return;finished=true;body.classList.remove('huwabc-printing');body.style.overflow=oldOverflow;overlay.remove();style.remove();if(url)URL.revokeObjectURL(url);d.removeEventListener('keydown',esc,true);if(current&&current.close===close)current=null;try{if(oldFocus&&oldFocus.isConnected)oldFocus.focus({preventScroll:true});}catch(ignore){}}
- function esc(ev){if(ev.key==='Escape'){ev.preventDefault();close();}}
+ var closeButton=el(d,'button','',text('Luk','Close',lang));closeButton.type='button';
+ var primary=el(d,'button','huwabc-print-primary',text('Udskriv','Print',lang));primary.type='button';primary.disabled=true;
+ var download=el(d,'a','',text('Gem PDF','Save PDF',lang));download.hidden=true;download.setAttribute('download',filename);
+ var more=el(d,'details','huwabc-print-more'),moreTitle=el(d,'summary','',text('Flere muligheder','More options',lang));more.appendChild(moreTitle);more.hidden=true;
+ var share=el(d,'button','',text('Del…','Share…',lang));share.type='button';more.appendChild(share);
+ var status=el(d,'div','huwabc-print-status',text('Forbereder sider …','Preparing pages …',lang));status.setAttribute('role','status');
+ bar.appendChild(heading);var scope=contextControl(d,options.context,close);if(scope)bar.appendChild(scope);
+ [primary,download,more,closeButton,status].forEach(function(n){bar.appendChild(n);});
+ var list=el(d,'main','huwabc-print-pages');overlay.appendChild(bar);overlay.appendChild(list);
+ var style=el(d,'style');d.head.appendChild(style);
+ var url=null,file=null,finished=false,pages=[],cleanups=[],sharePrimary=false;
+ function close(){if(finished)return;finished=true;body.classList.remove('huwabc-printing');body.style.overflow=oldOverflow;overlay.remove();style.remove();if(url)URL.revokeObjectURL(url);cleanups.forEach(function(f){f();});d.removeEventListener('keydown',esc,true);if(current&&current.close===close)current=null;try{if(oldFocus&&oldFocus.isConnected)oldFocus.focus({preventScroll:true});}catch(ignore){}}
+ function esc(ev){if(ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();close();}}
  closeButton.addEventListener('click',close);d.addEventListener('keydown',esc,true);
- printButton.addEventListener('click',function(){
-  status.textContent=text('Åbner udskrivningsdialog …','Opening the print dialog …',lang);
-  try{(d.defaultView||window).print();}catch(e){status.textContent=text('Udskrivning er blokeret: ','Print blocked: ',lang)+e.message;}
- });
- async function preparePdf(){
-  if(finished)return;
-  status.textContent=text('Forbereder PDF automatisk …','Preparing the PDF automatically …',lang);
+ function doShare(){if(!file||!nav.share)return;more.open=false;Promise.resolve(nav.share({files:[file],title:options.title||'HUWiki ABC'})).catch(function(e){if(e.name!=='AbortError')status.textContent=text('Deling mislykkedes: ','Sharing failed: ',lang)+e.message;});}
+ primary.addEventListener('click',function(){if(sharePrimary){doShare();return;}try{(d.defaultView||window).print();}catch(e){status.textContent=text('Udskrivning er blokeret: ','Print blocked: ',lang)+e.message;}});share.addEventListener('click',doShare);
+ async function prepare(){
   try{
-   var blob=await makePdf(pages,options.geom,options.instrumentLabel,options.css);
-   // The preview may have been closed before the PDF was ready.
+   var prepared=options.prepare?await options.prepare():options;
+   if(prepared.cleanup){if(finished){prepared.cleanup();return;}cleanups.push(prepared.cleanup);}
    if(finished)return;
-   if(url){URL.revokeObjectURL(url);url=null;}
+   var geom=prepared.geom||options.geom;pages=prepared.pages||options.pages;
+   if(!pages||!pages.length)throw Error(text('Ingen sider at udskrive.','No pages to print.',lang));
+   style.textContent=css(geom,options.css);
+   pages.forEach(function(p){p.hidden=false;if(options.instrumentLabel){var mark=el(d,'div','huwabc-print-instrument',options.instrumentLabel);p.appendChild(mark);}list.appendChild(p);});
+   status.textContent=text('Forbereder PDF …','Preparing PDF …',lang);
+   var blob=prepared.blob||await makePdf(pages,geom,options.instrumentLabel,options.css);if(finished)return;
    file=new File([blob],filename,{type:'application/pdf'});
-   var canFileShare=!!(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})));
-   shareButton.hidden=!canFileShare;
-   shareButton.disabled=!canFileShare;
-   // Never navigate to or download a blob: URL in Quine/iPad Safari.
-   // Ordinary desktop browsers retain their download link.
-   if(isAppleTouch()){
-    downloadLink.removeAttribute('href');downloadLink.hidden=true;
-   }else{
-    url=URL.createObjectURL(blob);downloadLink.href=url;downloadLink.hidden=false;
-   }
-   status.textContent=canFileShare?
-     text('PDF klar! Vælg Del / udskriv PDF og derefter Udskriv eller Gem i Arkiver.','PDF ready! Tap Share / print PDF, then choose Print or Save to Files.',lang):
-     isAppleTouch()?text('PDF dannet, men appen understøtter ikke delingsark. Åbn wikien i Safari for eksport.','PDF created, but the app has no file sharing. Use Safari to export.',lang):
-     text('PDF klar! Brug Gem PDF.','PDF ready! Use Save PDF.',lang);
-  }catch(e){
-   if(!finished)status.textContent=text('PDF kunne ikke dannes: ','PDF could not be created: ',lang)+(e&&e.message||String(e));
-  }
+   var canShare=false;try{canShare=!!(nav.share&&(!nav.canShare||nav.canShare({files:[file]})));}catch(ignore){}
+   sharePrimary=isAppleTouch()&&canShare;
+   primary.textContent=sharePrimary?text('Del…','Share…',lang):text('Udskriv','Print',lang);primary.disabled=false;
+   more.hidden=!canShare||sharePrimary;
+   if(!isAppleTouch()){url=URL.createObjectURL(blob);download.href=url;download.hidden=false;}
+   status.textContent=pages.length+' '+text('sider','pages',lang)+(sharePrimary?text(' · Vælg Udskriv eller Gem i Arkiver i delingsarket.',' · Choose Print or Save to Files in the share sheet.',lang):'');
+  }catch(e){if(!finished)status.textContent=text('Kunne ikke klargøre udskriften: ','Could not prepare printing: ',lang)+(e&&e.message||String(e));}
  }
- shareButton.addEventListener('click',function(){if(!file||!navigator.share)return;navigator.share({files:[file],title:options.title||'HUWiki ABC'}).catch(function(e){if(e.name!=='AbortError')status.textContent=text('Deling mislykkedes: ','Sharing failed: ',lang)+e.message;});});
- body.appendChild(overlay);body.classList.add('huwabc-printing');body.style.overflow='hidden';
- current={close:close};closeButton.focus({preventScroll:true});
- // Render the preview before preparing its PDF; the enabled Share button then
- // opens iPadOS's native share sheet synchronously from a single user tap.
- var view=d.defaultView||window;
- if(view.requestAnimationFrame)view.requestAnimationFrame(function(){if(!finished)preparePdf();});
- else view.setTimeout(function(){if(!finished)preparePdf();},0);
+ // Style the shell before asynchronous source loading, then replace page geometry.
+ style.textContent=css(options.geom||{width:210,height:297},options.css);
+ body.appendChild(overlay);body.classList.add('huwabc-printing');body.style.overflow='hidden';current={close:close};closeButton.focus({preventScroll:true});
+ var view=d.defaultView||window;if(view.requestAnimationFrame)view.requestAnimationFrame(prepare);else view.setTimeout(prepare,0);
  return true;
 }
+exports.contextControl=contextControl;
 exports.open=open;exports.pdfFromJpegs=pdfFromJpegs;exports.makePdf=makePdf;exports.renderImages=renderImages;
 })();
