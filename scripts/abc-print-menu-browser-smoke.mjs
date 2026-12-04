@@ -41,6 +41,24 @@ try{
   }));
   for(const row of result){assert.ok(row.strokes.every(n=>n===2),JSON.stringify(row));assert.ok(row.spread<.05,JSON.stringify(row));if(row.gap!==null)assert.ok(Math.abs(row.gap)<1.5,JSON.stringify(row));}return result;
  }
+ async function checkBarlineJoins(root,voices){
+  const result=await root.locator('svg').evaluateAll((svgs,voices)=>{
+   const rows=[];
+   for(const svg of svgs){
+    const staves=[...svg.querySelectorAll('.abcjs-staff')].map(staff=>staff.getBBox());
+    const bars=[...svg.querySelectorAll('.abcjs-bar path')].map(path=>path.getBBox());
+    for(let i=0;i<staves.length-1;i++){
+     const part=i%voices;if(part===voices-1)continue;
+     const y=(staves[i].y+staves[i].height+staves[i+1].y)/2;
+     const joined=bars.some(b=>b.y+.5<y&&b.y+b.height-.5>y);
+     const expected=voices===5||voices===17&&[0,1,2,3,5,6,7,9,10,11].includes(part);
+     rows.push({part,joined,expected});
+    }
+   }
+   return rows;
+  },voices);
+  for(const row of result)assert.equal(row.joined,row.expected,'Barline join: '+JSON.stringify(row));
+ }
  async function checkPdfPixels(dialog){
   // Read the downloaded PDF's embedded page images, then inspect the pixels at
   // the expected staff-edge positions. A valid %PDF header alone is not enough.
@@ -48,7 +66,7 @@ try{
    const link=[...root.querySelectorAll('a')].find(a=>a.download),bytes=new Uint8Array(await(await fetch(link.href)).arrayBuffer());
    const binary=new TextDecoder('latin1').decode(bytes),re=/\/Subtype \/Image[\s\S]*?\/Length (\d+) >>\nstream\n/g;let m;const images=[];
    while((m=re.exec(binary))){const start=m.index+m[0].length;images.push(bytes.slice(start,start+Number(m[1])));re.lastIndex=start+Number(m[1]);}
-   const pages=[...root.querySelectorAll('.huwabc-page')],bad=[];let checked=0,bracketsChecked=0;
+   const pages=[...root.querySelectorAll('.huwabc-page')],bad=[];let checked=0,bracketsChecked=0,joinsChecked=0;
    for(let i=0;i<pages.length;i++){
     const bitmap=await createImageBitmap(new Blob([images[i]],{type:'image/jpeg'}));const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);
     const body=pages[i].querySelector('.huwabc-page-body'),w=bitmap.width*parseFloat(body.style.width)/100,x=(bitmap.width-w)/2;let y=14*200/25.4;
@@ -67,12 +85,23 @@ try{
       for(let p=0;p<data.length;p+=4)if(data[p]<215&&data[p+1]<215&&data[p+2]<215)dark++;
       bracketsChecked++;if(!dark)bad.push({page:i+1,kind:'group bracket',x:px,y:py});
      }
+     const staves=[...svg.querySelectorAll('.abcjs-staff')].map(staff=>staff.getBBox());
+     const barPaths=[...svg.querySelectorAll('.abcjs-bar path')].map(path=>path.getBBox());
+     for(let si=0;si<staves.length-1;si++){
+      if(![0,1,2,3,5,6,7,9,10,11].includes(si%17))continue;
+      const middle=(staves[si].y+staves[si].height+staves[si+1].y)/2;
+      const b=barPaths.find(b=>b.y+.5<middle&&b.y+b.height-.5>middle);if(!b)throw Error('Missing wind section barline');
+      const px=x+(b.x+b.width/2-vb.x)*w/vb.width,py=y+(middle-vb.y)*w/vb.width;
+      const data=ctx.getImageData(Math.round(px)-2,Math.round(py)-1,5,3).data;let dark=0;
+      for(let p=0;p<data.length;p+=4)if(data[p]<215&&data[p+1]<215&&data[p+2]<215)dark++;
+      joinsChecked++;if(!dark)bad.push({page:i+1,kind:'joined barline',x:px,y:py});
+     }
      y+=w*vb.height/vb.width;
     }bitmap.close();
    }
-   return {header:new TextDecoder().decode(bytes.slice(0,5)),size:bytes.length,pages:images.length,checked,bracketsChecked,bad};
+   return {header:new TextDecoder().decode(bytes.slice(0,5)),size:bytes.length,pages:images.length,checked,bracketsChecked,joinsChecked,bad};
   });
-  assert.equal(result.header,'%PDF-');assert.ok(result.checked>0);assert.ok(result.bracketsChecked>0);assert.deepEqual(result.bad,[]);console.log('Downloaded PDF pixel check',result);
+  assert.equal(result.header,'%PDF-');assert.ok(result.checked>0);assert.ok(result.bracketsChecked>0);assert.ok(result.joinsChecked>0);assert.deepEqual(result.bad,[]);console.log('Downloaded PDF pixel check',result);
  }
  let ordinaryPdf;
  async function preview(book,voices,mode,pixels=false){
@@ -83,6 +112,7 @@ try{
    assert.match(await dialog.locator('.huwabc-print-header').textContent(),new RegExp(mode));
    const expected=voices===17?4:voices===5?1:0;
    for(const root of [book.locator('.bb-notes'),dialog]){
+    await checkBarlineJoins(root,voices);
     const counts=await root.locator('svg').evaluateAll((svgs,voices)=>svgs.filter(svg=>svg.querySelector('.abcjs-staff')).map(svg=>({brackets:svg.querySelectorAll('.abcjs-bracket').length,systems:svg.querySelectorAll('.abcjs-staff').length/voices})),voices);
     assert.ok(counts.length);assert.ok(counts.every(n=>Number.isInteger(n.systems)&&n.systems>0&&n.brackets===expected*n.systems),'Group brackets: '+JSON.stringify(counts));
    }

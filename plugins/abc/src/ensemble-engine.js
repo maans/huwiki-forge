@@ -12,13 +12,17 @@ function abcPitch(step,oct,alter){return (alter===0?'=':alter>0?'^'.repeat(alter
 function pitch(e,p,mode){if(p.id==='DR')return abcPitch(e.step,e.octave,0).slice(1);if(mode==='written'||p.id==='BASS'||p.id==='GTR')return abcPitch(e.step,e.octave,e.alter);const ds={AS1:-5,AS2:-5,TS1:-8,TS2:-8,BS:-12,TP1:-1,TP2:-1,TP3:-1,TP4:-1,GTR:-7,BASS:-7};const lift=['TS1','TS2'].includes(p.id)?12:0;let idx=lift/12*7+e.octave*7+'CDEFGAB'.indexOf(e.step)+(ds[p.id]||0),oct=Math.floor(idx/7),step='CDEFGAB'[(idx%7+7)%7];const natural=12*(oct+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[step];return abcPitch(step,oct,e.midi+lift-natural);}
 function chord(name,shift){if(!shift)return name;const names=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];return name.replace(/(^|\/)([A-G])([b#]?)/g,function(_,pre,step,acc){let v={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[step]+(acc==='#'?1:acc==='b'?-1:0);return pre+names[(v+shift+120)%12];});}
 function select(score,selection){if(!selection||selection==='all')return score.parts;if(Array.isArray(selection))return score.parts.filter(p=>selection.includes(p.id));return score.parts.filter(p=>p.id===selection||p.section===selection);}
-// Group only adjacent visible parts; a single visible part needs no bracket.
+// Group adjacent visible parts. Join barlines only within wind sections;
+// rhythm instruments retain separate barlines to leave room for chord symbols.
 function staffGroups(parts){
  const groups=[];
  for(const part of parts){const previous=groups[groups.length-1];
   if(previous&&part.section&&previous[0].section===part.section)previous.push(part);else groups.push([part]);
  }
- return groups.map(group=>group.length>1?'['+group.map(p=>p.id).join(' ')+']':group[0].id).join(' ');
+ return groups.map(group=>{
+  const join=['saxes','trumpets','trombones'].includes(group[0].section)?' | ':' ';
+  return group.length>1?'['+group.map(p=>p.id).join(join)+']':group[0].id;
+ }).join(' ');
 }
 function notation(p,mode,from){
  // The small 8 is the sole octave playback instruction; do not combine it

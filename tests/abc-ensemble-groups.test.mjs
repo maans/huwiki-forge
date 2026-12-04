@@ -10,22 +10,28 @@ const source=selection=>E.generate(score,{selection,from:9,to:9});
 const directive=abc=>abc.match(/^%%score (.*)$/m)[1];
 const plugin=JSON.parse(readFileSync(new URL('../plugins/abc/dist/plugin.json',import.meta.url),'utf8'));
 const module={exports:{}};runInNewContext(JSON.parse(plugin.text).tiddlers['$:/plugins/huwiki/abc/vendor/abcjs.js'].text,{module,exports:module.exports});const ABC=module.exports;
-test('the full score groups four sections without changing notes or connecting barlines',()=>{
- const abc=source();assert.equal(directive(abc),'[AS1 AS2 TS1 TS2 BS] [TP1 TP2 TP3 TP4] [TB1 TB2 TB3 TB4] [GTR PNO BASS DR]');
+test('the full score joins wind barlines inside each section and preserves audio',()=>{
+ const abc=source();assert.equal(directive(abc),'[AS1 | AS2 | TS1 | TS2 | BS] [TP1 | TP2 | TP3 | TP4] [TB1 | TB2 | TB3 | TB4] [GTR PNO BASS DR]');
  const tune=ABC.parseOnly(abc)[0],staff=tune.lines.find(line=>line.staff).staff;
+ assert.deepEqual(Array.from(staff,s=>s.connectBarLines),['start','continue','continue','continue','end','start','continue','continue','end','start','continue','continue','end',undefined,undefined,undefined,undefined]);
  assert.equal(staff.length,17);assert.equal(staff.filter(s=>s.bracket==='start').length,4);assert.equal(staff.filter(s=>s.bracket==='end').length,4);
  const flat=abc.replace(/^%%score .*$/m,'%%score '+parts.map(p=>p.id).join(' '));
  assert.equal(JSON.stringify(tune.setUpAudio({chordsOff:true})),JSON.stringify(ABC.parseOnly(flat)[0].setUpAudio({chordsOff:true})));
 });
 test('section, mixed and single-part selections only bracket their visible members',()=>{
- assert.equal(directive(source('saxes')),'[AS1 AS2 TS1 TS2 BS]');
- assert.equal(directive(source(['AS1','TS2','TP2','TB1','TB4','BASS'])),'[AS1 TS2] TP2 [TB1 TB4] BASS');
+ assert.equal(directive(source('saxes')),'[AS1 | AS2 | TS1 | TS2 | BS]');
+ assert.equal(directive(source(['AS1','TS2','TP2','TB1','TB4','BASS'])),'[AS1 | TS2] TP2 [TB1 | TB4] BASS');
  assert.equal(directive(source('TS1')),'TS1');
+ assert.equal(directive(source('rhythm')),'[GTR PNO BASS DR]');
+ const mixed=ABC.parseOnly(source(['AS1','TS2','TP2','TB1','TB4','BASS']))[0].lines.find(line=>line.staff).staff;
+ assert.deepEqual(Array.from(mixed,s=>s.connectBarLines),['start','end',undefined,'start','end',undefined]);
  assert.equal(directive(source(['AS1','TP1','GTR'])),'AS1 TP1 GTR');
 });
-test('existing ungrouped ABC opens without false edit reconciliation and retains native edits',()=>{
- for(const edited of [false,true]){
-  const grouped=E.generate(score,{mode:'written'}),legacy=grouped.replace(/^%%score .*$/m,'%%score '+parts.map(p=>p.id).join(' ')),saved=legacy+(edited?'\n% native edit':'');
+test('flat, bracketed and joined ABC headers preserve saved notes and native edits',()=>{
+ for(const format of ['flat','bracketed','joined'])for(const edited of [false,true]){
+  const grouped=E.generate(score,{mode:'written'});
+  const legacy=format==='flat'?grouped.replace(/^%%score .*$/m,'%%score '+parts.map(p=>p.id).join(' ')):format==='bracketed'?grouped.replace(/^%%score .*$/m,line=>line.replace(/ \| /g,' ')):grouped;
+  const saved=legacy+(edited?'\n% native edit':'');
   let reconciled=0;const wiki={getTiddlerText:(_title,fallback)=>_title==='data'?JSON.stringify(score):fallback,addTiddler(){}};
   const exports={};runInNewContext(code('ensemble.js'),{exports,MutationObserver:class{observe(){}disconnect(){}},require:name=>{
    if(name.endsWith('/ensemble-engine.js'))return E;

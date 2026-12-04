@@ -22,11 +22,12 @@ exports.mount=function(widget,body,ABC,tiddler,source){
  // A native ABC draft is authoritative. Reconcile supported edits before using
  // structured playback; never silently play stale notes after native editing.
  const canonical=E.generate(current,{mode:'written'});
- // Existing wikis have the same notes with an ungrouped %%score directive.
- // Reconcile edits against that exact legacy header, without treating the new
- // visual brackets as a user edit or rewriting the saved ABC on opening.
+ // Accept earlier generated headers (flat or bracketed without barline joins)
+ // without mistaking a presentation change for an edit to the saved notes.
+ const unjoinedCanonical=canonical.replace(/^%%score .*$/m,line=>line.replace(/ \| /g,' '));
  const legacyCanonical=canonical.replace(/^%%score .*$/m,'%%score '+E.select(current,'all').map(p=>p.id).join(' '));
- const baseline=(source.match(/^%%score .*$/m)||[])[0]===(legacyCanonical.match(/^%%score .*$/m)||[])[0]?legacyCanonical:canonical;
+ const header=value=>(value.match(/^%%score .*$/m)||[])[0];
+ const baseline=[canonical,unjoinedCanonical,legacyCanonical].find(candidate=>header(candidate)===header(source))||canonical;
  if(source!==baseline){
   const result=D.update(ABC,E,current,{selection:'all',mode:'written'},source,baseline);
   current=result.score;saved=D.patch(base,current);
