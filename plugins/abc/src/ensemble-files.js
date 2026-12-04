@@ -21,7 +21,7 @@ exports.run=function(kind,{widget,ABC,tiddler,source,config,score,ids}){
  if(kind==='print'){
   const holder=doc.createElement('div');holder.style.cssText='position:absolute;left:-20000px;top:0;width:1100px';doc.body.appendChild(holder);
   const root=doc.createElement('div');holder.appendChild(root);let pager;
-  try{const scale=Sheet.noteScale(tiddler.fields),tune=Layout.render(ABC,root,source,{oneSvgPerLine:true,scale});
+  try{const scale=Sheet.noteScale(tiddler.fields),tune=Layout.render(ABC,root,source,{oneSvgPerLine:true,staffwidth:1100/scale,scale});
    // A multi-instrument score has its own notation mode. Do not label its
    // written saxophone/trumpet parts with the global single-instrument profile.
    const label=config.notationMode==='written'?'Skrevne stemmer':'C-partitur · klingende';
