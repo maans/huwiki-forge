@@ -16,7 +16,7 @@ var serial=0,activeDesk=null;
 function geometry(fields){
  fields=fields||{};
  var letter=fields['abc-paper-size']==='Letter',w=letter?215.9:210,h=letter?279.4:297;
- var m=Number(fields['abc-page-margin']);if(!Number.isFinite(m)||m<5||m>30)m=14;
+ var m=Number(fields['abc-page-margin']);if(!Number.isFinite(m)||m<5||m>30)m=8;
  var lines=Number(fields['abc-lines-per-page']);if(!Number.isInteger(lines)||lines<1||lines>20)lines=0;
  return {width:w,height:h,margin:m,capacity:(h-2*m)/(w-2*m),lines:lines,fixed:fields['abc-print-fixed-page']==='yes'&&lines>0,name:letter?'Letter':'A4'};
 }
@@ -63,18 +63,15 @@ function elementOf(event){
 // SVG overflow is visible on screen, but SVG-to-image rasterization clips at
 // viewBox. Include the actual engraving before planning physical page geometry.
 function fitSystemBounds(svgs){
- var systems=[],right=0,left=0;
  svgs.forEach(function(svg){
   if(!svg.querySelector('.abcjs-staff-wrapper,.huwabc-tabs-only')||typeof svg.getBBox!=='function')return;
-  var vb=svg.viewBox.baseVal,b;
-  try{b=svg.getBBox();}catch(ignore){return;}
-  if(!(b.width>0&&b.height>0&&vb.width>0))return;
-  systems.push({svg:svg,vb:{x:vb.x,y:vb.y,width:vb.width,height:vb.height},box:b});
-  left=Math.min(left,vb.x,b.x-2);right=Math.max(right,vb.x+vb.width,b.x+b.width+2);
- });
- systems.forEach(function(item){
-  var top=Math.min(item.vb.y,item.box.y-2),bottom=Math.max(item.vb.y+item.vb.height,item.box.y+item.box.height+2);
-  item.svg.setAttribute('viewBox',[left,top,right-left,bottom-top].join(' '));
+  var box;
+  try{box=svg.getBBox();}catch(ignore){return;}
+  if(!(box.width>0&&box.height>0))return;
+  // Fit the engraved ink, including labels, accidentals and annotations.
+  // The shared source viewBox may contain another system's unused width.
+  // Retaining that empty area prevents paper fitting from using the page.
+  svg.setAttribute('viewBox',[box.x-2,box.y-2,box.width+4,box.height+4].join(' '));
  });
 }
 exports.fitSystemBounds=fitSystemBounds;
@@ -329,8 +326,7 @@ function mount(root,opts){
  }
  function resize(){
   var widthReading=zoom!=='page';
-  var commonScale=Math.min.apply(null,[1].concat(pages.map(function(p){return p.scale;})));
-  pages.forEach(function(p){var body=p.element.firstElementChild,margin=widthReading?1:g.margin/g.width*100,scale=widthReading?1:commonScale;p.element.style.aspectRatio=widthReading||opts.flexiblePages?'auto':g.width+' / '+g.height;body.style.width=(100-2*margin)*scale+'%';body.style.margin=margin+'% auto';});
+  pages.forEach(function(p){var body=p.element.firstElementChild,margin=widthReading?1:g.margin/g.width*100,scale=widthReading?1:p.scale;p.element.style.aspectRatio=widthReading||opts.flexiblePages?'auto':g.width+' / '+g.height;body.style.width=(100-2*margin)*scale+'%';body.style.margin=margin+'% auto';});
   warning.hidden=widthReading||!pages.some(function(p){return p.scale<.999;});
   if(closed)return;var width=viewport.clientWidth;if(!width)return;
   var gap=12,shown=countShown(),pageWidth=(width-(shown-1)*gap)/shown;
@@ -443,7 +439,7 @@ function mount(root,opts){
  }
  win.addEventListener('resize',scheduleResize);
  function printLabel(){return tune&&instrumentView.printDescription?instrumentView.printDescription(opts.wiki,tune._huwabcConcertKey,tune.getKeySignature()):instrumentView.printLabel(opts.wiki);}
- function paperClone(p){var copy=safeClone(p.element),body=copy.firstElementChild,scale=Math.min.apply(null,[1].concat(pages.map(function(x){return x.scale;}))),margin=g.margin/g.width*100;copy.style.aspectRatio=g.width+' / '+g.height;body.style.width=(100-2*margin)*scale+'%';body.style.margin=margin+'% auto';return copy;}
+ function paperClone(p){var copy=safeClone(p.element),body=copy.firstElementChild,scale=p.scale,margin=g.margin/g.width*100;copy.style.aspectRatio=g.width+' / '+g.height;body.style.width=(100-2*margin)*scale+'%';body.style.margin=margin+'% auto';return copy;}
  function openPrintPreview(css,instrumentLabel,context){
   if(!pages.length)return false;
   return PrintExport.open({doc:doc,language:I18n.language(opts.wiki),title:opts.title||tr('HUWiki Nodeark','HUWiki Sheet Music'),geom:g,
@@ -474,3 +470,4 @@ function mount(root,opts){
 }
 exports.mount=mount;exports.pack=pack;exports.geometry=geometry;exports.safeClone=safeClone;exports.availablePageHeight=availablePageHeight;
 })();
+

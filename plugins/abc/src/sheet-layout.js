@@ -120,7 +120,7 @@ function mount(parent,fields,onChange){
     controls[pair[1]]=input;input.value=fields[pair[1]]||0;label.appendChild(input);grid.appendChild(label);
     input.onchange=function(){var next={};next[pair[1]]=input.value;onChange(next);};
   });
-  [['Papirformat','abc-paper-size',[['A4','A4'],['Letter','Letter']],'A4'],['Margen','abc-page-margin',[['8','8 mm'],['14','14 mm'],['20','20 mm']],'14']].forEach(function(spec){
+  [['Papirformat','abc-paper-size',[['A4','A4'],['Letter','Letter']],'A4'],['Margen','abc-page-margin',[['8','8 mm'],['14','14 mm'],['20','20 mm']],'8']].forEach(function(spec){
     var label=document.createElement('label');label.textContent=spec[0];var control=document.createElement('select');control.className='huwabc-select';
     spec[2].forEach(function(item){var op=document.createElement('option');op.value=item[0];op.textContent=item[1];control.appendChild(op);});
     control.value=fields[spec[1]]||spec[3];controls[spec[1]]=control;label.appendChild(control);grid.appendChild(label);control.addEventListener('change',function(){var next={};next[spec[1]]=control.value;onChange(next);});
@@ -136,7 +136,7 @@ function mount(parent,fields,onChange){
   sectionCheck.addEventListener('change',function(){onChange({'abc-parts-new-line':sectionCheck.checked?'yes':'no'});});
   var help=document.createElement('p');
   help.textContent=balancedHelp;
-  details.appendChild(help);parent.appendChild(details);details.update=function(next){sectionCheck.checked=Engraving.partLines(next);Object.keys(controls).forEach(function(k){controls[k].value=next[k]||(k==='abc-font'?'standard':k==='abc-paper-size'?'A4':k==='abc-page-margin'?'14':0);});};return details;
+  details.appendChild(help);parent.appendChild(details);details.update=function(next){sectionCheck.checked=Engraving.partLines(next);Object.keys(controls).forEach(function(k){controls[k].value=next[k]||(k==='abc-font'?'standard':k==='abc-paper-size'?'A4':k==='abc-page-margin'?'8':0);});};return details;
 }
 // Print preferences are independent of the interactive reader's page choices.
 function printFields(fields){
@@ -155,4 +155,5 @@ exports.prepare=Engraving.prepare;exports.read=read;exports.options=options;expo
 exports.hasPickup=hasPickup;
 exports.lineBreaksForVoice=lineBreaksForVoice;
 })();
+
 
