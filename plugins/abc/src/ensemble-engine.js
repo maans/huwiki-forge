@@ -12,6 +12,14 @@ function abcPitch(step,oct,alter){return (alter===0?'=':alter>0?'^'.repeat(alter
 function pitch(e,p,mode){if(p.id==='DR')return abcPitch(e.step,e.octave,0).slice(1);if(mode==='written'||p.id==='BASS'||p.id==='GTR')return abcPitch(e.step,e.octave,e.alter);const ds={AS1:-5,AS2:-5,TS1:-8,TS2:-8,BS:-12,TP1:-1,TP2:-1,TP3:-1,TP4:-1,GTR:-7,BASS:-7};const lift=['TS1','TS2'].includes(p.id)?12:0;let idx=lift/12*7+e.octave*7+'CDEFGAB'.indexOf(e.step)+(ds[p.id]||0),oct=Math.floor(idx/7),step='CDEFGAB'[(idx%7+7)%7];const natural=12*(oct+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[step];return abcPitch(step,oct,e.midi+lift-natural);}
 function chord(name,shift){if(!shift)return name;const names=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];return name.replace(/(^|\/)([A-G])([b#]?)/g,function(_,pre,step,acc){let v={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[step]+(acc==='#'?1:acc==='b'?-1:0);return pre+names[(v+shift+120)%12];});}
 function select(score,selection){if(!selection||selection==='all')return score.parts;if(Array.isArray(selection))return score.parts.filter(p=>selection.includes(p.id));return score.parts.filter(p=>p.id===selection||p.section===selection);}
+// Group only adjacent visible parts; a single visible part needs no bracket.
+function staffGroups(parts){
+ const groups=[];
+ for(const part of parts){const previous=groups[groups.length-1];
+  if(previous&&part.section&&previous[0].section===part.section)previous.push(part);else groups.push([part]);
+ }
+ return groups.map(group=>group.length>1?'['+group.map(p=>p.id).join(' ')+']':group[0].id).join(' ');
+}
 function notation(p,mode,from){
  // The small 8 is the sole octave playback instruction; do not combine it
  // with another -12 MIDI transpose. Written Bb/Eb parts keep their transposition.
@@ -30,7 +38,7 @@ function performancePlan(from,to,cPasses){
  for(let pass=1;pass<=count;pass++)plan.push({from:Math.max(from,37),to:Math.min(to,52),pass,section:'C'});
  if(to>52)plan.push({from:53,to,pass:1});return plan;
 }
-function generate(score,options){options=options||{};const ps=select(score,options.selection),mode=options.mode||'concert',from=options.from||1,to=Math.min(68,options.to||68);if(!ps.length)throw Error('Vælg mindst én stemme.');if(from<1||from>to)throw Error('Ugyldigt taktudsnit.');let out=['X:1','% PROOFREAD 2026-12-03: all 1156 part-measures visually compared with original PDF.','% Same-assistant separate visual pass, not a second human review. See report for engraving/playback limits.','T:'+score.title,'T:'+(mode==='written'?'Skrevne stemmer':'C-partitur')+' · takt '+from+'–'+to,'M:4/4','L:1/4','Q:"Slow swing" 1/4=102','%%score '+ps.map(p=>p.id).join(' '),'%%MIDI gchordoff','U:s=!style=rhythm!','U:h=!style=harmonic!','%%barnumbers 1','%%partsbox 1','%%setbarnb '+from,'%%annotationfont Times-Italic 12'];
+function generate(score,options){options=options||{};const ps=select(score,options.selection),mode=options.mode||'concert',from=options.from||1,to=Math.min(68,options.to||68);if(!ps.length)throw Error('Vælg mindst én stemme.');if(from<1||from>to)throw Error('Ugyldigt taktudsnit.');let out=['X:1','% PROOFREAD 2026-12-03: all 1156 part-measures visually compared with original PDF.','% Same-assistant separate visual pass, not a second human review. See report for engraving/playback limits.','T:'+score.title,'T:'+(mode==='written'?'Skrevne stemmer':'C-partitur')+' · takt '+from+'–'+to,'M:4/4','L:1/4','Q:"Slow swing" 1/4=102','%%score '+staffGroups(ps),'%%MIDI gchordoff','U:s=!style=rhythm!','U:h=!style=harmonic!','%%barnumbers 1','%%partsbox 1','%%setbarnb '+from,'%%annotationfont Times-Italic 12'];
 if(Number(options.cPasses)>1)out.splice(5,0,'T:Spilleaftale — hele orkestret: C (takt 37–52) spilles '+options.cPasses+' gange i alt');
 for(const p of ps){const n=notation(p,mode,from);out.push('V:'+p.id+' name="'+p.name+'" snm="'+p.id+'" clef='+n.clef+(n.transpose?' transpose='+n.transpose:''));}
 out.push('K:C');

@@ -48,7 +48,7 @@ try{
    const link=[...root.querySelectorAll('a')].find(a=>a.download),bytes=new Uint8Array(await(await fetch(link.href)).arrayBuffer());
    const binary=new TextDecoder('latin1').decode(bytes),re=/\/Subtype \/Image[\s\S]*?\/Length (\d+) >>\nstream\n/g;let m;const images=[];
    while((m=re.exec(binary))){const start=m.index+m[0].length;images.push(bytes.slice(start,start+Number(m[1])));re.lastIndex=start+Number(m[1]);}
-   const pages=[...root.querySelectorAll('.huwabc-page')],bad=[];let checked=0;
+   const pages=[...root.querySelectorAll('.huwabc-page')],bad=[];let checked=0,bracketsChecked=0;
    for(let i=0;i<pages.length;i++){
     const bitmap=await createImageBitmap(new Blob([images[i]],{type:'image/jpeg'}));const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);
     const body=pages[i].querySelector('.huwabc-page-body'),w=bitmap.width*parseFloat(body.style.width)/100,x=(bitmap.width-w)/2;let y=14*200/25.4;
@@ -61,19 +61,32 @@ try{
       const data=ctx.getImageData(Math.round(px)-2,Math.round(py)-1,5,3).data;let dark=0;for(let p=0;p<data.length;p+=4)if(data[p]<215&&data[p+1]<215&&data[p+2]<215)dark++;
       checked++;if(!dark)bad.push({page:i+1,measure:last+1,x:px,y:py});
      }
+     for(const bracket of svg.querySelectorAll('.abcjs-bracket')){
+      const b=bracket.getBBox(),px=x+(b.x-vb.x)*w/vb.width,py=y+(b.y+b.height/2-vb.y)*w/vb.width;
+      const data=ctx.getImageData(Math.floor(px),Math.round(py)-1,Math.max(1,Math.ceil(b.width*w/vb.width)),3).data;let dark=0;
+      for(let p=0;p<data.length;p+=4)if(data[p]<215&&data[p+1]<215&&data[p+2]<215)dark++;
+      bracketsChecked++;if(!dark)bad.push({page:i+1,kind:'group bracket',x:px,y:py});
+     }
      y+=w*vb.height/vb.width;
     }bitmap.close();
    }
-   return {header:new TextDecoder().decode(bytes.slice(0,5)),size:bytes.length,pages:images.length,checked,bad};
+   return {header:new TextDecoder().decode(bytes.slice(0,5)),size:bytes.length,pages:images.length,checked,bracketsChecked,bad};
   });
-  assert.equal(result.header,'%PDF-');assert.ok(result.checked>0);assert.deepEqual(result.bad,[]);console.log('Downloaded PDF pixel check',result);
+  assert.equal(result.header,'%PDF-');assert.ok(result.checked>0);assert.ok(result.bracketsChecked>0);assert.deepEqual(result.bad,[]);console.log('Downloaded PDF pixel check',result);
  }
  let ordinaryPdf;
  async function preview(book,voices,mode,pixels=false){
   assert.equal(await book.locator('.huwrep-book-print-menu').count(),0,'No nested print menu');
   await book.getByRole('button',{name:'Udskriv',exact:true}).click();const dialog=page.locator('.huwabc-print-overlay');await dialog.waitFor();
   assert.equal(await dialog.locator('.huwabc-print-overlay').count(),0);
-  if(mode)assert.match(await dialog.locator('.huwabc-print-header').textContent(),new RegExp(mode));
+  if(mode){
+   assert.match(await dialog.locator('.huwabc-print-header').textContent(),new RegExp(mode));
+   const expected=voices===17?4:voices===5?1:0;
+   for(const root of [book.locator('.bb-notes'),dialog]){
+    const counts=await root.locator('svg').evaluateAll(svgs=>svgs.filter(svg=>svg.querySelector('.abcjs-staff')).map(svg=>svg.querySelectorAll('.abcjs-bracket').length));
+    assert.ok(counts.length);assert.ok(counts.every(n=>n===expected),'Group brackets: '+JSON.stringify(counts));
+   }
+  }
   if(voices){await dialog.locator('.huwabc-page svg').first().waitFor();const count=await dialog.locator('svg').evaluateAll(svgs=>new Set(svgs.flatMap(svg=>[...svg.querySelectorAll('[class]')].flatMap(e=>[...e.classList].filter(c=>/^abcjs-v\d+$/.test(c))))).size);assert.equal(count,voices);console.log('Bar geometry',await checkBars(dialog));}
   const save=dialog.getByRole('link',{name:'Gem PDF',exact:true});await save.waitFor({state:'visible'});
   assert.equal(await dialog.getByRole('button',{name:'Del…',exact:true}).isVisible(),false,'Desktop sharing is behind More options');

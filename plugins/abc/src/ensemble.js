@@ -22,13 +22,18 @@ exports.mount=function(widget,body,ABC,tiddler,source){
  // A native ABC draft is authoritative. Reconcile supported edits before using
  // structured playback; never silently play stale notes after native editing.
  const canonical=E.generate(current,{mode:'written'});
- if(source!==canonical){
-  const result=D.update(ABC,E,current,{selection:'all',mode:'written'},source,canonical);
+ // Existing wikis have the same notes with an ungrouped %%score directive.
+ // Reconcile edits against that exact legacy header, without treating the new
+ // visual brackets as a user edit or rewriting the saved ABC on opening.
+ const legacyCanonical=canonical.replace(/^%%score .*$/m,'%%score '+E.select(current,'all').map(p=>p.id).join(' '));
+ const baseline=(source.match(/^%%score .*$/m)||[])[0]===(legacyCanonical.match(/^%%score .*$/m)||[])[0]?legacyCanonical:canonical;
+ if(source!==baseline){
+  const result=D.update(ABC,E,current,{selection:'all',mode:'written'},source,baseline);
   current=result.score;saved=D.patch(base,current);
   wiki.addTiddler({title:patchTitle,type:'application/json',text:JSON.stringify(saved)});
  }
  const engine=Object.assign({},E,{playbackDefaults:base.playbackDefaults||E.playbackDefaults});
- let session,disposed=false,expectedSource=E.generate(current,{mode:'written'});
+ let session,disposed=false,expectedSource=source;
  const owner={huwikiStop:()=>session?.stop()};Playback.register(owner);
  const store={wiki,mixerTitle:title,mixerSettingsTitle:mixTitle,compact:true,sidebarMixer:!widget._scoreView.embedded&&!widget._scoreView.range,
   beforePlay:()=>Playback.start(owner),fileAction:(kind,source,config,score,ids)=>require('$:/plugins/huwiki/abc/ensemble-files.js').run(kind,{widget,ABC,tiddler:wiki.getTiddler(title),source,config:{...config,printContext:config.printContext||widget._printContext},score,ids}),load:()=>saved,
