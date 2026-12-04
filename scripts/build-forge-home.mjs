@@ -60,7 +60,7 @@ export async function buildForgeHome(){
  if(manifest.id!=="forge"||manifest.coreVersion!=="5.4.1")
   throw Error("Forge landing wiki must use the approved Forge Edition and pinned core");
  const core=await readFile(path.join(root,"core/empty.html"),"utf8");
- return assembleHtml(core,tiddlers);
+ return assembleHtml(core,tiddlers).replace(/\r\n/g,"\n");
 }
 async function main(){
  const html=await buildForgeHome();

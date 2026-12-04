@@ -623,6 +623,18 @@ Book.prototype.draw=function(){
   if(itemRole&&!variants.some(function(v){return v.role===itemRole;})){var unavailable=choice(doc,itemRole,"Dette nummer · "+(model.viewLabels[itemRole]||itemRole)+" (ikke tilgængelig)");unavailable.disabled=true;sourceSelect.appendChild(unavailable);}
   sourceSelect.value=itemRole;sourceSelect.addEventListener("change",function(){self.changeItemView(sourceSelect.value);});settingsBody.insertBefore(sourceSelect,settingsBody.firstChild);
  }
+ // The structured ABC reader owns its transport, parts and practice controls.
+ // Keep this book's existing per-number source selector and PDF alternatives.
+ var ensemble=notation.abc&&wiki.getTiddler(notation.sourceTitle||source.fields.title);
+ if(ensemble&&ensemble.fields["abc-ensemble-data"]){
+  this._selectedNotation=notation;this._performance=null;
+  printMenu.hidden=true;mode.hidden=true;this._displayMode.hidden=true;
+  var Score=require("$:/plugins/huwiki/abc/score-widget.js")["huwiki-abc"];
+  var scoreHost=el(doc,"div","huwrep-book-score");stage.appendChild(scoreHost);
+  this._score=new Score({type:"huwiki-abc",attributes:{tiddler:{type:"string",value:ensemble.fields.title},view:{type:"string",value:"minimal"}}},{wiki:wiki,parentWidget:this,document:doc});
+  this.children=[this._score];this._score.render(scoreHost,null);this._scoreHost=scoreHost;
+  return;
+ }
  var audioView=notation.role==="youtube"?null:notation.abc?notation:variants.find(function(v){return notation.role==="guitar"&&v.role==="chord-stabs"||notation.role==="score"&&v.role==="abc";})||variants.find(function(v){return v.role==="leadsheet";})||variants.find(function(v){return v.abc;});
  this._selectedNotation=notation;
  if(audioView)toolbar.insertBefore(icon(doc,notation.abc?"Redigér ABC-noder":"Redigér lydkildens ABC-noder","✎",function(){if(self._score&&self._score._reader)self._score._reader.openEditor();},"huwrep-edit-score"),settings);
@@ -744,6 +756,18 @@ Book.prototype.refresh=function(changed){
  }
  if(changed["$:/config/maans/repertoire/default-source-role"]){this.draw();return true;}
  var canonicalTitle=name(this.wiki,this.activeItem);
+ // The mixer can add a YouTube reference on first use. Refresh the source
+ // choices without destroying the ensemble player that is starting audio.
+ if(changed[canonicalTitle]&&this._score&&this._score._minimalPlayer&&this._score._minimalPlayer.session){
+  var currentViews=model.availableViews(this.wiki,canonicalTitle),sourceChoice=this.host.querySelector('.huwrep-book-source');
+  if(currentViews.some(function(v){return v.role==='abc';})&&sourceChoice){
+   var selectedRole=sourceChoice.value;
+   sourceChoice.textContent='';
+   if(!this.pieceTitle)sourceChoice.appendChild(choice(this.document,'','Følg mappens foretrukne visning'));
+   currentViews.forEach(function(v){sourceChoice.appendChild(choice(sourceChoice.ownerDocument,v.role,(v.role==='youtube'?'':'Noder · ')+v.label));});
+   sourceChoice.value=selectedRole;this._notationSignature=notationSignature(currentViews);
+  }
+ }
  if(changed[canonicalTitle]&&this._notationSignature!==notationSignature(model.availableViews(this.wiki,canonicalTitle))){this.draw();return true;}
  if(this._score&&this._score.title!==canonicalTitle&&changed[canonicalTitle]){this.draw();return true;}
  if(this._video&&changed[canonicalTitle]){this.draw();return true;}

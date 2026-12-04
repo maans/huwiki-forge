@@ -172,3 +172,16 @@ test('a missing PDF uses ABC, and a missing YouTube view never starts unrelated 
  model.setPresentation(wiki,setlist,null,'youtube');
  assert.equal(model.presentation(wiki,setlist,items[1]).missing,true);assert.equal(model.presentation(wiki,setlist,items[1]).role,'youtube');
 });
+
+test('an ensemble ABC score adds one choice while retaining original PDF and guitar sources',async()=>{
+ const f=await fixture(),{wiki,model}=f;
+ f.patch('Four Brothers',{'abc-ensemble-data':'Score data','repertoire-chord-stabs-source':'Original guitar'});
+ wiki.addTiddler(new Tiddler({title:'Original guitar','abc-source':'X:1\nK:C\nC4|'}));
+ const before=f.snapshot(),views=Array.from(model.availableViews(wiki,'Four Brothers'));
+ assert.equal(views.filter(v=>v.role==='abc').length,1);
+ assert.equal(views.find(v=>v.role==='abc').label,'Partitur (ABC)');
+ assert.equal(views.find(v=>v.role==='chord-stabs').sourceTitle,'Original guitar');
+ assert.equal(views.find(v=>v.role==='score').pdf,'pdf/four-brothers-score.pdf');
+ assert.equal(views.find(v=>v.role==='guitar').pdf,'pdf/four-brothers-guitar.pdf');
+ assert.equal(f.snapshot(),before,'enumerating views must not overwrite original notation');
+});

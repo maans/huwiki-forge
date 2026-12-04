@@ -67,11 +67,12 @@ function availableViews(wiki,value){
  var canonicalLead=abcAvailable(t)&&!leadRef&&category(t)==="leadsheet"&&f["repertoire-sheet-format"]!=="chords"&&!/guitar|chord.?stab/i.test(f["repertoire-abc-label"]||"");
  function add(role,record,pdf){
   var label=role==="leadsheet"?String(record&&record.fields["repertoire-abc-label"]||f["repertoire-abc-label"]||viewLabels[role]):viewLabels[role];
-  out.push({role:role,label:label,format:pdf?"pdf":"abc",abc:!pdf,pdf:pdf||"",sourceTitle:record&&record.fields.title||f.title||"",abcLabel:role==="leadsheet"?label:role==="chord-stabs"?viewLabels[role]:String(f["repertoire-abc-label"]||"ABC")});
+  out.push({role:role,label:role==="abc"&&f["abc-ensemble-data"]?"Partitur (ABC)":label,format:pdf?"pdf":"abc",abc:!pdf,pdf:pdf||"",sourceTitle:record&&record.fields.title||f.title||"",abcLabel:role==="leadsheet"?label:role==="chord-stabs"?viewLabels[role]:String(f["repertoire-abc-label"]||"ABC")});
  }
  if(abcAvailable(lead))add("leadsheet",lead);else if(canonicalLead)add("leadsheet",t);
  if(guitar)add("guitar",t,guitar);
  if(abcAvailable(stabs))add("chord-stabs",stabs);else if(abcAvailable(t)&&!canonicalLead)add(guitar||defaultRole==="guitar"||f["repertoire-sheet-format"]==="chords"||f["repertoire-source-role"]==="chord-stabs"?"chord-stabs":"abc",t);
+ if(f["abc-ensemble-data"]&&abcAvailable(t)&&!out.some(function(v){return v.role==="abc";}))add("abc",t);
  if(score)add("score",t,score);
  if(generic&&!guitar&&!score)add("pdf",t,generic);
  var clip=video(wiki,t);if(clip.id)out.push({role:"youtube",label:"YouTube",format:"youtube",abc:false,pdf:"",sourceTitle:f.title||"",video:clip});
