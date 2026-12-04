@@ -220,10 +220,10 @@ module-type: library
       panel.classList.toggle('huwabc-mini-mixer--floating',floating);
       if (floating) {
         placeFloating();
-        panel.style.position = 'fixed';
+        panel.style.position = 'fixed';panel.style.maxHeight='';panel.style.overflow='';
         clamp();
       } else {
-        panel.style.position = '';panel.style.left = '';panel.style.top = '';
+        panel.style.position = '';panel.style.left = '';panel.style.top = '';var dockTop=(dockHeader||sidebar).getBoundingClientRect().bottom;panel.style.maxHeight=Math.max(160,win.innerHeight-dockTop-24)+'px';panel.style.overflow='auto';
         if (dockHeader && dockHeader.parentNode === dock) movePanel(dock,dockHeader.nextSibling);
         else movePanel(dock,null);
       }
@@ -412,14 +412,14 @@ module-type: library
     }
     var masterSwitch=createBacking();
     function rebuildChords(source){
-      chart=ChordChart.extract(options.ABC,source);chordList.textContent='';chordNodes=[];activeChord=-1;
+      chart=options.getChordChart?options.getChordChart():ChordChart.extract(options.ABC,options.getChordSource?options.getChordSource():source);chordList.textContent='';chordNodes=[];activeChord=-1;
       chart.measures.forEach(function(measure){
         var row=node('div','huwabc-mini-mixer-chordbar');
         row.appendChild(node('span','huwabc-mini-mixer-barnum',String(measure.number)));
         var names=node('div','huwabc-mini-mixer-chordnames');
         measure.chords.forEach(function(c){
-          var name=node('span','huwabc-mini-mixer-chord',c.name);
-          name.title=word('Takt ','Bar ')+measure.number+' · '+c.name;
+          var name=node(typeof options.onChordNavigate==='function'?'button':'span','huwabc-mini-mixer-chord',c.name);if(typeof options.onChordNavigate==='function'){name.type='button';name.style.cssText='border:0;cursor:pointer';name.setAttribute('aria-label',word('Takt ','Bar ')+measure.number+' · '+c.name);name.addEventListener('click',function(e){e.stopPropagation();options.onChordNavigate(c);});}name.dataset.measure=measure.number;name.dataset.time=c.time;
+          name.dataset.kind=c.kind||'chord';name.title=word('Takt ','Bar ')+measure.number+' · '+c.name;
           chordNodes[c.index]=name;names.appendChild(name);
         });
         row.appendChild(names);chordList.appendChild(row);
@@ -427,7 +427,7 @@ module-type: library
       if(!chart.chords.length)chordList.appendChild(node('p','huwabc-mini-mixer-empty',word('Ingen becifringer i nummeret','No chord symbols in this tune')));
     }
     function updateEvent(event){
-      var next=ChordChart.atEvent(chart,event);
+      var next=event&&Number.isFinite(event.musicalTime)?chart.chords.reduce(function(hit,c,i){return c.time<=event.musicalTime+.00001?i:hit;},-1):ChordChart.atEvent(chart,event);
       if(next<0||next===activeChord)return;
       if(chordNodes[activeChord]){
         chordNodes[activeChord].classList.remove('huwabc-mini-mixer-chord--active');
@@ -484,13 +484,14 @@ module-type: library
        if(chords){
          info.textContent='';info.classList.add('huwabc-mini-mixer-info--chord');
          info.appendChild(zoomOut);info.appendChild(zoomIn);
-       }else if(video){info.classList.remove('huwabc-mini-mixer-info--chord');info.textContent=word('YouTube til det åbne nummer','YouTube for the current tune');
+       }else if(video){info.classList.remove('huwabc-mini-mixer-info--chord');info.textContent='';
        }else{
          info.classList.remove('huwabc-mini-mixer-info--chord');
          info.textContent=word('Tryk på N / S / M for at skifte · solo virker på tværs af faner',
           'Tap N / S / M to cycle · solo works across tabs');
        }
     }
+    var selectTabBase=chooseTab;chooseTab=function(tab){selectTabBase(tab);if(floating)clamp();};
     voiceTab.addEventListener('click',function(){chooseTab('voices');});
     backingTab.addEventListener('click',function(){chooseTab('accompaniment');});
     chordTab.addEventListener('click',function(){chooseTab('chords');});
@@ -525,12 +526,13 @@ module-type: library
     function update(next,source) {
       if (closed) return;
       current=Accompaniment.clean(next||options.getConfig&&options.getConfig());
+      if(options.getChordChart)rebuildChords(lastSource);
       if (source!==undefined && String(source)!==lastSource) {lastSource=String(source);rebuild(lastSource);rebuildChords(lastSource);}
       else refreshControls();
     }
     function onWikiChange(changes) {
       if (changes && changes['$:/state/sidebar']) syncVisibility();
-      if(changes&&(changes[musicTitle]||changes[MiniYoutube.video(wiki,musicTitle).workTitle]))youtube.refresh();
+      if(changes&&(changes[musicTitle]||changes[MiniYoutube.video(wiki,musicTitle).workTitle])){youtube.refresh();play.disabled=selectedTab==='youtube'?!MiniYoutube.video(wiki,musicTitle).id:!!options.videoOnly;}
     }
     function onResize(){if (floating) clamp();else if(visibleRequested&&!sidebarVisible())layout(true);else syncVisibility();}
     function destroy() {
@@ -558,7 +560,7 @@ module-type: library
     if (wiki && wiki.addEventListener) wiki.addEventListener('change',onWikiChange);
     return {element:panel,update:update,destroy:destroy,redock:function(){layout(false);},
       show:show,hide:hide,toggle:toggle,isVisible:isVisible,isFloating:function(){return floating;},
-      togglePlayback:togglePlayback,isPlaying:function(){return selectedTab==='youtube'?youtube.isPlaying():currentlyPlaying;},selectTab:chooseTab,updateEvent:updateEvent,updatePlayback:updatePlayback,updatePreparing:updatePreparing,collapse:setCollapsed};
+      isVideoPlaying:function(){return selectedTab==='youtube'&&youtube.isPlaying();},stopVideo:function(){youtube.stop();if(selectedTab==='youtube')youtube.refresh();},togglePlayback:togglePlayback,isPlaying:function(){return selectedTab==='youtube'?youtube.isPlaying():currentlyPlaying;},selectTab:chooseTab,updateEvent:updateEvent,updatePlayback:updatePlayback,updatePreparing:updatePreparing,collapse:setCollapsed};
   }
   exports.displayMusicTitle=displayMusicTitle;
   exports.mount=mount;

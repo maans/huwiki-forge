@@ -1,0 +1,42 @@
+/*\
+title: $:/plugins/huwiki/abc/ensemble.js
+type: application/javascript
+module-type: library
+\*/
+/* Native ABC reader integration for an explicitly attached ensemble model. */
+'use strict';
+const E=require('$:/plugins/huwiki/abc/ensemble-engine.js');
+const D=require('$:/plugins/huwiki/abc/ensemble-edit.js');
+const UI=require('$:/plugins/huwiki/abc/ensemble-reader.js');
+const S=require('$:/plugins/huwiki/abc/ensemble-swing.js');
+const M=require('$:/plugins/huwiki/abc/ensemble-mixer.js');
+const Playback=require('$:/plugins/huwiki/abc/playback.js');
+const Shortcuts=require('$:/plugins/huwiki/abc/keyboard-shortcuts.js');
+exports.mount=function(widget,body,ABC,tiddler,source){
+ const wiki=widget.wiki,title=tiddler.fields.title,dataTitle=tiddler.fields['abc-ensemble-data'];
+ if(!dataTitle)return null;
+ const base=JSON.parse(wiki.getTiddlerText(dataTitle,'null'));
+ if(!base||base.profile!=='san-francisco-68-v1')throw Error('Partiturdata mangler eller har et ukendt format.');
+ const patchTitle=tiddler.fields['abc-ensemble-edits']||title+' — noderettelser',mixTitle=title+' — mixerindstillinger';
+ let saved=JSON.parse(wiki.getTiddlerText(patchTitle,'null')),current=saved?D.restore(base,saved):base;
+ // A native ABC draft is authoritative. Reconcile supported edits before using
+ // structured playback; never silently play stale notes after native editing.
+ const canonical=E.generate(current,{mode:'written'});
+ if(source!==canonical){
+  const result=D.update(ABC,E,current,{selection:'all',mode:'written'},source,canonical);
+  current=result.score;saved=D.patch(base,current);
+  wiki.addTiddler({title:patchTitle,type:'application/json',text:JSON.stringify(saved)});
+ }
+ const engine=Object.assign({},E,{playbackDefaults:base.playbackDefaults||E.playbackDefaults});
+ let session,disposed=false,expectedSource=E.generate(current,{mode:'written'});
+ const owner={huwikiStop:()=>session?.stop()};Playback.register(owner);
+ const store={wiki,mixerTitle:title,mixerSettingsTitle:mixTitle,compact:true,sidebarMixer:!widget._scoreView.embedded&&!widget._scoreView.range,
+  beforePlay:()=>Playback.start(owner),fileAction:(kind,source,config,score,ids)=>require('$:/plugins/huwiki/abc/ensemble-files.js').run(kind,{widget,ABC,tiddler:wiki.getTiddler(title),source,config,score,ids}),load:()=>saved,
+  save:patch=>{saved=patch;const score=D.restore(base,patch),t=wiki.getTiddler(title);wiki.addTiddler({title:patchTitle,type:'application/json',text:JSON.stringify(patch)});expectedSource=E.generate(score,{mode:'written'});wiki.addTiddler(new $tw.Tiddler(t,{'abc-source':expectedSource}));}
+ };
+ try{session=UI.mount(body,ABC,engine,base,S,D,M,store);}catch(e){Playback.unregister(owner);throw e;}
+ const unbind=Shortcuts.register(body,{Space:()=>{session.togglePlayback();return true;},Escape:()=>{if(session.isDesk())session.toggleDesk();else session.stop();return true;},Stand:()=>session.toggleDesk(),PageDown:()=>session.nextPage(1),PageUp:()=>session.nextPage(-1),Home:()=>session.firstPage()},{ownsTarget:target=>session.ownsTarget(target)});
+ const observer=new MutationObserver(()=>{if(!body.isConnected)destroy();});observer.observe(body.ownerDocument.body,{childList:true,subtree:true});
+ function destroy(){if(disposed)return;disposed=true;observer.disconnect();unbind();Playback.unregister(owner);session.destroy();}
+ return {acceptsSource:value=>value===expectedSource,destroy,openMixer:session.openMixer,update:()=>{},updateConfig:()=>{},session,source:E.generate(current,{mode:'written'})};
+};

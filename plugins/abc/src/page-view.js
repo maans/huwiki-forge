@@ -90,11 +90,12 @@ function mount(root,opts){
  var instrumentView=opts.instrumentView||InstrumentView;
  var tune=null,fields={},g=geometry(fields),blocks=[],pages=[],records=[],svgIndex=new WeakMap(),pageIndex=0,activePage=0,selectedOrdinal=null,lastEvent=null,closed=false,desk=false,playing=false;
  var mode=state?state.get('pageMode',opts.editor?'flow':'single'):(opts.editor?'flow':'single'),zoom=state?state.get('pageZoom',opts.editor?'width':'page'):(opts.editor?'width':'page');
+ if(opts.fitWidth)zoom='width';
  // A user's follow preference is not the same as temporarily looking elsewhere.
  // In test.1 navigation persisted pageFollow=false, even BEFORE Play. Do not
  // carry that ambiguous legacy value forward as an explicit opt-out.
- var followEnabled=state?state.get('pageFollowEnabled',true)!==false:true,followSuspended=false;
- function isFollowing(){return followEnabled&&!followSuspended;}
+ var followEnabled=true,followSuspended=false;
+ function isFollowing(){return true;}
  if(['single','spread','three','four','stack','flow'].indexOf(mode)<0)mode='single';
  if(['width','page','125','150','200'].indexOf(zoom)<0)zoom='width';
  var initialAnchor=state?state.get('pageAnchor',null):null,initialPage=state?state.get('pageIndex',0):0,layoutSerial=0;
@@ -134,14 +135,14 @@ function mount(root,opts){
  function suspendFollow(){
   if(!playing||!followEnabled||followSuspended)return;
   followSuspended=true;paintFollow();previewKey='';previewAhead();
-  announce.textContent=tr('Sidefølge sat på pause. Vælg Følg igen for at vende tilbage til musikken.','Page following paused. Choose Resume following to return to the music.');
+  announce.textContent='';
  }
  function setPlaying(value){
   var starting=!!value&&!playing;playing=!!value;
   if(starting){followSuspended=false;manualScrollUntil=0;}
   paintFollow();previewKey='';previewAhead();
  }
- followButton.hidden=opts.audio===false||!!opts.editor;bar.appendChild(followButton);
+ followButton.hidden=true;
  var deskButton=B('huwabc-page-desk','Nodepult','Music stand',function(){setDesk(!desk);});deskButton.hidden=!!opts.editor;deskButton.setAttribute('aria-keyshortcuts','Shift+N');deskButton.title=tr('Nodepult · Shift+N','Music stand · Shift+N');bar.appendChild(deskButton);
  var mixerButton=B('huwabc-page-mixer','☷','☷',function(){if(typeof opts.onMixer==='function')opts.onMixer(mixerButton);});
  mixerButton.hidden=true;mixerButton.setAttribute('aria-label',tr('Vis minimixer','Show mini mixer'));
@@ -284,14 +285,14 @@ function mount(root,opts){
   for(var j=0;j<chars.length;j++){var r=records.find(function(x){return x.start===chars[j];});if(r)return r.block;}
   return null;
  }
- function revealEvent(ev){
+ function revealEvent(ev){var heldScroll=followSuspended?viewport.scrollTop:null;function autoRevealScroll(top){if(heldScroll===null)scrollViewport(top);}
   var b=eventBlock(ev);if(!b)return;
   if(mode==='stack'||mode==='flow'){
    pageIndex=b.page;paint();var rect=b.node.getBoundingClientRect(),v=viewport.getBoundingClientRect();
-   if(viewport.scrollHeight>viewport.clientHeight+1&&(rect.top<v.top||rect.bottom>v.bottom))scrollViewport(viewport.scrollTop+rect.top-v.top);
-  }else if(b.page<pageIndex||b.page>=pageIndex+countShown()){pageIndex=b.page;paint();scrollViewport(0);}
+   if(viewport.scrollHeight>viewport.clientHeight+1&&(rect.top<v.top||rect.bottom>v.bottom))autoRevealScroll(viewport.scrollTop+rect.top-v.top);
+  }else if(b.page<pageIndex||b.page>=pageIndex+countShown()){pageIndex=b.page;paint();autoRevealScroll(0);}
   // Width zoom can intentionally make a whole page taller than the viewport.
-  if(isPaged()){var r=b.node.getBoundingClientRect(),vr=viewport.getBoundingClientRect();if(viewport.scrollHeight>viewport.clientHeight+1&&(r.top<vr.top||r.bottom>vr.bottom))scrollViewport(viewport.scrollTop+r.top-vr.top);}
+  if(isPaged()){var r=b.node.getBoundingClientRect(),vr=viewport.getBoundingClientRect();if(viewport.scrollHeight>viewport.clientHeight+1&&(r.top<vr.top||r.bottom>vr.bottom))autoRevealScroll(viewport.scrollTop+r.top-vr.top);}
  }
  function onEvent(ev){if(!ev||closed)return;lastEvent=ev;var block=eventBlock(ev);if(block)activatePage(block.page);if(isFollowing())revealEvent(ev);previewAhead();}
  var previewKey='';
@@ -308,6 +309,10 @@ function mount(root,opts){
   if(target){var svg=safeClone(target.svg);svg.style.width='100%';svg.style.height='100%';svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-hidden','true');aheadImage.appendChild(svg);}
  }
  function resize(){
+  var widthReading=zoom!=='page';
+  var commonScale=Math.min.apply(null,[1].concat(pages.map(function(p){return p.scale;})));
+  pages.forEach(function(p){var body=p.element.firstElementChild,margin=widthReading?1:g.margin/g.width*100,scale=widthReading?1:commonScale;p.element.style.aspectRatio=widthReading?'auto':g.width+' / '+g.height;body.style.width=(100-2*margin)*scale+'%';body.style.margin=margin+'% auto';});
+  warning.hidden=widthReading||!pages.some(function(p){return p.scale<.999;});
   if(closed)return;var width=viewport.clientWidth;if(!width)return;
   var gap=12,shown=countShown(),pageWidth=(width-(shown-1)*gap)/shown;
   var height=desk?Math.max(120,viewport.clientHeight-8):
@@ -332,8 +337,8 @@ function mount(root,opts){
   ahead.hidden=true;
   if(desk){
    if(nav.parentNode!==transportSlot)transportSlot.insertBefore(nav,transportSlot.firstChild);
-   activeDesk=api;deskOldMode=mode;deskOldZoom=zoom;mode='spread';zoom='page';
-   oldFocus=doc.activeElement;if(fullscreen)fullscreen.enter(true);
+   activeDesk=api;deskOldMode=mode;deskOldZoom=zoom;mode='single';zoom='width';
+   oldFocus=doc.activeElement;if(fullscreen)fullscreen.enter(false);
    shell.setAttribute('role','dialog');shell.setAttribute('aria-modal','true');shell.setAttribute('aria-label',tr('Nodepult. Escape går tilbage.','Music stand. Escape returns.'));
    transport=typeof opts.transport==='function'?opts.transport():opts.transport;
    if(transport&&transport.parentNode){transportMark=doc.createComment('music stand transport');transport.parentNode.insertBefore(transportMark,transport);transportSlot.appendChild(transport);}
@@ -419,17 +424,18 @@ function mount(root,opts){
  }
  win.addEventListener('resize',scheduleResize);
  function printLabel(){return tune&&instrumentView.printDescription?instrumentView.printDescription(opts.wiki,tune._huwabcConcertKey,tune.getKeySignature()):instrumentView.printLabel(opts.wiki);}
+ function paperClone(p){var copy=safeClone(p.element),body=copy.firstElementChild,scale=Math.min.apply(null,[1].concat(pages.map(function(x){return x.scale;}))),margin=g.margin/g.width*100;copy.style.aspectRatio=g.width+' / '+g.height;body.style.width=(100-2*margin)*scale+'%';body.style.margin=margin+'% auto';return copy;}
  function openPrintPreview(css,instrumentLabel){
   if(!pages.length)return false;
   return PrintExport.open({doc:doc,language:I18n.language(opts.wiki),title:opts.title||tr('HUWiki Nodeark','HUWiki Sheet Music'),geom:g,
-   css:css||'',instrumentLabel:tune?printLabel():instrumentLabel||'',pages:pages.map(function(p){return safeClone(p.element);})});
+   css:css||'',instrumentLabel:tune?printLabel():instrumentLabel||'',pages:pages.map(function(p){return paperClone(p);})});
  }
  function printTo(win,css,instrumentLabel){
   if(tune)instrumentLabel=printLabel();
   if(!pages.length)return false;var d=win.document;d.open();d.write('<!doctype html><html><head><meta charset="utf-8"><title></title></head><body><div class="print-tools"><button type="button"></button></div><main></main></body></html>');d.close();
   d.documentElement.lang=I18n.language(opts.wiki);d.title=(opts.title||tr('HUWiki Nodeark','HUWiki Sheet Music'))+(instrumentLabel?' · '+instrumentLabel:'');
   var style=d.createElement('style');style.textContent=(css||'')+'\n@page{size:'+g.width+'mm '+g.height+'mm;margin:0}html,body{margin:0;padding:0;color:#111;background:#eee;font-family:system-ui}.print-tools{text-align:center;padding:12px}.huwabc-page{display:block;position:relative;box-sizing:border-box;width:'+g.width+'mm!important;height:'+g.height+'mm!important;aspect-ratio:auto!important;margin:8mm auto!important;background:white;overflow:hidden;break-after:page;page-break-after:always}.huwabc-page:last-child{break-after:auto;page-break-after:auto}.huwabc-page-body{display:flow-root}.huwabc-page-folio{position:absolute;bottom:3mm;right:8mm;font:9pt system-ui;color:#777}.huwabc-system-block{line-height:0;break-inside:avoid}.huwabc-system-block svg{display:block;width:100%;height:auto;overflow:visible}@media print{html,body{background:white}.print-tools{display:none}.huwabc-page{margin:0!important;box-shadow:none!important}}';d.head.appendChild(style);
-  var main=d.querySelector('main');pages.forEach(function(p){var copy=safeClone(p.element);copy.hidden=false;
+  var main=d.querySelector('main');pages.forEach(function(p){var copy=paperClone(p);copy.hidden=false;
    if(instrumentLabel){var info=d.createElement('div');info.className='huwabc-print-instrument';info.textContent=instrumentLabel;copy.appendChild(info);}
    main.appendChild(d.adoptNode(copy));});
   var printStyle=d.createElement('style');printStyle.textContent='.huwabc-print-instrument{position:absolute;top:3mm;right:8mm;z-index:3;color:#555;font:8pt system-ui,sans-serif;letter-spacing:.025em;white-space:nowrap}';d.head.appendChild(printStyle);

@@ -1,0 +1,95 @@
+title: $:/plugins/huwiki/abc/floating-mixer.css
+type: text/css
+tags: $:/tags/Stylesheet
+
+/* Mini-mixer docks in the ordinary TW sidebar or can be detached and moved. */
+.huwabc-mini-mixer{--mini-ink:#244b40;box-sizing:border-box;display:block;width:100%;max-width:100%;min-width:0;margin:9px 0 12px;padding:0 0 5px;background:#f7fbf8;border:1px solid #bed2c7;border-radius:8px;color:var(--mini-ink);font:12px/1.3 system-ui,-apple-system,sans-serif;box-shadow:0 1px 3px #163b2712;}
+.huwabc-mini-mixer *{box-sizing:border-box;}
+.huwabc-mini-mixer-header{display:flex;align-items:center;gap:6px;min-height:35px;padding:5px 7px;background:#e7f1ea;border-radius:7px 7px 0 0;border-bottom:1px solid #c4d7ca;user-select:none;}
+.huwabc-mini-mixer-title{font:650 13px/1.1 system-ui,sans-serif;}
+.huwabc-mini-mixer-count{font-size:11px;opacity:.7;}
+.huwabc-mini-mixer-tools{margin-left:auto;display:flex;}
+.huwabc-mini-mixer-detach{background:#fff;color:#245f4e;border:1px solid #b5cec0;border-radius:5px;padding:4px 7px;white-space:nowrap;font:600 11px/1.1 system-ui,sans-serif;cursor:pointer;min-height:25px;}
+.huwabc-mini-mixer-detach:hover{background:#d9ebe0;}
+.huwabc-mini-mixer-list{padding:5px 6px;display:grid;gap:4px;}
+.huwabc-mini-mixer-row{display:grid;grid-template-columns:minmax(52px,.6fr) minmax(63px,1fr) auto;align-items:center;gap:5px;border:1px solid #e0eae2;background:#fff;border-radius:5px;padding:4px 5px;min-width:0;min-height:38px;}
+.huwabc-mini-mixer-name{display:flex;align-items:center;gap:3px;min-width:0;font-size:10px;overflow:hidden;white-space:nowrap;}
+.huwabc-mini-mixer-name b{flex:none;font-size:11px;}
+.huwabc-mini-mixer-instrument{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.huwabc-mini-mixer-level{display:flex;align-items:center;gap:3px;min-width:0;}
+.huwabc-mini-mixer-slider{margin:0;min-width:30px;flex:1;width:100%;height:18px;accent-color:#277861;}
+.huwabc-mini-mixer-value{flex:0 0 30px;text-align:right;font:10px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;}
+.huwabc-mini-mixer-modes{display:inline-flex;align-items:stretch;border:1px solid #c8d5cd;border-radius:5px;overflow:hidden;height:27px;flex:none;}
+.huwabc-mini-mixer-mode{border:0;border-right:1px solid #d7e2da;border-radius:0;background:#f9fbfa;color:#395c4e;width:24px;padding:0;font:700 11px/1 system-ui,sans-serif;cursor:pointer;}
+.huwabc-mini-mixer-mode:last-child{border-right:0;}
+.huwabc-mini-mixer-mode[data-mode="solo"],.huwabc-mini-mixer-mode--active{background:#236e5a;color:#fff;}
+.huwabc-mini-mixer-mode[aria-label*="solo"][aria-pressed="true"],.huwabc-mini-mixer-row--solo .huwabc-mini-mixer-mode:last-child{background:#a47b29;color:#fff;}
+.huwabc-mini-mixer-row--silent .huwabc-mini-mixer-name{opacity:.48;}
+.huwabc-mini-mixer-row--silent .huwabc-mini-mixer-mode:first-child[aria-pressed="true"]{background:#9c4d42;color:#fff;}
+.huwabc-mini-mixer-info{font-size:10px;opacity:.67;padding:1px 8px 3px;}
+.huwabc-mini-mixer-empty{padding:5px;margin:0;font-size:11px;}
+.huwabc-mini-mixer--floating{z-index:4000;max-width:calc(100vw - 10px);width:330px;min-width:min(275px,calc(100vw - 10px));max-height:min(70vh,610px);overflow:auto;margin:0;box-shadow:0 12px 38px #0003;resize:both;}
+.huwabc-mini-mixer--floating .huwabc-mini-mixer-header{position:sticky;top:0;z-index:1;touch-action:none;cursor:grab;}
+.huwabc-mini-mixer--dragging .huwabc-mini-mixer-header{cursor:grabbing;}
+.huwabc-mini-mixer :focus-visible{outline:2px solid #277861;outline-offset:2px;}
+@media(max-width:360px){.huwabc-mini-mixer-row{grid-template-columns:55px minmax(45px,1fr) auto;gap:2px;padding:3px;}.huwabc-mini-mixer-mode{width:22px;}}
+@media print{.huwabc-mini-mixer{display:none!important;}}
+/* Mixer v0.3.34: two compact views and sidepanel-aware visibility. */
+.huwabc-mini-mixer[hidden],.huwabc-mini-mixer-list[hidden],.huwabc-mini-mixer-detach[hidden]{display:none!important;}
+/* Fallback for vanilla sidebar reveal: TiddlyWiki keeps its scrollable DOM
+   mounted after closing the sidebar. Only detached mixers remain visible. */
+body:has(.tc-show-sidebar-btn) .huwabc-mini-mixer:not(.huwabc-mini-mixer--floating){display:none!important;}
+.huwabc-mini-mixer-close{font:20px/1 system-ui,sans-serif;min-width:25px;height:25px;padding:0;border:1px solid #b5cec0;border-radius:5px;color:#355e50;background:#fff;cursor:pointer;}
+.huwabc-mini-mixer-close:hover{background:#e1ede5;}
+.huwabc-mini-mixer-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px 6px 2px;}
+.huwabc-mini-mixer-tab{min-width:0;min-height:29px;padding:4px 2px;border:1px solid #c7d9cd;border-radius:5px;background:#f7faf7;color:#396255;font:650 11px/1.2 system-ui,sans-serif;white-space:nowrap;cursor:pointer;}
+.huwabc-mini-mixer-tab[aria-selected="true"]{background:#256d56;color:#fff;border-color:#256d56;}
+.huwabc-mini-mixer-master{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 6px;border:1px solid #d4e2d8;border-radius:5px;background:#eef6ef;font-weight:650;min-height:32px;}
+.huwabc-mini-mixer-backing-row{display:grid;grid-template-columns:minmax(68px,.7fr) minmax(65px,1fr) auto;align-items:center;gap:5px;padding:4px 5px;border:1px solid #e0eae2;background:#fff;border-radius:5px;min-height:38px;}
+.huwabc-mini-mixer-backing-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;}
+.huwabc-mini-mixer-switch{font:650 10px/1.2 system-ui,sans-serif;color:#7e453c;background:#fff;border:1px solid #c9d8cd;border-radius:5px;min-width:34px;min-height:27px;padding:3px 5px;cursor:pointer;}
+.huwabc-mini-mixer-switch[aria-pressed="true"]{background:#276e55;color:#fff;border-color:#276e55;}
+.huwabc-mini-mixer-switch-spacer{width:34px;}
+.huwabc-mini-mixer-backing-row--silent .huwabc-mini-mixer-backing-name{opacity:.5;}
+.huwabc-mini-mixer-backing-row{grid-template-columns:minmax(48px,.7fr) minmax(58px,1fr) auto;gap:4px;}
+.huwabc-mini-mixer-backing-row--solo .huwabc-mini-mixer-mode:last-child[aria-pressed="true"]{background:#a47b29;color:#fff;}
+.huwabc-mini-mixer-backing-row--silent .huwabc-mini-mixer-mode:first-child[aria-pressed="true"]{background:#9c4d42;color:#fff;}
+.huwabc-mini-mixer--floating .huwabc-mini-mixer-header{touch-action:none;}
+
+/* Version 0.3.36 – one compact cycling M/N/S toggle, not three buttons. */
+.huwabc-mini-mixer-mode--cycle{width:40px;min-width:40px;height:27px;border:0!important;border-radius:5px;padding:0 3px;white-space:nowrap;}
+.huwabc-mini-mixer-mode--cycle[data-mode="normal"]{background:#236e5a;color:#fff;}
+.huwabc-mini-mixer-mode--cycle[data-mode="solo"]{background:#a47b29!important;color:#fff;}
+.huwabc-mini-mixer-mode--cycle[data-mode="mute"]{background:#9c4d42!important;color:#fff;}
+.huwabc-mini-mixer-row--silent .huwabc-mini-mixer-mode--cycle[data-mode="normal"]{background:#236e5a;color:#fff;}
+.huwabc-mini-mixer-row--solo .huwabc-mini-mixer-mode--cycle[data-mode="normal"]{background:#236e5a;color:#fff;}
+@media(max-width:360px){.huwabc-mini-mixer-mode--cycle{width:38px;min-width:38px;}}
+/* 0.3.37: compact three-tab deck; clickable title & independent transport. */
+.huwabc-mini-mixer-header{touch-action:none;}
+.huwabc-mini-mixer-title{display:block;flex:1 1 auto;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;background:transparent;border:0;padding:3px 1px;color:inherit;font:650 12px/1.2 system-ui,sans-serif;cursor:pointer;}
+.huwabc-mini-mixer-count{flex:none;}
+.huwabc-mini-mixer-tools{gap:3px;flex:none;align-items:center;}
+.huwabc-mini-mixer-play{background:#27745d;color:white;border:1px solid #23654f;border-radius:5px;width:27px;min-width:27px;height:27px;font:700 13px/1 system-ui,sans-serif;cursor:pointer;padding:0;}
+.huwabc-mini-mixer-play[aria-pressed="true"]{background:#a1772c;}
+.huwabc-mini-mixer--collapsed{padding-bottom:0;min-height:0;}
+.huwabc-mini-mixer--collapsed .huwabc-mini-mixer-header{border-bottom:0;border-radius:7px;}
+.huwabc-mini-mixer-content[hidden]{display:none!important;}
+.huwabc-mini-mixer-tabs{grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1.2fr);gap:3px;}
+.huwabc-mini-mixer-tab{font-size:10px;letter-spacing:-.015em;}
+.huwabc-mini-mixer-chordlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--huwabc-chord-cell-min,92px),1fr));grid-auto-rows:max-content;align-content:start;gap:3px;overflow-y:auto;max-height:220px;padding:5px 6px;overscroll-behavior:contain;}
+.huwabc-mini-mixer-chordlist[hidden]{display:none!important;}
+.huwabc-mini-mixer-chordbar{display:flex;align-items:flex-start;gap:3px;border:1px solid #dfebe3;border-radius:4px;padding:3px 2px;min-height:23px;min-width:0;}
+.huwabc-mini-mixer-barnum{flex:0 0 13px;text-align:right;padding-top:3px;font:600 9px/1 system-ui,sans-serif;color:#6e8077;}
+.huwabc-mini-mixer-chordnames{display:flex;gap:1px;flex:1 1 auto;min-width:0;align-items:center;align-content:flex-start;flex-wrap:wrap;}
+.huwabc-mini-mixer-chord{font:650 var(--huwabc-chord-font-size,10px)/1.12 system-ui,sans-serif;color:#2a6652;border-radius:3px;padding:2px 2px;white-space:nowrap;}
+.huwabc-mini-mixer-chord--active{background:#236e5a;color:#fff;outline:1px solid #17503e;}
+.huwabc-mini-mixer--floating{z-index:10100;}
+.huwabc-page-is-desk ~ .huwabc-mini-mixer--floating{z-index:10100;}
+
+/* Discreet chord +/- zoom controls */
+.huwabc-mini-mixer-info--chord{display:flex;justify-content:flex-end;gap:3px;padding:1px 6px 4px;opacity:1;}
+.huwabc-mini-mixer-zoom{width:22px;height:20px;padding:0;border:1px solid #d2e0d6;border-radius:4px;background:#f7faf7;color:#326b55;font:650 13px/1 system-ui,sans-serif;cursor:pointer;}
+.huwabc-mini-mixer-zoom:hover:not(:disabled){background:#e3efe7;}
+.huwabc-mini-mixer-zoom:disabled{opacity:.32;cursor:default;}
+
+.huwabc-mini-mixer button.huwabc-mini-mixer-chord{background:transparent;font:650 var(--huwabc-chord-font-size,10px)/1.12 system-ui,sans-serif;color:#2a6652;border-radius:3px;padding:2px 3px}.huwabc-mini-mixer button.huwabc-mini-mixer-chord--active{background:#236e5a;color:#fff}.huwabc-mini-mixer button.huwabc-mini-mixer-chord:focus-visible{outline:2px solid #17503e;outline-offset:2px}

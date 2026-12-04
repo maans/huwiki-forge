@@ -176,7 +176,7 @@ ABCWidget.prototype.draw=function(){
   this._renderFields=t?t.fields:{};
   if(this._viewError){host.appendChild(el('p','huwabc-error',this._viewError.message));return;}
   if(!t||!source){host.appendChild(el('p','huwabc-error','Ingen ABC-kilde fundet.'));return;}
-  if(this._standaloneView)this.drawViewToggle();
+  if(this._standaloneView&&!(t.fields['abc-ensemble-data']&&this._scoreView.minimal))this.drawViewToggle();
   if(this._scoreView.minimal){this.drawMinimal(t,source,renderToken);return;}
   var top=el("div","huwabc-head");
   var branding=el("div","huwabc-head-label","HUWIKI · NODEARK");
@@ -239,7 +239,7 @@ ABCWidget.prototype.draw=function(){
     if(!target)return;
     var mixer=ensureFullMiniMixer();if(!mixer)return;
     event.preventDefault();event.stopImmediatePropagation();
-    if(!mixer.isVisible())mixer.show({anchor:target});
+    if(self._pager&&self._pager.info().desk)mixer.show({anchor:target,floating:true});else if(!mixer.isVisible())mixer.show({anchor:target});mixer.collapse(false);
     mixer.togglePlayback();
   },true);
   function preparation(value){
@@ -251,7 +251,7 @@ ABCWidget.prototype.draw=function(){
     if(fullMiniMixer)return fullMiniMixer;
     if(!ABC||!accompControls)return null;
     fullMiniMixer=FloatingMixer.mount({ABC:ABC,source:working,host:host,wiki:self.wiki,title:self.title,
-      initiallyVisible:!!self._standaloneView,sidebarMixer:!!self._standaloneView,
+      initiallyVisible:!!self._standaloneView,sidebarMixer:!!self._standaloneView,onChordNavigate:function(chord){ensureCueData();require('$:/plugins/huwiki/abc/chord-navigation.js').jump(chord,visual,controller,self._pager,function(ms){pendingStart=ms;});},
       getConfig:accompControls.config,getPlaying:function(){return !!(controller&&controller.isStarted);},
       getPreparing:function(){return preparing||!!(controller&&controller.isPreparing);},
       onTogglePlayback:function(){if(controller)controller.play().catch(function(error){showStatus(error.message,true);});},
@@ -405,12 +405,12 @@ ABCWidget.prototype.draw=function(){
           if(pitches.length){pianoDetails.open=true;ensurePiano();pianoFollow.explain(pitches,I18n.language(self.wiki)==='da'?'Valgte toner':'Selected notes');if(audio.classList.contains('huwabc-playing'))floatingPiano.show(analysis&&analysis.selectableElement||event&&event.target);}
           cueStart(abcElem.startChar,analysis&&analysis.selectableElement||event&&event.target,abcElem.currentTrackMilliseconds);
           auditionNotes(abcElem.midiPitches).catch(function(e){showStatus('Nodelyd: '+e.message,true);});
-         },afterParsing:function(tune){sheetLayout.prepare(tune,self.wiki.getTiddler(self.title).fields,displayed);tune.formatting.staffsep=tabConfig.rhythm?145:90;if(tabConfig.rhythm)tune.formatting.sysstaffsep=120;tabs.notation.project(ABC,tune,tabConfig,tabView.enabled);if(tabOptions.options.length)tune.tablatures=ABC.parseOnly(displayed,{visualTranspose:instrumentView.current().semitones,tablature:tabOptions.options})[0].tablatures;},responsive:"resize",staffwidth:720,scale:layout==="kompakt"?0.88:1,jazzchords:jazzChords,format:jazzFont.formatFonts(useJazz,{stretchlast:true,gchordfont:useJazz?"PetalumaScript 20":jazzChords?"Helvetica 18 bold":"Helvetica 16"}),add_classes:true,oneSvgPerLine:true,expandToWidest:true,wrap:{minSpacing:1.5,maxSpacing:2.8,preferredMeasuresPerLine:layout==="jazz"?4:3}},sheetLayout.options(ABC,displayed,self.wiki.getTiddler(self.title).fields))));});
+         },afterParsing:function(tune){sheetLayout.prepare(tune,self.wiki.getTiddler(self.title).fields,displayed);if(t.fields['abc-ensemble-data'])require('$:/plugins/huwiki/abc/ensemble-layout.js').prepare(tune);tune.formatting.staffsep=tabConfig.rhythm?145:90;if(tabConfig.rhythm)tune.formatting.sysstaffsep=120;tabs.notation.project(ABC,tune,tabConfig,tabView.enabled);if(tabOptions.options.length)tune.tablatures=ABC.parseOnly(displayed,{visualTranspose:instrumentView.current().semitones,tablature:tabOptions.options})[0].tablatures;},responsive:"resize",staffwidth:720,scale:layout==="kompakt"?0.88:1,jazzchords:jazzChords,format:jazzFont.formatFonts(useJazz,{stretchlast:true,gchordfont:useJazz?"PetalumaScript 20":jazzChords?"Helvetica 18 bold":"Helvetica 16"}),add_classes:true,oneSvgPerLine:true,expandToWidest:true,wrap:{minSpacing:1.5,maxSpacing:2.8,preferredMeasuresPerLine:layout==="jazz"?4:3}},sheetLayout.options(ABC,displayed,self.wiki.getTiddler(self.title).fields))));});
       if(!result || !result.length){showStatus("Kunne ikke danne noder. Kontrollér ABC-teksten.",true);return null;}
       result[0]._huwabcConcertKey=ABC.parseOnly(text)[0].getKeySignature();
       var tabWarning=tabOptions.options.length?tabs.finish(result[0],tabConfig):'';
       if(tabOptions.options.length&&!tabControls.showNotes())tabs.only(into,result[0]);if(tabOptions.options.length)tabs.rhythm(into,result[0],tabConfig);
-      if(into===score&&self._pager){self._pager.layout(result[0],self.wiki.getTiddler(self.title).fields);if(self._reader)self._reader.update();}
+      if(t.fields['abc-ensemble-data'])require('$:/plugins/huwiki/abc/ensemble-layout.js').finish(result[0],into);if(into===score&&self._pager){self._pager.layout(result[0],self.wiki.getTiddler(self.title).fields);if(self._reader)self._reader.update();}
       var warnings=result[0]&&result[0].warnings;
       if(warnings&&warnings.length)showStatus("ABCJS: "+warnings.slice(0,2).join(" · "),true);
       else showStatus(tabOptions.message||tabWarning);
@@ -472,7 +472,7 @@ ABCWidget.prototype.draw=function(){
   }catch(e){showStatus((I18n.language(self.wiki)==='da'?'Site-afspiller: ':'Site player: ')+e.message,true);}},"huwabc-site-export"));
   // Player is a permanent part of the music sheet – no separate tab or "Lyt" button.
   host.appendChild(score);host.appendChild(audio);host.appendChild(quickSettings);host.appendChild(settingsPanel);host.appendChild(learn);
-  self._pager=PageView.mount(score,{instrumentView:instrumentView,wiki:self.wiki,state:self._viewState,title:self.title,audio:true,transport:function(){return audioControls;},onDesk:function(){floatingPiano.hide();}});
+  self._pager=PageView.mount(score,{fitWidth:!!t.fields['abc-ensemble-data'],instrumentView:instrumentView,wiki:self.wiki,state:self._viewState,title:self.title,audio:true,transport:function(){return audioControls;},onDesk:function(){floatingPiano.hide();}});
   // One shared musician view for stand-alone ABC scores and embedded notation.
   // Switching it changes only CSS/controls; it never recreates the score or player.
   self._reader=ReaderMode.mount({host:host,paper:score,actions:actions,title:self.title,
@@ -557,7 +557,7 @@ ABCWidget.prototype.draw=function(){
     E:function(){return openEditor("code");},
     P:function(){pianoDetails.open=!pianoDetails.open;if(pianoDetails.open)ensurePiano();else floatingPiano.hide();return true;},
     Escape:function(){if(self._pager&&self._pager.isDesk()){self._pager.setDesk(false);return true;}clearCue();return true;}
-  });
+  },{ownsTarget:function(target){return !!(fullMiniMixer&&fullMiniMixer.element.contains(target));}});
   var editor=null,textarea=null,preview=null,formInputs={};
   if(this.editing){
     editor=el("div","huwabc-editor");
@@ -699,6 +699,10 @@ ABCWidget.prototype.drawMinimal=function(tiddler,source,renderToken){
   minimalABC=ABC;var prepared=ScoreView.prepare(ABC,tools.getSource(self.wiki,self.title),current.fields,view);
   var displayed=I18n.localizedSource(prepared.source,prepared.fields,I18n.language(self.wiki));
   body.textContent='';
+  if(current.fields['abc-ensemble-data']&&!view.range&&!view.embedded&&view.view!=='follow'&&view.view!=='chords'){
+   try{self._minimalPlayer=require('$:/plugins/huwiki/abc/ensemble.js').mount(self,body,ABC,current,tools.getSource(self.wiki,self.title));if(self._minimalPlayer){self._refreshMusic=function(next,plan){if(plan.source&&!self._minimalPlayer.acceptsSource(tools.getSource(self.wiki,self.title))){self.refreshSelf();return;}self._renderFields=next.fields;};return;}}
+   catch(error){var message=el('p','huwabc-error','Partiturvalgene kunne ikke indlæses: '+error.message+' Den gemte ABC vises nedenfor.');body.appendChild(message);self.drawViewToggle();}
+  }
   self._minimalPlayer=MinimalPlayer.mount(body,{instrumentView:self._instrumentView||InstrumentView,ABC:ABC,source:displayed,fields:prepared.fields,wiki:self.wiki,audio:view.audio,showTitle:view.showTitle,
    controlsHost:self._minimalControlsHost,shortcutHost:host,paged:self._standaloneView&&!view.range&&view.view!=='follow'&&view.view!=='chords',state:self._viewState,follow:view.view==='follow'||view.view==='chords',followChordsOnly:view.view==='chords',followChords:view.chords,followChordVoice:view.chordVoice,followVoice:view.voice,followMeasures:view.measures,swing:self._viewAttributes.swing,
    sidebarMixer:self._standaloneView,mixerButton:self._standaloneView||view.mixer||!!host.closest(".huwrep-book"),mixerTitle:self.title,
@@ -724,6 +728,7 @@ ABCWidget.prototype.refresh=function(changes){
   var current=this.wiki.getTiddler(this.title),before=this._renderFields;
   var soundfont=!!(changes['$:/config/huwiki/abc/soundfont']||changes['$:/config/huwiki/abc/reserve-base']);
   var chordDefault=!!changes['$:/config/huwiki/abc/chords-style'];
+  if(current?.fields['abc-ensemble-data']&&changes[current.fields['abc-ensemble-data']]){this.refreshSelf();return true;}
   if(!changes[this.title]&&!soundfont&&!chordDefault)return false;
   if(!current||!before||!RefreshPolicy.source(current.fields)||!RefreshPolicy.source(before)||this._viewError){this.refreshSelf();return true;}
   // A saved view change is structural only when it changes this instance.

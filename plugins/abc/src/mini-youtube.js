@@ -34,28 +34,29 @@ function work(wiki,title){
  }
  return t;
 }
-exports.video=function(wiki,title){var t=work(wiki,title),f=t&&t.fields||{};return {id:id(f["repertoire-youtube"]),title:f["repertoire-youtube-title"]||f.caption||f.title||title,start:Math.max(0,parseInt(f["repertoire-youtube-start"],10)||0),workTitle:f.title||title};};
+exports.video=function(wiki,title){var t=work(wiki,title),f=t&&t.fields||{};return {note:f["repertoire-youtube-note"]||"",id:id(f["repertoire-youtube"]),title:f["repertoire-youtube-title"]||f.caption||f.title||title,start:Math.max(0,parseInt(f["repertoire-youtube-start"],10)||0),workTitle:f.title||title};};
 exports.mount=function(host,options){
- var doc=host.ownerDocument,wiki=options.wiki,frame=null,player=null,ready=false,pendingPlay=false,playing=false,generation=0,closed=false,visible=false;
+ var doc=host.ownerDocument,wiki=options.wiki,frame=null,player=null,ready=false,pendingPlay=false,playing=false,failed=false,generation=0,closed=false,visible=false;
  function el(tag,text){var n=doc.createElement(tag);if(text)n.textContent=text;return n;}
  function state(value){playing=value;if(options.onState)options.onState(value);}
  function stop(){generation++;ready=false;pendingPlay=false;if(player){try{player.destroy();}catch(ignore){}player=null;}if(frame){frame.src="about:blank";frame.remove();frame=null;}state(false);}
  function draw(resume){
-  stop();host.textContent="";
+  stop();failed=false;host.textContent="";
   var clip=exports.video(wiki,options.title);
   if(clip.id&&visible){
    frame=el("iframe");frame.className="huwabc-mini-youtube-frame";frame.title=clip.title+" · YouTube";
-   frame.src="https://www.youtube-nocookie.com/embed/"+clip.id+"?enablejsapi=1&autoplay=0&playsinline=1&rel=0&origin="+encodeURIComponent(doc.defaultView.location&&doc.defaultView.location.origin||"")+"&start="+Math.floor(resume?resume.time:clip.start);
+   frame.src="https://www.youtube-nocookie.com/embed/"+clip.id+"?enablejsapi=1&autoplay=0&playsinline=1&rel=0"+(/^https?:$/.test(doc.defaultView.location.protocol)?"&origin="+encodeURIComponent(doc.defaultView.location.origin):"")+"&start="+Math.floor(resume?resume.time:clip.start);
    frame.style.cssText="width:100%;aspect-ratio:16/9;min-height:200px;border:0";
    frame.setAttribute("allow","autoplay; encrypted-media; picture-in-picture; fullscreen");frame.setAttribute("allowfullscreen","");frame.setAttribute("referrerpolicy","strict-origin-when-cross-origin");host.appendChild(frame);
    var token=generation,target=frame;
    loadApi(doc).then(function(YT){
     if(closed||!visible||token!==generation)return;
-    player=new YT.Player(target,{events:{onReady:function(){if(token!==generation)return;ready=true;if(resume&&resume.time>0&&player.seekTo)player.seekTo(resume.time,true);if(pendingPlay){pendingPlay=false;player.playVideo();}},onStateChange:function(event){if(token!==generation)return;if(event.data===1&&options.onPlay)options.onPlay();state(event.data===1||event.data===3);},onError:function(){if(token!==generation)return;state(false);host.appendChild(el("p","Videoen kan ikke afspilles her. Brug linket til YouTube."));}}});
+    player=new YT.Player(target,{events:{onReady:function(){if(token!==generation)return;ready=true;if(resume&&resume.time>0&&player.seekTo)player.seekTo(resume.time,true);if(pendingPlay){pendingPlay=false;player.playVideo();}},onStateChange:function(event){if(token!==generation)return;if(event.data===1&&options.onPlay)options.onPlay();state(event.data===1||event.data===3);},onError:function(event){if(token!==generation)return;failed=true;pendingPlay=false;state(false);host.appendChild(el("p",event&&event.data===153?"YouTube kræver en webadresse. Åbn wikiens webudgave eller brug Åbn på YouTube.":"Videoen kan ikke afspilles her. Brug Åbn på YouTube eller vælg en anden video."));}}});
    }).catch(function(error){if(!closed&&token===generation)host.appendChild(el("p",error.message));});
    var link=el("a","Åbn på YouTube ↗");link.href="https://www.youtube.com/watch?v="+clip.id;link.target="_blank";link.rel="noopener noreferrer";host.appendChild(link);
   }else if(!clip.id)host.appendChild(el("p","Der er endnu ikke knyttet en YouTube-video til dette nummer."));
   if(resume&&resume.playing){pendingPlay=true;state(true);}
+
   var edit=el("details"),summary=el("summary",clip.id?"Skift YouTube-video":"Tilføj YouTube-video");edit.appendChild(summary);
   var input=el("input");input.type="url";input.placeholder="https://www.youtube.com/watch?v=…";input.setAttribute("aria-label","YouTube-link til nummeret");input.style.cssText="width:100%;box-sizing:border-box";
   if(clip.id)input.value="https://www.youtube.com/watch?v="+clip.id;
@@ -74,7 +75,7 @@ exports.mount=function(host,options){
   try{if(player&&player.getCurrentTime)time=Number(player.getCurrentTime())||time;}catch(ignore){}
   return {time:Math.max(0,time),playing:playing||pendingPlay};
  }
- return {checkpoint:checkpoint,restoreAfterMove:function(resume){if(!closed&&visible&&resume)draw(resume);},show:function(){if(closed)return;visible=true;if(!frame)draw();},hide:function(){visible=false;stop();},isPlaying:function(){return playing||pendingPlay;},toggle:function(){if(closed||!visible)return false;if(!ready){pendingPlay=!pendingPlay;state(pendingPlay);return true;}var pause=playing;state(!pause);if(pause)player.pauseVideo();else player.playVideo();return true;},stop:stop,refresh:function(){if(visible&&!closed)draw();},destroy:function(){closed=true;stop();host.textContent="";}};
+ return {checkpoint:checkpoint,restoreAfterMove:function(resume){if(!closed&&visible&&resume)draw(resume);},show:function(){if(closed)return;visible=true;if(!frame)draw();},hide:function(){visible=false;stop();},isPlaying:function(){return playing||pendingPlay;},toggle:function(){if(closed||!visible||failed){pendingPlay=false;state(false);return false;}if(!ready){pendingPlay=!pendingPlay;state(pendingPlay);return true;}var pause=playing;state(!pause);if(pause)player.pauseVideo();else player.playVideo();return true;},stop:stop,refresh:function(){if(visible&&!closed)draw();},destroy:function(){closed=true;stop();failed=false;host.textContent="";}};
 };
 exports.id=id;
 })();

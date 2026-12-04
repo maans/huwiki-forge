@@ -235,7 +235,7 @@ exports.mount=function(host,options){
  function ensureMiniMixer(){
   if(miniMixer)return miniMixer;
   miniMixer=FloatingMixer.mount({ABC:ABC,source:source,host:box,wiki:options.wiki,title:options.mixerTitle,
-   anchor:mixerButton,initialFloating:!options.sidebarMixer,initiallyVisible:false,
+   onChordNavigate:function(chord){ensureCueData();require('$:/plugins/huwiki/abc/chord-navigation.js').jump(chord,visual,controller,pager,function(ms){pendingStart=ms;});},anchor:mixerButton,initialFloating:!options.sidebarMixer,initiallyVisible:false,
    getConfig:function(){return config;},onVisibilityChange:mixerVisibility,
    onTogglePlayback:function(){if(controller)controller.play().catch(failure);},
    onTransportState:function(value,video){if(playButton){playButton.classList.toggle('abcjs-pushed',value);playButton.setAttribute('aria-pressed',String(value));playButton.title=(value?'Pause':'Afspil')+(video?' · YouTube':'');}},getPlaying:function(){return !!(controller&&controller.isStarted);},
@@ -401,7 +401,7 @@ exports.mount=function(host,options){
     Stand:function(){if(!pager)return false;pager.setDesk(!pager.isDesk());return true;},
     PageDown:function(){return pager?pager.next():false;},PageUp:function(){return pager?pager.previous():false;},
     Escape:function(){if(pager&&pager.isDesk()){pager.setDesk(false);return true;}return stopAndReset();}
-   });
+   },{ownsTarget:function(target){return !!(miniMixer&&miniMixer.element.contains(target));}});
    shortcutHost.addEventListener('pointerdown',activateByPointer,true);
   }catch(error){failure(error);}
  }
