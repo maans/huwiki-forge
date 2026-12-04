@@ -28,6 +28,10 @@ function choice(doc,id,label){
  var o=el(doc,"option","",label);o.value=id;return o;
 }
 function notationSignature(views){return JSON.stringify(views.map(function(v){return [v.role,v.label,v.sourceTitle,v.pdf,v.video||null];}));}
+function printDisplayedScore(book){
+ if(book._score&&book._score.openPrintPreview&&book._score.openPrintPreview())return;
+ if(book._win&&book._win.alert)book._win.alert('Noderne er ikke klar til udskrift endnu. Prøv igen, når noderne er indlæst.');
+}
 function icon(doc,label,glyph,action,css){
  var b=btn(doc,glyph,action,css);b.title=label;b.setAttribute("aria-label",label);return b;
 }
@@ -520,8 +524,7 @@ Book.prototype.draw=function(){
  printActions.insertBefore(btn(doc,"Udskriv de viste noder",function(){
   printMenu.open=false;
   if(self._selectedNotation&&self._selectedNotation.pdf){var a=host.querySelector("a.huwrep-book-pdf-link");if(a)a.click();return;}
-  var actions=self._score&&self._score.host&&self._score.host.querySelectorAll(".huwabc-actions button");
-  var print=Array.from(actions||[]).find(function(b){return /PDF.*Udskriv|PDF.*Print/.test(b.textContent);});if(print)print.click();
+  printDisplayedScore(self);
  }),printActions.firstChild);
  printMenu.appendChild(printActions);settingsBody.appendChild(printMenu);
  if(!this.pieceTitle&&wiki.getTiddler("$:/plugins/huwiki/site-publisher"))settingsBody.appendChild(btn(doc,"Udgiv site",function(){
@@ -628,7 +631,7 @@ Book.prototype.draw=function(){
  var ensemble=notation.abc&&wiki.getTiddler(notation.sourceTitle||source.fields.title);
  if(ensemble&&ensemble.fields["abc-ensemble-data"]){
   this._selectedNotation=notation;this._performance=null;
-  printMenu.hidden=true;mode.hidden=true;this._displayMode.hidden=true;
+  mode.hidden=true;this._displayMode.hidden=true;
   var Score=require("$:/plugins/huwiki/abc/score-widget.js")["huwiki-abc"];
   var scoreHost=el(doc,"div","huwrep-book-score");stage.appendChild(scoreHost);
   this._score=new Score({type:"huwiki-abc",attributes:{tiddler:{type:"string",value:ensemble.fields.title},view:{type:"string",value:"minimal"}}},{wiki:wiki,parentWidget:this,document:doc});
@@ -655,8 +658,7 @@ Book.prototype.draw=function(){
   self._notationControls=(self._instrumentView||require("$:/plugins/huwiki/abc/instrument-view.js")).mount(noteBody,{wiki:wiki,key:noteFields["abc-key"]||(/^K:\s*(.+)$/m.exec(noteFields["abc-source"]||"")||[])[1]});
   noteBody.appendChild(el(doc,'small','huwrep-muted',this.pieceTitle?'Kun dette nummer.':'Kun dette nummer i sættet.'));
   noteBody.appendChild(btn(doc,"Udskriv de viste noder",function(){
-   var actions=self._score&&self._score.host&&self._score.host.querySelectorAll(".huwabc-actions button");
-   var print=Array.from(actions||[]).find(function(b){return /PDF.*Udskriv|PDF.*Print/.test(b.textContent);});if(print)print.click();
+   printDisplayedScore(self);
   }));
  }else{
   noteBody.appendChild(el(doc,"p","huwrep-muted","Originale PDF-noder kan ikke ændres med capo, toneart eller tabulatur."));
@@ -798,4 +800,3 @@ Book.prototype._onKeyDown=function(event){
 };
 exports["huwiki-repertoire-book"]=Book;
 })();
-

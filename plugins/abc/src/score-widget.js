@@ -106,6 +106,13 @@ function prepareEditorHandoff(widget){
 }
 function ABCWidget(parseTreeNode,options){this.initialise(parseTreeNode,options);}
 ABCWidget.prototype=new Widget();
+// Nodebooks call the active renderer directly, including compact readers that
+// deliberately have no Advanced action buttons in their DOM.
+ABCWidget.prototype.openPrintPreview=function(){
+ if(this._minimalPlayer&&this._minimalPlayer.openPrintPreview)return this._minimalPlayer.openPrintPreview();
+ var pager=this._minimalPlayer&&this._minimalPlayer.pager||this._pager;
+ return pager?pager.openPrintPreview(jazzFont.css()):false;
+};
 ABCWidget.prototype.openMiniMixer=function(anchor){
  if(this._minimalPlayer&&this._minimalPlayer.openMixer)return this._minimalPlayer.openMixer(anchor);
  return this._showMiniMixer?this._showMiniMixer(anchor):false;
@@ -750,4 +757,3 @@ ABCWidget.prototype.refresh=function(changes){
 exports["huwiki-abc"]=ABCWidget;
 exports.prepareEditorHandoff=prepareEditorHandoff;
 })();
-

@@ -38,5 +38,5 @@ exports.mount=function(widget,body,ABC,tiddler,source){
  const unbind=Shortcuts.register(body,{Space:()=>{session.togglePlayback();return true;},Escape:()=>{if(session.isDesk())session.toggleDesk();else session.stop();return true;},Stand:()=>session.toggleDesk(),PageDown:()=>session.nextPage(1),PageUp:()=>session.nextPage(-1),Home:()=>session.firstPage()},{ownsTarget:target=>session.ownsTarget(target)});
  const observer=new MutationObserver(()=>{if(!body.isConnected)destroy();});observer.observe(body.ownerDocument.body,{childList:true,subtree:true});
  function destroy(){if(disposed)return;disposed=true;observer.disconnect();unbind();Playback.unregister(owner);session.destroy();}
- return {acceptsSource:value=>value===expectedSource,destroy,openMixer:session.openMixer,update:()=>{},updateConfig:()=>{},session,source:E.generate(current,{mode:'written'})};
+ return {acceptsSource:value=>value===expectedSource,destroy,openMixer:session.openMixer,openPrintPreview:session.openPrintPreview,update:()=>{},updateConfig:()=>{},session,source:E.generate(current,{mode:'written'})};
 };
