@@ -360,3 +360,18 @@ body:has(.huwrep-note-settings[open]) .huwabc-mini-mixer{visibility:hidden}
 /* Printing is a sibling of Fullscreen, not a nested scrolling popover. */
 .huwrep-compact-header > .huwrep-print-score{order:6;flex:none;white-space:nowrap;min-height:36px;padding:4px 10px}
 .huwrep-session-settings-body{max-width:calc(100vw - 24px)}
+
+/* The shared ABC reader adds wrappers between the book and its sized viewport.
+   Carry the fullscreen flex height through each wrapper so size containment
+   cannot collapse the notation viewport to zero. */
+@media screen {
+ .huwrep-book-fullscreen .huwabc-minimal-content.huwabc-score-reader,
+ .huwrep-book-fullscreen .huwabc-score-reader > .huwabc-generic-notes,
+ .huwrep-book-fullscreen .huwabc-score-reader > .huwabc-generic-notes > .huwabc-minimal-player {
+  display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0;
+ }
+ .huwrep-book-fullscreen .huwabc-score-reader > .huwabc-generic-notes > .huwabc-minimal-player {margin:0}
+ .huwrep-session.huwrep-book-fullscreen .huwabc-score-reader .huwabc-page-shell {height:auto}
+ .huwrep-book-fullscreen .huwabc-score-reader > .huwabc-ensemble-toolbar,
+ .huwrep-book-fullscreen .huwabc-score-reader > [role="status"] {flex:0 0 auto}
+}

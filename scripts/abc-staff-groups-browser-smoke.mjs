@@ -47,6 +47,18 @@ try{
  book=await mount(sf);await geometry('#group-test .bb-notes',17,1);panel=await sfOptions(book);await panel.getByLabel('Stemme eller gruppe',{exact:true}).selectOption('saxes');await panel.getByLabel('Rytmegruppe',{exact:true}).selectOption('off');await geometry('#group-test .bb-notes',5,1);await preview(5,1);
  panel=await sfOptions(book);grouping=panel.locator('.huwabc-staff-groups');if(!await grouping.evaluate(n=>n.open))await grouping.locator('summary').first().click();await grouping.getByRole('button',{name:'Brug kildens gruppering',exact:true}).click();
  book=await mount('Alone Together');await common(book);await geometry('#group-test .huwabc-page',9,3,1);const aloneRaw=await page.evaluate(()=>$tw.wiki.getTiddler('Alone Together').fields['abc-source']);
+ // A nonzero SVG does not prove that the containing, clipped viewport is visible.
+ // Exercise the actual book fullscreen surface, including automatic control hiding.
+ for(const viewport of [{width:1180,height:850},{width:768,height:1024}]){
+  await page.setViewportSize(viewport);await page.evaluate(()=>groupBook.setFullscreen(true,false));
+  await page.waitForFunction(()=>document.querySelector('#group-test .huwabc-page-viewport').getBoundingClientRect().height>200);
+  await page.waitForFunction(()=>document.querySelector('#group-test .huwabc-ensemble-controls').classList.contains('bb-controls-hidden'));
+  assert.ok(await book.locator('.huwabc-page-viewport').evaluate(n=>n.getBoundingClientRect().height)>200,'fullscreen notation stays visible after toolbar hides');
+  await page.evaluate(()=>groupBook.setFullscreen(false));
+  assert.ok(await book.locator('.huwabc-page-viewport').evaluate(n=>n.getBoundingClientRect().height)>100,'normal book notation stays visible');
+ }
+ await page.setViewportSize({width:1180,height:850});
+
  panel=await sfOptions(book);grouping=panel.locator('.huwabc-staff-groups');await grouping.locator('summary').first().click();rows=grouping.locator('.huwabc-staff-group-row');assert.equal(await rows.count(),3);assert.equal(await rows.first().locator('.huwabc-group-instruments input').count(),8);
  await grouping.getByRole('button',{name:'+ Tilføj gruppe',exact:true}).click();added=rows.last();await added.getByLabel('Gruppenavn',{exact:true}).fill('Blæsere');await added.locator('.huwabc-group-instruments summary').click();for(let i=0;i<5;i++)await added.locator('.huwabc-group-instruments input').nth(i).check();await added.locator('.huwabc-group-instruments summary').click();await added.getByLabel('Gennemgående taktstreger',{exact:true}).check();
  await grouping.getByRole('button',{name:'Gem gruppering',exact:true}).click();await geometry('#group-test .huwabc-page',9,2,1);await preview(9,2,1);assert.equal(await page.evaluate(()=>$tw.wiki.getTiddler('Alone Together').fields['abc-source']),aloneRaw);
