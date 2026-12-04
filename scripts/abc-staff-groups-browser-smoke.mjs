@@ -10,6 +10,8 @@ try{
  page=await browser.newPage({viewport:{width:1180,height:850}});page.setDefaultTimeout(45000);
  await page.route('**/*',r=>r.request().url().startsWith(origin)||r.request().url().startsWith('blob:')?r.continue():r.abort());
  await page.goto(origin+'/wiki/bjarke/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.$tw&&$tw.rootWidget);
+ // This test mounts a book outside the story tree; forward the normal wiki refresh event.
+ await page.evaluate(()=>$tw.wiki.addEventListener('change',changes=>{if(window.groupBook&&groupBook.host.isConnected)groupBook.refresh(changes);}));
  async function mount(title){
   await page.evaluate(title=>{
    if(window.groupBook){groupBook.disposeScore();groupBook.host.parentElement.remove();}
