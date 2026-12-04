@@ -9,7 +9,7 @@
         "name": "ABC Musik",
         "description": "ABC Musik · fælles søgbart nodebibliotek, leadsheets, originale nodearkiver, afspilning og import",
         "author": "HUWiki",
-        "version": "0.3.83",
+        "version": "0.3.84",
         "plugin-type": "plugin",
         "stability": "experimental",
         "license": "MIT",
