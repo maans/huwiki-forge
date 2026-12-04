@@ -50,7 +50,10 @@ try{
     for(let i=0;i<staves.length-1;i++){
      const part=i%voices;if(part===voices-1)continue;
      const y=(staves[i].y+staves[i].height+staves[i+1].y)/2;
-     const joined=bars.some(b=>b.y+.5<y&&b.y+b.height-.5>y);
+     // Inspect internal measure bars; the renderer draws system-edge lines separately.
+     const left=Math.max(staves[i].x,staves[i+1].x)+40,right=Math.min(staves[i].x+staves[i].width,staves[i+1].x+staves[i+1].width)-4;
+     const crossing=bars.filter(b=>b.x>left&&b.x<right&&b.y+.5<y&&b.y+b.height-.5>y);
+     const joined=crossing.length>0;
      const expected=voices===5||voices===17&&[0,1,2,3,5,6,7,9,10,11].includes(part);
      rows.push({part,joined,expected});
     }
@@ -90,7 +93,8 @@ try{
      for(let si=0;si<staves.length-1;si++){
       if(![0,1,2,3,5,6,7,9,10,11].includes(si%17))continue;
       const middle=(staves[si].y+staves[si].height+staves[si+1].y)/2;
-      const b=barPaths.find(b=>b.y+.5<middle&&b.y+b.height-.5>middle);if(!b)throw Error('Missing wind section barline');
+      const left=Math.max(staves[si].x,staves[si+1].x)+40,right=Math.min(staves[si].x+staves[si].width,staves[si+1].x+staves[si+1].width)-4;
+      const b=barPaths.find(b=>b.x>left&&b.x<right&&b.y+.5<middle&&b.y+b.height-.5>middle);if(!b)throw Error('Missing wind section barline');
       const px=x+(b.x+b.width/2-vb.x)*w/vb.width,py=y+(middle-vb.y)*w/vb.width;
       const data=ctx.getImageData(Math.round(px)-2,Math.round(py)-1,5,3).data;let dark=0;
       for(let p=0;p<data.length;p+=4)if(data[p]<215&&data[p+1]<215&&data[p+2]<215)dark++;
