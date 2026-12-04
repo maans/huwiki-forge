@@ -32,8 +32,11 @@ test('group controls save a separate field and restore the original grouping',()
  doc.body.appendChild(host);G.mount(host,{wiki,title:'Tune'});
  const inputs=host.querySelectorAll('input'),groups=inputs.filter(n=>n.type==='text');assert.equal(groups.length,4);
  groups[0].value='Blæsere';groups[0].dispatch('change');groups[1].value='Blæsere';groups[1].dispatch('change');
+ const checks=inputs.filter(n=>n.type==='checkbox');checks[0].checked=false;checks[0].dispatch('change');checks[1].checked=false;checks[1].dispatch('change');
+ assert.equal(checks[2].checked,false);assert.equal(checks[3].checked,false,'both switches apply to the entire named group');
  host.querySelectorAll('button').find(n=>n.textContent==='Gem gruppering').click();
  assert.equal(fields['abc-source'],source);assert.equal(JSON.parse(fields[G.FIELD]).assignments['1'],'Blæsere');
+ assert.deepEqual(JSON.parse(fields[G.FIELD]).groups['Blæsere'],{bracket:false,barlines:false});
  host.querySelectorAll('button').find(n=>n.textContent==='Brug kildens gruppering').click();assert.equal(fields[G.FIELD],undefined);assert.equal(groups[0].value,'Gruppe 1');
 });
 test('layout-only grouping changes invalidate the score without changing source or audio',()=>{

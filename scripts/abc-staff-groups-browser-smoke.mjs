@@ -39,7 +39,7 @@ try{
  for(let i=0;i<17;i++)await inputs.nth(i).fill('A');await inputs.last().blur();await grouping.getByRole('button',{name:'Gem gruppering',exact:true}).click();
  await geometry('#group-test .bb-notes',17,1);await preview(17,1);assert.equal(await page.evaluate(title=>$tw.wiki.getTiddler(title).fields['abc-source'],sf),sfRaw);
  book=await mount(sf);await geometry('#group-test .bb-notes',17,1);panel=await sfOptions(book);await panel.getByLabel('Stemme eller gruppe',{exact:true}).selectOption('saxes');await panel.getByLabel('Rytmegruppe',{exact:true}).selectOption('off');await geometry('#group-test .bb-notes',5,1);await preview(5,1);
- grouping=panel.locator('.huwabc-staff-groups');await grouping.locator('summary').click();await grouping.getByRole('button',{name:'Brug kildens gruppering',exact:true}).click();book=await mount(sf);await geometry('#group-test .bb-notes',17,4);
+ panel=await sfOptions(book);grouping=panel.locator('.huwabc-staff-groups');if(!await grouping.evaluate(n=>n.open))await grouping.locator('summary').click();await grouping.getByRole('button',{name:'Brug kildens gruppering',exact:true}).click();book=await mount(sf);await geometry('#group-test .bb-notes',17,4);
  book=await mount('Alone Together');await geometry('#group-test .huwabc-page',9,3,1);const aloneRaw=await page.evaluate(()=>$tw.wiki.getTiddler('Alone Together').fields['abc-source']);
  await page.evaluate(()=>groupBook._score.openMiniMixer());const mixer=page.locator('.huwabc-mini-mixer:visible').last();await mixer.getByRole('tab',{name:'Stemmer',exact:true}).click();
  grouping=mixer.locator('.huwabc-staff-groups');await grouping.locator('summary').click();inputs=grouping.locator('input[type=text]');assert.equal(await inputs.count(),8);
