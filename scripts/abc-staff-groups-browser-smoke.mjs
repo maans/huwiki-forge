@@ -60,7 +60,7 @@ try{
  await page.setViewportSize({width:1180,height:850});
  await page.evaluate(()=>groupBook._score._minimalPlayer.openMixer());
  const mini=page.locator('.huwabc-mini-mixer--floating');await mini.waitFor();
- assert.equal(await mini.locator('.huwabc-mini-mixer-list').evaluate(n=>n.firstElementChild.classList.contains('huwabc-staff-groups')),true);
+ assert.equal(await mini.locator('.huwabc-mini-mixer-list:not(.huwabc-mini-mixer-backing)').evaluate(n=>n.firstElementChild.classList.contains('huwabc-staff-groups')),true);
  await mini.locator('.huwabc-staff-groups > summary').click();assert.equal(await mini.locator('.huwabc-staff-group-row').count(),3);
  assert.ok(await mini.locator('.huwabc-staff-group-row').first().evaluate(n=>{const a=n.getBoundingClientRect(),b=n.closest('.huwabc-mini-mixer').getBoundingClientRect();return a.top>=b.top&&a.bottom<=b.bottom;}),'first group is inside mixer viewport');
  await mini.evaluate(n=>n.style.height='500px');
