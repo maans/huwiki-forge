@@ -45,3 +45,14 @@ test('flat, bracketed and joined ABC headers preserve saved notes and native edi
   assert.equal(reconciled,edited?1:0);assert.equal(result.acceptsSource(saved),true);result.destroy();
  }
 });
+
+test('native edits still address the correct instrument after groups reorder the score',()=>{
+ const D={};runInNewContext(code('ensemble-edit.js'),{exports:D});
+ const makePart=(id,midi,step)=>({id,name:id,section:'trumpets',clef:'treble',key:'C',shift:0,program:56,measures:Array.from({length:68},(_,i)=>({number:i+1,chords:[],events:[{kind:'note',beat:0,duration:4,midi,step,octave:4,alter:0,annotations:[],effects:[]}]}))});
+ const input={title:'Edit order',profile:'san-francisco-68-v1',parts:[makePart('TP1',60,'C'),makePart('TP2',64,'E')],rehearsals:{}};
+ const baseline=E.generate(input,{mode:'written'}).replace(/^%%score .*$/m,'%%score [TP2 | TP1]');
+ const edited=baseline.replace('C4','D4');assert.notEqual(edited,baseline);
+ const result=D.update(ABC,E,input,{selection:'all',mode:'written'},edited,baseline);
+ assert.equal(result.score.parts[0].measures[0].events[0].midi,62);assert.equal(result.score.parts[1].measures[0].events[0].midi,64);
+ assert.deepEqual(JSON.parse(JSON.stringify(result.changes)),[{part:'TP1',measure:1}]);
+});
