@@ -69,7 +69,7 @@ test('set PDF follows each entry’s capo/key/TAB instead of copying the open re
   const sources=JSON.parse(f.wiki.getTiddler(result.summary).fields['repertoire-publication-sources']);
   assert.deepEqual(sources.Song.notation,state);
   assert.deepEqual(sources['Another ABC'].notation,{id,capo:null,tab:null,transpose:0});
-  assert.match(f.wiki.getTiddler(result.summary).fields.text,/Capo 3/);
+  assert.doesNotMatch(f.wiki.getTiddler(result.summary).fields.text,/Nodeindstillinger|Capo 3|klingende noder/);
   assert.deepEqual(state,{id,capo:3,tab:'guitar',transpose:2});
   f.printing.open(f.wiki,f.set,widget,{scores:true,instrumentId:'c'});
   assert.equal(events[1].paramObject.instrumentId,'c');

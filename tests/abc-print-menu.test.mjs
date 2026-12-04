@@ -18,3 +18,14 @@ test('ordinary compact and full readers print their existing pager',()=>{
 test('printing before a score is ready reports false',()=>{
  assert.equal(print.call({}),false);assert.equal(print.call({_minimalPlayer:{pager:null}}),false);
 });
+
+test('PDF pages contain folios without technical notation, capo or TAB status',async()=>{
+ const drawn=[],pdf={};
+ const canvas={getContext:()=>({fillRect(){},fillText:text=>drawn.push(text)}),toDataURL:()=> 'data:image/jpeg;base64,AA=='};
+ runInNewContext(readFileSync(new URL('../plugins/abc/src/print-export.js',import.meta.url),'utf8'),{
+  exports:pdf,document:{createElement:()=>canvas},atob:s=>Buffer.from(s,'base64').toString('binary')
+ });
+ await pdf.renderImages([{querySelector:()=>({style:{},querySelectorAll:()=>[]})}],{width:210,height:297,margin:14},
+  'C · klingende noder · Noder: A · Klinger: A · Capo fra · Tab fra','',5);
+ assert.deepEqual(drawn,['6']);
+});

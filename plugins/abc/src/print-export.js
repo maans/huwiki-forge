@@ -101,8 +101,6 @@ async function renderImages(pages,geom,label,extraCss,pageOffset){
    var drawnHeight=bodyWidthPx*vb.height/vb.width;
    var image=await toSvgImage(svg,document,extraCss);ctx.drawImage(image,x,y,bodyWidthPx,drawnHeight);y+=drawnHeight;
   }
-  ctx.fillStyle='#666';ctx.font=Math.round(8*pxPerMm*.352778)+'px sans-serif';
-  if(label){ctx.textAlign='right';ctx.fillText(label,width-8*pxPerMm,5.8*pxPerMm);}
   ctx.fillStyle='#777';ctx.font=Math.round(9*pxPerMm*.352778)+'px sans-serif';ctx.textAlign='right';ctx.fillText(String((Number(pageOffset)||0)+i+1),width-8*pxPerMm,height-4.7*pxPerMm);
   var jpg=canvas.toDataURL('image/jpeg',.89),bytes=base64Bytes(jpg.substring(jpg.indexOf(',')+1));
   images.push({bytes:bytes,width:width,height:height});
@@ -163,7 +161,7 @@ function open(options){
    var geom=prepared.geom||options.geom;pages=prepared.pages||options.pages;
    if(!pages||!pages.length)throw Error(text('Ingen sider at udskrive.','No pages to print.',lang));
    style.textContent=css(geom,options.css);
-   pages.forEach(function(p){p.hidden=false;if(options.instrumentLabel){var mark=el(d,'div','huwabc-print-instrument',options.instrumentLabel);p.appendChild(mark);}list.appendChild(p);});
+   pages.forEach(function(p){p.hidden=false;list.appendChild(p);});
    status.textContent=text('Forbereder PDF …','Preparing PDF …',lang);
    var blob=prepared.blob||await makePdf(pages,geom,options.instrumentLabel,options.css);if(finished)return;
    file=new File([blob],filename,{type:'application/pdf'});

@@ -57,12 +57,11 @@ function open(wiki,setlistTitle,widget,options){
  if(missing.length)return {error:"Sættets PDF kan ikke dannes, fordi der mangler noder eller tekst til: "+missing.map(function(e){return e.shortTitle;}).join(", ")+". Ingen numre er udeladt."};
  var prefix=ROOT+encodeURIComponent(setlistTitle)+"/"+(site?"site":scores?"nodebog":"saetliste")+"/"+instrumentId+"/";
  var summaryTitle=prefix+"summary",orderTitle=prefix+"order";
- var lines=["! "+clean(orchName)+" · "+clean(setName)+"\n",(scores&&!site?"''Nodebog · "+(!options.instrumentId||options.instrumentId==='current'?'hvert nummers nodeindstillinger':instrumentName)+"''\n":""),"''"+entries.length+" numre''\n"];
+ var lines=["! "+clean(orchName)+" · "+clean(setName)+"\n",(scores&&!site?"''Nodebog''\n":""),"''"+entries.length+" numre''\n"];
  entries.forEach(function(e){
   lines.push("\n!! "+(site?wikiLink(e.number,e.shortTitle,e.title):e.number+". "+clean(e.shortTitle))+"\n");
   var a=e.agreement;
   if(e.source)add(lines,"Udskriftsudgave",e.source.label+(e.source.format==="pdf"&&instrumentId!=="c"?" · original PDF, uden transponering":""));
-  if(e.source&&e.source.notation&&instrument&&instrument.create)add(lines,'Nodeindstillinger',instrument.create(e.source.notation).printLabel(wiki));
   if(a.key||a.tempo)lines.push("''"+[a.key?"Klingende toneart: "+clean(a.key):"",a.tempo?"Tempo: "+clean(a.tempo):""].filter(Boolean).join(" · ")+"''\n");
   add(lines,"Form",a.form);add(lines,"Instrumentering",a.instrumentation);add(lines,"Indsatser og tegn",a.cues);
  });
