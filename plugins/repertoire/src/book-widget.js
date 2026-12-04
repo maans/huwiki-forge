@@ -63,6 +63,7 @@ function prefersFrameSeparatedEdit(win){
 function Book(parseTreeNode,options){this.initialise(parseTreeNode,options);}
 Book.prototype=new Widget();
 Book.prototype.disposeScore=function(){
+ if(this._dismissPopups){this._dismissPopups();this._dismissPopups=null;}
  this._mixerToken=(this._mixerToken||0)+1;
  if(this._notationControls){this._notationControls.destroy();this._notationControls=null;}
  if(this._videoMixer){this._videoMixer.destroy();this._videoMixer=null;}
@@ -599,6 +600,11 @@ Book.prototype.draw=function(){
   if(!listBox.hidden)search.focus();
  });
  listToggle.setAttribute("aria-expanded","false");if(all.length>1)toolbar.insertBefore(listToggle,settings);
+ this._dismissPopups=require("$:/plugins/huwiki/abc/popup-behavior.js").bind(host,{
+  detailsSelector:".huwrep-session-settings[open],.huwrep-note-settings[open]",
+  onPointer:function(target){if(!listBox.contains(target)&&!listToggle.contains(target)){listBox.hidden=true;listToggle.setAttribute("aria-expanded","false");}}
+ });
+
  var title=el(doc,"div","huwrep-book-list-heading");
  title.appendChild(el(doc,"strong","","Numre i sætlisten"));
  title.appendChild(btn(doc,"Luk ×",function(){

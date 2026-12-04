@@ -540,10 +540,11 @@ module-type: library
       if(changes&&(changes[musicTitle]||changes[MiniYoutube.video(wiki,musicTitle).workTitle])){youtube.refresh();play.disabled=selectedTab==='youtube'?!MiniYoutube.video(wiki,musicTitle).id:!!options.videoOnly;}
     }
     function onResize(){if (floating) clamp();else if(visibleRequested&&!sidebarVisible())layout(true);else syncVisibility();}
+    var dismissPopups=require('$:/plugins/huwiki/abc/popup-behavior.js').bind(panel,{scrollHost:options.host,onOutside:function(){if(isVisible())hide();}});
     function destroy() {
       if (closed) return;
       endDrag();positions.set(doc,{floating:floating,x:x,y:y});
-      closed=true;youtube.destroy();if (panel.parentNode) panel.parentNode.removeChild(panel);
+      closed=true;dismissPopups();youtube.destroy();if (panel.parentNode) panel.parentNode.removeChild(panel);
       win.removeEventListener('resize',onResize);
       doc.removeEventListener('fullscreenchange',onFullscreenChange);
       doc.removeEventListener('webkitfullscreenchange',onFullscreenChange);

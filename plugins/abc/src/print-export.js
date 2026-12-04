@@ -149,6 +149,10 @@ function open(options){
  function close(){if(finished)return;finished=true;body.classList.remove('huwabc-printing');body.style.overflow=oldOverflow;overlay.remove();style.remove();if(url)URL.revokeObjectURL(url);cleanups.forEach(function(f){f();});d.removeEventListener('keydown',esc,true);if(current&&current.close===close)current=null;try{if(oldFocus&&oldFocus.isConnected)oldFocus.focus({preventScroll:true});}catch(ignore){}}
  function esc(ev){if(ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();close();}}
  closeButton.addEventListener('click',close);d.addEventListener('keydown',esc,true);
+ var dismissMenus=require('$:/plugins/huwiki/abc/popup-behavior.js').bind(overlay);cleanups.push(dismissMenus);
+ function backdrop(event){if(event.target===overlay||event.target===list)close();}
+ overlay.addEventListener('click',backdrop);
+
  function doShare(){if(!file||!nav.share)return;more.open=false;Promise.resolve(nav.share({files:[file],title:options.title||'HUWiki ABC'})).catch(function(e){if(e.name!=='AbortError')status.textContent=text('Deling mislykkedes: ','Sharing failed: ',lang)+e.message;});}
  primary.addEventListener('click',function(){if(sharePrimary){doShare();return;}try{(d.defaultView||window).print();}catch(e){status.textContent=text('Udskrivning er blokeret: ','Print blocked: ',lang)+e.message;}});share.addEventListener('click',doShare);
  async function prepare(){

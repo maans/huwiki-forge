@@ -66,7 +66,18 @@ try{
  await mini.evaluate(n=>n.style.height='500px');
  await mini.locator('.huwabc-mini-mixer-title').click();assert.ok(await mini.evaluate(n=>n.getBoundingClientRect().height)<70,'resized mixer collapses to header');
  await mini.locator('.huwabc-mini-mixer-title').click();assert.ok(await mini.evaluate(n=>n.getBoundingClientRect().height)>=499,'expanded mixer restores resized height');
- await mini.getByRole('button',{name:'Skjul mixeren',exact:true}).click();
+ 
+ // Clicking outside dismisses the floating window without stopping its owner.
+ await book.locator('.huwrep-book-heading').click();assert.equal(await mini.isVisible(),false);
+ panel=await sfOptions(book);grouping=panel.locator('.huwabc-staff-groups');await grouping.locator('summary').first().click();
+ let picker=grouping.locator('.huwabc-group-instruments').first();await picker.locator('summary').click();
+ await grouping.getByLabel('Gruppenavn',{exact:true}).first().click();assert.equal(await picker.evaluate(n=>n.open),false,'instrument dropdown closes on outside click');
+ const scrolled=await panel.evaluate(n=>{n.scrollTop=n.scrollHeight;const p=n.closest('.huwabc-score-reader').querySelector('.huwabc-page-viewport');p.scrollTop=0;n.dispatchEvent(new WheelEvent('wheel',{deltaY:140,bubbles:true,cancelable:true}));return p.scrollTop;});
+ assert.ok(scrolled>0,'scroll continues to notation beneath an open panel');
+ await book.locator('.huwrep-book-heading').click();assert.equal(await panel.evaluate(n=>n.open),false,'score options close on outside click');
+ // The original opener remains a working toggle as well.
+ panel=await sfOptions(book);await book.locator('.huwabc-ensemble-options-button').click();assert.equal(await panel.evaluate(n=>n.open),false);
+
 
 
  panel=await sfOptions(book);grouping=panel.locator('.huwabc-staff-groups');await grouping.locator('summary').first().click();rows=grouping.locator('.huwabc-staff-group-row');assert.equal(await rows.count(),3);assert.equal(await rows.first().locator('.huwabc-group-instruments input').count(),8);
