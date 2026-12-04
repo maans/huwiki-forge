@@ -74,7 +74,7 @@ try{
   await book.getByRole('button',{name:'Udskriv',exact:true}).click();const dialog=page.locator('.huwabc-print-overlay');await dialog.waitFor();
   assert.equal(await dialog.locator('.huwabc-print-overlay').count(),0);
   if(mode)assert.match(await dialog.locator('.huwabc-print-header').textContent(),new RegExp(mode));
-  if(voices){const count=await dialog.locator('svg').evaluateAll(svgs=>new Set(svgs.flatMap(svg=>[...svg.querySelectorAll('[class]')].flatMap(e=>[...e.classList].filter(c=>/^abcjs-v\d+$/.test(c))))).size);assert.equal(count,voices);console.log('Bar geometry',await checkBars(dialog));}
+  if(voices){await dialog.locator('.huwabc-page svg').first().waitFor();const count=await dialog.locator('svg').evaluateAll(svgs=>new Set(svgs.flatMap(svg=>[...svg.querySelectorAll('[class]')].flatMap(e=>[...e.classList].filter(c=>/^abcjs-v\d+$/.test(c))))).size);assert.equal(count,voices);console.log('Bar geometry',await checkBars(dialog));}
   const save=dialog.getByRole('link',{name:'Gem PDF',exact:true});await save.waitFor({state:'visible'});
   assert.equal(await dialog.getByRole('button',{name:'Del…',exact:true}).isVisible(),false,'Desktop sharing is behind More options');
   const before=await page.evaluate(()=>printCalls);await dialog.getByRole('button',{name:'Udskriv',exact:true}).click();assert.equal(await page.evaluate(()=>printCalls),before+1);assert.equal(await page.evaluate(()=>shareCalls),0);
@@ -85,6 +85,8 @@ try{
   await dialog.getByRole('button',{name:'Luk',exact:true}).click();await dialog.waitFor({state:'detached'});
  }
  let book=await mount(title);await book.locator('.bb-notes svg').first().waitFor();await preview(book,17,'C-partitur',true);
+ const revealDesk=book.getByRole('button',{name:'Vis betjening',exact:true});if(await revealDesk.isVisible())await revealDesk.click();await book.getByRole('button',{name:'Nodepult',exact:true}).click();
+ const desk=page.locator('.huwabc-ensemble-desk');await desk.getByRole('button',{name:'Udskriv',exact:true}).click();await page.locator('.huwabc-print-overlay').getByRole('link',{name:'Gem PDF',exact:true}).waitFor();assert.equal(await page.locator('.huwabc-print-overlay').getByLabel('Indhold',{exact:true}).count(),1);await page.locator('.huwabc-print-overlay').getByRole('button',{name:'Luk',exact:true}).click();const revealBack=desk.getByRole('button',{name:'Vis betjening',exact:true});if(await revealBack.isVisible())await revealBack.click();await desk.getByRole('button',{name:'Tilbage',exact:true}).click();
  await options(book);await book.getByLabel('Takter pr. linje',{exact:true}).selectOption('8');await book.locator('.huwabc-ensemble-options-button').click();await preview(book,17,'C-partitur');
  await options(book);await book.getByLabel('Takter pr. linje',{exact:true}).selectOption('4');await book.locator('.huwabc-ensemble-options-button').click();
  await options(book);await book.getByLabel('Tonehøjde',{exact:true}).selectOption('written');await book.locator('.huwabc-ensemble-options-button').click();await preview(book,17,'Skrevne stemmer',true);

@@ -509,6 +509,7 @@ Book.prototype.draw=function(){
   var choices=[{value:'piece',label:'Dette nummer'}];
   var selectedCollection=wiki.getTiddler(self.setlistTitle),knownOrchestra=selectedCollection&&(selectedCollection.fields['repertoire-kind']==='orchestra'?selectedCollection.fields.title:selectedCollection.fields['orchestra-title']);
   var orchestras=model.orchestras(wiki).filter(function(o){return knownOrchestra?o.fields.title===knownOrchestra:!self.pieceTitle||model.items(wiki,o.fields.title).some(function(item){return item.fields['music-title']===self.pieceTitle;});});
+  if(!orchestras.length&&!knownOrchestra)orchestras=model.orchestras(wiki);
   orchestras.forEach(function(o){choices.push({value:'repertoire:'+encodeURIComponent(o.fields.title),label:'Hele repertoiret'+(orchestras.length>1?' · '+(o.fields.name||o.fields.title):'')});});
   if(!self.pieceTitle){if(!selectedCollection||selectedCollection.fields['repertoire-kind']!=='orchestra')choices.push({value:'set',label:'Hele sættets noder'});choices.push({value:'agreements',label:selectedCollection&&selectedCollection.fields['repertoire-kind']==='orchestra'?'Repertoireoversigt og aftaler':'Sætliste og aftaler'});}
   choices.push({value:'cues',label:'Stiknoder og stemmer…'});
