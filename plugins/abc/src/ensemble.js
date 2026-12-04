@@ -48,3 +48,20 @@ exports.mount=function(widget,body,ABC,tiddler,source){
  function destroy(){if(disposed)return;disposed=true;observer.disconnect();unbind();Playback.unregister(owner);session.destroy();}
  return {updateGrouping:()=>{expectedSource=groupSource(wiki.getTiddler(title).fields['abc-source']);session.draw(true);},acceptsSource:value=>value===expectedSource,destroy,openMixer:session.openMixer,openPrintPreview:session.openPrintPreview,update:()=>{},updateConfig:()=>{},session,source:E.generate(current,{mode:'written'})};
 };
+
+// Printing uses the same structured score and native edits as the interactive
+// ensemble, rather than relabelling its saved written ABC as concert pitch.
+exports.printSource=function(ABC,wiki,tiddler,source,mode){
+ const title=tiddler.fields.title,base=JSON.parse(wiki.getTiddlerText(tiddler.fields['abc-ensemble-data'],'null'));
+ if(!base||base.profile!=='san-francisco-68-v1')throw Error('Partiturdata mangler eller har et ukendt format.');
+ const saved=JSON.parse(wiki.getTiddlerText(tiddler.fields['abc-ensemble-edits']||title+' — noderettelser','null'));
+ let current=saved?D.restore(base,saved):base;
+ const group=value=>tiddler.fields['abc-staff-groups']?Grouping.apply(value,tiddler.fields['abc-staff-groups']):value;
+ const canonical=E.generate(current,{mode:'written'});
+ const unjoined=canonical.replace(/^%%score .*$/m,line=>line.replace(/ \\| /g,' '));
+ const legacy=canonical.replace(/^%%score .*$/m,'%%score '+E.select(current,'all').map(p=>p.id).join(' '));
+ const header=value=>(value.match(/^%%score .*$/m)||[])[0];
+ const baseline=[canonical,unjoined,legacy].map(group).find(value=>header(value)===header(source))||canonical;
+ if(source!==baseline)current=D.update(ABC,E,current,{selection:'all',mode:'written'},source,baseline).score;
+ return group(E.generate(current,{mode:mode==='written'?'written':'concert',barsPerLine:Number(tiddler.fields['abc-bars-per-line'])||8,fixedBars:true}));
+};

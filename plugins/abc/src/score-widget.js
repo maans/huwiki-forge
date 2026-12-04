@@ -635,7 +635,10 @@ ABCWidget.prototype.draw=function(){
     if(!host.isConnected || renderToken!==self._renderToken)return;
     ABC=lib;
     var current=self.editing ? self.draft : tools.getSource(self.wiki,self.title);
-    if(self.getAttribute('preview')==='yes')current=require('$:/plugins/huwiki/abc/score-parts.js').notation(ABC,current,self.getVariable('huwabc-score-mode','concert'));
+    if(self.getAttribute('preview')==='yes'){
+     var scoreMode=self.getVariable('huwabc-score-mode','concert');
+     current=t.fields['abc-ensemble-data']?require('$:/plugins/huwiki/abc/ensemble.js').printSource(ABC,self.wiki,t,current,scoreMode):require('$:/plugins/huwiki/abc/score-parts.js').notation(ABC,current,scoreMode);
+    }
     working=!self.editing&&self._repertoireScore?self._repertoireScore(ABC,current):current;
     abcText.value=working;
     if(pianoFollow)pianoFollow.setSource(ABC,working);

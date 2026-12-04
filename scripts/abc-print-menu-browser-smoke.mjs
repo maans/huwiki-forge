@@ -170,7 +170,7 @@ try{
    const checks=pages.map((p,i)=>{
     const body=p.querySelector('.huwabc-page-body'),svgs=[...body.querySelectorAll('.huwabc-system-block svg')],width=g.width*(parseFloat(body.style.width)||100)/100;
     const used=svgs.reduce((sum,s)=>sum+width*s.viewBox.baseVal.height/s.viewBox.baseVal.width,0);
-    return {page:i+1,used,available:g.height-2*g.margin,systems:svgs.filter(s=>s.querySelector('.abcjs-staff')).length,keySigns:svgs.reduce((n,s)=>n+s.querySelectorAll('.abcjs-key-signature').length,0)};
+    return {page:i+1,used,available:g.height-2*g.margin,systems:svgs.filter(s=>s.querySelector('.abcjs-staff')).length,keySigns:svgs.reduce((n,s)=>n+s.querySelectorAll('.abcjs-key-signature').length,0),bars:svgs.filter(s=>s.querySelector('.abcjs-staff')).map(s=>new Set([...s.querySelectorAll('.abcjs-bar')].map(e=>e.getAttribute('class').match(/abcjs-mm(\\d+)/)?.[1]).filter(x=>x!==undefined)).size)};
    });publisherScoreChecks.push(checks);return render.call(this,pages,g,...args);
   };
   return orch;
@@ -184,6 +184,9 @@ try{
  const scoreChecks=await page.evaluate(()=>publisherScoreChecks);
  assert.equal(scoreChecks.length,2,'Both real scores included in whole-repertoire PDF');
  assert.equal(scoreChecks[1].reduce((n,p)=>n+p.keySigns,0),0,'C score has no Bb/Eb written key signatures');
+ const sfBars=scoreChecks[1].flatMap(p=>p.bars);
+ console.log('Concert score bars per system',sfBars);
+ assert.deepEqual(sfBars,[8,8,8,8,8,8,8,8,4],'Chosen eight bars per line are honored, including rehearsal marks');
  assert.ok(scoreChecks.every(chapter=>chapter.length>5),'All large-score pages included');
  assert.deepEqual(scoreChecks.flat().filter(p=>!Number.isFinite(p.used)||p.used>p.available+.5),[],'No staff system clipped by physical A4');
  const pdfCheck=await publisher.getByRole('link',{name:'Gem PDF',exact:true}).evaluate(async a=>{const b=await(await fetch(a.href)).arrayBuffer();return {size:b.byteLength,header:new TextDecoder().decode(b.slice(0,5))};});

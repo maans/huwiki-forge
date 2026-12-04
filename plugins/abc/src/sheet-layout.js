@@ -147,7 +147,7 @@ function printFields(fields){
  if(!Object.prototype.hasOwnProperty.call(fields,'abc-print-bars-per-page')&&fields['abc-ensemble-data'])perPage=8;
  if(perPage&&bars>perPage)bars=perPage;
  return {'abc-bars-per-line':String(bars),'abc-lines-per-page':perPage?String(Math.ceil(perPage/bars)):'0',
-  'abc-print-fixed-page':perPage?'yes':'no'};
+  'abc-parts-new-line':'no','abc-print-fixed-page':perPage?'yes':'no'};
 }
 exports.printFields=printFields;
 exports.prepare=Engraving.prepare;exports.read=read;exports.options=options;exports.mount=mount;

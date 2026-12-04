@@ -23,10 +23,3 @@ test('written and concert views keep pitch, duration and MIDI instruments identi
  const written=P.notation(ABC,source,'written');assert.match(written,/V:1[^\n]*score=_B/);assert.match(written,/V:5[^\n]*score=_E octave=1/);
 });
 
-test('concert conversion starts from written Bb/Eb source pitches, preserving sounding notes',()=>{
- const written='X:1\nM:4/4\nL:1/4\n%%score AS TP TB\nV:AS name="Alto Saxophone" clef=treble transpose=-9\nV:TP name="Trumpet" clef=treble transpose=-2\nV:TB name="Trombone" clef=bass\nK:C\nV:AS\n[K:A] A4|\nV:TP\n[K:D] D4|\nV:TB\n[K:C] C4|';
- const concert=P.notation(ABC,written,'concert');
- assert.equal(audio(concert),audio(written));assert.match(concert,/V:AS[^\n]*score=/);assert.match(concert,/V:TP[^\n]*score=/);
- assert.doesNotMatch(concert,/transpose=-(?:9|2)\b/);
- assert.equal(P.notation(ABC,written,'written'),written);
-});

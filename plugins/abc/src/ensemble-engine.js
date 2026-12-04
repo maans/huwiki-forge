@@ -52,7 +52,7 @@ for(const p of ps){out.push('V:'+p.id,'[K:'+(mode==='written'?p.key:'C')+']','%%
   // Rehearsal marks own the next system in every part. In particular, an
   // eight-bar layout must not leave the section boundary inside one voice's
   // extra horizontal space for its part label. This changes line breaks only.
-  if(score.rehearsals[m.number]&&line.length){out.push(line.join(' '));line=[];}
+  if(!options.fixedBars&&score.rehearsals[m.number]&&line.length){out.push(line.join(' '));line=[];}
   if(options.editing)out.push('% Takt '+m.number);
   const memory={};function notePrint(n){const raw=pitch(n,p,mode);if(p.id==='DR')return raw;const match=raw.match(/^([_=^]+)([A-Ga-g][,']*)$/),note=match[2],acc=match[1],key=mode==='written'?p.key:'C',defaultAcc=(key==='A'?'FCG':key==='D'?'FC':'').includes(note[0].toUpperCase())?'^':'=',before=Object.hasOwn(memory,note)?memory[note]:defaultAcc;memory[note]=acc;return (before===acc&&n.accidental===null?'':acc)+note;}let tokens=[];if(p.id==='PNO'&&m.number===4)tokens.push('[K:C clef=bass]');if(p.id==='PNO'&&m.number===5)tokens.push('[K:C clef=treble]');if(p.id===ps[0].id&&m.number===from)tokens.push('"^Takt '+from+'"');if(score.rehearsals[m.number]&&p.id===ps[0].id)tokens.unshift('[P:'+score.rehearsals[m.number]+']');if(m.hairpin)tokens.push(m.hairpin==='crescendo'?'!<(!':'!>(!');
   if(Number(options.cPasses)>1&&p.id===ps[0].id&&m.number===37)tokens.push('"^Aftale: hele orkestret, C '+options.cPasses+' gange i alt"');
