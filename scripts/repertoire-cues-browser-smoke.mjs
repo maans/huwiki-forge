@@ -22,7 +22,7 @@ try{
  assert.equal(await cues.locator('.huwabc-cue-row').count(),18);
  await cues.getByRole('button',{name:'Udskriv',exact:true}).click();
  const preview=page.locator('.huwabc-print-overlay');await preview.waitFor();
- assert.ok(await preview.locator('.huwabc-page').count()>0);
+ await preview.locator('.huwabc-page').first().waitFor({state:'attached'});
  const download=preview.getByRole('link',{name:'Gem PDF',exact:true});
  await download.waitFor({state:'visible'});
  const pdf=await download.getAttribute('href');

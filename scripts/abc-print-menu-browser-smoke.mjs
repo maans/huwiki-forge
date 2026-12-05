@@ -158,6 +158,15 @@ try{
  await publisher.getByRole('button',{name:/Indstillinger/}).click();assert.equal(await publisher.getByLabel('Tonehøjde for hele repertoiret',{exact:true}).isVisible(),true);
  await publisher.getByLabel('Indhold',{exact:true}).selectOption('agreements');publisher=page.locator('.huprint-overlay');await publisher.getByRole('link',{name:'Gem PDF',exact:true}).waitFor();await publisher.getByLabel('Indhold',{exact:true}).selectOption('piece');await page.locator('.huwabc-print-overlay').waitFor();assert.equal(await publisher.count(),0);await page.locator('.huwabc-print-overlay').getByRole('button',{name:'Luk',exact:true}).click();
 
+ // The previous single-part print survives closing its tune. Restore the full
+ // orchestra before checking guitar/piano slash spacing and section barlines.
+ book=await mount(title);
+ await options(book);
+ assert.equal(await book.getByLabel('Stemme eller gruppe',{exact:true}).inputValue(),'TS1');
+ await book.getByLabel('Stemme eller gruppe',{exact:true}).selectOption('all');
+ await book.getByLabel('Rytmegruppe',{exact:true}).selectOption('on');
+ await book.locator('.huwabc-ensemble-options-button').click();
+
  // Print the real large scores through Publisher, not only the single-score dialog.
  // Inspect the exact SVG pages passed to PDF rasterization: every entire system
  // must fit inside the physical A4 body, including pages hidden in the reader.
