@@ -8,7 +8,7 @@ const distribution = JSON.parse(readFileSync(new URL('dist/plugin.json', abc), '
 const bundled = JSON.parse(distribution.text).tiddlers;
 const prefix = '$:/plugins/huwiki/abc/';
 
-function fixture() {
+function fixture(captureLiveNotes) {
   const ticks = new Set();
   const attacks = [];
   let originalStarts = 0;
@@ -45,6 +45,9 @@ function fixture() {
       createMixer: () => ({init() { originalStarts++; return Promise.resolve({}); }, stop() {}})
     }
   };
+  if(captureLiveNotes)replacements['large-score-synth.js']={create(abc,config,meta,notes){
+    captureLiveNotes(notes);return {duration:meta.sequence.totalDuration*meta.secondsPerWhole,stop(){}};
+  }};
   function load(title) {
     const name = title.slice(prefix.length);
     if (Object.hasOwn(replacements, name)) return replacements[name];
@@ -113,4 +116,27 @@ test('oversized automatic scores stream independent voices and release the live 
   assert.equal(f.ticks.size, 0);
   assert.equal(mixer.getIsRunning(), false);
   assert.equal(f.attacks.at(-1).bus.target, undefined);
+});
+
+test('reserve swing uses the native ABCJS attacks and releases once, including pickups and tuplets', async()=>{
+ const sequence={totalDuration:1400,tracks:[[
+   {cmd:'program',instrument:65},
+   ...[0,.125,.25,.375,.5,.5,.625,.6875,.75,.833333,.916667].map((start,i)=>({cmd:'note',pitch:60+i,duration:.125,volume:84,start})),
+ ]]};
+ for(const [den,pickup,swing] of [[4,0,66],[4,.125,66],[8,0,75],[4,0,50],[2,0,66]]){
+   let got;const f=fixture(notes=>{got=Array.from(notes,n=>[n.pitch,n.start,n.end]);});
+   const meter={num:den,den},visual={getMeterFraction:()=>meter,getPickupLength:()=>pickup,getBeatsPerMeasure:()=>4,setUpAudio:()=>sequence};
+   const params={visualObj:visual,millisecondsPerMeasure:1000,options:{swing}};
+   await f.mixer.init(params);await f.mixer.prime();f.mixer.release();
+   const lib={exports:{}};
+   runInNewContext(bundled[prefix+'vendor/abcjs.js'].text,{module:lib,exports:lib.exports,window:{abcjsAudioContext:f.ctx}});
+   const native=new lib.exports.synth.CreateSynth();
+   Object.assign(native,{flattened:sequence,options:{swing},meterFraction:meter,pickupLength:pickup,meterSize:1,fadeLength:0,millisecondsPerMeasure:1000,audioBufferPossible:true});
+   let expected;
+   const captured=new Error('Captured the native note map before PCM rendering');
+   native.sequenceCallback=tracks=>{expected=Array.from(tracks[0],n=>[n.pitch,n.start,n.end]);throw captured;};
+   await assert.rejects(native.prime(),error=>error===captured);
+   assert.deepEqual(got,expected);
+   if(den===4&&pickup===0&&swing===66)assert.deepEqual(got[1],[61,.165,.25]);
+ }
 });

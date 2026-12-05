@@ -105,7 +105,7 @@ test("Piano staves share their source part and retain octave clefs and imported 
  const model=converter.parseMuse(mscx(part,museStaff(1,'<Harmony><root>14</root><name>7</name></Harmony>')+museStaff(2)),"piano.mscx");
  assert.equal(model.staves[0].partId,model.staves[1].partId);
  assert.equal(model.staves[1].clef,"bass-8");
- const out=render(model);assert.equal((out.match(/name="Klaver"/g)||[]).length,1);assert.match(out,/V:2 clef=bass-8/);assert.match(out,/"C7"/);
+ const out=render(model);assert.match(out,/^%%score \{1 \| 2\}$/m);assert.equal((out.match(/name="Klaver"/g)||[]).length,1);assert.match(out,/V:2 clef=bass-8/);assert.match(out,/"C7"/);
  assert.deepEqual(audioPrograms(out),[[0],[0]]);
 });
 

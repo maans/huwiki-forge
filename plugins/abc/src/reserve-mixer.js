@@ -63,7 +63,8 @@ function capture(params) {
     var proxy = Object.create(v); proxy.setUpAudio = function () { return cloneSequence(captured); };
     initParams.visualObj = proxy;
   } else initParams.sequence = cloneSequence(captured);
-  return { sequence: captured, initParams: initParams, ms: ms, meterSize: meterSize, beats: v ? v.getBeatsPerMeasure() : 4, visualObj: v, secondsPerWhole: ms / 1000 / meterSize };
+  var swing=Number(o.swing),pickup=v&&!o.drumIntro&&typeof v.getPickupLength==='function'?v.getPickupLength():0;
+  return { sequence: captured, initParams: initParams, swing: swing, meterDen: meter.den, pickup: pickup, ms: ms, meterSize: meterSize, beats: v ? v.getBeatsPerMeasure() : 4, visualObj: v, secondsPerWhole: ms / 1000 / meterSize };
 }
 function exceedsBufferBudget(meta, rate, budget) {
   var groups = new Set(['melodyVolume']);
@@ -73,7 +74,27 @@ function exceedsBufferBudget(meta, rate, budget) {
   var frames = Math.ceil((meta.sequence.totalDuration * meta.secondsPerWhole + 2) * rate);
   return frames * 2 * Float32Array.BYTES_PER_ELEMENT * groups.size > budget;
 }
-function groupedNotes(meta) { return Sequence.notesFromSequence(meta.sequence, meta.secondsPerWhole); }
+// ABCJS applies swing after setUpAudio, when its sample synth primes the
+// note map. The reserve synths consume the same note map in whole-note units.
+function groupedNotes(meta) {
+  if(!(meta.swing>50)||(meta.meterDen!==4&&meta.meterDen!==8))return Sequence.notesFromSequence(meta.sequence,meta.secondsPerWhole);
+  var notes=Sequence.notesFromSequence(meta.sequence,1),tracks=meta.sequence.tracks.map(function(){return [];});
+  notes.forEach(function(note){tracks[note.trackIndex].push(note);});
+  var beat=1/meta.meterDen,half=beat/2,shift=half*(Math.min(meta.swing,75)/50-1);
+  tracks.forEach(function(track){
+    track.forEach(function(note,i){
+      var pos=note.start-meta.pickup,previous=track[i-1],next=track[i+1];
+      // Match the native engine's pickup, subdivision and adjacent-onset
+      // rules; simultaneous chord tones and subdivisions are left together.
+      if(pos%half!==0||pos%beat===0||(previous&&previous.start>note.start-half)||(next&&next.start<note.start+half))return;
+      var original=note.start;
+      note.start+=shift;
+      if(previous&&previous.end===original)previous.end=note.start;
+    });
+  });
+  notes.forEach(function(note){note.start*=meta.secondsPerWhole;note.end*=meta.secondsPerWhole;});
+  return notes.sort(function(a,b){return a.start-b.start||a.trackIndex-b.trackIndex||a.pitch-b.pitch;});
+}
 async function validateOriginal(buffer, meta, cancelled) {
   var notes = groupedNotes(meta), parts = ['melodyVolume'];
   meta.sequence.tracks.forEach(function (t) { var k = t.huwabcVoice !== undefined ? 'voice:' + t.huwabcVoice : (t.huwabcPart || 'melodyVolume'); if (parts.indexOf(k) < 0) parts.push(k); });

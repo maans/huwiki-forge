@@ -83,7 +83,7 @@ var EN={
  ' ABC-tiddlere klargjort':' ABC tiddlers staged',
  'TiddlyWiki har åbnet $:/Import. Vælg/fravælg melodier, omdøb dem ved behov, og tryk først dér på Importér.':'TiddlyWiki has opened $:/Import. Select/deselect tunes, rename as necessary, and only then click Import.',
  'Åbn $:/Import igen':'Open $:/Import again', 'Begynd ny konvertering':'Start a new conversion',
- 'Vælg stemmer og takter. Becifringer fra hele partituret kommer med én gang.':'Choose voices and bars. Chord symbols from the whole score are included once.',
+ 'Vælg stemmer og takter.':'Choose voices and bars.',
  'Stemmer og nodesystemer':'Voices and staves',
  'Bemærkninger ved filen':'Notes about the file',
  '← Vælg en anden fil':'← Choose another file', 'Vis nodeeksempel →':'Preview score →',
@@ -163,7 +163,7 @@ ImportWidget.prototype.showStep1=function(){var self=this;this.stage=1;this.fram
 };
 ImportWidget.prototype.readModel=async function(file){
  if(file.size>MAX_FILE)throw Error('Filen er for stor. Maks. 12 MB komprimeret.');
- var ext=file.name.toLowerCase().split('.').pop(),raw='';
+ var ext=file.name.toLowerCase().split('.').pop(),raw='',archiveStyle='';
  if(ext==='mscz'||ext==='mxl'){
    var zipped=await JSZip.loadAsync(await file.arrayBuffer());var names=Object.keys(zipped.files).filter(function(s){return !zipped.files[s].dir;});
    var regex=ext==='mscz'?/\.mscx$/i:/\.(musicxml|xml)$/i;var eligible=names.filter(function(s){return regex.test(s)&&!/^(META-INF|__MACOSX)\//i.test(s);});
@@ -179,10 +179,18 @@ ImportWidget.prototype.readModel=async function(file){
    }
    var entry=zipped.file(eligible[0]);if(entry._data&&entry._data.uncompressedSize>MAX_XML)throw Error('Indholdet er for stort (over 18 MB).');
    raw=await entry.async('string');
+   if(ext==='mscz'){
+     var dir=eligible[0].replace(/[^/]+$/,''),styleFile=zipped.file(dir+'score_style.mss')||zipped.file(eligible[0].replace(/\.mscx$/i,'.mss'));
+     if(styleFile){
+       if(styleFile._data&&styleFile._data.uncompressedSize>MAX_XML)throw Error('Stilfilen er for stor (over 18 MB).');
+       archiveStyle=await styleFile.async('string');
+       if(archiveStyle.length>MAX_XML)throw Error('Stilfilen er for stor (over 18 MB).');
+     }
+   }
  }else if(['mscx','xml','musicxml'].indexOf(ext)>=0){raw=await file.text();}
  else throw Error('Ukendt filtype: '+ext);
  if(raw.length>MAX_XML)throw Error('XML-indholdet er for stort.');
- var model=(ext==='mscz'||ext==='mscx')?Converter.parseMuse(raw,file.name):Converter.parseMusicXML(raw,file.name);
+ var model=(ext==='mscz'||ext==='mscx')?Converter.parseMuse(raw,file.name,archiveStyle):Converter.parseMusicXML(raw,file.name);
  model.name=file.name;return model;
 };
 ImportWidget.prototype.initialState=function(model){
@@ -293,6 +301,7 @@ ImportWidget.prototype.createAbcFields=function(model,state,sourceText){
  // Keep the reviewed measures-per-line layout after import. Part labels stay
  // visible, and the reader's section-break option can still be enabled later.
  var fields={title:title,text:tr('Importeret fra ')+model.name+'\n\n'+tr('Redigér musikken med ABC-editoren.'),tags:['ABC','Musik'],type:'text/vnd.tiddlywiki','abc-source':sourceText,'huwiki-import-source':model.name,'huwiki-import-format':model.format,'huwiki-import-staves':state.selected.join(','),'huwiki-import-original-instruments':originals.join(' / '),'huwiki-import-range':state.start+'-'+state.end,'abc-bars-per-line':String(state.barsPerLine||4),'abc-parts-new-line':'no'};
+ if(Number.isInteger(model.swing))fields['abc-swing']=String(model.swing);
  ['abc-origin-library','abc-origin-entry','abc-origin-sha256','abc-origin-url','abc-collection','huwiki-source-date','huwiki-source-contributor'].forEach(function(key){if(model.catalogueProvenance&&typeof model.catalogueProvenance[key]==='string')fields[key]=model.catalogueProvenance[key];});
  return fields;
 };
@@ -322,7 +331,7 @@ ImportWidget.prototype.queueBatch=function(){
  node(this.page,'p','', 'TiddlyWiki har åbnet $:/Import. Vælg/fravælg melodier, omdøb dem ved behov, og tryk først dér på Importér.');
  var actions=node(this.page,'div','humi-actions');btn(actions,'Åbn $:/Import igen',function(){self.dispatchEvent({type:'tm-navigate',navigateTo:'$:/Import',navigateFromTitle:'HUWiki · MuseScore → ABC'});});btn(actions,'Begynd ny konvertering',function(){self.batchItems=null;self.showStep1();});
 };
-ImportWidget.prototype.showStep2=function(){var self=this,m=this.model;if(!m)return this.showStep1();this.stage=2;this.frame(2,'Vælg stemmer og takter. Becifringer fra hele partituret kommer med én gang.');
+ImportWidget.prototype.showStep2=function(){var self=this,m=this.model;if(!m)return this.showStep1();this.stage=2;this.frame(2,'Vælg stemmer og takter.');
  node(this.page,'h3','',m.title);node(this.page,'p','humi-meta',m.name+' · '+m.totalMeasures+' takter · '+m.staves.length+' nodesystem(er) · '+(m.version?'MuseScore '+m.version:m.format));
  if(m.duplicate){node(this.page,'p','humi-warning','Gentagelse i anden toneart: takt '+m.duplicate.start+'–'+m.totalMeasures+' ligger '+(m.duplicate.shift>0?'+':'')+m.duplicate.shift+' halvtoner fra første halvdel ('+m.duplicate.confidence+' % rytmisk match). Det kan være en modulation eller en alternativ transponeret udgave. Hele noden er medtaget; du kan selv ændre taktintervallet.');}
  node(this.page,'h4','', 'Stemmer og nodesystemer');var options=node(this.page,'div','humi-voices');

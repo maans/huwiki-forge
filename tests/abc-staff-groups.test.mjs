@@ -56,3 +56,10 @@ test('voice settings and bass follow their voice IDs after changing group order'
  assert.deepEqual(mapped.voiceSettings,{'2':{volume:0.2},'3':{mute:true},'4':{program:33}});assert.equal(mapped.bassSource,'voice:4');
  assert.equal(G.remap(config,['1','2','3','4','5','6'],['1','2']).bassSource,'none');
 });
+
+test('an instrument named once labels its whole grand staff or drum kit',()=>{
+ const grouped='X:1\n%%score {1 | 2} (3 4) (5 6)\nV:1 name="Piano"\nV:2\nV:3 name="Drums"\nV:4\nV:5\nV:6\nK:C\n';
+ const units=G.parse(grouped).units;
+ assert.deepEqual(Array.from(units,u=>u.label),['Piano','Drums','5 + 6']);
+ assert.deepEqual(Array.from(units[0].voices),['1','2']);
+});
