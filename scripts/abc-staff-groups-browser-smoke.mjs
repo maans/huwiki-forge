@@ -77,8 +77,9 @@ try{
  await mini.getByRole('tab',{name:'Stemmer',exact:true}).click();
 
  
- // Clicking outside dismisses the floating window without stopping its owner.
- await book.locator('.huwrep-book-heading').click();assert.equal(await mini.isVisible(),false);
+ // The persistent transport survives score clicks; its explicit close still hides it.
+ await book.locator('.huwrep-book-heading').click();assert.equal(await mini.isVisible(),true);
+ await mini.locator('.huwabc-mini-mixer-close').click();assert.equal(await mini.isVisible(),false);
  panel=await sfOptions(book);grouping=panel.locator('.huwabc-staff-groups');await grouping.locator('summary').first().click();
  let picker=grouping.locator('.huwabc-group-instruments').first();await picker.locator('summary').click();
  await grouping.getByLabel('Gruppenavn',{exact:true}).first().click();assert.equal(await picker.evaluate(n=>n.open),false,'instrument dropdown closes on outside click');
