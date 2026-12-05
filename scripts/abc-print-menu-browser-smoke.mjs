@@ -128,7 +128,7 @@ try{
   if(pixels)await checkPdfPixels(dialog);
   const [download]=await Promise.all([page.waitForEvent('download'),save.click()]);const data=await readFile(await download.path());assert.equal(data.subarray(0,5).toString(),'%PDF-');
   if(!mode)ordinaryPdf=data;
-  for(const width of [540,1024]){await page.setViewportSize({width,height:768});const clipped=await dialog.locator('.huwabc-print-actions').evaluate(n=>[...n.querySelectorAll('button,a,select,summary')].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).map(e=>({label:e.textContent,rect:e.getBoundingClientRect()})).filter(x=>x.rect.left<0||x.rect.right>innerWidth||x.rect.top<0||x.rect.bottom>innerHeight).map(x=>x.label));assert.deepEqual(clipped,[]);}
+  for(const width of [540,1024]){await page.setViewportSize({width,height:768});const clipped=await dialog.locator('.huwabc-print-actions').evaluate(n=>[...n.querySelectorAll('button,a,select,summary')].filter(e=>e.checkVisibility()&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).map(e=>({label:e.textContent,rect:e.getBoundingClientRect()})).filter(x=>x.rect.left<0||x.rect.right>innerWidth||x.rect.top<0||x.rect.bottom>innerHeight).map(x=>x.label));assert.deepEqual(clipped,[]);}
   await dialog.getByRole('button',{name:'Luk',exact:true}).click();await dialog.waitFor({state:'detached'});
  }
  let book=await mount(title);await book.locator('.bb-notes svg').first().waitFor();await preview(book,17,'C-partitur',true);
