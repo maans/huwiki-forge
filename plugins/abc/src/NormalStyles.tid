@@ -154,3 +154,9 @@ button.huwabc-preparing>.huwabc-preparing-spinner{display:inline-block!important
 button.huwabc-preparing>.huwabc-preparing-label{display:inline!important;white-space:nowrap;font:600 12px/1.3 system-ui,sans-serif;}
 @keyframes huwabc-preparing-spin{to{transform:rotate(360deg);}}
 @media(prefers-reduced-motion:reduce){button.huwabc-preparing>.huwabc-preparing-spinner{animation:none;}}
+
+/* A complete partiture already owns its shared reader frame and controls. */
+.huw-music-media-abc:has(>.huwrep-book){padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.huw-music-media-abc:has(>.huwrep-book)>.huw-music-section-label{display:none!important}
+.huw-music-view:has(>.huw-music-media-abc>.huwrep-book)>.huw-music-practice,
+.huw-music-view:has(>.huw-music-media-abc>.huwrep-book)>.huw-music-bottomnav{display:none}
