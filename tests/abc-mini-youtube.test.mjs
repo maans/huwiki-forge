@@ -20,7 +20,8 @@ async function setup({ready=true}={}){
  }};
  const wiki={getTiddler(title){return {fields:{title,'repertoire-youtube':'https://youtu.be/abcdefghijk'}};},getTiddlerText(){return 'da';}};
  const youtube={};runInNewContext(await readFile(new URL('../plugins/abc/src/mini-youtube.js',import.meta.url),'utf8'),{exports:youtube});
- const mixer={};runInNewContext(await readFile(new URL('../plugins/abc/src/floating-mixer.js',import.meta.url),'utf8'),{exports:mixer,require(name){if(name.endsWith('/popup-behavior.js'))return popupBehavior;if(name.endsWith('/mini-youtube.js'))return youtube;if(name.endsWith('/accompaniment.js'))return {clean:()=>({reverb:0,voiceSettings:{},backingModes:{},bassSource:'auto'}),activeSolo:()=>false};if(name.endsWith('/voice-routing.js'))return {clean:()=>({}),describe:()=>[]};if(name.endsWith('/chord-chart.js'))return {extract:()=>({chords:[],measures:[],noteTimes:{}})};if(name.endsWith('/playback-feedback.js'))return {update(){}};return {};}});
+ const instrumentView={};runInNewContext(await readFile(new URL('../plugins/abc/src/instrument-view.js',import.meta.url),'utf8'),{exports:instrumentView,require:()=>({language:()=> 'da'})});
+ const mixer={};runInNewContext(await readFile(new URL('../plugins/abc/src/floating-mixer.js',import.meta.url),'utf8'),{exports:mixer,require(name){if(name.endsWith('/instrument-view.js'))return instrumentView;if(name.endsWith('/popup-behavior.js'))return popupBehavior;if(name.endsWith('/mini-youtube.js'))return youtube;if(name.endsWith('/accompaniment.js'))return {clean:()=>({reverb:0,voiceSettings:{},backingModes:{},bassSource:'auto'}),activeSolo:()=>false};if(name.endsWith('/voice-routing.js'))return {clean:()=>({}),describe:()=>[]};if(name.endsWith('/chord-chart.js'))return {extract:()=>({chords:[],measures:[],noteTimes:{}})};if(name.endsWith('/playback-feedback.js'))return {update(){}};return {};}});
  const host=doc.createElement('div');doc.body.appendChild(host);
  return {doc,players,host,wiki,youtube,mixer,settle:async()=>{await Promise.resolve();await Promise.resolve();}};
 }
@@ -108,6 +109,24 @@ test('A PDF-only mixer keeps all four tabs and opening or switching them never s
  panel.destroy();
 });
 
+test('Instrument notation uses a fifth icon tab and edits only the chosen instrument without starting audio',async()=>{
+ const env=await setup(),changes=[],values={};let plays=0,edits=0;
+ const panel=env.mixer.mount({host:env.host,ABC:{},wiki:env.wiki,title:'Duet',initiallyVisible:false,
+  getInstrumentViews:()=>['Guitar','Fløjte'].map(label=>({key:'part:'+label,label,value:values[label]||{id:'source',capo:0,transpose:0}})),
+  onInstrumentViewChange(key,value){changes.push(key);values[key.slice(5)]=value;},onEditScore(){edits++;},onTogglePlayback(){plays++;}});
+ const tabs=panel.element.querySelectorAll('[role=tab]');assert.equal(tabs.length,5);
+ assert.deepEqual(tabs.map(tab=>tab.getAttribute('aria-label')),['Stemmer','Akkompagnement','C7 · Akkorder','Instrumentvisning','YouTube']);
+ assert.ok(tabs.every(tab=>tab.textContent===''&&tab.querySelector('svg')&&tab.title));
+ tabs[3].click();assert.equal(tabs[3].getAttribute('aria-selected'),'true');
+ const capo=panel.element.querySelectorAll('.huwabc-mini-notation-capo')[0];capo.value='2';capo.dispatch('change');
+ assert.deepEqual(changes,['part:Guitar']);assert.equal(values.Guitar.capo,2);assert.equal(values.Fløjte,undefined);
+ assert.equal(panel.element.querySelectorAll('.huwabc-mini-notation-capo')[1].value,'0');
+ panel.element.querySelector('.huwabc-mini-notation-edit').click();assert.equal(edits,1);assert.equal(plays,0);
+ tabs[3].dispatch('keydown',{key:'End'});assert.equal(env.doc.activeElement,tabs[4]);
+ tabs[4].dispatch('keydown',{key:'ArrowRight'});assert.equal(env.doc.activeElement,tabs[0]);
+ panel.destroy();
+});
+
 
 function sidebar(env,{atomic=true,visible=true}={}){
  const doc=env.doc,root=doc.createElement('div'),wrapper=doc.createElement('div'),header=doc.createElement('div'),moves=[];
@@ -118,6 +137,15 @@ function sidebar(env,{atomic=true,visible=true}={}){
  if(atomic)for(const target of [doc.body,wrapper])target.moveBefore=function(node,before){moves.push(this);this.insertBefore(node,before);};
  return {wrapper,moves};
 }
+
+test('Opening the mixer inside a full-window Nodebog keeps its icon tabs above the score',async()=>{
+ const env=await setup();sidebar(env);
+ const book=env.doc.createElement('section');book.className='huwabc-fullscreen-surface';env.doc.body.appendChild(book);book.appendChild(env.host);
+ const panel=env.mixer.mount({host:env.host,ABC:{},wiki:env.wiki,title:'Song',initiallyVisible:false});
+ assert.equal(panel.isFloating(),false);
+ panel.show();assert.equal(panel.isFloating(),true);assert.equal(panel.element.parentNode,book);assert.equal(panel.isVisible(),true);
+ panel.destroy();
+});
 
 test('Dock and detach preserve the same YouTube player, current time and active playback',async()=>{
  const env=await setup(),dock=sidebar(env),panel=env.mixer.mount({host:env.host,wiki:env.wiki,title:'Song',videoOnly:true,initialFloating:true,initiallyVisible:false});

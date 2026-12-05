@@ -18,6 +18,17 @@ function isAppleTouch(){
 }
 function el(d,tag,cls,text){var n=d.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function text(da,en,language){return language==='da'?da:en;}
+function notationLabel(label){
+ var value=String(label||'').split(' · ').filter(function(part){return !/^(?:Noder|Notes|Klinger|Sounds):/.test(part)&&!/^Capo (?:fra|off)$/i.test(part)&&!/^Tab (?:fra|off)$/i.test(part);}).join(' · ').trim();
+ // Keep ordinary pages free of default/off status. Active capo positions and
+ // instrument-specific overrides are playing instructions and must print.
+ return /^(?:C · (?:klingende noder|concert pitch)|C-partitur(?: · klingende)?|Skrevne stemmer|Written parts)$/.test(value)?'':value;
+}
+function addNotationLabel(page,label,geom){
+ page.querySelectorAll('.huwabc-print-instrument').forEach(function(node){node.remove();});
+ var value=notationLabel(label);if(!value)return null;
+ var caption=el(page.ownerDocument,'div','huwabc-print-instrument',value);if(geom)caption.style.top=Math.max(.5,Math.min(3,geom.margin-3.5))+'mm';page.appendChild(caption);return caption;
+}
 function css(geom,additional){
  var w=geom.width,h=geom.height;
  return (additional||'')+'\n'+[
@@ -87,7 +98,7 @@ function toSvgImage(svg,doc,extraCss){
 }
 async function renderImages(pages,geom,label,extraCss,pageOffset){
  // 150 DPI is enough for A4 scores while keeping memory and file sizes modest.
- var dpi=200,pxPerMm=dpi/25.4,width=Math.round(geom.width*pxPerMm),height=Math.round(geom.height*pxPerMm),images=[];
+ var dpi=200,pxPerMm=dpi/25.4,width=Math.round(geom.width*pxPerMm),height=Math.round(geom.height*pxPerMm),images=[],caption=notationLabel(label);
  for(var i=0;i<pages.length;i++){
   var p=pages[i],canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
   var ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Lærred til PDF er ikke tilgængeligt.');
@@ -101,6 +112,7 @@ async function renderImages(pages,geom,label,extraCss,pageOffset){
    var drawnHeight=bodyWidthPx*vb.height/vb.width;
    var image=await toSvgImage(svg,document,extraCss);ctx.drawImage(image,x,y,bodyWidthPx,drawnHeight);y+=drawnHeight;
   }
+  if(caption){ctx.fillStyle='#555';ctx.font=Math.round(8*pxPerMm*.352778)+'px sans-serif';ctx.textAlign='right';ctx.fillText(caption,width-8*pxPerMm,Math.min(5.6,Math.max(3,geom.margin-1))*pxPerMm,(geom.width-16)*pxPerMm);}
   ctx.fillStyle='#777';ctx.font=Math.round(9*pxPerMm*.352778)+'px sans-serif';ctx.textAlign='right';ctx.fillText(String((Number(pageOffset)||0)+i+1),width-8*pxPerMm,height-4.7*pxPerMm);
   var jpg=canvas.toDataURL('image/jpeg',.89),bytes=base64Bytes(jpg.substring(jpg.indexOf(',')+1));
   images.push({bytes:bytes,width:width,height:height});
@@ -185,6 +197,7 @@ function open(options){
  return true;
 }
 exports.contextControl=contextControl;
+exports.notationLabel=notationLabel;exports.addNotationLabel=addNotationLabel;
 exports.open=open;exports.pdfFromJpegs=pdfFromJpegs;exports.makePdf=makePdf;exports.renderImages=renderImages;
 })();
 

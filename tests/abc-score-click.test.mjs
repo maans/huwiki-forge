@@ -6,7 +6,7 @@ import {runInNewContext} from 'node:vm';
 const gestures={};
 runInNewContext(readFileSync(new URL('../plugins/abc/src/score-click.js',import.meta.url),'utf8'),{exports:gestures});
 
-test('a completed click activates the score once and a drag or touch cancellation never does',()=>{
+test('both clicks of a double click reach the score and a drag or touch cancellation never does',()=>{
  const handlers=new Map(),target={closest:()=>null};
  const surface={
   addEventListener:(name,handler)=>handlers.set(name,handler),
@@ -19,16 +19,16 @@ test('a completed click activates the score once and a drag or touch cancellatio
  });
  const tap=(options={})=>{fire('pointerdown');fire('pointerup');fire('click',options);};
  tap();tap({detail:2});
- assert.equal(clicks,1);
+ assert.equal(clicks,2);
 
  fire('pointerdown');fire('pointermove',{clientX:66});fire('pointerup');fire('click');
  fire('pointerdown');fire('pointercancel');fire('click');
  fire('pointerdown');fire('pointerdown',{isPrimary:false,pointerId:2});fire('pointerup');fire('click');
- assert.equal(clicks,1);
- tap({target:{closest:()=>({})}});tap({ctrlKey:true});
- assert.equal(clicks,1);
- tap();
  assert.equal(clicks,2);
+ tap({target:{closest:()=>({})}});tap({ctrlKey:true});
+ assert.equal(clicks,2);
+ tap();
+ assert.equal(clicks,3);
  unbind();
  assert.equal(handlers.size,0);
 });

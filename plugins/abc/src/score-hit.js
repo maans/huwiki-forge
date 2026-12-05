@@ -66,6 +66,13 @@ exports.find = function(tune, event) {
  return first ? {target:first, measure} : null;
 };
 
+exports.pageStart = function(pageElement) {
+ const target = pageElement.querySelector('.abcjs-note,.abcjs-rest');
+ if (!target) return null;
+ const measure = classNumber(target, 'mm');
+ return measure === null ? null : {target, measure};
+};
+
 function passAt(events, activeMs) {
  if (!Number.isFinite(activeMs) || activeMs <= 0) return 0;
  let current = null;
@@ -79,14 +86,23 @@ function passAt(events, activeMs) {
 function includesChar(event, start) {
  return event.startChar === start || (event.startCharArray || []).includes(start);
 }
+function includesMeasure(tune, event, measure) {
+ // Engraved bar classes are authoritative: a leading repeat bar can make
+ // their numbering differ from both written and performed repeat indexes.
+ const engraved = (event.elements || []).flat().filter(node => node?.getAttribute).map(node => classNumber(node, 'mm')).filter(value => value !== null);
+ if (engraved.length) return engraved.includes(measure);
+ const order = tune?._huwabcRepeatPlayback?.plan?.order;
+ return (order ? order[event.measureNumber] : event.measureNumber) === measure;
+}
 exports.position = function(tune, hit, events, activeMs, qpm) {
  const matches = events.filter(event => event.type === 'event' && (hit.measure !== undefined ?
-  event.measureNumber === hit.measure && event.measureStart : includesChar(event, hit.sourceChar)));
+  includesMeasure(tune, event, hit.measure) && event.measureStart : includesChar(event, hit.sourceChar)));
  const pass = passAt(events, activeMs);
  if (matches.length) return matches[Math.min(pass, matches.length - 1)];
  // ABCJS folds tied continuations into an earlier cursor event. The performed
  // note still carries its own timestamps from the MIDI preparation.
- const stamps = [].concat(hit.element?.currentTrackMilliseconds ?? []).filter(Number.isFinite);
+ const element = hit.element || (tune?.findSelectableElement && hit.target ? glyphHit(tune, hit.target)?.element : null);
+ const stamps = [].concat(element?.currentTrackMilliseconds ?? []).filter(Number.isFinite);
  if (!stamps.length) return null;
  const milliseconds = stamps[Math.min(pass, stamps.length - 1)] * tune.getBpm() / qpm;
  return {milliseconds, elements:[[hit.target]]};

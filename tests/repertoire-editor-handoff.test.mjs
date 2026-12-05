@@ -25,7 +25,7 @@ const Book=exports["huwiki-repertoire-book"];
 
 // Exercise the real Book and TiddlyWiki event dispatch/draft lookup. Only DOM,
 // score rendering/audio and the ancestor navigator's draft UI are replaced.
-function fixture({readerActive=true,preexistingSource=false,createDraft=true,ipad=false}={}){
+function fixture({readerActive=true,preexistingSource=false,createDraft=true,ipad=false,compact=false}={}){
  const wiki=new tw.Wiki(),source="Cocek Srece",item="Repertoire/item/Cocek",setlist="Repertoire/setlist/Concert";
  const original=new tw.Tiddler({title:source,"abc-source":"X:1\nT:Cocek Srece\nK:Dm\nD E F G|",text:"Original notes"});
  wiki.addTiddler(original);
@@ -71,7 +71,7 @@ function fixture({readerActive=true,preexistingSource=false,createDraft=true,ipa
    anchor(){return {event:27,page:2};},info(){return {count:this.count,page:1};},
    revealOrdinal(n,scroll){pageCalls.push(["event",n,scroll]);return n===27;},
    go(n,manual){pageCalls.push(["page",n,manual]);return true;}};
-  return {title:source,_reader:{snapshot(){return {...state};}},_pager:pager,
+  return {title:source,_reader:compact?null:{snapshot(){return {...state};}},_pager:pager,
    onDestroy(){if(alive){alive=false;controllers--;log.push("score disposed");}}};
  }
  book._score=score();book.children=[book._score];
@@ -139,6 +139,20 @@ test("editing disposes the embedded reader before forwarding one native edit eve
  assert.equal(f.tasks.size,0,"unrelated edits cannot rebuild or poll the hidden score");
  f.book.draw=Book.prototype.draw;f.book.draw();
  assert.equal(f.controllers,0,"direct draw requests also leave the old score suspended");
+});
+
+test("the direct edit button hands compact chord sheets to the native draft and returns to the same book",()=>{
+ const f=fixture({compact:true});f.book.openScoreEditor();
+ assert.equal(f.forwarded.length,1);
+ assert.equal(f.forwarded[0].param,f.source);
+ assert.deepEqual(JSON.parse(f.wiki.getTiddlerText("$:/temp/huwiki/abc/edit-focus")),{title:f.source,fromNodebog:true});
+ assert.equal(f.controllers,0,"release compact playback before opening its editor");
+ f.flush();assert.ok(f.wiki.findDraft(f.source));
+ f.finish("cancel");
+ assert.equal(f.draws,1);assert.equal(f.controllers,1);
+ assert.equal(f.book.activeItem,f.item);assert.equal(f.book.setlistTitle,f.setlist);
+ assert.equal(f.classes.has("huwrep-book-fullscreen"),true);
+ assert.equal(f.wiki.getTiddler(f.source),f.original);
 });
 
 for(const kind of ["save","cancel","close"]){

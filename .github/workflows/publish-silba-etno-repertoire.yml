@@ -38,11 +38,9 @@ jobs:
         run: node scripts/build-silba-etno-repertoire.mjs
       - name: Assemble native editable Music Edition
         run: node scripts/assemble-silba-etno-repertoire.mjs
-      - name: Export original SitePublisher audience HTML
-        env:
-          CHROME_BIN: /usr/bin/google-chrome
+      - name: Open the shared Nodebog from the former reader address
         run: node scripts/publish-silba-etno-site.mjs
-      - name: Link editor to verified audience Site
+      - name: Verify the shared editable Nodebog and redirect
         run: node scripts/assemble-silba-etno-repertoire.mjs --with-site
       - name: Verify repertoire, links and files
         run: |
@@ -53,9 +51,10 @@ jobs:
           if(a.length!==17||a.some(x=>!x['abc-source']||!x.tags.includes('ABC')))process.exit(1);
           for(const f of ['index.html','site/index.html'])if(!fs.statSync(p+f).size)process.exit(2);
           const wiki=fs.readFileSync(p+'index.html','utf8');
-          if(!wiki.includes('https://forge.måns.dk/editions/silba-atno-repertoire/site/index.html'))process.exit(3);
+          const reader=fs.readFileSync(p+'site/index.html','utf8');
+          if(!wiki.includes('Repertoire – Nodebog')||!reader.includes(encodeURIComponent('Repertoire – Nodebog')))process.exit(3);
           if(a.some(x=>!x.tags.includes('SilbaÄtno')||x.title.startsWith('Silba Etno')))process.exit(4);
-          console.log('Verified 17 ABC scores and two linked HTML views');
+          console.log('Verified 17 ABC scores and the shared Nodebog reader address');
           "
           git diff --check
       - name: Commit verified generated repertoire
@@ -63,10 +62,10 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           # Keep editable wiki index.html owned by build-repertoire-demo.yml.
-          # This workflow only publishes the audience site and generated score data.
+          # This workflow only publishes the reader redirect and generated score data.
           git add -- editions/silba-atno-repertoire/site/index.html editions/silba-atno-repertoire/tiddlers/repertoire.json editions/silba-atno-repertoire/conversion-report.json
           if ! git diff --cached --quiet; then
-            git commit -m 'build(silba-etno): publish 17 editable ABC scores and SitePublisher audience view'
+            git commit -m 'build(silba-etno): publish 17 editable ABC scores and shared Nodebog redirect'
             git reset --hard HEAD
             git status --short | head -25
             git stash push -m 'runner-only working-tree changes' --quiet || true
@@ -78,7 +77,7 @@ jobs:
                 pushed=1
                 break
               fi
-              echo "Branch moved during SitePublisher export; rebasing and retrying (attempt $attempt)"
+              echo "Branch moved during Silba build; rebasing and retrying (attempt $attempt)"
               git fetch origin "${GITHUB_REF_NAME}"
               git rebase "origin/${GITHUB_REF_NAME}"
             done

@@ -37,8 +37,21 @@ test('Silba Ätno uses the canonical address, exact requested text and legacy de
  const built=await composeWiki({choices,editionId:'silva-ethno-repertoire',language:'da-DK'},fetcher);
  assert.equal(built.manifest.id,'silba-atno-repertoire');
  const home=built.tiddlers.find(t=>t.title==='SilbaÄtno Repertoire – Oversigt');
- assert.ok(home.text.includes('Åbn nodebogen for at bladre gennem den aktuelle sætliste. Vælg én eller to nodesider og brug Music Minus One. Site-visningen er en særskilt offentliggjort HTML-afspiller.'));
+ assert.ok(home.text.includes('Åbn nodebogen for at bladre gennem den aktuelle sætliste. Vælg én eller to nodesider og brug Music Minus One.'));
  assert.match(home.text,/<h1>Silba Ätno<\/h1>/);
  assert.doesNotMatch(home.text,/silva-ethno/);
  for(const file of ['index.html','site/index.html'])assert.match(await readFile(path.join(root,'editions/silva-ethno-repertoire',file),'utf8'),/silba-atno-repertoire/);
+});
+
+test('The former Silba reader opens the shared editable Nodebog with the current ABC release',async()=>{
+ const info=JSON.parse(await readFile(path.join(root,'plugins/abc/plugin-info.json'),'utf8'));
+ const html=await readFile(path.join(root,'editions/silba-atno-repertoire/site/index.html'),'utf8');
+ const target='../index.html?v='+encodeURIComponent(info.version)+'#'+encodeURIComponent('Repertoire – Nodebog');
+ assert.ok(html.includes('location.replace('+JSON.stringify(target)+')'));
+ assert.ok(html.includes('href="'+target+'"'));
+ assert.doesNotMatch(html,/publisher-data|playerTemplate/);
+ const config=JSON.parse(await readFile(path.join(root,'editions/silba-atno-repertoire/tiddlers/config.json'),'utf8'));
+ const overview=config.find(t=>t.title==='SilbaÄtno Repertoire – Oversigt');
+ assert.match(overview.text,/to="Repertoire – Nodebog"/);
+ assert.doesNotMatch(overview.text,/Åbn Site-visningen|separat publicerede/);
 });

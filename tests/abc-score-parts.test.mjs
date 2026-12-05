@@ -6,9 +6,12 @@ const G={},P={},module={exports:{}};
 const root=new URL('../plugins/abc/',import.meta.url),plugin=JSON.parse(readFileSync(new URL('dist/plugin.json',root),'utf8'));
 runInNewContext(JSON.parse(plugin.text).tiddlers['$:/plugins/huwiki/abc/vendor/abcjs.js'].text,{module,exports:module.exports});const ABC=module.exports;
 runInNewContext(readFileSync(new URL('src/staff-groups.js',root),'utf8'),{exports:G});
-runInNewContext(readFileSync(new URL('src/score-parts.js',root),'utf8'),{exports:P,require:()=>G});
+const instrumentView={},transpose={};
+runInNewContext(readFileSync(new URL('src/instrument-view.js',root),'utf8'),{exports:instrumentView,require:()=>({})});
+runInNewContext(JSON.parse(plugin.text).tiddlers['$:/plugins/huwiki/abc/transpose.js'].text,{exports:transpose});
+runInNewContext(readFileSync(new URL('src/score-parts.js',root),'utf8'),{exports:P,require:id=>({'staff-groups.js':G,'instrument-view.js':instrumentView,'transpose.js':transpose}[id.split('/').at(-1)])});
 const source=readFileSync(new URL('./fixtures/alone-together.abc',import.meta.url),'utf8');
-const audio=s=>JSON.stringify(ABC.parseOnly(s)[0].setUpAudio({chordsOff:true}),(k,v)=>['startChar','endChar'].includes(k)?undefined:v);
+const audio=(s,chordsOff=true)=>JSON.stringify(ABC.parseOnly(s)[0].setUpAudio({chordsOff}),(k,v)=>['startChar','endChar'].includes(k)?undefined:v);
 test('Alone Together keeps all its music and supports instrument subsets including piano and drums',()=>{
  assert.equal(P.select(source,G.voiceOrder(source)),source);
  for(const ids of [['1','2'],['3','4','5'],['6','7','8','9','10'],['1','8']]){
@@ -124,4 +127,67 @@ test('embedded ensemble uses the same default section names as its full reader u
  const custom=embedded.create(raw,raw,fields,wiki,'Band');
  assert.deepEqual(Array.from(custom.getScoreView().groups,g=>g.label),['Blæsere']);
  assert.equal(custom.projection(),null);
+});
+
+function visibleParts(raw){
+ const tune=ABC.parseOnly(raw)[0];
+ return tune.lines.filter(line=>line.staff).map(line=>line.staff.map(staff=>({
+  key:staff.key.root+staff.key.acc+(staff.key.mode||''),
+  notes:staff.voices.flat().flatMap(event=>(event.pitches||[]).map(p=>p.name)),
+  chords:staff.voices.flat().flatMap(event=>(event.chord||[]).filter(chord=>chord.position==='default').map(chord=>chord.name))
+ })));
+}
+test('each instrument has its own written key and capo shapes without changing another part or any audio',()=>{
+ const raw='X:1\nM:4/4\nL:1/4\nV:F name="Flute" clef=treble\nV:G name="Guitar" clef=treble\nV:P name="Piano" clef=treble\nK:C\n[V:F]"C"C D E F|\n[V:G]"C/E"C D E F|\n[V:P]"C"E F G A|';
+ const next=P.notation(ABC,raw,'concert',{F:{id:'bbwind'},G:{id:'source',capo:3,transpose:1}});
+ assert.equal(audio(next),audio(raw));assert.equal(audio(next,false),audio(raw,false));
+ const parts=visibleParts(next)[0],before=visibleParts(raw)[0];
+ assert.equal(parts[0].key,'D');assert.equal(parts[0].notes[0],'D');assert.equal(parts[0].chords[0],'D');
+ assert.equal(parts[1].key,'Bb');assert.equal(parts[1].notes[0],'B,');assert.equal(parts[1].chords[0],'B♭/D');
+ assert.deepEqual(parts[2],before[2]);
+ for(const capo of [1,2,3,4,5,6,7,8])assert.equal(audio(P.notation(ABC,raw,'concert',{G:{id:'source',capo}})),audio(raw));
+});
+test('explicit instrument profiles start from sounding pitch despite imported voice score, octave and transpose attributes',()=>{
+ for(const attrs of ['transpose=-2','octave=1','score=_B transpose=-2','score=_B octave=1 transpose=-14','clef=treble-8']){
+  const raw='X:1\nM:4/4\nL:1/4\nV:A '+attrs+'\nK:C\n[V:A]"C"C D E F|';
+  const sounding=JSON.parse(audio(raw)).tracks[0].filter(event=>event.cmd==='note').map(event=>event.pitch);
+  for(const id of ['c','bbwind','tenor','horn','piccolo']){
+   const view={id,capo:2,transpose:1},next=P.notation(ABC,raw,'written',{A:view});
+   assert.equal(audio(next),audio(raw),attrs+' / '+id);
+   const written=JSON.parse(audio(next.replace(/\btranspose=-?\d+/g,'transpose=0'))).tracks[0].filter(event=>event.cmd==='note').map(event=>event.pitch);
+   assert.deepEqual(written,sounding.map(p=>p+instrumentView.profiles[id].semitones-1),attrs+' / '+id+' actual written pitches');
+  }
+ }
+});
+test('an implicit single voice supports capo and preserves annotations, rests, timing and source',()=>{
+ const raw='X:1\nM:4/4\nL:1/4\nK:C\n"^Keep this""C"C D z2 | "G/B"E F G A |';
+ const next=P.notation(ABC,raw,'concert',{__single:{id:'c',capo:2}});
+ assert.equal(audio(next),audio(raw));assert.equal(audio(next,false),audio(raw,false));
+ assert.match(next,/"\^Keep this"/);assert.match(next,/"Bb"/);assert.match(next,/"F\/A"/);
+ assert.deepEqual(Array.from(G.voiceOrder(next)),['__single']);
+ assert.equal(P.notation(ABC,raw,'concert',{}),raw);
+});
+test('per-instrument capo preserves later MIDI octave instructions and repeated voice selectors',()=>{
+ const raw='X:1\nM:4/4\nL:1/4\nV:G name="Guitar" clef=treble-8\nV:F name="Flute"\nK:C\n[V:G]"C"C [I:MIDI transpose 0] D E F |\n[V:F]C D E F |\n[V:G]G [I:MIDI transpose -12] A B c |\n[V:F]G A B c |';
+ const next=P.notation(ABC,raw,'concert',{G:{id:'source',capo:2}});
+ assert.equal(audio(next),audio(raw));
+ assert.match(next,/\[I:MIDI transpose 2\]/);assert.match(next,/\[I:MIDI transpose -10\]/);
+ assert.deepEqual(staffPitches(next,1),staffPitches(raw,1));
+});
+test('invalid per-instrument values fail safely and explicit percussion remains untransposed',()=>{
+ const raw='X:1\nM:4/4\nL:1/4\nV:A name="Drum machine melody" clef=treble\nV:D name="Kit" clef=perc\nK:C\n[V:A]C D E F|\n[V:D]C D E F|';
+ assert.throws(()=>P.notation(ABC,raw,'concert',{A:{id:'unknown'}}),/Ukendt instrumentvisning/);
+ assert.throws(()=>P.notation(ABC,raw,'concert',{A:{capo:9}}),/Capo/);
+ assert.throws(()=>P.notation(ABC,raw,'concert',{A:{transpose:12}}),/Capo/);
+ const next=P.notation(ABC,raw,'concert',{A:{id:'source',capo:2},D:{id:'bbwind',capo:3}});
+ assert.equal(audio(next),audio(raw));
+ assert.notDeepEqual(staffPitches(next,0),staffPitches(raw,0));assert.deepEqual(staffPitches(next,1),staffPitches(raw,1));
+});
+
+test('real bass capo and tenor profiles retain chromatic pitches after an earlier accidental in the same bar',()=>{
+ for(const mode of ['concert','written']){
+  const next=P.notation(ABC,source,mode,{'8':{id:'source',capo:3},'4':{id:'horn',transpose:7}});
+  assert.equal(audio(next),audio(source));
+  assert.notDeepEqual(staffPitches(next,7),staffPitches(source,7));
+ }
 });

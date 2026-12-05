@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {svgDocument} from './helpers/svg-test-dom.mjs';
 const source=readFileSync(new URL('../plugins/abc/src/score-widget.js',import.meta.url),'utf8');
 const exports={};
 runInNewContext(source,{exports,require:title=>title==='$:/core/modules/widgets/widget.js'?{widget:function(){}}:title==='$:/plugins/huwiki/abc/jazz-font.js'?{css:()=>'.font{}'}:{}});
@@ -28,6 +29,20 @@ test('PDF pages contain folios without technical notation, capo or TAB status',a
  await pdf.renderImages([{querySelector:()=>({style:{},querySelectorAll:()=>[]})}],{width:210,height:297,margin:14},
   'C · klingende noder · Noder: A · Klinger: A · Capo fra · Tab fra','',5);
  assert.deepEqual(drawn,['6']);
+});
+
+test('active instrument and capo instructions appear on both printed pages and generated PDF images',async()=>{
+ const drawn=[],pdf={},doc=svgDocument(),page=doc.createElement('section'),body=doc.createElement('div');page.appendChild(body);
+ const canvas={getContext:()=>({fillRect(){},fillText:(...args)=>drawn.push(args)}),toDataURL:()=> 'data:image/jpeg;base64,AA=='};
+ runInNewContext(readFileSync(new URL('../plugins/abc/src/print-export.js',import.meta.url),'utf8'),{exports:pdf,document:{createElement:()=>canvas},atob:s=>Buffer.from(s,'base64').toString('binary')});
+ const label='Skrevne stemmer · Guitar: Capo 3 · Trompet: C · klingende noder';
+ const caption=pdf.addNotationLabel(page,label);assert.equal(caption.textContent,label);assert.equal(page.firstChild,body,'the caption does not move the score body');
+ pdf.addNotationLabel(page,label);assert.equal(page.querySelectorAll('.huwabc-print-instrument').length,1);
+ await pdf.renderImages([{querySelector:()=>({style:{},querySelectorAll:()=>[]})}],{width:210,height:297,margin:8},label,'',0);
+ assert.deepEqual(drawn.map(call=>call[0]),[label,'1']);assert.equal(drawn[0].length,4,'bound long instructions to the printable page width');
+ assert.ok(drawn[0][2]<8*200/25.4,'caption fits in the existing top margin');
+ assert.equal(pdf.notationLabel('B♭ · trompet / klarinet · Noder: D · Klinger: C · Capo fra · Tab fra'),'B♭ · trompet / klarinet');
+ pdf.addNotationLabel(page,'C · klingende noder · Capo fra · Tab fra');assert.equal(page.querySelectorAll('.huwabc-print-instrument').length,0);
 });
 
 test('complete partitures share the repertoire surface without song-name exceptions',()=>{

@@ -24,7 +24,7 @@ exports.run=function(kind,{widget,ABC,tiddler,source,config,score,ids}){
   try{const scale=Sheet.noteScale(tiddler.fields),tune=Layout.render(ABC,root,source,{oneSvgPerLine:true,staffwidth:1100/scale,scale});
    // A multi-instrument score has its own notation mode. Do not label its
    // written saxophone/trumpet parts with the global single-instrument profile.
-   const label=config.notationMode==='written'?'Skrevne stemmer':'C-partitur · klingende';
+   const label=(config.notationDescription?'Individuel nodevisning':config.notationMode==='written'?'Skrevne stemmer':'C-partitur · klingende')+(config.notationDescription?' · '+config.notationDescription:'');
    const instrumentView={notationStatus:()=>label,printLabel:()=>label};
    const context={...config.printContext,noteScale:Math.round(scale*100),onNoteScale:value=>{wiki.setText(title,'abc-print-note-scale',undefined,String(value));exports.run('print',{widget,ABC,tiddler:wiki.getTiddler(title),source,config,score,ids});}};
    pager=Pages.mount(root,{wiki,title,audio:false,instrumentView});pager.layout(tune,{...tiddler.fields,'abc-lines-per-page':config.printLinesPerPage});pager.openPrintPreview(Font.css(),null,context);

@@ -21,7 +21,7 @@ exports.bind=function(surface,activate){
  function up(event){move(event);if(pointer&&pointer.id===event.pointerId)pointer=null;}
  function cancel(){pointer=null;blocked=true;}
  function click(event){
-  if(event.defaultPrevented||event.button>0||event.detail>1||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  if(event.defaultPrevented||event.button>0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
   if(event.detail!==0&&blocked)return;
   if(!event.target.closest||event.target.closest('button,a[href],input,select,textarea,[contenteditable="true"]'))return;
   activate(event);

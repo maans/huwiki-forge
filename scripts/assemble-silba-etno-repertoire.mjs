@@ -19,11 +19,11 @@ async function localFetch(value){
 const folder=path.join(root,"editions/silba-atno-repertoire");
 const config=JSON.parse(await readFile(path.join(folder,"tiddlers/config.json"),"utf8"));
 const overview=config.find(t=>t.title==="SilbaÄtno Repertoire – Oversigt");
-if(!overview||!overview.text.includes("/editions/silba-atno-repertoire/site/index.html"))throw Error("Site link absent from homepage");
+if(!overview||!overview.text.includes('to="Repertoire – Nodebog"'))throw Error("Shared Nodebog link absent from homepage");
 if(process.argv.includes("--with-site")){
  const {stat}=await import("node:fs/promises");
  const result=await stat(path.join(folder,"site/index.html"));
- if(result.size<30000)throw Error("SitePublisher audience HTML is missing");
+ if(result.size<150)throw Error("Published Nodebog redirect is missing");
 }
 const assembled=await loadEdition(
  "https://local.invalid/forge/editions/silba-atno-repertoire/manifest.json",localFetch);

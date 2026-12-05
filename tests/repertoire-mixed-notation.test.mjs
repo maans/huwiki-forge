@@ -270,6 +270,42 @@ test('entering a PDF song backwards waits for ready and opens the final complete
  assert.equal(f.book.lastPage,false);f.book.disposeScore();
 });
 
+test('the visible book page selector uses the ABC cue API while arrow navigation remains browsing',async()=>{
+ const f=await drawnBookFixture();f.book.changeItemView('leadsheet');
+ const select=f.host.querySelector('.huwrep-book-page-select'),pager=f.book._score._pager,calls=[];
+ const info={count:4,page:1,activePage:1,shown:2};pager.info=()=>info;
+ pager.selectPage=page=>{calls.push(['cue',page]);info.activePage=page+1;return true;};
+ pager.go=page=>{calls.push(['go',page]);return true;};
+ pager.next=()=>{calls.push(['next']);info.page=3;info.activePage=3;};
+ pager.previous=()=>{calls.push(['previous']);info.page=1;info.activePage=1;};
+ f.book.updateNavigation();
+ assert.equal(select.getAttribute('aria-label'),'Vælg side');
+ assert.equal(select.hidden,false);assert.equal(select.disabled,false);
+ assert.equal(select.children.length,4);
+ select.value='1';select.dispatch('change');
+ assert.deepEqual(calls,[['cue',1]],'choosing the second visible page cues its first bar, never go()');
+ assert.equal(select.value,'1','retain the selected page inside a two-page spread');
+ assert.equal(f.host.querySelector('.huwrep-book-page-status').hidden,true);
+ const turn=f.host.querySelectorAll('.huwrep-book-page-turn');turn[1].click();turn[0].click();
+ assert.deepEqual(calls,[['cue',1],['next'],['previous']]);
+ assert.equal(select.value,'0');
+ info.count=0;f.book.updateNavigation();
+ assert.equal(select.hidden,true);assert.equal(select.disabled,true);
+ f.book.disposeScore();
+});
+
+test('the same book page selector falls back to PDF navigation without an audio cue API',async()=>{
+ const f=await drawnBookFixture();f.book.draw();
+ const select=f.host.querySelector('.huwrep-book-page-select');assert.equal(select.hidden,true);
+ f.state({type:'birdland-pdf:ready',pages:5,page:1,spread:2});
+ assert.equal(select.hidden,false);assert.equal(select.children.length,5);
+ select.value='4';select.dispatch('change');
+ assert.deepEqual(f.posts.at(-1)?.message,{type:'birdland-pdf:command',command:'go',page:5});
+ f.state({type:'birdland-pdf:state',pages:5,page:5,spread:2});
+ assert.equal(select.value,'4');assert.equal(f.host.querySelector('.huwrep-book-page-status').hidden,true);
+ f.book.disposeScore();
+});
+
 test('a PDF boundary carries current child state before changing songs, even when the last render state was older',async()=>{
  const f=await drawnBookFixture(),sourceBefore=JSON.stringify(f.wiki.getTiddler('Four Brothers').fields);
  const orch=f.wiki.getTiddler(f.item).fields['orchestra-title'];

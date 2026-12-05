@@ -110,7 +110,7 @@
       "label_da": "ABC-nodeplugin",
       "label_en": "ABC score plugin",
       "source": "../plugins/abc/dist/plugin.json",
-      "version": "0.3.31-test.8"
+      "version": "0.3.118"
     },
     {
       "id": "modern-theme",

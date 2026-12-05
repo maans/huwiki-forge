@@ -13,6 +13,8 @@ const S=require('$:/plugins/huwiki/abc/ensemble-swing.js');
 const M=require('$:/plugins/huwiki/abc/ensemble-mixer.js');
 const Playback=require('$:/plugins/huwiki/abc/playback.js');
 const Shortcuts=require('$:/plugins/huwiki/abc/keyboard-shortcuts.js');
+const PartNotation=require('$:/plugins/huwiki/abc/part-notation.js');
+const ScoreParts=require('$:/plugins/huwiki/abc/score-parts.js');
 exports.mount=function(widget,body,ABC,tiddler,source){
  const wiki=widget.wiki,title=tiddler.fields.title,dataTitle=tiddler.fields['abc-ensemble-data'];
  if(!dataTitle)return null;
@@ -39,6 +41,7 @@ exports.mount=function(widget,body,ABC,tiddler,source){
  let session,disposed=false,expectedSource=source;
  const owner={huwikiStop:()=>session?.stop()};Playback.register(owner);
  const store={scoreClick:require('$:/plugins/huwiki/abc/score-click.js'),pageTurn:require('$:/plugins/huwiki/abc/page-turn.js'),bookNavigation:widget._bookNavigation,scoreSelection:require('$:/plugins/huwiki/abc/print-selection.js'),controls:require('$:/plugins/huwiki/abc/reader-controls.js'),grouping:{hasSaved:()=>!!wiki.getTiddler(title)?.fields[Grouping.FIELD],groups:()=>{const fields=wiki.getTiddler(title).fields;if(!fields[Grouping.FIELD])return [];const state=Grouping.initial(Grouping.parse(E.generate(current,{mode:'written'})),fields[Grouping.FIELD]);return state.order.map(name=>({id:'group:'+name,name,ids:current.parts.filter(p=>state.assignments[p.id]===name).map(p=>p.id)})).filter(group=>group.ids.length);},order:parts=>{if(parts.length<2)return parts;const ids=Grouping.voiceOrder(groupSource(E.generate(current,{mode:'written',selection:parts.map(p=>p.id)})));return parts.slice().sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));},source:()=>E.generate(current,{mode:'written'}),mount:host=>Grouping.mount(host,{wiki,title,source:E.generate(current,{mode:'written'})})},wiki,mixerTitle:title,mixerSettingsTitle:mixTitle,compact:true,sidebarMixer:!widget._scoreView.embedded&&!widget._scoreView.range,
+  partNotation:PartNotation,scoreParts:ScoreParts,onEditScore:()=>widget.dispatchEvent({type:'tm-edit-tiddler',param:title,tiddlerTitle:title}),
   beforePlay:()=>Playback.start(owner),fileAction:(kind,source,config,score,ids)=>require('$:/plugins/huwiki/abc/ensemble-files.js').run(kind,{widget,ABC,tiddler:wiki.getTiddler(title),source,config:{...config,printContext:config.printContext||widget._printContext},score,ids}),load:()=>saved,
   save:patch=>{saved=patch;const score=D.restore(base,patch),t=wiki.getTiddler(title);wiki.addTiddler({title:patchTitle,type:'application/json',text:JSON.stringify(patch)});const raw=E.generate(score,{mode:'written'});expectedSource=groupSource(raw);wiki.addTiddler(new $tw.Tiddler(t,{'abc-source':raw}));}
  };
@@ -64,5 +67,7 @@ exports.printSource=function(ABC,wiki,tiddler,source,mode,voiceIds){
  const header=value=>(value.match(/^%%score .*$/m)||[])[0];
  const baseline=[canonical,unjoined,legacy].map(group).find(value=>header(value)===header(source))||canonical;
  if(source!==baseline)current=D.update(ABC,E,current,{selection:'all',mode:'written'},source,baseline).score;
- return group(E.generate(current,{selection:voiceIds||'all',mode:mode==='written'?'written':'concert',barsPerLine:Number(tiddler.fields['abc-bars-per-line'])||8,fixedBars:true,hideSoloRhythm:true}));
+ const scoreMode=mode==='written'?'written':'concert',generated=group(E.generate(current,{selection:voiceIds||'all',mode:scoreMode,barsPerLine:Number(tiddler.fields['abc-bars-per-line'])||8,fixedBars:true,hideSoloRhythm:true}));
+ const preferences=PartNotation.read(wiki,title);
+ return Object.keys(preferences).length?ScoreParts.notation(ABC,generated,scoreMode,PartNotation.voiceMap(current.parts,preferences)):generated;
 };

@@ -9,6 +9,17 @@ function mount(host,A,E,score,S,D,M,storage){const d=host.ownerDocument,original
 const store=storage||{load:()=>{const text=localStorage.getItem(storageKey);return text?JSON.parse(text):null;},save:p=>localStorage.setItem(storageKey,JSON.stringify(p))};
 try{const patch=store.load();if(patch&&D)score=D.restore(original,patch);}catch(e){loadError='Gemte rettelser kunne ikke indlæses: '+e.message;}
 let picked=new Set(score.parts.map(p=>p.id)),rhythmOverride=null,mixer=null,mixerIds=[],mixerConfig={},voiceLevels={},drone=null,practiceMix={},practiceLevels={},practiceRhythm=true,previousMode='concert',wasPracticing=false;const mixerSettingsTitle=storage?.mixerSettingsTitle||'San Francisco — mixerindstillinger';const mixerWiki=storage?.wiki||(M&&M.localWiki(score.title)),mixerTitle=storage?.mixerTitle||score.title;try{const saved=JSON.parse(mixerWiki?.getTiddlerText(mixerSettingsTitle,'null')||'null');if(saved){mixerConfig=saved.config||{};voiceLevels=saved.voices||{};}}catch(e){}
+const PartNotation=storage?.partNotation,ScoreParts=storage?.scoreParts;
+let partNotation=PartNotation?.read(mixerWiki,mixerTitle)||{};
+function displaySource(config,preferences=partNotation){const source=E.generate(score,config);return PartNotation&&ScoreParts&&Object.keys(preferences).length?ScoreParts.notation(A,source,config.mode,PartNotation.voiceMap(score.parts,preferences)):source;}
+function instrumentViews(){return PartNotation?PartNotation.rows(score.parts,partNotation):[];}
+function changeInstrumentView(key,value){
+ const part=score.parts.find(p=>key==='part:'+p.id);if(!part||!PartNotation||instrumentViews().find(row=>row.key===key).disabled)return;
+ const proposed={...partNotation,[part.id]:PartNotation.clean(value)};
+ displaySource({...config(),selection:[part.id]},proposed);
+ partNotation=PartNotation.save(mixerWiki,mixerTitle,part.id,value);
+ draw(true);if(host.dataset.audioState!=='playing'&&pendingChord)displayCursor(pendingChord.time,pendingChord.pass||1);mixer?.refreshScoreView?.();
+}
 function el(tag,text,parent){const n=d.createElement(tag);if(text)n.textContent=text;(parent||host).appendChild(n);return n;}
 const css=el('style');css.textContent='.bb-score{font:16px/1.5 system-ui;color:#172d32;background:#fff;padding:22px;border:1px solid #d5dedc;border-radius:12px}.bb-score h2{margin:0 0 6px;font-size:26px}.bb-score .bb-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px 0}.bb-score label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}.bb-score label[hidden]{display:none}.bb-score select,.bb-score button,.bb-score input{font:inherit;padding:9px 12px;border:1px solid #91aaa7;border-radius:7px;background:white;color:#173c3e}.bb-score input[type=number]{width:90px}.bb-score .bb-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.bb-score .bb-picker label{flex-direction:row;align-items:center;font-weight:400}.bb-score .bb-picker fieldset{border:1px solid #d5dedc;border-radius:8px}.bb-score textarea{box-sizing:border-box;width:100%;font:14px/1.5 monospace;min-height:320px}.bb-score .bb-editor{margin:18px 0;padding:16px;background:#f3f7f5;border:1px solid #91aaa7;border-radius:8px}.bb-score .bb-editor[hidden]{display:none}.bb-score .bb-playback{padding-top:12px;border-top:1px solid #d5dedc}.bb-score button:disabled{opacity:.5}.bb-score .bb-notes{overflow:auto}.bb-score .bb-playing-note{fill:#c84314!important;stroke:#c84314!important}.bb-score .bb-cursor{stroke:#d44414;stroke-width:2;pointer-events:none;vector-effect:non-scaling-stroke}.huwabc-mini-mixer-chord[data-kind=instruction]{white-space:normal;overflow-wrap:anywhere;max-width:100%}.bb-score .bb-harmony{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px}.bb-score .bb-chord{padding:9px;border:1px solid #dce5e2;border-radius:6px;font-size:14px}.bb-score .bb-status{color:#765522;padding:10px;background:#fff8e9;border-radius:6px}.bb-score .bb-meta{font-size:14px;color:#52706b}@media print{.bb-tools,.bb-status,.bb-audio{display:none!important}.bb-score{border:0;padding:0}}';
 host.classList.add('bb-score');el('h2',score.title);el('div','68 takter · 17 stemmer · Slow swing ♩ = 102',host).className='bb-meta';
@@ -152,7 +163,7 @@ const playFrom=barInput('Fra takt',1),playTo=barInput('Til og med takt',68),play
 const performanceInfo=el('div');performanceInfo.className='bb-meta';performanceInfo.setAttribute('aria-live','polite');
 el('div','Afspilningsområdet er uafhængigt af nodesiden og bruger de valgte stemmer, rytmegruppe og stil.').className='bb-meta';
 el('div','C-partitur: Tenorsax vises med G-nøgle og 8 under; baritonsax med F-nøgle. Bas og guitar har også 8 under nøglen. 8 betyder, at klangen ligger en oktav under nodeplaceringen. Øvrige blæsere vises direkte klingende.').className='bb-meta';el('div','Form: Intro 1–4 · A 5–20 · B 21–36 · C 37–52 · D 53–68').className='bb-meta';el('div','Dynamik: trykte styrkegrader og crescendi er med. Afspilning bruger relative styrker; fp falder fra forte til piano, og crescendi ændrer også holdte toner.').className='bb-meta';const status=el('div');status.className='bb-meta';status.setAttribute('role','status');const notes=el('div');notes.className='bb-notes';const audioEl=el('div');audioEl.className='bb-audio';audioEl.style.display='none';el('h3','Becifringer og pedalbas · klaver · klingende');const harmony=el('div');harmony.className='bb-harmony';
-function halt(){pendingChord=null;preparingRange=null;clearCursor();host.dataset.audioState='stopped';if(mixer&&!mixer.isVideoPlaying()){mixer.updatePreparing(false);mixer.updatePlayback(false);}if(drone){drone.stop();host.dataset.dronePlaying='false';}audioGeneration++;if(player){try{player.stop();}catch(e){}player=null;}play.disabled=false;}
+function halt(){armedPosition=null;pendingChord=null;clearCursor();host.dataset.audioState='stopped';if(mixer&&!mixer.isVideoPlaying()){mixer.updatePreparing(false);mixer.updatePlayback(false);}if(drone){drone.stop();host.dataset.dronePlaying='false';}audioGeneration++;if(player){try{player.stop();}catch(e){}player=null;}play.disabled=false;}
 function clearCursor(){if(cursorFrame)cancelAnimationFrame(cursorFrame);cursorFrame=0;cursorPlayback=null;for(const n of highlighted)n.classList.remove('bb-playing-note');highlighted=[];if(cursorLine)cursorLine.remove();cursorLine=null;lastCursorKey='';delete host.dataset.playingMeasure;delete host.dataset.playingBeat;delete host.dataset.playingPass;}
 function barGeometry(tune,events=visualEvents){const result=[];for(const group of tune.engraver.staffgroups){let edge=group.startx||0,firstNote=Infinity;for(const voice of group.voices){for(const child of voice.children){if(child.abcelem?.el_type==='note'){firstNote=Math.min(firstNote,child.x);break;}if(child.abcelem?.el_type!=='bar')edge=Math.max(edge,child.x+(child.w||0));}}let left=Math.min(firstNote,edge+10);for(const child of group.voices[0].children){if(child.abcelem?.el_type!=='bar')continue;const index=result.length,event=events.find(e=>e.measureNumber===index)||events[0];result.push({left,right:Math.max(left+1,child.x),top:event?.top||0,height:event?.height||100,line:event?.line||0});left=child.x;}}return result;}
 // Keep a chosen vertical position across single-system pages. Long pages must
@@ -169,7 +180,7 @@ function manualPointer(e){const n=e.target;if(n===document.documentElement||n===
 window.addEventListener('pointerdown',manualPointer,true);
 function disposeFollowing(){window.removeEventListener('wheel',manualScroll,true);window.removeEventListener('touchmove',manualScroll,true);window.removeEventListener('keydown',manualKeys,true);window.removeEventListener('pointerdown',manualPointer,true);}
 
-let pendingChord=null,preparingRange=null;
+let pendingChord=null,armedPosition=null;
 const notePositions=new WeakMap();
 function chordElapsed(plan,chord,pass){
  let elapsed=0,first=null;
@@ -185,6 +196,7 @@ function showChord(chord){
 }
 function jumpToChord(chord){
  if(!Number.isFinite(chord.time)||chord.measure<1||chord.measure>68)return;
+ armedPosition=null;
  const wasPlaying=['playing','loading'].includes(host.dataset.audioState),pass=Number(host.dataset.playingPass)||1;
  showChord(chord);
  if(player?.seekChord(chord,pass)){pendingChord=null;return;}
@@ -195,6 +207,8 @@ function jumpToChord(chord){
 }
 
 function scoreClicked(event){
+ // A double-click may begin at an already cued position. Its first click starts.
+ if(event.detail===2&&!armedPosition)return;
  const svg=event.target.closest('svg');
  if(!svg||!playParts().length)return;
  let position=notePositions.get(event.target.closest('.abcjs-note,.abcjs-rest'));
@@ -206,20 +220,40 @@ function scoreClicked(event){
   if(index<0)return;
   position={measure:renderedFrom+index,time:renderedFrom+index-1};
  }
- const pass=Number(host.dataset.playingPass)||1;
- if(mixer?.isVideoPlaying())mixer.stopVideo();
- if(!mixer)ensureMixer();
- resumeFollowing();
- if(player?.seekChord(position,pass,true))return;
- if(preparingRange&&position.measure>=preparingRange.from&&position.measure<=preparingRange.to){
-  pendingChord={...position,pass};displayCursor(position.time,pass);return;
- }
+ const selected={...position,pass:Number(host.dataset.playingPass)||1};
+ if(armedPosition&&Math.abs(armedPosition.time-position.time)<1e-8){
+  armedPosition=null;resumeFollowing();
+  if(!mixer)ensureMixer();
+  if(!player?.seekChord(selected,selected.pass,true))startPlayback(selected);
+ }else cuePosition(selected);
+}
+function cuePosition(position){
  let range;
  try{range=playbackConfig();}catch(e){status.textContent=e.message;return;}
- if(position.measure<range.from||position.measure>range.to){
-  playArea.value='all';refreshPlayback();compactPlayLabel();
+ if(mixer?.element.querySelector('[role=tab][id$="-youtube"][aria-selected=true]')){
+  mixer.stopVideo();mixer.selectTab('voices');
  }
- startPlayback({...position,pass});
+ if(player)player.pause();
+ if(position.measure<range.from||position.measure>range.to){
+  playArea.value='all';refreshPlayback();compactPlayLabel();range=playbackConfig();
+ }
+ const spans=E.performancePlan(range.from,range.to,range.cPasses).filter(span=>position.measure>=span.from&&position.measure<=span.to);
+ const pass=(spans.find(span=>span.pass===position.pass)||spans[0])?.pass||1;
+ position={...position,pass};
+ if(!player?.seekChord(position,pass)){
+  halt();pendingChord=position;
+ }
+ resumeFollowing();displayCursor(position.time,pass);
+ armedPosition=position;
+ status.textContent='Klar fra takt '+position.measure+' · slag '+(1+(position.time%1)*4);
+ compactPlayLabel();
+}
+function selectPage(){
+ const target=Number(nav.value),pass=Number(host.dataset.playingPass)||1;
+ if(player)player.pause();
+ page=target;draw(true);
+ const measure=config().from;
+ cuePosition({measure,time:measure-1,pass});
 }
 
 function followCursor(){
@@ -295,7 +329,7 @@ function labelMixerVoices(){
  }
 }
 function syncMixer(){if(!mixer)return;mixerIds=playParts().map(p=>p.id);if(!mixerIds.length&&!viewState){mixer.hide();return;}mixer.update(getMixConfig(),E.generate(score,{selection:mixerIds,mode:'concert',from:1,to:68}));labelMixerVoices();}
-function ensureMixer(){if(mixer){syncMixer();return mixer;}if(!mixerWiki.getTiddler(mixerTitle))mixerWiki.addTiddler({title:mixerTitle,text:''});const clip=M.video(mixerWiki,mixerTitle);if(!clip.id&&E.playbackDefaults.youtube?.url){const t=mixerWiki.getTiddler(clip.workTitle),ref=E.playbackDefaults.youtube;mixerWiki.addTiddler({...t.fields,'repertoire-youtube':ref.url,'repertoire-youtube-title':ref.title,'repertoire-youtube-match':'provisional','repertoire-youtube-note':ref.note});}mixerIds=playParts().map(p=>p.id);mixer=M.mount({getScoreView:viewState?mixerScoreView:undefined,cycleScoreView:viewState?cycleScoreView:undefined,voiceLabel:voice=>mixerPart(voice)?.name||voice.name,voiceProgram:voice=>mixerPart(voice)?.program??voice.program,voiceProgramForMix:(voice,config)=>inheritedProgram(mixerPart(voice)||voice,config),groupingSource:storage?.grouping?.source,host,ABC:A,wiki:mixerWiki,title:mixerTitle,source:E.generate(score,{selection:mixerIds,mode:'concert',from:1,to:68}),getChordSource:harmonySource,getChordChart:()=>E.harmonyChart(score),onChordNavigate:jumpToChord,initiallyVisible:false,initialFloating:!storage?.sidebarMixer,sidebarMixer:!!storage?.sidebarMixer,anchor:play,getConfig:getMixConfig,onPreview:c=>applyMixer(c,false),onChange:c=>applyMixer(c,true),onTransportState:(playing,video)=>{if(storage?.compact)play.textContent=playing?'Pause':'Afspil';if(video&&playing&&storage?.beforePlay)storage.beforePlay();play.setAttribute('aria-pressed',String(playing));play.title=(playing?'Pause':'Afspil')+(video?' · YouTube':'');},getPlaying:()=>host.dataset.audioState==='playing',getPreparing:()=>host.dataset.audioState==='loading',onStopPlayback:()=>{halt();status.textContent='Afspilning stoppet.';},onTogglePlayback:()=>{
+function ensureMixer(){if(mixer){syncMixer();return mixer;}if(!mixerWiki.getTiddler(mixerTitle))mixerWiki.addTiddler({title:mixerTitle,text:''});const clip=M.video(mixerWiki,mixerTitle);if(!clip.id&&E.playbackDefaults.youtube?.url){const t=mixerWiki.getTiddler(clip.workTitle),ref=E.playbackDefaults.youtube;mixerWiki.addTiddler({...t.fields,'repertoire-youtube':ref.url,'repertoire-youtube-title':ref.title,'repertoire-youtube-match':'provisional','repertoire-youtube-note':ref.note});}mixerIds=playParts().map(p=>p.id);mixer=M.mount({getScoreView:viewState?mixerScoreView:undefined,cycleScoreView:viewState?cycleScoreView:undefined,getInstrumentViews:PartNotation?instrumentViews:undefined,onInstrumentViewChange:PartNotation?changeInstrumentView:undefined,onEditScore:storage?.onEditScore,voiceLabel:voice=>mixerPart(voice)?.name||voice.name,voiceProgram:voice=>mixerPart(voice)?.program??voice.program,voiceProgramForMix:(voice,config)=>inheritedProgram(mixerPart(voice)||voice,config),groupingSource:storage?.grouping?.source,host,ABC:A,wiki:mixerWiki,title:mixerTitle,source:E.generate(score,{selection:mixerIds,mode:'concert',from:1,to:68}),getChordSource:harmonySource,getChordChart:()=>E.harmonyChart(score),onChordNavigate:jumpToChord,initiallyVisible:false,initialFloating:!storage?.sidebarMixer,sidebarMixer:!!storage?.sidebarMixer,anchor:play,getConfig:getMixConfig,onPreview:c=>applyMixer(c,false),onChange:c=>applyMixer(c,true),onTransportState:(playing,video)=>{if(storage?.compact)play.textContent=playing?'Pause':'Afspil';if(video&&playing&&storage?.beforePlay)storage.beforePlay();play.setAttribute('aria-pressed',String(playing));play.title=(playing?'Pause':'Afspil')+(video?' · YouTube':'');},getPlaying:()=>host.dataset.audioState==='playing',getPreparing:()=>host.dataset.audioState==='loading',onStopPlayback:()=>{halt();status.textContent='Afspilning stoppet.';},onTogglePlayback:()=>{
  if(player){
   if(player.paused&&host.dataset.audioState!=='loading')player.resume();else player.pause();
  }else if(host.dataset.audioState==='loading')halt();else startPlayback();
@@ -309,7 +343,8 @@ function fileAction(kind,printContext){
   return true;
  }
  const c=config();
- storage.fileAction(kind,E.generate(score,{...c,from:1,to:68}),{...getMixConfig(),printContext,notationMode:c.mode,printLinesPerPage:Math.ceil(barsPerPage()/c.barsPerLine),voiceSettings:Object.fromEntries(selectedParts().map((p,i)=>[i,activeLevels()[p.id]||defaultVoice(p.id)]))},score,selectedParts().map(p=>p.id));
+ const exportConfig={...c,from:1,to:68},source=kind==='print'||kind==='abc'?displaySource(exportConfig):E.generate(score,exportConfig);
+ storage.fileAction(kind,source,{...getMixConfig(),printContext,notationMode:c.mode,notationDescription:PartNotation?.description(selectedParts(),partNotation)||'',printLinesPerPage:Math.ceil(barsPerPage()/c.barsPerLine),voiceSettings:Object.fromEntries(selectedParts().map((p,i)=>[i,activeLevels()[p.id]||defaultVoice(p.id)]))},score,selectedParts().map(p=>p.id));
  return true;
 }
 function playbackConfig(){const c={...config(),selection:playParts().map(p=>p.id)},ranges={intro:[1,4],A:[5,20],B:[21,36],C:[37,52],D:[53,68],all:[1,68]};let r=playArea.value==='range'?[Number(playFrom.value),Number(playTo.value)]:ranges[playArea.value];if(!r)return c;
@@ -372,12 +407,12 @@ function indexPage(tune,from,bars){
  });
 }
 function renderPages(c){
- visualEvents=[];visualBars=[];let firstTune=null;const source=E.generate(score,c),n=pageView==='flow'?68:barsPerPage();
+ visualEvents=[];visualBars=[];let firstTune=null;const source=displaySource(c),n=pageView==='flow'?68:barsPerPage();
  for(let from=c.from,index=0;from<=c.to;from+=n,index++){
   const page=el('div','',notes);page.className='bb-reader-page';page.dataset.from=from;page.dataset.to=Math.min(c.to,from+n-1);
   const part={...c,from,to:Number(page.dataset.to),fixedBars:pageView==='flow',barsPerLine:pageView==='flow'?68:Math.min(n,barsPerSystem)};
   const musicWidth=pageView==='flow'?Math.max(1100,notes.clientWidth)*17:1100;page.dataset.musicWidth=musicWidth;
-  const tune=M.layout.render(A,page,E.generate(score,part),{staffwidth:musicWidth,shortNames:from>1?selectedParts().map(p=>p.id):null});tune.setTiming(score.tempo,0);
+  const tune=M.layout.render(A,page,displaySource(part),{staffwidth:musicWidth,shortNames:from>1?selectedParts().map(p=>p.id):null});tune.setTiming(score.tempo,0);
   const offset=(from-c.from)*240000/score.tempo;
   const localEvents=(tune.noteTimings||[]).filter(e=>e.type==='event');
   visualEvents.push(...localEvents.map(e=>({...e,milliseconds:e.milliseconds+offset})));
@@ -455,8 +490,8 @@ function draw(keepAudio){const heldViewport={y:window.scrollY,top:host.scrollTop
 }const {source,tune}=renderPages(c);renderedFrom=c.from;lastCursorKey='';cursorLine=null;host.dataset.from=c.from;host.dataset.to=c.to;host.dataset.voices=E.select(score,c.selection).map(p=>p.id).join(',');host.dataset.mode=c.mode;host.dataset.withRhythm=String(c.withRhythm);host.dataset.style=style.value;status.textContent=(pageView==='flow'?'Rullende linje':(visiblePageCount()>1?'Sider ':'Side ')+nav.options[nav.selectedIndex].textContent)+' · takt '+c.from+'–'+c.to+' · '+E.select(score,c.selection).length+' stemmer';
  const chart=E.harmonyChart(score);for(let m=c.from;m<=c.to;m++){let n=el('div','Takt '+m,harmony);n.className='bb-chord';const cs=chart.measures[m-1].chords;el('div',cs.length?cs.map(v=>v.name+' (slag '+(v.beat+1)+')').join(' · '):'—',n);}
  refreshPlayback();compactPlayLabel();if(keepAudio!==true)syncMixer();if(keepAudio===true){host.scrollTop=heldViewport.top;window.scrollTo({top:heldViewport.y,behavior:'instant'});if(pageView==='flow')notes.scrollLeft=heldViewport.left;}syncReading();return {source,tune};}
-form.onchange=()=>{page=Math.floor((Number(form.value)-1)/barCount());draw();};selection.onchange=()=>{baseSelection=selection.value;if(selection.value!=='custom'){const group=namedGroups().find(g=>g.id===selection.value);picked=new Set(group?group.ids:E.select(score,selection.value).map(p=>p.id));if(rhythmOverride!==null)for(const p of E.select(score,'rhythm'))if(rhythmOverride)picked.add(p.id);else picked.delete(p.id);}else picker.open=true;changedSelection();};cPasses.onchange=draw;rhythm.onchange=()=>{if(isPracticing()&&practiceMode.value!=='custom'){practiceRhythm=rhythm.value==='on';changedSelection();return;}rhythmOverride=rhythm.value==='on';for(const p of E.select(score,'rhythm'))if(rhythmOverride)picked.add(p.id);else picked.delete(p.id);changedSelection();};style.onchange=draw;mode.onchange=()=>{rememberSelection();draw();};bars.onchange=()=>{page=0;draw();};nav.onchange=()=>{page=Number(nav.value);draw();};prev.onclick=()=>{page--;draw();};next.onclick=()=>{page++;draw();};stop.onclick=()=>{if(mixer)mixer.stopVideo();halt();status.textContent='Afspilning stoppet.';refreshPlayback();compactPlayLabel();};
-async function startPlayback(position=pendingChord){resumeFollowing();if(storage?.beforePlay)storage.beforePlay();halt();pendingChord=position;const ticket=audioGeneration;play.disabled=true;host.dataset.audioState='loading';if(mixer)mixer.updatePreparing(true);status.textContent='Indlæser instrumentlyde og dynamik…';try{const c=playbackConfig(),ctx=A.synth.activeAudioContext()||new (window.AudioContext||window.webkitAudioContext)();A.synth.registerAudioContext(ctx);preparingRange=c;if(position)displayCursor(position.time,position.pass||1);await ctx.resume();if(ticket!==audioGeneration)return;const selected=E.select(score,c.selection),plan=E.performancePlan(c.from,c.to,c.cPasses),secPerBar=240/score.tempo,unique=[...new Map(plan.map(s=>[s.from+':'+s.to,s])).values()],scale=1/Math.sqrt(Math.max(1,selected.length));
+form.onchange=()=>{page=Math.floor((Number(form.value)-1)/barCount());draw();};selection.onchange=()=>{baseSelection=selection.value;if(selection.value!=='custom'){const group=namedGroups().find(g=>g.id===selection.value);picked=new Set(group?group.ids:E.select(score,selection.value).map(p=>p.id));if(rhythmOverride!==null)for(const p of E.select(score,'rhythm'))if(rhythmOverride)picked.add(p.id);else picked.delete(p.id);}else picker.open=true;changedSelection();};cPasses.onchange=draw;rhythm.onchange=()=>{if(isPracticing()&&practiceMode.value!=='custom'){practiceRhythm=rhythm.value==='on';changedSelection();return;}rhythmOverride=rhythm.value==='on';for(const p of E.select(score,'rhythm'))if(rhythmOverride)picked.add(p.id);else picked.delete(p.id);changedSelection();};style.onchange=draw;mode.onchange=()=>{rememberSelection();draw();};bars.onchange=()=>{page=0;draw();};nav.onchange=selectPage;prev.onclick=()=>{page--;draw();};next.onclick=()=>{page++;draw();};stop.onclick=()=>{if(mixer)mixer.stopVideo();halt();status.textContent='Afspilning stoppet.';refreshPlayback();compactPlayLabel();};
+async function startPlayback(position=pendingChord){resumeFollowing();if(storage?.beforePlay)storage.beforePlay();halt();pendingChord=position;const ticket=audioGeneration;play.disabled=true;host.dataset.audioState='loading';if(mixer)mixer.updatePreparing(true);status.textContent='Indlæser instrumentlyde og dynamik…';try{const c=playbackConfig(),ctx=A.synth.activeAudioContext()||new (window.AudioContext||window.webkitAudioContext)();A.synth.registerAudioContext(ctx);if(position)displayCursor(position.time,position.pass||1);await ctx.resume();if(ticket!==audioGeneration)return;const selected=E.select(score,c.selection),plan=E.performancePlan(c.from,c.to,c.cPasses),secPerBar=240/score.tempo,unique=[...new Map(plan.map(s=>[s.from+':'+s.to,s])).values()],scale=1/Math.sqrt(Math.max(1,selected.length));
  const cleanSource=source=>source.replace(/!(?:slide|mordent|trem3|glissando\(|glissando\))!/g,'').replace(/!(?:ppp|pp|p|mp|mf|f|ff|fff|<\(|<\)|>\(|>\))!/g,'');
  async function render(sequence,fade){const synth=new A.synth.CreateSynth();const loaded=await synth.init({audioContext:ctx,millisecondsPerMeasure:240000/score.tempo,sequence,options:{chordsOff:true,soundFontUrl:'https://paulrosen.github.io/midi-js-soundfonts/FluidR3_GM/',fadeLength:fade}});if(loaded?.error?.length)throw Error('En instrumentlyd kunne ikke indlæses. Prøv igen.');if(ticket!==audioGeneration)return null;await synth.prime();return synth.getAudioBuffer();}
  const metronome={id:'METRO',name:'Metronom',measures:[]};
@@ -538,12 +573,13 @@ async function startPlayback(position=pendingChord){resumeFollowing();if(storage
   }
  }
  function resume(){
+  armedPosition=null;resumeFollowing();
   host.dataset.audioState='loading';
   if(mixer)mixer.updatePreparing(true);
   status.textContent='Indlæser instrumentlyde…';
   refreshInstruments();
  }
- function launch(elapsed,when=ctx.currentTime+.08){if(cursorFrame)cancelAnimationFrame(cursorFrame);cursorFrame=0;kill();const thisBatch=batch;startedAt=when-elapsed;pausedAt=elapsed;const schedule=new Map();room=M.accompaniment.createRoom(ctx);
+ function launch(elapsed,when=ctx.currentTime+.08){armedPosition=null;if(cursorFrame)cancelAnimationFrame(cursorFrame);cursorFrame=0;kill();const thisBatch=batch;startedAt=when-elapsed;pausedAt=elapsed;const schedule=new Map();room=M.accompaniment.createRoom(ctx);
   for(const item of items){const bus=ctx.createGain();bus.gain.value=mixGain(item.part,item.layer);bus.connect(ctx.destination);buses.push({part:item.part,layer:item.layer,node:bus});const points=item.layer==='metronome'?[{time:0,value:1,kind:'set'}]:E.dynamics(item.part,score.tempo);let walked=0,segments=[];
    for(let i=0;i<plan.length;i++){const span=plan[i],length=(span.to-span.from+1)*secPerBar,start=walked;walked+=length;if(walked<=elapsed)continue;const buffer=item.spans.find(s=>s.from===span.from&&s.to===span.to)?.buffer;if(!buffer)throw Error('En instrumentlyd mangler.');const skip=Math.max(0,elapsed-start),at=when+Math.max(0,start-elapsed),source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;source.connect(gain);source._bbGain=gain;gain.connect(bus);const offset=(span.from-1)*secPerBar+skip;E.scheduleGain(gain.gain,points,offset,at,length-skip,scale*(item.part.id==='GTR'?.5:1));source.start(at,skip);if(i<plan.length-1)source.stop(at+length-skip);sources.push(source);segments.push({...span,offset,when:at,duration:length-skip,bufferDuration:buffer.duration});}
    if(item.layer==='written')schedule.set(item.part.id,{part:item.part.id,points,offset:(c.from-1)*secPerBar,duration:(c.to-c.from+1)*secPerBar,performedDuration,segments,bufferDuration:segments.length===1?segments[0].bufferDuration:undefined,gain:item.part.id==='GTR'?.5:1,style:style.value});
@@ -560,12 +596,12 @@ async function startPlayback(position=pendingChord){resumeFollowing();if(storage
   if(drone){drone.stop();host.dataset.dronePlaying='false';}
   if(mixer){mixer.updatePreparing(false);mixer.updatePlayback(false);}
   status.textContent='Pause · takt '+(host.dataset.playingMeasure||c.from);
- },resume};const initial=pendingChord?chordElapsed(plan,pendingChord,pendingChord.pass||1):0;pendingChord=null;preparingRange=null;launch(initial??0);refreshInstruments();
+ },resume};const initial=pendingChord?chordElapsed(plan,pendingChord,pendingChord.pass||1):0;pendingChord=null;launch(initial??0);refreshInstruments();
  }catch(err){if(ticket===audioGeneration){halt();status.textContent='Afspilning kunne ikke starte: '+err.message;play.disabled=false;}}}
 function openMixer(){const mini=ensureMixer();mini.show({anchor:play,floating:desk||!storage?.sidebarMixer});mini.collapse(false);return mini;}
 play.onclick=()=>{const mini=openMixer();mini.collapse(false);if(mini.element.querySelector('.huwabc-mini-mixer-play').disabled){status.textContent='Tilføj et YouTube-link i mixeren for at afspille video.';return;}mini.togglePlayback();};
 
-download.onclick=()=>{const c=config(),blob=new Blob([E.generate(score,c)],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='san-francisco-'+selection.value+(c.withRhythm?'-med-rytmegruppe':'')+'-'+c.mode+'.abc';a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+download.onclick=()=>{const c=config(),blob=new Blob([displaySource(c)],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='san-francisco-'+selection.value+(c.withRhythm?'-med-rytmegruppe':'')+'-'+c.mode+'.abc';a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 // Compact controls share the existing play button. A small reveal affordance
 // stays available to touch and keyboard users when the row fades out.
 function setupToolbar(controls,options,optionsButton){
@@ -642,7 +678,7 @@ function compactLayout(){
  host.append(toolbar,performanceInfo,editor,notes,status,harmonyDetails,audioEl);
  disposeToolbar=common?storage.controls.bind(host,controls,options,optionsButton,storage.bookNavigation):setupToolbar(controls,options,optionsButton);
  mode.onchange=()=>{rememberSelection();draw(host.dataset.audioState==='playing');};bars.onchange=()=>{const from=Number(host.dataset.from)||1;page=Math.floor((from-1)/barCount());draw(host.dataset.audioState==='playing');};form.onchange=()=>{suspendFollowing();page=Math.floor((Number(form.value)-1)/barCount());draw(host.dataset.audioState==='playing');};
- nav.onchange=()=>{suspendFollowing();page=Number(nav.value);draw(host.dataset.audioState==='playing');};prev.onclick=()=>{suspendFollowing();page--;draw(host.dataset.audioState==='playing');};next.onclick=()=>{suspendFollowing();page++;draw(host.dataset.audioState==='playing');};
+ nav.onchange=selectPage;prev.onclick=()=>{suspendFollowing();page--;draw(host.dataset.audioState==='playing');};next.onclick=()=>{suspendFollowing();page++;draw(host.dataset.audioState==='playing');};
  const scoreFrame=host.closest('.huwabc-score');if(scoreFrame)scoreFrame.classList.add('huwabc-ensemble-frame');
  performanceInfo.classList.add('huwabc-ensemble-plan');
  css.textContent+='\n.huwabc-ensemble-reader.bb-score{padding:0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit}.huwrep-book .huwabc-ensemble-print-score{display:none}.huwrep-book .huwabc-ensemble-desk .huwabc-ensemble-print-score{display:inline-flex}.huwabc-ensemble-toolbar{position:relative;z-index:4;margin:0}.huwabc-ensemble-controls{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;padding:4px 8px;min-height:42px;margin:0;box-sizing:border-box;transition:opacity .2s,transform .2s}.huwabc-ensemble-quick{display:flex;align-items:center;gap:6px;flex:1 1 auto!important;min-width:0;overflow-x:auto;scrollbar-width:thin}.huwabc-ensemble-quick>*{flex-shrink:0}.huwabc-ensemble-controls>*{flex-shrink:0}.huwabc-ensemble-controls label{font-size:0;gap:0;display:block}.huwabc-ensemble-controls select{max-width:180px}.huwabc-ensemble-controls .huwabc-ensemble-summary{display:none}.bb-controls-hidden{opacity:0!important;pointer-events:none!important;transform:translateY(-8px);background:transparent!important;box-shadow:none!important}.bb-reveal-controls{position:absolute;right:10px;top:4px;z-index:6;min-width:30px;opacity:.65}.bb-reveal-controls[hidden]{display:none!important}.huwabc-ensemble-reader{position:relative}.huwabc-ensemble-reader button,.huwabc-ensemble-reader select,.huwabc-ensemble-reader input{font-size:12px;padding:6px 9px;border-color:#d1ddd7;border-radius:6px}.huwabc-ensemble-controls button:first-child{background:#286d58;color:#fff}.huwabc-ensemble-summary{font-size:11px;color:#52706b;margin-left:auto}.huwabc-ensemble-options{position:absolute;top:100%;left:8px;right:8px;z-index:5;box-sizing:border-box;margin:0;padding:10px 12px;border:1px solid #bdcfc6;border-radius:0 0 8px 8px;background:#f4faf7;color:#173c3e;box-shadow:0 10px 24px #172d3230;max-height:min(70dvh,calc(100dvh - 110px));overflow:auto;overscroll-behavior:contain}.huwabc-ensemble-options:not([open]){display:none}.huwabc-ensemble-options>summary[hidden]{display:none}.huwabc-ensemble-options-button{white-space:nowrap}.huwabc-ensemble-options-button[aria-expanded=true]{background:#dceee4}.huwabc-ensemble-options-button::after{content: ""}.huwabc-ensemble-options>summary{font-size:12px;font-weight:600;cursor:pointer}.huwabc-ensemble-options .bb-tools{margin:10px 0;gap:9px}.huwabc-ensemble-options p,.huwabc-ensemble-options .bb-meta{font-size:12px}.huwabc-ensemble-reader .bb-picker{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));font-size:12px}.huwabc-ensemble-reader .bb-picker label{font-size:12px}.huwabc-ensemble-reader .bb-notes{background:#fff;margin:0 12px;min-width:0}.huwabc-ensemble-pages[hidden]{display:none!important}.bb-horizontal{overflow-x:auto!important;scroll-behavior:auto!important;overscroll-behavior-x:contain}.bb-horizontal .bb-reader-page{max-width:none!important}.huwabc-ensemble-pages{display:flex;justify-content:center;align-items:center;gap:6px;margin:0}.huwabc-ensemble-pages label{font-size:0}.huwabc-ensemble-pages select{font-size:12px}.huwabc-ensemble-reader>.bb-meta{font-size:11px;margin:4px 14px}.huwabc-ensemble-reader .huwabc-ensemble-plan{display:none}.huwabc-ensemble-harmony{margin:8px 14px;font-size:12px}.huwabc-ensemble-reader .bb-editor{margin:10px 12px}.huwabc-ensemble-reader .bb-editor p{font-size:12px}.huwabc-ensemble-frame{padding:0!important}.huwabc-ensemble-reader.huwabc-ensemble-desk{position:fixed;inset:0;z-index:10000;box-sizing:border-box;width:100vw;max-width:none;height:100dvh;margin:0;padding:8px;background:white;overflow:auto;overscroll-behavior:contain}.huwabc-ensemble-desk .bb-notes{margin:0}.huwabc-ensemble-desk .bb-reveal-controls{position:fixed;top:8px;right:10px}.huwabc-ensemble-desk .huwabc-ensemble-toolbar{position:sticky;top:-8px;background:white;z-index:4}.huwabc-ensemble-desk .huwabc-ensemble-controls{padding:4px;box-shadow:0 1px 0 #dce5e2}.huwabc-ensemble-desk .huwabc-ensemble-pages{margin:0 0 0 auto}.huwabc-ensemble-desk .huwabc-ensemble-summary{display:none}.huwabc-ensemble-desk .huwabc-ensemble-options{left:0;right:0;margin:0}.huwabc-ensemble-desk .huwabc-mini-mixer{z-index:10100}@media print{.huwabc-ensemble-toolbar,.bb-reveal-controls,.huwabc-ensemble-controls,.huwabc-ensemble-options,.huwabc-ensemble-pages,.huwabc-ensemble-reader>.bb-meta,.huwabc-ensemble-harmony{display:none!important}.huwabc-ensemble-reader .bb-notes{margin:0;overflow:visible}}';

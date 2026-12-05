@@ -195,6 +195,12 @@ function mount(root,opts){
   if(opts.onPageChange&&changed)opts.onPageChange(anchor());
   return true;
  }
+ function selectPage(value){
+  var requested=Math.max(0,Math.min(pages.length-1,Math.floor(Number(value)||0)));
+  if(!go(requested,true))return false;
+  if(opts.onPageSelect)opts.onPageSelect(pages[requested].element);
+  return true;
+ }
  function canTurn(delta){return pages.length>0&&(delta<0?pageIndex>0:pageIndex+(isPaged()?countShown():1)<pages.length);}
  function turn(delta,manual){return canTurn(delta)&&go(pageIndex+delta*(isPaged()?countShown():1),manual);}
  var edgeTurns;
@@ -228,7 +234,7 @@ function mount(root,opts){
  function makeNavigation(){
   dots.textContent='';jump.textContent='';
   pages.forEach(function(p,i){
-   if(pages.length<=9){var b=B('huwabc-page-dot','','',function(){go(i,true);});b.appendChild(E('span','huwabc-page-dot-mark'));b.setAttribute('aria-label',tr('Gå til side ','Go to page ')+(i+1));b.setAttribute('title',tr('Side ','Page ')+(i+1));b.setAttribute('aria-controls',p.element.id);dots.appendChild(b);}
+   if(pages.length<=9){var b=B('huwabc-page-dot','','',function(){selectPage(i);});b.appendChild(E('span','huwabc-page-dot-mark'));b.setAttribute('aria-label',tr('Gå til side ','Go to page ')+(i+1));b.setAttribute('title',tr('Side ','Page ')+(i+1));b.setAttribute('aria-controls',p.element.id);dots.appendChild(b);}
    var o=E('option','',tr('Side ','Page ')+(i+1));o.value=String(i);jump.appendChild(o);
   });
  }
@@ -388,7 +394,7 @@ function mount(root,opts){
  }
  views.addEventListener('change',function(){manualScrollUntil=0;mode=views.value;pageIndex=activePage;if(!desk)save('pageMode',mode);paint();if(mode==='stack'||mode==='flow')scrollPage();});
  zooms.addEventListener('change',function(){manualScrollUntil=0;zoom=zooms.value;if(!desk)save('pageZoom',zoom);paint();});
- jump.addEventListener('change',function(){go(Number(jump.value),true);});
+ jump.addEventListener('change',function(){selectPage(Number(jump.value));});
  function keys(e){
   if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
   if(desk&&e.key==='Escape'){e.preventDefault();e.stopPropagation();setDesk(false);return;}
@@ -455,7 +461,7 @@ function mount(root,opts){
  }
  win.addEventListener('resize',scheduleResize);
  function printLabel(){return tune&&instrumentView.printDescription?instrumentView.printDescription(opts.wiki,tune._huwabcConcertKey,tune.getKeySignature()):instrumentView.printLabel(opts.wiki);}
- function paperClone(p){var copy=safeClone(p.element),body=copy.firstElementChild,scale=p.scale,margin=g.margin/g.width*100;copy.style.aspectRatio=g.width+' / '+g.height;body.style.width=(100-2*margin)*scale+'%';body.style.margin=margin+'% auto';return copy;}
+ function paperClone(p){var copy=safeClone(p.element),body=copy.firstElementChild,scale=p.scale,margin=g.margin/g.width*100;copy.style.aspectRatio=g.width+' / '+g.height;body.style.width=(100-2*margin)*scale+'%';body.style.margin=margin+'% auto';PrintExport.addNotationLabel(copy,printLabel(),g);return copy;}
  function openPrintPreview(css,instrumentLabel,context){
   if(!pages.length)return false;
   return PrintExport.open({doc:doc,language:I18n.language(opts.wiki),title:opts.title||tr('HUWiki Nodeark','HUWiki Sheet Music'),geom:g,
@@ -479,7 +485,7 @@ function mount(root,opts){
   if(root._huwabcPager===api)delete root._huwabcPager;
  }
  var api={layout:layout,onEvent:onEvent,setPlaying:setPlaying,select:function(n){var b=blockOf(n);if(b){var r=records.find(function(r){return r.node===n||r.node.contains(n)||n.contains(r.node);});if(r)selectedOrdinal=r.ordinal;activatePage(b.page);}},
-  navigate:navigate,anchor:anchor,revealNode:revealNode,revealOrdinal:revealOrdinal,next:function(){return turn(1,true);},previous:function(){return turn(-1,true);},first:function(){return go(0,false);},go:go,
+  navigate:navigate,anchor:anchor,revealNode:revealNode,revealOrdinal:revealOrdinal,next:function(){return turn(1,true);},previous:function(){return turn(-1,true);},first:function(){return go(0,false);},go:go,selectPage:selectPage,
   setView:function(value){views.value=value;views.dispatchEvent(new win.Event('change'));},setZoom:function(value){zooms.value=value;zooms.dispatchEvent(new win.Event('change'));},isDesk:function(){return desk;},setDesk:setDesk,isFollowing:isFollowing,destroy:destroy,printTo:printTo,openPrintPreview:openPrintPreview,printLabel:printLabel,viewport:viewport,element:shell,
   info:function(){return {page:pageIndex+1,activePage:activePage+1,count:pages.length,mode:mode,shown:countShown(),requested:requestedCount(),follow:isFollowing(),followEnabled:followEnabled,followSuspended:followSuspended,playing:playing,desk:desk,anchor:anchor(),pages:pages.map(function(p){return {height:p.height,scale:p.scale,systems:p.systems};})};}};
  if(!opts.editor&&(opts.interactive||opts.audio!==false)){

@@ -315,6 +315,25 @@ Book.prototype.pager=function(){
  return this._score&&this._score._pager&&this._score._pager.element&&this._score._pager.element.isConnected?
   this._score._pager:null;
 };
+Book.prototype.openScoreEditor=function(){
+ var score=this._score;if(!score)return;
+ if(score._reader&&score._reader.openEditor){score._reader.openEditor();return;}
+ // Chord sheets use the compact player, but edit through the same native
+ // draft handoff so returning restores this number and its music stand.
+ this.wiki.addTiddler(new $tw.Tiddler({title:"$:/temp/huwiki/abc/edit-focus",text:JSON.stringify({title:score.title,fromNodebog:true})}));
+ this.dispatchEvent({type:"tm-edit-tiddler",param:score.title,tiddlerTitle:score.title});
+};
+Book.prototype.updatePageChoice=function(info){
+ var select=this._pageSelect;if(!select)return;
+ var count=Math.max(0,Number(info&&info.count)||0);
+ select.hidden=!count;select.disabled=!count;
+ if(this._pageStatus)this._pageStatus.hidden=!!count;
+ if(select._pageCount!==count){
+  select.textContent="";select._pageCount=count;
+  for(var i=0;i<count;i++)select.appendChild(choice(this.document,String(i),"Side "+(i+1)+" / "+count));
+ }
+ if(count){var value=String(Math.max(0,Math.min(count-1,Number(info.activePage||info.page||1)-1)));if(select.value!==value)select.value=value;}
+};
 Book.prototype.setFullscreen=function(active,requestNative){
  var host=this.host;
  host.classList.toggle("huwrep-book-fullscreen",active);
@@ -368,6 +387,7 @@ Book.prototype.updateMode=function(){
 Book.prototype.updateNavigation=function(){
  if(!this._previousPage||!this._nextPage)return;
  var all=this._entries||[],index=all.indexOf(this.activeItem),pager=this.pager(),info=pager&&pager.info(),ready=!pager||!!info.count;
+ this.updatePageChoice(info);
  this._previousPage.disabled=!ready||index<=0&&(!info||info.page<=1);
  this._nextPage.disabled=!ready||index>=all.length-1&&(!info||info.page+info.shown-1>=info.count);
  if(!pager&&this._selectedNotation&&this._selectedNotation.role==="youtube"&&this._pageStatus)this._pageStatus.textContent="YouTube · "+(index+1)+" / "+all.length;
@@ -528,6 +548,7 @@ Book.prototype.draw=function(){
  if(!host||this._editReturn)return;
  this.disposeScore();host.textContent="";
  this._scoreOwnsLayout=false;
+ this._pageStatus=null;this._pageSelect=null;
  var sets=model.collections(wiki);
  if(!this.pieceTitle&&!sets.some(function(s){return s.fields.title===self.setlistTitle;}))
   this.setlistTitle=sets.length?sets[0].fields.title:"";
@@ -729,7 +750,7 @@ Book.prototype.draw=function(){
  }
  var audioView=notation.role==="youtube"?null:notation.abc?notation:variants.find(function(v){return notation.role==="guitar"&&v.role==="chord-stabs"||notation.role==="score"&&v.role==="abc";})||variants.find(function(v){return v.role==="leadsheet";})||variants.find(function(v){return v.abc;});
  this._selectedNotation=notation;
- if(notation.abc)toolbar.insertBefore(icon(doc,"Redigér ABC-noder","✎",function(){if(self._score&&self._score._reader)self._score._reader.openEditor();},"huwrep-edit-score"),settings);
+ if(notation.abc)toolbar.insertBefore(icon(doc,"Redigér ABC-noder","✎",function(){self.openScoreEditor();},"huwrep-edit-score"),settings);
  this._performance=Performance.create(this,notation,audioView);host.insertBefore(this._performance.element,stage);
  // Playback opens the mixer; no separate toolbar button is needed.
  if(!audioView){
@@ -818,8 +839,15 @@ Book.prototype.draw=function(){
  var prev=icon(doc,"Forrige side / nummer","‹",function(){self.turn(-1);},'huwrep-book-page-turn');
  var next=icon(doc,"Næste side / nummer","›",function(){self.turn(1);},'huwrep-book-page-turn');
  this._pageStatus=el(doc,"span","huwrep-muted huwrep-book-page-status","Sidevisning følger iPadens skærmretning");
+ var pageChoice=this._pageSelect=el(doc,"select","huwrep-input huwrep-book-page-select");pageChoice.setAttribute("aria-label","Vælg side");pageChoice.hidden=true;pageChoice.disabled=true;
+ pageChoice.addEventListener("change",function(){
+  var pager=self.pager();if(!pager||!pager.info().count)return;
+  var page=Number(pageChoice.value);
+  if(pager.selectPage)pager.selectPage(page);else pager.go(page,true);
+  self.updateNavigation();
+ });
  this._previousPage=prev;this._nextPage=next;
- footer.append(prev,this._pageStatus,next);
+ footer.append(prev,pageChoice,this._pageStatus,next);
  var practice=host.querySelector(".huwrep-book-practice");if(practice)this._performance.element.appendChild(practice);
  this.updateMode();
 };

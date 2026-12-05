@@ -17,6 +17,7 @@ on:
       - 'plugins/repertoire/plugin-info.json'
       - 'scripts/build-repertoire-plugin.mjs'
       - 'scripts/assemble-silba-etno-repertoire.mjs'
+      - 'scripts/publish-silba-etno-site.mjs'
       - 'tests/repertoire-edition.test.mjs'
       - 'tests/repertoire-practice-controls.test.mjs'
       - 'tests/repertoire-cues.test.mjs'
@@ -64,6 +65,8 @@ jobs:
         run: node scripts/build-repertoire-plugin.mjs
       - name: Synchronize native Forge plugin registry
         run: node scripts/build-forge-plugin-library.mjs
+      - name: Point the former Silba reader to the shared Nodebog
+        run: node scripts/publish-silba-etno-site.mjs
       - name: Verify orchestra, setlist and iPad book navigation
         run: node --test tests/repertoire-source-roles.test.mjs tests/repertoire-youtube.test.mjs tests/repertoire-mixed-notation.test.mjs tests/repertoire-cues.test.mjs tests/abc-cue-print.test.mjs tests/repertoire-edition.test.mjs tests/repertoire-practice-controls.test.mjs tests/abc-repeat-volta.test.mjs tests/abc-chord-overview.test.mjs
       - name: Assemble interactive Repertoire demo with original ABC scores
@@ -118,7 +121,7 @@ jobs:
           # The ABC package is published by its own workflow. Keep this job
           # focused on the assembled demo so concurrent builds can rebase.
           git restore -- plugins/abc/dist/plugin.json
-          git add -- editions/silba-atno-repertoire/tiddlers editions/akustisk-elektrisk-repertoire/tiddlers plugins/repertoire/dist/plugin.json library/plugins/registry.json index.html editions/forge/tiddlers/edition-index.json editions/forge/tiddlers/featured-plugins.json editions/akustisk-elektrisk-repertoire/index.html editions/silba-atno-repertoire/index.html
+          git add -- editions/silba-atno-repertoire/tiddlers editions/akustisk-elektrisk-repertoire/tiddlers plugins/repertoire/dist/plugin.json library/plugins/registry.json index.html editions/forge/tiddlers/edition-index.json editions/forge/tiddlers/featured-plugins.json editions/akustisk-elektrisk-repertoire/index.html editions/silba-atno-repertoire/index.html editions/silba-atno-repertoire/site/index.html
           if ! git diff --cached --quiet; then
             git commit -m "build(repertoire): publish interactive 17-score Nodebog demo"
             git fetch origin main

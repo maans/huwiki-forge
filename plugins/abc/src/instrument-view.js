@@ -40,6 +40,15 @@ function create(initial,onSave){
  if(Number.isInteger(initial.transpose)&&initial.transpose>=-11&&initial.transpose<=11)preferences.transpose=initial.transpose;
  if(initial.tab==='off'||stringOptions.some(function(s){return s[0]===initial.tab;}))preferences.tab=initial.tab;
 function snapshot(){return {id:active,capo:preferences.capo,tab:preferences.tab,transpose:preferences.transpose};}
+function setNotation(value){
+ value=value||{};var before=JSON.stringify(snapshot());
+ if(profiles[value.id])active=value.id;
+ if(Number.isInteger(value.capo)&&value.capo>=0&&value.capo<=8)preferences.capo=value.capo;
+ if(Number.isInteger(value.transpose)&&value.transpose>=-11&&value.transpose<=11)preferences.transpose=value.transpose;
+ if(value.tab==='off'||stringOptions.some(function(item){return item[0]===value.tab;}))preferences.tab=value.tab;
+ if(JSON.stringify(snapshot())===before)return false;
+ notifyAll();return true;
+}
 function current(){return Object.assign({},profiles[active],{semitones:profiles[active].semitones-(preferences.capo||0)+preferences.transpose,transpose:preferences.transpose,capo:preferences.capo,tab:preferences.tab});}
 function notifyAll(){if(onSave)onSave(snapshot());subscribers.slice().forEach(function(fn){fn();});}
 function setCapo(value){value=Number(value);if(!Number.isInteger(value)||value<0||value>8||preferences.capo===value)return false;preferences.capo=value;notifyAll();return true;}
@@ -108,7 +117,7 @@ function observe(callback){
  subscribers.push(callback);
  return function(){var at=subscribers.indexOf(callback);if(at>=0)subscribers.splice(at,1);};
 }
-var view={observe:observe,setTranspose:setTranspose,setCapo:setCapo,setTab:setTab,
+var view={observe:observe,setTranspose:setTranspose,setCapo:setCapo,setTab:setTab,setNotation:setNotation,
  current:current,change:change,mount:mount,soundingPitches:soundingPitches,snapshot:snapshot,profiles:profiles};
 function keyName(k){return k&&k.root?k.root+(k.acc||'').replace(/#/g,'♯').replace(/b/g,'♭')+(k.mode==='m'?'m':k.mode?' '+k.mode:''):'';}
 view.notationStatus=function(wiki,concert,written){

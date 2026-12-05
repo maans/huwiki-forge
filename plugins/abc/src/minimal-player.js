@@ -40,7 +40,7 @@ exports.mount=function(host,options){
  var config=options.config?Accompaniment.clean(options.config):Accompaniment.read(fields);
  var activeNotes=[],cursorLine=null,detachObserver=null,locale=null,controlsLocale=null,playButton=null,unbindShortcuts=null;
  var seekOnClick=!!(options.compactReader||options.seekOnClick),unbindScoreClick=null,hitTimeline=null;
- var pendingStart=null,chosenNode=null,cueDataReady=false,updateRevision=0,renderPending=false,longestRenderMs=0;
+ var pendingStart=null,armedStart=null,chosenNode=null,cueDataReady=false,updateRevision=0,renderPending=false,longestRenderMs=0;
  // The playback clock owns its original tune. Reader-only part changes replace
  // the engraving and match visible events to that same performed time.
  var audioVisual=null,scoreProjection=null,viewTimeline=null,lastSoundEvent=null;
@@ -63,7 +63,7 @@ exports.mount=function(host,options){
  if(controls)(externalControls?options.controlsHost:box).appendChild(controls);
  box.appendChild(paper);box.appendChild(status);host.appendChild(box);
  if(options.follow&&controls&&controls.parentNode===box)box.insertBefore(paper,controls);
- var pager=options.paged?PageView.mount(paper,{interactive:true,bookNavigation:options.bookNavigation,instrumentView:instrumentView,wiki:options.wiki,state:options.state,flexiblePages:!!options.compactReader,title:fields.title||"",audio:options.audio!==false,transport:function(){return controls;}}):null;
+ var pager=options.paged?PageView.mount(paper,{interactive:true,bookNavigation:options.bookNavigation,instrumentView:instrumentView,wiki:options.wiki,state:options.state,flexiblePages:!!options.compactReader,title:fields.title||"",audio:options.audio!==false,onPageSelect:cuePage,transport:function(){return controls;}}):null;
  function show(message,error){
   if(!alive())return;
   status.textContent=message?text(message):'';status.hidden=!message;
@@ -88,7 +88,7 @@ exports.mount=function(host,options){
  function stopDrone(){if(drone)drone.stop();}
  function clearCue(){
   if(chosenNode&&chosenNode.classList)chosenNode.classList.remove('huwabc-cue-selected');
-  pendingStart=null;chosenNode=null;
+  pendingStart=null;armedStart=null;chosenNode=null;
  }
  function ensureCueData(){
   if(cueDataReady||!visual)return;
@@ -112,11 +112,9 @@ exports.mount=function(host,options){
   if(chosenNode&&chosenNode.classList)chosenNode.classList.add('huwabc-cue-selected');
   pendingStart=position.milliseconds;return true;
  }
- function playAtClick(event){
-  if(renderPending||!alive()||!controller||!visual)return;
+ function cueHit(hit,playIfArmed){
+  if(!hit||renderPending||!alive()||!controller||!visual)return false;
   try{
-   var hit=ScoreHit.find(visual,event);
-   if(!hit)return;
    // Share the transport's performed clock across voices and display-only
    // projections, including tempo changes and a currently playing repeat pass.
    var qpm=Math.round(audioVisual.getBeatsPerMeasure()*60000/audioVisual.millisecondsPerMeasure()*controller.warp/100);
@@ -125,23 +123,43 @@ exports.mount=function(host,options){
     var events=controller.isLoaded&&visual===audioVisual?visual.noteTimings:visual.setTiming(qpm,0);
     hitTimeline={visual:visual,qpm:qpm,events:events};
    }
-   var activeMs=controller.isLoaded&&controller.percent>0?controller.percent*controller.timer.lastMoment:null;
+   var activeMs=pendingStart!==null?pendingStart:controller.isLoaded&&controller.timer?controller.percent*controller.timer.lastMoment:null;
    var onset=ScoreHit.position(visual,hit,hitTimeline.events,activeMs,qpm);
-   if(!onset)return;
-   if(miniMixer&&miniMixer.isVideoPlaying())miniMixer.stopVideo();
+   if(!onset)return false;
+   if(miniMixer&&miniMixer.element.querySelector('[role=tab][id$="-youtube"][aria-selected=true]')){
+    miniMixer.stopVideo();miniMixer.selectTab('voices');
+   }
+   if(playIfArmed&&armedStart!==null&&Math.abs(armedStart-onset.milliseconds)<1){
+    // Consuming the cue now lets a further click cancel even a pending Play.
+    armedStart=null;
+    controller.play().catch(failure);
+    return true;
+   }
+   // Pause before assigning the new cue, because cancelling audio preparation
+   // synchronously clears the old selection and the old playback cursor.
+   if(controller.isStarted||controller.isLoading||controller.isPreparing)controller.pause();
    clearCue();
    chosenNode=hit.target;chosenNode.classList.add('huwabc-cue-selected');
    if(pager)pager.select(hit.target);
-   pendingStart=onset.milliseconds;
-   follow(onset);
-   if(controller.isStarted){
-    if(pager){pager.setPlaying(false);pager.setPlaying(true);}
-    useCue();
-   }else{
-    // One preparation owns playback. Further taps replace its pending start.
-    controller.play().catch(failure);
+   pendingStart=onset.milliseconds;armedStart=pendingStart;
+   if(controller.isLoaded)StartPosition.seek(controller,audioVisual,pendingStart);
+   else{
+    var duration=hitTimeline.events[hitTimeline.events.length-1].milliseconds;
+    if(duration>0)controller.setProgress(pendingStart/duration,duration);
    }
-  }catch(error){failure(error);}
+   follow(Object.assign({},onset,{elements:[[hit.target]]}));
+   return true;
+  }catch(error){failure(error);return false;}
+ }
+ function playAtClick(event){
+  // When the first half of a double-click consumes an existing cue, its
+  // second half belongs to the same start gesture.
+  if(event.detail===2&&armedStart===null)return false;
+  return cueHit(visual&&ScoreHit.find(visual,event),true);
+ }
+ function cuePage(pageElement){
+  if(!seekOnClick||!pageElement)return false;
+  return cueHit(ScoreHit.pageStart(pageElement));
  }
  function useCue(){
   if(pendingStart===null)return;
@@ -278,6 +296,7 @@ exports.mount=function(host,options){
  function ensureMiniMixer(){
   if(miniMixer)return miniMixer;
   miniMixer=FloatingMixer.mount({ABC:ABC,source:source,host:box,wiki:options.wiki,title:options.mixerTitle,
+   getInstrumentViews:options.getInstrumentViews,onInstrumentViewChange:options.onInstrumentViewChange,onEditScore:options.onEditScore,
    getScoreView:options.getScoreView,cycleScoreView:options.cycleScoreView&&function(key){
     require('$:/plugins/huwiki/abc/mixer-visibility.js').prepareRedraw(controller,longestRenderMs);
     options.cycleScoreView(key);
@@ -418,7 +437,7 @@ exports.mount=function(host,options){
  var stopInstrumentObserver=instrumentView.observe(function(){
   if(alive())update(fields,source,{score:true,projection:scoreProjection});
  });
- var api={element:box,pager:pager,controller:null,visual:null,destroy:destroy,update:update,setScoreView:function(projection){
+ var api={element:box,pager:pager,controller:null,visual:null,destroy:destroy,update:update,cue:cueHit,cuePage:cuePage,setScoreView:function(projection){
   scoreProjection=projection;if(!renderPending)projectScore();
  },refreshScoreView:function(){if(miniMixer&&miniMixer.refreshScoreView)miniMixer.refreshScoreView();},openMixer:function(anchor){if(options.audio===false||closed)return false;ensureMiniMixer().show({anchor:anchor,floating:true});return true;},updateConfig:function(next){
   var previous=Accompaniment.read(fields),fresh=Accompaniment.clean(next),live=Accompaniment.liveConfigChange(previous,fresh);config=fresh;

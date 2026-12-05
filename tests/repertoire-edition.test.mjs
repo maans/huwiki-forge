@@ -315,9 +315,9 @@ test("SilbaÄtno heading and icon actions respond to the actual wiki article wid
   "The wide hero keeps the photo centered");
  assert.equal((sheet.text.match(/\.silba-photo-visual \{min-height:190px;max-height:(?:300|260)px;background-position:center top;\}/g)||[]).length,2,
   "Both a narrow article and a narrow browser prioritize the faces at the top");
- assert.equal((home.text.match(/class="silba-(?:primary|secondary) silba-action"/g)||[]).length,5);
- assert.equal((home.text.match(/class="silba-action-label"/g)||[]).length,5);
- assert.equal((home.text.match(/<svg viewBox=/g)||[]).length,5);
+ assert.equal((home.text.match(/class="silba-(?:primary|secondary) silba-action"/g)||[]).length,4);
+ assert.equal((home.text.match(/class="silba-action-label"/g)||[]).length,4);
+ assert.equal((home.text.match(/<svg viewBox=/g)||[]).length,4);
  assert.match(home.text,/<\$link to="Nodearkiv · Silba Ätno" class="silba-secondary silba-action" tooltip="Søg i nodearkivet">[\s\S]*?<span class="silba-action-label">Nodearkiv<\/span><\/\$link>/,
   "the archive action opens this orchestra's installed source catalogue and has a visible label");
 });
@@ -462,19 +462,16 @@ test("SilbaÄtno statistic cards open auto-generated native TiddlyWiki lists",as
 });
 
 
-test("SitePublisher uses a generated 17-title list, independently of the gross-list dashboard",async()=>{
+test("Optional SitePublisher exports retain the generated 17-title list beside the shared Nodebog",async()=>{
  const base=path.join(root,"editions/silba-atno-repertoire");
  const listFile=JSON.parse(await readFile(path.join(base,"tiddlers/site-export-list.json"),"utf8"));
  const manifest=JSON.parse(await readFile(path.join(base,"manifest.json"),"utf8"));
  const scores=JSON.parse(await readFile(path.join(base,"tiddlers/repertoire.json"),"utf8"));
- const publisher=await readFile(path.join(root,"scripts/publish-silba-etno-site.mjs"),"utf8");
  assert.ok(manifest.tiddlers.includes("tiddlers/site-export-list.json"));
  assert.equal(listFile.length,1);
  assert.equal(listFile[0].title,"SilbaÄtno – Site-eksport (nodeark)");
  const listed=listFile[0].list.slice(2,-2).split("]] [[");
  assert.deepEqual(listed,scores.map(score=>score.title));
- assert.ok(publisher.includes('box.value='+JSON.stringify("SilbaÄtno – Site-eksport (nodeark)")+';'));
- assert.ok(publisher.includes('if(rows!==21)'));
 });
 
 

@@ -8,11 +8,13 @@ module-type: library
 var Controls=require('$:/plugins/huwiki/abc/reader-controls.js'),G=require('$:/plugins/huwiki/abc/staff-groups.js'),Parts=require('$:/plugins/huwiki/abc/score-parts.js');
 var Visibility=require('$:/plugins/huwiki/abc/mixer-visibility.js');
 var PrintSelection=require('$:/plugins/huwiki/abc/print-selection.js');
+var PartNotation=require('$:/plugins/huwiki/abc/part-notation.js');
 var Player=require('$:/plugins/huwiki/abc/minimal-player.js'),Planner=require('$:/plugins/huwiki/abc/repeat-plan.js'),Pages=require('$:/plugins/huwiki/abc/page-view.js'),Font=require('$:/plugins/huwiki/abc/jazz-font.js'),Sheet=require('$:/plugins/huwiki/abc/sheet-layout.js'),Tools=require('$:/plugins/huwiki/abc/loader.js');
 exports.mount=function(widget,host,ABC,tiddler,source){
  var wiki=widget.wiki,title=tiddler.fields.title,d=host.ownerDocument,win=d.defaultView,fields=tiddler.fields,base=source,ui=Controls.create(host),closed=false,player=null,displayed='',displayIDs=[],fullIDs=[],units=[],groupState,total=1;
  var audible=null,shown=null,sections=[],viewState;
  var instrumentView=require('$:/plugins/huwiki/abc/instrument-view.js').create({id:'c',capo:0,tab:'off',transpose:0});
+ var partNotation=PartNotation.read(wiki,title);
  var deskState=false,fullscreen=require('$:/plugins/huwiki/abc/fullscreen.js').mount({host:host,onExit:function(){setDesk(false);}});
  function setDesk(value){deskState=!!value;host.classList.toggle('huwabc-ensemble-desk',deskState);if(deskState)fullscreen.enter(false);else fullscreen.exit();desk.textContent=deskState?'Tilbage':'Nodepult';if(deskState&&player&&player.controller&&player.controller.isStarted)player.openMixer();}
  var previous=widget._scoreReaderState&&widget._scoreReaderState.title===title?widget._scoreReaderState:{};
@@ -71,14 +73,25 @@ exports.mount=function(widget,host,ABC,tiddler,source){
  function viewFields(selectedIDs,count){var f=Object.assign({},fields),n=bars==='auto'?(count>9?4:count>1?12:16):Number(bars);f['abc-bars-per-line']=String(lines);f['abc-lines-per-page']=String(view==='flow'?1:Math.max(1,Math.ceil(n/lines)));var config=JSON.parse(fields['abc-accompaniment']||'{}');f['abc-accompaniment']=JSON.stringify(G.remap(config,fullIDs,selectedIDs));
   if(config.style==='score-swing')f.scoreSwingSource=base;
   return f;}
- function scoreFor(parts){
+ function scoreFor(parts,notation){
   var ids=parts.flatMap(function(u){return u.voices;}),projected='';
   if(ids.length){
-   projected=Parts.notation(ABC,units[0].id==='__single'?base:Parts.select(base,ids),mode);
+   projected=Parts.notation(ABC,units[0].id==='__single'?base:Parts.select(base,ids),mode,notation&&PartNotation.voiceMap(units,notation));
    if(units[0].id!=='__single')ids=G.voiceOrder(projected);
   }
   return {parts:parts,ids:ids,source:projected,fields:viewFields(ids,parts.length)};
  }
+ function instrumentViews(){return PartNotation.rows(units,partNotation,base);}
+ function changeInstrumentView(key,value){
+  var unit=units.find(function(u){return key==='part:'+u.id;});if(!unit||instrumentViews().find(function(row){return row.key===key;}).disabled)return;
+  var proposed=Object.assign({},partNotation);proposed[unit.id]=PartNotation.clean(value);
+  // Validate the engraving before storing it. A notation-only projection
+  // leaves the sounding tune, current playback position and mix untouched.
+  var next=scoreFor(shown.parts,proposed);
+  partNotation=PartNotation.save(wiki,title,unit.id,value);shown=next;
+  player.setScoreView(shown);syncSelection();player.refreshScoreView();
+ }
+ function editScore(){widget.dispatchEvent({type:'tm-edit-tiddler',param:title,tiddlerTitle:title});}
  function scoreView(){
   var visibleIDs=new Set(shown.parts.map(function(u){return u.id;}));
   var parts=units.map(function(u){return {key:'part:'+u.id,label:u.label,visible:visibleIDs.has(u.id)};});
@@ -86,9 +99,10 @@ exports.mount=function(widget,host,ABC,tiddler,source){
    voices:audible.ids.map(function(id){return parts[units.findIndex(function(u){return u.voices.includes(id);})];})};
  }
  function showing(){
-  if(!Object.keys(viewState.modes).length)return audible;
-  return scoreFor(viewState.visible(units,sections));
+  if(!Object.keys(viewState.modes).length&&!Object.keys(partNotation).length)return audible;
+  return scoreFor(Object.keys(viewState.modes).length?viewState.visible(units,sections):audible.parts,partNotation);
  }
+ function notationLabel(){return shown&&Object.keys(PartNotation.voiceMap(shown.parts,partNotation)).length?'Individuel nodevisning':mode==='written'?'Skrevne stemmer':'C-partitur';}
  function syncSelection(){
   var ids=new Set(shown.parts.map(function(u){return u.id;})),partOption=selection;
   if(shown!==audible){
@@ -99,7 +113,7 @@ exports.mount=function(widget,host,ABC,tiddler,source){
   }
   partSelect.value=partOption;checks.forEach(function(item){item.check.checked=ids.has(item.id);});
   displayed=shown.source;displayIDs=shown.ids;host.dataset.voices=displayIDs.join(',');
-  status.textContent=shown.parts.length+' instrumenter · '+(mode==='written'?'Skrevne stemmer':'C-partitur');
+  status.textContent=shown.parts.length+' instrumenter · '+notationLabel();
   print.disabled=!displayed;remember();sync();
  }
  function cycleScoreView(key){
@@ -116,6 +130,7 @@ exports.mount=function(widget,host,ABC,tiddler,source){
    if(player)player.update(f,nextSource,{score:true,audio:true,projection:projection});else{
     player=Player.mount(notes,{bookNavigation:widget._bookNavigation,ABC:ABC,instrumentView:instrumentView,source:nextSource,fields:f,wiki:wiki,paged:true,compactReader:true,showTitle:true,audio:widget._scoreView.audio!==false,controlsHost:playSlot,shortcutHost:host,mixerButton:true,mixerTitle:title,sidebarMixer:!widget._scoreView.embedded,
      getScoreView:scoreView,cycleScoreView:cycleScoreView,groupingSource:function(){return G.raw(fields)||base;},
+     getInstrumentViews:instrumentViews,onInstrumentViewChange:changeInstrumentView,onEditScore:editScore,
      onDesk:function(){setDesk(!deskState);return true;},isDesk:function(){return deskState;},floatingMixer:function(){return deskState;},
      onPlaying:function(playing){host.dataset.audioState=playing?'playing':'stopped';},
      onMixerChange:function(next){var current=wiki.getTiddler(title),old=JSON.parse(current.fields['abc-accompaniment']||'{}'),mapped=G.remap(next,audible.ids,fullIDs);if(next.bassSource==='none'&&/^voice:/.test(old.bassSource||'')&&audible.ids.indexOf(fullIDs[Number(old.bassSource.slice(6))])<0)mapped.bassSource=old.bassSource;mapped.voiceSettings=Object.assign({},old.voiceSettings,mapped.voiceSettings);wiki.setText(title,'abc-accompaniment',undefined,JSON.stringify(Object.assign({},old,mapped)));}});
@@ -132,10 +147,10 @@ exports.mount=function(widget,host,ABC,tiddler,source){
    win.alert('Ingen synlige stemmer i '+title+'.');return true;
   }
   var holder=el('div','',d.body);holder.style.cssText='position:absolute;left:-20000px;top:0;width:1100px';var paper=el('div','',holder),pager;
-  try{var f=viewFields(displayIDs,shown.parts.length),saved=wiki.getTiddler(title),scale=Sheet.noteScale(saved?saved.fields:f),options=Object.assign({oneSvgPerLine:true,add_classes:true,responsive:'resize',staffwidth:1100/scale,scale:scale},Sheet.options(ABC,displayed,f));var tune=ABC.renderAbc(paper,displayed,options)[0];pager=Pages.mount(paper,{wiki:wiki,title:title,audio:false,instrumentView:Object.assign({},instrumentView,{printDescription:function(){return mode==='written'?'Skrevne stemmer':'C-partitur';}})});pager.layout(tune,f);var ctx=Object.assign({},context||widget._printContext||{},{noteScale:Math.round(scale*100),onNoteScale:function(value){wiki.setText(title,'abc-print-note-scale',undefined,String(value));openPrint(context);}});return pager.openPrintPreview(Font.css(),mode==='written'?'Skrevne stemmer':'C-partitur',ctx);}finally{if(pager)pager.destroy();holder.remove();}
+  try{var f=viewFields(displayIDs,shown.parts.length),saved=wiki.getTiddler(title),scale=Sheet.noteScale(saved?saved.fields:f),options=Object.assign({oneSvgPerLine:true,add_classes:true,responsive:'resize',staffwidth:1100/scale,scale:scale},Sheet.options(ABC,displayed,f));var tune=ABC.renderAbc(paper,displayed,options)[0],label=notationLabel(),description=PartNotation.description(shown.parts,partNotation);if(description)label+=' · '+description;pager=Pages.mount(paper,{wiki:wiki,title:title,audio:false,instrumentView:Object.assign({},instrumentView,{printDescription:function(){return label;}})});pager.layout(tune,f);var ctx=Object.assign({},context||widget._printContext||{},{noteScale:Math.round(scale*100),onNoteScale:function(value){wiki.setText(title,'abc-print-note-scale',undefined,String(value));openPrint(context);}});return pager.openPrintPreview(Font.css(),label,ctx);}finally{if(pager)pager.destroy();holder.remove();}
  }
  partSelect.addEventListener('change',function(){selection=partSelect.value;rhythm.value='off';viewState.reset();drawChoice();});rhythm.addEventListener('change',function(){viewState.reset();drawChoice();});pitch.addEventListener('change',function(){mode=pitch.value;drawChoice();});lineSelect.addEventListener('change',function(){lines=Number(lineSelect.value);draw();});barSelect.addEventListener('change',function(){bars=barSelect.value;draw();});
- viewSelect.addEventListener('change',function(){view=viewSelect.value;player.pager.setView({'1':'single','2':'spread','3':'three','4':'four',stack:'stack',flow:'flow'}[view]);draw();});zoomSelect.addEventListener('change',function(){zoom=zoomSelect.value;player.pager.setZoom(zoom);remember();});pageSelect.addEventListener('change',function(){player.pager.go(Number(pageSelect.value),true);});
+ viewSelect.addEventListener('change',function(){view=viewSelect.value;player.pager.setView({'1':'single','2':'spread','3':'three','4':'four',stack:'stack',flow:'flow'}[view]);draw();});zoomSelect.addEventListener('change',function(){zoom=zoomSelect.value;player.pager.setZoom(zoom);remember();});pageSelect.addEventListener('change',function(){player.pager.selectPage(Number(pageSelect.value));});
  describe();draw();var observer=new win.MutationObserver(sync);if(player&&player.pager)observer.observe(player.pager.element,{attributes:true,attributeFilter:['data-page-mode','data-page-zoom','data-pages-shown','data-active-page']});
  return {element:host,pager:player&&player.pager,openMixer:function(anchor){return player.openMixer(anchor);},openPrintPreview:openPrint,update:function(next,raw,plan){fields=next;base=raw;plan=plan||{score:true};if(plan.source||plan.score||plan.controls){describe();draw();}else if(audible)player.update(viewFields(audible.ids,audible.parts.length),audible.source,plan);},updateConfig:function(next){player.updateConfig(next);},destroy:function(){if(closed)return;closed=true;delete widget._readingPages;observer.disconnect();unbind();setDesk(false);fullscreen.destroy();if(groupUI)groupUI.destroy();if(player)player.destroy();}};
 };

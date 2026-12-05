@@ -19,6 +19,7 @@ module-type: library
     voices:'M9 17V5l11-2v12 M9 9l11-2 M9 17c0 1.7-1.7 3.2-3.7 3.2-1.6 0-2.6-.9-2.4-2.2.2-1.5 1.8-2.8 3.7-2.8 1.4 0 2.4.7 2.4 1.8z M20 15c0 1.7-1.7 3.2-3.7 3.2-1.6 0-2.6-.9-2.4-2.2.2-1.5 1.8-2.8 3.7-2.8 1.4 0 2.4.7 2.4 1.8z',
     accompaniment:'M5 3l12 4 M19 2L8 7 M3 11c0-1.7 4-3 9-3s9 1.3 9 3-4 3-9 3-9-1.3-9-3z M3 11v6c0 1.7 4 3 9 3s9-1.3 9-3v-6 M6 13l3 6 3-5 3 5 3-6',
     chords:'M12 6c-1.2-1.3-2.5-1.7-4-1.7C4 4.3 2 7.6 2 12s2 7.7 6 7.7c1.7 0 3-.6 4-1.9 M15 5h7l-5 8',
+    notation:eyePath,
     youtube:'M6 5h12q4 0 4 4v6q0 4-4 4H6q-4 0-4-4V9q0-4 4-4z M10 9l5 3-5 3z',
     normal:eyePath,
     solo:'M2 7V3h4 M18 3h4v4 M22 17v4h-4 M6 21H2v-4 M4 12s3-4.5 8-4.5 8 4.5 8 4.5-3 4.5-8 4.5S4 12 4 12z M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0z',
@@ -101,15 +102,16 @@ module-type: library
     tools.appendChild(play);tools.appendChild(toggleDock);tools.appendChild(close);panel.appendChild(header);
     var content=node('div','huwabc-mini-mixer-content');panel.appendChild(content);
     var tabbar = node('div','huwabc-mini-mixer-tabs');tabbar.setAttribute('role','tablist');
-    var tabNames=['voices','accompaniment','chords','youtube'],tabId='huwabc-mini-'+(++mixerSerial)+'-';
-    var tabLabels=[word('Stemmer','Voices'),word('Akkompagnement','Accompaniment'),word('C7 · Akkorder','C7 · Chords'),'YouTube'];
+    var hasNotation=typeof options.getInstrumentViews==='function'&&typeof options.onInstrumentViewChange==='function';
+    var tabNames=['voices','accompaniment','chords'].concat(hasNotation?['notation']:[]).concat(['youtube']),tabId='huwabc-mini-'+(++mixerSerial)+'-';
+    var tabLabels=[word('Stemmer','Voices'),word('Akkompagnement','Accompaniment'),word('C7 · Akkorder','C7 · Chords')].concat(hasNotation?[word('Instrumentvisning','Instrument notation')]:[]).concat(['YouTube']);
     var tabs=tabNames.map(function(name,index){
       var tab=node('button','huwabc-mini-mixer-tab');tab.type='button';tab.id=tabId+name;
       tab.title=tabLabels[index];tab.setAttribute('aria-label',tab.title);tab.setAttribute('role','tab');
       tab.setAttribute('aria-controls',tab.id+'-panel');tab.appendChild(icon(doc,name));tabbar.appendChild(tab);
       tab.addEventListener('click',function(){chooseTab(name);});
       tab.addEventListener('keydown',function(event){
-        var target={ArrowLeft:(index+3)%4,ArrowRight:(index+1)%4,Home:0,End:3}[event.key];
+        var target={ArrowLeft:(index+tabNames.length-1)%tabNames.length,ArrowRight:(index+1)%tabNames.length,Home:0,End:tabNames.length-1}[event.key];
         if(target===undefined)return;
         event.preventDefault();tabs[target].focus();chooseTab(tabNames[target]);
       });
@@ -119,8 +121,10 @@ module-type: library
     var list = node('div','huwabc-mini-mixer-list');list.setAttribute('role','tabpanel');content.appendChild(list);
     var backingList = node('div','huwabc-mini-mixer-list huwabc-mini-mixer-backing');backingList.setAttribute('role','tabpanel');content.appendChild(backingList);
     var chordList=node('div','huwabc-mini-mixer-chordlist');chordList.setAttribute('role','tabpanel');content.appendChild(chordList);
+    var notationList=hasNotation?node('div','huwabc-mini-mixer-notation'):null;
+    if(notationList){notationList.setAttribute('role','tabpanel');content.appendChild(notationList);}
     var youtubeList=node('div','huwabc-mini-mixer-youtube');youtubeList.setAttribute('role','tabpanel');youtubeList.style.cssText='padding:8px;max-width:100%;overflow:auto';content.appendChild(youtubeList);
-    [list,backingList,chordList,youtubeList].forEach(function(section,index){
+    [list,backingList,chordList].concat(notationList?[notationList]:[]).concat([youtubeList]).forEach(function(section,index){
       section.id=tabs[index].id+'-panel';section.setAttribute('aria-labelledby',tabs[index].id);
     });
     var youtube=MiniYoutube.mount(youtubeList,{wiki:wiki,title:musicTitle,onState:function(playing){if(selectedTab==='youtube')updatePlayback(playing,true);},onPlay:function(){if((currentlyPlaying||currentlyPreparing)&&options.onStopPlayback)options.onStopPlayback();}}),youtubeVisible=false;
@@ -284,7 +288,8 @@ module-type: library
       if(opts.anchor)floatingAnchor=opts.anchor;
       if (opts.anchor && !visibleRequested && !options.sidebarMixer) positionFromAnchor(opts.anchor);
       visibleRequested = true;
-      if (!floating && (!sidebarVisible() || opts.floating)) layout(true);
+      var immersive=options.host.closest&&options.host.closest('.huwabc-fullscreen-surface');
+      if (!floating && (!sidebarVisible() || opts.floating || immersive)) layout(true);
       else syncVisibility();
       // WebKit can finish responsive sidebar layout after the tap. Verify the
       // panel itself, both now and after that layout, rather than its container.
@@ -675,16 +680,57 @@ module-type: library
       button.title=word('Klik: Normal → Solo → Mute → Normal','Click: Normal → Solo → Mute → Normal');
       button.setAttribute('aria-label',label+' · '+mode+'. '+button.title);
     }
+    function refreshInstrumentViews() {
+      if(!notationList||closed)return;
+      var open=new Set(Array.from(notationList.querySelectorAll('details[open]')).map(function(item){return item.dataset.part;}));
+      var entries=options.getInstrumentViews()||[],profiles=require('$:/plugins/huwiki/abc/instrument-view.js').profiles||{};
+      notationList.textContent='';
+      if(options.onEditScore){
+        var edit=node('button','huwabc-mini-notation-edit','✎');edit.type='button';
+        edit.title=word('Redigér ABC-noder','Edit ABC notation');edit.setAttribute('aria-label',edit.title);
+        edit.addEventListener('click',function(){options.onEditScore();});notationList.appendChild(edit);
+      }
+      entries.forEach(function(entry){
+        var value=entry.value||{},card=node('details','huwabc-mini-notation-part'),summary=node('summary');
+        card.dataset.part=entry.key;card.open=open.has(entry.key)||entries.length===1;
+        summary.appendChild(node('span','huwabc-mini-notation-name',entry.label));
+        var description=[];
+        if(value.id&&value.id!=='source')description.push(profiles[value.id]?profiles[value.id].button:value.id);
+        if(value.capo)description.push('Capo '+value.capo);
+        if(value.transpose)description.push((value.transpose>0?'+':'')+value.transpose);
+        summary.appendChild(node('small','huwabc-mini-notation-current',description.join(' · ')));card.appendChild(summary);
+        if(entry.disabled){card.appendChild(node('p','huwabc-mini-mixer-empty',entry.hint||word('Slagtøj · ingen transponering','Percussion · no transposition')));notationList.appendChild(card);return;}
+        var grid=node('div','huwabc-mini-notation-fields');card.appendChild(grid);
+        function field(label,name){var wrap=node('label'),select=node('select');wrap.appendChild(node('span','',label));select.className='huwabc-mini-notation-'+name;select.setAttribute('aria-label',entry.label+' · '+label);wrap.appendChild(select);grid.appendChild(wrap);return select;}
+        function option(select,id,label){var o=node('option','',label);o.value=String(id);select.appendChild(o);}
+        var instrument=field(word('Instrumentnoder','Written instrument'),'instrument');
+        option(instrument,'source',word('Følg nodearket','Follow score'));
+        Object.keys(profiles).forEach(function(id){option(instrument,id,profiles[id][isDanish?'labelDa':'labelEn']);});
+        instrument.value=value.id||'source';
+        var capo=field('Capo','capo');option(capo,0,word('Fra','Off'));for(var fret=1;fret<=8;fret++)option(capo,fret,'Capo '+fret);capo.value=String(value.capo||0);
+        var shift=field(word('Visning ±','Display ±'),'transpose');for(var semitone=-11;semitone<=11;semitone++)option(shift,semitone,semitone===0?'0':(semitone>0?'+':'')+semitone);shift.value=String(value.transpose||0);
+        var error=node('p','huwabc-mini-notation-error');error.setAttribute('role','status');card.appendChild(error);
+        function changed(){
+          var next={id:instrument.value,capo:Number(capo.value),transpose:Number(shift.value)};
+          try{var result=options.onInstrumentViewChange(entry.key,next);if(result&&typeof result.then==='function')result.then(refreshInstrumentViews,function(e){error.textContent=e.message;});else refreshInstrumentViews();}
+          catch(e){error.textContent=e.message;}
+        }
+        [instrument,capo,shift].forEach(function(select){select.addEventListener('change',changed);});
+        notationList.appendChild(card);
+      });
+      if(!entries.length)notationList.appendChild(node('p','huwabc-mini-mixer-empty',word('Ingen instrumentnoder i dette nummer.','No instrument notation in this tune.')));
+    }
     function chooseTab(tab) {
       closeSoundPicker(false);
-      var nextTab=['voices','accompaniment','chords','youtube'].indexOf(tab)>=0?tab:'voices';
+      var nextTab=tabNames.indexOf(tab)>=0?tab:'voices';
       // Stop ABC while its tab is still selected: cancelling preparation can
       // synchronously report the previous playing state before Stop completes.
       if(nextTab==='youtube'&&(currentlyPlaying||currentlyPreparing||options.getPlaying&&options.getPlaying()||options.getPreparing&&options.getPreparing())){if(options.onStopPlayback)options.onStopPlayback();}
       selectedTab=nextTab;
-      var backing=selectedTab==='accompaniment',chords=selectedTab==='chords',video=selectedTab==='youtube';
-      list.hidden=backing||chords||video;backingList.hidden=!backing;chordList.hidden=!chords;youtubeList.hidden=!video;
-      roomRow.hidden=video||!!options.videoOnly;play.hidden=false;play.disabled=video?!MiniYoutube.video(wiki,musicTitle).id:!!options.videoOnly;
+      var backing=selectedTab==='accompaniment',chords=selectedTab==='chords',video=selectedTab==='youtube',notation=selectedTab==='notation';
+      list.hidden=backing||chords||video||notation;backingList.hidden=!backing;chordList.hidden=!chords;youtubeList.hidden=!video;
+      if(notationList){notationList.hidden=!notation;if(notation)refreshInstrumentViews();}
+      roomRow.hidden=video||notation||!!options.videoOnly;play.hidden=false;play.disabled=video?!MiniYoutube.video(wiki,musicTitle).id:!!options.videoOnly;
       tabs.forEach(function(tab,index){
         var active=selectedTab===tabNames[index];
         tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;
@@ -695,7 +741,7 @@ module-type: library
        if(chords){
          info.textContent='';info.classList.add('huwabc-mini-mixer-info--chord');
          info.appendChild(zoomOut);info.appendChild(zoomIn);
-       }else if(video){info.classList.remove('huwabc-mini-mixer-info--chord');info.textContent='';
+       }else if(video||notation){info.classList.remove('huwabc-mini-mixer-info--chord');info.textContent=notation?word('Noder og udskrift · hvert instrument har sin egen visning','Notation and print · each instrument has its own view'):'';
        }else{
          info.classList.remove('huwabc-mini-mixer-info--chord');
          info.textContent=word('Tryk på N / S / M for at skifte · solo virker på tværs af faner',
@@ -747,7 +793,11 @@ module-type: library
     }
     function onResize(){if (floating) clamp();else if(visibleRequested&&!sidebarVisible())layout(true);else syncVisibility();}
     // The mixer is a persistent transport, not a dismiss-on-outside dialog.
-    var dismissPopups=require('$:/plugins/huwiki/abc/popup-behavior.js').bind(panel,{scrollHost:options.host});
+    var dismissPopups=require('$:/plugins/huwiki/abc/popup-behavior.js').bind(panel,{scrollHost:options.host,keepOpen:function(menu,target){
+      // Collapsing the preceding instrument on pointerdown moves the next
+      // summary away before pointerup, so its native click never opens it.
+      return !!(notationList&&notationList.contains(target)&&menu.classList.contains('huwabc-mini-notation-part'));
+    }});
     function onViewportScroll(){if(!closed&&visibleRequested&&!floating)revealDocked();}
     function destroy() {
       if (closed) return;
@@ -774,7 +824,7 @@ module-type: library
     doc.addEventListener('fullscreenchange',onFullscreenChange);
     doc.addEventListener('webkitfullscreenchange',onFullscreenChange);
     if (wiki && wiki.addEventListener) wiki.addEventListener('change',onWikiChange);
-    return {element:panel,update:update,refreshScoreView:refreshScoreView,destroy:destroy,redock:function(){layout(false);},
+    return {element:panel,update:update,refreshScoreView:refreshScoreView,refreshInstrumentViews:refreshInstrumentViews,destroy:destroy,redock:function(){layout(false);},
       show:show,hide:hide,toggle:toggle,isVisible:isVisible,isFloating:function(){return floating;},
       isVideoPlaying:function(){return selectedTab==='youtube'&&youtube.isPlaying();},stopVideo:function(){youtube.stop();if(selectedTab==='youtube')youtube.refresh();},togglePlayback:togglePlayback,isPlaying:function(){return selectedTab==='youtube'?youtube.isPlaying():currentlyPlaying;},selectTab:chooseTab,updateEvent:updateEvent,updatePlayback:updatePlayback,updatePreparing:updatePreparing,collapse:setCollapsed};
   }

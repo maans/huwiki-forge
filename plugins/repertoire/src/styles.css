@@ -288,6 +288,8 @@
 .huwrep-compact-header .huwrep-book-heading > .huwrep-muted {display:none}
 .huwrep-compact-header > .huwrep-book-footer {order:3;display:flex!important;flex:none;flex-wrap:nowrap;align-items:center;gap:4px;padding:0;border:0;background:transparent}
 .huwrep-compact-header .huwrep-book-footer > .huwrep-book-page-status {display:inline!important;flex:none;font-size:.72em;white-space:nowrap;margin:0}
+.huwrep-compact-header .huwrep-book-footer > .huwrep-book-page-status[hidden] {display:none!important}
+.huwrep-compact-header .huwrep-book-page-select {flex:none;width:auto;max-width:106px;min-height:36px;padding:4px;font-size:.75em}
 .huwrep-compact-header > .huwrep-book-fullscreen-button {order:6}
 .huwrep-compact-header > .huwrep-reading-controls {order:5;display:block!important}
 .huwrep-compact-header > .huwrep-session-settings {order:7;flex:none;margin:0}
@@ -382,6 +384,6 @@ body:has(.huwrep-note-settings[open]) .huwabc-mini-mixer{visibility:hidden}
 .huwrep-session > .huwrep-compact-header {container:book-header / inline-size}
 @container book-header (max-width:650px) {
  .huwrep-compact-header .huwrep-book-page-status {display:none!important}
- .huwrep-book:has(.huwrep-book-score .huwabc-turn-surface) .huwrep-compact-header > .huwrep-book-footer {display:none!important}
+ .huwrep-book:has(.huwrep-book-score .huwabc-turn-surface) .huwrep-compact-header .huwrep-book-footer > .huwrep-book-page-turn {display:none!important}
 }
 @media print {.huwrep-song-nav {display:none!important}}
