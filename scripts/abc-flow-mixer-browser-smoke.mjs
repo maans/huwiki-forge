@@ -52,18 +52,29 @@ try{
  await controls();await reader.getByRole('button',{name:'Nodepult',exact:true}).click();
  await controls();await reader.getByRole('button',{name:'Afspil',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.huwabc-ensemble-reader').dataset.audioState==='playing');
+ const mixer=page.locator('.huwabc-mini-mixer:not([hidden])');await mixer.waitFor();
+ // The movable mixer may cover the bass cue. Drag it to the right while
+ // playback starts, before the moving fourth measure reaches the click point.
+ const panel=await mixer.boundingBox(),header=await mixer.locator('.huwabc-mini-mixer-header').boundingBox();
+ assert.ok(panel&&header,'The draggable mixer is visible');
+ const targetLeft=await page.evaluate(width=>innerWidth-width-4,panel.width);
+ await page.mouse.move(header.x+3,header.y+header.height/2);await page.mouse.down();
+ await page.mouse.move(header.x+3+targetLeft-panel.x,header.y+header.height/2,{steps:5});await page.mouse.up();
  await strip.evaluate(n=>{n.scrollTop=n.scrollHeight;});const held=await strip.evaluate(n=>n.scrollTop);
  await page.waitForFunction(()=>Number(document.querySelector('.huwabc-ensemble-reader').dataset.playingMeasure)>=4,{},{timeout:20000});
  assert.ok(await strip.evaluate(n=>n.scrollLeft)>0,'The cursor advances the strip horizontally');
  assert.ok(Math.abs(await strip.evaluate(n=>n.scrollTop)-held)<2,'Playback preserves the chosen lower staves');
- const mixer=page.locator('.huwabc-mini-mixer:not([hidden])');await mixer.waitFor();
- // The notation moves continuously: click a visible bass note directly without
- // waiting for Playwright's stationary-element check to settle.
- const cue=await strip.locator('.abcjs-mm3.abcjs-v15.abcjs-note,.abcjs-mm3.abcjs-v15.abcjs-rest').first().boundingBox(),viewport=await strip.boundingBox();
- assert.ok(cue&&viewport&&cue.x>viewport.x&&cue.x+cue.width<viewport.x+viewport.width&&cue.y>viewport.y+60&&cue.y+cue.height<viewport.y+viewport.height,'The fourth-measure bass cue is inside the visible score');
- const point={x:cue.x+cue.width/2,y:cue.y+cue.height/2};
- assert.equal(await page.evaluate(({x,y})=>!!document.elementFromPoint(x,y)?.closest('.bb-horizontal'),point),true,'The cue point is not covered by the floating mixer');
- await page.mouse.click(point.x,point.y);
+ const cueSelector='.abcjs-mm3.abcjs-v15.abcjs-note,.abcjs-mm3.abcjs-v15.abcjs-rest';
+ // Read the moving notation's position and foreground hit in the same frame,
+ // then click it immediately instead of waiting for a stationary SVG element.
+ const cue=await strip.evaluate((surface,selector)=>{
+  const note=surface.querySelector(selector);if(!note)return null;
+  const r=note.getBoundingClientRect(),v=surface.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+  return {x,y,noteBox:{x:r.x,y:r.y,width:r.width,height:r.height},viewBox:{x:v.x,y:v.y,width:v.width,height:v.height},scrollLeft:surface.scrollLeft,scrollTop:surface.scrollTop,inside:r.x>v.x&&r.right<v.right&&r.y>v.y+60&&r.bottom<v.bottom,foreground:!!document.elementFromPoint(x,y)?.closest('.bb-horizontal')};
+ },cueSelector);
+ assert.ok(cue&&cue.inside,'The fourth-measure bass cue is inside the visible score: '+JSON.stringify(cue));
+ assert.equal(cue.foreground,true,'The dragged mixer leaves the cue point unobstructed');
+ await page.mouse.click(cue.x,cue.y);
  assert.equal(await reader.getAttribute('data-audio-state'),'paused','The first score click silently cues and pauses playback');
  assert.equal(Number(await reader.getAttribute('data-playing-measure')),4,'The clicked fourth measure becomes the playback position');
  assert.equal(await mixer.isVisible(),true,'Cueing the score keeps the transport visible');
