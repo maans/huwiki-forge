@@ -20,12 +20,12 @@ try{
  const runtimeErrors=[];page.on("pageerror",e=>runtimeErrors.push(e.message));
  await page.goto(url,{waitUntil:"domcontentloaded",timeout:120000});
  await page.waitForFunction(()=>window.$tw&&$tw.rootWidget&&$tw.wiki);
- // Normal is the default article view; Advanced exposes the former extras.
+ // Open the standalone widget directly, as in a music article.
  await page.evaluate(()=>{
   $tw.wiki.addTiddler(new $tw.Tiddler($tw.wiki.getTiddler('Låt från Dalarne'),{'music-template':'off',text:'<div class="huw-music-view"><section class="huw-music-media huw-music-media-abc"><div class="huw-music-section-label">ABC</div><$huwiki-abc tiddler=<<currentTiddler>>/></section></div>'}));
   $tw.wiki.addTiddler({title:'$:/StoryList',list:['Låt från Dalarne']});
  });
- let article=page.locator(".huw-music-media-abc>.huwabc-score.huwabc-standalone").first();
+ const article=page.locator(".huw-music-media-abc>.huwabc-score.huwabc-standalone").first();
  await article.waitFor();
  assert.equal(await article.evaluate(el=>el.classList.contains("huwabc-minimal")),true);
  await article.locator(".huwabc-page-shell").waitFor();
@@ -35,21 +35,23 @@ try{
   "Zoom, pages configuration and stand toolbar should be hidden");
  assert.equal(await page.locator(".huw-music-media-abc>.huw-music-section-label")
   .evaluate(el=>getComputedStyle(el).display),"none","No redundant ABC heading");
- const viewSwitch=article.locator(".huwabc-view-toggle");
- assert.equal(await viewSwitch.count(),1,"Normal view needs an Advanced toggle");
- assert.equal(await viewSwitch.isVisible(),true,"Advanced toggle must be visible");
- await viewSwitch.click();
- await page.waitForFunction(()=>!!document.querySelector(".huwabc-score.huwabc-standalone:not(.huwabc-minimal)"));
- article=page.locator(".huwabc-score.huwabc-standalone:not(.huwabc-minimal)").first();
- assert.equal(await article.locator(".huwabc-instrument-group").isVisible(),true);
- const pdfButton=article.locator(".huwabc-actions button").filter({hasText:/Udskriv|Print/}).first();
- assert.equal(await pdfButton.count(),1,"Advanced mode retains its PDF action");
- assert.equal(await pdfButton.isVisible(),true,"PDF action must be visible in Advanced mode");
- const normalSwitch=article.locator(".huwabc-view-toggle");
- assert.equal(await normalSwitch.count(),1);
- assert.equal(await normalSwitch.isVisible(),true);
- await normalSwitch.click();
- await page.waitForFunction(()=>!!document.querySelector(".huwabc-score.huwabc-standalone.huwabc-minimal"));
+ const sourceBefore=await page.evaluate(()=>$tw.wiki.getTiddler('Låt från Dalarne').fields['abc-source']);
+ await article.locator('.huwabc-ensemble-toolbar').hover({position:{x:8,y:8}});
+ const reveal=article.getByRole('button',{name:'Vis betjening'});
+ if(await reveal.isVisible())await reveal.click();
+ assert.ok(await article.getByRole('button',{name:'Udskriv',exact:true}).isVisible(),'The compact toolbar retains printing');
+ const menu=article.getByRole('button',{name:'Stemmer og øvning'});
+ await menu.click();
+ assert.ok(await article.getByLabel('Stemme eller gruppe',{exact:true}).isVisible(),'The menu exposes the instrument choices');
+ await article.getByRole('button',{name:'Rediger viste stemmer'}).click();
+ const draft=page.locator('.huwabc-edit-frame');
+ await draft.locator('textarea.huwabc-code').waitFor({state:'attached'});
+ assert.equal(await draft.locator('textarea.huwabc-code').inputValue(),sourceBefore,'Editing opens the current music');
+ const cancel=await page.evaluate(()=>$tw.wiki.getTiddlerText('$:/language/Buttons/Cancel/Hint'));
+ await draft.getByRole('button',{name:cancel,exact:true}).click();
+ await draft.waitFor({state:'detached'});
+ await article.locator('.huwabc-page-shell').waitFor();
+ assert.equal(await page.evaluate(()=>$tw.wiki.getTiddler('Låt från Dalarne').fields['abc-source']),sourceBefore,'Cancelling restores the compact reader and original notes');
  await page.goto(url,{waitUntil:"domcontentloaded",timeout:120000});
  await page.locator(".silba-home").waitFor();
  await page.getByRole("link",{name:"Åbn nodebogen"}).click();
@@ -66,16 +68,19 @@ try{
  await page.evaluate(title=>$tw.wiki.addTiddler(new $tw.Tiddler($tw.wiki.getTiddler(title),{'repertoire-youtube':'https://www.youtube.com/watch?v=8UNtQpMMSEM'})),heading);
  await book.locator('.huwrep-session-settings>summary').click();
  await book.locator('.huwrep-book-source').selectOption('youtube');
- await book.locator('.huwrep-youtube-frame').waitFor({state:'attached'});
+ const video=page.locator('iframe.huwabc-mini-youtube-frame');
+ assert.equal(await video.count(),0,'Selecting the video source does not start playback');
+ await book.getByRole('button',{name:'Afspil · YouTube',exact:true}).click();
+ await video.waitFor({state:'attached'});
  assert.equal(await book.locator('.huwabc-score').count(),0,'No hidden ABC player continues behind YouTube');
- assert.match(await book.locator('.huwrep-youtube-frame').getAttribute('src'),/autoplay=0/);
+ assert.match(await video.getAttribute('src'),/autoplay=0/);
  assert.ok(await book.evaluate(el=>el.classList.contains('huwrep-book-fullscreen')),'View changes preserve fullscreen');
  await book.locator('.huwrep-session-settings>summary').click();
  await book.locator('.huwrep-book-source').selectOption('');
  await book.locator('.huwabc-page-shell').waitFor();
- assert.equal(await book.locator('.huwrep-youtube-frame').count(),0,'Switching back unloads the video');
+ assert.equal(await video.count(),0,'Switching back unloads the video');
  assert.equal(await page.evaluate(title=>$tw.wiki.getTiddler(title).fields['abc-source'],heading),original,'Video choices leave ABC music unchanged');
  assert.deepEqual(runtimeErrors,[]);
- console.log('Standalone Normal/Advanced controls and one fullscreen book toolbar, ABC/YouTube lifecycle and original-score preservation verified');
+ console.log('Compact score tools, native draft editor, fullscreen book and ABC/YouTube source changes verified');
  await context.close();
 }finally{await browser.close();}
