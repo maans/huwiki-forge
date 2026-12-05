@@ -216,7 +216,10 @@ try{
     const rows=[13,14].map(v=>{
      const annotations=[...boundary.querySelectorAll('.abcjs-annotation.abcjs-v'+v)].filter(e=>e.textContent.includes('Tenor solo'));
      const chords=[...boundary.querySelectorAll('.abcjs-chord.abcjs-v'+v+'.abcjs-mm36')];
-     return {annotations:annotations.map(e=>{const b=e.getBBox();return b.y+b.height;}),chords:chords.map(e=>e.getBBox().y)};
+     // Glyph tops vary with their letters and font hinting; rows align at the
+     // rendered text baseline, including any SVG transforms.
+     const baselines=chords.map(e=>{const text=e.matches('text')?e:e.querySelector('text');return text.getStartPositionOfChar(0).matrixTransform(text.getCTM()).y;});
+     return {annotations:annotations.map(e=>{const b=e.getBBox();return b.y+b.height;}),chords:chords.map(e=>e.getBBox().y),baselines};
     });
     const tenorChords=boundary.querySelectorAll('.abcjs-chord.abcjs-v2.abcjs-mm36').length;
     const tenorPaths=boundary.querySelectorAll('.abcjs-note.abcjs-v2.abcjs-mm36 path').length;
@@ -288,7 +291,7 @@ try{
   for(const row of section.rows){
    assert.ok(row.annotations.length&&row.chords.length,'Tenor solo and chord row present in guitar and piano');
    assert.ok(Math.max(...row.annotations)<Math.min(...row.chords),'Solo instruction stays above the chords');
-   assert.ok(Math.max(...row.chords)-Math.min(...row.chords)<.1,'C and F9 share one chord row');
+   assert.ok(row.baselines.every(Number.isFinite)&&Math.max(...row.baselines)-Math.min(...row.baselines)<.1,'C and F9 share one chord baseline');
   }
   assert.ok(section.tenorChords>=2,'Tenor retains the solo chord symbols');
   assert.equal(section.tenorPaths,0,'Tenor solo has chord symbols without rhythmic slash noteheads');

@@ -66,12 +66,13 @@ try{
  await mini.evaluate(n=>n.style.height='500px');
  await mini.locator('.huwabc-mini-mixer-title').click();assert.ok(await mini.evaluate(n=>n.getBoundingClientRect().height)<70,'resized mixer collapses to header');
  await mini.locator('.huwabc-mini-mixer-title').click();assert.ok(await mini.evaluate(n=>n.getBoundingClientRect().height)>=499,'expanded mixer restores resized height');
- // A short, resized mixer scrolls only its selected tab; all four tabs remain reachable.
+ // A short, resized mixer scrolls only its selected tab; all five tabs remain reachable.
  await mini.evaluate(n=>n.style.height='260px');
  const tabsTop=await mini.locator('.huwabc-mini-mixer-tabs').evaluate(n=>n.getBoundingClientRect().top);
  await mini.locator('.huwabc-mini-mixer-list:not(.huwabc-mini-mixer-backing)').evaluate(n=>n.scrollTop=n.scrollHeight);
  assert.ok(Math.abs(await mini.locator('.huwabc-mini-mixer-tabs').evaluate(n=>n.getBoundingClientRect().top)-tabsTop)<1,'tabs stay fixed when voices scroll');
- assert.equal(await mini.getByRole('tab').count(),4);
+ assert.equal(await mini.getByRole('tab').count(),5);
+ assert.equal(await mini.getByRole('tab',{name:'Instrumentvisning',exact:true}).isVisible(),true);
  await mini.getByRole('tab',{name:'C7 · Akkorder',exact:true}).click();
  assert.ok(await mini.getByRole('tab').evaluateAll(nodes=>nodes.every(n=>{const a=n.getBoundingClientRect(),b=n.closest('.huwabc-mini-mixer').getBoundingClientRect();return a.top>=b.top&&a.bottom<=b.bottom&&a.width>0;})),'every tab remains visible in chord view');
  await mini.getByRole('tab',{name:'Stemmer',exact:true}).click();

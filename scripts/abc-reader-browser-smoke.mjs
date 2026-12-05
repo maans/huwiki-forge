@@ -36,9 +36,9 @@ try{
  assert.equal(await page.locator(".huw-music-media-abc>.huw-music-section-label")
   .evaluate(el=>getComputedStyle(el).display),"none","No redundant ABC heading");
  const sourceBefore=await page.evaluate(()=>$tw.wiki.getTiddler('Låt från Dalarne').fields['abc-source']);
- await article.locator('.huwabc-ensemble-toolbar').hover({position:{x:8,y:8}});
  const reveal=article.getByRole('button',{name:'Vis betjening'});
- if(await reveal.isVisible())await reveal.click();
+ await reveal.waitFor({state:'visible'});
+ await reveal.click();
  assert.ok(await article.getByRole('button',{name:'Udskriv',exact:true}).isVisible(),'The compact toolbar retains printing');
  const menu=article.getByRole('button',{name:'Stemmer og øvning'});
  await menu.click();

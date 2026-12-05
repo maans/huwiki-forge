@@ -32,8 +32,12 @@ try{
   $tw.wiki.addTiddler({title:'$:/StoryList',list:['I Left My Heart in San Francisco']});
  });
  const reader=page.locator('.huwabc-ensemble-reader');await reader.locator('.bb-reader-page svg').first().waitFor();
- async function controls(){await reader.locator('.huwabc-ensemble-toolbar').hover({position:{x:10,y:15}});const reveal=reader.getByRole('button',{name:'Vis betjening',exact:true});if(await reveal.isVisible())await reveal.click();}
- await controls();await reader.getByLabel('Visning',{exact:true}).selectOption('flow');
+ async function controls(){const reveal=reader.getByRole('button',{name:'Vis betjening',exact:true});if(await reveal.isVisible())await reveal.click();}
+ await controls();
+ const layout=reader.getByLabel('Visning',{exact:true}),options=reader.locator('.huwabc-ensemble-options');
+ if(!await layout.isVisible())await reader.locator('.huwabc-ensemble-options-button').click();
+ await layout.selectOption('flow');
+ if(await options.evaluate(n=>n.open))await reader.locator('.huwabc-ensemble-options-button').click();
  const strip=reader.locator('.bb-horizontal');
  for(const width of [1024,834]){
   await page.setViewportSize({width,height:768});
@@ -53,7 +57,18 @@ try{
  assert.ok(await strip.evaluate(n=>n.scrollLeft)>0,'The cursor advances the strip horizontally');
  assert.ok(Math.abs(await strip.evaluate(n=>n.scrollTop)-held)<2,'Playback preserves the chosen lower staves');
  const mixer=page.locator('.huwabc-mini-mixer:not([hidden])');await mixer.waitFor();
- await strip.click({position:{x:20,y:20}});assert.equal(await mixer.isVisible(),true,'Clicking the score keeps the transport visible');
+ // The notation moves continuously: click a visible bass note directly without
+ // waiting for Playwright's stationary-element check to settle.
+ const cue=await strip.locator('.abcjs-mm3.abcjs-v15.abcjs-note,.abcjs-mm3.abcjs-v15.abcjs-rest').first().boundingBox(),viewport=await strip.boundingBox();
+ assert.ok(cue&&viewport&&cue.x>viewport.x&&cue.x+cue.width<viewport.x+viewport.width&&cue.y>viewport.y+60&&cue.y+cue.height<viewport.y+viewport.height,'The fourth-measure bass cue is inside the visible score');
+ const point={x:cue.x+cue.width/2,y:cue.y+cue.height/2};
+ assert.equal(await page.evaluate(({x,y})=>!!document.elementFromPoint(x,y)?.closest('.bb-horizontal'),point),true,'The cue point is not covered by the floating mixer');
+ await page.mouse.click(point.x,point.y);
+ assert.equal(await reader.getAttribute('data-audio-state'),'paused','The first score click silently cues and pauses playback');
+ assert.equal(Number(await reader.getAttribute('data-playing-measure')),4,'The clicked fourth measure becomes the playback position');
+ assert.equal(await mixer.isVisible(),true,'Cueing the score keeps the transport visible');
+ await mixer.locator('.huwabc-mini-mixer-play').click();
+ await page.waitForFunction(()=>document.querySelector('.huwabc-ensemble-reader').dataset.audioState==='playing');
  await mixer.getByRole('tab',{name:'Stemmer',exact:true}).click();
  const bass=mixer.locator('[data-part="BASS"]'),sound=bass.locator('button.huwabc-mini-mixer-instrument');
  assert.equal(await sound.textContent(),'Bass');
