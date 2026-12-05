@@ -20,7 +20,7 @@ try{
   A.synth.CreateSynth=class{async init(opts){this.ctx=opts.audioContext;return {};}async prime(){}getAudioBuffer(){return buffer||(buffer=this.ctx.createBuffer(1,8000*200,8000));}};
   $tw.wiki.addTiddler({title:'$:/StoryList',list:['I Left My Heart in San Francisco']});
  });
- const reader=page.locator('.huwabc-ensemble-reader');await reader.locator('svg').first().waitFor();
+ const reader=page.locator('.huwabc-ensemble-reader');await reader.locator('.bb-reader-page svg').first().waitFor();
  async function controls(){await reader.locator('.huwabc-ensemble-toolbar').hover({position:{x:10,y:15}});const reveal=reader.getByRole('button',{name:'Vis betjening',exact:true});if(await reveal.isVisible())await reveal.click();}
  await controls();await reader.getByLabel('Visning',{exact:true}).selectOption('flow');
  const strip=reader.locator('.bb-horizontal');
