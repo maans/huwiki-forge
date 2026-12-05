@@ -92,7 +92,7 @@ function archiveImporterHarness(contents){
  class Widget{initialise(tree,options){this.wiki=options.wiki;}}
  const files=Object.fromEntries(Object.entries(contents).map(([name,text])=>[name,{dir:false,async:async()=>{reads.push(name);return text;}}]));
  const zipped={files,file:name=>files[name]};
- const converter={parseMuse:(text,name)=>{parsed.push({kind:'muse',text,name});return {title:'Muse score'};},parseMusicXML:(text,name)=>{parsed.push({kind:'musicxml',text,name});return {title:'MusicXML score'};}};
+ const converter={parseMuse:(text,name,style)=>{parsed.push({kind:'muse',text,name,style});return {title:'Muse score'};},parseMusicXML:(text,name)=>{parsed.push({kind:'musicxml',text,name});return {title:'MusicXML score'};}};
  runInNewContext(widgetSource,{exports,WeakMap,require:name=>name==='$:/core/modules/widgets/widget.js'?{widget:Widget}:name.endsWith('/jszip.js')?{loadAsync:async()=>zipped}:name.endsWith('/converter.js')?converter:{}});
  return {widget:new exports['huwiki-ms-import']({}, {wiki:{}}),reads,parsed};
 }
@@ -106,8 +106,8 @@ test('MuseScore 4 container style roots do not replace the MSCX score',async()=>
  });
  const model=await widget.readModel({name:'om-dagen.mscz',size:100,arrayBuffer:async()=>new ArrayBuffer(0)});
  assert.equal(model.name,'om-dagen.mscz');
- assert.deepEqual(reads,['META-INF/container.xml','om-dagen.mscx']);
- assert.deepEqual(parsed,[{kind:'muse',text:'selected MuseScore notation',name:'om-dagen.mscz'}]);
+ assert.deepEqual(reads,['META-INF/container.xml','om-dagen.mscx','score_style.mss']);
+ assert.deepEqual(parsed,[{kind:'muse',text:'selected MuseScore notation',name:'om-dagen.mscz',style:'style settings'}]);
 });
 test('MusicXML container metadata roots are ignored before selecting the declared score',async()=>{
  const {widget,reads,parsed}=archiveImporterHarness({

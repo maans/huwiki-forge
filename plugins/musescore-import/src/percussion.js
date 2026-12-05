@@ -76,14 +76,24 @@ function createMap(notes,definitions){
  return {byPitch:byPitch,directives:directives,warnings:warnings};
 }
 function isPercussion(staff,voice){return !!(staff&&staff.percussion||voice&&voice.percussion||staff&&staff.clef==='perc'||voice&&voice.clef==='perc');}
-function staffGroups(selected){
- var groups=[],byStaff=Object.create(null);
- (selected||[]).forEach(function(item,index){var staff=item.st||item.staff||{},voice=item.v||item.voice||{},id=String(index+1);
-  if(!isPercussion(staff,voice)){groups.push({voices:[id]});return;}
-  var key=String(staff.percussionGroup||staff.partId||staff.id||'percussion-'+index),group=byStaff[key];
-  if(!group){group={voices:[]};byStaff[key]=group;groups.push(group);}group.voices.push(id);
+function staffGroups(selected,format){
+ var groups=new Map();
+ selected.forEach(function(item,index){
+  var staff=item.st||item.staff||{},voice=item.v||item.voice||{},id=String(index+1);
+  // MSCX distinguishes parts (e.g. piano) from their individual staves.
+  // MusicXML's percussion layers already share a staff in the parsed model.
+  var groupStaves=format==='mscx'||isPercussion(staff,voice);
+  var staffId=groupStaves?(staff.id||id):id;
+  var partId=groupStaves?(staff.percussionGroup||staff.partId||staffId):id;
+  if(!groups.has(partId))groups.set(partId,new Map());
+  var staves=groups.get(partId);
+  if(!staves.has(staffId))staves.set(staffId,[]);
+  staves.get(staffId).push(id);
  });
- return groups.map(function(group){return group.voices.length>1?'('+group.voices.join(' ')+')':group.voices[0];}).join(' ');
+ return Array.from(groups.values(),function(staves){
+  var rows=Array.from(staves.values(),function(ids){return ids.length===1?ids[0]:'('+ids.join(' ')+')';});
+  return rows.length===1?rows[0]:'{'+rows.join(' | ')+'}';
+ }).join(' ');
 }
 exports.standard=standard;exports.definition=definition;exports.createMap=createMap;exports.staffGroups=staffGroups;exports.isPercussion=isPercussion;exports.tokenPitch=tokenPitch;exports.tokenAt=tokenAt;exports.head=head;
 })();

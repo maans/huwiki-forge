@@ -113,7 +113,24 @@ function frac(x){if(!isFinite(x)||x<=0)return '1';for(var d=1;d<=256;d*=2){var n
  return String(Math.round(x*1000)/1000);}
 function rhythm(t,dots,duration){var f=DT[String(t||'').toLowerCase()]||.125;if(t==='measure'&&duration)f=ratio(duration,f);var factor=1;for(var i=0;i<Math.min(dots||0,4);i++)factor+=1/Math.pow(2,i+1);return f*factor;}
 function markWarn(model,message){if(model.warnings.indexOf(message)<0)model.warnings.push(message);}
-function harmony(root,extension){var r=tpc(root), name=r?r.letter+(r.acc<0?'b':r.acc>0?'#':''):'';var ext=String(extension||'').trim();var suff={'mi':'m','m':'m','min':'m','ma':'','M':'','maj':'','7':'7','dom':'7','dom7':'7','ma7':'maj7','maj7':'maj7','mi7':'m7','sus4':'sus4','dim':'dim','aug':'aug','*':''};return name+(suff[ext]!==undefined?suff[ext]:ext);}
+function museHarmonyName(node,interval){
+ var info=el(node,'harmonyInfo')||node;
+ var extension=tx(info,'name',''),root=num(info,'root'),bass=num(info,'base',num(info,'bass'));
+ function pitchName(value){
+  if(value===null||value< -1||value>33)return '';
+  // TPC is a line of fifths. Include the diatonic interval so that Bb/Eb
+  // instruments retain the source's enharmonic spelling, including slash bass.
+  var written=tpc(value),concert=tpc(value+7*interval.chromatic-12*interval.diatonic);
+  if(!concert)concert=midiSpell(written.pc+interval.chromatic,written.acc<0);
+  return concert.letter+(concert.acc<0?'b':'#').repeat(Math.abs(concert.acc));
+ }
+ var rootName=pitchName(root),bassName=pitchName(bass);
+ var suff={mi:'m',min:'m',ma:'',M:'',maj:'',dom:'7',dom7:'7',ma7:'maj7',mi7:'m7','*':''};
+ // MuseScore uses t for the jazz triangle.
+ extension=extension.replace(/^[tΔ△^](?=\d)/,'maj');
+ if(Object.prototype.hasOwnProperty.call(suff,extension))extension=suff[extension];
+ return rootName+extension+(bassName?'/'+bassName:'');
+}
 function clef(c){
  c=(c||'').toUpperCase().replace(/\s/g,'');
  // MuseScore stores concert MIDI pitch; octave-clefs must preserve written register.
@@ -165,7 +182,46 @@ function measureWholeDuration(m,meter){
  return meterFraction(meter)||1;
 }
 
-function museVoice(v,measure,model){var out=[],beam=0,beamActive=false,tuplet=null,small=0,cursor=0;
+function museNote(note){
+ return {pitch:num(note,'pitch',null),tpc:num(note,'tpc',null),tpc2:num(note,'tpc2',null),
+  play:num(note,'play',1)!==0,head:tx(note,'head','normal'),
+  tie:els(note,'Spanner').some(function(sp){return sp.getAttribute('type')==='Tie'&&(!!el(sp,'Tie')||!!el(sp,'next'));})};
+}
+function museSwingRatio(unit,ratio){
+ if(unit==='zero'||unit==='0')return 50;
+ return unit==='eighth'&&Number.isInteger(ratio)&&ratio>=50&&ratio<=75?ratio:null;
+}
+function setMuseSwing(model,style){
+ var system=[],local=new Map(),initials=new Set();
+ var styleUnit=tx(style,'swingUnit');
+ var initial=styleUnit?museSwingRatio(styleUnit,num(style,'swingRatio',60)):50;
+ model.staves.forEach(function(staff){
+  var own=[];
+  staff.measures.forEach(function(m){(m.swingMarks||[]).forEach(function(mark){
+   (mark.system?system:own).push(mark);
+  });});
+  local.set(staff,own);
+ });
+ if(!styleUnit&&!system.length&&![...local.values()].some(marks=>marks.length))return;
+ function opening(marks,fallback){
+  var first=marks.filter(mark=>mark.opening);
+  if(first.some(mark=>mark.ratio!==first[0].ratio))return null;
+  return first.length?first[0].ratio:fallback;
+ }
+ var global=opening(system,initial);
+ model.staves.forEach(function(staff){
+  var own=local.get(staff),ratio=opening(own,global);
+  if(system.concat(own).some(mark=>!mark.opening&&mark.ratio!==ratio))ratio=null;
+  initials.add(ratio);
+ });
+ var ratio=initials.size===1?[...initials][0]:null;
+ // The ABC player swings eighths in quarter-denominator meters. In x/8 it
+ // swings sixteenths, so a single field cannot represent that source feel.
+ if(ratio>50&&model.staves.some(st=>st.measures.some(m=>!String(m.meter).endsWith('/4'))))ratio=null;
+ if(ratio===null){markWarn(model,'Swing varierer mellem stemmer eller takter, eller kan ikke gengives med afspillerens fælles swingindstilling.');return;}
+ model.swing=ratio;
+}
+function museVoice(v,measure,model,harmonyInterval){var out=[],beam=0,beamActive=false,tuplet=null,small=0,cursor=0,writtenEnd=0,graces=[];
  for(var n=v.firstElementChild;n;n=n.nextElementSibling){var tag=n.localName;
   if(tag==='Beam'){beam++;beamActive=true;continue;}
   if(tag==='Tuplet'){tuplet={actual:num(n,'actualNotes',3),normal:num(n,'normalNotes',2)}; if(tuplet.actual<2||tuplet.actual>9)markWarn(model,'En usædvanlig tuplet kræver manuel kontrol.'); continue;}
@@ -174,7 +230,25 @@ function museVoice(v,measure,model){var out=[],beam=0,beamActive=false,tuplet=nu
   if(tag==='KeySig'){var fifth=num(n,'concertKey',num(n,'accidental',0));out.push({kind:'key',fifths:fifth});continue;}
   if(tag==='Clef'){out.push({kind:'clef',value:clef(tx(n,'concertClefType',tx(n,'subtype','G')))});continue;}
   if(tag==='Tempo'){var q=num(n,'tempo',null);if(q){var syms=els(xp(n,'text'),'sym').map(function(e){return e.textContent});var note=syms.some(function(s){return /Half/i.test(s);})?'1/2':syms.some(function(s){return /Eighth/i.test(s);})?'1/8':'1/4';var dotted=syms.some(function(s){return /AugmentationDot/i.test(s)});var nlen=note==='1/2'?.5:note==='1/8'?.125:.25;if(dotted){nlen*=1.5;note=note==='1/4'?'3/8':note==='1/8'?'3/16':'3/4';}out.push({kind:'tempo',value:note+'='+Math.round(q*60*.25/nlen)});}continue;}
-  if(tag==='Harmony'){var t=el(n,'harmonyInfo')||n;var h=harmony(num(t,'root',null),tx(t,'name',''));var bass=num(t,'base',num(t,'bass',null));if(bass!==null&&bass>=0&&h)h+='/'+harmony(bass,'');
+  if(tag==='Spanner'&&n.getAttribute('type')==='Ottava'){
+   var octaveLine=el(n,'Ottava'),label=tx(octaveLine,'subtype','8va').toLowerCase();
+   var shift={'8va':12,'8vb':-12,'8ba':-12,'15ma':24,'15mb':-24,'22ma':36,'22mb':-36}[label];
+   if((octaveLine&&shift)||el(n,'prev')){
+    var offsets=measure.octaveLines||(measure.octaveLines=[]);
+    offsets.push({at:cursor,label:octaveLine?label:'',shift:octaveLine&&num(octaveLine,'play',1)!==0?shift:0});
+   }
+   continue;
+  }
+  if(tag==='SystemText'||tag==='StaffText'){
+   var swing=el(n,'swing');
+   if(swing){
+    var ratioAttr=swing.getAttribute('ratio');
+    (measure.swingMarks||(measure.swingMarks=[])).push({system:tag==='SystemText'||num(n,'systemFlag',0)===1,
+     opening:measure.index===1&&Math.abs(cursor)<0.000001,ratio:museSwingRatio(swing.getAttribute('unit'),ratioAttr===null?60:Number(ratioAttr))});
+   }
+   continue;
+  }
+  if(tag==='Harmony'){var h=museHarmonyName(n,harmonyInterval);
    if(h)out.push({kind:'harmony',value:h,at:cursor});continue;}
   if(tag==='RepeatMeasure'||tag==='MeasureRepeat'){
    out.push({kind:'measure-repeat',bars:num(n,'subtype',1)});
@@ -187,12 +261,20 @@ function museVoice(v,measure,model){var out=[],beam=0,beamActive=false,tuplet=nu
    else markWarn(model,'MuseScore-location/flyttede nodepositioner findes; kontrollér rytmer i preview.');continue;}
   if(tag==='Chord'||tag==='Rest'){
    var type=tx(n,'durationType','quarter'),dots=num(n,'dots',0),dur=rhythm(type,dots,tx(n,'duration',''));
-   var isRest=tag==='Rest'; var ps=isRest?[]:els(n,'Note').map(function(x){return {pitch:num(x,'pitch',null),tpc:num(x,'tpc',null),tpc2:num(x,'tpc2',null),tie:els(x,'Spanner').some(function(y){return y.getAttribute('type')==='Tie'&&(!!el(y,'Tie')||!!el(y,'next'));})};}).filter(function(x){return x.pitch!==null;});
+   var isRest=tag==='Rest'; var ps=isRest?[]:els(n,'Note').map(museNote).filter(function(x){return x.pitch!==null;});
    var words=els(n,'Lyrics').map(function(x){return tx(x,'text')||tx(x,'syllabic');}).filter(Boolean);
    if(type==='measure'&&measure.len)dur=ratio(measure.len,dur);
    var rec={kind:isRest?'rest':'note',notes:ps,dur:dur,measureRest:isRest&&type==='measure',beam:!isRest&&beamActive&&dur<=.125?beam:-1,tuplet:tuplet?{actual:tuplet.actual,normal:tuplet.normal}:null,lyric:words[0]||null};
+   if(!isRest&&(el(n,'acciaccatura')||el(n,'appoggiatura')||el(n,'grace4')||el(n,'grace16')||el(n,'grace32'))){
+    // Before-beat ornaments attach to the following note without advancing the bar.
+    graces.push({notes:ps,dur:dur,slashed:!!el(n,'acciaccatura')});continue;
+   }
+   if(graces.length){rec.graces=graces;graces=[];}
+   // A location can move backwards to attach a mark to a held note. Add a
+   // silent gap only when the subsequent music really starts after writtenEnd.
+   if(cursor>writtenEnd+0.000001)out.push({kind:'rest',notes:[],invisible:true,dur:cursor-writtenEnd,beam:-1});
    if(rec.tuplet){rec.tupletStart=small===0;small++;if(small>=rec.tuplet.actual)small=0;}
-   out.push(rec);cursor+=durationOf(rec,measure.meter||'4/4','mscx'); if(isRest||dur>.125)beamActive=false;
+   out.push(rec);cursor+=durationOf(rec,measure.meter||'4/4','mscx');writtenEnd=Math.max(writtenEnd,cursor); if(isRest||dur>.125)beamActive=false;
   }
  }
  return out;
@@ -200,8 +282,33 @@ function museVoice(v,measure,model){var out=[],beam=0,beamActive=false,tuplet=nu
 // MuseScore's one-bar repeat sign stands for the previous bar's notes,
 // not an empty measure. Resolve in score order so consecutive signs work.
 // Keep the destination bar's harmonies, marks and score-level changes.
+function assignMuseOctaves(measures){
+ var active=null;
+ measures.forEach(function(m){
+  var changes=(m.octaveLines||[]).sort((a,b)=>a.at-b.at);
+  if(!changes.length&&!active)return;
+  m.voices.forEach(function(voice){
+   var pos=0,next=0,span=active;
+   voice.forEach(function(e){
+    if(e.kind!=='note'&&e.kind!=='rest')return;
+    while(next<changes.length&&changes[next].at<=pos+0.000001)span=changes[next++];
+    if(span&&span.label)e.ottava=span;
+    pos+=durationOf(e,m.meter,'mscx');
+   });
+  });
+  if(changes.length){var last=changes[changes.length-1];active=last.label?last:null;}
+ });
+}
 function expandMuseMeasureRepeats(measures,model){
  measures.forEach(function(measure,index){
+  // MuseScore writes one repeat sign for the staff. A missing secondary
+  // layer repeats its own prior notes, including any initial silent offsets.
+  var repeat=(measure.voices[0]||[]).find(e=>e.kind==='measure-repeat');
+  if(index>0&&repeat&&repeat.bars===1)measures[index-1].voices.forEach(function(previous,voice){
+   if(!voice||!previous.some(e=>e.kind==='note'||e.kind==='rest'))return;
+   var layer=measure.voices[voice]||(measure.voices[voice]=[]);
+   if(!layer.some(e=>e.kind==='note'||e.kind==='rest'||e.kind==='measure-repeat'))layer.push(repeat);
+  });
   measure.voices=measure.voices.map(function(events,voice){
    var expanded=[];
    events.forEach(function(event){
@@ -217,22 +324,26 @@ function expandMuseMeasureRepeats(measures,model){
   });
  });
 }
-function parseMuse(raw,filename){var root=xml(raw),score=root.localName==='Score'?root:el(root,'Score');if(!score)throw Error('Ikke en MuseScore MSCX-fil.');
+function parseMuse(raw,filename,archiveStyle){var root=xml(raw),score=root.localName==='Score'?root:el(root,'Score');if(!score)throw Error('Ikke en MuseScore MSCX-fil.');
+ var style=archiveStyle?el(xml(archiveStyle),'Style'):null;
+ var concertPitch=num(score,'Style/concertPitch',num(style,'concertPitch',0))===1;
  var model={format:'mscx',name:filename,version:tx(root,'programVersion'),title:'',composer:'',warnings:[],staves:[],totalMeasures:0};
  for(var a=0;a<els(score,'metaTag').length;a++){var t=els(score,'metaTag')[a];if(t.getAttribute('name')==='composer')model.composer=cleanTitle(t.textContent);if(t.getAttribute('name')==='workTitle')model.title=cleanTitle(t.textContent);}
  for(var b=0;b<els(score,'Staff').length;b++){var staff=els(score,'Staff')[b],vbox=el(staff,'VBox');if(vbox){for(var e=0;e<els(vbox,'Text').length;e++){var q=els(vbox,'Text')[e],sty=tx(q,'style').toLowerCase();if(sty==='title')model.title=cleanTitle(tx(q,'text'));if(sty==='composer')model.composer=cleanTitle(tx(q,'text'));}}
  }
- var parts=[],staffToPart={},ordinalPart={},ordinal=0;els(score,'Part').forEach(function(part,idx){var name=cleanTitle(tx(part,'trackName')||tx(part,'Instrument/trackName')||tx(part,'Instrument/longName')),shortName=cleanTitle(tx(part,'Instrument/shortName','')),instrument=museInstrument(part,name);var sts=els(part,'Staff');sts.forEach(function(s){var id=s.getAttribute('id'),datum=Object.assign({name:name,shortName:shortName,partId:'muse-part-'+idx,clef:instrument.percussion?'perc':clef(tx(s,'defaultClef','G'))},instrument);ordinal++;ordinalPart[String(ordinal)]=datum;if(id)staffToPart[id]=datum;});parts.push(name);});
+ var parts=[],staffToPart={},ordinalPart={},ordinal=0;els(score,'Part').forEach(function(part,idx){var name=cleanTitle(tx(part,'trackName')||tx(part,'Instrument/trackName')||tx(part,'Instrument/longName')),shortName=cleanTitle(tx(part,'Instrument/shortName','')),instrument=museInstrument(part,name);var harmonyInterval={diatonic:concertPitch?0:num(part,'Instrument/transposeDiatonic',0),chromatic:concertPitch?0:num(part,'Instrument/transposeChromatic',0)};var sts=els(part,'Staff');sts.forEach(function(s){var id=s.getAttribute('id'),datum=Object.assign({harmonyInterval:harmonyInterval,name:name,shortName:shortName,partId:'muse-part-'+idx,clef:instrument.percussion?'perc':clef(tx(s,'defaultConcertClef',tx(s,'defaultClef','G')))},instrument);ordinal++;ordinalPart[String(ordinal)]=datum;if(id)staffToPart[id]=datum;});parts.push(name);});
  var scores=els(score,'Staff'); scores.forEach(function(s,idx){var id=s.getAttribute('id')||String(idx+1);var info=staffToPart[id]||ordinalPart[String(idx+1)]||{name:parts[idx]||'',shortName:'',partId:'unmapped-'+id,clef:'treble'};var staffMeter='4/4';var measures=els(s,'Measure').map(function(m,i){var result={index:i+1,meter:staffMeter,len:m.getAttribute('len')||'',startRepeat:!!el(m,'startRepeat'),endRepeat:!!el(m,'endRepeat'),endCount:num(m,'endRepeat',null),endingStart:null,voices:[]};
    Array.from(m.getElementsByTagName('Spanner')).forEach(function(sp){if(sp.getAttribute('type')==='Volta'){var v=tx(sp,'Volta/endings',tx(sp,'Volta/beginText',''));if(v)result.endingStart=String(v).replace(/[^0-9,\-]/g,'');}});
    var layers=els(m,'voice');if(!layers.length)layers=[m];
-   layers.forEach(function(v){result.voices.push(museVoice(v,result,model));});staffMeter=result.meter;return result;});
+   layers.forEach(function(v){result.voices.push(museVoice(v,result,model,info.harmonyInterval||{diatonic:0,chromatic:0}));});staffMeter=result.meter;return result;});
+  assignMuseOctaves(measures);
   expandMuseMeasureRepeats(measures,model);
   var staffFirstClef=null;for(var ci=0;ci<measures.length&&!staffFirstClef;ci++){for(var cj=0;cj<measures[ci].voices.length&&!staffFirstClef;cj++){var ce=measures[ci].voices[cj].find(function(e){return e.kind==='clef';});if(ce)staffFirstClef=ce.value;}}if(staffFirstClef)info.clef=info.percussion?'perc':staffFirstClef;if(info.clef==='perc'){info.percussion=true;info.program=128;}
   var maxVoices=Math.max(1,measures.reduce(function(n,m){return Math.max(n,m.voices.length);},0));
   var voices=[];for(var v=0;v<maxVoices;v++){var count=measures.reduce(function(sum,m){return sum+(m.voices[v]||[]).filter(function(e){return e.kind==='note';}).length;},0);if(count||v===0||measures.some(m=>(m.voices[v]||[]).some(e=>e.kind==='harmony'||e.kind==='rest')))voices.push({id:id+':'+v,index:v,label:(info.name||('Stemme '+(idx+1)))+(maxVoices>1?' · stemme '+(v+1):''),count:count,clef:info.clef});}
   model.staves.push({id:id,name:info.name,shortName:info.shortName||'',partId:info.partId||'unmapped-'+id,clef:info.clef,program:info.program,percussion:!!info.percussion,drumDefinitions:info.drumDefinitions||{},instrumentSource:info.instrumentSource||null,measures:measures,voices:voices});model.totalMeasures=Math.max(model.totalMeasures,measures.length);
  });
+ setMuseSwing(model,el(score,'Style')||style);
  synchronizeScoreRepeats(model);
  if(!model.staves.length)throw Error('Filen indeholder ingen notesystemer.');
  if(!model.title)model.title=filename.replace(/\.(mscz|mscx)$/i,'').replace(/[-_]/g,' ');
@@ -388,11 +499,11 @@ function transposeSymbol(symbol,semitones,flat){
   return slash+spell.letter+(spell.acc<0?'b':spell.acc>0?'#':'');
  });
 }
-// Merge in musical time before selecting staves. Coincident copies, including
-// written transpositions, have one carrier. Prefer that carrier's spelling.
-function collectHarmonies(model,carrier){
+// A staff may attach chords to any voice. Coalesce coincident annotations
+// only within the requested staves, preferring the carrier's spelling.
+function collectHarmonies(model,carrier,staves){
  var bars=Array.from({length:model.totalMeasures},function(){return new Map();});
- var ordered=[carrier.st].concat(model.staves.filter(st=>st!==carrier.st));
+ var ordered=staves||[carrier.st].concat(model.staves.filter(st=>st!==carrier.st));
  ordered.forEach(function(st){
   var meters=measureMeters(st,'4/4');
   st.measures.forEach(function(m,b){
@@ -446,12 +557,78 @@ function projectHarmonies(input,marks,meter,format,total){
   if(groupStart&&e.tuplet)count++;
  });finish();return out;
 }
+// A grace group precedes its principal note in ABC and occupies no written time.
+function museGracePrefix(graces,clefName,key,kit){
+ if(!graces||!graces.length)return '';
+ var notes=[];
+ graces.forEach(function(grace){
+  grace.notes.forEach(function(note){
+   var mapped=kit&&kit.byPitch[note.pitch];
+   var s=noteSpell(note.pitch+octaveWrittenOffset(clefName,'mscx'),note.spelling||tpc(note.tpc),key<0);
+   var token=mapped?mapped.token:['__','_','=','^','^^'][s.acc+2]+s.name;
+   notes.push(token+frac(grace.dur*8));
+  });
+ });
+ return notes.length?'{'+(graces[0].slashed?'/':'')+notes.join('')+'}':'';
+}
+function writtenNoteToken(note,drumKit,clefName,format,flat,local,signature){
+ var drum=drumKit&&drumKit.byPitch[note.pitch],token;
+ if(drum)token=drum.token;
+ else {
+  var pitch=note.pitch+octaveWrittenOffset(clefName,format);
+  var spelled=noteSpell(pitch,note.spelling||tpc(note.tpc),flat);
+  var expected=Object.prototype.hasOwnProperty.call(local,spelled.name)?local[spelled.name]:(signature[spelled.letter]||0);
+  token=spelled.name;
+  if(drumKit||spelled.acc!==expected){
+   token=['__','_','=','^','^^'][spelled.acc+2]+token;
+   local[spelled.name]=spelled.acc;
+  }
+ }
+ var style=note.head&&note.head!=='normal'&&percussion().head(note.head);
+ // A style on the pitch inside [] changes only its shape. A style on the
+ // whole event asks ABCJS to synthesize a new chord for a rhythm head.
+ if(style&&style!=='normal'&&(!drum||style!==drum.head))token='!style='+style+'!'+token;
+ return token;
+}
+function noteGroupToken(item,drumKit,clefName,format,flat,local,signature,length,warnings){
+ var sounding=item.notes.filter(function(note){return note.play!==false;});
+ if(!sounding.length&&item.notes.length&&item.notes.every(function(note){return note.head==='slash';})){
+  // MuseScore's silent time slashes are commonly encoded as quarter-note
+  // placeholders. A rhythm-styled ABC rest prints a stemless slash, even
+  // under a chord symbol, and consumes time without a MIDI attack.
+  return '!style=rhythm!z'+length;
+ }
+ if(sounding.length<item.notes.length){
+  var warning='En akkord med særskilt slukkede nodehoveder er gengivet med de klingende toner.';
+  if(warnings.indexOf(warning)<0)warnings.push(warning);
+ }
+ if(!sounding.length)return 'z'+length;
+ var tokens=sounding.map(function(note){
+  var token=writtenNoteToken(note,drumKit,clefName,format,flat,local,signature);
+  return token+(sounding.length>1&&note.tie?'-':'');
+ });
+ var chord=tokens.length>1||tokens[0].startsWith('!style=');
+ return (chord?'['+tokens.join('')+']':tokens[0])+length+(sounding.length===1&&sounding[0].tie?'-':'');
+}
 function percussionVoice(o){return !!(o.st.percussion||o.st.clef==='perc'||o.v.clef==='perc');}
 function renderABC(model,selected,start,end,options){options=options||{};start=Math.max(1,Math.floor(start||1));end=Math.min(model.totalMeasures,Math.floor(end||model.totalMeasures));if(end<start)throw Error('Taktintervallet er ugyldigt.');if(!selected||!selected.length)throw Error('Vælg mindst én stemme.');
  var voices=[];selected.forEach(function(id){model.staves.forEach(function(st){st.voices.forEach(function(v){if(v.id===id)voices.push({st:st,v:v});});});});if(!voices.length)throw Error('Ingen kendte stemmer valgt.');
  var globalFirst={meter:'4/4',fifths:0,tempo:'1/4=100'};
  model.staves.forEach(function(st){st.measures.slice(0,Math.max(start,1)).forEach(function(m){(m.voices[0]||[]).forEach(function(q){if(q.kind==='meter')globalFirst.meter=q.value;if(q.kind==='key')globalFirst.fifths=q.fifths;if(q.kind==='tempo')globalFirst.tempo=q.value;});});});
  var allHarmony=collectHarmonies(model,voices[0]);
+ var harmonyByVoice=new Map();
+ if(model.format==='mscx'){
+  var seenStaves=new Set();
+  voices.forEach(function(voice){
+   if(seenStaves.has(voice.st))return;
+   seenStaves.add(voice.st);
+   var own=collectHarmonies(model,voice,[voice.st]);
+   if(own.some(bar=>bar.length))harmonyByVoice.set(voice,own);
+  });
+ }
+ // Detached melody selections can borrow the score's harmony. An ensemble
+ // keeps the source's chord annotations on each instrument that has them.
+ if(!harmonyByVoice.size)harmonyByVoice.set(voices[0],allHarmony);
  // The selected MusicXML part is written in its own key and register.
  var carrier=voices[0].st;
  carrier.measures.slice(0,start).forEach(m=>m.voices.forEach(v=>v.forEach(e=>{if(e.kind==='key')globalFirst.fifths=e.fifths;})));
@@ -462,9 +639,16 @@ function renderABC(model,selected,start,end,options){options=options||{};start=M
  if(typeof options.minor==='boolean')minor=options.minor;
  var header=['X:1','T:'+cleanTitle(options.title||model.title||'Ny melodi')];if(model.composer)header.push('C:'+model.composer);header.push('M:'+globalFirst.meter,'L:1/8','Q:'+globalFirst.tempo);
  var drumNotes=[];
- voices.forEach(function(o){if(percussionVoice(o))o.st.measures.slice(start-1,end).forEach(function(m){(m.voices[o.v.index]||[]).forEach(function(e){if(e.kind==='note')e.notes.forEach(function(n){drumNotes.push({pitch:n.pitch,drum:o.st.drumDefinitions&&o.st.drumDefinitions[n.pitch],percussion:n.percussion});});});});});
+ voices.forEach(function(o){if(percussionVoice(o))o.st.measures.slice(start-1,end).forEach(function(m){(m.voices[o.v.index]||[]).forEach(function(e){if(e.kind==='note')e.notes.forEach(function(n){if(n.play===false)return;drumNotes.push({pitch:n.pitch,drum:o.st.drumDefinitions&&o.st.drumDefinitions[n.pitch],percussion:n.percussion});});});});});
  var kit=drumNotes.length?percussion().createMap(drumNotes):null;
- if(voices.some(percussionVoice)){if(voices.length>1)header.push('%%score '+percussion().staffGroups(voices));if(kit)header.push.apply(header,kit.directives);}
+ var selectedParts=new Set();
+ var groupedPart=model.format==='mscx'&&voices.some(function(o){
+  if(!o.st.partId)return false;
+  if(selectedParts.has(o.st.partId))return true;
+  selectedParts.add(o.st.partId);return false;
+ });
+ if(voices.length>1&&(groupedPart||voices.some(percussionVoice)))header.push('%%score '+percussion().staffGroups(voices,model.format));
+ if(kit)header.push.apply(header,kit.directives);
  if(voices.length>1){
   var namedParts={};
   voices.forEach(function(o,i){
@@ -477,14 +661,15 @@ function renderABC(model,selected,start,end,options){options=options||{};start=M
  if(kit)warnings.push.apply(warnings,kit.warnings);
  var outputs=[],barLimit=Math.max(1,Math.min(12,Math.round(Number(options.barsPerLine)||4)));
  var lineBreaks=planLineBreaks(voices[0].st,voices[0].v.index,start,end,model.format,globalFirst.meter,barLimit);
- voices.forEach(function(vo,vi){var isDrum=percussionVoice(vo),accKey=keyMap(globalFirst.fifths),currentKey=globalFirst.fifths,curMeter=globalFirst.meter, curTempo=globalFirst.tempo,lines=[],line='',beatCount=0, lyricLines=[],lastEnding='',breakCursor=0;
+ voices.forEach(function(vo,vi){var isDrum=percussionVoice(vo),accKey=keyMap(globalFirst.fifths),currentKey=globalFirst.fifths,curMeter=globalFirst.meter, curTempo=globalFirst.tempo,octaveLabel='',octaveShift=0,lines=[],line='',beatCount=0, lyricLines=[],lastEnding='',breakCursor=0;
+  var voiceHarmony=harmonyByVoice.get(vo);
   for(var bar=start;bar<=end;bar++){
     var measure=vo.st.measures[bar-1];if(!measure)continue;var evs=measure.voices[vo.v.index]||[], local={},pieces=[],prev=null,lyrics=[],beamGroups=inferredBeams(evs,curMeter,model.format),beamPrev=null;
     var meterEvent=evs.find(q=>q.kind==='meter'),barMeter=meterEvent?meterEvent.value:curMeter;
-    if(vi===0){
-     var harmony=(allHarmony[bar-1]||[]).slice();
+    if(voiceHarmony){
+     var harmony=(voiceHarmony[bar-1]||[]).slice();
      if(bar===start&&start>1&&(!harmony.length||harmony[0].at>HARMONY_EPS)){
-      var earlier=allHarmony.slice(0,start-1).flat().pop();
+      var earlier=voiceHarmony.slice(0,start-1).flat().pop();
       if(earlier)harmony.unshift(Object.assign({},earlier,{at:0}));
      }
      harmony=harmony.map(h=>({at:h.at,value:transposeSymbol(h.value,h.transpose-(measure.transpose||0),currentKey<0)}));
@@ -506,10 +691,26 @@ function renderABC(model,selected,start,end,options){options=options||{};start=M
       if(item.kind==='note'||item.kind==='rest'){
          var txt='',dur=item.dur;if(!isFinite(dur)||dur<=0){warnings.push('Varighed mangler i takt '+bar);continue;}
          if(model.format==='musicxml'&&item.tuplet)dur*=item.tuplet.actual/item.tuplet.normal;
-         if(item.kind==='rest'){txt=item.invisible?'x':'z';if(item.measureRest&&(!isFinite(dur)||dur<=.125))dur=ratio(curMeter,1);}else if(item.notes.length){var nn=[];item.notes.forEach(function(p){if(isDrum){var drum=kit&&kit.byPitch[p.pitch];if(drum){nn.push(drum.token+((p.tie&&item.notes.length>1)?'-':''));return;}}var visualPitch=p.pitch+octaveWrittenOffset(vo.v.clef,model.format);var s=noteSpell(visualPitch,p.spelling||tpc(p.tpc),currentKey<0);var expected=Object.prototype.hasOwnProperty.call(local,s.name)?local[s.name]:(accKey[s.letter]||0);var prefix='';if(isDrum||s.acc!==expected){prefix=s.acc===-2?'__':s.acc===-1?'_':s.acc===0?'=':s.acc===1?'^':'^^';local[s.name]=s.acc;}nn.push(prefix+s.name+((p.tie&&item.notes.length>1)?'-':''));});txt=nn.length===1?nn[0]:'['+nn.join('')+']';if(nn.length===1&&item.notes[0].tie)txt+=frac(dur*8)+'-';else txt+=frac(dur*8);if(!item.continuation)notesCount+=nn.length;}else txt='z';
-         if(item.kind==='rest')txt+=frac(dur*8);
-         if(isDrum&&item.kind==='note'&&kit){var decorations=[];item.notes.forEach(function(n){var d=kit.byPitch[n.pitch]?.decoration;if(d&&decorations.indexOf(d)<0)decorations.push(d);});txt=decorations.map(function(d){return '!'+d+'!';}).join('')+txt;}
+         if(item.kind==='rest'){
+          if(item.measureRest&&dur<=.125)dur=ratio(curMeter,1);
+          txt=(item.invisible?'x':'z')+frac(dur*8);
+         }else{
+          txt=noteGroupToken(item,isDrum?kit:null,vo.v.clef,model.format,currentKey<0,local,accKey,frac(dur*8),warnings);
+          if(!item.continuation)notesCount+=item.notes.length;
+         }
+         if(isDrum&&item.kind==='note'&&kit){var decorations=[];item.notes.forEach(function(n){var d=n.play!==false&&kit.byPitch[n.pitch]?.decoration;if(d&&decorations.indexOf(d)<0)decorations.push(d);});txt=decorations.map(function(d){return '!'+d+'!';}).join('')+txt;}
          if(item.tuplet&&item.tupletStart){var tp=item.tuplet; txt='('+tp.actual+':'+tp.normal+':'+(item.tupletCount||tp.actual)+txt;}
+         if(item.graces&&!item.continuation)txt=museGracePrefix(item.graces,vo.v.clef,currentKey,isDrum?kit:null)+txt;
+         var nextLabel=item.ottava?item.ottava.label:'',nextShift=item.ottava?item.ottava.shift:0;
+         if(nextShift!==octaveShift){
+          // Inline instructions precede the note and all its quoted annotations.
+          var at=pieces.length;
+          while(at&&typeof pieces[at-1]==='string'&&pieces[at-1][0]==='"')at--;
+          // An absolute MIDI transpose replaces the ABC clef's playback shift.
+          var absoluteShift=nextShift-octaveWrittenOffset(vo.v.clef,model.format);
+          pieces.splice(at,0,'[I:MIDI transpose '+absoluteShift+']');octaveShift=nextShift;
+         }
+         if(nextLabel!==octaveLabel){txt='"^'+(nextLabel||'loco')+'"'+txt;octaveLabel=nextLabel;}
          var thisBeam=beamGroups[e],join=prev&&beamPrev!==-1&&thisBeam!==-1&&beamPrev===thisBeam&&item.kind==='note'&&prev.kind==='note'&&item.dur<=.125&&prev.dur<=.125;
          pieces.push({music:txt,join:!!join});
          prev=item;beamPrev=thisBeam;lyrics.push(item.lyric||'*');

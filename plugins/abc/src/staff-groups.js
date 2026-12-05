@@ -14,7 +14,7 @@ function parse(source){
  var tree=list(),units=[],groups=Object.create(null),number=0;
  function notation(node){return node.kind==='id'?node.id:node.kind+node.children.map(function(child,i){return (i&&child.join?'|':'')+notation(child);}).join(' ')+({'[':']','{':'}','(':')'}[node.kind]);}
  function members(node){return node.kind==='id'?[node.id]:[].concat.apply([],node.children.map(members));}
- function walk(nodes,group){nodes.forEach(function(node){if(node.kind==='['){var label='Gruppe '+(++number);groups[label]={bracket:true,barlines:node.children.slice(1).some(function(child){return child.join;})};walk(node.children,label);}else{var voices=members(node);units.push({id:voices[0],voices:voices,label:voices.map(function(id){return names[id]||id;}).join(' + '),notation:notation(node),group:group||''});}});}
+ function walk(nodes,group){nodes.forEach(function(node){if(node.kind==='['){var label='Gruppe '+(++number);groups[label]={bracket:true,barlines:node.children.slice(1).some(function(child){return child.join;})};walk(node.children,label);}else{var voices=members(node),labels=Array.from(new Set(voices.map(function(id){return names[id];}).filter(Boolean)));units.push({id:voices[0],voices:voices,label:(labels.length?labels:voices).join(' + '),notation:notation(node),group:group||''});}});}
  walk(tree,'');
  // %%staves joins by default; keep its original semantics inside atomic blocks.
  if(match&&/^%%staves/.test(match[0]))throw Error('Gem %%staves som %%score, før grupperingen ændres.');

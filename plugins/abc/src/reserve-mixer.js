@@ -8,6 +8,7 @@ module-type: library
 var Accompaniment = require('$:/plugins/huwiki/abc/accompaniment.js');
 var Sequence = require('$:/plugins/huwiki/abc/audio-sequence.js');
 var Runtime = require('$:/plugins/huwiki/abc/reserve-runtime.js');
+var LargeScoreSynth = require('$:/plugins/huwiki/abc/large-score-synth.js');
 var TinyRenderer = require('$:/plugins/huwiki/abc/tinysynth-renderer.js');
 var originalLibraries = new WeakMap(), previews = new Set();
 var DEFAULT_FONT = 'https://paulrosen.github.io/midi-js-soundfonts/abcjs/';
@@ -62,9 +63,38 @@ function capture(params) {
     var proxy = Object.create(v); proxy.setUpAudio = function () { return cloneSequence(captured); };
     initParams.visualObj = proxy;
   } else initParams.sequence = cloneSequence(captured);
-  return { sequence: captured, initParams: initParams, ms: ms, meterSize: meterSize, beats: v ? v.getBeatsPerMeasure() : 4, visualObj: v, secondsPerWhole: ms / 1000 / meterSize };
+  var swing=Number(o.swing),pickup=v&&!o.drumIntro&&typeof v.getPickupLength==='function'?v.getPickupLength():0;
+  return { sequence: captured, initParams: initParams, swing: swing, meterDen: meter.den, pickup: pickup, ms: ms, meterSize: meterSize, beats: v ? v.getBeatsPerMeasure() : 4, visualObj: v, secondsPerWhole: ms / 1000 / meterSize };
 }
-function groupedNotes(meta) { return Sequence.notesFromSequence(meta.sequence, meta.secondsPerWhole); }
+function exceedsBufferBudget(meta, rate, budget) {
+  var groups = new Set(['melodyVolume']);
+  meta.sequence.tracks.forEach(function (track) {
+    groups.add(track.huwabcVoice !== undefined ? 'voice:' + track.huwabcVoice : track.huwabcPart || 'melodyVolume');
+  });
+  var frames = Math.ceil((meta.sequence.totalDuration * meta.secondsPerWhole + 2) * rate);
+  return frames * 2 * Float32Array.BYTES_PER_ELEMENT * groups.size > budget;
+}
+// ABCJS applies swing after setUpAudio, when its sample synth primes the
+// note map. The reserve synths consume the same note map in whole-note units.
+function groupedNotes(meta) {
+  if(!(meta.swing>50)||(meta.meterDen!==4&&meta.meterDen!==8))return Sequence.notesFromSequence(meta.sequence,meta.secondsPerWhole);
+  var notes=Sequence.notesFromSequence(meta.sequence,1),tracks=meta.sequence.tracks.map(function(){return [];});
+  notes.forEach(function(note){tracks[note.trackIndex].push(note);});
+  var beat=1/meta.meterDen,half=beat/2,shift=half*(Math.min(meta.swing,75)/50-1);
+  tracks.forEach(function(track){
+    track.forEach(function(note,i){
+      var pos=note.start-meta.pickup,previous=track[i-1],next=track[i+1];
+      // Match the native engine's pickup, subdivision and adjacent-onset
+      // rules; simultaneous chord tones and subdivisions are left together.
+      if(pos%half!==0||pos%beat===0||(previous&&previous.start>note.start-half)||(next&&next.start<note.start+half))return;
+      var original=note.start;
+      note.start+=shift;
+      if(previous&&previous.end===original)previous.end=note.start;
+    });
+  });
+  notes.forEach(function(note){note.start*=meta.secondsPerWhole;note.end*=meta.secondsPerWhole;});
+  return notes.sort(function(a,b){return a.start-b.start||a.trackIndex-b.trackIndex||a.pitch-b.pitch;});
+}
 async function validateOriginal(buffer, meta, cancelled) {
   var notes = groupedNotes(meta), parts = ['melodyVolume'];
   meta.sequence.tracks.forEach(function (t) { var k = t.huwabcVoice !== undefined ? 'voice:' + t.huwabcVoice : (t.huwabcPart || 'melodyVolume'); if (parts.indexOf(k) < 0) parts.push(k); });
@@ -128,6 +158,7 @@ function createMixer(ABC, getConfig, options) {
   options = options || {}; getConfig = getConfig || function () { return {}; };
   var generation = 0, forced = false, inner = null, originalABC = null, meta = null, initPromise = null;
   var job = null, state = { engine: 'original', phase: 'idle', reason: null, local: false, details: null };
+  var pcmBudget = Number(options.maxPcmBytes) || 256 * 1024 * 1024;
   var runtime = options.runtime || Runtime, lastParams = null;
   function status(change) {
     state = Object.assign({}, state, change);
@@ -164,11 +195,17 @@ function createMixer(ABC, getConfig, options) {
     meta=capture(params);current.meta=meta;current.params=params;
     var requested=current.mode;
     status({engine:requested==='auto'?'original':requested,mode:requested,phase:'loading',reason:requested==='auto'?null:'manual',details:null,stats:null,resourceInfo:null,pcmBytes:null,progress:0});
+    // The buffered engines prepare the whole tune once for every mixer part.
+    // Route large automatic scores to the local live synth before allocating PCM.
+    if ((requested === 'auto' || requested === 'tiny') &&
+        exceedsBufferBudget(meta, mainContext(ABC).sampleRate, pcmBudget)) {
+      current.live = true;
+      return selectTiny(current, 'large-score');
+    }
     if (requested==='fluid') return selectFluid(current,'manual');
     if (requested==='tiny') return selectTiny(current,'manual');
     // Try the original samples even when offline: cached soundfonts may work.
-    // Online sample errors retain the existing FluidSynth fallback; TinySynth is
-    // automatic only with positive offline evidence (navigator.onLine === false).
+    // For buffered scores, online sample errors fall back to FluidSynth.
     originalABC=freshOriginal(ABC,options);
     var usedABC=originalABC,candidate=Accompaniment.createMixer(usedABC,getConfig);inner=candidate;
     var args=Object.assign({},meta.initParams),debug=args.debugCallback;
@@ -192,8 +229,7 @@ function createMixer(ABC, getConfig, options) {
     var ctx = mainContext(ABC), notes = groupedNotes(currentMeta), duration = currentMeta.sequence.totalDuration * currentMeta.secondsPerWhole + 2;
     var parts = new Set(notes.map(function (n) { return n.part; }));
     var estimate = Math.ceil(duration * ctx.sampleRate) * 2 * 4 * Math.max(1, parts.size);
-    var limit = Number(options.maxPcmBytes) || 256 * 1024 * 1024;
-    if (estimate > limit) { var tooLarge = new Error('Reservelyden kræver for meget hukommelse i denne testversion (' + Math.ceil(estimate / 1048576) + ' MiB lyddata). Brug et kortere nodeark eller et højere øvetempo.'); tooLarge.code = 'reserve-memory-limit'; throw tooLarge; }
+    if (estimate > pcmBudget) { var tooLarge = new Error('Reservelyden kræver for meget hukommelse i denne testversion (' + Math.ceil(estimate / 1048576) + ' MiB lyddata). Brug et kortere nodeark eller et højere øvetempo.'); tooLarge.code = 'reserve-memory-limit'; throw tooLarge; }
     var buffers, renderer, bound = 0;
     if (notes.length) {
       renderer = await waitFor(runtime.getRenderer(ctx, Object.assign({}, options, { cancelled: current.cancelled })), current.cancelled, timeout(options.reserveTimeoutMs, 60000), function () { var e = new Error('Reservelyden kunne ikke indlæses i tide.'); e.code = 'reserve-timeout'; return e; });
@@ -220,8 +256,7 @@ function createMixer(ABC, getConfig, options) {
     var renderRate=Math.min(24000,ctx.sampleRate);
     var parts=new Set(notes.map(function(n){return n.part;}));
     var estimate=Math.ceil(duration*renderRate)*2*4*Math.max(1,parts.size);
-    var limit=Number(options.maxPcmBytes)||256*1024*1024;
-    if(estimate>limit){var tooLarge=new Error('TinySynth kræver for meget hukommelse ('+Math.ceil(estimate/1048576)+' MiB). Prøv et kortere nodeark.');tooLarge.code='tiny-memory-limit';throw tooLarge;}
+    if(estimate>pcmBudget){var tooLarge=new Error('TinySynth kræver for meget hukommelse ('+Math.ceil(estimate/1048576)+' MiB). Prøv et kortere nodeark.');tooLarge.code='tiny-memory-limit';throw tooLarge;}
     var peaks=Object.create(null);
     var buffers=await waitFor(TinyRenderer.render(notes,duration,{sampleRate:renderRate},{
       cancelled:current.cancelled,onProgress:function(progress){
@@ -260,6 +295,13 @@ function createMixer(ABC, getConfig, options) {
           await selectFluid(current,'sample-error');
         }
       }
+      if (current.live) {
+        inner = LargeScoreSynth.create(ABC, getConfig, current.meta, groupedNotes(current.meta), current.cancelled);
+        inner.onEnded = current.params.options && current.params.options.onEnded;
+        inner.callbackContext = current.params.options && current.params.options.callbackContext;
+        status({ engine: 'tiny', phase: 'ready', local: true, progress: 1, resourceInfo: TinyRenderer.info() });
+        return { status: mainContext(ABC).state, duration: inner.duration, reserve: true };
+      }
       if(current.selectedTiny)return await primeTiny(current);
       try {return await primeFluid(current);}
       catch(e){
@@ -284,7 +326,7 @@ function createMixer(ABC, getConfig, options) {
   api.seek = function (position, units) { if (inner && state.phase === 'ready') return inner.seek(position, units); };
   api.finished = function () { if (inner) return inner.finished(); };
   api.setVolumes = function () { if (inner && inner.setVolumes) inner.setVolumes(); };
-  api.download = function () { if (inner) return inner.download(); };
+  api.download = function () { if (inner && inner.download) return inner.download(); };
   api.getAudioBuffer = function () { return inner && inner.getAudioBuffer(); };
   api.getIsRunning = function () { return !!(inner && inner.getIsRunning()); };
   api.getState = function () {

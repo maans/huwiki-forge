@@ -47,3 +47,27 @@ test('octave reading survives instrument selection without changing piano or per
 });
 
 
+
+test('A tenor part imported from a concert octave clef keeps the exact pitch in written view',()=>{
+ const raw='X:1\nM:4/4\nL:1/4\nV:1 name="Tenor Sax" clef=treble-8\nV:2 name="Bass" clef=bass-8\nK:C\nV:1\nC D E F |\nV:2\nG, A, B, C |';
+ const written=P.notation(ABC,raw,'written');
+ assert.match(written,/V:1 name="Tenor Sax" clef=treble score=_B transpose=-14/);
+ assert.equal(audio(written),audio(raw));
+ assert.deepEqual(staffPitches(written,0),staffPitches(raw,0).map(p=>p+1));
+});
+
+test('part notation retains octave-line playback in transposed, octave-clef and untransposed voices',()=>{
+ const raw='X:1\nM:4/4\nL:1/4\nV:A name="Alto Sax" clef=treble\nV:T name="Tenor Sax" clef=treble-8\nV:P name="Piano" clef=treble\nV:B name="Bass" clef=bass\nK:C\n'+
+  '[V:A]"^[I:MIDI transpose 66]"C [I:MIDI transpose 12] C C [I:MIDI transpose 0] C | % [I:MIDI transpose 55]\n'+
+  '[V:T]C [I:MIDI transpose 0] C C [I:MIDI transpose -12] C |\n'+
+  '[V:P]C [I:MIDI transpose 12] C C [I:MIDI transpose 0] C |\n'+
+  '[V:B]C [I:MIDI transpose 12] C C [I:MIDI transpose 0] C |';
+ for(const mode of ['concert','written']){
+  const projected=P.notation(ABC,raw,mode);
+  assert.equal(audio(projected),audio(raw));
+  assert.match(projected,/\^\[I:MIDI transpose 66\]/);
+  assert.match(projected,/% \[I:MIDI transpose 55\]/);
+ }
+ const tenor=P.select(raw,['T']);
+ assert.equal(audio(P.notation(ABC,tenor,'written')),audio(tenor));
+});

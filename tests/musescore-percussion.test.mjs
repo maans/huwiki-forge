@@ -89,3 +89,17 @@ test('Open hi-hat gets an open circle, including simultaneous notes, without cha
  assert.deepEqual(notes(audio.tracks[0]),[[46,0,.25,128],[36,0,.25,128],[38,.25,.25,128],[46,.5,.25,128],[51,.75,.25,128]]);
  assert.deepEqual(Array.from(tune.warnings||[]),[]);
 });
+
+test('Silent MuseScore slashes keep time, while sounding slash and cross heads keep the written notes',()=>{
+ const note=(pitch,head,play)=>'<Chord><durationType>quarter</durationType><Note><pitch>'+pitch+'</pitch><head>'+head+'</head><play>'+play+'</play></Note></Chord>';
+ const xml='<museScore><Score><Part><Staff id="1"><defaultConcertClef>F8vb</defaultConcertClef><defaultTransposingClef>F</defaultTransposingClef></Staff><trackName>Bass</trackName></Part><Staff id="1"><Measure><voice><Harmony><root>14</root></Harmony>'+note(43,'normal',1)+note(50,'slash',0)+note(47,'slash',1)+note(48,'cross',1)+'</voice></Measure></Staff></Score></museScore>';
+ const {out,tune,audio}=render(converter.parseMuse(xml,'rhythm.mscx'));
+ assert.equal(tune.lines[0].staff[0].clef.type,'bass-8');
+ const events=Array.from(tune.lines[0].staff[0].voices[0]).filter(e=>e.el_type==='note');
+ assert.equal(events[1].rest.type,'rest');assert.equal(events[1].style,'rhythm');
+ assert.equal(events[2].pitches[0].style,'rhythm');assert.equal(events[3].pitches[0].style,'x');
+ assert.deepEqual(notes(audio.tracks[0]).map(e=>e.slice(0,3)),[[43,0,.25],[47,.5,.25],[48,.75,.25]]);
+ const backing=tune.setUpAudio({chordsOff:false});
+ assert.deepEqual(notes(backing.tracks[0]).map(e=>e[0]),[43,47,48]);
+ assert.deepEqual(Array.from(tune.warnings||[]),[]);assert.equal(out.notes,4);
+});

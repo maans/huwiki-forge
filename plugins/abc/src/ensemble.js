@@ -16,10 +16,10 @@ const Shortcuts=require('$:/plugins/huwiki/abc/keyboard-shortcuts.js');
 exports.mount=function(widget,body,ABC,tiddler,source){
  const wiki=widget.wiki,title=tiddler.fields.title,dataTitle=tiddler.fields['abc-ensemble-data'];
  if(!dataTitle)return null;
- const base=JSON.parse(wiki.getTiddlerText(dataTitle,'null'));
+ const base=JSON.parse(tiddler.fields['abc-ensemble-data-inline']||wiki.getTiddlerText(dataTitle,'null'));
  if(!base||base.profile!=='san-francisco-68-v1')throw Error('Partiturdata mangler eller har et ukendt format.');
  const patchTitle=tiddler.fields['abc-ensemble-edits']||title+' — noderettelser',mixTitle=title+' — mixerindstillinger';
- let saved=JSON.parse(wiki.getTiddlerText(patchTitle,'null')),current=saved?D.restore(base,saved):base;
+ let saved=JSON.parse(wiki.getTiddlerText(patchTitle,tiddler.fields['abc-ensemble-initial-edits']||'null')),current=saved?D.restore(base,saved):base;
  // A native ABC draft is authoritative. Reconcile supported edits before using
  // structured playback; never silently play stale notes after native editing.
  const groupSource=value=>{const fields=wiki.getTiddler?wiki.getTiddler(title)?.fields||tiddler.fields:tiddler.fields;return fields['abc-staff-groups']?Grouping.apply(value,fields['abc-staff-groups']):value;};
@@ -52,9 +52,9 @@ exports.mount=function(widget,body,ABC,tiddler,source){
 // Printing uses the same structured score and native edits as the interactive
 // ensemble, rather than relabelling its saved written ABC as concert pitch.
 exports.printSource=function(ABC,wiki,tiddler,source,mode){
- const title=tiddler.fields.title,base=JSON.parse(wiki.getTiddlerText(tiddler.fields['abc-ensemble-data'],'null'));
+ const title=tiddler.fields.title,base=JSON.parse(tiddler.fields['abc-ensemble-data-inline']||wiki.getTiddlerText(tiddler.fields['abc-ensemble-data'],'null'));
  if(!base||base.profile!=='san-francisco-68-v1')throw Error('Partiturdata mangler eller har et ukendt format.');
- const saved=JSON.parse(wiki.getTiddlerText(tiddler.fields['abc-ensemble-edits']||title+' — noderettelser','null'));
+ const saved=JSON.parse(wiki.getTiddlerText(tiddler.fields['abc-ensemble-edits']||title+' — noderettelser',tiddler.fields['abc-ensemble-initial-edits']||'null'));
  let current=saved?D.restore(base,saved):base;
  const group=value=>tiddler.fields['abc-staff-groups']?Grouping.apply(value,tiddler.fields['abc-staff-groups']):value;
  const canonical=E.generate(current,{mode:'written'});

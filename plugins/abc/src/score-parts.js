@@ -32,16 +32,49 @@ function octaveReading(attrs,label,mode){
  // parsed notes by one octave keeps the original sound; no MIDI shift is added.
  return attrs.replace(clef[0],'clef='+clef[1]+'-8').replace(/\boctave\s*=\s*-?\d+/g,'')+' octave='+octave;
 }
+// An inline MIDI transpose overrides both the clef and the voice's default
+// playback transposition. Offset it by the change in written note pitch.
+function projectMidiTransposes(source,visualShifts){
+ if(!visualShifts.size||!source.includes('MIDI transpose'))return source;
+ var firstKey=/^K:[^\n]*(?:\n|$)/m.exec(source);
+ if(!firstKey)return source;
+ var start=firstKey.index+firstKey[0].length,current=G.voiceOrder(source)[0];
+ var body=source.slice(start).split('\n').map(function(line){
+  if(/^V:/.test(line)){var voice=/^V:\s*([^\s]+)/.exec(line);if(voice)current=voice[1];return line;}
+  // Skip lyrics, comments, and quoted ABC text containing literal directives.
+  if(/^[A-Za-z]:/.test(line))return line;
+  return line.replace(/"(?:\\.|[^"\\])*"|%.*|\[V:\s*([^\s\]]+)[^\]]*\]|(\[I:MIDI transpose\s+)([+-]?\d+)(\s*\])/g,function(token,id,prefix,value,end){
+   if(id)current=id;
+   if(prefix&&visualShifts.has(current))return prefix+(Number(value)-visualShifts.get(current))+end;
+   return token;
+  });
+ });
+ return source.slice(0,start)+body.join('\n');
+}
 function notation(ABC,source,mode){
  var names=Object.create(null);G.parse(source).units.forEach(function(unit){unit.voices.forEach(function(id){names[id]=unit.label;});});
  var bases=[['C',0],['_B',2],['_E',9],['D',-2],['E',-4],['F',-5],['G',-7],['A',-9],['B',-11],['_A',4],['_G',6],['_D',11]];
+ var declared=new Set(),visualShifts=new Map();
  var result=source.replace(/^V:\s*([^\s]+)([^\n]*)/gm,function(line,id,attrs){
-  var readable=octaveReading(attrs,names[id],mode);if(readable!==null)return 'V:'+id+readable;
+  if(declared.has(id)&&!attrs.trim())return line;
+  declared.add(id);
+  var readable=octaveReading(attrs,names[id],mode);if(readable!==null){visualShifts.set(id,12);return 'V:'+id+readable;}
   if(/\bscore\s*=/.test(attrs))return line;var trans=/\btranspose\s*=\s*(-?\d+)/.exec(attrs),base=trans?Number(trans[1]):0,shift=mode==='written'?(base?0:shiftFor(names[id])):base;
-  if(!shift)return line;if(mode==='written'&&!base&&shiftFor(names[id]))attrs=attrs.replace(/\bclef\s*=\s*bass\b/,'clef=treble');var item=bases.find(function(pair){return Number.isInteger((shift-pair[1])/12);});if(!item)return line;
+  if(!shift)return line;
+  var soundTranspose=base-shift;
+  if(mode==='written'&&!base&&shiftFor(names[id])){
+   // Source notes written under an octave clef already include its octave.
+   // Convert that display offset when moving to the instrument's ordinary clef.
+   var octaveClef=/\bclef\s*=\s*(?:treble|bass)([+-]8)\b/.exec(attrs);
+   if(octaveClef){shift+=octaveClef[1]==='-8'?-12:12;attrs=attrs.replace(octaveClef[0],'clef=treble');}
+   else attrs=attrs.replace(/\bclef\s*=\s*bass\b/,'clef=treble');
+  }
+  var item=bases.find(function(pair){return Number.isInteger((shift-pair[1])/12);});if(!item)return line;
+  visualShifts.set(id,shift);
   var oct=/\boctave\s*=\s*(-?\d+)/.exec(attrs),octave=(oct?Number(oct[1]):0)+(shift-item[1])/12;
-  attrs=attrs.replace(/\b(?:transpose|octave)\s*=\s*-?\d+/g,'');return 'V:'+id+attrs+' score='+item[0]+(octave?' octave='+octave:'')+' transpose='+(base-shift);
+  attrs=attrs.replace(/\b(?:transpose|octave)\s*=\s*-?\d+/g,'');return 'V:'+id+attrs+' score='+item[0]+(octave?' octave='+octave:'')+' transpose='+soundTranspose;
  });
+ result=projectMidiTransposes(result,visualShifts);
  var clean=function(value){return JSON.stringify(value,function(key,value){return key==='startChar'||key==='endChar'?undefined:value;});};
  if(clean(ABC.parseOnly(source)[0].setUpAudio({chordsOff:true}))!==clean(ABC.parseOnly(result)[0].setUpAudio({chordsOff:true})))throw Error('Tonehøjden kunne ikke ændres sikkert for dette partitur.');return result;
 }

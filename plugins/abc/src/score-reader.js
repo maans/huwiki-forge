@@ -38,7 +38,9 @@ exports.mount=function(widget,host,ABC,tiddler,source){
   if(groupUI)groupUI.destroy();groupUI=G.mount(groupHost,{wiki:wiki,title:title});
  }
  function selected(){var name=partSelect.value;var own=units.filter(function(u){return name==='all'||name==='custom'&&chosen.has(u.id)||name==='part:'+u.id||name.indexOf('group:')===0&&groupState.assignments[u.id]===name.slice(6);});if(rhythm.value==='on')units.forEach(function(u){if(/piano|klaver|guitar|tromm|drum|\bbas\b|\bbass\b/i.test(u.label)&&own.indexOf(u)<0)own.push(u);});return own;}
- function viewFields(selectedIDs){var f=Object.assign({},fields),count=selected().length,n=bars==='auto'?(count>9?4:count>1?12:16):Number(bars);f['abc-bars-per-line']=String(lines);f['abc-lines-per-page']=String(view==='flow'?1:Math.max(1,Math.ceil(n/lines)));var config=JSON.parse(fields['abc-accompaniment']||'{}');f['abc-accompaniment']=JSON.stringify(G.remap(config,fullIDs,selectedIDs));return f;}
+ function viewFields(selectedIDs){var f=Object.assign({},fields),count=selected().length,n=bars==='auto'?(count>9?4:count>1?12:16):Number(bars);f['abc-bars-per-line']=String(lines);f['abc-lines-per-page']=String(view==='flow'?1:Math.max(1,Math.ceil(n/lines)));var config=JSON.parse(fields['abc-accompaniment']||'{}');f['abc-accompaniment']=JSON.stringify(G.remap(config,fullIDs,selectedIDs));
+  if(config.style==='score-swing')f.scoreSwingSource=base;
+  return f;}
  function draw(){
   if(closed)return;try{
    var parts=selected(),ids=[].concat.apply([],parts.map(function(u){return u.voices;}));if(!ids.length){status.textContent='Vælg mindst én stemme.';return;}
