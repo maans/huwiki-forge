@@ -351,7 +351,10 @@ test("Repertoire Publisher prepares instrument-specific collections without repl
  const pdf=out.open(wiki,set,widget,{scores:true,instrumentId:"bb"});
  assert.equal(pdf.instrumentId,"bb");assert.equal(pdf.titles.length,2);
  assert.match(wiki.getTiddler(pdf.summary).fields.text,/Klingende toneart: Gm/);
- assert.match(wiki.getTiddler(pdf.summary).fields.text,/B♭/);
+ const summary=wiki.getTiddler(pdf.summary).fields;
+ assert.doesNotMatch(summary.text,/B♭/,"The printed overview does not repeat the selected instrument");
+ assert.equal(JSON.parse(summary["repertoire-publication-sources"]).Melodi.notation.id,"bb");
+ assert.match(events[0].paramObject.siteTitle,/B♭/,"PDF filename identifies the selected instrument");
  assert.match(wiki.getTiddler(pdf.summary).fields.text,/Fløjte og guitar/);
  assert.equal(events[0].type,"tm-huwiki-print-article");
  assert.equal(events[0].paramObject.instrumentId,"bb");

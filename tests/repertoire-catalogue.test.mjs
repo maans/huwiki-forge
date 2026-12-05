@@ -54,3 +54,25 @@ test('catalogue builder extracts published stores, preserves originals and emits
   for(const v of index.entries.flatMap(e=>e.variants).filter(v=>v.format==='abc')){assert.match(v.abcPath,/^abc\/[a-f0-9]{64}\.json$/);assert.ok(JSON.parse(await readFile(join(dir,'catalog/repertoire',v.abcPath),'utf8'))['abc-source']);}
  }finally{await rm(dir,{recursive:true,force:true});}
 });
+test('linked and standalone imported full scores share one work across wikis alongside existing editions',()=>{
+ const c=module(),chart={title:'Čik Čik - Partitur','abc-source':abc+'\nV:bass\nD,2|','huwiki-import-staves':'1:0,2:0','abc-accompaniment':'{"enabled":true,"style":"score-swing"}'};
+ const linked=[{...rows[0],'repertoire-score-source':chart.title},...rows.slice(1),{...chart,'repertoire-work-title':'Čik Čik'}];
+ const index=c.merge([c.fromRows([chart]),c.fromRows(linked,{url:'https://example.test/wiki/'})]),entry=c.filter(index,'partitur')[0];
+ assert.equal(index.entries.length,2);assert.equal(entry.title,'Čik Čik');
+ assert.deepEqual(Array.from(entry.variants,v=>v.role),['full-score','leadsheet','chord-stabs','guitar']);
+ assert.equal(entry.variants[0].format,'abc');assert.equal(entry.variants[0].label,'Partitur (ABC)');
+ assert.equal(entry.variants[0].fields['abc-accompaniment'],chart['abc-accompaniment']);
+});
+test('a native ensemble downloads with its complete notation, model and edits in one portable file',async()=>{
+ const chart={title:'Native','abc-source':abc,'abc-ensemble-data':'Model','abc-ensemble-edits':'Edits'};
+ const rows=[chart,{title:'Model',text:'{"profile":"test"}'},{title:'Edits',text:'{"notes":[]}' }],c=module();
+ const [v]=c.fromRows(rows).entries[0].variants;
+ assert.equal(v.role,'full-score');assert.equal(v.fields['abc-source'],abc);
+ assert.equal(v.fields['abc-ensemble-data'],undefined);assert.equal(v.fields['abc-ensemble-edits'],undefined);
+ const remote=module(async()=>({ok:true,json:async()=>v.fields})),saved=await remote.load({abcPath:'abc/'+('a'.repeat(64))+'.json'});
+ assert.equal(saved['abc-ensemble-data'],'inline');assert.equal(saved['abc-ensemble-data-inline'],rows[1].text);
+ assert.equal(saved['abc-ensemble-initial-edits'],rows[2].text);
+ const republished=c.fromRows([{...saved,title:'Copy'}]).entries[0].variants[0];
+ assert.equal(republished.fields['abc-ensemble-data-inline'],rows[1].text);
+ const old=await c.load({fields:chart});assert.equal(old['abc-source'],abc);assert.equal(old['abc-ensemble-data'],undefined);
+});

@@ -9,7 +9,8 @@ async function localFetch(value){
 for(const id of ['akustisk-elektrisk','silba-atno']){
  const folder='editions/'+id+'-repertoire',assembled=await loadEdition('https://local.invalid/forge/'+folder+'/manifest.json',localFetch);
  if(!assembled.tiddlers.some(t=>t.title==='$:/plugins/huwiki/musescore-bank-'+id))throw Error('Source bank missing from '+id);
- let html=assembleHtml(await readFile(path.join(root,'core/empty.html'),'utf8'),assembled.tiddlers);
+ // Match the standalone repertoire build when using the browser-saved core template.
+ let html=assembleHtml(await readFile(path.join(root,'core/empty.html'),'utf8'),assembled.tiddlers).replace(/^<!-- saved from url=[^\n]*(?:\n|$)/m,'');
  // Internal smoke-test builds may point source requests at the local static server.
  if(process.env.MUSESCORE_BANK_TEST_ROOT)html=html.replaceAll('https://forge.xn--mns-ula.dk/catalog/musescore/',process.env.MUSESCORE_BANK_TEST_ROOT+'catalog/musescore/').replaceAll("var ROOT='https://forge.xn--mns-ula.dk/';","var ROOT='"+process.env.MUSESCORE_BANK_TEST_ROOT+"';");
  await writeFile(path.join(root,folder,'index.html'),html);

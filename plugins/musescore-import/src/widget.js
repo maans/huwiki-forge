@@ -302,6 +302,15 @@ ImportWidget.prototype.createAbcFields=function(model,state,sourceText){
  // visible, and the reader's section-break option can still be enabled later.
  var fields={title:title,text:tr('Importeret fra ')+model.name+'\n\n'+tr('Redigér musikken med ABC-editoren.'),tags:['ABC','Musik'],type:'text/vnd.tiddlywiki','abc-source':sourceText,'huwiki-import-source':model.name,'huwiki-import-format':model.format,'huwiki-import-staves':state.selected.join(','),'huwiki-import-original-instruments':originals.join(' / '),'huwiki-import-range':state.start+'-'+state.end,'abc-bars-per-line':String(state.barsPerLine||4),'abc-parts-new-line':'no'};
  if(Number.isInteger(model.swing))fields['abc-swing']=String(model.swing);
+ // A rhythmic slash rest requests comping. Pitched slash and cross heads are
+ // already sounding notation, including on the same rhythm instrument.
+ if(model.format==='mscx'&&model.swing>50&&/^M:\s*4\/4\s*$/m.test(sourceText)&&
+    !/\[M:(?!4\/4\])/.test(sourceText)&&sourceText.includes('!style=rhythm!z')&&/"[A-G][^"\r\n]*"/.test(sourceText.split(/^K:[^\n]*(?:\n|$)/m)[1]||'')&&
+    model.staves.some(st=>{
+     if(st.percussion||!Number.isInteger(st.program)||!(st.program>=0&&st.program<=7||st.program>=24&&st.program<=39))return false;
+     return st.voices.some(v=>state.selected.includes(v.id)&&st.measures.slice(state.start-1,state.end).some(
+      m=>(m.voices[v.index]||[]).some(e=>e.kind==='note'&&e.notes.length&&e.notes.every(n=>n.play===false&&n.head==='slash'))));
+    }))fields['abc-accompaniment']=JSON.stringify({enabled:true,style:'score-swing'});
  ['abc-origin-library','abc-origin-entry','abc-origin-sha256','abc-origin-url','abc-collection','huwiki-source-date','huwiki-source-contributor'].forEach(function(key){if(model.catalogueProvenance&&typeof model.catalogueProvenance[key]==='string')fields[key]=model.catalogueProvenance[key];});
  return fields;
 };

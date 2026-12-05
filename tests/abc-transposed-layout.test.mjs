@@ -75,6 +75,6 @@ test('published ABC plugin uses the source notation-only layout helper',async()=
  const widgetSource=await load('plugins/abc/src/score-widget.js');
  assert.equal(built['$:/plugins/huwiki/abc/score-widget.js']?.text,widgetSource);
  assert.match(widgetSource,/TransposedLayout\.options\(ABC,host,displayed/);
- assert.match(widgetSource,/visualTranspose:InstrumentView\.current\(\)\.semitones/);
+ assert.match(widgetSource,/visualTranspose:instrumentView\.current\(\)\.semitones/);
 });
 

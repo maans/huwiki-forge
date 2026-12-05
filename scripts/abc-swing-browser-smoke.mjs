@@ -82,7 +82,9 @@ try{
    const pianoTrack=(controllerSequence?.tracks||[]).find(track=>track.huwabcPart==='chordVolume')||[];
    const pianoNotes=pianoTrack.filter(note=>note.cmd==='note'&&note.volume>0);
    const firstPiano=pianoNotes.length?pianoNotes.filter(note=>Math.abs(note.start-pianoNotes[0].start)<.004):[];
-   host.querySelector('.huwabc-mini-open')?.click();
+   // The compact transport exposes its mixer through the reader's menu.
+   // Use the same entry point to inspect it without starting playback.
+   player.openMixer(host.querySelector('.abcjs-midi-start'));
    const voiceSlider=document.querySelector('.huwabc-mini-mixer [data-voice-index="0"] input[type="range"]');
    const mixerLevel=voiceSlider?Number(voiceSlider.value):null;
    const voiceGain=Accompaniment.channelGain('voice:0',config);

@@ -185,3 +185,17 @@ test('an ensemble ABC score adds one choice while retaining original PDF and gui
  assert.equal(views.find(v=>v.role==='guitar').pdf,'pdf/four-brothers-guitar.pdf');
  assert.equal(f.snapshot(),before,'enumerating views must not overwrite original notation');
 });
+
+test('a linked full ABC score remains selectable alongside the leadsheet, guitar notes and PDF sources',async()=>{
+ const f=await fixture(),{model,wiki,setlist,items}=f;
+ const source='Four Brothers · Big band';
+ wiki.addTiddler(new Tiddler({title:source,'repertoire-work-title':'Four Brothers','abc-source':'X:1\nL:1/4\nK:F\nF4|'}));
+ f.patch('Four Brothers',{'repertoire-score-source':source});
+ const views=Array.from(model.availableViews(wiki,'Four Brothers'));
+ assert.deepEqual(views.map(v=>v.role),['leadsheet','guitar','chord-stabs','abc','score']);
+ assert.equal(views.find(v=>v.role==='abc').label,'Partitur (ABC)');
+ model.setPresentation(wiki,setlist,items[0],'abc');
+ assert.equal(model.presentation(wiki,setlist,items[0]).sourceTitle,source);
+ model.setPresentation(wiki,setlist,items[0],'chord-stabs');
+ assert.equal(model.presentation(wiki,setlist,items[0]).sourceTitle,'Four Brothers');
+});

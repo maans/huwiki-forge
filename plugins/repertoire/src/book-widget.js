@@ -643,7 +643,8 @@ Book.prototype.draw=function(){
  if(this._youtubeView&&!this.pieceTitle)notation=variants.find(function(v){return v.role==="youtube";})||{abc:false,pdf:"",role:"youtube",format:"youtube",missing:true};
  if(this.pieceTitle){
   var wanted=this.singleRole||wiki.getTiddlerText("$:/config/maans/repertoire/default-source-role","");
-  notation=variants.find(function(v){return v.role===wanted;})||variants.find(function(v){return v.role==="leadsheet";})||variants[0]||{abc:false,pdf:"",role:"",format:"",missing:true};
+  var linkedScore=wanted==="score"&&f["repertoire-score-source"]&&variants.find(function(v){return v.role==="abc"&&v.sourceTitle===f["repertoire-score-source"];});
+  notation=variants.find(function(v){return v.role===wanted;})||linkedScore||variants.find(function(v){return v.role==="leadsheet";})||variants[0]||{abc:false,pdf:"",role:"",format:"",missing:true};
  }
  if(notation.label&&!notation.missing){row.appendChild(el(doc,"span","huwrep-book-source-caption",(notation.role==="youtube"?"Visning: ":"Noder: ")+notation.label));if(!row.isConnected)host.insertBefore(row,stage);}
  var overrides={};try{overrides=JSON.parse(set&&set.fields["repertoire-overrides"]||"{}");}catch(ignore){}
