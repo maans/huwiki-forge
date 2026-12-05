@@ -12,6 +12,23 @@ module-type: library
   var PlaybackFeedback = require('$:/plugins/huwiki/abc/playback-feedback.js');
   var MiniYoutube = require('$:/plugins/huwiki/abc/mini-youtube.js');
   var positions = new WeakMap();
+  var mixerSerial = 0;
+  // All paths share a 24px view box. Eye states differ in shape as well as colour.
+  var eyePath = 'M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z M14.5 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z';
+  var iconPaths = {
+    voices:'M9 17V5l11-2v12 M9 9l11-2 M9 17c0 1.7-1.7 3.2-3.7 3.2-1.6 0-2.6-.9-2.4-2.2.2-1.5 1.8-2.8 3.7-2.8 1.4 0 2.4.7 2.4 1.8z M20 15c0 1.7-1.7 3.2-3.7 3.2-1.6 0-2.6-.9-2.4-2.2.2-1.5 1.8-2.8 3.7-2.8 1.4 0 2.4.7 2.4 1.8z',
+    accompaniment:'M5 3l12 4 M19 2L8 7 M3 11c0-1.7 4-3 9-3s9 1.3 9 3-4 3-9 3-9-1.3-9-3z M3 11v6c0 1.7 4 3 9 3s9-1.3 9-3v-6 M6 13l3 6 3-5 3 5 3-6',
+    chords:'M12 6c-1.2-1.3-2.5-1.7-4-1.7C4 4.3 2 7.6 2 12s2 7.7 6 7.7c1.7 0 3-.6 4-1.9 M15 5h7l-5 8',
+    youtube:'M6 5h12q4 0 4 4v6q0 4-4 4H6q-4 0-4-4V9q0-4 4-4z M10 9l5 3-5 3z',
+    normal:eyePath,
+    solo:'M2 7V3h4 M18 3h4v4 M22 17v4h-4 M6 21H2v-4 M4 12s3-4.5 8-4.5 8 4.5 8 4.5-3 4.5-8 4.5S4 12 4 12z M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0z',
+    hidden:'M3 3l18 18 M9.5 6.4A11 11 0 0 1 12 6c6 0 10 6 10 6a22 22 0 0 1-3.2 3.6 M6 7.8A22 22 0 0 0 2 12s4 6 10 6a13 13 0 0 0 4.3-.8'
+  };
+  function icon(doc,kind) {
+    var ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg'),path=doc.createElementNS(ns,'path');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+    path.setAttribute('d',iconPaths[kind]);svg.appendChild(path);return svg;
+  }
 
 
   // Compatibility for older wikis with orchestra-prefixed source titles.
@@ -84,18 +101,28 @@ module-type: library
     tools.appendChild(play);tools.appendChild(toggleDock);tools.appendChild(close);panel.appendChild(header);
     var content=node('div','huwabc-mini-mixer-content');panel.appendChild(content);
     var tabbar = node('div','huwabc-mini-mixer-tabs');tabbar.setAttribute('role','tablist');
-    var voiceTab = node('button','huwabc-mini-mixer-tab',word('Stemmer','Voices'));
-    var backingTab = node('button','huwabc-mini-mixer-tab',word('Akkompagnement','Accompaniment'));
-    var chordTab=node('button','huwabc-mini-mixer-tab',word('C7 · Akkorder','C7 · Chords'));
-    var youtubeTab=node('button','huwabc-mini-mixer-tab','YouTube');youtubeTab.type='button';youtubeTab.setAttribute('role','tab');
-    voiceTab.type=backingTab.type=chordTab.type='button';
-    [voiceTab,backingTab,chordTab].forEach(function(b){b.setAttribute('role','tab');});
-    tabbar.appendChild(voiceTab);tabbar.appendChild(backingTab);tabbar.appendChild(chordTab);content.appendChild(tabbar);
-    tabbar.appendChild(youtubeTab);tabbar.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
+    var tabNames=['voices','accompaniment','chords','youtube'],tabId='huwabc-mini-'+(++mixerSerial)+'-';
+    var tabLabels=[word('Stemmer','Voices'),word('Akkompagnement','Accompaniment'),word('C7 · Akkorder','C7 · Chords'),'YouTube'];
+    var tabs=tabNames.map(function(name,index){
+      var tab=node('button','huwabc-mini-mixer-tab');tab.type='button';tab.id=tabId+name;
+      tab.title=tabLabels[index];tab.setAttribute('aria-label',tab.title);tab.setAttribute('role','tab');
+      tab.setAttribute('aria-controls',tab.id+'-panel');tab.appendChild(icon(doc,name));tabbar.appendChild(tab);
+      tab.addEventListener('click',function(){chooseTab(name);});
+      tab.addEventListener('keydown',function(event){
+        var target={ArrowLeft:(index+3)%4,ArrowRight:(index+1)%4,Home:0,End:3}[event.key];
+        if(target===undefined)return;
+        event.preventDefault();tabs[target].focus();chooseTab(tabNames[target]);
+      });
+      return tab;
+    });
+    content.appendChild(tabbar);
     var list = node('div','huwabc-mini-mixer-list');list.setAttribute('role','tabpanel');content.appendChild(list);
     var backingList = node('div','huwabc-mini-mixer-list huwabc-mini-mixer-backing');backingList.setAttribute('role','tabpanel');content.appendChild(backingList);
     var chordList=node('div','huwabc-mini-mixer-chordlist');chordList.setAttribute('role','tabpanel');content.appendChild(chordList);
     var youtubeList=node('div','huwabc-mini-mixer-youtube');youtubeList.setAttribute('role','tabpanel');youtubeList.style.cssText='padding:8px;max-width:100%;overflow:auto';content.appendChild(youtubeList);
+    [list,backingList,chordList,youtubeList].forEach(function(section,index){
+      section.id=tabs[index].id+'-panel';section.setAttribute('aria-labelledby',tabs[index].id);
+    });
     var youtube=MiniYoutube.mount(youtubeList,{wiki:wiki,title:musicTitle,onState:function(playing){if(selectedTab==='youtube')updatePlayback(playing,true);},onPlay:function(){if((currentlyPlaying||currentlyPreparing)&&options.onStopPlayback)options.onStopPlayback();}}),youtubeVisible=false;
     function syncYoutube(){var want=selectedTab==='youtube'&&visibleRequested&&!closed;if(want===youtubeVisible)return;youtubeVisible=want;if(want)youtube.show();else youtube.hide();}
     var roomRow=node('label','huwabc-mini-mixer-reverb');
@@ -439,6 +466,80 @@ module-type: library
       doc.addEventListener('pointerdown',outside,true);
 
     }
+    var viewGroups=node('div','huwabc-mini-mixer-view-groups');
+    viewGroups.setAttribute('role','group');viewGroups.setAttribute('aria-label',word('Partiturgrupper','Score groups'));
+    var viewParts=node('div','huwabc-mini-mixer-view-parts');
+    viewParts.setAttribute('role','group');viewParts.setAttribute('aria-label',word('Øvrige partiturstemmer','Other score parts'));
+    function createViewButton(labelled) {
+      var button=node('button','huwabc-mini-mixer-view');button.type='button';
+      if(labelled)button.appendChild(node('span','huwabc-mini-mixer-view-name'));
+      button.addEventListener('click',function(){
+        options.cycleScoreView(button.dataset.viewKey);
+        refreshScoreView();
+        panel.querySelectorAll('details.huwabc-staff-groups[open],.huwabc-staff-groups details[open]').forEach(function(menu){menu.open=false;});
+      });
+      return button;
+    }
+    function updateViewButton(button,item,modes) {
+      var mode=modes[item.key]||'normal',glyph=button.querySelector('svg');
+      if(!glyph||button.dataset.viewMode!==mode){
+        if(glyph)glyph.remove();
+        button.insertBefore(icon(doc,mode),button.firstChild);
+      }
+      button.dataset.viewKey=item.key;button.dataset.viewMode=mode;
+      var outsideView=mode==='normal'&&item.visible===false;
+      button.classList.toggle('huwabc-mini-mixer-view--outside',outsideView);
+      var name=button.querySelector('.huwabc-mini-mixer-view-name');
+      if(name&&name.textContent!==item.label)name.textContent=item.label;
+      var currentLabel={normal:word('Normal','Normal'),solo:word('Solo','Solo'),hidden:word('Skjult','Hidden')}[mode];
+      var nextLabel={normal:word('Vis kun ','Show only ')+item.label,solo:word('Skjul ','Hide ')+item.label,hidden:word('Gendan normal visning','Restore normal view')}[mode];
+      if(outsideView)currentLabel+=word(' (ikke vist)',' (out of view)');
+      button.title=item.label+' · '+word('Nodevisning','Score view')+' · '+currentLabel+'. '+nextLabel;
+      button.setAttribute('aria-label',button.title);
+    }
+    function updateViewList(box,items,modes,before) {
+      if(!items.length){box.remove();box.textContent='';return;}
+      if(!box.parentNode)list.insertBefore(box,before);
+      items.forEach(function(item,i){
+        var button=box.children[i];
+        if(!button){button=createViewButton(true);box.appendChild(button);}
+        updateViewButton(button,item,modes);
+      });
+      while(box.children.length>items.length)box.lastChild.remove();
+    }
+    function refreshScoreView() {
+      var view=options.getScoreView&&options.cycleScoreView&&options.getScoreView();
+      var modes=view&&view.modes||{},represented=new Set();
+      rows.forEach(function(row){
+        var item=view&&view.voices[row.voice.index];
+        if(!item){
+          if(row.eye){row.eye.remove();row.eye=null;}
+          return;
+        }
+        represented.add(item.key);
+        if(!row.eye){row.eye=createViewButton(false);row.actions.appendChild(row.eye);}
+        updateViewButton(row.eye,item,modes);
+      });
+      var firstRow=rows.length?rows[0].row:null;
+      var otherParts=(view&&view.parts||[]).filter(function(item){return !represented.has(item.key);});
+      updateViewList(viewParts,otherParts,modes,firstRow);
+      updateViewList(viewGroups,view&&view.groups||[],modes,viewParts.parentNode?viewParts:firstRow);
+    }
+    var groupEditor=null, editorGrouping;
+    function mountGroupEditor(record) {
+      if(groupEditor){groupEditor.destroy();groupEditor=null;}
+      editorGrouping=record&&record.fields&&record.fields['abc-staff-groups'];
+      if(options.videoOnly||!record||!record.fields||!record.fields['abc-source']||
+          (options.host.closest&&options.host.closest('.huwrep-audio-only')))return;
+      var grouping=require('$:/plugins/huwiki/abc/staff-groups.js');
+      if(typeof grouping.mount!=='function')return;
+      groupEditor=grouping.mount(list,{
+        wiki:wiki,title:musicTitle,
+        source:typeof options.groupingSource==='function'?options.groupingSource():undefined,
+        onChange:function(){editorGrouping=wiki.getTiddler(musicTitle).fields['abc-staff-groups'];}
+      });
+      if(groupEditor)list.insertBefore(groupEditor.element,list.firstChild);
+    }
     function rebuild(source) {
       closeSoundPicker(false);
       try {voices=Routing.describe(options.ABC,source||'')||[];} catch (_) {voices=[];}
@@ -477,15 +578,13 @@ module-type: library
           changeVoice(voice.index,{mode:nextMode(saved.mode)},true);
         });
         group.appendChild(modeButton);
-        row.appendChild(group);list.appendChild(row);
-        rows.push({voice:voice,row:row,slider:slider,output:output,instr:instr,modeButton:modeButton});
+        var actions=node('div','huwabc-mini-mixer-channel-actions');
+        actions.appendChild(group);row.appendChild(actions);list.appendChild(row);
+        rows.push({voice:voice,row:row,slider:slider,output:output,instr:instr,modeButton:modeButton,actions:actions});
       });
-      var scoreRecord=wiki&&wiki.getTiddler&&wiki.getTiddler(musicTitle);
-      if(!options.videoOnly&&scoreRecord&&scoreRecord.fields&&scoreRecord.fields['abc-source']&&!(options.host.closest&&options.host.closest('.huwrep-audio-only'))){
-        var grouping=require('$:/plugins/huwiki/abc/staff-groups.js');
-        if(typeof grouping.mount==='function'){var groupUI=grouping.mount(list,{wiki:wiki,title:musicTitle,source:typeof options.groupingSource==='function'?options.groupingSource():undefined});if(groupUI)list.insertBefore(groupUI.element,list.firstChild);}
-      }
+      mountGroupEditor(wiki&&wiki.getTiddler&&wiki.getTiddler(musicTitle));
       if (!voices.length) list.appendChild(node('p','huwabc-mini-mixer-empty',word('Ingen noterede stemmer','No notated voices')));
+      refreshScoreView();
       refreshControls();
     }
     function createBacking() {
@@ -588,10 +687,11 @@ module-type: library
       var backing=selectedTab==='accompaniment',chords=selectedTab==='chords',video=selectedTab==='youtube';
       list.hidden=backing||chords||video;backingList.hidden=!backing;chordList.hidden=!chords;youtubeList.hidden=!video;
       roomRow.hidden=video||!!options.videoOnly;roomRow.style.display=video||options.videoOnly?'none':'flex';play.hidden=false;play.disabled=video?!MiniYoutube.video(wiki,musicTitle).id:!!options.videoOnly;
-      voiceTab.setAttribute('aria-selected',String(selectedTab==='voices'));
-      backingTab.setAttribute('aria-selected',String(backing));
-      chordTab.setAttribute('aria-selected',String(chords));
-      youtubeTab.setAttribute('aria-selected',String(video));syncYoutube();updatePlayback(currentlyPlaying,true);
+      tabs.forEach(function(tab,index){
+        var active=selectedTab===tabNames[index];
+        tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;
+      });
+      syncYoutube();updatePlayback(currentlyPlaying,true);
       if(chords&&activeChord>=0)ensureChordVisible(chordNodes[activeChord]);
       count.textContent=selectedTab==='voices'&&voices.length?'('+voices.length+')':'';
        if(chords){
@@ -605,10 +705,6 @@ module-type: library
        }
     }
     var selectTabBase=chooseTab;chooseTab=function(tab){selectTabBase(tab);if(floating)clamp();};
-    voiceTab.addEventListener('click',function(){chooseTab('voices');});
-    backingTab.addEventListener('click',function(){chooseTab('accompaniment');});
-    chordTab.addEventListener('click',function(){chooseTab('chords');});
-    youtubeTab.addEventListener('click',function(){chooseTab('youtube');});
     function refreshControls() {
       roomSlider.value=String(current.reverb||0);roomValue.textContent=roomSlider.value+'%';
       var settings=Routing.clean(current.voiceSettings);
@@ -644,6 +740,10 @@ module-type: library
       else refreshControls();
     }
     function onWikiChange(changes) {
+      if(changes&&changes[musicTitle]&&groupEditor){
+        var record=wiki.getTiddler(musicTitle);
+        if(!record||record.fields['abc-staff-groups']!==editorGrouping)mountGroupEditor(record);
+      }
       if (changes && changes['$:/state/sidebar']) {onResize();win.requestAnimationFrame(onResize);}
       if(changes&&(changes[musicTitle]||changes[MiniYoutube.video(wiki,musicTitle).workTitle])){youtube.refresh();play.disabled=selectedTab==='youtube'?!MiniYoutube.video(wiki,musicTitle).id:!!options.videoOnly;}
     }
@@ -676,7 +776,7 @@ module-type: library
     doc.addEventListener('fullscreenchange',onFullscreenChange);
     doc.addEventListener('webkitfullscreenchange',onFullscreenChange);
     if (wiki && wiki.addEventListener) wiki.addEventListener('change',onWikiChange);
-    return {element:panel,update:update,destroy:destroy,redock:function(){layout(false);},
+    return {element:panel,update:update,refreshScoreView:refreshScoreView,destroy:destroy,redock:function(){layout(false);},
       show:show,hide:hide,toggle:toggle,isVisible:isVisible,isFloating:function(){return floating;},
       isVideoPlaying:function(){return selectedTab==='youtube'&&youtube.isPlaying();},stopVideo:function(){youtube.stop();if(selectedTab==='youtube')youtube.refresh();},togglePlayback:togglePlayback,isPlaying:function(){return selectedTab==='youtube'?youtube.isPlaying():currentlyPlaying;},selectTab:chooseTab,updateEvent:updateEvent,updatePlayback:updatePlayback,updatePreparing:updatePreparing,collapse:setCollapsed};
   }

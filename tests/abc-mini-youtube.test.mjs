@@ -68,7 +68,7 @@ test('One YouTube tab click stops ABC and opens the video despite synchronous St
   panel.show();
   panel.element.querySelectorAll('[role=tab]')[3].click();await env.settle();
   const selected=panel.element.querySelectorAll('[role=tab]').filter(tab=>tab.getAttribute('aria-selected')==='true');
-  assert.deepEqual(selected.map(tab=>tab.textContent),['YouTube'],active);
+  assert.deepEqual(selected.map(tab=>tab.getAttribute('aria-label')),['YouTube'],active);
   assert.equal(env.players.length,1,active);assert.equal(stops,1,active);
   assert.equal(env.players[0].plays,0,'Opening the tab must not auto-play video');
   panel.togglePlayback();assert.equal(env.players[0].plays,1);
@@ -91,8 +91,12 @@ test('A PDF-only mixer keeps all four tabs and opening or switching them never s
  const env=await setup();let plays=0,stops=0;
  const panel=env.mixer.mount({host:env.host,wiki:env.wiki,title:'PDF tune',videoOnly:true,initiallyVisible:false,onTogglePlayback(){plays++;},onStopPlayback(){stops++;}});
  const tabs=panel.element.querySelectorAll('[role=tab]');assert.equal(tabs.length,4);
- assert.deepEqual(tabs.map(tab=>tab.textContent),['Stemmer','Akkompagnement','C7 · Akkorder','YouTube']);
- assert.ok(tabs.every(tab=>!tab.hidden));
+ assert.deepEqual(tabs.map(tab=>tab.getAttribute('aria-label')),['Stemmer','Akkompagnement','C7 · Akkorder','YouTube']);
+ assert.ok(tabs.every(tab=>!tab.hidden&&tab.textContent===''&&tab.querySelector('svg')&&tab.title));
+ tabs[3].dispatch('keydown',{key:'ArrowRight'});
+ assert.equal(env.doc.activeElement,tabs[0]);assert.equal(tabs[0].getAttribute('aria-selected'),'true');
+ tabs[0].dispatch('keydown',{key:'End'});
+ assert.equal(env.doc.activeElement,tabs[3]);assert.equal(tabs[3].getAttribute('aria-selected'),'true');
  panel.show();await env.settle();assert.equal(env.players[0].plays,0);
  for(const tab of ['voices','accompaniment','chords','youtube']){
   panel.selectTab(tab);await env.settle();assert.equal(plays,0);assert.equal(stops,0);

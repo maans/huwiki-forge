@@ -37,7 +37,10 @@ exports.mount=function(host,options){
  var doc=host.ownerDocument||document,closed=false,controller=null,visual=null;
  var config=options.config?Accompaniment.clean(options.config):Accompaniment.read(fields);
  var activeNotes=[],cursorLine=null,detachObserver=null,locale=null,controlsLocale=null,playButton=null,unbindShortcuts=null;
- var pendingStart=null,chosenNode=null,cueDataReady=false,updateRevision=0,renderPending=false;
+ var pendingStart=null,chosenNode=null,cueDataReady=false,updateRevision=0,renderPending=false,longestRenderMs=0;
+ // The playback clock owns its original tune. Reader-only part changes replace
+ // the engraving and match visible events to that same performed time.
+ var audioVisual=null,scoreProjection=null,viewTimeline=null,lastSoundEvent=null;
  var viewport=null,chordOverview=null,miniMixer=null,mixerButton=null,preparing=false;
  var showOverview=!!(options.followChordsOnly&&fields['abc-chords-overview']==='yes');
  var drone=options.audio===false?null:Accompaniment.createDrone(function(){return config;},function(){return source;});
@@ -172,9 +175,14 @@ exports.mount=function(host,options){
  }
  function follow(event){
   if(!alive()||!event)return;
-  if(pager)pager.onEvent(event);
+  lastSoundEvent=event;
   if(miniMixer)miniMixer.updateEvent(event);
   clearFollow();
+  if(visual!==audioVisual){
+   event=visibleEvent(event.milliseconds);
+   if(!event)return;
+  }
+  if(pager)pager.onEvent(event);
   if(chordOverview){chordOverview.follow(event);return;}
   (event.elements||[]).forEach(function(group){(Array.isArray(group)?group:[group]).forEach(function(node){
    // ABCJS events can include non-note SVG elements. In the follow camera,
@@ -236,7 +244,14 @@ exports.mount=function(host,options){
  function ensureMiniMixer(){
   if(miniMixer)return miniMixer;
   miniMixer=FloatingMixer.mount({ABC:ABC,source:source,host:box,wiki:options.wiki,title:options.mixerTitle,
-   onChordNavigate:function(chord){ensureCueData();require('$:/plugins/huwiki/abc/chord-navigation.js').jump(chord,visual,controller,pager,function(ms){pendingStart=ms;});},anchor:mixerButton,initialFloating:!options.sidebarMixer||!!(options.floatingMixer&&options.floatingMixer()),initiallyVisible:false,
+   getScoreView:options.getScoreView,cycleScoreView:options.cycleScoreView&&function(key){
+    require('$:/plugins/huwiki/abc/mixer-visibility.js').prepareRedraw(controller,longestRenderMs);
+    options.cycleScoreView(key);
+   },groupingSource:options.groupingSource,
+   onChordNavigate:function(chord){
+    if(visual===audioVisual)ensureCueData();
+    require('$:/plugins/huwiki/abc/chord-navigation.js').jump(chord,audioVisual,controller,pager,function(ms){pendingStart=ms;},visual===audioVisual?null:visibleEvent);
+   },anchor:mixerButton,initialFloating:!options.sidebarMixer||!!(options.floatingMixer&&options.floatingMixer()),initiallyVisible:false,
    getConfig:function(){return config;},onVisibilityChange:mixerVisibility,
    onTogglePlayback:function(){if(controller)controller.play().catch(failure);},
    onTransportState:function(value,video){if(playButton){playButton.classList.toggle('abcjs-pushed',value);playButton.setAttribute('aria-pressed',String(value));playButton.title=(value?'Pause':'Afspil')+(video?' · YouTube':'');}},getPlaying:function(){return !!(controller&&controller.isStarted);},
@@ -265,7 +280,8 @@ exports.mount=function(host,options){
   playButton.parentNode.insertBefore(mixerButton,playButton.nextSibling);
   mixerVisibility();
  }
- function render(){
+ function render(fields,source){
+  var started=Date.now();
   if(chordOverview){chordOverview.destroy();chordOverview=null;}
   var tabView=Tabs.view(fields,instrumentView),tabConfig=tabView.config,tabEnabled=tabView.enabled,displayed=Display.presentation(source);
   var tabOptions=Tabs.options(ABC,displayed,tabEnabled,tabConfig),layout=fields['abc-layout']||'standard';
@@ -312,30 +328,51 @@ exports.mount=function(host,options){
   }
   if(visual.warnings&&visual.warnings.length)show('ABCJS: '+visual.warnings.slice(0,2).join(' · '),true);
   else if(warning||tabOptions.message)show(warning||tabOptions.message,true);
+  longestRenderMs=Math.max(longestRenderMs,Date.now()-started);
+ }
+ function visibleEvent(milliseconds){
+  return viewTimeline?viewTimeline(milliseconds,controller&&controller.currentTempo||undefined):null;
+ }
+ function projectScore(){
+  var restore=ViewportAnchor.capture(paper,visual,shortcutHost);
+  clearFollow();cueDataReady=false;viewTimeline=null;
+  try{
+   if(scoreProjection&&!scoreProjection.source){
+    visual=null;paper.textContent='';
+    if(pager)pager.layout({lines:[]},scoreProjection.fields);
+    paper.appendChild(make('p','huwabc-empty-score',I18n.language(options.wiki)==='en'?'All parts are hidden.':'Alle stemmer er skjult.'));
+   }else{
+    render(scoreProjection?scoreProjection.fields:fields,scoreProjection?scoreProjection.source:source);
+   }
+   viewTimeline=require('$:/plugins/huwiki/abc/mixer-visibility.js').timeline(audioVisual,visual);
+   api.visual=visual;
+  }finally{restore(visual);}
+  if(controller&&controller.isStarted&&lastSoundEvent)follow(lastSoundEvent);
  }
  function attachAudio(instrumentsOnly){
-  if(!controller||!visual)return;
+  if(!controller||!audioVisual)return;
   if(instrumentsOnly)controller.invalidateInstruments();
   else {stopAndReset();controller.visualObj=null;controller.disable(true);}
   cueDataReady=false;
   try{
-   var arranged=Accompaniment.prepare(ABC,visual,source,config,true,fields);
+   var arranged=Accompaniment.prepare(ABC,audioVisual,source,config,true,fields);
    if(arranged.message)show(arranged.message,true);else show('');
    if(instrumentsOnly)return;
    var soundfont=options.wiki&&options.wiki.getTiddlerText?options.wiki.getTiddlerText('$:/config/huwiki/abc/soundfont','https://paulrosen.github.io/midi-js-soundfonts/abcjs/').trim():'https://paulrosen.github.io/midi-js-soundfonts/abcjs/';
-   controller.setTune(visual,false,{soundFontUrl:soundfont,swing:ScoreView.swingValue(fields,options.swing)}).catch(failure);
+   controller.setTune(audioVisual,false,{soundFontUrl:soundfont,swing:ScoreView.swingValue(fields,options.swing)}).catch(failure);
   }catch(error){failure(error);}
  }
  function update(nextFields,nextSource,plan){
   fields=nextFields||fields;source=String(nextSource===undefined?source:nextSource);config=Accompaniment.read(fields);plan=plan||{};
   if(miniMixer)miniMixer.update(config,source);
   if(plan.score){
+   scoreProjection=plan.projection||null;
    var revision=++updateRevision;stopAndReset();renderPending=true;if(playButton)playButton.disabled=true;
    var ready=fields['abc-font']==='petaluma'?JazzFont.ready(doc):Promise.resolve();
    ready.then(function(){
     if(!alive()||revision!==updateRevision)return;
     var restore=ViewportAnchor.capture(paper,visual,shortcutHost);
-    try{cueDataReady=false;render();api.visual=visual;renderPending=false;if(playButton)playButton.disabled=false;attachAudio();}
+    try{cueDataReady=false;render(fields,source);api.visual=audioVisual=visual;renderPending=false;if(playButton)playButton.disabled=false;attachAudio();if(scoreProjection)projectScore();}
     catch(error){visual=null;api.visual=null;renderPending=false;if(controller){controller.visualObj=null;controller.disable(true);}show('Nodefejl: '+error.message,true);}
     finally{restore(visual);}
    }).catch(failure);
@@ -345,9 +382,11 @@ exports.mount=function(host,options){
  }
  // Respect concert/written instrument changes made elsewhere without a toolbar.
  var stopInstrumentObserver=instrumentView.observe(function(){
-  if(alive())update(fields,source,{score:true});
+  if(alive())update(fields,source,{score:true,projection:scoreProjection});
  });
- var api={element:box,pager:pager,controller:null,visual:null,destroy:destroy,update:update,openMixer:function(anchor){if(options.audio===false||closed)return false;ensureMiniMixer().show({anchor:anchor,floating:true});return true;},updateConfig:function(next){
+ var api={element:box,pager:pager,controller:null,visual:null,destroy:destroy,update:update,setScoreView:function(projection){
+  scoreProjection=projection;if(!renderPending)projectScore();
+ },refreshScoreView:function(){if(miniMixer&&miniMixer.refreshScoreView)miniMixer.refreshScoreView();},openMixer:function(anchor){if(options.audio===false||closed)return false;ensureMiniMixer().show({anchor:anchor,floating:true});return true;},updateConfig:function(next){
   var previous=Accompaniment.read(fields),fresh=Accompaniment.clean(next),live=Accompaniment.liveConfigChange(previous,fresh);config=fresh;
   fields=Object.assign({},fields,{'abc-accompaniment':JSON.stringify(config)});
   if(miniMixer)miniMixer.update(config);
@@ -366,12 +405,12 @@ exports.mount=function(host,options){
   if(controls&&controls.parentNode)controls.parentNode.removeChild(controls);
   if(box.parentNode)box.parentNode.removeChild(box);
  }
- try{render();api.visual=visual;}catch(error){show('Nodefejl: '+error.message,true);if(controls)controls.hidden=true;}
+ try{render(fields,source);api.visual=audioVisual=visual;}catch(error){show('Nodefejl: '+error.message,true);if(controls)controls.hidden=true;}
  // The mixer is available via its icon, but Minimal view starts without a sidebar panel.
  if(visual&&controls){
   if(!ABC.synth||!ABC.synth.supportsAudio||!ABC.synth.supportsAudio())show('Lydafspilning er ikke tilgængelig i denne browser.',true);
   else try{
-   var arranged=Accompaniment.prepare(ABC,visual,source,config,true,fields);
+   var arranged=Accompaniment.prepare(ABC,audioVisual,source,config,true,fields);
    if(arranged.message)show(arranged.message,true);
    controller=AudioController.install(new ABC.synth.SynthController(),ABC,{
     wiki:options.wiki,getConfig:function(){return config;},isCurrent:alive,beforePlay:useCue,onPreparing:preparation,
@@ -382,7 +421,7 @@ exports.mount=function(host,options){
      else if(!preparing&&!status.classList.contains('huwabc-error'))show('');
     },
     onError:failure,
-    onStop:function(paused){if(!alive())return;playing(false);stopDrone();clearFollow();if(!paused)clearCue();preparation(false);if(!status.classList.contains('huwabc-error'))show('');}
+    onStop:function(paused){if(!alive())return;playing(false);stopDrone();clearFollow();if(!paused){clearCue();lastSoundEvent=null;}preparation(false);if(!status.classList.contains('huwabc-error'))show('');}
    });
    api.controller=controller;controller._huwabcStopDrone=stopDrone;Playback.register(controller);
    controller.load(controls,{
@@ -397,7 +436,7 @@ exports.mount=function(host,options){
     var mixer=ensureMiniMixer();if(!mixer.isVisible())mixer.show(Object.assign({anchor:playButton},options.floatingMixer?{floating:!!options.floatingMixer()}:{}));mixer.togglePlayback();
    },true);
    var soundfont=options.wiki&&options.wiki.getTiddlerText?options.wiki.getTiddlerText('$:/config/huwiki/abc/soundfont','https://paulrosen.github.io/midi-js-soundfonts/abcjs/').trim():'https://paulrosen.github.io/midi-js-soundfonts/abcjs/';
-   controller.setTune(visual,false,{soundFontUrl:soundfont,swing:ScoreView.swingValue(fields,options.swing)}).catch(failure);
+   controller.setTune(audioVisual,false,{soundFontUrl:soundfont,swing:ScoreView.swingValue(fields,options.swing)}).catch(failure);
    box.setAttribute('tabindex','0');box.setAttribute('aria-label',text('Musikafspiller'));
    paper.addEventListener('click',paperClicked);
    unbindShortcuts=Shortcuts.register(shortcutHost,{

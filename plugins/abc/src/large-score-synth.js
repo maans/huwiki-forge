@@ -34,7 +34,7 @@ exports.create = function (ABC, getConfig, meta, notes, cancelled) {
     audioBuffers: [], directSource: [], _huwikiParts: parts, isRunning: false,
     startTimeSec: undefined, pausedTimeSec: undefined,
     start, resume: start, pause, stop, seek, finished: stop, disposeMixer: stop,
-    getIsRunning: () => api.isRunning, getAudioBuffer: () => undefined, setVolumes
+    getIsRunning: () => api.isRunning, getAudioBuffer: () => undefined, setVolumes, scheduleAhead
   };
 
   function setVolumes() {
@@ -130,6 +130,24 @@ exports.create = function (ABC, getConfig, meta, notes, cancelled) {
     if (!note.percussion) synth.noteOff(route.channel, note.pitch, end);
   }
 
+  // Web Audio can play queued attacks while a synchronous score engraving
+  // occupies the main thread. The normal 35 ms timer retains its short queue.
+  function scheduleAhead(seconds) {
+    if (!api.isRunning) return;
+    const position = ctx.currentTime - api.startTimeSec;
+    while (next < events.length && events[next].note.start < position + seconds) {
+      const event = events[next++];
+      const synth = banks[event.route.bank];
+      if (seconds > .15 && synth.notetab) {
+        // TinySynth counts future attacks toward its polyphony limit. Allow
+        // the extra queue without stealing notes that have yet to sound.
+        synth.voices = Math.max(128, synth.notetab.length + 2);
+      }
+      schedule(event, position);
+    }
+    if (seconds > .15) for (const synth of banks) synth.voices = 128;
+  }
+
   function tick() {
     if (!api.isRunning) return;
     if (cancelled && cancelled()) { stop(); return; }
@@ -139,9 +157,7 @@ exports.create = function (ABC, getConfig, meta, notes, cancelled) {
       if (api.onEnded) api.onEnded(api.callbackContext);
       return;
     }
-    while (next < events.length && events[next].note.start < position + .15) {
-      schedule(events[next++], position);
-    }
+    scheduleAhead(.15);
   }
 
   function start() {

@@ -71,3 +71,27 @@ test('part notation retains octave-line playback in transposed, octave-clef and 
  const tenor=P.select(raw,['T']);
  assert.equal(audio(P.notation(ABC,tenor,'written')),audio(tenor));
 });
+
+test('Embedded score eyes keep excerpt bars, grand staves and original group names together',()=>{
+ const load=(name,exports,dependencies={})=>runInNewContext(readFileSync(new URL('src/'+name,root),'utf8'),{exports,require:id=>dependencies[id.split('/').at(-1)]});
+ const state={},embedded={};
+ load('mixer-visibility.js',state);
+ load('embedded-score-view.js',embedded,{'staff-groups.js':G,'score-parts.js':P,'mixer-visibility.js':state});
+ const raw='X:1\nM:4/4\nL:1/4\n%%score [ S ] [ { R | L } B ]\nV:S name="Sax"\nV:R name="Klaver"\nV:L clef=bass\nV:B name="Bas" clef=bass\nK:C\n[V:S]C4|D4|E4|\n[V:R]G4|A4|B4|\n[V:L]C,4|D,4|E,4|\n[V:B]C,,4|D,,4|E,,4|';
+ const fields={title:'Noder','abc-staff-groups':JSON.stringify({version:1,groups:{Trio:{bracket:true}},order:['Trio'],assignments:{S:'',R:'Trio',B:'Trio'}})};
+ const packed=JSON.parse(plugin.text).tiddlers;
+ const planner={},excerpt={};
+ runInNewContext(packed['$:/plugins/huwiki/abc/repeat-plan.js'].text,{exports:planner});
+ runInNewContext(packed['$:/plugins/huwiki/abc/score-excerpt.js'].text,{exports:excerpt,require:()=>planner});
+ const selectedBars=excerpt.build(ABC,raw,{start:2,count:1}).source;
+ const adapter=embedded.create(raw,selectedBars,fields),model=adapter.getScoreView();
+ assert.deepEqual(Array.from(model.voices,v=>v.key),['part:S','part:R','part:R','part:B']);
+ assert.equal(model.groups[0].label,'Trio');
+ for(const [key,indices] of [['part:R',[1,2]],['group:Trio',[1,2,3]]]){
+  const projected=adapter.cycle(key),voices=planner.collect(ABC.parseOnly(projected.source)[0]).voices;
+  assert.deepEqual(Array.from(G.voiceOrder(projected.source)),indices.map(i=>'huw'+i));
+  assert.ok(voices.every(v=>v.measures.length===1),'the selected bar stays an excerpt');
+  const first=adapter.getScoreView().parts[0];assert.equal(first.visible,false);
+  adapter.cycle(key);assert.equal(adapter.cycle(key),null,'normal restores the original excerpt');
+ }
+});

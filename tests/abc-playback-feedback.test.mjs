@@ -66,6 +66,37 @@ test('a mixer opened during preparation shows the same state while collapsed, do
  panel.destroy();
 });
 
+test('View buttons for parts and groups cycle independently of audio and keep hidden parts reachable',()=>{
+ const {doc,mixer,modules}=shared(),host=doc.createElement('div');doc.body.appendChild(host);
+ const piano={key:'part:RH',label:'Klaver'},bass={key:'part:B',label:'Bas',visible:false},rhythm={key:'group:Rytme',label:'Rytme'};
+ const view={voices:[piano,piano],parts:[piano,bass],groups:[rhythm],modes:{}};
+ modules['$:/plugins/huwiki/abc/voice-routing.js'].describe=()=>[0,1].map(index=>({name:'Klaver',index,program:0}));
+ modules['$:/plugins/huwiki/abc/voice-controls.js'].programName=()=>'Acoustic Grand Piano';
+ let soundChanges=0;
+ const panel=mixer.mount({host,ABC:{},title:'Test',getScoreView:()=>view,
+  onPreview(){soundChanges++;},onChange(){soundChanges++;},
+  cycleScoreView(key){view.modes[key]=({normal:'solo',solo:'hidden',hidden:'normal'})[view.modes[key]||'normal'];}
+ });
+ const buttons=panel.element.querySelectorAll('.huwabc-mini-mixer-view');
+ assert.equal(buttons.length,4,'two sound rows, one group and one additional part');
+ const actualPiano=buttons.filter(b=>b.dataset.viewKey===piano.key);
+ const group=buttons.find(b=>b.dataset.viewKey===rhythm.key),bassButton=buttons.find(b=>b.dataset.viewKey===bass.key);
+ assert.equal(group.textContent,'Rytme');assert.equal(bassButton.textContent,'Bas');
+ assert.equal(bassButton.classList.contains('huwabc-mini-mixer-view--outside'),true);
+ assert.equal(bassButton.closest('.huwabc-mini-mixer-view-parts')!==null,true);
+ for(const mode of ['solo','hidden','normal']){
+  actualPiano[0].click();assert.ok(actualPiano.every(button=>button.dataset.viewMode===mode));
+  assert.equal(group.dataset.viewMode,'normal');
+ }
+ group.focus();group.click();assert.equal(doc.activeElement,group);
+ assert.deepEqual([group.dataset.viewMode,actualPiano[0].dataset.viewMode],['solo','normal']);
+ assert.ok(panel.element.querySelectorAll('.huwabc-mini-mixer-mode').every(b=>b.dataset.mode==='normal'));
+ assert.equal(soundChanges,0);
+ view.groups=[];panel.refreshScoreView();assert.equal(group.isConnected,false);
+ bassButton.click();assert.equal(bassButton.dataset.viewMode,'solo');
+ panel.destroy();
+});
+
 function minimalHarness({language='da',failure=false}={}){
  const h=shared(),{doc,modules}=h,host=doc.createElement('section');doc.body.appendChild(host);
  let release,reject,controls,controllerOptions,starts=0;

@@ -9,7 +9,11 @@ exports.bind=function(root,options){
  options=options||{};var d=root.ownerDocument,win=d.defaultView;
  function pointer(event){
   if(!root.isConnected||root.hidden)return;
+  var eye=event.target.closest&&event.target.closest('.huwabc-mini-mixer-view');
+  var mixer=eye&&eye.closest('.huwabc-mini-mixer');
   Array.from(root.querySelectorAll(options.detailsSelector||'details[open]')).forEach(function(menu){
+   // Closing the grouping editor on pointerdown moves the eye before its click.
+   if(mixer&&mixer.contains(menu)&&menu.closest('.huwabc-staff-groups'))return;
    if(!menu.contains(event.target)&&!(options.keepOpen&&options.keepOpen(menu,event.target))){menu.open=false;if(options.onClose)options.onClose(menu);}
   });
   if(options.onPointer)options.onPointer(event.target);

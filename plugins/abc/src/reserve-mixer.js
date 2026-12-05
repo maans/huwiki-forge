@@ -358,6 +358,7 @@ function createMixer(ABC, getConfig, options) {
   api.seek = function (position, units) { if (inner && state.phase === 'ready') return inner.seek(position, units); };
   api.finished = function () { if (inner) return inner.finished(); };
   api.setVolumes = function () { if (inner && inner.setVolumes) inner.setVolumes(); };
+  api.scheduleAhead = function (seconds) { if (inner && inner.scheduleAhead) inner.scheduleAhead(seconds); };
   api.download = function () { if (inner && inner.download) return inner.download(); };
   api.getAudioBuffer = function () { return inner && inner.getAudioBuffer(); };
   api.getIsRunning = function () { return !!(inner && inner.getIsRunning()); };

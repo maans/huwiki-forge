@@ -265,6 +265,24 @@ ABCWidget.prototype.draw=function(){
   var working=this.editing ? this.draft : source;
   function showStatus(msg,error){status.textContent=msg||"";status.className="huwabc-status"+(error?" huwabc-error":"");}
   var visual=null,ABC=null,controller=null,activeNotes=[],cursorLine=null,cueDataReady=false,fullMiniMixer=null,preparing=false;
+  var audioTune=null,scoreViewAdapter=null,scoreProjection=null,viewTimeline=null,lastSoundEvent=null,longestRenderMs=0;
+  function fullScoreView(){
+    if(!scoreViewAdapter)scoreViewAdapter=require('$:/plugins/huwiki/abc/embedded-score-view.js').create(working,working,t.fields);
+    return scoreViewAdapter;
+  }
+  function visibleEvent(milliseconds){return viewTimeline?viewTimeline(milliseconds,controller&&controller.currentTempo||undefined):null;}
+  function projectFullScore(){
+    var restore=ViewportAnchor.capture(score,visual,host);
+    try{
+      clearFollow(false);
+      if(scoreProjection&&!scoreProjection.source){
+        visual=null;score.textContent='';self._pager.layout({lines:[]},t.fields);
+        score.appendChild(el('p','huwabc-empty-score',I18n.language(self.wiki)==='en'?'All parts are hidden.':'Alle stemmer er skjult.'));
+      }else visual=drawScore(scoreProjection?scoreProjection.source:working,score);
+      viewTimeline=require('$:/plugins/huwiki/abc/mixer-visibility.js').timeline(audioTune,visual);
+    }finally{restore(visual);}
+    if(lastSoundEvent&&controller&&controller.isStarted)cursorControl.onEvent(lastSoundEvent);
+  }
   audioControls.addEventListener('click',function(event){
     var target=event.target&&event.target.closest&&event.target.closest('.abcjs-midi-start');
     if(!target)return;
@@ -282,7 +300,16 @@ ABCWidget.prototype.draw=function(){
     if(fullMiniMixer)return fullMiniMixer;
     if(!ABC||!accompControls)return null;
     fullMiniMixer=FloatingMixer.mount({ABC:ABC,source:working,host:host,wiki:self.wiki,title:self.title,
-      initiallyVisible:!!self._standaloneView,sidebarMixer:!!self._standaloneView,onChordNavigate:function(chord){ensureCueData();require('$:/plugins/huwiki/abc/chord-navigation.js').jump(chord,visual,controller,self._pager,function(ms){pendingStart=ms;});},
+      getScoreView:function(){var view=fullScoreView();return view&&view.getScoreView();},
+      cycleScoreView:function(key){
+        var view=fullScoreView();if(!view)return;
+        require('$:/plugins/huwiki/abc/mixer-visibility.js').prepareRedraw(controller,longestRenderMs);
+        scoreProjection=view.cycle(key);projectFullScore();fullMiniMixer.refreshScoreView();
+      },
+      initiallyVisible:!!self._standaloneView,sidebarMixer:!!self._standaloneView,onChordNavigate:function(chord){
+        if(visual===audioTune)ensureCueData();
+        require('$:/plugins/huwiki/abc/chord-navigation.js').jump(chord,audioTune,controller,self._pager,function(ms){pendingStart=ms;},visual===audioTune?null:visibleEvent);
+      },
       getConfig:accompControls.config,getPlaying:function(){return !!(controller&&controller.isStarted);},
       getPreparing:function(){return preparing||!!(controller&&controller.isPreparing);},
       onTogglePlayback:function(){if(controller)controller.play().catch(function(error){showStatus(error.message,true);});},
@@ -359,12 +386,14 @@ ABCWidget.prototype.draw=function(){
     onFinished:function(){if(fullMiniMixer)fullMiniMixer.updatePlayback(false);if(self._pager)self._pager.setPlaying(false);audio.classList.remove("huwabc-playing");if(self._accompControls)self._accompControls.stopDrone();clearFollow(true);},
     onEvent:function(evt){
       if(renderToken!==self._renderToken || !evt)return;
-      if(self._pager)self._pager.onEvent(evt);
+      lastSoundEvent=evt;
       if(fullMiniMixer)fullMiniMixer.updateEvent(evt);
       clearFollow(false);
       // MIDI pitch data from ABCJS is authoritative, also for simultaneous tones.
       var pitches=(evt.midiPitches||[]).map(function(x){return typeof x==='number'?x:x&&x.pitch;}).filter(function(x){return typeof x==='number'&&Number.isFinite(x);});
       if(pianoFollow)pianoFollow.at(evt.milliseconds);
+      if(visual!==audioTune){evt=visibleEvent(evt.milliseconds);if(!evt)return;}
+      if(self._pager)self._pager.onEvent(evt);
       var elements=evt.elements||[];
       elements.forEach(function(e){
         if(Array.isArray(e))e.forEach(function(n){if(n&&n.classList){n.classList.add("huwabc-playing-note");activeNotes.push(n);}});
@@ -418,6 +447,7 @@ ABCWidget.prototype.draw=function(){
   var sheetSettings=sheetLayout.mount(settingsBody,t.fields,function(fields){var current=self.wiki.getTiddler(self.title);self._sheetOpen=true;if(current)self.wiki.addTiddler(new $tw.Tiddler(current,fields));});sheetSettings.open=!!self._sheetOpen;
   function drawScore(text,into,printing){
     if(!ABC)return;
+    var started=Date.now();
     try{
       cueDataReady=false;
       var layout=(t.fields["abc-layout"]||"standard");
@@ -446,11 +476,12 @@ ABCWidget.prototype.draw=function(){
       var warnings=result[0]&&result[0].warnings;
       if(warnings&&warnings.length)showStatus("ABCJS: "+warnings.slice(0,2).join(" · "),true);
       else showStatus(tabOptions.message||tabWarning);
+      if(into===score)longestRenderMs=Math.max(longestRenderMs,Date.now()-started);
       return result[0];
     } catch(ex){showStatus("Nodefejl: "+ex.message,true);into.textContent="";return null;}
   }
   function refreshVisual(text,into){
-    if(ABC){clearCue();clearFollow();abcText.value=text;visual=drawScore(text,into);if(visual)attachTune(visual);}
+    if(ABC){clearCue();clearFollow();abcText.value=text;audioTune=visual=drawScore(text,into);if(audioTune)attachTune(audioTune);scoreViewAdapter=null;scoreProjection=null;}
   }
   // TiddlyWiki's normal draft editor remains the only source of editable data.
   // A short-lived temp tiddler chooses where the editor should put focus.
@@ -514,7 +545,7 @@ ABCWidget.prototype.draw=function(){
    if(!ABC)return;
    var restore=ViewportAnchor.capture(score,visual,host);
    clearCue();clearFollow(true);
-   try{visual=drawScore(working,score);if(visual)attachTune(visual);}
+   try{audioTune=visual=drawScore(working,score);if(audioTune)attachTune(audioTune);if(scoreProjection)projectFullScore();}
    finally{restore(visual);}
   }});
   var accompControls=accompaniment.mount(audio,t.fields,function(fields,opened,meta){self._accompOpen=opened;if(meta.view)self._accompView=meta.view;if(meta.live&&controller&&controller.midiBuffer)controller.midiBuffer.setVolumes();var current=self.wiki.getTiddler(self.title);if(current)self.wiki.addTiddler(new $tw.Tiddler(current,fields));},self._accompOpen,self._accompView,function(){if(controller&&controller.midiBuffer)controller.midiBuffer.setVolumes();});
@@ -547,23 +578,29 @@ ABCWidget.prototype.draw=function(){
   }
   self._updateMixer=function(fields){accompControls.update(fields);if(fullMiniMixer)fullMiniMixer.update(accompControls.config(),working);if(controller&&controller.midiBuffer)controller.midiBuffer.setVolumes();};
   self._refreshMusic=function(current,plan){
+    var oldSource=working,oldGrouping=t.fields['abc-staff-groups'];
     t=current;var raw=tools.getSource(self.wiki,self.title);
     working=ABC&&!self.editing&&self._repertoireScore?self._repertoireScore(ABC,raw):raw;
+    if(oldSource!==working||oldGrouping!==t.fields['abc-staff-groups']){scoreViewAdapter=null;scoreProjection=null;}
     if(pianoFollow&&ABC)pianoFollow.setSource(ABC,working);if(abcText.value!==working)abcText.value=working;
     // These setters keep the actual inputs and their focus in the DOM.
     if(plan.source||plan.audio||plan.live)accompControls.update(t.fields);
-    if(fullMiniMixer)fullMiniMixer.update(accompControls.config(),working);
+    if(fullMiniMixer){
+      fullMiniMixer.update(accompControls.config(),working);
+      // A group rename can leave the generated ABC and mixer rows unchanged.
+      if(oldSource===working&&oldGrouping!==t.fields['abc-staff-groups'])fullMiniMixer.refreshScoreView();
+    }
     if(typeof syncSwing==='function'&&(plan.audio||plan.source))syncSwing(t.fields);
     if(plan.score||plan.controls){tabControls.update(t.fields);sheetSettings.update(t.fields);undoTranspose.hidden=!t.fields['abc-before-transpose'];}
     if(!ABC)return; // The initial load reads the latest source and fields.
     if(plan.score){
       var restore=ViewportAnchor.capture(score,visual,host);
       if(controller)playback.stopOne(controller);clearCue();clearFollow(true);
-      try{visual=drawScore(working,score);transposeControls.sync();}finally{restore(visual);}
+      try{audioTune=visual=drawScore(working,score);transposeControls.sync();}finally{restore(visual);}
     }
     if(plan.pages&&!plan.score&&self._pager&&visual)self._pager.layout(visual,t.fields);
     if(plan.score||plan.audio){
-      if(visual)attachTune(visual,plan.instruments);
+      if(audioTune){attachTune(audioTune,plan.instruments);if(plan.score&&scoreProjection)projectFullScore();}
       else if(controller){controller.visualObj=null;controller.disable(true);}
     }
     else if(plan.live&&controller&&controller.midiBuffer)controller.midiBuffer.setVolumes();
@@ -665,7 +702,7 @@ ABCWidget.prototype.draw=function(){
     abcText.value=working;
     if(pianoFollow)pianoFollow.setSource(ABC,working);
     transposeControls.sync();
-    visual=drawScore(working,score);
+    audioTune=visual=drawScore(working,score);
     if(!ABC.synth || !ABC.synth.supportsAudio || !ABC.synth.supportsAudio()){
       audioControls.textContent="Lydafspilning er ikke tilgængelig i denne browser.";
       audio.classList.add("huwabc-player-unavailable");return;
@@ -690,10 +727,10 @@ ABCWidget.prototype.draw=function(){
       var tempoPanel=el('div','huwabc-tempo-modes'),mode='live',practice=50;
       var liveButton=button('Live',function(){changeTempo('live');}),practiceButton=button('Øv',function(){changeTempo('practice');}),rates=select(['25','50','60','75','90'],50),tempoText=el('span','huwabc-tempo-status');
       rates.setAttribute('aria-label','Øvehastighed i procent');rates.addEventListener('change',function(){practice=Number(rates.value);changeTempo('practice');});
-      function tempoSync(){if(visual)controller.currentTempo=Math.round(visual.getBeatsPerMeasure()/visual.millisecondsPerMeasure()*60000*(controller.warp||100)/100);liveButton.setAttribute('aria-pressed',String(mode==='live'));practiceButton.setAttribute('aria-pressed',String(mode==='practice'));tempoText.textContent=(mode==='live'?'Originaltempo':practice+' %')+(controller.currentTempo?' · '+Math.round(controller.currentTempo)+' BPM':'');}
+      function tempoSync(){if(audioTune)controller.currentTempo=Math.round(audioTune.getBeatsPerMeasure()/audioTune.millisecondsPerMeasure()*60000*(controller.warp||100)/100);liveButton.setAttribute('aria-pressed',String(mode==='live'));practiceButton.setAttribute('aria-pressed',String(mode==='practice'));tempoText.textContent=(mode==='live'?'Originaltempo':practice+' %')+(controller.currentTempo?' · '+Math.round(controller.currentTempo)+' BPM':'');}
       function changeTempo(next){mode=next;liveButton.disabled=practiceButton.disabled=rates.disabled=true;tempoSync();controller.setWarp(mode==='live'?100:practice).then(function(){tempoSync();}).catch(function(e){showStatus('Tempo kunne ikke ændres: '+e.message,true);}).finally(function(){liveButton.disabled=practiceButton.disabled=rates.disabled=false;});}
       tempoPanel.appendChild(liveButton);tempoPanel.appendChild(practiceButton);tempoPanel.appendChild(rates);tempoPanel.appendChild(tempoText);(self._repertoireSettings||audioControls).appendChild(tempoPanel);self._syncTempo=tempoSync;tempoSync();
-      if(visual)attachTune(visual);
+      if(audioTune)attachTune(audioTune);
       if(self._standaloneView)ensureFullMiniMixer();
     }catch(e){audioControls.textContent="Afspilleren kunne ikke startes.";showStatus("Afspillerfejl: "+e.message,true);}
   }).catch(function(e){if(host.isConnected&&renderToken===self._renderToken){audioControls.textContent="Nodebiblioteket kunne ikke indlæses.";showStatus(e.message,true);}});
@@ -749,7 +786,12 @@ ABCWidget.prototype.drawMinimal=function(tiddler,source,renderToken){
    self._updateMixer=function(fields){self._minimalPlayer.update(fields,tools.getSource(self.wiki,self.title),{live:true});};
    self._refreshMusic=function(next,plan){self._minimalPlayer.update(next.fields,tools.getSource(self.wiki,self.title),plan);};return;
   }
+  var viewTools=null;
+  if(view.audio&&view.view!=='chords'&&view.view!=='follow'&&!(host.closest&&host.closest('.huwrep-audio-only'))){
+   viewTools=require('$:/plugins/huwiki/abc/embedded-score-view.js').create(tools.getSource(self.wiki,self.title),displayed,prepared.fields);
+  }
   self._minimalPlayer=MinimalPlayer.mount(body,{instrumentView:self._instrumentView||InstrumentView,ABC:ABC,source:displayed,fields:prepared.fields,wiki:self.wiki,audio:view.audio,showTitle:view.showTitle,
+   getScoreView:viewTools&&viewTools.getScoreView,cycleScoreView:viewTools&&function(key){self._minimalPlayer.setScoreView(viewTools.cycle(key));},
    controlsHost:self._minimalControlsHost,shortcutHost:host,paged:self._standaloneView&&!view.range&&view.view!=='follow'&&view.view!=='chords',state:self._viewState,follow:view.view==='follow'||view.view==='chords',followChordsOnly:view.view==='chords',followChords:view.chords,followChordVoice:view.chordVoice,followVoice:view.voice,followMeasures:view.measures,swing:self._viewAttributes.swing,
    sidebarMixer:self._standaloneView,mixerButton:self._standaloneView||view.mixer||!!host.closest(".huwrep-book"),mixerTitle:self.title,
    onMixerChange:function(next){var saved=self.wiki.getTiddler(self.title);if(saved)self.wiki.addTiddler(new $tw.Tiddler(saved,{'abc-accompaniment':JSON.stringify(accompaniment.clean(next))}));},
@@ -760,8 +802,8 @@ ABCWidget.prototype.drawMinimal=function(tiddler,source,renderToken){
     if(plan.source||plan.score||plan.controls){self.refreshSelf();return;}
     if(plan.audio){
       // Rebuild audio without touching the existing SVG or its follow camera.
-      var source=tools.getSource(self.wiki,self.title);
-      self._minimalPlayer.update(current.fields,I18n.localizedSource(source,current.fields,I18n.language(self.wiki)),plan);
+      var refreshed=ScoreView.prepare(ABC,tools.getSource(self.wiki,self.title),current.fields,view);
+      self._minimalPlayer.update(refreshed.fields,I18n.localizedSource(refreshed.source,refreshed.fields,I18n.language(self.wiki)),plan);
     }else if(plan.live){self._minimalPlayer.updateConfig(accompaniment.read(current.fields));}
   };
   if(prepared.excerpt){host.setAttribute('data-huwabc-from',prepared.excerpt.start);host.setAttribute('data-huwabc-count',prepared.excerpt.count);}

@@ -31,7 +31,7 @@ function fixture(captureLiveNotes) {
     }
     setProgram() {}
     allSoundOff() {}
-    noteOn(channel, pitch) { attacks.push({pitch, bus: this.chvol[channel].target}); }
+    noteOn(channel, pitch, velocity, when) { attacks.push({pitch, when, bus: this.chvol[channel].target}); }
     noteOff() {}
   }
   const levels = {'voice:0': 1, 'voice:1': .25};
@@ -116,6 +116,26 @@ test('oversized automatic scores stream independent voices and release the live 
   assert.equal(f.ticks.size, 0);
   assert.equal(mixer.getIsRunning(), false);
   assert.equal(f.attacks.at(-1).bus.target, undefined);
+});
+
+test('live score queues future notes once across a blocking engraving and disconnects them on pause', async () => {
+  const f = fixture();
+  await f.init(400);
+  await f.mixer.prime();
+  f.mixer.seek(395, 'seconds');
+  f.mixer.scheduleAhead(8);
+  assert.equal(f.attacks.length, 0);
+  f.mixer.start();
+  assert.equal(f.attacks.length, 0);
+  f.mixer.scheduleAhead(8);
+  f.mixer.scheduleAhead(8);
+  assert.deepEqual(f.attacks.map(a => [a.pitch, a.when]), [[60, 9], [64, 9]]);
+  f.ctx.currentTime += 5;
+  for (const tick of f.ticks) tick();
+  assert.equal(f.attacks.length, 2);
+  f.mixer.pause();
+  assert.ok(f.attacks.every(a => !a.bus.target));
+  f.mixer.release();
 });
 
 test('reserve swing uses the native ABCJS attacks and releases once, including pickups and tuplets', async()=>{
