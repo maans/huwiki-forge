@@ -20,7 +20,7 @@ exports.mount=function(parent,options){
  var initial=validMode(options.getEngineMode?options.getEngineMode():options.engineMode);
  selection.value=initial;
  engineRow.appendChild(selection);details.appendChild(engineRow);
- details.appendChild(node('p','huwabc-muted huwabc-engine-explanation','Offline: Prøv cached originallyd, derefter FluidSynth med lokal SF3 og til sidst indbygget TinySynth. Online: TinySynth vælges kun manuelt.'));
+ details.appendChild(node('p','huwabc-muted huwabc-engine-explanation','Store partiturer bruger den indbyggede TinySynth i automatisk tilstand. Offline kan afspilleren også bruge gemte samples eller en lokal SF3.'));
  var state=node('p','huwabc-muted huwabc-sound-state','Klar til afspilning.');state.setAttribute('role','status');details.appendChild(state);
  var diagnostic=node('details','huwabc-sound-diagnostic');diagnostic.appendChild(node('summary','','Tekniske oplysninger'));
  var report=node('pre','huwabc-sound-report');report.style.whiteSpace='pre-wrap';report.style.overflowWrap='anywhere';diagnostic.appendChild(report);details.appendChild(diagnostic);
