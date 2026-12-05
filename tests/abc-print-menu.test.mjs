@@ -29,3 +29,27 @@ test('PDF pages contain folios without technical notation, capo or TAB status',a
   'C · klingende noder · Noder: A · Klinger: A · Capo fra · Tab fra','',5);
  assert.deepEqual(drawn,['6']);
 });
+
+test('complete partitures share the repertoire surface without song-name exceptions',()=>{
+ for(const title of ['Alone Together','A newly imported score']){
+  assert.equal(exports.isPartitur({'abc-source':'X:1\nV:A name="A"\nV:B name="B"\nK:C\n[V:A] C4|\n[V:B] E4|'}),true);
+ }
+ assert.equal(exports.isPartitur({'abc-source':'X:1\nK:C\nC4|'}),false);
+ assert.equal(exports.isPartitur({'abc-ensemble-data':'score data'}),true);
+ assert.equal(exports.isPartitur({'abc-source':'X:1\n% [V:other]\nK:C\n"[V:quoted]" C4|'}),false);
+});
+test('a direct partiture delegates its lifecycle to one shared book',()=>{
+ let mounts=0,destroyed=0,refreshed=0,tree,options;
+ function Book(t,o){tree=t;options=o;this.domNodes=['book'];this.render=()=>mounts++;this.onDestroy=()=>destroyed++;this.refresh=()=>{refreshed++;return true;};}
+ const api={};runInNewContext(source,{exports:api,require:title=>title==='$:/core/modules/widgets/widget.js'?{widget:function(){}}:title==='$:/plugins/huwiki/repertoire/book-widget.js'?{'huwiki-repertoire-book':Book}:{}});
+ const prototype=api['huwiki-abc'].prototype;
+ const title='New orchestra score',fields={title,'abc-source':'X:1\nV:A\nV:B\nK:C\n[V:A] C4|\n[V:B] E4|'};
+ const widget={wiki:{getTiddler:()=>({fields})},document:{},title,children:[],domNodes:[],
+ _scoreView:{minimal:true,embedded:false,range:null,view:'minimal'},getVariable:name=>name==='currentTiddler'?title:'',
+ getAttribute:()=>'',computeAttributes:()=>({}),execute(){}};
+ prototype.render.call(widget,{},null);
+ assert.equal(mounts,1);assert.equal(widget.children.length,1);assert.deepEqual(widget.domNodes,['book']);
+ assert.equal(tree.attributes.piece.value,title);assert.equal(tree.attributes.role.value,'abc');assert.equal(options.parentWidget,widget);
+ assert.equal(prototype.refresh.call(widget,{[title]:{modified:true}}),true);assert.equal(refreshed,1);
+ prototype.onDestroy.call(widget);assert.equal(destroyed,1);assert.equal(widget.children.length,0);
+});

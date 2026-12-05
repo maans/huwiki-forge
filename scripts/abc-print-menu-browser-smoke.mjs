@@ -287,18 +287,36 @@ try{
 
  await publisher.getByRole('button',{name:'Luk',exact:true}).click();
 
- // Direct scores use the same auto-hidden toolbar, including their print icon.
+ // Existing and newly imported multi-part scores use the exact same shell.
+ await page.evaluate(()=>{$tw.wiki.addTiddler({title:'New shared score','music-template':'off','abc-source':'X:1\nT:New shared score\nM:4/4\nL:1/4\nV:A name="A"\nV:B name="B"\nK:C\n[V:A] C4|\n[V:B] E4|',text:'<$huwiki-abc/>'});});
+ const surfaceSignatures=[];
+ for(const title of ['I Left My Heart in San Francisco','Alone Together','New shared score']){
+  await page.evaluate(title=>{$tw.wiki.addTiddler({title:'$:/StoryList',list:[title]});},title);
+  const surface=page.locator('.huwrep-book');await surface.locator('.huwabc-page svg').first().waitFor();
+  assert.equal(await surface.count(),1,'One shared score surface');
+  assert.equal(await surface.locator('.huwrep-book').count(),0,'The shared reader never nests itself');
+  surfaceSignatures.push(await surface.locator('.huwrep-book-header').evaluate(n=>[...n.querySelectorAll(':scope>button,:scope>details>summary')].map(e=>[e.tagName,e.className,e.getAttribute('aria-label')])));
+  await surface.locator('.huwrep-session-settings>summary').click();
+  assert.equal(await surface.locator('.huwrep-save-pdf').isVisible(),true,'Same outer menu');
+  await surface.locator('.huwrep-session-settings>summary').click();
+  const toolbar=surface.locator('.huwabc-ensemble-toolbar');
+  await surface.locator('.huwabc-ensemble-controls.bb-controls-hidden').waitFor({state:'attached'});
+  await surface.getByRole('button',{name:'Vis betjening',exact:true}).click();
+  assert.equal(await surface.locator('.huwabc-ensemble-options-button').isVisible(),true,'Click reveals the shared tools');
+  await page.mouse.move(0,0);
+  await surface.locator('.huwabc-ensemble-controls.bb-controls-hidden').waitFor({state:'attached'});
+  await toolbar.hover({position:{x:10,y:15}});
+  assert.equal(await surface.locator('.huwabc-ensemble-controls').getAttribute('aria-hidden'),null,'Mouse reveals the same tools');
+ }
+ for(const signature of surfaceSignatures.slice(1))assert.deepEqual(signature,surfaceSignatures[0],'Existing and newly imported partitures use the same header actions');
  await page.evaluate(()=>{$tw.wiki.setText('Alone Together','abc-print-note-scale',undefined,'100');$tw.wiki.addTiddler({title:'$:/StoryList',list:['Alone Together']});});
- const direct=page.locator('.huwabc-standalone[data-huwabc-title="Alone Together"]');
- await direct.locator('.huwabc-page svg').first().waitFor();
- const directPrint=direct.locator('.huwabc-ensemble-print-score');
+ await page.locator('.huwrep-book .huwabc-page svg').first().waitFor();
+ const direct=page.locator('.huwrep-book');
+ const directPrint=direct.locator('.huwrep-print-score');
  for(const width of [540,1180]){
   await page.setViewportSize({width,height:850});
-  await direct.locator('.huwabc-ensemble-controls.bb-controls-hidden').waitFor({state:'attached'});
-  assert.equal(await directPrint.evaluate(n=>n.closest('[inert]')!==null),true,'Print hides with the other controls');
-  await direct.getByRole('button',{name:'Vis betjening',exact:true}).click();
   assert.equal(await directPrint.isVisible(),true);assert.equal(await directPrint.isEnabled(),true);
-  assert.equal(await directPrint.locator('svg').count(),1,'Every score uses the printer icon');
+  assert.equal(await directPrint.locator('svg').count(),1,'Same printer icon in the shared header');
  }
  await directPrint.click();dialog=page.locator('.huwabc-print-overlay');await dialog.getByRole('link',{name:'Gem PDF',exact:true}).waitFor();
  assert.equal(await dialog.getByRole('button',{name:'Udskriv',exact:true}).innerText(),'','Print preview uses only the printer icon');

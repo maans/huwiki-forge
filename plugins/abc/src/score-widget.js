@@ -96,6 +96,13 @@ function inputField(label,value,opts,callback){
 }
 // Avoid a second full set of SVGs and a second audio engine during the
 // native draft handoff. Repertoire has its own stateful handoff and must keep it.
+function isPartitur(fields){
+ if(!fields)return false;
+ if(fields['abc-ensemble-data'])return true;
+ var source=String(fields['abc-source']||'').replace(/%[^\n]*/g,'').replace(/"[^"]*"/g,''),voices=new Set(),m,pattern=/(?:^V:\s*|\[V:\s*)([^\s\]]+)/gm;
+ while((m=pattern.exec(source)))voices.add(m[1]);
+ return voices.size>1;
+}
 function prepareEditorHandoff(widget){
   if(!widget||!widget._standaloneView||!widget.host||!widget.host.isConnected||
      widget.host.closest('.huwrep-book'))return false;
@@ -140,9 +147,9 @@ ABCWidget.prototype.execute=function(){
   if(!this._viewAttributes['show-title'])this._scoreView.showTitle=true;
  }
 };
-ABCWidget.prototype.onDestroy=function(){if(this._reader){this._reader.destroy();this._reader=null;}if(this._floatingMixer){this._floatingMixer.destroy();this._floatingMixer=null;}if(this._instrumentViewControls){this._instrumentViewControls.destroy();this._instrumentViewControls=null;}if(this._pianoFollow){this._pianoFollow.destroy();this._pianoFollow=null;}if(this._pager){this._pager.destroy();this._pager=null;}this._refreshMusic=null;this._syncTempo=null;if(this._viewState){this._viewState.destroy();this._viewState=null;}if(this._minimalPlayer){this._minimalPlayer.destroy();this._minimalPlayer=null;}if(this._localeObserver){this._localeObserver.destroy();this._localeObserver=null;}if(this._accompControls){this._accompControls.destroy();this._accompControls=null;}if(this._unbindShortcut){this._unbindShortcut();this._unbindShortcut=null;}if(this._floatingPiano){this._floatingPiano.destroy();this._floatingPiano=null;}this._renderToken++;if(this._audioController){this._audioController._disposed=true;playback.unregister(this._audioController);this._audioController.destroy();this._audioController=null;}};
+ABCWidget.prototype.onDestroy=function(){if(this._pieceReader){this._pieceReader.onDestroy();this._pieceReader=null;this.children=[];}if(this._reader){this._reader.destroy();this._reader=null;}if(this._floatingMixer){this._floatingMixer.destroy();this._floatingMixer=null;}if(this._instrumentViewControls){this._instrumentViewControls.destroy();this._instrumentViewControls=null;}if(this._pianoFollow){this._pianoFollow.destroy();this._pianoFollow=null;}if(this._pager){this._pager.destroy();this._pager=null;}this._refreshMusic=null;this._syncTempo=null;if(this._viewState){this._viewState.destroy();this._viewState=null;}if(this._minimalPlayer){this._minimalPlayer.destroy();this._minimalPlayer=null;}if(this._localeObserver){this._localeObserver.destroy();this._localeObserver=null;}if(this._accompControls){this._accompControls.destroy();this._accompControls=null;}if(this._unbindShortcut){this._unbindShortcut();this._unbindShortcut=null;}if(this._floatingPiano){this._floatingPiano.destroy();this._floatingPiano=null;}this._renderToken++;if(this._audioController){this._audioController._disposed=true;playback.unregister(this._audioController);this._audioController.destroy();this._audioController=null;}};
 ABCWidget.prototype.render=function(parent,nextSibling){
-  if(this._audioController||this._minimalPlayer)this.onDestroy();
+  if(this._pieceReader||this._audioController||this._minimalPlayer)this.onDestroy();
   this.parentDomNode=parent;this.computeAttributes();this.execute();
   if(!this._instrumentView){var written=this.getVariable('huwabc-notation-settings','');if(written)try{this._instrumentView=InstrumentView.create(JSON.parse(written));}catch(ignore){}}
   var agreement=this.getVariable('huwabc-repertoire-agreement','');
@@ -153,6 +160,20 @@ ABCWidget.prototype.render=function(parent,nextSibling){
     var exported=this.document.createElement('section');exported.setAttribute('class','huwabc-static-score');
     exported.innerHTML=this._viewError?'<p class="huwabc-error">'+$tw.utils.htmlEncode(this._viewError.message)+'</p>':publisher.frame(this.wiki,this.title,Object.assign({},this._viewAttributes,{view:this._scoreView.view,audio:this._scoreView.audio,'show-title':this._scoreView.showTitle}))+'<script>'+publisher.frameSupport()+'</'+'script>';
     parent.insertBefore(exported,nextSibling);this.domNodes.push(exported);return;
+  }
+  // Complete scores share Repertoire's reader shell. Embedded scores and
+  // excerpts stay inside their owner's surface, so this cannot nest readers.
+  var scoreTiddler=this.wiki.getTiddler(this.title),current=this.getVariable('currentTiddler',''),story=this.getVariable('storyTiddler','');
+  var partitur=scoreTiddler&&isPartitur(scoreTiddler.fields);
+  var usePieceReader=partitur&&!this._printContext&&!scoreTiddler.fields['draft.of']&&!this._viewError&&!this._scoreView.range&&!this._scoreView.embedded&&
+    this.getAttribute('preview','')!=='yes'&&this.title===current&&(!story||story===this.title)&&
+    !['follow','chords'].includes(this._scoreView.view);
+  if(usePieceReader){
+    var Book;try{Book=require('$:/plugins/huwiki/repertoire/book-widget.js')['huwiki-repertoire-book'];}catch(ignore){}
+    if(Book){
+      this._pieceReader=new Book({type:'huwiki-repertoire-book',attributes:{piece:{type:'string',value:this.title},role:{type:'string',value:'abc'}}},{wiki:this.wiki,parentWidget:this,document:this.document});
+      this.children=[this._pieceReader];this._pieceReader.render(parent,nextSibling);this.domNodes=this._pieceReader.domNodes;return;
+    }
   }
   var host=el("section","huwabc-score"+(this._scoreView.minimal?" huwabc-minimal":"")+(this._standaloneView?" huwabc-standalone":" huwabc-example")+(this.wiki.getTiddler(this.title)&&this.wiki.getTiddler(this.title).fields["abc-font"]==="petaluma"?" huwabc-jazz-font":""));
   host.setAttribute("data-huwabc-title",this.title);
@@ -747,6 +768,7 @@ ABCWidget.prototype.drawMinimal=function(tiddler,source,renderToken){
 };
 ABCWidget.prototype.refresh=function(changes){
   var attrs=this.computeAttributes(),attributeChanged=Object.keys(attrs).length>0;
+  if(this._pieceReader){if(attributeChanged||changes['$:/language']){this.onDestroy();this.refreshSelf();return true;}return this._pieceReader.refresh(changes);}
   if(this._viewState)this._viewState.refresh(changes);
   if(attributeChanged||changes['$:/language']){this.refreshSelf();return true;}
   var current=this.wiki.getTiddler(this.title),before=this._renderFields;
@@ -773,5 +795,6 @@ ABCWidget.prototype.refresh=function(changes){
 };
 exports["huwiki-abc"]=ABCWidget;
 exports.prepareEditorHandoff=prepareEditorHandoff;
+exports.isPartitur=isPartitur;
 })();
 
