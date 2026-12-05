@@ -46,14 +46,42 @@ function prepareCustom(){if(viewParts&&!isPracticing())picked=new Set(viewParts.
 customize.onclick=()=>{prepareCustom();picker.open=true;selection.value=baseSelection='custom';if(isPracticing()){practiceMode.value='custom';changedSelection();}picker.scrollIntoView({block:'nearest'});};
 function isPracticing(){return practiceMode.value!=='normal';}
 function ordered(parts){return storage?.grouping?.order?storage.grouping.order(parts):parts;}
-const viewState=M?.visibility?.create();
+const selectionStore=storage?.scoreSelection;
+const previousView=selectionStore?.read?.(mixerWiki,mixerTitle);
+const viewState=M?.visibility?.create(previousView?.modes);
+if(previousView){
+ const ids=new Set(score.parts.map(p=>p.id));
+ const base=previousView.chosen||previousView.baseVoiceIds||previousView.voiceIds;
+ const retained=base.filter(id=>ids.has(id));
+ if(retained.length||!base.length)picked=new Set(retained);
+ baseSelection=[...selection.options].some(o=>o.value===previousView.selection)?previousView.selection:'custom';
+ mode.value=previousView.scoreMode;
+ rhythmOverride=typeof previousView.rhythmOverride==='boolean'?previousView.rhythmOverride:null;
+ if(previousView.practice&&ids.has(previousView.practice.own)&&[...practiceMode.options].some(o=>o.value===previousView.practice.mode)){
+  practiceMode.value=previousView.practice.mode;
+  ownPart.value=previousView.practice.own;
+  practiceRhythm=previousView.practice.rhythm;
+  previousMode=previousView.practice.previousMode;
+  wasPracticing=true;
+ }
+}
+function rememberSelection(){
+ if(!selectionStore?.save)return;
+ const modes=viewState?.modes||{};
+ const voiceIds=selectedParts().map(p=>p.id);
+ const practice=isPracticing()?{mode:practiceMode.value,own:ownPart.value,rhythm:practiceRhythm,previousMode}:null;
+ const full=voiceIds.length===score.parts.length&&!Object.keys(modes).length&&baseSelection==='all'&&!practice&&mode.value==='concert';
+ selectionStore.save(mixerWiki,mixerTitle,full?null:{
+  voiceIds,scoreMode:mode.value,modes,baseVoiceIds:practice?[ownPart.value]:[...picked],
+  selection:baseSelection,chosen:[...picked],rhythmOverride,practice
+ });
+}
 let viewParts=null,viewGroups=[];
 function updateViewGroups(){
  if(!viewState)return;
  viewGroups=namedGroups();
  if(!viewGroups.length&&!storage?.grouping?.hasSaved?.()){
-  const labels={saxes:'Saxofoner',trumpets:'Trompeter',trombones:'Basuner',rhythm:'Rytmegruppe'};
-  viewGroups=Object.entries(labels).map(([section,name])=>({id:section,name,ids:E.select(score,section).map(part=>part.id)})).filter(group=>group.ids.length);
+  viewGroups=M.visibility.ensembleGroups(score.parts);
  }
  viewState.reconcile(score.parts,viewGroups);
  updateViewParts();
@@ -74,6 +102,7 @@ function cycleScoreView(key){
  const anchor=Number(host.dataset.playingMeasure)||Number(host.dataset.from)||1;
  viewState.cycle(key);
  updateViewParts();
+ rememberSelection();
  page=Math.floor((anchor-1)/barCount());
  draw(true);
  mixer?.refreshScoreView();
@@ -104,7 +133,7 @@ function syncPicker(){const practicing=isPracticing(),custom=practiceMode.value=
 function changePractice(){if(mixer){mixer.stopVideo();mixer.selectTab('voices');}if(isPracticing()&&!wasPracticing){previousMode=mode.value;practiceRhythm=true;}if(isPracticing()){mode.value='written';practiceMix={...practiceMix,metronome:practiceMode.value==='own',droneEnabled:false,backingModes:{}};for(const id of Object.keys(practiceLevels))practiceLevels[id].mode='normal';if(practiceMode.value==='custom')picker.open=true;}else if(wasPracticing)mode.value=previousMode;wasPracticing=isPracticing();changedSelection();}
 practiceMode.onchange=changePractice;ownPart.onchange=()=>{if(isPracticing())changePractice();};
 practiceMetro.onchange=()=>{practiceMix={...practiceMix,metronome:practiceMetro.value==='on',backingModes:{...practiceMix.backingModes,metronome:practiceMetro.value==='on'?'normal':'mute'}};if(player?.setVolumes)player.setVolumes();syncMixer();syncPicker();};
-function changedSelection(){viewState?.reset();viewParts=null;const anchor=Number(host.dataset.from)||1;page=Math.floor((anchor-1)/barCount());draw();}
+function changedSelection(){viewState?.reset();viewParts=null;rememberSelection();const anchor=Number(host.dataset.from)||1;page=Math.floor((anchor-1)/barCount());draw();}
 const editor=el('section');editor.className='bb-editor';editor.hidden=true;const editorTitle=el('h3','Rediger viste stemmer',editor);el('p','Ret ABC-noder, pauser, rytmer og buer for de valgte stemmer. Feltet indeholder alle 68 takter; forhåndsvisningen viser den side, du åbnede. Bevar overskrifter, formmærker, dynamik, becifringer og udførelsestegn. Brug Kontroller og vis før Gem.',editor);const code=el('textarea','',editor);code.setAttribute('aria-label','ABC for de valgte stemmer');code.spellcheck=false;const editorTools=el('div','',editor);editorTools.className='bb-tools';const previewButton=el('button','Kontroller og vis',editorTools),saveEdit=el('button','Gem rettelser i partituret',editorTools),cancelEdit=el('button','Annuller',editorTools),draftDownload=el('button','Hent ABC-kladde',editorTools),editStatus=el('p','',editor),editPreview=el('div','',editor);editStatus.setAttribute('aria-live','polite');let editConfig=null,editBaseline='',draftResult=null;
 const revisionTools=el('div');revisionTools.className='bb-tools';const undoEdit=el('button','Fortryd seneste rettelse',revisionTools),exportEdits=el('button','Hent rettelser som fil',revisionTools),importEdits=el('button','Indlæs rettelser',revisionTools),editFile=el('input','',revisionTools);editFile.type='file';editFile.accept='.json';editFile.hidden=true;const revisionInfo=el('p');revisionInfo.className='bb-meta';
 function downloadText(text,name,type='text/plain'){const url=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'})),a=el('a');a.href=url;a.download=name;a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -214,7 +243,12 @@ function ensureMixer(){if(mixer){syncMixer();return mixer;}if(!mixerWiki.getTidd
 }});const info=el('p','Akkompagnement følger de valgte rytmestemmer. Bas er altid den skrevne basstemme. Akkorder og pedalbasanvisninger følger klaverstemmen. YouTube er en selvstændig optagelse uden Music Minus One og følger ikke partiturets taktvalg eller cursor.',mixer.element);info.style.cssText='font-size:11px;padding:4px 10px;margin:0';if(storage?.compact)info.remove();labelMixerVoices();return mixer;}
 function config(){const n=barCount(),chosen=selectedParts(),withRhythm=chosen.some(p=>p.section!=='rhythm')&&chosen.some(p=>p.section==='rhythm');return {selection:chosen.map(p=>p.id),withRhythm,cPasses:Number(cPasses.value),mode:mode.value,from:page*n+1,to:Math.min(68,(page+1)*n),barsPerLine:Math.min(barsPerPage(),barsPerSystem)};}
 function fileAction(kind,printContext){
- if(!storage?.fileAction||!selectedParts().length)return false;
+ if(!storage?.fileAction)return false;
+ if(!selectedParts().length){
+  if(kind!=='print')return false;
+  host.ownerDocument.defaultView.alert('Ingen synlige stemmer i '+mixerTitle+'.');
+  return true;
+ }
  const c=config();
  storage.fileAction(kind,E.generate(score,{...c,from:1,to:68}),{...getMixConfig(),printContext,notationMode:c.mode,printLinesPerPage:Math.ceil(barsPerPage()/c.barsPerLine),voiceSettings:Object.fromEntries(selectedParts().map((p,i)=>[i,activeLevels()[p.id]||defaultVoice(p.id)]))},score,selectedParts().map(p=>p.id));
  return true;
@@ -274,7 +308,7 @@ function draw(keepAudio){const heldViewport={y:window.scrollY,top:host.scrollTop
 }const {source,tune}=renderPages(c);renderedFrom=c.from;lastCursorKey='';cursorLine=null;host.dataset.from=c.from;host.dataset.to=c.to;host.dataset.voices=E.select(score,c.selection).map(p=>p.id).join(',');host.dataset.mode=c.mode;host.dataset.withRhythm=String(c.withRhythm);host.dataset.style=style.value;status.textContent=(pageView==='flow'?'Rullende linje':(visiblePageCount()>1?'Sider ':'Side ')+nav.options[nav.selectedIndex].textContent)+' · takt '+c.from+'–'+c.to+' · '+E.select(score,c.selection).length+' stemmer';
  const chart=E.harmonyChart(score);for(let m=c.from;m<=c.to;m++){let n=el('div','Takt '+m,harmony);n.className='bb-chord';const cs=chart.measures[m-1].chords;el('div',cs.length?cs.map(v=>v.name+' (slag '+(v.beat+1)+')').join(' · '):'—',n);}
  refreshPlayback();compactPlayLabel();if(keepAudio!==true)syncMixer();if(keepAudio===true){host.scrollTop=heldViewport.top;window.scrollTo({top:heldViewport.y,behavior:'instant'});if(pageView==='flow')notes.scrollLeft=heldViewport.left;}return {source,tune};}
-form.onchange=()=>{page=Math.floor((Number(form.value)-1)/barCount());draw();};selection.onchange=()=>{baseSelection=selection.value;if(selection.value!=='custom'){const group=namedGroups().find(g=>g.id===selection.value);picked=new Set(group?group.ids:E.select(score,selection.value).map(p=>p.id));if(rhythmOverride!==null)for(const p of E.select(score,'rhythm'))if(rhythmOverride)picked.add(p.id);else picked.delete(p.id);}else picker.open=true;changedSelection();};cPasses.onchange=draw;rhythm.onchange=()=>{if(isPracticing()&&practiceMode.value!=='custom'){practiceRhythm=rhythm.value==='on';changedSelection();return;}rhythmOverride=rhythm.value==='on';for(const p of E.select(score,'rhythm'))if(rhythmOverride)picked.add(p.id);else picked.delete(p.id);changedSelection();};style.onchange=draw;mode.onchange=draw;bars.onchange=()=>{page=0;draw();};nav.onchange=()=>{page=Number(nav.value);draw();};prev.onclick=()=>{page--;draw();};next.onclick=()=>{page++;draw();};stop.onclick=()=>{if(mixer)mixer.stopVideo();halt();status.textContent='Afspilning stoppet.';refreshPlayback();compactPlayLabel();};
+form.onchange=()=>{page=Math.floor((Number(form.value)-1)/barCount());draw();};selection.onchange=()=>{baseSelection=selection.value;if(selection.value!=='custom'){const group=namedGroups().find(g=>g.id===selection.value);picked=new Set(group?group.ids:E.select(score,selection.value).map(p=>p.id));if(rhythmOverride!==null)for(const p of E.select(score,'rhythm'))if(rhythmOverride)picked.add(p.id);else picked.delete(p.id);}else picker.open=true;changedSelection();};cPasses.onchange=draw;rhythm.onchange=()=>{if(isPracticing()&&practiceMode.value!=='custom'){practiceRhythm=rhythm.value==='on';changedSelection();return;}rhythmOverride=rhythm.value==='on';for(const p of E.select(score,'rhythm'))if(rhythmOverride)picked.add(p.id);else picked.delete(p.id);changedSelection();};style.onchange=draw;mode.onchange=()=>{rememberSelection();draw();};bars.onchange=()=>{page=0;draw();};nav.onchange=()=>{page=Number(nav.value);draw();};prev.onclick=()=>{page--;draw();};next.onclick=()=>{page++;draw();};stop.onclick=()=>{if(mixer)mixer.stopVideo();halt();status.textContent='Afspilning stoppet.';refreshPlayback();compactPlayLabel();};
 async function startPlayback(){resumeFollowing();if(storage?.beforePlay)storage.beforePlay();halt();const ticket=audioGeneration;play.disabled=true;host.dataset.audioState='loading';if(mixer)mixer.updatePreparing(true);status.textContent='Indlæser instrumentlyde og dynamik…';try{const c=playbackConfig(),ctx=A.synth.activeAudioContext()||new (window.AudioContext||window.webkitAudioContext)();A.synth.registerAudioContext(ctx);await ctx.resume();const selected=E.select(score,c.selection),plan=E.performancePlan(c.from,c.to,c.cPasses),secPerBar=240/score.tempo,unique=[...new Map(plan.map(s=>[s.from+':'+s.to,s])).values()],scale=1/Math.sqrt(Math.max(1,selected.length));
  const cleanSource=source=>source.replace(/!(?:slide|mordent|trem3|glissando\(|glissando\))!/g,'').replace(/!(?:ppp|pp|p|mp|mf|f|ff|fff|<\(|<\)|>\(|>\))!/g,'');
  async function render(sequence,fade){const synth=new A.synth.CreateSynth();const loaded=await synth.init({audioContext:ctx,millisecondsPerMeasure:240000/score.tempo,sequence,options:{chordsOff:true,soundFontUrl:'https://paulrosen.github.io/midi-js-soundfonts/FluidR3_GM/',fadeLength:fade}});if(loaded?.error?.length)throw Error('En instrumentlyd kunne ikke indlæses. Prøv igen.');if(ticket!==audioGeneration)return null;await synth.prime();return synth.getAudioBuffer();}
@@ -460,7 +494,7 @@ function compactLayout(){
  if(common)common.finish();else{for(const child of [...controls.children])if(child!==quickControls)quickControls.append(child);quickControls.append(pageTools);controls.append(optionsButton);}
  host.append(toolbar,performanceInfo,editor,notes,status,harmonyDetails,audioEl);
  disposeToolbar=common?storage.controls.bind(host,controls,options,optionsButton):setupToolbar(controls,options,optionsButton);
- mode.onchange=()=>draw(host.dataset.audioState==='playing');bars.onchange=()=>{const from=Number(host.dataset.from)||1;page=Math.floor((from-1)/barCount());draw(host.dataset.audioState==='playing');};form.onchange=()=>{suspendFollowing();page=Math.floor((Number(form.value)-1)/barCount());draw(host.dataset.audioState==='playing');};
+ mode.onchange=()=>{rememberSelection();draw(host.dataset.audioState==='playing');};bars.onchange=()=>{const from=Number(host.dataset.from)||1;page=Math.floor((from-1)/barCount());draw(host.dataset.audioState==='playing');};form.onchange=()=>{suspendFollowing();page=Math.floor((Number(form.value)-1)/barCount());draw(host.dataset.audioState==='playing');};
  nav.onchange=()=>{suspendFollowing();page=Number(nav.value);draw(host.dataset.audioState==='playing');};prev.onclick=()=>{suspendFollowing();page--;draw(host.dataset.audioState==='playing');};next.onclick=()=>{suspendFollowing();page++;draw(host.dataset.audioState==='playing');};
  const scoreFrame=host.closest('.huwabc-score');if(scoreFrame)scoreFrame.classList.add('huwabc-ensemble-frame');
  performanceInfo.classList.add('huwabc-ensemble-plan');

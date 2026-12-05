@@ -5,6 +5,26 @@ module-type: library
 \*/
 'use strict';
 
+// An ensemble without a custom grouping uses the same section names in its
+// structured reader, ordinary ABC reader and embedded excerpts.
+exports.ensembleGroups = function(parts) {
+ var labels = {saxes:'Saxofoner', trumpets:'Trompeter', trombones:'Basuner', rhythm:'Rytmegruppe'};
+ return Object.keys(labels).map(function(section) {
+  return {id:section, name:labels[section], ids:parts.filter(function(part) {
+   return part.section === section;
+  }).map(function(part) { return part.id; })};
+ }).filter(function(group) { return group.ids.length; });
+};
+
+exports.nativeGroups = function(wiki, fields) {
+ if (!fields['abc-ensemble-data'] || fields['abc-staff-groups']) return null;
+ try {
+  var data = fields['abc-ensemble-data-inline'] || wiki.getTiddlerText(fields['abc-ensemble-data'], '');
+  var score = JSON.parse(data);
+  return score && Array.isArray(score.parts) ? exports.ensembleGroups(score.parts) : null;
+ } catch (ignore) { return null; }
+};
+
 // Keys identify written parts, including all staves of a multi-staff instrument.
 // The audible mix and the reader's underlying part selection remain independent.
 exports.create = function(saved) {

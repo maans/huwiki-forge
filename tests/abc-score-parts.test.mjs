@@ -76,7 +76,9 @@ test('Embedded score eyes keep excerpt bars, grand staves and original group nam
  const load=(name,exports,dependencies={})=>runInNewContext(readFileSync(new URL('src/'+name,root),'utf8'),{exports,require:id=>dependencies[id.split('/').at(-1)]});
  const state={},embedded={};
  load('mixer-visibility.js',state);
- load('embedded-score-view.js',embedded,{'staff-groups.js':G,'score-parts.js':P,'mixer-visibility.js':state});
+ let stored=null;
+ const memory={read:()=>stored,save:(wiki,title,value)=>{assert.equal(title,'Noder');stored=JSON.parse(JSON.stringify(value));}};
+ load('embedded-score-view.js',embedded,{'staff-groups.js':G,'score-parts.js':P,'mixer-visibility.js':state,'print-selection.js':memory});
  const raw='X:1\nM:4/4\nL:1/4\n%%score [ S ] [ { R | L } B ]\nV:S name="Sax"\nV:R name="Klaver"\nV:L clef=bass\nV:B name="Bas" clef=bass\nK:C\n[V:S]C4|D4|E4|\n[V:R]G4|A4|B4|\n[V:L]C,4|D,4|E,4|\n[V:B]C,,4|D,,4|E,,4|';
  const fields={title:'Noder','abc-staff-groups':JSON.stringify({version:1,groups:{Trio:{bracket:true}},order:['Trio'],assignments:{S:'',R:'Trio',B:'Trio'}})};
  const packed=JSON.parse(plugin.text).tiddlers;
@@ -94,4 +96,32 @@ test('Embedded score eyes keep excerpt bars, grand staves and original group nam
   const first=adapter.getScoreView().parts[0];assert.equal(first.visible,false);
   adapter.cycle(key);assert.equal(adapter.cycle(key),null,'normal restores the original excerpt');
  }
+ const savedView=embedded.create(raw,selectedBars,fields,{},'Noder');
+ savedView.cycle('part:R');
+ assert.deepEqual(stored.voiceIds,['R','L'],'store both original piano staff IDs, not excerpt voice numbers');
+ assert.equal(stored.scoreMode,'concert');
+ const reopened=embedded.create(raw,selectedBars,fields,{},'Noder');
+ assert.deepEqual(Array.from(G.voiceOrder(reopened.projection().source)),['huw1','huw2']);
+ reopened.cycle('part:R');
+ assert.deepEqual(stored.voiceIds,['S','B']);
+ reopened.cycle('part:R');assert.equal(stored,null);
+});
+
+test('embedded ensemble uses the same default section names as its full reader until the score has custom groups',()=>{
+ const load=(name,exports,dependencies={})=>runInNewContext(readFileSync(new URL('src/'+name,root),'utf8'),{exports,require:id=>dependencies[id.split('/').at(-1)]});
+ const state={},embedded={};
+ const saved={modes:{'group:Trompeter':'hidden'},scoreMode:'concert',voiceIds:['AS1'],baseVoiceIds:['AS1','TP1','TP2']};
+ load('mixer-visibility.js',state);
+ load('embedded-score-view.js',embedded,{'staff-groups.js':G,'score-parts.js':P,'mixer-visibility.js':state,'print-selection.js':{read:()=>saved,save(){}}});
+ const raw='X:1\nM:4/4\nL:1/4\n%%score [ AS1 ] [ TP1 | TP2 ]\nV:AS1 name="Alto"\nV:TP1 name="Trumpet 1"\nV:TP2 name="Trumpet 2"\nK:C\n[V:AS1] C4|\n[V:TP1] E4|\n[V:TP2] G4|';
+ const fields={'abc-ensemble-data':'model'};
+ const wiki={getTiddlerText:()=>JSON.stringify({parts:[{id:'AS1',section:'saxes'},{id:'TP1',section:'trumpets'},{id:'TP2',section:'trumpets'}]})};
+ const view=embedded.create(raw,raw,fields,wiki,'Band');
+ assert.deepEqual(Array.from(G.voiceOrder(view.projection().source)),['AS1']);
+ assert.deepEqual(Array.from(view.getScoreView().groups,g=>g.label),['Saxofoner','Trompeter']);
+ assert.equal(view.cycle('group:Trompeter'),null);
+ fields['abc-staff-groups']=JSON.stringify({version:1,groups:{Blæsere:{bracket:true}},order:['Blæsere'],assignments:{AS1:'',TP1:'Blæsere',TP2:'Blæsere'}});
+ const custom=embedded.create(raw,raw,fields,wiki,'Band');
+ assert.deepEqual(Array.from(custom.getScoreView().groups,g=>g.label),['Blæsere']);
+ assert.equal(custom.projection(),null);
 });

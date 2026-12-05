@@ -267,8 +267,12 @@ ABCWidget.prototype.draw=function(){
   var visual=null,ABC=null,controller=null,activeNotes=[],cursorLine=null,cueDataReady=false,fullMiniMixer=null,preparing=false;
   var audioTune=null,scoreViewAdapter=null,scoreProjection=null,viewTimeline=null,lastSoundEvent=null,longestRenderMs=0;
   function fullScoreView(){
-    if(!scoreViewAdapter)scoreViewAdapter=require('$:/plugins/huwiki/abc/embedded-score-view.js').create(working,working,t.fields);
+    if(!scoreViewAdapter)scoreViewAdapter=require('$:/plugins/huwiki/abc/embedded-score-view.js').create(working,working,t.fields,self.wiki,self.title);
     return scoreViewAdapter;
+  }
+  function restoreFullView(){
+    if(self.getAttribute('preview')==='yes'||!require('$:/plugins/huwiki/abc/print-selection.js').read(self.wiki,self.title))return;
+    var adapter=fullScoreView();scoreProjection=adapter&&adapter.projection();
   }
   function visibleEvent(milliseconds){return viewTimeline?viewTimeline(milliseconds,controller&&controller.currentTempo||undefined):null;}
   function projectFullScore(){
@@ -581,7 +585,7 @@ ABCWidget.prototype.draw=function(){
     var oldSource=working,oldGrouping=t.fields['abc-staff-groups'];
     t=current;var raw=tools.getSource(self.wiki,self.title);
     working=ABC&&!self.editing&&self._repertoireScore?self._repertoireScore(ABC,raw):raw;
-    if(oldSource!==working||oldGrouping!==t.fields['abc-staff-groups']){scoreViewAdapter=null;scoreProjection=null;}
+    if(oldSource!==working||oldGrouping!==t.fields['abc-staff-groups']){scoreViewAdapter=null;scoreProjection=null;restoreFullView();}
     if(pianoFollow&&ABC)pianoFollow.setSource(ABC,working);if(abcText.value!==working)abcText.value=working;
     // These setters keep the actual inputs and their focus in the DOM.
     if(plan.source||plan.audio||plan.live)accompControls.update(t.fields);
@@ -696,13 +700,23 @@ ABCWidget.prototype.draw=function(){
     var current=self.editing ? self.draft : tools.getSource(self.wiki,self.title);
     if(self.getAttribute('preview')==='yes'){
      var scoreMode=self.getVariable('huwabc-score-mode','concert');
-     current=t.fields['abc-ensemble-data']?require('$:/plugins/huwiki/abc/ensemble.js').printSource(ABC,self.wiki,t,current,scoreMode):require('$:/plugins/huwiki/abc/score-parts.js').notation(ABC,current,scoreMode);
+     var printVoices=self.getVariable('huwabc-print-voices','');
+     var voiceIds=printVoices?JSON.parse(printVoices):null;
+     if(voiceIds&&(!Array.isArray(voiceIds)||!voiceIds.length))throw Error('Der er ingen viste stemmer at udskrive.');
+     if(t.fields['abc-ensemble-data']){
+      current=require('$:/plugins/huwiki/abc/ensemble.js').printSource(ABC,self.wiki,t,current,scoreMode,voiceIds);
+     }else{
+      var parts=require('$:/plugins/huwiki/abc/score-parts.js');
+      current=parts.notation(ABC,voiceIds?parts.select(current,voiceIds):current,scoreMode);
+     }
     }
     working=!self.editing&&self._repertoireScore?self._repertoireScore(ABC,current):current;
     abcText.value=working;
     if(pianoFollow)pianoFollow.setSource(ABC,working);
     transposeControls.sync();
     audioTune=visual=drawScore(working,score);
+    restoreFullView();
+    if(scoreProjection)projectFullScore();
     if(!ABC.synth || !ABC.synth.supportsAudio || !ABC.synth.supportsAudio()){
       audioControls.textContent="Lydafspilning er ikke tilgængelig i denne browser.";
       audio.classList.add("huwabc-player-unavailable");return;
@@ -788,7 +802,7 @@ ABCWidget.prototype.drawMinimal=function(tiddler,source,renderToken){
   }
   var viewTools=null;
   if(view.audio&&view.view!=='chords'&&view.view!=='follow'&&!(host.closest&&host.closest('.huwrep-audio-only'))){
-   viewTools=require('$:/plugins/huwiki/abc/embedded-score-view.js').create(tools.getSource(self.wiki,self.title),displayed,prepared.fields);
+   viewTools=require('$:/plugins/huwiki/abc/embedded-score-view.js').create(tools.getSource(self.wiki,self.title),displayed,prepared.fields,self.wiki,self.title);
   }
   self._minimalPlayer=MinimalPlayer.mount(body,{instrumentView:self._instrumentView||InstrumentView,ABC:ABC,source:displayed,fields:prepared.fields,wiki:self.wiki,audio:view.audio,showTitle:view.showTitle,
    getScoreView:viewTools&&viewTools.getScoreView,cycleScoreView:viewTools&&function(key){self._minimalPlayer.setScoreView(viewTools.cycle(key));},
@@ -796,6 +810,8 @@ ABCWidget.prototype.drawMinimal=function(tiddler,source,renderToken){
    sidebarMixer:self._standaloneView,mixerButton:self._standaloneView||view.mixer||!!host.closest(".huwrep-book"),mixerTitle:self.title,
    onMixerChange:function(next){var saved=self.wiki.getTiddler(self.title);if(saved)self.wiki.addTiddler(new $tw.Tiddler(saved,{'abc-accompaniment':JSON.stringify(accompaniment.clean(next))}));},
    isCurrent:function(){return host.isConnected&&renderToken===self._renderToken;}});
+  var projection=viewTools&&viewTools.projection();
+  if(projection)self._minimalPlayer.setScoreView(projection);
   self._updateMixer=function(fields){if(self._minimalPlayer)self._minimalPlayer.updateConfig(Object.assign(accompaniment.read(fields),view.range?{repeatCounts:{}}:{}));};
   self._refreshMusic=function(current,plan){
     if(!self._minimalPlayer)return;

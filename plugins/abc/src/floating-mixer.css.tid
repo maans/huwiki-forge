@@ -117,4 +117,8 @@ body:has(.tc-show-sidebar-btn) .huwabc-mini-mixer:not(.huwabc-mini-mixer--floati
 .huwabc-mini-mixer-content{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
 .huwabc-mini-mixer-tabs{flex:0 0 auto}
 .huwabc-mini-mixer-content > :is(.huwabc-mini-mixer-list,.huwabc-mini-mixer-chordlist,.huwabc-mini-mixer-youtube){flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:auto}
-.huwabc-mini-mixer-content > :is(.huwabc-mini-mixer-room,.huwabc-mini-mixer-info){flex:0 0 auto}
+.huwabc-mini-mixer-content > :is(.huwabc-mini-mixer-reverb,.huwabc-mini-mixer-info){flex:0 0 auto}
+.huwabc-mini-mixer .huwabc-mini-mixer-reverb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;margin:0;padding:2px 7px;border-top:1px solid #c7d9cd;font-size:12px;line-height:1.2;white-space:nowrap}
+.huwabc-mini-mixer .huwabc-mini-mixer-reverb[hidden]{display:none}
+.huwabc-mini-mixer-reverb input.huwabc-mini-mixer-slider{box-sizing:border-box;width:100%;min-width:0;height:24px;padding:0;border:0}
+.huwabc-mini-mixer-reverb output{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}

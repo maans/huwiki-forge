@@ -133,8 +133,6 @@ module-type: library
     roomSlider.setAttribute('aria-label',roomLabel);
     var roomValue=node('output','huwabc-mini-mixer-output');
     roomRow.appendChild(roomSlider);roomRow.appendChild(roomValue);content.appendChild(roomRow);
-    roomRow.style.cssText='display:flex;align-items:center;gap:.6em;padding:.45em .65em;border-top:1px solid #ccc';
-    roomSlider.style.cssText='flex:1;min-width:0';
     roomSlider.addEventListener('input',function(){changeBacking('reverb',Number(roomSlider.value),false);});
     roomSlider.addEventListener('change',function(){changeBacking('reverb',Number(roomSlider.value),true);});
     var info = node('div','huwabc-mini-mixer-info');content.appendChild(info);
@@ -686,7 +684,7 @@ module-type: library
       selectedTab=nextTab;
       var backing=selectedTab==='accompaniment',chords=selectedTab==='chords',video=selectedTab==='youtube';
       list.hidden=backing||chords||video;backingList.hidden=!backing;chordList.hidden=!chords;youtubeList.hidden=!video;
-      roomRow.hidden=video||!!options.videoOnly;roomRow.style.display=video||options.videoOnly?'none':'flex';play.hidden=false;play.disabled=video?!MiniYoutube.video(wiki,musicTitle).id:!!options.videoOnly;
+      roomRow.hidden=video||!!options.videoOnly;play.hidden=false;play.disabled=video?!MiniYoutube.video(wiki,musicTitle).id:!!options.videoOnly;
       tabs.forEach(function(tab,index){
         var active=selectedTab===tabNames[index];
         tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;

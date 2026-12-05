@@ -49,8 +49,12 @@ function open(wiki,setlistTitle,widget,options){
   var source=scores&&!site?printSource(wiki,setlistTitle,id):null;
   if(source&&source.format==='abc'){
    source.notation=Object.assign({id:instrument&&instrument.current?instrument.current().id:current.id,capo:null,tab:null,transpose:0},model.notationSettings(wiki,setlistTitle,id));
-   if(options.instrumentId&&options.instrumentId!=='current')source.notation.id=instrumentId==='written'?'c':instrumentId;
-   source.notation.scoreMode=options.instrumentId==='written'?'written':'concert';
+   // An explicit publication choice applies to every tune. With "current",
+   // the Publisher can use each score's remembered concert or written view.
+   if(options.instrumentId&&options.instrumentId!=='current'){
+    source.notation.id=instrumentId==='written'?'c':instrumentId;
+    source.notation.scoreMode=instrumentId==='written'?'written':'concert';
+   }
   }
   return {number:index+1,title:title,shortTitle:shortTitle(title,orchName),agreement:model.effective(wiki,setlistTitle,id),source:source};
  });

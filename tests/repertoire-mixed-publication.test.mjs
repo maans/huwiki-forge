@@ -81,8 +81,8 @@ test('set PDF follows each entry’s capo/key/TAB instead of copying the open re
   const result=f.printing.open(f.wiki,f.set,widget,{scores:true,instrumentId:'current'});
   assert.equal(events[0].paramObject.instrumentId,id);
   const sources=JSON.parse(f.wiki.getTiddler(result.summary).fields['repertoire-publication-sources']);
-  assert.deepEqual(sources.Song.notation,{...state,scoreMode:'concert'});
-  assert.deepEqual(sources['Another ABC'].notation,{id,capo:null,tab:null,transpose:0,scoreMode:'concert'});
+  assert.deepEqual(sources.Song.notation,state);
+  assert.deepEqual(sources['Another ABC'].notation,{id,capo:null,tab:null,transpose:0});
   assert.doesNotMatch(f.wiki.getTiddler(result.summary).fields.text,/Nodeindstillinger|Capo 3|klingende noder/);
   assert.deepEqual(state,{id,capo:3,tab:'guitar',transpose:2});
   f.printing.open(f.wiki,f.set,widget,{scores:true,instrumentId:'c'});
@@ -95,16 +95,20 @@ test('PDF chapters render their own notation even when another live score is alr
  const js=await read('plugins/print-article/src/startup.js'),instrument={};
  runInNewContext(await read('plugins/abc/src/instrument-view.js'),{exports:instrument,require:()=>({language:()=> 'da'})});
  const calls=[],labels=[],holders=[],renderedRoot={querySelectorAll:()=>[{}]},oldLiveRoot={querySelectorAll:()=>[{},{}]};let disposed=0;
- const modules={instrument,page:{geometry:()=>({name:'A4'}),safeClone:page=>page},jazz:{css:()=>''},pdf:{renderImages:async(pages,geom,label)=>{labels.push(label);return [{label}];}}};
+ const saved={First:{voiceIds:['alto','tenor'],scoreMode:'written'},Second:{voiceIds:['bass'],scoreMode:'written'},Hidden:{voiceIds:[],scoreMode:'concert'}};
+ const modules={instrument,selection:{resolve:(_wiki,title)=>saved[title]||null},page:{geometry:()=>({name:'A4'}),safeClone:page=>page},jazz:{css:()=>''},pdf:{renderImages:async(pages,geom,label)=>{labels.push(label);return [{label}];}}};
  const $tw={wiki:{getTiddler:()=>({fields:{}}),parseText:(type,text)=>text,makeWidget:(parser,options)=>{
   calls.push({parser,options});return {render(holder){holder.root=renderedRoot;},onDestroy(){disposed++;}};
  }}};
  const E=()=>{const holder={style:{},remove(){this.removed=true;}};holders.push(holder);return holder;};
  const start=js.indexOf('async function renderAbcChapter('),end=js.indexOf('async function renderSelectedChapter(',start);
- const render=new Function('$tw','document','abcExportModules','findFrame','liveScoreRoot','E','attachScoreAgreements',js.slice(start,end)+';return renderAbcChapter;')($tw,{body:{appendChild(){}}},()=>modules,()=>({old:true}),scope=>scope.old?oldLiveRoot:scope.root,E,()=>{});
+ const render=new Function('$tw','document','abcExportModules','findFrame','liveScoreRoot','E','attachScoreAgreements','language','publicationText',js.slice(start,end)+';return renderAbcChapter;')($tw,{body:{appendChild(){}}},()=>modules,()=>({old:true}),scope=>scope.old?oldLiveRoot:scope.root,E,()=>{},()=>'da',{da:{noVisibleParts:'Ingen synlige stemmer i '}});
  await render('First',null,0,false,false,{First:{key:'Gm',tempo:'1/4=110'}}, {id:'c',capo:3,transpose:2,tab:'guitar'});
- await render('Second',null,1,false,false,{}, {id:'c',capo:null,transpose:0,tab:null});
+ await render('Second',null,1,false,false,{}, {id:'c',capo:null,transpose:0,tab:null,scoreMode:'concert'});
  await render('Third',null,2,false,false,{},undefined);
+ await assert.rejects(render('Hidden',null,0,false,true),/Ingen synlige stemmer i Hidden/);
+ assert.deepEqual(calls.map(call=>call.options.variables['huwabc-print-voices']),['["alto","tenor"]','["bass"]','']);
+ assert.deepEqual(calls.map(call=>call.options.variables['huwabc-score-mode']),['written','concert','concert']);
  assert.equal(calls.length,3);calls.forEach(call=>assert.match(call.parser,/view="full" preview="yes"/));
  assert.equal(JSON.parse(calls[0].options.variables['huwabc-notation-settings']).capo,3);
  assert.deepEqual(JSON.parse(calls[0].options.variables['huwabc-repertoire-agreement']),{key:'Gm',tempo:'1/4=110'});
