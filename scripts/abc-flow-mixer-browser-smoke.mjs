@@ -17,7 +17,18 @@ try{
  // Exercise the real transport/cursor with silent buffers, without external samples.
  await page.evaluate(()=>{
   const A=$tw.modules.execute('$:/plugins/huwiki/abc/vendor/abcjs.js');let buffer;
-  A.synth.CreateSynth=class{async init(opts){this.ctx=opts.audioContext;return {};}async prime(){}getAudioBuffer(){return buffer||(buffer=this.ctx.createBuffer(1,8000*200,8000));}};
+  window.renderedPrograms=[];
+  A.synth.CreateSynth=class{
+   async init(opts){this.ctx=opts.audioContext;
+    for(const track of opts.sequence?.tracks||[]){
+     const notes=track.filter(event=>event.cmd==='note');
+     if(notes.length>1&&notes.every(note=>note.instrument===notes[0].instrument))window.renderedPrograms.push(notes[0].instrument);
+    }
+    return {};
+   }
+   async prime(){}
+   getAudioBuffer(){return buffer||(buffer=this.ctx.createBuffer(1,8000*200,8000));}
+  };
   $tw.wiki.addTiddler({title:'$:/StoryList',list:['I Left My Heart in San Francisco']});
  });
  const reader=page.locator('.huwabc-ensemble-reader');await reader.locator('.bb-reader-page svg').first().waitFor();
@@ -43,6 +54,22 @@ try{
  assert.ok(Math.abs(await strip.evaluate(n=>n.scrollTop)-held)<2,'Playback preserves the chosen lower staves');
  const mixer=page.locator('.huwabc-mini-mixer:not([hidden])');await mixer.waitFor();
  await strip.click({position:{x:20,y:20}});assert.equal(await mixer.isVisible(),true,'Clicking the score keeps the transport visible');
+ await mixer.getByRole('tab',{name:'Stemmer',exact:true}).click();
+ const bass=mixer.locator('[data-part="BASS"]'),sound=bass.locator('button.huwabc-mini-mixer-instrument');
+ assert.equal(await sound.textContent(),'Bass');
+ const levels=await bass.locator('input[type=range]').inputValue(),mode=await bass.locator('.huwabc-mini-mixer-mode').textContent();
+ await sound.click();const programs=page.getByRole('listbox',{name:'Instrumentlyd · Bass',exact:true});
+ assert.equal(await programs.inputValue(),'32','Opens on the acoustic bass sound');
+ await programs.press('ArrowDown');assert.equal(await programs.inputValue(),'33');
+ await programs.press('Escape');await sound.click();
+ assert.equal(await programs.inputValue(),'32','Escape leaves the playing sound unchanged');
+ await programs.press('ArrowDown');await programs.press('Enter');
+ await page.waitForFunction(()=>window.renderedPrograms.includes(33));
+ const saved=await page.evaluate(()=>JSON.parse($tw.wiki.getTiddlerText('I Left My Heart in San Francisco — mixerindstillinger')).voices.BASS);
+ assert.equal(saved.instrument,33);assert.equal(saved.volume,Number(levels));
+ assert.equal(await bass.locator('.huwabc-mini-mixer-mode').textContent(),mode);
+ assert.equal(await sound.textContent(),'Bass','The instrument name identifies the written part');
+ assert.equal(await reader.getAttribute('data-audio-state'),'playing','Switching bass sound preserves the running transport');
  await mixer.getByRole('tab',{name:'Akkompagnement',exact:true}).click();
  await mixer.locator('.huwabc-mini-mixer-play').click();
  await controls();await reader.getByRole('button',{name:'Tilbage',exact:true}).click();

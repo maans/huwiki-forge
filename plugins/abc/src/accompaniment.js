@@ -303,6 +303,9 @@ function followWrittenPiano(events,seeds,rhythm,end){
 }
 function prepare(ABC,tune,source,config,live,fields){
  var c=resolve(config,source,fields);if(live){c.enabled=true;c.bassVolume=c.chordVolume=c.drumVolume=100;}var repeatPlan=repeatPlanModule.build(ABC,source,c.repeatCounts),raw=strip(ABC.parseOnly(source)[0]);repeatPlayback.install(raw,repeatPlan);var meta=info(raw,source,fields),rawBase=raw.setUpAudio({chordsOff:true}),baseCount=rawBase.tracks.length,backings=[];
+ var expression=/^% MuseScore expression$/m.test(source)?require('$:/plugins/huwiki/abc/score-expression.js'):null;
+ var voicePlans=expression&&expression.compile(raw,source);
+ if(expression)rawBase.tracks.forEach(function(track,i){expression.apply(track,voicePlans[i],false);});
  c=guitarLevels(c,config,source,fields,rawBase,raw);
  // Notated voices remain independent of the accompaniment switch. A selected
  // score bass replaces generated bass; its original timing and pitches survive.
@@ -375,6 +378,10 @@ function prepare(ABC,tune,source,config,live,fields){
     var full=strip(ABC.parseOnly(score)[0]);
     repeatPlayback.install(full,repeatPlanModule.build(ABC,score,c.repeatCounts));
     var audio=full.setUpAudio({chordsOff:true}),clock=meterMap.build(ABC,full,score,audio);
+    if(expression){
+     var fullPlans=expression.compile(full,score);
+     audio.tracks.forEach(function(track,i){expression.apply(track,fullPlans[i],false);});
+    }
     var form=jazz.form(score,clock.bars.length,full.getMeterFraction(),c.form,clock.bars);
     return swingEngine.arrange(full,audio,score,clock,form,swingConfig);
    }).filter(function(layer){return layer.bus==='bass'?c.bass!=='off'&&c.bassSource!=='none':c.chords!=='off';});
@@ -451,13 +458,25 @@ function prepare(ABC,tune,source,config,live,fields){
  Object.defineProperty(tune,'_huwabcArrangementBase',{value:original,writable:true,configurable:true});
  delete tune.noteTimings;
  tune.setUpAudio=function(options){var audioOptions=Object.assign({},options,{chordsOff:true,drum:'',drumIntro:0}),sequence=tune._huwabcNotationProjected||tune.visualTranspose?concertAudio(tune,melodySource,audioOptions,baseCount,writtenRhythm):notatedAudio(tune,original,audioOptions,baseCount,writtenRhythm);
+  if(expression)sequence.tracks.forEach(function(track,i){expression.apply(track,voicePlans[i],false);});
   var base=voiceRouting.apply(sequence,c,live);
+  if(expression){
+   base.huwabcExpression={};
+   base.tracks.forEach(function(track,i){
+    var points=voicePlans[i]&&voicePlans[i].points;
+    if(points&&points.length)base.huwabcExpression['voice:'+track.huwabcVoice]=points;
+   });
+  }
   if(writtenSwing&&swingPlan){base=swingVoicings.written(base,writtenHits,swingPlan);stampRhythmAuditions(tune,base);}
   for(const layer of scoreLayers){
    const dry=base.tracks[layer.index],program=dry.find(e=>e.cmd==='program');
    if(!program)continue;
    const key='score:'+layer.bus+':'+layer.index,gain=live?1:channelGain(key,c);
    const track=[Object.assign({},program),...layer.events.map(n=>Object.assign({},n,{instrument:program.instrument,volume:Math.round(n.volume*gain)}))];
+   if(expression){
+    expression.apply(track,voicePlans[layer.index],true);
+    if(voicePlans[layer.index].points.length)base.huwabcExpression[key]=voicePlans[layer.index].points;
+   }
    track.huwabcPart=key;base.tracks.push(track);
   }
   var used=require('$:/plugins/huwiki/abc/sequence-channels.js').compact(base.tracks);
@@ -755,22 +774,44 @@ function createRoom(ctx, destination) {
 }
 exports.createRoom=createRoom;
 exports.roomSeconds=roomSeconds;
+// Place written dynamics before the independent mixer fader. Seeking into a
+// held note starts the curve at that position, including its remaining ramp.
+function expressionInput(ctx,destination,sequence,key,secondsPerWhole,when,offset,nodes){
+ var points=sequence.huwabcExpression&&sequence.huwabcExpression[key];
+ if(!points||!points.length)return destination;
+ var gain=ctx.createGain();
+ require('$:/plugins/huwiki/abc/score-expression.js').schedule(gain.gain,points,secondsPerWhole,when,offset);
+ gain.connect(destination);nodes.push(gain);return gain;
+}
+exports.expressionInput=expressionInput;
+
 function createMixer(ABC,getConfig){
- var synth=new ABC.synth.CreateSynth(),prime=synth.prime,stop=synth.stop,gains=[],keys=[],room=null;
+ var synth=new ABC.synth.CreateSynth(),prime=synth.prime,stop=synth.stop,gains=[],expressionNodes=[],keys=[],room=null;
  synth.stop=function(){
   (synth.directSource||[]).forEach(function(source){source.onended=null;});
   return stop.apply(synth,arguments);
  };
  synth.prime=async function(){var full=synth.flattened,groups={melodyVolume:[]},buffers=[],result;
-  full.tracks.forEach(function(t){var key=t.huwabcVoice!==undefined?'voice:'+t.huwabcVoice:(t.huwabcPart||'melodyVolume');(groups[key]||(groups[key]=[])).push(t);});keys=Object.keys(groups);
+  if(full.huwabcExpression&&!full.huwabcSwingExpression&&synth.options?.swing>50){
+   full=require('$:/plugins/huwiki/abc/reserve-mixer.js').alignSwingExpression(full,synth.options.swing,synth.meterFraction?.den,synth.options.drumIntro?0:synth.pickupLength||0);
+  }
+  full.tracks.forEach(function(t){var key=t.huwabcVoice!==undefined?'voice:'+t.huwabcVoice:(t.huwabcPart||'melodyVolume');var points=full.huwabcExpression&&full.huwabcExpression[key];
+   var events=points&&points.length?t.map(function(e){return e.huwabcDryVelocity===undefined||!(e.volume>0)?e:Object.assign({},e,{volume:e.huwabcDryVelocity});}):t;
+   (groups[key]||(groups[key]=[])).push(events);});keys=Object.keys(groups);
   try{for(var i=0;i<keys.length;i++){synth.flattened=Object.assign({},full,{tracks:groups[keys[i]]});result=await prime.call(synth);buffers.push(synth.audioBuffers[0]);}synth.audioBuffers=buffers.filter(Boolean);return result;}finally{synth.flattened=full;}
  };
  synth.setVolumes=function(){var ctx=ABC.synth.activeAudioContext();if(!ctx)return;if(room)room.update(gains,getConfig().reverb/100);gains.forEach(function(g,i){g.gain.setTargetAtTime(channelGain(keys[i],getConfig()),ctx.currentTime,.015);});};
- synth.disposeMixer=function(){if(room){room.dispose();room=null;}gains.forEach(function(g){g.disconnect();});gains=[];};
+ synth.disposeMixer=function(){if(room){room.dispose();room=null;}expressionNodes.forEach(function(g){g.disconnect();});expressionNodes=[];gains.forEach(function(g){g.disconnect();});gains=[];};
  synth._kickOffSound=function(seconds){var ctx=ABC.synth.activeAudioContext();synth.stop();synth.disposeMixer();synth.isRunning=true;
-  synth.directSource=synth.audioBuffers.map(function(buffer,i){var gain=ctx.createGain();gain.gain.value=channelGain(keys[i],getConfig());gain.connect(ctx.destination);gains.push(gain);var source=ctx.createBufferSource();source.buffer=buffer;source.connect(gain);return source;});
+  var when=ctx.currentTime,secondsPerWhole=synth.millisecondsPerMeasure/1000/synth.meterSize;
+  synth.directSource=synth.audioBuffers.map(function(buffer,i){
+   var gain=ctx.createGain();gain.gain.value=channelGain(keys[i],getConfig());gain.connect(ctx.destination);gains.push(gain);
+   var source=ctx.createBufferSource();source.buffer=buffer;
+   source.connect(expressionInput(ctx,gain,synth.flattened,keys[i],secondsPerWhole,when,seconds||0,expressionNodes));
+   return source;
+  });
   room=createRoom(ctx);room.update(gains,getConfig().reverb/100);
-  var when=ctx.currentTime;synth.directSource.forEach(function(source){source.start(when,seconds);});
+  synth.directSource.forEach(function(source){source.start(when,seconds);});
   var current=synth.directSource[0];
   if(synth.onEnded&&current)current.onended=function(){
    if(synth.isRunning&&synth.directSource[0]===current)synth.onEnded(synth.callbackContext);

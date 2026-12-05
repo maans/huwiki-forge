@@ -103,3 +103,15 @@ test('Silent MuseScore slashes keep time, while sounding slash and cross heads k
  assert.deepEqual(notes(backing.tracks[0]).map(e=>e[0]),[43,47,48]);
  assert.deepEqual(Array.from(tune.warnings||[]),[]);assert.equal(out.notes,4);
 });
+test('unpitched layers ignore key changes while the pitched staff modulates and the kit keeps its MIDI events',()=>{
+ const score=muse().replace('<Part><Staff id="1">','<Part><Staff id="2"/><trackName>Flute</trackName></Part><Part><Staff id="1">')
+  .replace('<Staff id="1"><Measure>','<Staff id="2"><Measure><voice><KeySig><accidental>-3</accidental></KeySig>'+chord(64,'whole')+'</voice></Measure><Measure><voice><KeySig><accidental>2</accidental></KeySig>'+chord(64,'whole')+'</voice></Measure></Staff><Staff id="1"><Measure>')
+  .replace('</voice></Measure></Staff></Score>','</voice></Measure><Measure><voice>'+chord(38,'whole')+'</voice><voice>'+chord(36,'whole')+'</voice></Measure></Staff></Score>');
+ const m=converter.parseMuse(score,'kit-change.mscx'),{out,audio}=render(m);
+ assert.match(out.abc,/\[K:D\]/);assert.doesNotMatch(out.abc.split('V:2\n%%MIDI')[1],/\[K:/);
+ const isolated=converter.renderABC(m,m.staves[1].voices.map(v=>v.id),1,2).abc;
+ assert.match(isolated,/^K:none/m);
+ const drumAudio=ABC.parseOnly(isolated)[0].setUpAudio({chordsOff:true});
+ assert.deepEqual(notes(audio.tracks[1]),notes(drumAudio.tracks[0]));
+ assert.deepEqual(notes(audio.tracks[2]),notes(drumAudio.tracks[1]));
+});

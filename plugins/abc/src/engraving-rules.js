@@ -127,6 +127,15 @@ function prepare(tune,fields,source){
   // ABCJS wrapping retains both title and abbrevTitle but repeats title on
   // every wrapped system. Respect the source's short label after system one.
   if(!firstSystem&&Array.isArray(s.abbrevTitle))s.title=s.abbrevTitle.slice();
+  // A drum map assigns unpitched sounds to staff positions. A global key
+  // change belongs on pitched staves, including when an older import copied
+  // the same change into both layers of the drum staff.
+  if(s.clef&&s.clef.type==='perc'){
+   if(s.key)s.key=Object.assign({},s.key,{accidentals:[]});
+   s.voices.forEach(function(voice){
+    for(var i=voice.length-1;i>=0;i--)if(voice[i].el_type==='key'||voice[i].el_type==='keySignature')voice.splice(i,1);
+   });
+  }
   s.voices.forEach(combineBars);
  });firstSystem=false;});return tune;
 }

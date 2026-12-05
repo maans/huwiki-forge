@@ -89,3 +89,46 @@ test('generated voices follow accompaniment power, the source instrument, backin
  assert.ok(gain({backingModes:{chords:'solo'}})>0);
  assert.equal(gain({voiceSettings:{1:{volume:50}},chordVolume:60,melodyVolume:80}),.24);
 });
+
+test('MuseScore dynamics shape written and generated parts through repeats and on held notes',()=>{
+ const source=chart.replace('M:4/4','% MuseScore expression\nM:4/4').replace('C4 |: "E7"C4 | C4 :| C4 |','!p!!<(!C4- |: !<)!!f!C4 | "_fp"!marcato!D4 :| !mf!.D4 |')
+  .replace('"C7"C,2 z2 |:', '"C7"!p!C,2 z2 |:').replace('"G7"z G,','"G7"!ff!z G,');
+ const tune=ABC.parseOnly(source)[0],seq=C.prepare(ABC,tune,source,cfg,true,{}).tune.setUpAudio({chordsOff:true});
+ const curve=seq.huwabcExpression['voice:0'],expression=load(prefix+'score-expression.js');
+ assert.equal(curve[0].time,0);
+ assert.ok(expression.valueAt(curve,.5)>expression.valueAt(curve,0));
+ assert.ok(expression.valueAt(curve,.5)<expression.valueAt(curve,1));
+ const fp=seq.tracks[0].filter(n=>n.cmd==='note'&&n.pitch===62&&n.volume);
+ assert.ok(fp[0].huwabcDryVelocity>80&&fp[0].gap>0);
+ assert.ok(expression.valueAt(curve,fp[0].start)>.99&&expression.valueAt(curve,fp[0].start+.06)<.7);
+ assert.equal(seq.huwabcExpression['score:bass:4'],seq.huwabcExpression['voice:4']);
+ assert.equal(seq.tracks[0].filter(n=>n.cmd==='note').at(-1).gap,.5);
+ const log=[],param={setValueAtTime:(value,time)=>log.push(['set',value,time]),linearRampToValueAtTime:(value,time)=>log.push(['ramp',value,time])};
+ expression.schedule(param,curve,2,12,1);
+ assert.deepEqual(log[0],['set',expression.valueAt(curve,.5),12]);
+ assert.ok(log.some(([kind,,at])=>kind==='ramp'&&at===13));
+});
+
+test('an exhausted native ABCJS hairpin cannot silence a written attack or add a new one on a rest',()=>{
+ const source='X:1\nM:4/4\nL:1/4\n% MuseScore expression\nK:C\n!p!C2 z2 |';
+ const tune=ABC.parseOnly(source)[0];tune.setUpAudio({chordsOff:true});
+ const expression=load(prefix+'score-expression.js'),plan=expression.compile(tune,source)[0];
+ const zero=start=>({cmd:'note',pitch:60,start,duration:.5,volume:0});
+ const written=zero(0),rest=zero(.5),mutedBacking=zero(0);
+ expression.apply([written,rest],plan,false);expression.apply([mutedBacking],plan,true);
+ assert.equal(written.volume,49);assert.equal(rest.volume,0);assert.equal(mutedBacking.volume,0);
+});
+
+test('a swung forte-piano waits for the delayed offbeat attack before decaying',()=>{
+ const source='X:1\nM:4/4\nL:1/8\n% MuseScore expression\nK:C\nz7 "_fp"C-|C8|';
+ const tune=ABC.parseOnly(source)[0],seq=C.prepare(ABC,tune,source,{},true,{}).tune.setUpAudio({chordsOff:true});
+ const mixer=load(prefix+'reserve-mixer.js'),expression=load(prefix+'score-expression.js');
+ const aligned=mixer.alignSwingExpression(seq,66,4,0),points=aligned.huwabcExpression['voice:0'];
+ assert.equal(mixer.alignSwingExpression(aligned,66,4,0),aligned);
+ assert.equal(mixer.alignSwingExpression(seq,50,4,0),seq);
+ assert.equal(seq.huwabcExpression['voice:0'][1].time,.875);
+ assert.ok(Math.abs(points[1].time-.915)<1e-8);
+ assert.ok(Math.abs(points[2].time-.960)<1e-8);
+ assert.equal(expression.valueAt(points,points[1].time),96/80);
+ assert.equal(expression.valueAt(points,points[2].time),49/80);
+});

@@ -45,7 +45,18 @@ function freshOriginal(ABC, options) {
 function markFailed(ABC, usedABC) { var record = originalLibraries.get(ABC); if (record && record.current === usedABC) record.failed = true; }
 function cloneSequence(sequence) {
   var copy = Object.assign({}, sequence);
-  copy.tracks = sequence.tracks.map(function (track) { var t = track.map(function (e) { return Object.assign({}, e); }); if (track.huwabcPart) t.huwabcPart = track.huwabcPart; if (track.huwabcVoice !== undefined) t.huwabcVoice = track.huwabcVoice; return t; });
+  copy.tracks = sequence.tracks.map(function(track){
+    var key = track.huwabcVoice !== undefined ? 'voice:' + track.huwabcVoice : track.huwabcPart || 'melodyVolume';
+    var points = sequence.huwabcExpression && sequence.huwabcExpression[key];
+    var copied = track.map(function(event){
+      var note = Object.assign({},event);
+      if(points && points.length && event.volume > 0 && event.huwabcDryVelocity !== undefined) note.volume = event.huwabcDryVelocity;
+      return note;
+    });
+    if(track.huwabcPart) copied.huwabcPart = track.huwabcPart;
+    if(track.huwabcVoice !== undefined) copied.huwabcVoice = track.huwabcVoice;
+    return copied;
+  });
   return copy;
 }
 function capture(params) {
@@ -56,14 +67,14 @@ function capture(params) {
   var meterSize = meter.den ? meter.num / meter.den : 1;
   var ms = params.millisecondsPerMeasure || (v ? v.millisecondsPerMeasure(sequence.tempo) : 1000);
   if (!(ms > 0) || !(meterSize > 0) || !Number.isFinite(sequence.totalDuration)) throw new Error('Musikkens tempo eller længde er ugyldig.');
-  var captured = cloneSequence(sequence), initParams = Object.assign({}, params);
+  var swing=Number(o.swing),pickup=v&&!o.drumIntro&&typeof v.getPickupLength==='function'?v.getPickupLength():0;
+  var captured = alignSwingExpression(cloneSequence(sequence),swing,meter.den,pickup), initParams = Object.assign({}, params);
   if (v) {
     // Prepare MIDI timing on the real visual object once, then give both
     // engines the same immutable musical events. No source is rewritten.
     var proxy = Object.create(v); proxy.setUpAudio = function () { return cloneSequence(captured); };
     initParams.visualObj = proxy;
   } else initParams.sequence = cloneSequence(captured);
-  var swing=Number(o.swing),pickup=v&&!o.drumIntro&&typeof v.getPickupLength==='function'?v.getPickupLength():0;
   return { sequence: captured, initParams: initParams, swing: swing, meterDen: meter.den, pickup: pickup, ms: ms, meterSize: meterSize, beats: v ? v.getBeatsPerMeasure() : 4, visualObj: v, secondsPerWhole: ms / 1000 / meterSize };
 }
 function exceedsBufferBudget(meta, rate, budget) {
@@ -76,7 +87,7 @@ function exceedsBufferBudget(meta, rate, budget) {
 }
 // ABCJS applies swing after setUpAudio, when its sample synth primes the
 // note map. The reserve synths consume the same note map in whole-note units.
-function groupedNotes(meta) {
+function groupedNotes(meta,onSwing) {
   if(!(meta.swing>50)||(meta.meterDen!==4&&meta.meterDen!==8))return Sequence.notesFromSequence(meta.sequence,meta.secondsPerWhole);
   var notes=Sequence.notesFromSequence(meta.sequence,1),tracks=meta.sequence.tracks.map(function(){return [];});
   notes.forEach(function(note){tracks[note.trackIndex].push(note);});
@@ -89,11 +100,30 @@ function groupedNotes(meta) {
       if(pos%half!==0||pos%beat===0||(previous&&previous.start>note.start-half)||(next&&next.start<note.start+half))return;
       var original=note.start;
       note.start+=shift;
+      if(onSwing)onSwing(note.part,original,shift);
       if(previous&&previous.end===original)previous.end=note.start;
     });
   });
   notes.forEach(function(note){note.start*=meta.secondsPerWhole;note.end*=meta.secondsPerWhole;});
   return notes.sort(function(a,b){return a.start-b.start||a.trackIndex-b.trackIndex||a.pitch-b.pitch;});
+}
+// Expression is written at score positions; its attacks and short fp releases
+// follow the actual note when ABCJS delays an isolated swing eighth.
+function alignSwingExpression(sequence,swing,meterDen,pickup) {
+  if(!sequence.huwabcExpression||sequence.huwabcSwingExpression||!(swing>50)||(meterDen!==4&&meterDen!==8))return sequence;
+  var shifts=new Map(),curves={};
+  groupedNotes({sequence:sequence,swing:swing,meterDen:meterDen,pickup:pickup,secondsPerWhole:1},function(part,onset,delay){
+    if(!shifts.has(part))shifts.set(part,new Map());
+    shifts.get(part).set(Math.round(onset*100000),delay);
+  });
+  Object.keys(sequence.huwabcExpression).forEach(function(part){
+    var delays=shifts.get(part),points=sequence.huwabcExpression[part];
+    curves[part]=!delays?points:points.map(function(p){
+      var anchor=p.anchor===undefined?p.time:p.anchor,delay=delays.get(Math.round(anchor*100000));
+      return delay?Object.assign({},p,{time:p.time+delay}):p;
+    }).sort(function(a,b){return a.time-b.time;});
+  });
+  return Object.assign({},sequence,{huwabcExpression:curves,huwabcSwingExpression:true});
 }
 async function validateOriginal(buffer, meta, cancelled) {
   var notes = groupedNotes(meta), parts = ['melodyVolume'];
@@ -120,7 +150,7 @@ async function validateOriginal(buffer, meta, cancelled) {
   return stats;
 }
 function createFluidBuffer(ABC, getConfig, meta, buffers, headroom, cancelled) {
-  var synth = new ABC.synth.CreateSynth(), gains = [], keys = Object.keys(buffers);
+  var synth = new ABC.synth.CreateSynth(), gains = [], expressionNodes = [], keys = Object.keys(buffers);
   var ctx = mainContext(ABC), room, rawStop = synth.stop, rawStart = synth.start, rawSeek = synth.seek, run=0;
   synth.audioBufferPossible = true; synth.flattened = meta.sequence;
   synth.millisecondsPerMeasure = meta.ms; synth.meterSize = meta.meterSize; synth.beatsPerMeasure = meta.beats;
@@ -128,7 +158,7 @@ function createFluidBuffer(ABC, getConfig, meta, buffers, headroom, cancelled) {
   synth.audioBuffers = keys.map(function (k) { return buffers[k]; });
   function level(key) { return Accompaniment.channelGain(key, getConfig()) * headroom; }
   synth.setVolumes = function () { if (room) room.update(gains, getConfig().reverb / 100); gains.forEach(function (g, i) { g.gain.setTargetAtTime(level(keys[i]), ctx.currentTime, .015); }); };
-  synth.disposeMixer = function () { if (room) {room.dispose(); room = null;} gains.forEach(function (g) { try { g.disconnect(); } catch (_) {} }); gains = []; };
+  synth.disposeMixer = function () { if (room) {room.dispose(); room = null;} gains.forEach(function (g) { try { g.disconnect(); } catch (_) {} }); gains = []; expressionNodes.forEach(function(g){g.disconnect();});expressionNodes=[]; };
   synth._kickOffSound = function (seconds) {
     rejectIfCancelled(cancelled);
     synth.stop(); synth.isRunning = true;
@@ -136,7 +166,9 @@ function createFluidBuffer(ABC, getConfig, meta, buffers, headroom, cancelled) {
     synth.directSource = synth.audioBuffers.map(function (buffer, i) {
       var gain = ctx.createGain(), source = ctx.createBufferSource();
       gain.gain.value = level(keys[i]); gain.connect(ctx.destination); gains.push(gain);
-      source.buffer = buffer; source.connect(gain); source.start(at, offset); return source;
+      source.buffer = buffer;
+      var input=meta.sequence.huwabcExpression?Accompaniment.expressionInput(ctx,gain,meta.sequence,keys[i],meta.secondsPerWhole,at,offset,expressionNodes):gain;
+      source.connect(input); source.start(at, offset); return source;
     });
     room = Accompaniment.createRoom(ctx); room.update(gains, getConfig().reverb / 100);
     if (synth.onEnded && synth.directSource[0]) {var stamp=run,first=synth.directSource[0];first.onended = function () { if(stamp===run&&synth.isRunning&&synth.directSource[0]===first)synth.onEnded(synth.callbackContext); };}
@@ -368,6 +400,7 @@ async function audition(ABC, notes, tune, options) {
     return true;
   } catch (e) { done(); throw e; }
 }
+exports.alignSwingExpression = alignSwingExpression;
 exports.createMixer = createMixer;
 exports.audition = audition;
 exports.stopAuditions = stopAuditions;

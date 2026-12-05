@@ -163,7 +163,7 @@ ImportWidget.prototype.showStep1=function(){var self=this;this.stage=1;this.fram
 };
 ImportWidget.prototype.readModel=async function(file){
  if(file.size>MAX_FILE)throw Error('Filen er for stor. Maks. 12 MB komprimeret.');
- var ext=file.name.toLowerCase().split('.').pop(),raw='',archiveStyle='';
+ var ext=file.name.toLowerCase().split('.').pop(),raw='',archiveStyle='',audioSettings=null;
  if(ext==='mscz'||ext==='mxl'){
    var zipped=await JSZip.loadAsync(await file.arrayBuffer());var names=Object.keys(zipped.files).filter(function(s){return !zipped.files[s].dir;});
    var regex=ext==='mscz'?/\.mscx$/i:/\.(musicxml|xml)$/i;var eligible=names.filter(function(s){return regex.test(s)&&!/^(META-INF|__MACOSX)\//i.test(s);});
@@ -181,6 +181,12 @@ ImportWidget.prototype.readModel=async function(file){
    raw=await entry.async('string');
    if(ext==='mscz'){
      var dir=eligible[0].replace(/[^/]+$/,''),styleFile=zipped.file(dir+'score_style.mss')||zipped.file(eligible[0].replace(/\.mscx$/i,'.mss'));
+     // Mixer tracks have stable source part and instrument IDs; names are not unique.
+     var mixerFile=zipped.file(dir+'audiosettings.json');
+     if(mixerFile&&(!mixerFile._data||mixerFile._data.uncompressedSize<=1024*1024)){
+       var json=await mixerFile.async('string');
+       if(json.length<=1024*1024)try{audioSettings=JSON.parse(json);}catch(ignore){}
+     }
      if(styleFile){
        if(styleFile._data&&styleFile._data.uncompressedSize>MAX_XML)throw Error('Stilfilen er for stor (over 18 MB).');
        archiveStyle=await styleFile.async('string');
@@ -191,6 +197,16 @@ ImportWidget.prototype.readModel=async function(file){
  else throw Error('Ukendt filtype: '+ext);
  if(raw.length>MAX_XML)throw Error('XML-indholdet er for stort.');
  var model=(ext==='mscz'||ext==='mscx')?Converter.parseMuse(raw,file.name,archiveStyle):Converter.parseMusicXML(raw,file.name);
+ if(audioSettings&&Array.isArray(audioSettings.tracks)){
+  var gains=new Map();
+  audioSettings.tracks.forEach(function(track){
+   if(track&&track.out&&Number.isFinite(track.out.volumeDb))gains.set(String(track.partId)+'/'+track.instrumentId,track.out.volumeDb);
+  });
+  model.staves.forEach(function(st){
+   var key=String(st.sourcePartId)+'/'+st.instrumentId;
+   if(gains.has(key))st.volumeDb=gains.get(key);
+  });
+ }
  model.name=file.name;return model;
 };
 ImportWidget.prototype.initialState=function(model){
@@ -293,6 +309,30 @@ ImportWidget.prototype.showBatchStep3=function(){var self=this;this.stage=3;this
 };
 // Build in-memory import fields only. Do not create a permanent tiddler here.
 // The core's native $:/Import review takes responsibility for the final selection.
+// Start a big-band score with room for simultaneous section hits. Explicit
+// MuseScore mixer faders remain relative trims; written dynamics act per note.
+function importedVoiceLevels(model,selected){
+ var byID=new Map();
+ model.staves.forEach(function(st){st.voices.forEach(function(v){byID.set(v.id,st);});});
+ var voices=selected.map(function(id){return byID.get(id);}).filter(Boolean);
+ var sax=st=>st.program>=64&&st.program<=67,brass=st=>st.program>=56&&st.program<=63;
+ var band=voices.some(sax)&&voices.some(brass)&&voices.some(st=>st.percussion)&&voices.some(st=>st.program>=32&&st.program<=39);
+ if(!band&&!voices.some(st=>Number.isFinite(st.volumeDb)&&st.volumeDb!==0))return null;
+ function sectionLevel(st){
+  if(!band)return 100;
+  if(st.percussion)return 52;
+  if(sax(st))return 68;
+  if(brass(st))return 54;
+  if(st.program>=32&&st.program<=39)return 78;
+  if(st.program>=24&&st.program<=31)return 56;
+  if(st.program>=0&&st.program<=7)return 44;
+  return 64;
+ }
+ var levels=voices.map(st=>sectionLevel(st)*Math.pow(10,Math.max(-96,Math.min(24,st.volumeDb||0))/20));
+ var scale=100/Math.max(100,...levels);
+ var settings={};levels.forEach(function(level,i){settings[i]={volume:Math.round(level*scale)};});
+ return settings;
+}
 ImportWidget.prototype.createAbcFields=function(model,state,sourceText){
  var title=String(state.title||model.title||'Importeret melodi').trim()||'Importeret melodi';
  if(title.indexOf('$:/')===0)title='Importeret '+title;
@@ -311,6 +351,12 @@ ImportWidget.prototype.createAbcFields=function(model,state,sourceText){
      return st.voices.some(v=>state.selected.includes(v.id)&&st.measures.slice(state.start-1,state.end).some(
       m=>(m.voices[v.index]||[]).some(e=>e.kind==='note'&&e.notes.length&&e.notes.every(n=>n.play===false&&n.head==='slash'))));
     }))fields['abc-accompaniment']=JSON.stringify({enabled:true,style:'score-swing'});
+ var levels=importedVoiceLevels(model,state.selected);
+ if(levels){
+  var config=JSON.parse(fields['abc-accompaniment']||'{}');
+  config.voiceSettings=levels;
+  fields['abc-accompaniment']=JSON.stringify(config);
+ }
  ['abc-origin-library','abc-origin-entry','abc-origin-sha256','abc-origin-url','abc-collection','huwiki-source-date','huwiki-source-contributor'].forEach(function(key){if(model.catalogueProvenance&&typeof model.catalogueProvenance[key]==='string')fields[key]=model.catalogueProvenance[key];});
  return fields;
 };

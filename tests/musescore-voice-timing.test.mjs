@@ -100,3 +100,17 @@ test('an ottava in a concert octave clef keeps its sound before, during and afte
  const track=abc.exports.parseOnly(result.abc)[0].setUpAudio({chordsOff:true}).tracks[0];
  assert.deepEqual(Array.from(track.filter(n=>n.cmd==='note'),n=>n.pitch),[48,60,48]);
 });
+
+test('MuseScore dynamics, wedges and attack articulations follow note positions and survive a held-note harmony change',()=>{
+ const dynamic=s=>'<Dynamic><subtype>'+s+'</subtype></Dynamic>';
+ const wedge='<Spanner type="HairPin"><HairPin><subtype>0</subtype></HairPin><next><location><measures>1</measures></location></next></Spanner>';
+ const close='<Spanner type="HairPin"><prev><location><measures>-1</measures></location></prev></Spanner>';
+ const mark=s=>'<Articulation><subtype>artic'+s+'</subtype></Articulation>';
+ const first=dynamic('p')+wedge+chord(60,'whole',mark('MarcatoAbove'))+location('-1/2')+'<Harmony><root>14</root></Harmony>';
+ const second=close+dynamic('f')+chord(62,'quarter',mark('AccentBelow'))+dynamic('fp')+chord(64,'quarter',mark('StaccatoAbove'))+chord(65,'half',mark('TenutoAbove'));
+ const {tune}=play([measure(first),measure(second)]);
+ const notes=tune.lines.flatMap(l=>l.staff[0].voices[0]).filter(e=>e.el_type==='note');
+ assert.deepEqual(Array.from(notes,e=>Array.from(e.decoration||[])),[['p','crescendo(','marcato'],[],['crescendo)','f','accent'],['staccato'],['tenuto']]);
+ assert.equal(notes[3].chord[0].position,'below');assert.equal(notes[3].chord[0].name,'fp');
+ assert.ok(notes[0].pitches[0].startTie);assert.ok(notes[1].pitches[0].endTie);
+});

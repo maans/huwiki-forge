@@ -26,6 +26,7 @@ exports.create = function (ABC, getConfig, meta, notes, cancelled) {
   });
   const banks = [];
   const gains = new Map();
+  const expressionNodes = [];
   let timer, room, master, next = 0;
   const api = {
     duration: musicalDuration + 2, fadeLength: 2000,
@@ -44,7 +45,7 @@ exports.create = function (ABC, getConfig, meta, notes, cancelled) {
     if (room) room.update([...gains.values()], config.reverb / 100);
   }
 
-  function openGraph() {
+  function openGraph(offset) {
     master = ctx.createDynamicsCompressor();
     master.connect(ctx.destination);
     room = Accompaniment.createRoom(ctx, master);
@@ -55,6 +56,7 @@ exports.create = function (ABC, getConfig, meta, notes, cancelled) {
       gain.connect(master);
       gains.set(part, gain);
     }
+    const outputs = [];
     for (const {bank, channel, note} of routes.values()) {
       if (!banks[bank]) {
         const synth = new TinySynth({internalcontext: 0, useReverb: 0, quality: 1, voices: 128});
@@ -72,9 +74,19 @@ exports.create = function (ABC, getConfig, meta, notes, cancelled) {
       // same General MIDI instrument. The final compressor is shared.
       const output = synth.chpan[channel] || synth.chvol[channel];
       output.disconnect();
-      output.connect(gains.get(note.part));
+      outputs.push({output,part: note.part});
     }
+    const when = ctx.currentTime;
+    const inputs = new Map();
+    for (const [part, fader] of gains) {
+      const input = meta.sequence.huwabcExpression
+        ? Accompaniment.expressionInput(ctx, fader, meta.sequence, part, meta.secondsPerWhole, when, offset, expressionNodes)
+        : fader;
+      inputs.set(part, input);
+    }
+    for (const route of outputs) route.output.connect(inputs.get(route.part));
     setVolumes();
+    return when;
   }
 
   function stop() {
@@ -85,6 +97,8 @@ exports.create = function (ABC, getConfig, meta, notes, cancelled) {
     if (master) { master.disconnect(); master = null; }
     gains.forEach(gain => gain.disconnect());
     gains.clear();
+    for (const node of expressionNodes) node.disconnect();
+    expressionNodes.length=0;
     for (const synth of banks) {
       clearInterval(synth.huwikiTimer);
       if (synth.actx) synth.stopMIDI();
@@ -139,9 +153,9 @@ exports.create = function (ABC, getConfig, meta, notes, cancelled) {
     }
     const offset = api.pausedTimeSec || 0;
     try {
-      openGraph();
+      const when = openGraph(offset);
       api.isRunning = true;
-      api.startTimeSec = ctx.currentTime - offset;
+      api.startTimeSec = when - offset;
       api.pausedTimeSec = undefined;
       next = 0;
       // On resume or seek, tick skips ended notes and restarts held ones.
