@@ -76,3 +76,24 @@ test('a native ensemble downloads with its complete notation, model and edits in
  assert.equal(republished.fields['abc-ensemble-data-inline'],rows[1].text);
  const old=await c.load({fields:chart});assert.equal(old['abc-source'],abc);assert.equal(old['abc-ensemble-data'],undefined);
 });
+test('ensemble downloads render concert ABC in older readers and retain the exact written source for native editing',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'repertoire-ensemble-'));
+ try{
+  const part={id:'TP1',name:'Bb Trumpet',section:'trumpets',clef:'treble',key:'D',shift:-2,program:56,measures:Array.from({length:68},(_,i)=>({number:i+1,chords:[],events:[{kind:'note',beat:0,duration:4,midi:60,step:'D',octave:4,alter:0,annotations:[],effects:[]}]}))};
+  const model={title:'Demo score',profile:'san-francisco-68-v1',parts:[part],rehearsals:{}},engine={};
+  runInNewContext(await readFile(new URL('../plugins/abc/src/ensemble-engine.js',import.meta.url),'utf8'),{exports:engine});
+  const written=engine.generate(model,{mode:'written'});
+  const rows=[{title:model.title,'abc-source':written,'abc-ensemble-data':'Model'},{title:'Model',text:JSON.stringify(model)}];
+  await mkdir(join(dir,'wiki/birdland'),{recursive:true});
+  await writeFile(join(dir,'wiki/birdland/index.html'),'<script class="tiddlywiki-tiddler-store">'+JSON.stringify(rows)+'</script>');
+  execFileSync(process.execPath,[new URL('../scripts/build-repertoire-catalogue.mjs',import.meta.url).pathname,'--source',dir,'--output',join(dir,'catalog')]);
+  const index=JSON.parse(await readFile(join(dir,'catalog/index.json'),'utf8')),variant=index.entries[0].variants[0];
+  const payload=JSON.parse(await readFile(join(dir,'catalog',variant.abcPath),'utf8'));
+  assert.equal(payload['abc-source'],engine.generate(model,{mode:'concert'}));
+  assert.equal(payload['abc-ensemble-data-inline'],undefined);assert.equal(payload['abc-ensemble-catalog-model'],JSON.stringify(model));
+  assert.notEqual(payload['abc-source'],written);assert.equal(payload['abc-ensemble-written-source'],written);
+  const saved=await module(async()=>({ok:true,json:async()=>payload})).load(variant);
+  assert.equal(saved['abc-source'],written);assert.equal(saved['abc-ensemble-written-source'],undefined);
+  assert.equal(saved['abc-ensemble-data'],'inline');assert.equal(saved['abc-ensemble-data-inline'],JSON.stringify(model));
+ }finally{await rm(dir,{recursive:true,force:true});}
+});

@@ -30,7 +30,15 @@ function portableFields(row,map){
 function importFields(row){
  var out=fields(row);
  // Older ABC readers simply use the complete standard ABC in this same payload.
- if(out['abc-ensemble-data-inline'])out['abc-ensemble-data']='inline';
+ if(out['abc-ensemble-catalog-model']){
+  out['abc-ensemble-data-inline']=out['abc-ensemble-catalog-model'];
+  delete out['abc-ensemble-catalog-model'];
+ }
+ if(out['abc-ensemble-data-inline']){
+  out['abc-ensemble-data']='inline';
+  if(out['abc-ensemble-written-source'])out['abc-source']=out['abc-ensemble-written-source'];
+  delete out['abc-ensemble-written-source'];
+ }
  else delete out['abc-ensemble-data'];
  delete out['abc-ensemble-edits'];
  return out;
@@ -42,8 +50,8 @@ function fromRows(rows,collection){
  function group(title){var id=identity(title)||title;return groups[id]||(groups[id]={id:id,title:title,aliases:[],collections:[],variants:[]});}
  rows.forEach(function(r){
   if(!r.title||r.title.indexOf('$:/')===0||r['draft.of']||r['repertoire-kind']==='orchestra-item'||r['repertoire-kind']==='setlist'||r['repertoire-kind']==='orchestra')return;
-  var abc=r['abc-source']||(r.type==='text/vnd.abc'?r.text:''),ref=referenced[r.title];
-  var fullScore=/^full-score:/.test(r['abc-origin-entry']||'')||r['abc-ensemble-data']||r['abc-ensemble-data-inline']||r['huwiki-import-staves']&&/(?:^|,)\d+:\d+,\d+:\d+/.test(r['huwiki-import-staves'])&&/[-–—]\s*partitur$/i.test(r.title);
+  var abc=r['abc-ensemble-written-source']||r['abc-source']||(r.type==='text/vnd.abc'?r.text:''),ref=referenced[r.title];
+  var fullScore=/^full-score:/.test(r['abc-origin-entry']||'')||r['abc-ensemble-data']||r['abc-ensemble-data-inline']||r['abc-ensemble-catalog-model']||r['huwiki-import-staves']&&/(?:^|,)\d+:\d+,\d+:\d+/.test(r['huwiki-import-staves'])&&/[-–—]\s*partitur$/i.test(r.title);
   var title=ref&&ref.title||r['repertoire-work-title']||(fullScore?r.title.replace(/\s*[-–—]\s*partitur$/i,'').trim():'')||r.title;
   if(!abc&&r['repertoire-kind']!=='piece'&&!r['repertoire-pdf']&&!r['repertoire-guitar-pdf']&&!r['repertoire-score-pdf']&&r.type!=='application/pdf')return;
   var g=group(title),origin=safeURL(collection.url&&collection.url+'#'+encodeURIComponent(r.title));

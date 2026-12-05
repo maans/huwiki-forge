@@ -103,6 +103,12 @@ try{
    return !!h.controller?.visualObj&&!!h.main()&&!h.main().disabled;
   });
  }
+ async function openMinimalMixer(){
+  await page.evaluate(()=>{
+   const {player,host}=window.preparingHarness;
+   player.openMixer(host.querySelector('.abcjs-midi-start'));
+  });
+ }
  async function state(){return page.evaluate(()=>window.preparingHarness.snapshot());}
  async function assertBusy(name,withMixer=true){
   const current=await state();diagnostics.push({name,...current});
@@ -124,7 +130,7 @@ try{
  await setup('minimal');
  await page.locator('#preparing-fixture .abcjs-midi-start').click();
  await assertBusy('minimal initial gesture',false);
- await page.locator('#preparing-fixture .huwabc-mini-open').click();
+ await openMinimalMixer();
  assert.equal((await assertBusy('mixer opened during preparation')).floating,true);
  await page.locator('.huwabc-mini-mixer-play').click();
  assert.equal((await state()).resumeCalls,1,'Another play button coalesces into the existing request');
@@ -138,7 +144,7 @@ try{
  await page.evaluate(()=>window.preparingHarness.controller.huwikiStop());
 
  await setup('minimal',true);
- await page.locator('#preparing-fixture .huwabc-mini-open').click();
+ await openMinimalMixer();
  // The production mixer deliberately remembers floating placement across
  // scores. Exercise its real Dock control before checking the docked case.
  if((await state()).floating){
@@ -165,7 +171,7 @@ try{
  await setup('advanced');
  await page.locator('#preparing-fixture .huwabc-page-desk').click();
  // Fullscreen owns a body-level surface outside the original score fixture.
- await page.locator('.huwabc-page-is-desk .huwabc-page-mixer').click();
+ await page.evaluate(()=>window.preparingHarness.reader.openMiniMixer(document.querySelector('.huwabc-page-is-desk .abcjs-midi-start')));
  assert.equal(await page.locator('.huwabc-page-is-desk .huwabc-mini-mixer--floating').count(),1,'The mixer stays inside its fullscreen owner');
  await page.locator('.huwabc-mini-mixer-play').click();
  await assertBusy('advanced music stand and floating mixer');
@@ -187,7 +193,7 @@ try{
  assert.ok(await page.locator('#preparing-fixture .huwabc-error').count(),'The failed resume gives a visible error');
  await setup('minimal',false,'en');
  await page.locator('#preparing-fixture .abcjs-midi-start').click();
- await page.locator('#preparing-fixture .huwabc-mini-open').click();
+ await openMinimalMixer();
  await assertBusy('English primary and minimixer agree');
  await page.evaluate(()=>window.preparingHarness.controller.huwikiStop());
  await assertIdle('English cancellation');

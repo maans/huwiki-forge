@@ -20,11 +20,12 @@ try{
  const cues=page.locator('[data-tiddler-title="Repertoire – Stiknoder"] .huwabc-cues');
  await cues.waitFor();
  assert.equal(await cues.locator('.huwabc-cue-row').count(),18);
- await cues.getByRole('button',{name:'Udskriv / PDF',exact:true}).click();
+ await cues.getByRole('button',{name:'Udskriv',exact:true}).click();
  const preview=page.locator('.huwabc-print-overlay');await preview.waitFor();
  assert.ok(await preview.locator('.huwabc-page').count()>0);
- await preview.getByText('PDF klar! Brug Gem PDF.',{exact:true}).waitFor();
- const pdf=await preview.getByRole('link',{name:'Gem PDF',exact:true}).getAttribute('href');
+ const download=preview.getByRole('link',{name:'Gem PDF',exact:true});
+ await download.waitFor({state:'visible'});
+ const pdf=await download.getAttribute('href');
  assert.ok(pdf?.startsWith('blob:'));
  const header=await page.evaluate(async url=>new TextDecoder().decode((await (await fetch(url)).arrayBuffer()).slice(0,8)),pdf);
  assert.ok(header.startsWith('%PDF-1.4'));

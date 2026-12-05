@@ -281,9 +281,14 @@ function mount(root,opts){
   activePage=pageIndex;layoutSerial++;makeNavigation();paint();
   var small=pages.some(function(p){return p.scale<.999;});warning.hidden=!small;warning.textContent=small?tr('Et højt nodesystem er skaleret ned for at stå helt på én side.','An unusually tall system has been reduced to fit intact on one page.'):'';
  }
+ function rollingScore(){return mode==='flow'&&opts.flexiblePages;}
+ function scrollHorizontal(left){
+  viewport.scrollLeft=left;
+  programmaticScroll={left:viewport.scrollLeft,top:viewport.scrollTop};
+ }
  function scrollPage(){
   var p=pages[pageIndex];if(!p)return;
-  var a=p.element.getBoundingClientRect(),b=viewport.getBoundingClientRect();if(mode==='flow'&&opts.flexiblePages){viewport.scrollLeft+=a.left-b.left;scrollViewport(0);}else scrollViewport(viewport.scrollTop+a.top-b.top);
+  var a=p.element.getBoundingClientRect(),b=viewport.getBoundingClientRect();if(rollingScore()){scrollHorizontal(viewport.scrollLeft+a.left-b.left);}else scrollViewport(viewport.scrollTop+a.top-b.top);
  }
  function revealNode(node,scroll){
   var b=blockOf(node);if(!b)return false;
@@ -303,6 +308,15 @@ function mount(root,opts){
  }
  function revealEvent(ev){var heldScroll=followSuspended?viewport.scrollTop:null;function autoRevealScroll(top){if(heldScroll===null)scrollViewport(top);}
   var b=eventBlock(ev);if(!b)return;
+  if(rollingScore()){
+   pageIndex=b.page;
+   if(Date.now()<manualScrollUntil)return;
+   var note=flat(ev.elements).find(function(node){return node.ownerSVGElement===b.svg;});
+   var left=(note||b.node).getBoundingClientRect().left-viewport.getBoundingClientRect().left;
+   // Follow the conductor's beat horizontally while the player reads any staff.
+   scrollHorizontal(viewport.scrollLeft+left-viewport.clientWidth*.35);
+   return;
+  }
   if(mode==='stack'||mode==='flow'){
    pageIndex=b.page;paint();var rect=b.node.getBoundingClientRect(),v=viewport.getBoundingClientRect();
    if(viewport.scrollHeight>viewport.clientHeight+1&&(rect.top<v.top||rect.bottom>v.bottom))autoRevealScroll(viewport.scrollTop+rect.top-v.top);
@@ -392,6 +406,7 @@ function mount(root,opts){
    var x=event.deltaX||0,y=event.deltaY||0;
    var canY=(y<0&&viewport.scrollTop>1)||(y>0&&viewport.scrollTop+viewport.clientHeight<viewport.scrollHeight-1);
    var canX=(x<0&&viewport.scrollLeft>1)||(x>0&&viewport.scrollLeft+viewport.clientWidth<viewport.scrollWidth-1);
+   if(rollingScore()&&!canX)return;
    if(!canX&&!canY)return; // A wheel event at an edge must not switch following off.
   }
   manualScrollUntil=Date.now()+1600;
@@ -401,10 +416,11 @@ function mount(root,opts){
   if(programmaticScroll&&Math.abs(programmaticScroll.top-viewport.scrollTop)<1&&Math.abs(programmaticScroll.left-viewport.scrollLeft)<1){programmaticScroll=null;return;}
   programmaticScroll=null;
   if(Date.now()>manualScrollUntil)return;
-  if(!opts.editor)suspendFollow();
+  if(!opts.editor&&!rollingScore())suspendFollow();
   if(mode!=='flow'&&mode!=='stack')return;
-  var top=viewport.getBoundingClientRect().top+Math.min(60,viewport.clientHeight*.15),index=0;
-  pages.forEach(function(p,i){if(p.element.getBoundingClientRect().top<=top)index=i;});
+  var edge=rollingScore()?'left':'top',size=rollingScore()?viewport.clientWidth:viewport.clientHeight;
+  var position=viewport.getBoundingClientRect()[edge]+Math.min(60,size*.15),index=0;
+  pages.forEach(function(p,i){if(p.element.getBoundingClientRect()[edge]<=position)index=i;});
   if(index!==pageIndex){activePage=index;pageIndex=index;selectedOrdinal=null;paint();remember();if(opts.onPageChange)opts.onPageChange(anchor());}
  }
  function scrollPointer(e){if(e.target===viewport)manualScroll();}

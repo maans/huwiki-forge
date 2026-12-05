@@ -8,6 +8,24 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),args=process.ar
 const value=(key,fallback)=>args.includes(key)?args[args.indexOf(key)+1]:fallback;
 const source=resolve(value('--source','.')),output=resolve(value('--output','catalog/repertoire'));
 const catalog={};runInNewContext(await readFile(join(root,'plugins/abc/src/repertoire-catalog.js'),'utf8'),{exports:catalog,URL});
+// Legacy readers use the standard ABC directly and need a ready-to-read concert score.
+const engine={},edits={};
+for(const [name,exports] of [['ensemble-engine',engine],['ensemble-edit',edits]]){
+ runInNewContext(await readFile(join(root,'plugins/abc/src/'+name+'.js'),'utf8'),{exports});
+}
+function portableEnsemble(fields){
+ const model=fields['abc-ensemble-data-inline']||fields['abc-ensemble-catalog-model'];
+ if(!model)return;
+ const base=JSON.parse(model);
+ if(base.profile!=='san-francisco-68-v1')return;
+ const saved=fields['abc-ensemble-initial-edits'];
+ const score=saved?edits.restore(base,JSON.parse(saved)):base;
+ // Readers predating portable concert scores open the complete standard ABC.
+ fields['abc-ensemble-catalog-model']=model;
+ delete fields['abc-ensemble-data-inline'];
+ fields['abc-ensemble-written-source']=fields['abc-ensemble-written-source']||fields['abc-source'];
+ fields['abc-source']=engine.generate(score,{mode:'concert'});
+}
 const collections=[['birdland','Birdland'],['birdland/guitar','Birdland · Guitar'],['bjarke','Bjarkes nodepult'],['helles','Helles'],['silba','Silba Ätno'],['akustisk','Akustisk Elektrisk']];
 const indexes=[],sources=[];
 for(const [path,name] of collections){
@@ -22,6 +40,7 @@ if(!indexes.length)throw Error('No published repertoire wikis found');
 const index=catalog.merge(indexes);await mkdir(join(output,'abc'),{recursive:true});
 for(const entry of index.entries)for(const variant of entry.variants){
  if(!variant.fields)continue;
+ portableEnsemble(variant.fields);
  const data=JSON.stringify(variant.fields,null,2)+'\n',hash=createHash('sha256').update(data).digest('hex');
  variant.abcPath='abc/'+hash+'.json';delete variant.fields;
  await writeFile(join(output,variant.abcPath),data);
