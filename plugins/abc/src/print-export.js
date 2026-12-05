@@ -132,7 +132,7 @@ function open(options){
  var overlay=el(d,'section','huwabc-print-overlay'),bar=el(d,'header','huwabc-print-actions');
  overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',text('Udskriftsvisning','Print preview',lang));
  var filename=options.filename||makeFilename(options.title,options.instrumentLabel);
- var heading=el(d,'div','huwabc-print-header',(options.title||text('Nodeark','Sheet music',lang)));
+ var heading=el(d,'div','huwabc-print-header',(options.title||text('Nodeark','Sheet music',lang))+(options.instrumentLabel?' · '+options.instrumentLabel:''));
  var closeButton=el(d,'button','',text('Luk','Close',lang));closeButton.type='button';closeButton.setAttribute('aria-label',text('Luk','Close',lang));closeButton.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
  var primary=el(d,'button','huwabc-print-primary');primary.type='button';primary.setAttribute('aria-label',text('Udskriv','Print',lang));primary.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6z"/><path d="M17 11h1"/></svg>';primary.disabled=true;
  var download=el(d,'a','',text('Gem PDF','Save PDF',lang));download.setAttribute('aria-label',text('Gem PDF','Save PDF',lang));download.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>';download.hidden=true;download.setAttribute('download',filename);
