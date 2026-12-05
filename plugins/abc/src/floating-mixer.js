@@ -397,6 +397,7 @@ module-type: library
       var picker=soundPicker;soundPicker=null;
       picker.opener.setAttribute('aria-expanded','false');
       doc.removeEventListener('pointerdown',picker.outside,true);
+      picker.releaseScroll();
       picker.select.remove();
       if(refocus&&picker.opener.isConnected)picker.opener.focus({preventScroll:true});
     }
@@ -443,7 +444,7 @@ module-type: library
         if(selected&&initial!==String(selected[0]))onSelect(selected[0]);
       }
       function outside(event){if(!select.contains(event.target)&&!opener.contains(event.target))closeSoundPicker(false);}
-      soundPicker={select:select,opener:opener,outside:outside};
+      soundPicker={select:select,opener:opener,outside:outside,releaseScroll:require('$:/plugins/huwiki/abc/popup-behavior.js').bind(select,{containScroll:true})};
       opener.setAttribute('aria-expanded','true');
       select.addEventListener('keydown',function(event){
         if(event.key==='Escape'||event.key==='Enter'){
@@ -682,6 +683,10 @@ module-type: library
     }
     function refreshInstrumentViews() {
       if(!notationList||closed)return;
+      var scrollTop=notationList.scrollTop,active=doc.activeElement;
+      var activePart=active&&notationList.contains(active)&&active.closest('.huwabc-mini-notation-part');
+      var activeField=activePart&&['instrument','capo','transpose'].find(function(name){return active.classList.contains('huwabc-mini-notation-'+name);});
+      var activeKey=activePart&&activePart.dataset.part;
       var open=new Set(Array.from(notationList.querySelectorAll('details[open]')).map(function(item){return item.dataset.part;}));
       var entries=options.getInstrumentViews()||[],profiles=require('$:/plugins/huwiki/abc/instrument-view.js').profiles||{};
       notationList.textContent='';
@@ -719,6 +724,12 @@ module-type: library
         notationList.appendChild(card);
       });
       if(!entries.length)notationList.appendChild(node('p','huwabc-mini-mixer-empty',word('Ingen instrumentnoder i dette nummer.','No instrument notation in this tune.')));
+      if(activeField){
+        var replacement=Array.from(notationList.querySelectorAll('.huwabc-mini-notation-part')).find(function(item){return item.dataset.part===activeKey;});
+        var field=replacement&&replacement.querySelector('.huwabc-mini-notation-'+activeField);
+        if(field)field.focus({preventScroll:true});
+      }
+      notationList.scrollTop=scrollTop;
     }
     function chooseTab(tab) {
       closeSoundPicker(false);
@@ -793,7 +804,7 @@ module-type: library
     }
     function onResize(){if (floating) clamp();else if(visibleRequested&&!sidebarVisible())layout(true);else syncVisibility();}
     // The mixer is a persistent transport, not a dismiss-on-outside dialog.
-    var dismissPopups=require('$:/plugins/huwiki/abc/popup-behavior.js').bind(panel,{scrollHost:options.host,keepOpen:function(menu,target){
+    var dismissPopups=require('$:/plugins/huwiki/abc/popup-behavior.js').bind(panel,{containScroll:true,keepOpen:function(menu,target){
       // Collapsing the preceding instrument on pointerdown moves the next
       // summary away before pointerup, so its native click never opens it.
       return !!(notationList&&notationList.contains(target)&&menu.classList.contains('huwabc-mini-notation-part'));

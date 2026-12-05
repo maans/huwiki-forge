@@ -101,7 +101,7 @@ Editor.prototype.startLite=function(){
  }catch(_ignore){}
 };
 Editor.prototype.start=function(){
- var self=this,tid=this.wiki.getTiddler(this.title),source=tools.getSource(this.wiki,this.title).replace(/\r\n?/g,'\n'),abc=null,timer=null,map=null,selected=null,anchor=null,history=[],future=[],drag=null,entryMode=false,entryLength=.25,lastEntryMidi=60,entryVerse=0,contextPopup=null,metaItems=[],metadata=null,metaKey=null,metaSource='';
+ var self=this,tid=this.wiki.getTiddler(this.title),source=tools.getSource(this.wiki,this.title).replace(/\r\n?/g,'\n'),abc=null,timer=null,map=null,entryMap=null,selected=null,anchor=null,history=[],future=[],drag=null,entryMode=false,entryLength=.25,lastEntryMidi=60,entryVerse=0,contextPopup=null,metaItems=[],metadata=null,metaKey=null,metaSource='';
  if(!tid){this.host.textContent='Redigeringskladden blev ikke fundet.';return;}
  // iPad and iPhone share a limited WebKit rendering process even in Chrome.
  // Avoid repeated full-page SVG render passes for every fast keystroke.
@@ -185,10 +185,10 @@ Editor.prototype.start=function(){
   if(!entryToggle)return;entryToggle.setAttribute('aria-pressed',String(entryMode));entryToggle.textContent=entryMode?'Stop nodeindtastning':'Skriv noder';
   durationChoice.value=String(entryLength);verseLabel.hidden=mode.value!=='lyric';verseChoice.value=String(entryVerse);
   var noteMode=mode.value==='note';durationChoice.parentElement.hidden=restButton.hidden=!noteMode;entryToggle.hidden=!noteMode;restButton.disabled=!selected;addBar.disabled=!map||!map.events.length;
-  if(map){var vv=[];map.events.forEach(function(e){if(!vv.some(function(v){return v.key===e.voice;}))vv.push({key:e.voice,id:e.rawVoice||'default'});});var signature=vv.map(function(v){return v.key+'='+v.id;}).join('|');
+  if(map&&map!==entryMap){entryMap=map;var vv=[];map.events.forEach(function(e){if(!vv.some(function(v){return v.key===e.voice;}))vv.push({key:e.voice,id:e.rawVoice||'default'});});var signature=vv.map(function(v){return v.key+'='+v.id;}).join('|');
    if(voiceChoice.dataset.signature!==signature){voiceChoice.textContent='';var names=VoiceNames.scan(source);vv.forEach(function(v){var n=names.find(function(x){return x.id===v.id;}),o=E('option','',(n&&n.name||v.id==='default'?'1':v.id));if(n&&n.name)o.textContent=n.name+' (V:'+v.id+')';o.value=v.key;voiceChoice.appendChild(o);});voiceChoice.dataset.signature=signature;}
-   if(selected)voiceChoice.value=selected.voice;
   }
+  if(selected)voiceChoice.value=selected.voice;
   entryHint.textContent=entryMode?'Indtast med A–G eller klaviaturet. 1–5 vælger længde, 0 skriver pause. Markøren går videre.':'Vælg og ret. ← → vælger position. ↑ ↓ flytter trin; Shift+↑/↓ flytter en halv tone.';
  }
  // The source field is an editable textarea over a colorized <pre>.
@@ -253,7 +253,8 @@ Editor.prototype.start=function(){
   if(!entryMode&&musical){var d=selected.event.el.duration;if(Array.from(durationChoice.options).some(function(o){return Math.abs(Number(o.value)-d)<1e-8;}))entryLength=d;}
   syncEntry();
  }
- function choose(item,focus,skipSource){if(item!==selected&&!allowSelection()){if(selected)mode.value=selected.kind==='rest'?'note':selected.kind;return false;}metadata=null;metaKey=null;localError.textContent='';selected=item||null;if(selected&&selected.kind==='lyric')entryVerse=selected.verse||0;if(selected&&selected.nodes&&selected.nodes[0])pager.revealNode(selected.nodes[0],true);updateSelection(skipSource);if(focus)preview.focus({preventScroll:true});if(selected&&selected.nodes&&selected.nodes[0])contextPopup.show(selected.nodes[0]);rememberReadingPlace();
+ function inlineInspector(){return contextPopup&&contextPopup.placement()==='inline';}
+ function choose(item,focus,skipSource,deferSource){if(item!==selected&&!allowSelection()){if(selected)mode.value=selected.kind==='rest'?'note':selected.kind;return false;}metadata=null;metaKey=null;localError.textContent='';selected=item||null;if(selected&&selected.kind==='lyric')entryVerse=selected.verse||0;if(selected&&selected.nodes&&selected.nodes[0])pager.revealNode(selected.nodes[0],true);updateSelection(skipSource);if(focus)preview.focus({preventScroll:true});if(selected&&selected.nodes&&selected.nodes[0])contextPopup.show(selected.nodes[0]);if(focus&&!skipSource&&!deferSource&&inlineInspector())revealSource(true);rememberReadingPlace();
   if(selectionMessage&&selected&&renderedTune){
    self.dispatchEvent({type:selectionMessage,tune:renderedTune,startChar:selected.event.el.startChar});
   }
@@ -295,9 +296,9 @@ Editor.prototype.start=function(){
  function bindScore(){map.events.forEach(function(ev){var abs=ev.el.abselem;if(!abs)return;var notes=ev.notes.slice().sort(function(a,b){return a.pitch.d-b.pitch.d||a.start-b.start;});(abs.heads||[]).forEach(function(h,i){if(notes[i])bind(notes[i],h.graphelem);else if(ev.rest)bind(ev.rest,h.graphelem);});if(ev.rest&&(!ev.rest.nodes||!ev.rest.nodes.length))(abs.elemset||[]).forEach(function(n){if(n&&n.tagName)bind(ev.rest,n);});var chords=(abs.children||[]).filter(function(c){return c.type==='chord';});if(chords.length===ev.chords.length)chords.forEach(function(c,i){bind(ev.chords[i],c.graphelem);});(abs.children||[]).filter(function(c){return c.type==='lyric';}).forEach(function(c){var spans=c.graphelem?Array.from(c.graphelem.children):[];ev.lyrics.forEach(function(l){bind(l,spans[l.verse]||(!spans.length?c.graphelem:null));});});});}
  function bindTabNumbers(){preview.querySelectorAll('[data-huwabc-tab-source]').forEach(function(node){var event=map.events.find(function(e){return e.start===Number(node.dataset.huwabcTabSource);});if(!event)return;var item=event.notes.slice().sort(function(a,b){return a.pitch.d-b.pitch.d||a.start-b.start;})[Number(node.dataset.huwabcTabIndex)];if(item){bind(item,node);node.setAttribute('aria-label','Tab '+item.value+', streng '+node.dataset.huwabcTabString+', bånd '+node.textContent);}});}
  function pointerItem(e){var n=e.target.closest&&e.target.closest('[data-huwabc-item]');return n&&map&&map.items.find(function(i){return i.id===n.dataset.huwabcItem;});}
- preview.addEventListener('pointerdown',function(e){if(e.button!==0)return;var item=pointerItem(e);if(!item)return;e.preventDefault();e.stopPropagation();if(choose(item,true)===false)return;var svg=e.target.ownerSVGElement,ctm=svg&&svg.getScreenCTM();drag={item:item,y:e.clientY,step:0,node:e.target.closest('[data-huwabc-item]'),scale:ctm?Math.hypot(ctm.c,ctm.d):1};drag.transform=drag.node.getAttribute('transform')||'';preview.setPointerCapture(e.pointerId);});
+ preview.addEventListener('pointerdown',function(e){if(e.button!==0)return;var item=pointerItem(e);if(!item)return;e.preventDefault();e.stopPropagation();if(choose(item,true,false,true)===false)return;var svg=e.target.ownerSVGElement,ctm=svg&&svg.getScreenCTM();drag={item:item,y:e.clientY,step:0,node:e.target.closest('[data-huwabc-item]'),scale:ctm?Math.hypot(ctm.c,ctm.d):1};drag.transform=drag.node.getAttribute('transform')||'';preview.setPointerCapture(e.pointerId);});
  preview.addEventListener('pointermove',function(e){if(!drag||drag.item.kind!=='note')return;var dy=e.clientY-drag.y,step=Math.abs(dy)<4?0:Math.round(-dy/(3.875*drag.scale));drag.step=step;drag.node.setAttribute('transform',drag.transform+' translate(0,'+(-step*3.875)+')');if(step)status.textContent='Slip for at flytte '+step+' trin.';});
- function endDrag(e,cancel){if(!drag)return;var d=drag;drag=null;d.node.setAttribute('transform',d.transform);if(preview.hasPointerCapture(e.pointerId))preview.releasePointerCapture(e.pointerId);if(!cancel&&d.step){selected=d.item;movePitch(d.step);}else updateSelection();}
+ function endDrag(e,cancel){if(!drag)return;var d=drag;drag=null;d.node.setAttribute('transform',d.transform);if(preview.hasPointerCapture(e.pointerId))preview.releasePointerCapture(e.pointerId);if(!cancel&&d.step){selected=d.item;movePitch(d.step);}if(!cancel&&inlineInspector())revealSource(true);}
  preview.addEventListener('pointerup',function(e){endDrag(e,false);});preview.addEventListener('pointercancel',function(e){endDrag(e,true);});
  // Own exact-node selection; prevent ABCJS from recolouring the entire chord group.
  ['mousedown','mouseup','click'].forEach(function(type){preview.addEventListener(type,function(e){e.stopPropagation();},true);});
@@ -365,7 +366,7 @@ Editor.prototype.start=function(){
  function chooseMeta(entry){
   if(!entry||!allowSelection())return false;
   selected=null;anchor=null;metadata=entry;metaKey=entry.key;refreshMeta();pager.revealNode(entry.node,false);
-  markSource(entry,false);contextPopup.show(entry.node);metaInput.focus({preventScroll:true});metaInput.select();return true;
+  markSource(entry,false);contextPopup.show(entry.node);metaInput.focus({preventScroll:true});metaInput.select();if(inlineInspector())revealSource(true);return true;
  }
  function applyMeta(){
   if(!metadata)return;
@@ -384,14 +385,14 @@ Editor.prototype.start=function(){
   if(index===null||index<0)return;
   try{var state=JSON.parse(self.wiki.getTiddlerText(self._originViewState,'{}'));if(state.pageAnchor!==index){state.pageAnchor=index;self.wiki.setText(self._originViewState,'text',null,JSON.stringify(state));}}catch(ignore){}
  }
- function revealSource(){
-  var sourceSelection=metadata||selected;if(!sourceSelection||!codearea.clientWidth)return;
-  var mirror=E('div'),marker=E('span','','|'),style=getComputedStyle(codearea);
-  mirror.style.cssText='position:fixed;left:-10000px;top:0;visibility:hidden;pointer-events:none;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:break-word;';
-  ['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','paddingTop','paddingRight','paddingBottom','paddingLeft','tabSize'].forEach(function(k){mirror.style[k]=style[k];});
-  mirror.style.width=codearea.clientWidth+'px';mirror.appendChild(document.createTextNode(codearea.value.slice(0,sourceSelection.start)));mirror.appendChild(marker);document.body.appendChild(mirror);
-  var y=marker.getBoundingClientRect().top-mirror.getBoundingClientRect().top;mirror.remove();
-  if(y<codearea.scrollTop+8||y>codearea.scrollTop+codearea.clientHeight-25){codearea.scrollTop=Math.max(0,y-codearea.clientHeight*.35);codearea.dispatchEvent(new Event('scroll'));}
+ function revealSource(showPanel){
+  if(!(metadata||selected)||!codearea.clientWidth)return;
+  // The colored source already contains an exact highlighted token. Measuring
+  // that fragment avoids laying out another copy of a large multi-part score.
+  var mark=sourceAssist.selectionBounds();if(!mark)return;
+  if(mark.top<codearea.scrollTop+8||mark.bottom>codearea.scrollTop+codearea.clientHeight-8){codearea.scrollTop=Math.max(0,mark.top-codearea.clientHeight*.35);codearea.dispatchEvent(new Event('scroll'));}
+  if(!showPanel)return;
+  codearea.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
  }
  function sync(){if(voiceNames)voiceNames.update();if(sourceAssist)sourceAssist.update();if(transposeControls)transposeControls.sync();['T','C','K','M','L','R','Q'].forEach(function(k){var v=tools.header(source,k);if(k==='K')v=keyParts(v).key;if(k==='Q')v=v.replace(/^.*?=(\d+)$/,'$1');if(inputs[k]&&document.activeElement!==inputs[k])inputs[k].value=v;});}
  function update(){if(timer)clearTimeout(timer);timer=setTimeout(renderPreview,mobileWebKit?420:130);}

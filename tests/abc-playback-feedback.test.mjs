@@ -97,6 +97,38 @@ test('View buttons for parts and groups cycle independently of audio and keep hi
  panel.destroy();
 });
 
+test('changing a lower instrument retains its open card, internal scroll and focused field through reentrant refresh',()=>{
+ const {doc,mixer,modules}=shared(),host=doc.createElement('div');doc.body.appendChild(host);
+ modules['$:/plugins/huwiki/abc/instrument-view.js']={profiles:{c:{button:'C',labelDa:'C',labelEn:'C'}}};
+ const entries=['Flute','Piano','Guitar'].map(key=>({key,label:key,value:{id:'source',capo:0,transpose:0}}));
+ const panel=mixer.mount({host,ABC:{},getInstrumentViews:()=>entries,onInstrumentViewChange(key,value){
+  entries.find(entry=>entry.key===key).value=value;
+  panel.refreshInstrumentViews(); // The full reader can refresh synchronously during its change callback.
+ }});
+ panel.selectTab('notation');
+ const list=panel.element.querySelector('.huwabc-mini-mixer-notation');
+ const lower=()=>list.querySelectorAll('.huwabc-mini-notation-part').find(card=>card.dataset.part==='Guitar');
+ lower().open=true;
+ const old=lower().querySelector('.huwabc-mini-notation-capo');old.focus();list.scrollTop=240;
+ // Match the browser's focus loss and scroll clamping when its scrollable children are removed.
+ const content=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(list),'textContent');
+ Object.defineProperty(list,'textContent',{get(){return content.get.call(this);},set(value){
+  const focused=this.contains(doc.activeElement);content.set.call(this,value);this.scrollTop=0;
+  if(focused)doc.activeElement=doc.body;
+ }});
+ const create=doc.createElement;let focusOptions;
+ doc.createElement=function(tag){const node=create(tag);if(tag==='select'){
+  const focus=node.focus;node.focus=function(options){focusOptions=options;focus.call(this);};
+ }return node;};
+ old.value='2';old.dispatch('change');
+ const current=lower().querySelector('.huwabc-mini-notation-capo');
+ assert.equal(current.value,'2');assert.notEqual(current,old);assert.equal(old.isConnected,false);
+ assert.equal(lower().open,true);assert.equal(list.scrollTop,240);
+ assert.equal(doc.activeElement,current);assert.equal(focusOptions.preventScroll,true);
+ assert.equal(entries[0].value.capo,0);assert.equal(entries[1].value.capo,0);
+ panel.destroy();
+});
+
 function minimalHarness({language='da',failure=false}={}){
  const h=shared(),{doc,modules}=h,host=doc.createElement('section');doc.body.appendChild(host);
  let release,reject,controls,controllerOptions,starts=0;

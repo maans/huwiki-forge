@@ -20,6 +20,11 @@ on:
       - 'plugins/abc/src/floating-mixer.js'
       - 'scripts/abc-staff-groups-browser-smoke.mjs'
       - 'scripts/abc-flow-mixer-browser-smoke.mjs'
+      - 'scripts/abc-mixer-scroll-browser-smoke.mjs'
+      - 'scripts/abc-editor-selection-browser-smoke.mjs'
+      - 'plugins/abc/src/edit-widget.js'
+      - 'plugins/abc/src/selection-popover.js'
+      - 'plugins/abc/src/source-assist.js'
       - 'plugins/abc/src/engraving-rules.js'
       - 'plugins/abc/src/print-export.js'
       - 'plugins/abc/src/page-view.js'
@@ -63,6 +68,8 @@ jobs:
           python3 scripts/update_abc_plugin.py --title '$:/plugins/huwiki/print-article' --plugin plugins/print-article/dist/plugin.json .print-fixture/wiki/bjarke/index.html
           npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
           node scripts/abc-flow-mixer-browser-smoke.mjs
+          node scripts/abc-mixer-scroll-browser-smoke.mjs
+          node scripts/abc-editor-selection-browser-smoke.mjs
           node scripts/abc-final-bars-browser-smoke.mjs
           node scripts/abc-print-menu-browser-smoke.mjs
           node scripts/abc-staff-groups-browser-smoke.mjs
