@@ -312,8 +312,8 @@ try{
  }
  for(const signature of surfaceSignatures.slice(1))assert.deepEqual(signature,surfaceSignatures[0],'Existing and newly imported partitures use the same header actions');
  await page.evaluate(()=>{$tw.wiki.setText('Alone Together','abc-print-note-scale',undefined,'100');$tw.wiki.addTiddler({title:'$:/StoryList',list:['Alone Together']});});
- await page.locator('.huwrep-book .huwabc-page svg').first().waitFor();
- const direct=page.locator('.huwrep-book');
+ const direct=page.locator('.huwrep-book').filter({has:page.locator('.huwabc-score[data-huwabc-title="Alone Together"]')});
+ await direct.locator('.huwabc-page svg').first().waitFor();
  const directPrint=direct.locator('.huwrep-print-score');
  for(const width of [540,1180]){
   await page.setViewportSize({width,height:850});
