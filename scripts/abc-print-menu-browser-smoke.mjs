@@ -287,6 +287,8 @@ try{
 
  await publisher.getByRole('button',{name:'Luk',exact:true}).click();
 
+ // Dispose the explicitly mounted fixture before checking native story readers.
+ await page.evaluate(()=>{if(window.printBook){const root=printBook.host.parentElement;printBook.onDestroy();root.remove();window.printBook=null;}});
  // Existing and newly imported multi-part scores use the exact same shell.
  await page.evaluate(()=>{$tw.wiki.addTiddler({title:'New shared score','music-template':'off','abc-source':'X:1\nT:New shared score\nM:4/4\nL:1/4\nV:A name="A"\nV:B name="B"\nK:C\n[V:A] C4|\n[V:B] E4|',text:'<$huwiki-abc/>'});});
  const surfaceSignatures=[];
