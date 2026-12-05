@@ -294,7 +294,8 @@ try{
   await page.evaluate(title=>{$tw.wiki.addTiddler({title:'$:/StoryList',list:[title]});},title);
   const surface=page.locator('.huwrep-book').filter({has:page.locator('.huwabc-score[data-huwabc-title="'+title+'"]')});
   await page.waitForFunction(title=>[...document.querySelectorAll('.huwrep-book')].filter(n=>n.querySelector('.huwabc-score[data-huwabc-title="'+title+'"]')).length===1,title);
-  await surface.locator('.huwabc-page svg').first().waitFor();
+  await surface.locator('svg:has(.abcjs-staff)').first().waitFor();
+  console.log('Shared partiture surface',title);
   assert.equal(await surface.count(),1,'One shared score surface');
   assert.equal(await surface.locator('.huwrep-book').count(),0,'The shared reader never nests itself');
   assert.equal(await surface.evaluate(n=>{const p=n.parentElement;return p.classList.contains('huw-music-media-abc')?[...p.children].filter(x=>x.classList.contains('huw-music-section-label')&&getComputedStyle(x).display!=='none').length:0;}),0,'Legacy music templates add no second score heading');
