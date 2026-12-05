@@ -19,6 +19,7 @@ on:
       - 'plugins/abc/src/refresh-policy.js'
       - 'plugins/abc/src/floating-mixer.js'
       - 'scripts/abc-staff-groups-browser-smoke.mjs'
+      - 'scripts/abc-flow-mixer-browser-smoke.mjs'
       - 'plugins/abc/src/engraving-rules.js'
       - 'plugins/abc/src/print-export.js'
       - 'plugins/abc/src/page-view.js'
@@ -64,6 +65,7 @@ jobs:
           node scripts/abc-final-bars-browser-smoke.mjs
           node scripts/abc-print-menu-browser-smoke.mjs
           node scripts/abc-staff-groups-browser-smoke.mjs
+          node scripts/abc-flow-mixer-browser-smoke.mjs
         env:
           CHROME_BIN: /usr/bin/google-chrome
       - uses: actions/upload-artifact@v4
@@ -71,3 +73,4 @@ jobs:
         with:
           name: print-workflow-diagnostics
           path: test-results/printing/
+

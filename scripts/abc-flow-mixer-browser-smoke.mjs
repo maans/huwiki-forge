@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import {readFile,mkdir} from 'node:fs/promises';
+import {createServer} from 'node:http';
+import path from 'node:path';
+import {chromium} from 'playwright-core';
+const base=path.resolve('.print-fixture');
+const server=createServer(async(req,res)=>{try{const file=path.resolve(base,'.'+new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));if(!file.startsWith(base+path.sep))throw Error('path');res.setHeader('Content-Type','text/html');res.end(await readFile(file));}catch(e){res.statusCode=404;res.end('Not found');}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+await mkdir('test-results/printing',{recursive:true});let page;
+try{
+ const context=await browser.newContext({viewport:{width:1024,height:768}});
+ await context.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
+ page=await context.newPage();page.setDefaultTimeout(45000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(origin+'/wiki/bjarke/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.$tw&&$tw.rootWidget);
+ const original=await page.evaluate(()=>JSON.stringify($tw.wiki.getTiddler('I Left My Heart in San Francisco').fields));
+ // Exercise the real transport/cursor with silent buffers, without external samples.
+ await page.evaluate(()=>{
+  const A=$tw.modules.execute('$:/plugins/huwiki/abc/vendor/abcjs.js');let buffer;
+  A.synth.CreateSynth=class{async init(opts){this.ctx=opts.audioContext;return {};}async prime(){}getAudioBuffer(){return buffer||(buffer=this.ctx.createBuffer(1,8000*200,8000));}};
+  $tw.wiki.addTiddler({title:'$:/StoryList',list:['I Left My Heart in San Francisco']});
+ });
+ const reader=page.locator('.huwabc-ensemble-reader');await reader.locator('svg').first().waitFor();
+ async function controls(){await reader.locator('.huwabc-ensemble-toolbar').hover({position:{x:10,y:15}});const reveal=reader.getByRole('button',{name:'Vis betjening',exact:true});if(await reveal.isVisible())await reveal.click();}
+ await controls();await reader.getByLabel('Visning',{exact:true}).selectOption('flow');
+ const strip=reader.locator('.bb-horizontal');
+ for(const width of [1024,834]){
+  await page.setViewportSize({width,height:768});
+  const geometry=await strip.evaluate(n=>{const frame=n.querySelector('.bb-reader-page'),svg=frame.querySelector('svg');return {frame:frame.getBoundingClientRect().height,svg:svg.getBoundingClientRect().height,voices:n.querySelectorAll('.abcjs-voice-name').length,height:n.clientHeight,scrollHeight:n.scrollHeight,width:n.clientWidth,scrollWidth:n.scrollWidth};});
+  assert.equal(geometry.voices,17,'All seventeen part names exist in the rolling system');
+  assert.ok(Math.abs(geometry.frame-geometry.svg)<2,'The wide SVG has a full-height containing block');
+  assert.ok(geometry.scrollHeight>geometry.height+100,'Lower staves are reachable vertically');
+  assert.ok(geometry.scrollWidth>geometry.width*5,'The complete arrangement scrolls horizontally');
+  await strip.evaluate(n=>{n.scrollTop=n.scrollHeight;n.scrollLeft=0;});
+  assert.equal(await strip.evaluate(n=>{const r=n.getBoundingClientRect(),last=[...n.querySelectorAll('.abcjs-voice-name')].at(-1).getBoundingClientRect();return last.top<r.bottom&&last.bottom>r.top;}),true,'The bottom instrument is visible after a vertical scroll');
+ }
+ await controls();await reader.getByRole('button',{name:'Nodepult',exact:true}).click();
+ await controls();await reader.getByRole('button',{name:'Afspil',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.huwabc-ensemble-reader').dataset.audioState==='playing');
+ await strip.evaluate(n=>{n.scrollTop=n.scrollHeight;});const held=await strip.evaluate(n=>n.scrollTop);
+ await page.waitForFunction(()=>Number(document.querySelector('.huwabc-ensemble-reader').dataset.playingMeasure)>=4,{},{timeout:20000});
+ assert.ok(await strip.evaluate(n=>n.scrollLeft)>0,'The cursor advances the strip horizontally');
+ assert.ok(Math.abs(await strip.evaluate(n=>n.scrollTop)-held)<2,'Playback preserves the chosen lower staves');
+ const mixer=page.locator('.huwabc-mini-mixer:not([hidden])');await mixer.waitFor();
+ await strip.click({position:{x:20,y:20}});assert.equal(await mixer.isVisible(),true,'Clicking the score keeps the transport visible');
+ await mixer.getByRole('tab',{name:'Akkompagnement',exact:true}).click();
+ await mixer.locator('.huwabc-mini-mixer-play').click();
+ await controls();await reader.getByRole('button',{name:'Tilbage',exact:true}).click();
+ await page.evaluate(()=>{$tw.wiki.setText('$:/state/sidebar','text',null,'yes');window.scrollTo(0,0);});
+ if(await mixer.locator('.huwabc-mini-mixer-detach').innerText()==='I sidepanel')await mixer.locator('.huwabc-mini-mixer-detach').click();
+ await page.waitForFunction(()=>{const n=document.querySelector('.huwabc-mini-mixer');return !n.classList.contains('huwabc-mini-mixer--floating')&&!n.hidden;});
+ await page.evaluate(()=>{$tw.wiki.setText('$:/state/sidebar','text',null,'no');});
+ await page.waitForFunction(()=>{const n=document.querySelector('.huwabc-mini-mixer');return n.classList.contains('huwabc-mini-mixer--floating')&&!n.hidden;});
+ assert.equal(await mixer.getByRole('tab',{name:'Akkompagnement',exact:true}).getAttribute('aria-selected'),'true','Moving out of a hidden sidebar preserves the selected tab');
+ await page.locator('.tc-show-sidebar-btn').click();assert.equal(await mixer.isVisible(),true);
+ await mixer.locator('.huwabc-mini-mixer-detach').click();
+ await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+ await page.waitForFunction(()=>{const n=document.querySelector('.huwabc-mini-mixer'),r=n.getBoundingClientRect();return n.classList.contains('huwabc-mini-mixer--floating')&&!n.hidden&&r.top>=0&&r.bottom<=innerHeight+2;});
+ await page.screenshot({path:'test-results/printing/flow-mixer.png'});
+ await mixer.locator('.huwabc-mini-mixer-close').click();assert.equal(await page.locator('.huwabc-mini-mixer').isVisible(),false,'Explicit close still works');
+ assert.equal(await page.evaluate(()=>JSON.stringify($tw.wiki.getTiddler('I Left My Heart in San Francisco').fields)),original,'View and mixer actions preserve the score');
+ assert.deepEqual(errors,[]);console.log('Rolling full score, vertical scrolling during playback, persistent mixer and sidebar transitions passed');
+ await context.close();
+}catch(error){if(page){await page.screenshot({path:'test-results/printing/flow-mixer-failure.png',fullPage:true});console.log((await page.locator('body').innerText()).slice(0,4000));}throw error;}
+finally{await browser.close();await new Promise(r=>server.close(r));}

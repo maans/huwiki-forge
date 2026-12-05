@@ -92,7 +92,7 @@ function following(){return true;}
 function followChoicesOpen(){return !!host.querySelector('.huwabc-ensemble-options[open]');}
 function suspendFollowing(){if(host.dataset.audioState==='playing')followSuspended=true;}
 function resumeFollowing(){followSuspended=false;if(cursorPlayback)cursorPlayback.system=null;}
-function autoScrollCursor(rect,multiSystem){if(!multiSystem&&(followSuspended||followChoicesOpen()))return;const bounds=desk?host.getBoundingClientRect():{top:0,bottom:window.innerHeight};if(rect.top<bounds.top+65||rect.top>bounds.bottom-120){if(desk)host.scrollTop+=rect.top-bounds.top-65;else window.scrollTo({top:window.scrollY+rect.top-65,behavior:'instant'});}}
+function autoScrollCursor(rect,multiSystem){if(pageView==='flow')return;if(!multiSystem&&(followSuspended||followChoicesOpen()))return;const bounds=desk?host.getBoundingClientRect():{top:0,bottom:window.innerHeight};if(rect.top<bounds.top+65||rect.top>bounds.bottom-120){if(desk)host.scrollTop+=rect.top-bounds.top-65;else window.scrollTo({top:window.scrollY+rect.top-65,behavior:'instant'});}}
 function manualScroll(e){if(e.target?.closest?.('.huwabc-mini-mixer'))return;if(desk&&!host.contains(e.target))return;suspendFollowing();}
 function manualKeys(e){if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)&&!e.target?.closest?.('input,textarea,select,button,[contenteditable=true]'))manualScroll(e);}
 window.addEventListener('wheel',manualScroll,{passive:true,capture:true});window.addEventListener('touchmove',manualScroll,{passive:true,capture:true});window.addEventListener('keydown',manualKeys,true);
@@ -169,17 +169,22 @@ function visiblePageCount(){return ['stack','flow'].includes(pageView)?Math.ceil
 function resizePages(){
  const count=['stack','flow'].includes(pageView)?1:visiblePageCount();
  notes.style.display=pageView==='flow'?'block':'grid';notes.classList.toggle('bb-horizontal',pageView==='flow');notes.style.gridTemplateColumns='repeat('+count+',minmax(0,1fr))';notes.style.gap='12px';notes.style.alignItems='start';
+ notes.style.maxHeight=pageView==='flow'?Math.max(240,window.innerHeight-180)+'px':'';
  notes.style.width=pageView!=='flow'&&['125','150','200'].includes(pageZoom)?pageZoom+'%':'';
  let fit=Infinity;
  const pages=[...notes.querySelectorAll('.bb-reader-page')];
- for(const page of pages){page.style.width=pageView==='flow'?page.dataset.musicWidth+'px':'100%';const svg=page.querySelector('svg');if(svg){const vb=svg.viewBox.baseVal;fit=Math.min(fit,(Math.max(240,window.innerHeight-180))*vb.width/vb.height);}}
+ for(const page of pages){page.style.width=pageView==='flow'?page.dataset.musicWidth+'px':'100%';const svg=page.querySelector('svg');if(svg){const vb=svg.viewBox.baseVal;if(pageView==='flow'){
+   // ABCJS percentage padding uses the narrow viewport, not this wide strip.
+   // Give its absolute SVG a full-height containing block so every staff exists.
+   page.style.paddingBottom='0';page.style.height=(Number(page.dataset.musicWidth)*vb.height/vb.width)+'px';
+  }fit=Math.min(fit,(Math.max(240,window.innerHeight-180))*vb.width/vb.height);}}
  for(const page of pages){page.style.maxWidth=pageZoom==='page'&&pageView!=='flow'?fit+'px':'';page.style.justifySelf='center';}
 }
 function renderPages(c){
  visualEvents=[];visualBars=[];let firstTune=null;const source=E.generate(score,c),n=pageView==='flow'?68:barsPerPage();
  for(let from=c.from,index=0;from<=c.to;from+=n,index++){
   const page=el('div','',notes);page.className='bb-reader-page';page.dataset.from=from;page.dataset.to=Math.min(c.to,from+n-1);
-  const part={...c,from,to:Number(page.dataset.to),barsPerLine:pageView==='flow'?68:Math.min(n,barsPerSystem)};
+  const part={...c,from,to:Number(page.dataset.to),fixedBars:pageView==='flow',barsPerLine:pageView==='flow'?68:Math.min(n,barsPerSystem)};
   const musicWidth=pageView==='flow'?Math.max(1100,notes.clientWidth)*17:1100;page.dataset.musicWidth=musicWidth;
   const tune=M.layout.render(A,page,E.generate(score,part),{staffwidth:musicWidth,shortNames:from>1?selectedParts().map(p=>p.id):null});tune.setTiming(score.tempo,0);
   const offset=(from-c.from)*240000/score.tempo;
@@ -311,4 +316,5 @@ draw();return {openMixer,openPrintPreview:context=>fileAction('print',context),o
 mount.panelId=0;
 return {mount};
 });
+
 

@@ -162,7 +162,7 @@ module-type: library
     });
 
     function sidebarVisible() {
-      if (!canDock) return false;
+      if (!canDock || !dock.isConnected) return false;
       var state = wiki && wiki.getTiddlerText && wiki.getTiddlerText('$:/state/sidebar','yes');
       if (/^(?:no|hide|hidden|closed)$/i.test(String(state))) return false;
       // Responsive TiddlyWiki keeps sidebar DOM even when it is below the
@@ -536,16 +536,19 @@ module-type: library
       else refreshControls();
     }
     function onWikiChange(changes) {
-      if (changes && changes['$:/state/sidebar']) syncVisibility();
+      if (changes && changes['$:/state/sidebar']) {onResize();win.requestAnimationFrame(onResize);}
       if(changes&&(changes[musicTitle]||changes[MiniYoutube.video(wiki,musicTitle).workTitle])){youtube.refresh();play.disabled=selectedTab==='youtube'?!MiniYoutube.video(wiki,musicTitle).id:!!options.videoOnly;}
     }
     function onResize(){if (floating) clamp();else if(visibleRequested&&!sidebarVisible())layout(true);else syncVisibility();}
-    var dismissPopups=require('$:/plugins/huwiki/abc/popup-behavior.js').bind(panel,{scrollHost:options.host,onOutside:function(){if(isVisible())hide();}});
+    // The mixer is a persistent transport, not a dismiss-on-outside dialog.
+    var dismissPopups=require('$:/plugins/huwiki/abc/popup-behavior.js').bind(panel,{scrollHost:options.host});
+    function onViewportScroll(){if(!closed&&visibleRequested&&!floating)revealDocked();}
     function destroy() {
       if (closed) return;
       endDrag();positions.set(doc,{floating:floating,x:x,y:y});
       closed=true;dismissPopups();youtube.destroy();if (panel.parentNode) panel.parentNode.removeChild(panel);
       win.removeEventListener('resize',onResize);
+      win.removeEventListener('scroll',onViewportScroll,true);
       doc.removeEventListener('fullscreenchange',onFullscreenChange);
       doc.removeEventListener('webkitfullscreenchange',onFullscreenChange);
       if (wiki && wiki.removeEventListener) wiki.removeEventListener('change',onWikiChange);
@@ -561,6 +564,7 @@ module-type: library
     if (options.initialFloating && options.anchor && !Number.isFinite(initial.x)) positionFromAnchor(options.anchor);
     layout(floating);
     win.addEventListener('resize',onResize);
+    win.addEventListener('scroll',onViewportScroll,{passive:true,capture:true});
     doc.addEventListener('fullscreenchange',onFullscreenChange);
     doc.addEventListener('webkitfullscreenchange',onFullscreenChange);
     if (wiki && wiki.addEventListener) wiki.addEventListener('change',onWikiChange);
@@ -571,4 +575,5 @@ module-type: library
   exports.displayMusicTitle=displayMusicTitle;
   exports.mount=mount;
 })();
+
 
