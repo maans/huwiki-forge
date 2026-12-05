@@ -25,8 +25,10 @@ function editingText(target){
  return !!(target&&target.closest&&target.closest('input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]),textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="combobox"],[role="menuitem"]'));
 }
 function area(e){var r=e.host.getBoundingClientRect();return Math.max(0,Math.min(innerWidth,r.right)-Math.max(0,r.left))*Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(0,r.top));}
-function selected(target){
+function selected(target,navigation){
  var candidates=entries.filter(visible);if(!candidates.length)return null;
+ var book=navigation&&target&&target.closest&&target.closest('.huwrep-book');
+ if(book){candidates=candidates.filter(function(e){return book.contains(e.host);});if(!candidates.length)return null;}
  var modal=document.querySelector('dialog[open],.huwabc-page-is-desk,.huwabc-ensemble-desk,.huwabc-editor-expanded');
  if(modal){candidates=candidates.filter(function(e){return modal.contains(e.host)||e.host.contains(modal);});if(!candidates.length)return null;}
  var focused=target||document.activeElement;
@@ -41,7 +43,7 @@ function selected(target){
 }
 function keyName(event){
  if(event.code==='Space'||event.key===' '||event.key==='Spacebar')return 'Space';
- if(['PageDown','PageUp','Home','Escape'].indexOf(event.key)>=0)return event.key;
+ if(['PageDown','PageUp','ArrowLeft','ArrowRight','Home','Escape'].indexOf(event.key)>=0)return event.key;
  if(/^[a-z]$/i.test(event.key))return event.key.toUpperCase();return null;
 }
 function consume(event){event.preventDefault();event.stopPropagation();}
@@ -52,8 +54,9 @@ function handle(event){
  if(key==='Space'&&heldSpace&&event.repeat){consume(event);return;}
  if(event.repeat&&key==='Space')return;
  if(event.shiftKey&&!shiftPlay&&!shiftStand)return;
- if((shiftPlay||shiftStand)?editingText(event.target):inputOwnsKey(event.target))return;
- var entry=selected(event.target);if(!key||!entry||!entry.actions[key])return;
+ var onReaderButton=(key==='ArrowLeft'||key==='ArrowRight')&&event.target.closest&&event.target.closest('.huwabc-turn-button,.huwabc-ensemble-controls button,.huwabc-page-toolbar button')&&!event.target.closest('.huwabc-mini-mixer');
+ if((shiftPlay||shiftStand)?editingText(event.target):(!onReaderButton&&inputOwnsKey(event.target)))return;
+ var entry=selected(event.target,['ArrowLeft','ArrowRight','PageUp','PageDown','Home'].includes(key));if(!key||!entry||!entry.actions[key])return;
  if(shiftStand&&event.repeat){consume(event);return;}
  if(entry.actions[key](event)===false)return;
  if(key==='Space')heldSpace=true;consume(event);

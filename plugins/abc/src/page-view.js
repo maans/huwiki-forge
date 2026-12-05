@@ -12,6 +12,7 @@ var I18n=require('$:/plugins/huwiki/abc/i18n.js');
 var PrintExport=require('$:/plugins/huwiki/abc/print-export.js');
 var InstrumentView=require('$:/plugins/huwiki/abc/instrument-view.js');
 var Fullscreen=require('$:/plugins/huwiki/abc/fullscreen.js');
+var PageTurn=require('$:/plugins/huwiki/abc/page-turn.js');
 var serial=0,activeDesk=null;
 function geometry(fields){
  fields=fields||{};
@@ -194,7 +195,10 @@ function mount(root,opts){
   if(opts.onPageChange&&changed)opts.onPageChange(anchor());
   return true;
  }
- function turn(delta,manual){return go(pageIndex+delta*(isPaged()?countShown():1),manual);}
+ function canTurn(delta){return pages.length>0&&(delta<0?pageIndex>0:pageIndex+(isPaged()?countShown():1)<pages.length);}
+ function turn(delta,manual){return canTurn(delta)&&go(pageIndex+delta*(isPaged()?countShown():1),manual);}
+ var edgeTurns;
+ function navigate(delta){return edgeTurns?edgeTurns.turn(delta):turn(delta,true);}
  function paint(){
   if(closed)return;
   shell.setAttribute('data-page-mode',mode);shell.setAttribute('data-page-zoom',zoom);shell.classList.toggle('huwabc-page-spread',countShown()>1);shell.setAttribute('data-pages-shown',String(countShown()));
@@ -206,7 +210,7 @@ function mount(root,opts){
   viewLabel.hidden=pages.length<=1&&!opts.editor;
   transportSlot.hidden=desk&&pages.length<=1&&!transport;
   followButton.hidden=!!opts.editor||opts.audio===false||pages.length<=1;
-  resize();previewAhead();
+  resize();previewAhead();if(edgeTurns)edgeTurns.refresh();
  }
  // Update only the indicator during playback; never resize/rebuild the page for a moving dot.
  function paintActive(){
@@ -279,6 +283,7 @@ function mount(root,opts){
   pageIndex=Math.max(0,Math.min(pages.length-1,Number(saved.page)||0));
   var restored=Number.isInteger(saved.event)&&records[saved.event];if(restored)pageIndex=restored.page;
   activePage=pageIndex;layoutSerial++;makeNavigation();paint();
+  if(pages.length&&opts.bookNavigation&&opts.bookNavigation.ready)opts.bookNavigation.ready();
   var small=pages.some(function(p){return p.scale<.999;});warning.hidden=!small;warning.textContent=small?tr('Et højt nodesystem er skaleret ned for at stå helt på én side.','An unusually tall system has been reduced to fit intact on one page.'):'';
  }
  function rollingScore(){return mode==='flow'&&opts.flexiblePages;}
@@ -387,15 +392,15 @@ function mount(root,opts){
  function keys(e){
   if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
   if(desk&&e.key==='Escape'){e.preventDefault();e.stopPropagation();setDesk(false);return;}
-  if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;
-  if(e.key==='PageDown'||e.key==='PageUp'||(!opts.editor&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))){e.preventDefault();e.stopPropagation();turn(e.key==='PageUp'||e.key==='ArrowLeft'?-1:1,true);}
+  if(e.shiftKey&&e.key!=='Tab'||e.target.closest&&e.target.closest('input,textarea,select,[contenteditable=true],[role=slider],.huwabc-mini-mixer'))return;
+  if(e.key==='PageDown'||e.key==='PageUp'||(!opts.editor&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))){if(navigate(e.key==='PageUp'||e.key==='ArrowLeft'?-1:1)){e.preventDefault();e.stopPropagation();}}
   if(desk&&e.key==='Tab'){
    var buttons=Array.from(shell.querySelectorAll('button,select,[tabindex="0"]')).filter(function(n){return !n.disabled&&n.getClientRects().length;});
    if(buttons.length&&((e.shiftKey&&doc.activeElement===buttons[0])||(!e.shiftKey&&doc.activeElement===buttons[buttons.length-1]))){e.preventDefault();(e.shiftKey?buttons[buttons.length-1]:buttons[0]).focus();}
   }
  }
  shell.addEventListener('keydown',keys,true);
- var touch=null,suppressUntil=0,manualScrollUntil=0,programmaticScroll=null;
+ var touch=null,manualScrollUntil=0,programmaticScroll=null;
  function scrollViewport(top){
   viewport.scrollTop=top;
   programmaticScroll={top:viewport.scrollTop,left:viewport.scrollLeft};
@@ -428,15 +433,10 @@ function mount(root,opts){
  viewport.addEventListener('wheel',manualScroll,{passive:true});viewport.addEventListener('scroll',scrolled,{passive:true});viewport.addEventListener('pointerdown',scrollPointer,{passive:true});
 
  function down(e){if(e.pointerType!=='touch'||!e.isPrimary||opts.editor){touch=null;return;}touch={id:e.pointerId,x:e.clientX,y:e.clientY};}
- function up(e){if(!touch||e.pointerId!==touch.id)return;var dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6){suppressUntil=Date.now()+600;turn(dx<0?1:-1,true);}}
- function suppress(e){if(desk||Date.now()<suppressUntil){
-  if(desk&&e.type==='click'&&Date.now()>=suppressUntil){var box=viewport.getBoundingClientRect(),x=(e.clientX-box.left)/Math.max(1,box.width);if(x<.23)turn(-1,true);else if(x>.77)turn(1,true);}
-  e.preventDefault();e.stopImmediatePropagation();
- }}
- root.addEventListener('pointerdown',down,{passive:true});root.addEventListener('pointerup',up,{passive:true});
+ root.addEventListener('pointerdown',down,{passive:true});root.addEventListener('pointerup',cancelTouch,{passive:true});
  function cancelTouch(){touch=null;}
  root.addEventListener('pointercancel',cancelTouch);root.addEventListener('pointermove',moved,{passive:true});
- ['click','mousedown','mouseup'].forEach(function(type){root.addEventListener(type,suppress,true);});
+
  // ResizeObserver must not synchronously resize its own observed viewport.
  // Defer geometry writes to the next frame (also when the virtual keyboard opens).
  var resizeFrame=0;
@@ -474,14 +474,17 @@ function mount(root,opts){
  function destroy(){
   if(closed)return;if(desk)setDesk(false);closed=true;if(fullscreen)fullscreen.destroy();
   if(observer)observer.disconnect();win.removeEventListener('resize',scheduleResize);if(resizeFrame)win.cancelAnimationFrame(resizeFrame);shell.removeEventListener('keydown',keys,true);
-  ['click','mousedown','mouseup'].forEach(function(type){root.removeEventListener(type,suppress,true);});root.removeEventListener('pointerdown',down);root.removeEventListener('pointerup',up);
+  if(edgeTurns)edgeTurns.destroy();root.removeEventListener('pointerdown',down);root.removeEventListener('pointerup',cancelTouch);
   viewport.removeEventListener('wheel',manualScroll);viewport.removeEventListener('scroll',scrolled);viewport.removeEventListener('pointerdown',scrollPointer);root.removeEventListener('pointercancel',cancelTouch);root.removeEventListener('pointermove',moved);
   if(root._huwabcPager===api)delete root._huwabcPager;
  }
  var api={layout:layout,onEvent:onEvent,setPlaying:setPlaying,select:function(n){var b=blockOf(n);if(b){var r=records.find(function(r){return r.node===n||r.node.contains(n)||n.contains(r.node);});if(r)selectedOrdinal=r.ordinal;activatePage(b.page);}},
-  anchor:anchor,revealNode:revealNode,revealOrdinal:revealOrdinal,next:function(){return turn(1,true);},previous:function(){return turn(-1,true);},first:function(){return go(0,false);},go:go,
+  navigate:navigate,anchor:anchor,revealNode:revealNode,revealOrdinal:revealOrdinal,next:function(){return turn(1,true);},previous:function(){return turn(-1,true);},first:function(){return go(0,false);},go:go,
   setView:function(value){views.value=value;views.dispatchEvent(new win.Event('change'));},setZoom:function(value){zooms.value=value;zooms.dispatchEvent(new win.Event('change'));},isDesk:function(){return desk;},setDesk:setDesk,isFollowing:isFollowing,destroy:destroy,printTo:printTo,openPrintPreview:openPrintPreview,printLabel:printLabel,viewport:viewport,element:shell,
   info:function(){return {page:pageIndex+1,activePage:activePage+1,count:pages.length,mode:mode,shown:countShown(),requested:requestedCount(),follow:isFollowing(),followEnabled:followEnabled,followSuspended:followSuspended,playing:playing,desk:desk,anchor:anchor(),pages:pages.map(function(p){return {height:p.height,scale:p.scale,systems:p.systems};})};}};
+ if(!opts.editor&&(opts.interactive||opts.audio!==false)){
+  edgeTurns=PageTurn.mount(shell,viewport,{language:I18n.language(opts.wiki),book:opts.bookNavigation,ready:function(){return pages.length>0;},canStep:canTurn,step:function(delta){return turn(delta,true);},swipe:function(){return !rollingScore()&&viewport.scrollWidth<=viewport.clientWidth+2;}});
+ }
  root._huwabcPager=api;return api;
 }
 exports.mount=mount;exports.pack=pack;exports.geometry=geometry;exports.safeClone=safeClone;exports.availablePageHeight=availablePageHeight;

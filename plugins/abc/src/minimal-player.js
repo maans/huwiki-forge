@@ -60,7 +60,7 @@ exports.mount=function(host,options){
  if(controls)(externalControls?options.controlsHost:box).appendChild(controls);
  box.appendChild(paper);box.appendChild(status);host.appendChild(box);
  if(options.follow&&controls&&controls.parentNode===box)box.insertBefore(paper,controls);
- var pager=options.paged?PageView.mount(paper,{instrumentView:instrumentView,wiki:options.wiki,state:options.state,flexiblePages:!!options.compactReader,title:fields.title||"",audio:options.audio!==false,transport:function(){return controls;}}):null;
+ var pager=options.paged?PageView.mount(paper,{interactive:true,bookNavigation:options.bookNavigation,instrumentView:instrumentView,wiki:options.wiki,state:options.state,flexiblePages:!!options.compactReader,title:fields.title||"",audio:options.audio!==false,transport:function(){return controls;}}):null;
  function show(message,error){
   if(!alive())return;
   status.textContent=message?text(message):'';status.hidden=!message;
@@ -443,7 +443,8 @@ exports.mount=function(host,options){
     Space:function(){if(!alive()||!playButton)return false;playButton.click();return true;},
     Home:stopAndReset,
     Stand:function(){if(options.onDesk)return options.onDesk();if(!pager)return false;pager.setDesk(!pager.isDesk());return true;},
-    PageDown:function(){return pager?pager.next():false;},PageUp:function(){return pager?pager.previous():false;},
+    PageDown:function(){return pager?pager.navigate(1):false;},PageUp:function(){return pager?pager.navigate(-1):false;},
+    ArrowRight:function(){return pager?pager.navigate(1):false;},ArrowLeft:function(){return pager?pager.navigate(-1):false;},
     Escape:function(){if(options.isDesk&&options.isDesk()){options.onDesk();return true;}if(pager&&pager.isDesk()){pager.setDesk(false);return true;}return stopAndReset();}
    },{ownsTarget:function(target){return !!(miniMixer&&miniMixer.element.contains(target));}});
    shortcutHost.addEventListener('pointerdown',activateByPointer,true);

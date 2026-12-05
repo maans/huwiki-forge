@@ -1,0 +1,14 @@
+title: $:/plugins/huwiki/abc/page-turn.css
+type: text/css
+tags: $:/tags/Stylesheet
+
+:where(.huwabc-turn-host){position:relative}
+.huwabc-turn-surface.huwabc-turn-pan-y{touch-action:pan-y pinch-zoom}
+.huwabc-turn-layer{position:absolute;z-index:3;display:flex;justify-content:space-between;align-items:center;box-sizing:border-box;height:0;padding-inline:4px;pointer-events:none}
+.huwabc-turn-layer .huwabc-turn-button{position:absolute;top:0;transform:translateY(-50%);display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;padding:0;border:1px solid #74978a;border-radius:50%;background:#f8fcf9ed;color:#214b3f;box-shadow:0 1px 5px #163b2726;font:26px/1 system-ui,sans-serif;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s}
+.huwabc-turn-prev{inset-inline-start:4px}.huwabc-turn-next{inset-inline-end:4px}
+.huwabc-turn-layer[data-visible] .huwabc-turn-button,.huwabc-turn-layer .huwabc-turn-button:focus-visible{opacity:1;pointer-events:auto}
+.huwabc-turn-layer .huwabc-turn-button:focus-visible{outline:2px solid #176550;outline-offset:2px}
+.huwabc-turn-layer .huwabc-turn-button[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.huwabc-turn-layer .huwabc-turn-button{transition:none}}
+@media print{.huwabc-turn-layer{display:none!important}}

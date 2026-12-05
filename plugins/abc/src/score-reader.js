@@ -34,7 +34,7 @@ exports.mount=function(widget,host,ABC,tiddler,source){
  ui.button('Rediger viste stemmer',choices,function(){widget.dispatchEvent({type:'tm-edit-tiddler',param:title,tiddlerTitle:title});});
  var groupHost=el('div','',ui.options),groupUI=null;
  var files=el('details','',ui.options);el('summary','Rettelser og filer',files);var actions=el('div','',files);actions.className='bb-tools';ui.button('Gem PDF',actions,function(){openPrint();});ui.button('Hent valgt ABC',actions,function(){Tools.download(displayed,Tools.fileName(title)+'.abc','text/vnd.abc;charset=utf-8');});ui.button('Åbn nodeeditor',actions,function(){widget.dispatchEvent({type:'tm-edit-tiddler',param:title,tiddlerTitle:title});});
- var notes=el('div','',host);notes.className='huwabc-generic-notes';var status=el('p','',host);status.style.cssText='font-size:12px;margin:6px 12px';status.setAttribute('role','status');ui.finish();var unbind=Controls.bind(host,ui.controls,ui.options,ui.optionsButton);
+ var notes=el('div','',host);notes.className='huwabc-generic-notes';var status=el('p','',host);status.style.cssText='font-size:12px;margin:6px 12px';status.setAttribute('role','status');ui.finish();var unbind=Controls.bind(host,ui.controls,ui.options,ui.optionsButton,widget._bookNavigation);
  function remember(){widget._scoreReaderState={title:title,chosen:Array.from(chosen),selection:selection,viewModes:Object.assign({},viewState.modes),lines:lines,bars:bars,mode:mode,view:view,zoom:zoom};}
  function saveSelection(){
   if(!audible||!shown)return;
@@ -114,12 +114,12 @@ exports.mount=function(widget,host,ABC,tiddler,source){
    audible=scoreFor(parts);shown=showing();
    var f=audible.fields,nextSource=audible.source,projection=shown===audible?null:shown;
    if(player)player.update(f,nextSource,{score:true,audio:true,projection:projection});else{
-    player=Player.mount(notes,{ABC:ABC,instrumentView:instrumentView,source:nextSource,fields:f,wiki:wiki,paged:true,compactReader:true,showTitle:true,audio:widget._scoreView.audio!==false,controlsHost:playSlot,shortcutHost:host,mixerButton:true,mixerTitle:title,sidebarMixer:!widget._scoreView.embedded,
+    player=Player.mount(notes,{bookNavigation:widget._bookNavigation,ABC:ABC,instrumentView:instrumentView,source:nextSource,fields:f,wiki:wiki,paged:true,compactReader:true,showTitle:true,audio:widget._scoreView.audio!==false,controlsHost:playSlot,shortcutHost:host,mixerButton:true,mixerTitle:title,sidebarMixer:!widget._scoreView.embedded,
      getScoreView:scoreView,cycleScoreView:cycleScoreView,groupingSource:function(){return G.raw(fields)||base;},
      onDesk:function(){setDesk(!deskState);return true;},isDesk:function(){return deskState;},floatingMixer:function(){return deskState;},
      onPlaying:function(playing){host.dataset.audioState=playing?'playing':'stopped';},
      onMixerChange:function(next){var current=wiki.getTiddler(title),old=JSON.parse(current.fields['abc-accompaniment']||'{}'),mapped=G.remap(next,audible.ids,fullIDs);if(next.bassSource==='none'&&/^voice:/.test(old.bassSource||'')&&audible.ids.indexOf(fullIDs[Number(old.bassSource.slice(6))])<0)mapped.bassSource=old.bassSource;mapped.voiceSettings=Object.assign({},old.voiceSettings,mapped.voiceSettings);wiki.setText(title,'abc-accompaniment',undefined,JSON.stringify(Object.assign({},old,mapped)));}});
-    widget._pager=player.pager;player.pager.setView({'1':'single','2':'spread','3':'three','4':'four',stack:'stack',flow:'flow'}[view]);player.pager.setZoom(zoom);if(projection)player.setScoreView(projection);
+    widget._pager=player.pager;widget._readingPages=Object.assign({},player.pager,{isDesk:function(){return deskState;},setDesk:setDesk});player.pager.setView({'1':'single','2':'spread','3':'three','4':'four',stack:'stack',flow:'flow'}[view]);player.pager.setZoom(zoom);if(projection)player.setScoreView(projection);widget._bookNavigation?.ready?.();
    }
    syncSelection();player.refreshScoreView();return true;
   }catch(error){status.textContent=error.message;}
@@ -137,7 +137,7 @@ exports.mount=function(widget,host,ABC,tiddler,source){
  partSelect.addEventListener('change',function(){selection=partSelect.value;rhythm.value='off';viewState.reset();drawChoice();});rhythm.addEventListener('change',function(){viewState.reset();drawChoice();});pitch.addEventListener('change',function(){mode=pitch.value;drawChoice();});lineSelect.addEventListener('change',function(){lines=Number(lineSelect.value);draw();});barSelect.addEventListener('change',function(){bars=barSelect.value;draw();});
  viewSelect.addEventListener('change',function(){view=viewSelect.value;player.pager.setView({'1':'single','2':'spread','3':'three','4':'four',stack:'stack',flow:'flow'}[view]);draw();});zoomSelect.addEventListener('change',function(){zoom=zoomSelect.value;player.pager.setZoom(zoom);remember();});pageSelect.addEventListener('change',function(){player.pager.go(Number(pageSelect.value),true);});
  describe();draw();var observer=new win.MutationObserver(sync);if(player&&player.pager)observer.observe(player.pager.element,{attributes:true,attributeFilter:['data-page-mode','data-page-zoom','data-pages-shown','data-active-page']});
- return {element:host,pager:player&&player.pager,openMixer:function(anchor){return player.openMixer(anchor);},openPrintPreview:openPrint,update:function(next,raw,plan){fields=next;base=raw;plan=plan||{score:true};if(plan.source||plan.score||plan.controls){describe();draw();}else if(audible)player.update(viewFields(audible.ids,audible.parts.length),audible.source,plan);},updateConfig:function(next){player.updateConfig(next);},destroy:function(){if(closed)return;closed=true;observer.disconnect();unbind();setDesk(false);fullscreen.destroy();if(groupUI)groupUI.destroy();if(player)player.destroy();}};
+ return {element:host,pager:player&&player.pager,openMixer:function(anchor){return player.openMixer(anchor);},openPrintPreview:openPrint,update:function(next,raw,plan){fields=next;base=raw;plan=plan||{score:true};if(plan.source||plan.score||plan.controls){describe();draw();}else if(audible)player.update(viewFields(audible.ids,audible.parts.length),audible.source,plan);},updateConfig:function(next){player.updateConfig(next);},destroy:function(){if(closed)return;closed=true;delete widget._readingPages;observer.disconnect();unbind();setDesk(false);fullscreen.destroy();if(groupUI)groupUI.destroy();if(player)player.destroy();}};
 };
 })();
 

@@ -149,14 +149,14 @@ Reader.prototype.create=function(){
  this.edges=edges;
  this.listen(this.win,"resize",function(){if(self.active){self.update();self.updateScale();}});
  this.listen(this.doc,"keydown",function(e){
-  if(!self.active||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return;
+  if(!self.active||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return;
   if(e.target&&e.target.closest&&e.target.closest("input,select,textarea,[contenteditable=true]"))return;
   if(e.key==="Escape"){self.exit();e.preventDefault();e.stopPropagation();}
   else if(e.key==="ArrowLeft"){self.turn(-1);e.preventDefault();e.stopPropagation();}
   else if(e.key==="ArrowRight"){self.turn(1);e.preventDefault();e.stopPropagation();}
  });
  this.listen(this.paper,"pointerdown",function(e){
-  if(!self.active||e.pointerType!=="touch"||!e.isPrimary)return;
+  if(!self.active||self.getPager()?.navigate||e.pointerType!=="touch"||!e.isPrimary)return;
   self._touch={id:e.pointerId,x:e.clientX,y:e.clientY};
  },{passive:true});
  this.listen(this.paper,"pointerup",function(e){
@@ -244,7 +244,7 @@ Reader.prototype.update=function(){
  var pager=this.getPager(),info=pager&&pager.info&&pager.info();
  if(info&&Number(info.count)){
   var single=Number(info.count)===1;
-  this.pageField.hidden=single;this.status.hidden=single;this.edges.hidden=!this.active||single&&!this.book;
+  this.pageField.hidden=single;this.status.hidden=single;this.edges.hidden=!!pager.navigate||!this.active||single&&!this.book;
   this.status.textContent="Side "+(info.page||1)+" af "+info.count;
   this.prev.disabled=pageAction(info,-1)==="unready"||!this.book&&pageAction(info,-1)==="boundary";
   this.next.disabled=pageAction(info,1)==="unready"||!this.book&&pageAction(info,1)==="boundary";

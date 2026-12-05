@@ -375,3 +375,13 @@ body:has(.huwrep-note-settings[open]) .huwabc-mini-mixer{visibility:hidden}
  .huwrep-book-fullscreen .huwabc-score-reader > .huwabc-ensemble-toolbar,
  .huwrep-book-fullscreen .huwabc-score-reader > [role="status"] {flex:0 0 auto}
 }
+
+.huwrep-compact-header > .huwrep-song-nav {order:1;display:inline-flex;flex:none;align-items:center;gap:2px}
+.huwrep-song-nav > .huwrep-button {display:grid;place-items:center;min-width:32px;min-height:36px;padding:2px 5px;line-height:1;font:17px/1 sans-serif}
+.huwrep-song-nav > .huwrep-button:disabled {opacity:.35}
+.huwrep-session > .huwrep-compact-header {container:book-header / inline-size}
+@container book-header (max-width:650px) {
+ .huwrep-compact-header .huwrep-book-page-status {display:none!important}
+ .huwrep-book:has(.huwrep-book-score .huwabc-turn-surface) .huwrep-compact-header > .huwrep-book-footer {display:none!important}
+}
+@media print {.huwrep-song-nav {display:none!important}}

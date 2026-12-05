@@ -399,3 +399,37 @@ test('PDF play always selects YouTube before toggling, including after inspectin
  f.book._videoMixer.selectTab('voices');play.click();assert.deepEqual(f.mixerCalls.slice(-2),['youtube','play']);
  f.book.disposeScore();
 });
+
+test('structured ABC separates page boundaries from direct song jumps and preserves the desk',async()=>{
+ const {book,items,selections}=await bookFixture();
+ book._pdfPager=null;
+ let count=0;
+ const pager={info:()=>({page:1,count,shown:1}),isDesk:()=>true};
+ const score=book._score={_readingPages:pager};
+ book.connectReadingPages(score);
+ const nav=score._bookNavigation;
+ assert.equal(book.pager(),pager);
+ assert.equal(nav.adjacent(-1),'ABC before');
+ assert.equal(nav.change(1),false);
+ count=4;
+ assert.equal(nav.change(-1),true);
+ assert.deepEqual(selections.at(-1),[items[0],true]);
+ assert.equal(nav.jump(-1),true);
+ assert.deepEqual(selections.at(-1),[items[0],false]);
+ book.activeItem=items[2];assert.equal(nav.adjacent(1),null);
+ assert.equal(nav.change(1),false);
+ delete book.selectItem;
+ book.draw=()=>{};
+ book.selectItem(items[1],true);
+ assert.equal(book._enterDesk,true);
+ const moves=[];
+ const incoming={info:()=>({page:1,count:5,mode:'spread',shown:1,requested:2}),go:page=>moves.push(page),setDesk:on=>moves.push(on)};
+ book._score={_readingPages:incoming};
+ book.applyEntry(incoming);
+ book.applyEntry(incoming);
+ assert.deepEqual(moves,[true,4],'a narrow desk can display only the final single page');
+ book.selectItem(items[2],false);
+ incoming.info=()=>({page:5,count:5,shown:1});
+ book.applyEntry(incoming);
+ assert.equal(moves.at(-1),0,'forward entry overrides a previously remembered page');
+});

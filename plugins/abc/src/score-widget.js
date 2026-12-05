@@ -539,7 +539,7 @@ ABCWidget.prototype.draw=function(){
   }catch(e){showStatus((I18n.language(self.wiki)==='da'?'Site-afspiller: ':'Site player: ')+e.message,true);}},"huwabc-site-export"));
   // Player is a permanent part of the music sheet – no separate tab or "Lyt" button.
   host.appendChild(score);host.appendChild(audio);host.appendChild(quickSettings);host.appendChild(settingsPanel);host.appendChild(learn);
-  self._pager=PageView.mount(score,{fitWidth:!!t.fields['abc-ensemble-data'],instrumentView:instrumentView,wiki:self.wiki,state:self._viewState,title:self.title,audio:true,transport:function(){return audioControls;},onDesk:function(){floatingPiano.hide();}});
+  self._pager=PageView.mount(score,{bookNavigation:self._bookNavigation,fitWidth:!!t.fields['abc-ensemble-data'],instrumentView:instrumentView,wiki:self.wiki,state:self._viewState,title:self.title,audio:true,transport:function(){return audioControls;},onDesk:function(){floatingPiano.hide();}});
   // One shared musician view for stand-alone ABC scores and embedded notation.
   // Switching it changes only CSS/controls; it never recreates the score or player.
   self._reader=ReaderMode.mount({host:host,paper:score,actions:actions,title:self.title,
@@ -623,8 +623,10 @@ ABCWidget.prototype.draw=function(){
       clearCue();if(controller){playback.stopOne(controller);audio.classList.remove("huwabc-playing");clearFollow(true);}
       return true;
     },
-    PageDown:function(){return self._pager?self._pager.next():false;},
-    PageUp:function(){return self._pager?self._pager.previous():false;},
+    PageDown:function(){return self._pager?self._pager.navigate(1):false;},
+    PageUp:function(){return self._pager?self._pager.navigate(-1):false;},
+    ArrowRight:function(){return self._pager?self._pager.navigate(1):false;},
+    ArrowLeft:function(){return self._pager?self._pager.navigate(-1):false;},
     Stand:function(){if(!self._pager)return false;self._pager.setDesk(!self._pager.isDesk());return true;},
     N:function(){return openEditor("notes");},
     E:function(){return openEditor("code");},
@@ -804,7 +806,7 @@ ABCWidget.prototype.drawMinimal=function(tiddler,source,renderToken){
   if(view.audio&&view.view!=='chords'&&view.view!=='follow'&&!(host.closest&&host.closest('.huwrep-audio-only'))){
    viewTools=require('$:/plugins/huwiki/abc/embedded-score-view.js').create(tools.getSource(self.wiki,self.title),displayed,prepared.fields,self.wiki,self.title);
   }
-  self._minimalPlayer=MinimalPlayer.mount(body,{instrumentView:self._instrumentView||InstrumentView,ABC:ABC,source:displayed,fields:prepared.fields,wiki:self.wiki,audio:view.audio,showTitle:view.showTitle,
+  self._minimalPlayer=MinimalPlayer.mount(body,{bookNavigation:self._bookNavigation,instrumentView:self._instrumentView||InstrumentView,ABC:ABC,source:displayed,fields:prepared.fields,wiki:self.wiki,audio:view.audio,showTitle:view.showTitle,
    getScoreView:viewTools&&viewTools.getScoreView,cycleScoreView:viewTools&&function(key){self._minimalPlayer.setScoreView(viewTools.cycle(key));},
    controlsHost:self._minimalControlsHost,shortcutHost:host,paged:self._standaloneView&&!view.range&&view.view!=='follow'&&view.view!=='chords',state:self._viewState,follow:view.view==='follow'||view.view==='chords',followChordsOnly:view.view==='chords',followChords:view.chords,followChordVoice:view.chordVoice,followVoice:view.voice,followMeasures:view.measures,swing:self._viewAttributes.swing,
    sidebarMixer:self._standaloneView,mixerButton:self._standaloneView||view.mixer||!!host.closest(".huwrep-book"),mixerTitle:self.title,
