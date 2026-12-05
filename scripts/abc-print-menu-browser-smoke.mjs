@@ -291,7 +291,7 @@ try{
  await page.evaluate(()=>{$tw.wiki.setText('Alone Together','abc-print-note-scale',undefined,'100');$tw.wiki.addTiddler({title:'$:/StoryList',list:['Alone Together']});});
  const direct=page.locator('.huwabc-standalone[data-huwabc-title="Alone Together"]');
  await direct.locator('.huwabc-page svg').first().waitFor();
- const directPrint=direct.getByRole('button',{name:'Udskriv',exact:true});
+ const directPrint=direct.locator('.huwabc-ensemble-print-score');
  for(const width of [540,1180]){
   await page.setViewportSize({width,height:850});
   await direct.locator('.huwabc-ensemble-controls.bb-controls-hidden').waitFor({state:'attached'});
