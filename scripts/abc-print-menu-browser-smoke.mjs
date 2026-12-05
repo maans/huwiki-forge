@@ -297,6 +297,7 @@ try{
   await surface.locator('.huwabc-page svg').first().waitFor();
   assert.equal(await surface.count(),1,'One shared score surface');
   assert.equal(await surface.locator('.huwrep-book').count(),0,'The shared reader never nests itself');
+  assert.equal(await surface.evaluate(n=>{const p=n.parentElement;return p.classList.contains('huw-music-media-abc')?[...p.children].filter(x=>x.classList.contains('huw-music-section-label')&&getComputedStyle(x).display!=='none').length:0;}),0,'Legacy music templates add no second score heading');
   surfaceSignatures.push(await surface.locator('.huwrep-book-header').evaluate(n=>[...n.querySelectorAll(':scope>button,:scope>details>summary')].map(e=>[e.tagName,e.className,e.getAttribute('aria-label')])));
   await surface.locator('.huwrep-session-settings>summary').click();
   assert.equal(await surface.locator('.huwrep-save-pdf').isVisible(),true,'Same outer menu');
