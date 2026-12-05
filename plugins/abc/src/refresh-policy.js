@@ -18,16 +18,26 @@ function source(fields){
  return '';
 }
 function different(a,b,keys){return keys.some(function(key){return (a[key]||'')!==(b[key]||'');});}
+function instrumentChange(before,after){
+ // Normalized settings include inherited voice programs. Ignore live controls
+ // when deciding whether changing the sound keeps the same arrangement.
+ var unchangedSounds=Object.assign({},after);
+ ['voiceSettings','melodyInstrument','bassInstrument','chordInstrument','drumSound','metronomeSound','autoInstruments'].forEach(function(key){
+  unchangedSounds[key]=before[key];
+ });
+ return !Accompaniment.liveConfigChange(before,after)&&Accompaniment.liveConfigChange(before,unchangedSounds);
+}
 function plan(before,after){
  before=before||{};after=after||{};
  var sourceChanged=source(before)!==source(after);
  var score=sourceChanged||different(before,after,visualFields);
- var configChanged=JSON.stringify(Accompaniment.read(before))!==JSON.stringify(Accompaniment.read(after));
+ var oldMix=Accompaniment.read(before),newMix=Accompaniment.read(after);
+ var configChanged=JSON.stringify(oldMix)!==JSON.stringify(newMix);
  var audio=sourceChanged||different(before,after,soundFields)||
-  (configChanged&&!Accompaniment.liveConfigChange(Accompaniment.read(before),Accompaniment.read(after)));
- return {score:score,audio:audio,live:configChanged&&!audio,source:sourceChanged,
+  (configChanged&&!Accompaniment.liveConfigChange(oldMix,newMix));
+ return {score:score,audio:audio,instruments:audio&&!score&&!different(before,after,soundFields)&&instrumentChange(oldMix,newMix),live:configChanged&&!audio,source:sourceChanged,
   pages:different(before,after,['abc-lines-per-page','abc-paper-size','abc-page-margin']),
   controls:different(before,after,visualFields.concat(['abc-lines-per-page','abc-before-transpose','abc-paper-size','abc-page-margin']))};
 }
-exports.plan=plan;exports.source=source;
+exports.instrumentChange=instrumentChange;exports.plan=plan;exports.source=source;
 })();

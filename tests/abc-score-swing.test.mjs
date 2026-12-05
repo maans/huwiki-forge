@@ -132,3 +132,27 @@ test('a swung forte-piano waits for the delayed offbeat attack before decaying',
  assert.equal(expression.valueAt(points,points[1].time),96/80);
  assert.equal(expression.valueAt(points,points[2].time),49/80);
 });
+
+test('backing sound choices change independent channels and preserve the sounds of scored parts',()=>{
+ const programs=t=>[...new Set(t.filter(e=>e.cmd==='note').map(e=>e.instrument))];
+ const settings={...cfg,bassInstrument:122,chordInstrument:93,drumSound:56};
+ for(const [bassSource,override,expected] of [['style',null,32],['voice:4',null,32],['voice:4',0,0]]){
+  const seq=play(chart,{...settings,bassSource,voiceSettings:override===null?{}:{4:{instrument:override}}});
+  assert.deepEqual(programs(seq.tracks[4]),[expected]);
+  assert.deepEqual(programs(seq.tracks.find(t=>t.huwabcPart==='score:bass:4')),[expected]);
+  assert.deepEqual(programs(seq.tracks.find(t=>t.huwabcPart==='score:chords:1')),[26]);
+  assert.deepEqual(programs(seq.tracks.find(t=>t.huwabcPart==='score:chords:2')),[0]);
+ }
+ const source='X:1\nT:Test\nM:4/4\nL:1/4\nK:C\n"C"CDEF | "G"G4 |';
+ let c=C.withBackingSound(C.clean({enabled:true,style:'auto'}),'bassInstrument',122);
+ c=C.withBackingSound(c,'chordInstrument',93);c=C.withBackingSound(c,'drumSound',56);
+ const sound=C.resolve(c,source,{});
+ assert.equal(sound.style,'auto');assert.equal(sound.bassInstrument,122);assert.equal(sound.chordInstrument,93);
+ const audio=C.prepare(ABC,ABC.parseOnly(source)[0],source,c,true,{}).tune.setUpAudio({});
+ const channel=k=>audio.tracks.find(t=>t.huwabcPart===k);
+ assert.deepEqual(programs(channel('bassVolume')),[122]);
+ assert.deepEqual(programs(channel('chordVolume')),[93]);
+ assert.deepEqual(programs(channel('drumVolume')),[128]);
+ assert.ok(channel('drumVolume').filter(e=>e.cmd==='note').every(e=>e.pitch===56));
+ assert.ok(channel('metronomeVolume').some(e=>e.cmd==='note'&&e.pitch!==56));
+});

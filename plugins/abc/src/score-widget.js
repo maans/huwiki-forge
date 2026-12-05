@@ -389,17 +389,18 @@ ABCWidget.prototype.draw=function(){
     onLineEnd:function(){/* Scrolling is handled only when the next event leaves the visible viewport. */}
   };
   function activeSoundfont(){return self.wiki.getTiddlerText("$:/config/huwiki/abc/soundfont","https://paulrosen.github.io/midi-js-soundfonts/abcjs/").trim();}
-  function attachTune(tune){
+  function attachTune(tune,instrumentsOnly){
     if(!controller || !tune || renderToken!==self._renderToken)return;
     var revision=++tuneRevision;cueDataReady=false;
     // Cancel pending preparation as well as current playback, without removing
     // controls, score SVGs, focus or opened panels.
-    playback.stopOne(controller);controller.visualObj=null;clearFollow(true);
+    if(instrumentsOnly)controller.invalidateInstruments();
+    else {playback.stopOne(controller);controller.visualObj=null;clearFollow(true);clearCue();controller.disable(true);}
     try{
-      clearCue();controller.disable(true);
       var arranged=accompaniment.prepare(ABC,tune,working,accompControls.config(),true,t.fields);
       if(arranged.message)showStatus(arranged.message,true);
       if(accompControls&&accompControls.setForm)accompControls.setForm(arranged.form);
+      if(instrumentsOnly)return;
       controller.setTune(tune,false,{soundFontUrl:activeSoundfont(),swing:ScoreView.swingValue(t.fields,self._viewAttributes.swing)}).then(function(){
         if(renderToken!==self._renderToken||revision!==tuneRevision)return;
         if(self._syncTempo)self._syncTempo();
@@ -562,7 +563,7 @@ ABCWidget.prototype.draw=function(){
     }
     if(plan.pages&&!plan.score&&self._pager&&visual)self._pager.layout(visual,t.fields);
     if(plan.score||plan.audio){
-      if(visual)attachTune(visual);
+      if(visual)attachTune(visual,plan.instruments);
       else if(controller){controller.visualObj=null;controller.disable(true);}
     }
     else if(plan.live&&controller&&controller.midiBuffer)controller.midiBuffer.setVolumes();
@@ -760,7 +761,7 @@ ABCWidget.prototype.drawMinimal=function(tiddler,source,renderToken){
     if(plan.audio){
       // Rebuild audio without touching the existing SVG or its follow camera.
       var source=tools.getSource(self.wiki,self.title);
-      self._minimalPlayer.update(current.fields,I18n.localizedSource(source,current.fields,I18n.language(self.wiki)),{audio:true});
+      self._minimalPlayer.update(current.fields,I18n.localizedSource(source,current.fields,I18n.language(self.wiki)),plan);
     }else if(plan.live){self._minimalPlayer.updateConfig(accompaniment.read(current.fields));}
   };
   if(prepared.excerpt){host.setAttribute('data-huwabc-from',prepared.excerpt.start);host.setAttribute('data-huwabc-count',prepared.excerpt.count);}

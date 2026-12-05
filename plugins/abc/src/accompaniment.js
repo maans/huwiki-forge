@@ -95,7 +95,27 @@ function backingModes(c){
  else if(result.drone==='mute')result.drone='normal';
  return result;
 }
-function clean(c){c=c||{};if(styles[c.style])c=Object.assign({},styles[c.style],c);return {reverb:volume(c.reverb,0),backingModes:backingModes(c),droneEnabled:c.droneEnabled===true,droneVolume:volume(c.droneVolume,42),droneMode:choice(c.droneMode,['sa','sa-pa','sa-ma'],'sa-pa'),droneTimbre:choice(c.droneTimbre,['tanpura','shruti'],'shruti'),droneSa:choice(String(c.droneSa===undefined?'auto':c.droneSa),['auto','0','1','2','3','4','5','6','7','8','9','10','11'],'auto'),enabled:c.enabled===true,metronome:c.metronome===true,metronomeVolume:volume(c.metronomeVolume,60),metronomeSound:metronomeSounds[c.metronomeSound]?c.metronomeSound:'wood',metronomeAccent:c.metronomeAccent!==false,style:(styles[c.style]||c.style==='custom'||c.style==='auto')?c.style:'auto',bass:member(c.bass,basses,'alternate'),chords:member(c.chords,chords,'offbeat'),drums:member(c.drums,drums,'pop'),melodyInstrument:member(c.melodyInstrument,melodyInstruments,'source'),bassInstrument:Number(member(c.bassInstrument,bassInstruments,33)),chordInstrument:Number(member(c.chordInstrument,chordInstruments,24)),melodyVolume:volume(c.melodyVolume,100),bassVolume:volume(c.bassVolume,72),chordVolume:volume(c.chordVolume,48),drumVolume:volume(c.drumVolume,48),variation:volume(c.variation,35),seed:Number.isFinite(Number(c.seed))?Math.floor(Number(c.seed)):1,form:choice(c.form,['auto','AABA','ABAC','AAB','AB','BLUES','FREE','none'],'auto'),feel:choice(c.feel,['form','two','four'],'form'),bassSource:voiceRouting.bassSource(c.bassSource),voiceSettings:voiceRouting.clean(c.voiceSettings),repeatCounts:repeatPlanModule.clean(c.repeatCounts)};}
+// Clean legacy values as well as numeric strings saved by HTML selects.
+function soundNumber(value,low,high,fallback){
+ if(typeof value!=='number' && !(typeof value==='string' && /^\d+$/.test(value)))return fallback;
+ var n=Number(value);
+ return Number.isInteger(n)&&n>=low&&n<=high?n:fallback;
+}
+function autoInstruments(config){
+ var result={},saved=config.autoInstruments||{};
+ ['bassInstrument','chordInstrument'].forEach(function(key){
+  var n=soundNumber(saved[key],0,127,null);
+  if(n!==null)result[key]=n;
+ });
+ return result;
+}
+function withBackingSound(c,key,value){
+ var next=clean(c);
+ next[key]=value;
+ if(next.style==='auto'&&(key==='bassInstrument'||key==='chordInstrument'))next.autoInstruments[key]=value;
+ return clean(next);
+}
+function clean(c){c=c||{};if(styles[c.style])c=Object.assign({},styles[c.style],c);return {reverb:volume(c.reverb,0),backingModes:backingModes(c),droneEnabled:c.droneEnabled===true,droneVolume:volume(c.droneVolume,42),droneMode:choice(c.droneMode,['sa','sa-pa','sa-ma'],'sa-pa'),droneTimbre:choice(c.droneTimbre,['tanpura','shruti'],'shruti'),droneSa:choice(String(c.droneSa===undefined?'auto':c.droneSa),['auto','0','1','2','3','4','5','6','7','8','9','10','11'],'auto'),enabled:c.enabled===true,metronome:c.metronome===true,metronomeVolume:volume(c.metronomeVolume,60),metronomeSound:metronomeSounds[c.metronomeSound]?c.metronomeSound:'wood',metronomeAccent:c.metronomeAccent!==false,style:(styles[c.style]||c.style==='custom'||c.style==='auto')?c.style:'auto',bass:member(c.bass,basses,'alternate'),chords:member(c.chords,chords,'offbeat'),drums:member(c.drums,drums,'pop'),melodyInstrument:member(c.melodyInstrument,melodyInstruments,'source'),bassInstrument:soundNumber(c.bassInstrument,0,127,33),chordInstrument:soundNumber(c.chordInstrument,0,127,24),drumSound:soundNumber(c.drumSound,35,81,'kit'),autoInstruments:autoInstruments(c),melodyVolume:volume(c.melodyVolume,100),bassVolume:volume(c.bassVolume,72),chordVolume:volume(c.chordVolume,48),drumVolume:volume(c.drumVolume,48),variation:volume(c.variation,35),seed:Number.isFinite(Number(c.seed))?Math.floor(Number(c.seed)):1,form:choice(c.form,['auto','AABA','ABAC','AAB','AB','BLUES','FREE','none'],'auto'),feel:choice(c.feel,['form','two','four'],'form'),bassSource:voiceRouting.bassSource(c.bassSource),voiceSettings:voiceRouting.clean(c.voiceSettings),repeatCounts:repeatPlanModule.clean(c.repeatCounts)};}
 function choice(v,choices,fallback){return choices.includes(v)?v:fallback;}
 function volume(n,d){return Number.isFinite(Number(n))?Math.max(0,Math.min(100,Math.round(Number(n)))):d;}
 // A guitar rhythm voice has a real mixer level, separate from note velocity.
@@ -153,7 +173,7 @@ function resolve(config,source,fields){var c=clean(config),initialMeter=meterPro
     isIndianSource(source,fields)&&(m&&m.num===3&&m.den===4)?'india-rupaka':
     jazz.inferStyle(source,fields);
  var p=styles[choice]||styles.pop;
- c=Object.assign({},c,{bass:p.bass,chords:p.chords,drums:p.drums,bassInstrument:p.bassInstrument,chordInstrument:p.chordInstrument});
+ c=Object.assign({},c,{bass:p.bass,chords:p.chords,drums:p.drums,bassInstrument:p.bassInstrument,chordInstrument:p.chordInstrument},c.autoInstruments);
  c.detectedStyle=choice;
  }if(isTraditionalIndian(c.style==='auto'?c.detectedStyle:c.style)){c.bass='off';c.chords='off';}return c;}
 // Affect only parsed playback data; the editable/exported ABC remains unchanged.
@@ -358,7 +378,11 @@ function prepare(ABC,tune,source,config,live,fields){
  var jazzStyle=['swing','bossa','samba','bossa-samba','jazzballad','jazzwaltz'].includes(styleName)?styleName:null;
  var isBrazil=['bossa','samba','bossa-samba'].includes(styleName);var grooveConfig=Object.assign({},c,{feel:styleName==='swing'||styleName==='jazzballad'?c.feel:'four',swing:styleName==='swing',tempo:rawBase.tempo});
  function generated(options){var t=strip(ABC.parseOnly(source)[0]);rhythmHeads(t,true);repeatPlayback.install(t,repeatPlan);return t.setUpAudio(options).tracks.slice(baseCount).flatMap(function(tr){return tr.filter(function(e){return e.cmd==='note'&&e.volume>0;}).map(function(e){return Object.assign({},e,{pitch:Number(e.pitch),volume:Number(e.volume)});});});}
- function add(name,instrument,notes){if(notes.length)backings.push({name:name,instrument:instrument,notes:notes});}
+ function add(name,instrument,notes){
+  if(!notes.length)return;
+  if(name==='Slagtøj'&&c.drumSound!=='kit')notes=notes.map(function(note){return Object.assign({},note,{pitch:c.drumSound});});
+  backings.push({name:name,instrument:instrument,notes:notes});
+ }
  // The chord-symbol bass mode also works with existing fixed-meter styles.
  // Replace only their bass; retain their established comping and percussion.
  var writtenBass=null;
@@ -459,7 +483,9 @@ function prepare(ABC,tune,source,config,live,fields){
  delete tune.noteTimings;
  tune.setUpAudio=function(options){var audioOptions=Object.assign({},options,{chordsOff:true,drum:'',drumIntro:0}),sequence=tune._huwabcNotationProjected||tune.visualTranspose?concertAudio(tune,melodySource,audioOptions,baseCount,writtenRhythm):notatedAudio(tune,original,audioOptions,baseCount,writtenRhythm);
   if(expression)sequence.tracks.forEach(function(track,i){expression.apply(track,voicePlans[i],false);});
-  var base=voiceRouting.apply(sequence,c,live);
+  var routing=c;
+  if(c.bassSource.indexOf('voice:')===0)routing=Object.assign({},c,{bassInstrument:'source'});
+  var base=voiceRouting.apply(sequence,routing,live);
   if(expression){
    base.huwabcExpression={};
    base.tracks.forEach(function(track,i){
@@ -605,10 +631,17 @@ function mount(parent,fields,onChange,opened,viewState,onLive){
   slider.addEventListener('input',function(){c[p[1]]=volume(slider.value,100);sync();emit(true);});
  });
  function editableConfig(){if(c.style==='auto'){c=resolve(c,fields['abc-source']||'',fields);c.style=c.detectedStyle;delete c.detectedStyle;}}
- function soundSelect(title,key,list,channel){var label=E('label');label.className='huwabc-mix-setting';label.appendChild(E('span',title));var sel=E('select');sel.className='huwabc-select';sel.setAttribute('aria-label',title);list.forEach(function(item){var opt=E('option',item[1]);opt.value=item[0];sel.appendChild(opt);});label.appendChild(sel);channelWraps[channel].appendChild(label);controls[key]=sel;sel.addEventListener('change',function(){if(['drums','bassInstrument','chordInstrument'].indexOf(key)>=0)editableConfig();c[key]=sel.value;c=clean(c);if(key.indexOf('drone')===0)drone.configure();sync();emit(key.indexOf('drone')===0);});return sel;}
+ function soundSelect(title,key,list,channel){var label=E('label');label.className='huwabc-mix-setting';label.appendChild(E('span',title));var sel=E('select');sel.className='huwabc-select';sel.setAttribute('aria-label',title);list.forEach(function(item){var opt=E('option',item[1]);opt.value=item[0];sel.appendChild(opt);});label.appendChild(sel);channelWraps[channel].appendChild(label);controls[key]=sel;sel.addEventListener('change',function(){if(key==='drums')editableConfig();c=withBackingSound(c,key,sel.value);if(key.indexOf('drone')===0)drone.configure();sync();emit(key.indexOf('drone')===0);});return sel;}
  soundSelect('Instrument','melodyInstrument',melodyInstruments,'melodyVolume');
- soundSelect('Instrument','bassInstrument',bassInstruments,'bassVolume');
- soundSelect('Instrument','chordInstrument',chordInstruments,'chordVolume');
+ function backingPrograms(favorites){
+  var voiceControls=require('$:/plugins/huwiki/abc/voice-controls.js');
+  var used=new Set(favorites.map(function(entry){return entry[0];}));
+  var options=favorites.slice();
+  for(var i=0;i<128;i++)if(!used.has(i))options.push([i,voiceControls.programName(null,i)]);
+  return options;
+ }
+ soundSelect('Instrument','bassInstrument',backingPrograms(bassInstruments),'bassVolume');
+ soundSelect('Instrument','chordInstrument',backingPrograms(chordInstruments),'chordVolume');
  soundSelect('Rytme / percussion','drums',drums,'drumVolume');
  var metroSoundOptions=Object.keys(metronomeSounds).map(function(k){return [k,metronomeSounds[k].label];});
  soundSelect('Sa / grundtone','droneSa',droneRoots,'droneVolume');
@@ -822,5 +855,5 @@ function createMixer(ABC,getConfig){
 function mountVoices(parent,ABC,source,getConfig,onChange,options){return require('$:/plugins/huwiki/abc/voice-controls.js').mount(parent,ABC,source,getConfig,onChange,options);}
 function mountRepeats(parent,ABC,source,getConfig,onChange){return require('$:/plugins/huwiki/abc/repeat-controls.js').mount(parent,ABC,source,getConfig,onChange);}
 exports.rhythmAudition=rhythmAudition;exports.mountRepeats=mountRepeats;exports.repeatPlan=repeatPlanModule;exports.mountVoices=mountVoices;exports.voiceRouting=voiceRouting;exports.basses=basses;exports.chords=chords;exports.drums=drums;
-exports.channelGain=channelGain;exports.activeSolo=activeSolo;exports.backingModes=backingModes;exports.liveConfigChange=liveConfigChange;exports.createDrone=createDrone;exports.droneModes=droneModes;exports.droneTimbres=droneTimbres;exports.droneRoots=droneRoots;exports.createMixer=createMixer;exports.onlyVolumes=onlyVolumes;exports.clean=clean;exports.resolve=resolve;exports.read=read;exports.styles=styles;exports.metronomeSounds=metronomeSounds;exports.metronomePattern=metronomePattern;exports.prepare=prepare;exports.mount=mount;exports.patterns=patterns;exports.info=info;exports.meterProfile=meterProfile;exports.compatibleStyles=compatibleStyles;
+exports.withBackingSound=withBackingSound;exports.channelGain=channelGain;exports.activeSolo=activeSolo;exports.backingModes=backingModes;exports.liveConfigChange=liveConfigChange;exports.createDrone=createDrone;exports.droneModes=droneModes;exports.droneTimbres=droneTimbres;exports.droneRoots=droneRoots;exports.createMixer=createMixer;exports.onlyVolumes=onlyVolumes;exports.clean=clean;exports.resolve=resolve;exports.read=read;exports.styles=styles;exports.metronomeSounds=metronomeSounds;exports.metronomePattern=metronomePattern;exports.prepare=prepare;exports.mount=mount;exports.patterns=patterns;exports.info=info;exports.meterProfile=meterProfile;exports.compatibleStyles=compatibleStyles;
 })();

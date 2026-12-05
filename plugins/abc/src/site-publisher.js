@@ -91,7 +91,7 @@ function exporter(wiki,source,fields,title,options){
  var abcjsLicense=wiki.getTiddlerText('$:/plugins/huwiki/abc/vendor/abcjs-LICENSE','');
  var abcjsNotices=wiki.getTiddlerText('$:/plugins/huwiki/abc/vendor/abcjs-bundled-LICENSE','')+'\n\n'+wiki.getTiddlerText('$:/plugins/huwiki/abc/Petaluma-license','')+'\n\n'+wiki.getTiddlerText('$:/plugins/huwiki/abc/tinysynth-LICENSE','');
  if(!abcjs||!abcjsCss)throw new Error('Indlejret ABCJS eller afspillerens CSS mangler.');
- var names=['keyboard-shortcuts','page-view','print-export','jazz-font','tabs','editor-model','tab-rhythm','tabs-only','notation','i18n','repeat-button','jazz-engine','balkan7','meter-map','meter-arranger','voice-routing','voice-controls','repeat-plan','repeat-playback','repeat-controls','transpose','instrument-view','accompaniment','voice-names','engraving-rules','sheet-layout','piano','piano-follow','chord-keys','audition','display-source','floating-piano','start-position','loader','playback','playback-feedback','audio-controller','sound-help','audio-sequence','fluid-renderer','reserve-runtime','reserve-mixer','tinysynth-core','tinysynth-renderer'];
+ var names=['refresh-policy','keyboard-shortcuts','page-view','print-export','jazz-font','tabs','editor-model','tab-rhythm','tabs-only','notation','i18n','repeat-button','jazz-engine','balkan7','meter-map','meter-arranger','voice-routing','voice-controls','repeat-plan','repeat-playback','repeat-controls','transpose','instrument-view','accompaniment','voice-names','engraving-rules','sheet-layout','piano','piano-follow','chord-keys','audition','display-source','floating-piano','start-position','loader','playback','playback-feedback','audio-controller','sound-help','audio-sequence','fluid-renderer','reserve-runtime','reserve-mixer','tinysynth-core','tinysynth-renderer'];
  var moduleSources={};
  names.forEach(function(name){var title='$:/plugins/huwiki/abc/'+name+'.js',text=wiki.getTiddlerText(title);if(!text)throw new Error('Et modul til Site-afspilleren mangler: '+title);moduleSources[title]=text;});
  // Keep the standalone site's CommonJS graph in sync with the wiki modules.
@@ -245,20 +245,22 @@ body.embedded{background:#fff}body.embedded main{padding:clamp(8px,2vw,20px)}
  if(DATA.embedded||new URLSearchParams(location.search).get('embed')==='1'){document.body.classList.add('embedded');const topShare=$('shareButton').cloneNode(true);topShare.id='shareTop';$('shareButton').parentNode.appendChild(topShare);$('audio').parentNode.appendChild($('shareButton'));}
  function status(message,error){$('status').textContent=message||'';$('status').style.color=error?'#a83232':'#55756a';}
  function optionList(element,items){items.forEach(item=>{const o=document.createElement('option');o.value=item[0];o.textContent=item[1];element.appendChild(o);});}
- function refreshAudio(){
+ function refreshAudio(instrumentsOnly){
   if(!controller||!activeVisual){render();return;}
   const current=controller,stamp=++audioRevision;cueDataReady=false;
-  Playback.stopOne(current);current.visualObj=null;current.disable(true);clearCue();clearFollow(true);playing=false;
+  if(instrumentsOnly)current.invalidateInstruments();
+  else {Playback.stopOne(current);current.visualObj=null;current.disable(true);clearCue();clearFollow(true);playing=false;}
   try{
    const arrangement=C.prepare(ABC,activeVisual,source,cfg,true,DATA.fields);
    $('formInfo').textContent=arrangement.form?arrangement.form.type+' · '+arrangement.form.bars+' takter':'';
+   if(instrumentsOnly){status(arrangement.message||'',!!arrangement.message);return;}
    current.setTune(activeVisual,false,{soundFontUrl:DATA.soundFont}).then(()=>{
     if(controller!==current||stamp!==audioRevision)return;
     status(arrangement.message||'Klar til afspilning.',!!arrangement.message);return current.setWarp(Number($('tempo').value));
    }).catch(error=>{if(controller===current&&stamp===audioRevision)audioError(error);});
   }catch(error){audioError(error);}
  }
- function stopAndRender(){showSource();drone.stop();syncDrone();if(source===renderedSource)refreshAudio();else render();}
+ function stopAndRender(instrumentsOnly){showSource();drone.stop();syncDrone();if(source===renderedSource)refreshAudio(instrumentsOnly===true);else render();}
  InstrumentView.mount($('instrumentBar'),{onChange:function(){stopAllSound();render();}});
  $('printScore').addEventListener('click',function(){if(!pager.openPrintPreview(JazzFont.css(),InstrumentView.printLabel()))status('Ingen nodesider at udskrive.',true);});
  const styles=C.styles;
@@ -303,14 +305,22 @@ body.embedded{background:#fff}body.embedded main{padding:clamp(8px,2vw,20px)}
   volume.addEventListener('input',()=>{cfg[key]=Number(volume.value);out.textContent=cfg[key]+' %';syncMixerVolumes();});
   const label=document.createElement('label');label.className='field';label.textContent=key==='drumVolume'?'Rytme':key==='metronomeVolume'?'Metronomlyd':'Instrument';
   const select=document.createElement('select');const prop=channelOption[key];select.id=prop;optionList(select,opts[prop]);label.appendChild(select);block.appendChild(label);
-  select.addEventListener('change',()=>{if(['drums','bassInstrument','chordInstrument'].includes(prop))editableConfig();cfg[prop]=select.value;cfg=C.clean(cfg);updateMix();stopAndRender();});
+  select.addEventListener('change',()=>{
+   if(prop==='drums'){editableConfig();cfg[prop]=select.value;cfg=C.clean(cfg);}
+   else cfg=C.withBackingSound(cfg,prop,select.value);
+   updateMix();stopAndRender(prop!=='drums');
+  });
   if(key==='metronomeVolume'){const accentLabel=document.createElement('label');accentLabel.className='row';accentLabel.style.fontSize='12px';const input=document.createElement('input');input.id='metroAccent';input.type='checkbox';accentLabel.appendChild(input);accentLabel.appendChild(document.createTextNode('Beton første slag'));block.appendChild(accentLabel);input.addEventListener('change',()=>{cfg.metronomeAccent=input.checked;stopAndRender();});}
   $('mix').appendChild(block);
  });
  function editableConfig(){if(cfg.style==='auto'){cfg=C.resolve(cfg,DATA.source,DATA.fields);cfg.style=cfg.detectedStyle;delete cfg.detectedStyle;}}
  optionList($('bassPattern'),C.basses);optionList($('chordPattern'),C.chords);
  [['bassPattern','bass'],['chordPattern','chords']].forEach(pair=>{$(pair[0]).addEventListener('change',()=>{editableConfig();cfg[pair[1]]=$(pair[0]).value;cfg=C.clean(cfg);updateMix();stopAndRender();});});
- voicePanel=C.mountVoices($('voiceControls'),ABC,DATA.source,()=>cfg,next=>{cfg=C.clean(next);updateMix();stopAndRender();});
+ voicePanel=C.mountVoices($('voiceControls'),ABC,DATA.source,()=>cfg,next=>{
+  const previous=cfg;cfg=C.clean(next);updateMix();
+  if(C.liveConfigChange(previous,cfg))syncMixerVolumes();
+  else stopAndRender(window.HUWRefreshPolicy.instrumentChange(previous,cfg));
+ });
  repeatPanel=C.mountRepeats($('repeatControls'),ABC,DATA.source,()=>cfg,next=>{cfg=C.clean(next);updateMix();stopAndRender();});
  updateMix();
  $('tempo').addEventListener('input',()=>{$('tempoLabel').textContent=$('tempo').value+' %';if(controller&&controller.setWarp)controller.setWarp(Number($('tempo').value)).catch(err=>status(err.message,true));});
@@ -415,7 +425,7 @@ body.embedded{background:#fff}body.embedded main{padding:clamp(8px,2vw,20px)}
 })();`;
  // Static CommonJS definitions: one source copy per shared module, no eval.
  var moduleDefinitions=Object.keys(moduleSources).map(function(title){return 'definitions['+escapeJson(title)+']=function(module,exports,require){\n'+safeScript(moduleSources[title])+'\n};';}).join('\n');
- var aliases={HUWShortcuts:'keyboard-shortcuts',HUWJazzFont:'jazz-font',HUWTabs:'tabs',HUWPageView:'page-view',HUWI18n:'i18n',HUWRepeat:'repeat-button',HUWJazz:'jazz-engine',HUWBalkan7:'balkan7',HUWAcc:'accompaniment',HUWTranspose:'transpose',HUWInstrumentView:'instrument-view',HUWSheetLayout:'sheet-layout',HUWKeys:'piano',HUWPianoFollow:'piano-follow',HUWChordKeys:'chord-keys',HUWAudition:'audition',HUWDisplay:'display-source',HUWFloatingPiano:'floating-piano',HUWStartPosition:'start-position',HUWPlaybackFeedback:'playback-feedback',HUWAudioController:'audio-controller',HUWSoundHelp:'sound-help',HUWReserve:'reserve-mixer',HUWPlayback:'playback'};
+ var aliases={HUWRefreshPolicy:'refresh-policy',HUWShortcuts:'keyboard-shortcuts',HUWJazzFont:'jazz-font',HUWTabs:'tabs',HUWPageView:'page-view',HUWI18n:'i18n',HUWRepeat:'repeat-button',HUWJazz:'jazz-engine',HUWBalkan7:'balkan7',HUWAcc:'accompaniment',HUWTranspose:'transpose',HUWInstrumentView:'instrument-view',HUWSheetLayout:'sheet-layout',HUWKeys:'piano',HUWPianoFollow:'piano-follow',HUWChordKeys:'chord-keys',HUWAudition:'audition',HUWDisplay:'display-source',HUWFloatingPiano:'floating-piano',HUWStartPosition:'start-position',HUWPlaybackFeedback:'playback-feedback',HUWAudioController:'audio-controller',HUWSoundHelp:'sound-help',HUWReserve:'reserve-mixer',HUWPlayback:'playback'};
  var bootstrap='(function(){var definitions=Object.create(null),cache=Object.create(null);\n'+moduleDefinitions+'\n'+
   'cache["$:/plugins/huwiki/abc/vendor/abcjs.js"]={exports:window.ABCJS};\n'+
   'function require(title){if(cache[title])return cache[title].exports;if(!definitions[title])throw new Error("Site module missing: "+title);var module={exports:{}};cache[title]=module;try{definitions[title](module,module.exports,require);}catch(error){delete cache[title];throw error;}return module.exports;}\n'+

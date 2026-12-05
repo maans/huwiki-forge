@@ -26,7 +26,7 @@ function fixture(){
  const host={querySelector(selector){return selector==='.abcjs-midi-start'?button:null;},classList:{contains:()=>false}};
  const context={state:'suspended',resume(){const job=deferred();resumes.push(job);events.push('resume');return job.promise;}};
  const ABC={synth:{activeAudioContext:()=>context,registerAudioContext(){}},TimingCallbacks:function(){
-  this.start=()=>events.push('timer-start');this.pause=()=>events.push('timer-pause');this.stop=()=>events.push('timer-stop');this.reset=()=>{};
+  this.lastMoment=4000;this.start=()=>events.push('timer-start');this.pause=()=>events.push('timer-pause');this.stop=()=>events.push('timer-stop');this.reset=()=>{};
  }};
  const Reserve={stopAuditions(){},createMixer(_ABC,_config,options){
   const buffer={duration:4,starts:0,state:{phase:'idle',engine:'original'},
@@ -38,7 +38,7 @@ function fixture(){
  const output={};
  runInNewContext(source,{exports:output,require(name){assert.equal(name,'$:/plugins/huwiki/abc/reserve-mixer.js');return Reserve;},
   window:{AudioContext:function(){return context;},requestAnimationFrame:fn=>setTimeout(fn,0),cancelAnimationFrame:clearTimeout},
-  document:{hidden:false},setTimeout,clearTimeout,requestAnimationFrame:fn=>setTimeout(fn,0),cancelAnimationFrame:clearTimeout});
+  document:{hidden:false},setTimeout,clearTimeout,performance:{now:()=>2345},requestAnimationFrame:fn=>setTimeout(fn,0),cancelAnimationFrame:clearTimeout});
  const controller={visualObj:{millisecondsPerMeasure:()=>1000,getBeatsPerMeasure:()=>4},warp:100,options:{},percent:0,
   isStarted:false,isLoading:false,isLoaded:false,
   control:{setTempo(){},pushPlay(value){events.push('push-play:'+value);},pushLoop(){},resetAll(){}},
@@ -48,7 +48,7 @@ function fixture(){
    this.control.parent=host;
    // ABCJS waits for AudioContext.resume before invoking its play handler.
    button.addEventListener('click',()=>{events.push('native-click');context.resume().then(()=>this.play());});
-  },setProgress(value){this.percent=value;},seek(){},finished(){this.isStarted=false;this.cursorControl.onFinished();}
+  },setProgress(value){this.percent=value;},seek(value,units){this.midiBuffer.pausedTimeSec=units==='seconds'?value:value*4;},restart(){},finished(){this.isStarted=false;this.cursorControl.onFinished();}
  };
  output.install(controller,ABC,{getConfig:()=>({}),onPreparing(value){preparing.push(value);events.push('preparing:'+value);},onError(error){errors.push(error);}});
  return {controller,events,preparing,resumes,buffers,errors,button,host};
@@ -149,4 +149,27 @@ for(const operation of ['setTune','destroy'])test(`${operation} clears pending p
  assert.equal(c.isPreparing,false);assert.equal(c.isStarted,false);
  f.resumes[0].resolve();await task;
  assert.equal(c.isPreparing,false);assert.equal(f.buffers.reduce((n,b)=>n+b.starts,0),0);
+});
+
+for(const paused of [false,true])test('instrument changes preserve exact '+(paused?'paused':'running')+' position until Play',async()=>{
+ const f=fixture(),c=f.controller;await start(f);
+ c.timer.startTime=1000;c.isLooping=true;
+ if(paused){c.pause();c.midiBuffer.pausedTimeSec=1.345;}
+ c.invalidateInstruments();c.invalidateInstruments();
+ assert.equal(c.isLooping,true);assert.equal(c.isStarted,false);assert.equal(c.midiBuffer,null);
+ assert.equal(c.percent,1.345/4);
+ // Changing another instrument while the new samples are being prepared
+ // cancels that Play. The previous position belongs to the new request.
+ const stale=c.play();await until(()=>f.resumes.length===3,'first replacement');c.invalidateInstruments();f.resumes[2].resolve();await stale;
+ const next=c.play();await until(()=>f.resumes.length===4,'final replacement');f.resumes[3].resolve();
+ await until(()=>f.resumes.length===5,'ready to start');
+ assert.equal(c.percent,1.345/4);assert.equal(c.midiBuffer.pausedTimeSec,1.345);
+ f.resumes[4].resolve();await next;assert.equal(c.midiBuffer.starts,1);
+});
+
+for(const command of ['huwikiStop','restart'])test(command+' clears the position held after an instrument change',async()=>{
+ const f=fixture(),c=f.controller;await start(f);c.timer.startTime=1000;
+ c.invalidateInstruments();assert.ok(c.percent>0);c[command]();assert.equal(c.percent,0);
+ const next=c.go();f.resumes[2].resolve();await next;
+ assert.equal(c.percent,0);assert.equal(c.midiBuffer.pausedTimeSec,undefined);
 });

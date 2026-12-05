@@ -15,7 +15,8 @@ exports.install=function(controller,ABC,options){
  controller.isPreparing=false;
  function normalizeEngine(value){return ['auto','original','fluid','tiny'].indexOf(value)>=0?value:'auto';}
  var selectedEngine=normalizeEngine(options.engineMode||(options.wiki&&options.wiki.getTiddlerText&&options.wiki.getTiddlerText('$:/config/huwiki/abc/audio-engine-mode','auto'))||'auto');
- var nativeSetTune=controller.setTune,nativeLoad=controller.load;
+ var nativeSetTune=controller.setTune,nativeLoad=controller.load,nativeRestart=controller.restart;
+ var resumePosition=null;
  function alive(stamp){return stamp===revision&&!controller._disposed&&(!options.isCurrent||options.isCurrent());}
  function check(stamp){if(!alive(stamp))throw cancelled();}
  function stopped(paused){if(options.onStop)options.onStop(!!paused);}
@@ -47,13 +48,14 @@ exports.install=function(controller,ABC,options){
   return ctx;
  }
  function stopTimer(reset){if(controller.timer){try{if(reset)controller.timer.reset();controller.timer.stop();}catch(_ignore){}}}
- function discard(){
+ function discard(keepPosition){
+  if(!keepPosition)resumePosition=null;
   revision++;pending=null;playPending=null;cancelPreparing();controller.isLoading=false;controller.isLoaded=false;
   stopTimer(true);controller.timer=null;
   var buffer=controller.midiBuffer;controller.midiBuffer=null;
   if(buffer){if(buffer.cancel)buffer.cancel();try{buffer.stop();}catch(_ignore){}if(buffer.release)buffer.release();else if(buffer.disposeMixer)buffer.disposeMixer();}
   if(Reserve.stopAuditions)Reserve.stopAuditions();
-  controller.isStarted=false;stopped(false);
+  controller.isStarted=false;stopped(keepPosition);
  }
  function failure(error){if(error&&error.name!=='AbortError'&&options.onError)options.onError(error);}
  function syncWarp(){
@@ -81,7 +83,7 @@ exports.install=function(controller,ABC,options){
    var ms=controller.visualObj.millisecondsPerMeasure()*100/controller.warp;
    controller.currentTempo=Math.round(controller.visualObj.getBeatsPerMeasure()/ms*60000);
    if(controller.control)controller.control.setTempo(controller.currentTempo);
-   controller.percent=0;
+   controller.percent=resumePosition||0;
    resumed=ctx.resume();
   }catch(error){controller.isLoading=false;if(ownsPreparing)finishPreparing(preparation);failure(error);return Promise.reject(error);}
   var response;
@@ -96,6 +98,14 @@ exports.install=function(controller,ABC,options){
     lineEndCallback:controller.lineEndCallback,qpm:controller.currentTempo,
     extraMeasuresAtBeginning:cursor?cursor.extraMeasuresAtBeginning:undefined,
     lineEndAnticipation:cursor?cursor.lineEndAnticipation:0,beatSubdivisions:subdivisions});
+   if(resumePosition!==null){
+    var end=controller.timer.lastMoment;
+    controller.seek(resumePosition*end/1000,'seconds');
+    // The seek callback rounds displayed progress to a beat subdivision.
+    // Restart the timer at the exact same instant as the newly prepared sound.
+    controller.setProgress(resumePosition,end);
+    resumePosition=null;
+   }
    if(cursor&&typeof cursor.onReady==='function')cursor.onReady(controller);
    controller.isLoaded=true;controller.isLoading=false;
    return {status:'created',notesStatus:response};
@@ -161,6 +171,27 @@ exports.install=function(controller,ABC,options){
   if(controller.timer)controller.timer.pause();
   if(controller.midiBuffer)try{controller.midiBuffer.pause();}catch(_ignore){}
   controller.isStarted=false;if(controller.control)controller.control.pushPlay(false);stopped(true);
+ };
+ // A timbre change keeps the same performed timeline, including repeated passes.
+ // Release the old samples now and prepare their replacement on the next Play.
+ controller.invalidateInstruments=function(){
+  var timer=controller.timer,buffer=controller.midiBuffer;
+  if(timer&&timer.lastMoment>0&&buffer){
+   var elapsed=buffer.pausedTimeSec*1000;
+   if(controller.isStarted){
+    // The timing clock includes seeks made while playing.
+    elapsed=Number.isFinite(timer.startTime)?performance.now()-timer.startTime:
+     (context().currentTime-buffer.startTimeSec)*1000;
+   }
+   if(Number.isFinite(elapsed))resumePosition=Math.max(0,Math.min(1,elapsed/timer.lastMoment));
+  }
+  discard(true);
+  if(controller.control)controller.control.pushPlay(false);
+  if(resumePosition!==null&&timer)controller.setProgress(resumePosition,timer.lastMoment);
+ };
+ if(nativeRestart)controller.restart=function(){
+  if(resumePosition!==null){resumePosition=null;controller.setProgress(0,1);}
+  return nativeRestart.apply(controller,arguments);
  };
  controller.huwikiStop=function(){
   discard();controller._huwabcStopGeneration=(controller._huwabcStopGeneration||0)+1;

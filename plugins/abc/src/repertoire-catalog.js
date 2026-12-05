@@ -18,8 +18,14 @@ function fields(row){
  return out;
 }
 // A catalogue download must remain playable in a wiki without the source tiddlers.
-function portableFields(row,map){
+function copyRecording(row,out){
+ ['repertoire-youtube','repertoire-youtube-title','repertoire-youtube-note','repertoire-youtube-match','repertoire-youtube-start'].forEach(function(key){
+  if(row[key])out[key]=row[key];
+ });
+}
+function portableFields(row,map,role){
  var out=fields(row),ref=out['abc-ensemble-data'],edits=out['abc-ensemble-edits']||row.title+' — noderettelser';
+ if(role==='full-score')copyRecording(row,out);
  if(ref){
   if(!out['abc-ensemble-data-inline']&&map[ref])out['abc-ensemble-data-inline']=map[ref].text;
   if(map[edits])out['abc-ensemble-initial-edits']=map[edits].text;
@@ -29,6 +35,7 @@ function portableFields(row,map){
 }
 function importFields(row){
  var out=fields(row);
+ copyRecording(row,out);
  // Older ABC readers simply use the complete standard ABC in this same payload.
  if(out['abc-ensemble-catalog-model']){
   out['abc-ensemble-data-inline']=out['abc-ensemble-catalog-model'];
@@ -60,7 +67,7 @@ function fromRows(rows,collection){
   if(!g.sourceURL&&origin)g.sourceURL=origin;
   if(abc){
    var role=ref&&ref.role||(fullScore?'full-score':/chord|guitar/i.test(r['repertoire-abc-label']||'')||r['repertoire-sheet-format']==='chords'?'chord-stabs':r['repertoire-category']==='leadsheet'||/leadsheet/i.test(r['repertoire-abc-label']||'')?'leadsheet':'arrangement');
-   g.variants.push({id:role+':'+fingerprint(abc),format:'abc',role:role,label:labels[role],key:header(abc,'K'),meter:header(abc,'M'),composer:header(abc,'C'),sourceTitle:r.title,sourceURL:origin,originalURL:safeURL(r['source-url']||r['abc-origin-url'],collection.url),collection:collection.name||'',fields:portableFields(r,map)});
+   g.variants.push({id:role+':'+fingerprint(abc),format:'abc',role:role,label:labels[role],key:header(abc,'K'),meter:header(abc,'M'),composer:header(abc,'C'),sourceTitle:r.title,sourceURL:origin,originalURL:safeURL(r['source-url']||r['abc-origin-url'],collection.url),collection:collection.name||'',fields:portableFields(r,map,role)});
   }
   [['repertoire-pdf','pdf'],['repertoire-guitar-pdf','guitar'],['repertoire-score-pdf','score']].concat(r.type==='application/pdf'?[['_canonical_uri','pdf']]:[]).forEach(function(pair){
    var value=r[pair[0]],asset=value&&map[value];if(!value)return;

@@ -24,6 +24,7 @@ var StartPosition=require('$:/plugins/huwiki/abc/start-position.js');
 var ChordKeys=require('$:/plugins/huwiki/abc/chord-keys.js');
 var FollowViewport=require('$:/plugins/huwiki/abc/follow-viewport.js');
 var ChordOverview=require('$:/plugins/huwiki/abc/chord-overview.js');
+var RefreshPolicy=require('$:/plugins/huwiki/abc/refresh-policy.js');
 var FloatingMixer=require('$:/plugins/huwiki/abc/floating-mixer.js');
 
 // One small renderer is shared by live transclusions and exported examples.
@@ -242,7 +243,7 @@ exports.mount=function(host,options){
    onStopPlayback:stopAndReset,
    getPreparing:function(){return preparing||!!(controller&&controller.isPreparing);},
    onPreview:syncMixerPreview,
-   onChange:function(next){syncMixerPreview(next);if(typeof options.onMixerChange==='function')options.onMixerChange(config);}
+   onChange:function(next){syncMixerPreview(next);if(typeof options.onMixerChange==='function')options.onMixerChange(config);else api.updateConfig(next);}
   });
   mixerVisibility();return miniMixer;
  }
@@ -312,12 +313,15 @@ exports.mount=function(host,options){
   if(visual.warnings&&visual.warnings.length)show('ABCJS: '+visual.warnings.slice(0,2).join(' · '),true);
   else if(warning||tabOptions.message)show(warning||tabOptions.message,true);
  }
- function attachAudio(){
+ function attachAudio(instrumentsOnly){
   if(!controller||!visual)return;
-  stopAndReset();cueDataReady=false;controller.visualObj=null;controller.disable(true);
+  if(instrumentsOnly)controller.invalidateInstruments();
+  else {stopAndReset();controller.visualObj=null;controller.disable(true);}
+  cueDataReady=false;
   try{
    var arranged=Accompaniment.prepare(ABC,visual,source,config,true,fields);
    if(arranged.message)show(arranged.message,true);else show('');
+   if(instrumentsOnly)return;
    var soundfont=options.wiki&&options.wiki.getTiddlerText?options.wiki.getTiddlerText('$:/config/huwiki/abc/soundfont','https://paulrosen.github.io/midi-js-soundfonts/abcjs/').trim():'https://paulrosen.github.io/midi-js-soundfonts/abcjs/';
    controller.setTune(visual,false,{soundFontUrl:soundfont,swing:ScoreView.swingValue(fields,options.swing)}).catch(failure);
   }catch(error){failure(error);}
@@ -335,7 +339,7 @@ exports.mount=function(host,options){
     catch(error){visual=null;api.visual=null;renderPending=false;if(controller){controller.visualObj=null;controller.disable(true);}show('Nodefejl: '+error.message,true);}
     finally{restore(visual);}
    }).catch(failure);
-  }else if(plan.audio&&!renderPending){attachAudio();}
+  }else if(plan.audio&&!renderPending){attachAudio(plan.instruments);}
   else if(plan.pages&&pager&&visual){pager.layout(visual,fields);}
   else if(plan.live){if(controller&&controller.midiBuffer)controller.midiBuffer.setVolumes();if(drone)drone.configure();}
  }
@@ -344,10 +348,10 @@ exports.mount=function(host,options){
   if(alive())update(fields,source,{score:true});
  });
  var api={element:box,pager:pager,controller:null,visual:null,destroy:destroy,update:update,openMixer:function(anchor){if(options.audio===false||closed)return false;ensureMiniMixer().show({anchor:anchor,floating:true});return true;},updateConfig:function(next){
-  var fresh=Accompaniment.clean(next),live=Accompaniment.liveConfigChange(config,fresh);config=fresh;
+  var previous=Accompaniment.read(fields),fresh=Accompaniment.clean(next),live=Accompaniment.liveConfigChange(previous,fresh);config=fresh;
   fields=Object.assign({},fields,{'abc-accompaniment':JSON.stringify(config)});
   if(miniMixer)miniMixer.update(config);
-  if(!live)attachAudio();else{if(controller&&controller.midiBuffer)controller.midiBuffer.setVolumes();if(drone)drone.configure();}
+  if(!live)attachAudio(RefreshPolicy.instrumentChange(previous,fresh));else{if(controller&&controller.midiBuffer)controller.midiBuffer.setVolumes();if(drone)drone.configure();}
   }};
  function destroy(){
   if(closed)return;if(pager)pager.destroy();closed=true;

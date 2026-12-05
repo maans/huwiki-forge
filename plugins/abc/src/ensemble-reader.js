@@ -125,7 +125,12 @@ function jumpToChord(chord){
  if(wasPlaying)startPlayback();else{if(player)halt();status.textContent='Klar fra takt '+chord.measure+' · slag '+(1+(chord.time%1)*4);}
 }
 
-function followCursor(){const cp=cursorPlayback;if(!cp)return;const elapsed=Math.max(cp.minimumElapsed||0,cp.ctx.currentTime-cp.when),secPerBar=240/score.tempo;let passed=0,segment=cp.plan[cp.plan.length-1],within=0;
+function followCursor(){
+ const cp=cursorPlayback;if(!cp)return;
+ paintCursor(cp,Math.max(cp.minimumElapsed||0,cp.ctx.currentTime-cp.when));
+ cursorFrame=requestAnimationFrame(followCursor);
+}
+function paintCursor(cp,elapsed){const secPerBar=240/score.tempo;let passed=0,segment=cp.plan[cp.plan.length-1],within=0;
  for(const span of cp.plan){const length=(span.to-span.from+1)*secPerBar;if(elapsed<passed+length){segment=span;within=elapsed-passed;break;}passed+=length;within=(segment.to-segment.from+1)*secPerBar-.001;}
  const sourcePosition=Math.min(segment.to-.000001,segment.from-1+within/secPerBar),measure=Math.floor(sourcePosition)+1,beat=(sourcePosition%1)*4;
  const c=config();if(following()&&(measure<c.from||measure>c.to)){page=Math.floor((measure-1)/barCount());draw(true);}
@@ -137,7 +142,6 @@ function followCursor(){const cp=cursorPlayback;if(!cp)return;const elapsed=Math
   }
  }
  panHorizontal();if(mixer)mixer.updateEvent({musicalTime:sourcePosition});host.dataset.playingMeasure=measure;host.dataset.playingBeat=beat.toFixed(3);host.dataset.playingPass=segment.pass||1;status.textContent='Afspiller · takt '+measure+' · slag '+(Math.floor(beat)+1)+(segment.section?' · C, gang '+segment.pass+'/'+cp.c.cPasses:'')+' · '+cp.parts+' stemmer';
- cursorFrame=requestAnimationFrame(followCursor);
 }
 function harmonySource(){const out=['X:1','T:Becifringer — klingende','M:4/4','L:1/4','Q:1/4='+score.tempo,'K:C'];let previous='';for(const m of score.parts.find(p=>p.id==='PNO').measures){const cs=m.chords.map(c=>({...c}));if(!cs.length||cs[0].beat>0)cs.unshift({beat:0,name:previous});const tokens=[];for(let i=0;i<cs.length;i++){const c=cs[i],duration=(cs[i+1]?.beat??4)-c.beat,n=duration===1?'':duration===.5?'/':Number.isInteger(duration)?String(duration):String(duration*2)+'/2';tokens.push((c.name?'"'+c.name+'"':'')+'z'+n);if(c.name)previous=c.name;}out.push(tokens.join(' ')+' |');}return out.join('\n');}
 function defaultVoice(id){return {volume:E.playbackDefaults.volumes[id]??100,mode:'normal',instrument:'inherit'};}
@@ -146,6 +150,11 @@ function mixGain(part,layer){const c=getMixConfig();if(layer==='metronome')retur
 function syncDrone(){if(!M)return;if(!drone)drone=M.accompaniment.createDrone(getMixConfig,harmonySource);if(host.dataset.audioState==='playing'&&getMixConfig().droneEnabled)drone.start();else drone.stop();drone.configure();host.dataset.dronePlaying=String(drone.isPlaying());}
 function applyMixer(next,persist){const levels=activeLevels();mixerIds.forEach((id,i)=>levels[id]={...(next.voiceSettings[i]||{volume:100,mode:'normal'})});const nextConfig={...next};delete nextConfig.voiceSettings;if(isPracticing())practiceMix=nextConfig;else mixerConfig=nextConfig;style.value=next.enabled?'swing':'written';host.dataset.style=style.value;if(player){player.setVolumes();player.refreshInstruments();}syncDrone();if(persist&&!isPracticing())mixerWiki.addTiddler({title:mixerSettingsTitle,type:'application/json',text:JSON.stringify({config:mixerConfig,voices:voiceLevels})});labelMixerVoices();syncPicker();}
 function mixerPart(voice){return score.parts.find(part=>part.id===mixerIds[voice.index]);}
+function inheritedProgram(part,config){
+ // The melody override belongs to the written voices. A backing bass or
+ // chord sound belongs only to independent accompaniment tracks.
+ return part.id!=='BASS'&&part.program!==128&&Number.isInteger(config.melodyInstrument)?config.melodyInstrument:part.program;
+}
 function labelMixerVoices(){
  if(!mixer)return;
  const parts=playParts();
@@ -157,7 +166,11 @@ function labelMixerVoices(){
  }
 }
 function syncMixer(){if(!mixer)return;mixerIds=playParts().map(p=>p.id);if(!mixerIds.length){mixer.hide();return;}mixer.update(getMixConfig(),E.generate(score,{selection:mixerIds,mode:'concert',from:1,to:68}));labelMixerVoices();}
-function ensureMixer(){if(mixer){syncMixer();return mixer;}if(!mixerWiki.getTiddler(mixerTitle))mixerWiki.addTiddler({title:mixerTitle,text:''});const clip=M.video(mixerWiki,mixerTitle);if(!clip.id&&E.playbackDefaults.youtube?.url){const t=mixerWiki.getTiddler(clip.workTitle),ref=E.playbackDefaults.youtube;mixerWiki.addTiddler({...t.fields,'repertoire-youtube':ref.url,'repertoire-youtube-title':ref.title,'repertoire-youtube-match':'provisional','repertoire-youtube-note':ref.note});}mixerIds=playParts().map(p=>p.id);mixer=M.mount({voiceLabel:voice=>mixerPart(voice)?.name||voice.name,voiceProgram:voice=>mixerPart(voice)?.program??voice.program,groupingSource:storage?.grouping?.source,host,ABC:A,wiki:mixerWiki,title:mixerTitle,source:E.generate(score,{selection:mixerIds,mode:'concert',from:1,to:68}),getChordSource:harmonySource,getChordChart:()=>E.harmonyChart(score),onChordNavigate:jumpToChord,initiallyVisible:false,initialFloating:!storage?.sidebarMixer,sidebarMixer:!!storage?.sidebarMixer,anchor:play,getConfig:getMixConfig,onPreview:c=>applyMixer(c,false),onChange:c=>applyMixer(c,true),onTransportState:(playing,video)=>{if(storage?.compact)play.textContent=playing?'Pause':'Afspil';if(video&&playing&&storage?.beforePlay)storage.beforePlay();play.setAttribute('aria-pressed',String(playing));play.title=(playing?'Pause':'Afspil')+(video?' · YouTube':'');},getPlaying:()=>host.dataset.audioState==='playing',getPreparing:()=>host.dataset.audioState==='loading',onStopPlayback:()=>{halt();status.textContent='Afspilning stoppet.';},onTogglePlayback:()=>{if(host.dataset.audioState==='loading'){halt();return;}if(player){if(player.paused)player.resume();else player.pause();}else startPlayback();}});const info=el('p','Akkompagnement følger de valgte rytmestemmer. Bas er altid den skrevne basstemme. Akkorder og pedalbasanvisninger følger klaverstemmen. YouTube er en selvstændig optagelse uden Music Minus One og følger ikke partiturets taktvalg eller cursor.',mixer.element);info.style.cssText='font-size:11px;padding:4px 10px;margin:0';if(storage?.compact)info.remove();labelMixerVoices();return mixer;}
+function ensureMixer(){if(mixer){syncMixer();return mixer;}if(!mixerWiki.getTiddler(mixerTitle))mixerWiki.addTiddler({title:mixerTitle,text:''});const clip=M.video(mixerWiki,mixerTitle);if(!clip.id&&E.playbackDefaults.youtube?.url){const t=mixerWiki.getTiddler(clip.workTitle),ref=E.playbackDefaults.youtube;mixerWiki.addTiddler({...t.fields,'repertoire-youtube':ref.url,'repertoire-youtube-title':ref.title,'repertoire-youtube-match':'provisional','repertoire-youtube-note':ref.note});}mixerIds=playParts().map(p=>p.id);mixer=M.mount({voiceLabel:voice=>mixerPart(voice)?.name||voice.name,voiceProgram:voice=>mixerPart(voice)?.program??voice.program,voiceProgramForMix:(voice,config)=>inheritedProgram(mixerPart(voice)||voice,config),groupingSource:storage?.grouping?.source,host,ABC:A,wiki:mixerWiki,title:mixerTitle,source:E.generate(score,{selection:mixerIds,mode:'concert',from:1,to:68}),getChordSource:harmonySource,getChordChart:()=>E.harmonyChart(score),onChordNavigate:jumpToChord,initiallyVisible:false,initialFloating:!storage?.sidebarMixer,sidebarMixer:!!storage?.sidebarMixer,anchor:play,getConfig:getMixConfig,onPreview:c=>applyMixer(c,false),onChange:c=>applyMixer(c,true),onTransportState:(playing,video)=>{if(storage?.compact)play.textContent=playing?'Pause':'Afspil';if(video&&playing&&storage?.beforePlay)storage.beforePlay();play.setAttribute('aria-pressed',String(playing));play.title=(playing?'Pause':'Afspil')+(video?' · YouTube':'');},getPlaying:()=>host.dataset.audioState==='playing',getPreparing:()=>host.dataset.audioState==='loading',onStopPlayback:()=>{halt();status.textContent='Afspilning stoppet.';},onTogglePlayback:()=>{
+ if(player){
+  if(player.paused&&host.dataset.audioState!=='loading')player.resume();else player.pause();
+ }else if(host.dataset.audioState==='loading')halt();else startPlayback();
+}});const info=el('p','Akkompagnement følger de valgte rytmestemmer. Bas er altid den skrevne basstemme. Akkorder og pedalbasanvisninger følger klaverstemmen. YouTube er en selvstændig optagelse uden Music Minus One og følger ikke partiturets taktvalg eller cursor.',mixer.element);info.style.cssText='font-size:11px;padding:4px 10px;margin:0';if(storage?.compact)info.remove();labelMixerVoices();return mixer;}
 function config(){const n=barCount(),chosen=selectedParts(),withRhythm=chosen.some(p=>p.section!=='rhythm')&&chosen.some(p=>p.section==='rhythm');return {selection:chosen.map(p=>p.id),withRhythm,cPasses:Number(cPasses.value),mode:mode.value,from:page*n+1,to:Math.min(68,(page+1)*n),barsPerLine:Math.min(barsPerPage(),barsPerSystem)};}
 function fileAction(kind,printContext){
  if(!storage?.fileAction||!selectedParts().length)return false;
@@ -219,14 +232,29 @@ form.onchange=()=>{page=Math.floor((Number(form.value)-1)/barCount());draw();};s
 async function startPlayback(){resumeFollowing();if(storage?.beforePlay)storage.beforePlay();halt();const ticket=audioGeneration;play.disabled=true;host.dataset.audioState='loading';if(mixer)mixer.updatePreparing(true);status.textContent='Indlæser instrumentlyde og dynamik…';try{const c=playbackConfig(),ctx=A.synth.activeAudioContext()||new (window.AudioContext||window.webkitAudioContext)();A.synth.registerAudioContext(ctx);await ctx.resume();const selected=E.select(score,c.selection),plan=E.performancePlan(c.from,c.to,c.cPasses),secPerBar=240/score.tempo,unique=[...new Map(plan.map(s=>[s.from+':'+s.to,s])).values()],scale=1/Math.sqrt(Math.max(1,selected.length));
  const cleanSource=source=>source.replace(/!(?:slide|mordent|trem3|glissando\(|glissando\))!/g,'').replace(/!(?:ppp|pp|p|mp|mf|f|ff|fff|<\(|<\)|>\(|>\))!/g,'');
  async function render(sequence,fade){const synth=new A.synth.CreateSynth();const loaded=await synth.init({audioContext:ctx,millisecondsPerMeasure:240000/score.tempo,sequence,options:{chordsOff:true,soundFontUrl:'https://paulrosen.github.io/midi-js-soundfonts/FluidR3_GM/',fadeLength:fade}});if(loaded?.error?.length)throw Error('En instrumentlyd kunne ikke indlæses. Prøv igen.');if(ticket!==audioGeneration)return null;await synth.prime();return synth.getAudioBuffer();}
- const programFor=part=>{
+ const metronome={id:'METRO',name:'Metronom',measures:[]};
+ const audioParts=[...selected,metronome];
+ function programFor(part){
+  if(part===metronome)return getMixConfig().metronomeSound;
+  // The rhythm section plays its own notated instrument, including swing
+  // figures generated from that part's slashes. The metronome is independent.
   const patch=activeLevels()[part.id]?.instrument;
-  if(Number.isInteger(patch))return patch;
-  const config=activeMix(),inherited=part.id==='BASS'?config.bassInstrument:config.melodyInstrument;
-  return patch!=='source'&&part.program!==128&&Number.isInteger(inherited)?inherited:part.program;
- };
- const renderedPrograms=new Map(selected.map(part=>[part.id,programFor(part)])),pendingPrograms=new Map();
+  return Number.isInteger(patch)?patch:patch==='source'?part.program:inheritedProgram(part,activeMix());
+ }
+ const renderedPrograms=new Map(audioParts.map(part=>[part.id,programFor(part)])),pendingPrograms=new Map();
+ async function renderMetronome(sound){
+  const sounds=M.accompaniment.metronomeSounds[sound];
+  const spans=await Promise.all(unique.map(async span=>{
+   const count=span.to-span.from+1,track=[{cmd:'program',channel:9,instrument:128}];
+   for(let m=0;m<count;m++)for(let beat=0;beat<4;beat++){
+    track.push({cmd:'note',instrument:128,pitch:beat===0?sounds.accent:sounds.beat,start:m+beat/4,duration:.125,volume:beat===0?116:95,gap:0});
+   }
+   return {...span,buffer:await render({tempo:score.tempo,totalDuration:count,tracks:[track]},35)};
+  }));
+  return [{part:metronome,layer:'metronome',spans}];
+ }
  async function renderPart(part,program){
+  if(part===metronome)return renderMetronome(program);
   const layers=['GTR','PNO','DR'].includes(part.id)?['written','generated']:['written'];
   const spans=await Promise.all(unique.map(async span=>{
    const parser=new A.test.Parse();
@@ -249,15 +277,12 @@ async function startPlayback(){resumeFollowing();if(storage?.beforePlay)storage.
   }));
   return layers.map(layer=>({part,layer,spans:spans.map(s=>({...s,buffer:s.buffers[layer]}))}));
  }
- const items=(await Promise.all(selected.map(part=>renderPart(part,renderedPrograms.get(part.id))))).flat();
- // The ordinary minimixer's practice metronome remains available, independently
- // of the four selected rhythm instruments, and shares the score's clock.
- const metronome={id:'METRO',name:'Metronom',measures:[]},sounds=M.accompaniment.metronomeSounds[getMixConfig().metronomeSound];const metroSpans=await Promise.all(unique.map(async span=>{const count=span.to-span.from+1,track=[{cmd:'program',channel:9,instrument:128}];for(let m=0;m<count;m++)for(let beat=0;beat<4;beat++)track.push({cmd:'note',instrument:128,pitch:beat===0?sounds.accent:sounds.beat,start:m+beat/4,duration:.125,volume:beat===0?116:95,gap:0});return {...span,buffer:await render({tempo:score.tempo,totalDuration:count,tracks:[track]},35)};}));items.push({part:metronome,layer:'metronome',spans:metroSpans});
+ const items=(await Promise.all(audioParts.map(part=>renderPart(part,renderedPrograms.get(part.id))))).flat();
  if(ticket!==audioGeneration)return;let sources=[],buses=[],room=null,batch=0,startedAt=0,pausedAt=0;const performedDuration=plan.reduce((sum,s)=>sum+(s.to-s.from+1)*secPerBar,0);
  function kill(){batch++;for(const source of sources){try{source.stop();source.disconnect();source._bbGain.disconnect();}catch(e){}}sources=[];for(const bus of buses)bus.node.disconnect();buses=[];if(room)room.dispose();room=null;}
  function setVolumes(){for(const bus of buses)bus.node.gain.setTargetAtTime(mixGain(bus.part,bus.layer),ctx.currentTime,.015);if(room)room.update(buses.map(b=>b.node),getMixConfig().reverb/100);host._bbMixBuses=buses;host._bbMixState=buses.map(b=>({part:b.part.id,layer:b.layer,value:mixGain(b.part,b.layer)}));}
  function refreshInstruments(){
-  for(const part of selected){
+  for(const part of audioParts){
    const program=programFor(part);
    if(renderedPrograms.get(part.id)===program||pendingPrograms.get(part.id)?.program===program)continue;
    const request={program};
@@ -268,13 +293,28 @@ async function startPlayback(){resumeFollowing();if(storage?.beforePlay)storage.
     renderedPrograms.set(part.id,program);
     // Other parts keep the same playback clock, including across C-section repeats.
     if(!player.paused){
-     const now=Math.max(startedAt,ctx.currentTime),elapsed=now-startedAt;
+     const now=Math.max(startedAt+pausedAt,ctx.currentTime),elapsed=now-startedAt;
      if(elapsed<performedDuration)launch(elapsed,now);
-    }
+    }else finishResume();
    }).catch(error=>{
-    if(ticket===audioGeneration&&pendingPrograms.get(part.id)===request&&programFor(part)===program)status.textContent='Instrumentlyden kunne ikke skiftes: '+error.message;
+    if(ticket===audioGeneration&&pendingPrograms.get(part.id)===request&&programFor(part)===program){
+     if(player?.paused&&host.dataset.audioState==='loading')player.pause();
+     status.textContent='Instrumentlyden kunne ikke skiftes: '+error.message;
+    }
    }).finally(()=>{if(pendingPrograms.get(part.id)===request)pendingPrograms.delete(part.id);});
   }
+  finishResume();
+ }
+ function finishResume(){
+  if(player?.paused&&host.dataset.audioState==='loading'&&audioParts.every(part=>renderedPrograms.get(part.id)===programFor(part))){
+   launch(Math.min(pausedAt,performedDuration-.001));
+  }
+ }
+ function resume(){
+  host.dataset.audioState='loading';
+  if(mixer)mixer.updatePreparing(true);
+  status.textContent='Indlæser instrumentlyde…';
+  refreshInstruments();
  }
  function launch(elapsed,when=ctx.currentTime+.08){if(cursorFrame)cancelAnimationFrame(cursorFrame);cursorFrame=0;kill();const thisBatch=batch;startedAt=when-elapsed;pausedAt=elapsed;const schedule=new Map();room=M.accompaniment.createRoom(ctx);
   for(const item of items){const bus=ctx.createGain();bus.gain.value=mixGain(item.part,item.layer);bus.connect(ctx.destination);buses.push({part:item.part,layer:item.layer,node:bus});const points=item.layer==='metronome'?[{time:0,value:1,kind:'set'}]:E.dynamics(item.part,score.tempo);let walked=0,segments=[];
@@ -283,7 +323,17 @@ async function startPlayback(){resumeFollowing();if(storage?.beforePlay)storage.
   }
   host._bbAudioSchedule=[...schedule.values()];setVolumes();host.dataset.audioState='playing';player.paused=false;if(mixer){mixer.updatePreparing(false);mixer.updatePlayback(true);}syncDrone();let ended=0;for(const source of sources)source.onended=()=>{ended++;if(ticket===audioGeneration&&batch===thisBatch&&ended===sources.length){host.dataset.audioState='stopped';player=null;clearCursor();if(drone){drone.stop();host.dataset.dronePlaying='false';}if(mixer)mixer.updatePlayback(false);status.textContent='Afspilning færdig · takt '+c.from+'–'+c.to;const oldRoom=room;setTimeout(()=>oldRoom?.dispose(),1500);}};cursorPlayback={ctx,when:startedAt,minimumElapsed:elapsed,plan,c,parts:selected.length,system:null};followCursor();play.disabled=false;
  }
- player={paused:false,setVolumes,refreshInstruments,stop:kill,seekChord:(chord,pass)=>{const at=chordElapsed(plan,chord,pass);if(at===null)return false;if(player.paused){pausedAt=at;host.dataset.playingMeasure=chord.measure;host.dataset.playingBeat=((chord.time%1)*4).toFixed(3);status.textContent="Pause · takt "+chord.measure;}else launch(at);return true;},pause:()=>{pausedAt=Math.max(0,ctx.currentTime-startedAt);kill();if(cursorFrame)cancelAnimationFrame(cursorFrame);cursorFrame=0;host.dataset.audioState='paused';player.paused=true;if(drone){drone.stop();host.dataset.dronePlaying='false';}if(mixer)mixer.updatePlayback(false);status.textContent='Pause · takt '+(host.dataset.playingMeasure||c.from);},resume:()=>launch(Math.min(pausedAt,performedDuration-.001))};const initial=pendingChord?chordElapsed(plan,pendingChord,1):0;pendingChord=null;launch(initial??0);refreshInstruments();
+ player={paused:false,setVolumes,refreshInstruments,stop:kill,seekChord:(chord,pass)=>{const at=chordElapsed(plan,chord,pass);if(at===null)return false;if(player.paused){pausedAt=at;host.dataset.playingMeasure=chord.measure;host.dataset.playingBeat=((chord.time%1)*4).toFixed(3);status.textContent="Pause · takt "+chord.measure;}else launch(at);return true;},pause:()=>{
+  if(!player.paused){
+   pausedAt=Math.max(pausedAt,ctx.currentTime-startedAt);
+   kill();if(cursorFrame)cancelAnimationFrame(cursorFrame);cursorFrame=0;
+   if(cursorPlayback)paintCursor(cursorPlayback,pausedAt);
+  }
+  host.dataset.audioState='paused';player.paused=true;
+  if(drone){drone.stop();host.dataset.dronePlaying='false';}
+  if(mixer){mixer.updatePreparing(false);mixer.updatePlayback(false);}
+  status.textContent='Pause · takt '+(host.dataset.playingMeasure||c.from);
+ },resume};const initial=pendingChord?chordElapsed(plan,pendingChord,1):0;pendingChord=null;launch(initial??0);refreshInstruments();
  }catch(err){if(ticket===audioGeneration){halt();status.textContent='Afspilning kunne ikke starte: '+err.message;play.disabled=false;}}}
 function openMixer(){const mini=ensureMixer();mini.show({anchor:play,floating:desk||!storage?.sidebarMixer});mini.collapse(false);return mini;}
 play.onclick=()=>{const mini=openMixer();mini.collapse(false);if(mini.element.querySelector('.huwabc-mini-mixer-play').disabled){status.textContent='Tilføj et YouTube-link i mixeren for at afspille video.';return;}mini.togglePlayback();};

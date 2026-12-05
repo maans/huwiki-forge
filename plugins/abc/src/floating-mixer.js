@@ -353,7 +353,8 @@ module-type: library
       var v=Routing.clean(current.voiceSettings)[String(voice.index)] || {};
       var program=v.instrument;
       if (program===undefined || program==='inherit') {
-        var src=Routing.bassSource(current.bassSource)==='voice:'+voice.index?current.bassInstrument:current.melodyInstrument;
+        if(options.voiceProgramForMix)return options.voiceProgramForMix(voice,current);
+        var src=Routing.bassSource(current.bassSource)==='voice:'+voice.index?'source':current.melodyInstrument;
         program=typeof src==='number'&&!voice.isPercussion?src:sourceProgram(voice);
       }
       return program==='source'?sourceProgram(voice):program;
@@ -369,22 +370,47 @@ module-type: library
       picker.select.remove();
       if(refocus&&picker.opener.isConnected)picker.opener.focus({preventScroll:true});
     }
+    function programChoices(){
+      return Array.from({length:128},function(_,i){return [i,programName(i)];});
+    }
     function openSoundPicker(voice,opener){
+      var source=sourceProgram(voice),program=effectiveProgram(voice);
+      var choices=[['inherit',word('Følg mixeren','Follow mixer')],['source',word('Som noteret','As written')+' · '+programName(source)]].concat(programChoices());
+      openPicker(opener,choices,program===128?'source':program,function(selected){
+        changeVoice(voice.index,{instrument:selected},true);
+      });
+    }
+    function openBackingPicker(opener,key){
+      var config=current;
+      if(current.style==='auto'&&(key==='bassInstrument'||key==='chordInstrument')){
+        var t=wiki&&wiki.getTiddler&&wiki.getTiddler(musicTitle);
+        config=Accompaniment.resolve(current,lastSource,t&&t.fields||{});
+      }
+      var choices;
+      if(key==='droneTimbre')choices=[['shruti','Shruti box'],['tanpura','Tanpura']];
+      else if(key==='metronomeSound'){
+        var english={wood:'Wood block',click:'Dry click',hihat:'Hi-hat',bell:'Bell',shaker:'Shaker'};
+        choices=Object.entries(Accompaniment.metronomeSounds).map(function(entry){return [entry[0],word(entry[1].label,english[entry[0]])];});
+      }else if(key==='drumSound'){
+        var sounds='Acoustic bass drum|Bass drum|Side stick|Acoustic snare|Hand clap|Electric snare|Low floor tom|Closed hi-hat|High floor tom|Pedal hi-hat|Low tom|Open hi-hat|Low-mid tom|Hi-mid tom|Crash cymbal 1|High tom|Ride cymbal 1|Chinese cymbal|Ride bell|Tambourine|Splash cymbal|Cowbell|Crash cymbal 2|Vibraslap|Ride cymbal 2|High bongo|Low bongo|Mute high conga|Open high conga|Low conga|High timbale|Low timbale|High agogo|Low agogo|Cabasa|Maracas|Short whistle|Long whistle|Short guiro|Long guiro|Claves|High wood block|Low wood block|Mute cuica|Open cuica|Mute triangle|Open triangle'.split('|');
+        choices=[['kit',word('Trommesæt','Drum kit')]].concat(sounds.map(function(name,i){return [35+i,name];}));
+      }else choices=programChoices();
+      openPicker(opener,choices,config[key],function(value){
+        notify(Accompaniment.withBackingSound(current,key,value),true);
+      });
+    }
+    function openPicker(opener,choices,value,onSelect){
       if(soundPicker&&soundPicker.opener===opener){closeSoundPicker(true);return;}
       closeSoundPicker(false);
-      var select=node('select','huwabc-mini-sound-picker');select.size=8;
-      var source=sourceProgram(voice),currentProgram=effectiveProgram(voice);
+      var select=node('select','huwabc-mini-sound-picker');select.size=Math.min(8,choices.length);
       select.setAttribute('aria-label',word('Instrumentlyd','Instrument sound')+' · '+opener.textContent);
-      function add(value,text){var option=node('option','',text);option.value=String(value);select.appendChild(option);}
-      add('inherit',word('Følg mixeren','Follow mixer'));
-      add('source',word('Som noteret','As written')+' · '+programName(source));
-      for(var gm=0;gm<128;gm++)add(gm,programName(gm));
-      select.value=currentProgram===128?'source':String(currentProgram);
+      choices.forEach(function(entry){var option=node('option','',entry[1]);option.value=String(entry[0]);select.appendChild(option);});
+      select.value=String(value);
       var initial=select.value;
       function commit(){
-        var selected=select.value;
+        var selected=choices[select.selectedIndex];
         closeSoundPicker(true);
-        if(initial!==selected)changeVoice(voice.index,{instrument:/^\d+$/.test(selected)?Number(selected):selected},true);
+        if(selected&&initial!==String(selected[0]))onSelect(selected[0]);
       }
       function outside(event){if(!select.contains(event.target)&&!opener.contains(event.target))closeSoundPicker(false);}
       soundPicker={select:select,opener:opener,outside:outside};
@@ -472,7 +498,11 @@ module-type: library
        ['drumVolume','drums','Slagtøj','Drums'],['metronomeVolume','metronome','Metronom','Metronome'],
        ['droneVolume','drone','Drone','Drone']].forEach(function(spec){
         var key=spec[0],channel=spec[1],row=node('div','huwabc-mini-mixer-backing-row');
-        var label=node('span','huwabc-mini-mixer-backing-name',word(spec[2],spec[3]));
+        var soundKey={bass:'bassInstrument',chords:'chordInstrument',drums:'drumSound',metronome:'metronomeSound',drone:'droneTimbre'}[channel];
+        var label=node('button','huwabc-mini-mixer-backing-name huwabc-mini-mixer-instrument',word(spec[2],spec[3]));
+        label.type='button';label.setAttribute('aria-haspopup','listbox');label.setAttribute('aria-expanded','false');
+        label.title=word('Skift instrumentlyd','Change instrument sound');
+        label.addEventListener('click',function(){openBackingPicker(label,soundKey);});
         var sliderWrap=node('div','huwabc-mini-mixer-level');
         var slider=node('input','huwabc-mini-mixer-slider');slider.type='range';slider.min='0';slider.max='100';slider.step='1';
         slider.setAttribute('aria-label',word(spec[2],spec[3])+' · '+word('lydstyrke','volume'));
