@@ -20,6 +20,8 @@ var Display=require('$:/plugins/huwiki/abc/display-source.js');
 var InstrumentView=require('$:/plugins/huwiki/abc/instrument-view.js');
 var TransposedLayout=require('$:/plugins/huwiki/abc/transposed-layout.js');
 var Shortcuts=require('$:/plugins/huwiki/abc/keyboard-shortcuts.js');
+var ScoreHit=require('$:/plugins/huwiki/abc/score-hit.js');
+var ScoreClick=require('$:/plugins/huwiki/abc/score-click.js');
 var StartPosition=require('$:/plugins/huwiki/abc/start-position.js');
 var ChordKeys=require('$:/plugins/huwiki/abc/chord-keys.js');
 var FollowViewport=require('$:/plugins/huwiki/abc/follow-viewport.js');
@@ -37,6 +39,7 @@ exports.mount=function(host,options){
  var doc=host.ownerDocument||document,closed=false,controller=null,visual=null;
  var config=options.config?Accompaniment.clean(options.config):Accompaniment.read(fields);
  var activeNotes=[],cursorLine=null,detachObserver=null,locale=null,controlsLocale=null,playButton=null,unbindShortcuts=null;
+ var seekOnClick=!!(options.compactReader||options.seekOnClick),unbindScoreClick=null,hitTimeline=null;
  var pendingStart=null,chosenNode=null,cueDataReady=false,updateRevision=0,renderPending=false,longestRenderMs=0;
  // The playback clock owns its original tune. Reader-only part changes replace
  // the engraving and match visible events to that same performed time.
@@ -108,6 +111,37 @@ exports.mount=function(host,options){
   chosenNode=target&&target.closest?(target.closest('.abcjs-note,.abcjs-chord,[data-huwabc-tab-source]')||target):target;
   if(chosenNode&&chosenNode.classList)chosenNode.classList.add('huwabc-cue-selected');
   pendingStart=position.milliseconds;return true;
+ }
+ function playAtClick(event){
+  if(renderPending||!alive()||!controller||!visual)return;
+  try{
+   var hit=ScoreHit.find(visual,event);
+   if(!hit)return;
+   // Share the transport's performed clock across voices and display-only
+   // projections, including tempo changes and a currently playing repeat pass.
+   var qpm=Math.round(audioVisual.getBeatsPerMeasure()*60000/audioVisual.millisecondsPerMeasure()*controller.warp/100);
+   if(!hitTimeline||hitTimeline.visual!==visual||hitTimeline.qpm!==qpm||hitTimeline.events!==visual.noteTimings){
+    if(!controller.isLoaded||visual!==audioVisual)ensureCueData();
+    var events=controller.isLoaded&&visual===audioVisual?visual.noteTimings:visual.setTiming(qpm,0);
+    hitTimeline={visual:visual,qpm:qpm,events:events};
+   }
+   var activeMs=controller.isLoaded&&controller.percent>0?controller.percent*controller.timer.lastMoment:null;
+   var onset=ScoreHit.position(visual,hit,hitTimeline.events,activeMs,qpm);
+   if(!onset)return;
+   if(miniMixer&&miniMixer.isVideoPlaying())miniMixer.stopVideo();
+   clearCue();
+   chosenNode=hit.target;chosenNode.classList.add('huwabc-cue-selected');
+   if(pager)pager.select(hit.target);
+   pendingStart=onset.milliseconds;
+   follow(onset);
+   if(controller.isStarted){
+    if(pager){pager.setPlaying(false);pager.setPlaying(true);}
+    useCue();
+   }else{
+    // One preparation owns playback. Further taps replace its pending start.
+    controller.play().catch(failure);
+   }
+  }catch(error){failure(error);}
  }
  function useCue(){
   if(pendingStart===null)return;
@@ -292,7 +326,7 @@ exports.mount=function(host,options){
   var results=JazzFont.render(ABC,useJazz,function(){return ABC.renderAbc(paper,displayed,TransposedLayout.options(ABC,box,displayed,Object.assign({
    visualTranspose:instrumentView.current().semitones,tablature:tabOptions.options,responsive:'resize',staffwidth:720,scale:layout==='kompakt'?.88:1,jazzchords:jazzChords,
    format:JazzFont.formatFonts(useJazz,{stretchlast:true,gchordfont:useJazz?'PetalumaScript 20':jazzChords?'Helvetica 18 bold':'Helvetica 16'}),
-   oneSvgPerLine:!!pager||!!viewport||showOverview,expandToWidest:true,add_classes:true,selectTypes:options.audio===false?false:undefined,selectionColor:'currentColor',clickListener:options.audio===false?undefined:noteClicked,
+   oneSvgPerLine:!!pager||!!viewport||showOverview,expandToWidest:true,add_classes:true,selectTypes:options.audio===false?false:undefined,selectionColor:'currentColor',clickListener:options.audio===false||seekOnClick?undefined:noteClicked,
    wrap:{minSpacing:1.5,maxSpacing:2.8,preferredMeasuresPerLine:viewport?Math.max(2,Math.min(4,Number(options.followMeasures)||3)):layout==='jazz'?4:3},
    afterParsing:function(tune){
     SheetLayout.prepare(tune,fields,displayed);
@@ -397,6 +431,7 @@ exports.mount=function(host,options){
   if(stopInstrumentObserver)stopInstrumentObserver();
   if(miniMixer){miniMixer.destroy();miniMixer=null;}
   if(detachObserver)detachObserver.disconnect();if(locale)locale.destroy();if(controlsLocale)controlsLocale.destroy();
+  if(unbindScoreClick)unbindScoreClick();
   if(unbindShortcuts)unbindShortcuts();shortcutHost.removeEventListener('pointerdown',activateByPointer,true);paper.removeEventListener('click',paperClicked);
   if(viewport)viewport.destroy();
   if(chordOverview){chordOverview.destroy();chordOverview=null;}
@@ -438,7 +473,8 @@ exports.mount=function(host,options){
    var soundfont=options.wiki&&options.wiki.getTiddlerText?options.wiki.getTiddlerText('$:/config/huwiki/abc/soundfont','https://paulrosen.github.io/midi-js-soundfonts/abcjs/').trim():'https://paulrosen.github.io/midi-js-soundfonts/abcjs/';
    controller.setTune(audioVisual,false,{soundFontUrl:soundfont,swing:ScoreView.swingValue(fields,options.swing)}).catch(failure);
    box.setAttribute('tabindex','0');box.setAttribute('aria-label',text('Musikafspiller'));
-   paper.addEventListener('click',paperClicked);
+   if(seekOnClick)unbindScoreClick=ScoreClick.bind(paper,playAtClick);
+   else paper.addEventListener('click',paperClicked);
    unbindShortcuts=Shortcuts.register(shortcutHost,{
     Space:function(){if(!alive()||!playButton)return false;playButton.click();return true;},
     Home:stopAndReset,

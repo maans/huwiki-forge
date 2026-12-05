@@ -50,7 +50,7 @@ exports.build=function(wiki,source,fields,title,options){
  function mount(){if(!alive())return;try{
   const prepared=window.HUWScoreView.prepare(window.ABCJS,DATA.source,DATA.fields,DATA.view);
   const source=window.HUWI18n.localizedSource(prepared.source,prepared.fields,DATA.language);
-  player=window.HUWMinimalPlayer.mount(host,{ABC:window.ABCJS,source:source,fields:prepared.fields,wiki:config,audio:DATA.view.audio,showTitle:DATA.view.showTitle,paged:DATA.paged,mixerButton:DATA.view.mixer,onMixerVisibilityChange:schedule,isCurrent:alive});
+  player=window.HUWMinimalPlayer.mount(host,{ABC:window.ABCJS,source:source,fields:prepared.fields,wiki:config,audio:DATA.view.audio,showTitle:DATA.view.showTitle,paged:DATA.paged,seekOnClick:DATA.paged,mixerButton:DATA.view.mixer,onMixerVisibilityChange:schedule,isCurrent:alive});
   schedule();
  }catch(error){host.textContent=window.HUWI18n.translate('Eksemplet kunne ikke vises: ',DATA.language)+error.message;host.classList.add('huwabc-error');schedule();}}
  window.addEventListener('message',function(event){const d=event.data;if(event.source===window.parent&&d&&d.version===1&&d.type==='huwiki-abc-frame-stop')stop();});
