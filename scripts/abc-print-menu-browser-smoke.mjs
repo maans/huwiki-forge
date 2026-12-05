@@ -292,7 +292,9 @@ try{
  const surfaceSignatures=[];
  for(const title of ['I Left My Heart in San Francisco','Alone Together','New shared score']){
   await page.evaluate(title=>{$tw.wiki.addTiddler({title:'$:/StoryList',list:[title]});},title);
-  const surface=page.locator('.huwrep-book');await surface.locator('.huwabc-page svg').first().waitFor();
+  const surface=page.locator('.huwrep-book').filter({has:page.locator('.huwabc-score[data-huwabc-title="'+title+'"]')});
+  await page.waitForFunction(title=>[...document.querySelectorAll('.huwrep-book')].filter(n=>n.querySelector('.huwabc-score[data-huwabc-title="'+title+'"]')).length===1,title);
+  await surface.locator('.huwabc-page svg').first().waitFor();
   assert.equal(await surface.count(),1,'One shared score surface');
   assert.equal(await surface.locator('.huwrep-book').count(),0,'The shared reader never nests itself');
   surfaceSignatures.push(await surface.locator('.huwrep-book-header').evaluate(n=>[...n.querySelectorAll(':scope>button,:scope>details>summary')].map(e=>[e.tagName,e.className,e.getAttribute('aria-label')])));
