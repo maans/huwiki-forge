@@ -295,7 +295,7 @@ function compactLayout(){
  bar.remove();pageTools.append(prev,nav.parentElement,next);
  const harmonyDetails=el('details');harmonyDetails.className='huwabc-ensemble-harmony';el('summary','Becifringer og pedalbas',harmonyDetails);harmonyDetails.append(harmony);
  const quickControls=common?common.quick:el('div','',controls);quickControls.className='huwabc-ensemble-quick';
- if(storage.fileAction){const print=el('button','',controls);print.title='Udskriv';print.setAttribute('aria-label','Udskriv');print.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6z"/><path d="M17 11h1"/></svg>';print.type='button';print.className='huwabc-ensemble-print-score';print.onclick=()=>fileAction('print');}
+ if(storage.fileAction){const print=el('button','',controls);print.setAttribute('aria-label','Udskriv');print.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6z"/><path d="M17 11h1"/></svg>';print.type='button';print.className='huwabc-ensemble-print-score';print.onclick=()=>fileAction('print');}
  if(common)common.finish();else{for(const child of [...controls.children])if(child!==quickControls)quickControls.append(child);quickControls.append(pageTools);controls.append(optionsButton);}
  host.append(toolbar,performanceInfo,editor,notes,status,harmonyDetails,audioEl);
  disposeToolbar=common?storage.controls.bind(host,controls,options,optionsButton):setupToolbar(controls,options,optionsButton);

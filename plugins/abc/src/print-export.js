@@ -27,7 +27,7 @@ function css(geom,additional){
  '.huwabc-print-actions .huwabc-print-primary{background:#17477c;color:white;border-color:#17477c;}',
  '.huwabc-print-actions [hidden]{display:none!important}',
  '.huwabc-print-actions select{font:inherit;max-width:100%;padding:8px;border:1px solid #8594a7;border-radius:6px;background:white;color:#1c293c}.huwabc-print-scope{display:flex;align-items:center;gap:6px;max-width:100%;font-size:13px}.huwabc-print-more{position:relative}.huwabc-print-more>summary{cursor:pointer;padding:9px}.huwabc-print-more[open]{background:#f0f3f6;border-radius:6px}.huwabc-print-overlay .huwabc-page-body>img{display:block;width:100%;height:auto}.huwabc-print-overlay .huwabc-original-page{display:block;width:100%;height:100%;object-fit:contain}',
- '.huwabc-print-status{width:100%;font-size:12px;line-height:1.4;color:#4b5563;}',
+ '.huwabc-print-more>summary{list-style:none}.huwabc-print-more[open]{position:relative}.huwabc-print-more[open]>.huwabc-print-scope{padding:9px}.huwabc-print-actions .huwabc-print-header{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.huwabc-print-status{width:100%;font-size:12px;line-height:1.4;color:#4b5563;}',
  '.huwabc-print-header{flex:1;min-width:130px;font-weight:700}',
  '.huwabc-print-pages{padding:12px 0 24px;}',
  '.huwabc-print-overlay .huwabc-page{display:block!important;position:relative!important;box-sizing:border-box!important;width:'+w+'mm!important;height:'+h+'mm!important;max-width:none!important;aspect-ratio:auto!important;padding:0!important;margin:8mm auto!important;background:white!important;box-shadow:0 3px 16px #7773;overflow:hidden!important;break-after:page;page-break-after:always;}',
@@ -119,7 +119,7 @@ function makeFilename(s,label){
 // A scope switch closes the previous preview before opening another renderer.
 function contextControl(d,context,close){
  if(!context||!context.choices||context.choices.length<2)return null;
- var label=el(d,'label','huwabc-print-scope','Indhold'),select=el(d,'select');select.setAttribute('aria-label','Indhold');
+ var label=el(d,'label','huwabc-print-scope'),select=el(d,'select');select.setAttribute('aria-label','Indhold');
  context.choices.forEach(function(c){var o=el(d,'option','',c.label);o.value=c.value;select.appendChild(o);});select.value=context.value||'piece';label.appendChild(select);
  select.addEventListener('change',function(){var value=select.value;close();context.onChange(value);});return label;
 }
@@ -132,17 +132,17 @@ function open(options){
  var overlay=el(d,'section','huwabc-print-overlay'),bar=el(d,'header','huwabc-print-actions');
  overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',text('Udskriftsvisning','Print preview',lang));
  var filename=options.filename||makeFilename(options.title,options.instrumentLabel);
- var heading=el(d,'div','huwabc-print-header',(options.title||text('Nodeark','Sheet music',lang))+(options.instrumentLabel?' · '+options.instrumentLabel:''));
- var closeButton=el(d,'button','',text('Luk','Close',lang));closeButton.type='button';
- var primary=el(d,'button','huwabc-print-primary',text('Udskriv','Print',lang));primary.type='button';primary.disabled=true;
- var download=el(d,'a','',text('Gem PDF','Save PDF',lang));download.hidden=true;download.setAttribute('download',filename);
- var more=el(d,'details','huwabc-print-more'),moreTitle=el(d,'summary','',text('Flere muligheder','More options',lang));more.appendChild(moreTitle);more.hidden=true;
- var share=el(d,'button','',text('Del…','Share…',lang));share.type='button';more.appendChild(share);
+ var heading=el(d,'div','huwabc-print-header',(options.title||text('Nodeark','Sheet music',lang)));
+ var closeButton=el(d,'button','',text('Luk','Close',lang));closeButton.type='button';closeButton.setAttribute('aria-label',text('Luk','Close',lang));closeButton.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+ var primary=el(d,'button','huwabc-print-primary');primary.type='button';primary.setAttribute('aria-label',text('Udskriv','Print',lang));primary.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6z"/><path d="M17 11h1"/></svg>';primary.disabled=true;
+ var download=el(d,'a','',text('Gem PDF','Save PDF',lang));download.setAttribute('aria-label',text('Gem PDF','Save PDF',lang));download.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>';download.hidden=true;download.setAttribute('download',filename);
+ var more=el(d,'details','huwabc-print-more'),moreTitle=el(d,'summary','',text('Flere muligheder','More options',lang));moreTitle.setAttribute('aria-label',text('Indstillinger','Settings',lang));moreTitle.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 10v4m7-4v4m7-4v4"/></svg>';more.appendChild(moreTitle);more.hidden=true;
+ var share=el(d,'button','',text('Del…','Share…',lang));share.type='button';more.appendChild(share);share.hidden=true;
  var status=el(d,'div','huwabc-print-status',text('Forbereder sider …','Preparing pages …',lang));status.setAttribute('role','status');
  bar.appendChild(heading);var scope=contextControl(d,options.context,close);if(scope)bar.appendChild(scope);
  if(options.context&&options.context.onNoteScale){
   var sizeLabel=el(d,'label','huwabc-print-scope',text('Nodestørrelse','Notation size',lang)),sizeSelect=el(d,'select');sizeSelect.setAttribute('aria-label',text('Nodestørrelse','Notation size',lang));
-  [60,70,75,80,85,90,95,100,110,125].forEach(function(n){var option=el(d,'option','',n+' %');option.value=String(n);sizeSelect.appendChild(option);});sizeSelect.value=String(options.context.noteScale||100);sizeLabel.appendChild(sizeSelect);bar.appendChild(sizeLabel);
+  [60,70,75,80,85,90,95,100,110,125].forEach(function(n){var option=el(d,'option','',n+' %');option.value=String(n);sizeSelect.appendChild(option);});sizeSelect.value=String(options.context.noteScale||100);sizeLabel.appendChild(sizeSelect);more.appendChild(sizeLabel);
   sizeSelect.addEventListener('change',function(){var value=Number(sizeSelect.value);close();options.context.onNoteScale(value);});
  }
  [primary,download,more,closeButton,status].forEach(function(n){bar.appendChild(n);});
@@ -172,8 +172,8 @@ function open(options){
    file=new File([blob],filename,{type:'application/pdf'});
    var canShare=false;try{canShare=!!(nav.share&&(!nav.canShare||nav.canShare({files:[file]})));}catch(ignore){}
    sharePrimary=isAppleTouch()&&canShare;
-   primary.textContent=sharePrimary?text('Del…','Share…',lang):text('Udskriv','Print',lang);primary.disabled=false;
-   more.hidden=!canShare||sharePrimary;
+   primary.setAttribute('aria-label',sharePrimary?text('Del…','Share…',lang):text('Udskriv','Print',lang));primary.innerHTML=sharePrimary?'': '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6z"/><path d="M17 11h1"/></svg>';if(sharePrimary)primary.textContent=text('Del…','Share…',lang);primary.disabled=false;
+   share.hidden=!canShare||sharePrimary;more.hidden=!options.context?.onNoteScale&&share.hidden;
    if(!isAppleTouch()){url=URL.createObjectURL(blob);download.href=url;download.hidden=false;}
    status.textContent=pages.length+' '+text('sider','pages',lang)+(sharePrimary?text(' · Vælg Udskriv eller Gem i Arkiver i delingsarket.',' · Choose Print or Save to Files in the share sheet.',lang):'');
   }catch(e){if(!finished)status.textContent=text('Kunne ikke klargøre udskriften: ','Could not prepare printing: ',lang)+(e&&e.message||String(e));}

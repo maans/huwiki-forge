@@ -54,7 +54,7 @@ for(const p of ps){out.push('V:'+p.id,'[K:'+(mode==='written'?p.key:'C')+']','%%
   // extra horizontal space for its part label. This changes line breaks only.
   if(!options.fixedBars&&score.rehearsals[m.number]&&line.length){out.push(line.join(' '));line=[];}
   if(options.editing)out.push('% Takt '+m.number);
-  const memory={};function notePrint(n){const raw=pitch(n,p,mode);if(p.id==='DR')return raw;const match=raw.match(/^([_=^]+)([A-Ga-g][,']*)$/),note=match[2],acc=match[1],key=mode==='written'?p.key:'C',defaultAcc=(key==='A'?'FCG':key==='D'?'FC':'').includes(note[0].toUpperCase())?'^':'=',before=Object.hasOwn(memory,note)?memory[note]:defaultAcc;memory[note]=acc;return (before===acc&&n.accidental===null?'':acc)+note;}let tokens=[];if(p.id==='PNO'&&m.number===4)tokens.push('[K:C clef=bass]');if(p.id==='PNO'&&m.number===5)tokens.push('[K:C clef=treble]');if(p.id===ps[0].id&&m.number===from)tokens.push('"^Takt '+from+'"');if(score.rehearsals[m.number]&&p.id===ps[0].id)tokens.unshift('[P:'+score.rehearsals[m.number]+']');if(m.hairpin)tokens.push(m.hairpin==='crescendo'?'!<(!':'!>(!');
+  const memory={};function notePrint(n){const raw=pitch(n,p,mode);if(p.id==='DR')return raw;const match=raw.match(/^([_=^]+)([A-Ga-g][,']*)$/),note=match[2],acc=match[1],key=mode==='written'?p.key:'C',defaultAcc=(key==='A'?'FCG':key==='D'?'FC':'').includes(note[0].toUpperCase())?'^':'=',before=Object.hasOwn(memory,note)?memory[note]:defaultAcc;memory[note]=acc;return (before===acc&&n.accidental===null?'':acc)+note;}let tokens=[];if(p.id==='PNO'&&m.number===4)tokens.push('[K:C clef=bass]');if(p.id===ps[0].id&&m.number===from)tokens.push('"^Takt '+from+'"');if(score.rehearsals[m.number]&&p.id===ps[0].id)tokens.unshift('[P:'+score.rehearsals[m.number]+']');if(m.hairpin)tokens.push(m.hairpin==='crescendo'?'!<(!':'!>(!');
   if(Number(options.cPasses)>1&&p.id===ps[0].id&&m.number===37)tokens.push('"^Aftale: hele orkestret, C '+options.cPasses+' gange i alt"');
   if(Number(options.cPasses)>1&&p.id===ps[0].id&&m.number===52)tokens.push('"^Efter denne takt: til C; sidste gang videre"');
   if(p.section==='trumpets'&&m.number===1)tokens.push('"^In hat"');
@@ -77,7 +77,10 @@ for(const p of ps){out.push('V:'+p.id,'[K:'+(mode==='written'?p.key:'C')+']','%%
    // Preserve the printed quarter-note comping slash; place the anticipated harmony after it.
    if(['GTR','PNO'].includes(p.id))for(const c of m.chords.filter(c=>c.beat>e.beat+1e-7&&c.beat<e.beat+e.duration-1e-7))tokens.push('y "'+c.name+'"y');
   }
-  if(m.hairpin)tokens.push(m.hairpin==='crescendo'?'!<)!y':'!>)!y');line.push(tokens.join(' ')+' '+(m.number===68?'|]':[4,20,36,52].includes(m.number)?'||':'|'));
+  if(m.hairpin)tokens.push(m.hairpin==='crescendo'?'!<)!y':'!>)!y');
+  // Restore the piano's treble clef before the closing double bar, as printed.
+  if(p.id==='PNO'&&m.number===4)tokens.push('[K:C clef=treble]');
+  line.push(tokens.join(' ')+' '+(m.number===68?'|]':[4,20,36,52].includes(m.number)?'||':'|'));
   if(line.length===(options.barsPerLine||4)||m.number===to){out.push(line.join(' '));line=[];}
  }
 }

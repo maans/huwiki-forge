@@ -287,19 +287,22 @@ try{
 
  await publisher.getByRole('button',{name:'Luk',exact:true}).click();
 
- // A directly opened full score keeps print available after the toolbar hides,
- // and carries its repertoire scopes into the very same PDF publisher.
+ // Direct scores use the same auto-hidden toolbar, including their print icon.
  await page.evaluate(()=>{$tw.wiki.setText('Alone Together','abc-print-note-scale',undefined,'100');$tw.wiki.addTiddler({title:'$:/StoryList',list:['Alone Together']});});
  const direct=page.locator('.huwabc-standalone[data-huwabc-title="Alone Together"]');
  await direct.locator('.huwabc-page svg').first().waitFor();
- await direct.locator('.huwabc-ensemble-controls.bb-controls-hidden').waitFor({state:'attached'});
- const directPrint=direct.locator('.huwabc-reader-print-actions').getByRole('button',{name:'Udskriv',exact:true});
+ const directPrint=direct.getByRole('button',{name:'Udskriv',exact:true});
  for(const width of [540,1180]){
-  await page.setViewportSize({width,height:850});assert.equal(await directPrint.isVisible(),true);
-  const boxes=await directPrint.evaluate(n=>{const a=n.getBoundingClientRect(),r=n.closest('.huwabc-score-reader').querySelector('.bb-reveal-controls').getBoundingClientRect();return {left:a.left,right:a.right,overlap:Math.max(0,Math.min(a.right,r.right)-Math.max(a.left,r.left))};});
-  assert.ok(boxes.left>=0&&boxes.right<=width);assert.equal(boxes.overlap,0,'Print does not overlap the reveal control');
+  await page.setViewportSize({width,height:850});
+  await direct.locator('.huwabc-ensemble-controls.bb-controls-hidden').waitFor({state:'attached'});
+  assert.equal(await directPrint.evaluate(n=>n.closest('[inert]')!==null),true,'Print hides with the other controls');
+  await direct.getByRole('button',{name:'Vis betjening',exact:true}).click();
+  assert.equal(await directPrint.isVisible(),true);assert.equal(await directPrint.isEnabled(),true);
+  assert.equal(await directPrint.locator('svg').count(),1,'Every score uses the printer icon');
  }
  await directPrint.click();dialog=page.locator('.huwabc-print-overlay');await dialog.getByRole('link',{name:'Gem PDF',exact:true}).waitFor();
+ assert.equal(await dialog.getByRole('button',{name:'Udskriv',exact:true}).innerText(),'','Print preview uses only the printer icon');
+ assert.equal(await dialog.getByRole('button',{name:'Udskriv',exact:true}).locator('svg').count(),1);
  async function notationSize(){
   return page.locator('.huwabc-print-overlay').evaluate(root=>{
    const svg=[...root.querySelectorAll('svg')].find(s=>s.querySelector('.abcjs-staff'));
@@ -307,7 +310,7 @@ try{
    return {note:box('.abcjs-note').height,label:box('.abcjs-voice-name').height,staff:box('.abcjs-staff').width,body:root.querySelector('.huwabc-page-body').getBoundingClientRect().width};
   });
  }
- const normalSize=await notationSize();await dialog.getByLabel('Nodestørrelse',{exact:true}).selectOption('75');
+ const normalSize=await notationSize();await dialog.locator('.huwabc-print-more > summary').click();await dialog.getByLabel('Nodestørrelse',{exact:true}).selectOption('75');
  dialog=page.locator('.huwabc-print-overlay');await dialog.getByRole('link',{name:'Gem PDF',exact:true}).waitFor();
  assert.equal(await dialog.getByLabel('Nodestørrelse',{exact:true}).inputValue(),'75');
  const smallSize=await notationSize();

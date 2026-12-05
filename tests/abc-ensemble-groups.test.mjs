@@ -56,3 +56,24 @@ test('native edits still address the correct instrument after groups reorder the
  assert.equal(result.score.parts[0].measures[0].events[0].midi,62);assert.equal(result.score.parts[1].measures[0].events[0].midi,64);
  assert.deepEqual(JSON.parse(JSON.stringify(result.changes)),[{part:'TP1',measure:1}]);
 });
+
+test('piano returns to treble before the double bar, with unchanged sounding notes',()=>{
+ const piano={id:'PNO',section:'rhythm',name:'Piano',clef:'treble',key:'C',shift:0,program:0,
+ measures:Array.from({length:5},(_,i)=>({number:i+1,chords:[],events:i===3?[
+ {kind:'note',step:'G',octave:2,midi:43,alter:0,accidental:null,beat:0,duration:2,annotations:[]},
+ {kind:'rest',beat:2,duration:2,annotations:[]}]:[{kind:'slash',beat:0,duration:4,annotations:[]}]}))};
+ const input={title:'Piano boundary',parts:[piano],rehearsals:{5:'A'}};
+ for(const mode of ['concert','written'])for(const fixedBars of [false,true])for(const from of [1,4]){
+  const abc=E.generate(input,{mode,fixedBars,from,to:5});
+  const tune=ABC.parseOnly(abc)[0];
+  const events=tune.lines.filter(l=>l.staff).flatMap(l=>l.staff[0].voices[0]);
+  const clef=events.findIndex(e=>e.el_type==='clef'&&e.type==='treble');
+  const bar=events.findIndex(e=>e.el_type==='bar'&&e.type==='bar_thin_thin');
+  assert.ok(clef>=0&&clef<bar,'Treble change precedes the closing double bar');
+  assert.equal(events.slice(clef+1,bar).some(e=>e.el_type==='note'),false);
+  const old=abc.replace('[K:C clef=treble] ||','|| [K:C clef=treble]');
+  assert.equal(JSON.stringify(tune.setUpAudio({chordsOff:true})),JSON.stringify(ABC.parseOnly(old)[0].setUpAudio({chordsOff:true})));
+ }
+ const excerpt=ABC.parseOnly(E.generate(input,{from:5,to:5}))[0];
+ assert.equal(excerpt.lines.find(l=>l.staff).staff[0].clef.type,'treble');
+});
