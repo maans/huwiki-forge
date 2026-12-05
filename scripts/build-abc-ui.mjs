@@ -5,6 +5,7 @@ import {readFile,writeFile,readdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {patchTabCollisions} from './abcjs-tab-collision-patch.mjs';
+import {patchHairpins} from './abcjs-hairpin-patch.mjs';
 import {patchFinalBars} from './abcjs-final-bar-patch.mjs';
 import {patchChordLanes,patchSpacerTiming} from './abcjs-chord-lane-patch.mjs';
 
@@ -16,6 +17,7 @@ const payload=JSON.parse(base.text);
 const vendor=payload.tiddlers['$:/plugins/huwiki/abc/vendor/abcjs.js'];
 vendor.text=patchTabCollisions(vendor.text);
 vendor.text=patchFinalBars(vendor.text);
+vendor.text=patchHairpins(vendor.text);
 vendor.text=patchChordLanes(vendor.text);
 vendor.text=patchSpacerTiming(vendor.text);
 for(const name of (await readdir(path.join(directory,'src'))).sort()){
