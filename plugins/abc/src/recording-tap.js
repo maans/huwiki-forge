@@ -81,6 +81,22 @@ function session(order,count,beats){
   var result={time:Math.round(time*100)/100,measure:sequence[index],visit:index,beat:beat};
   pushMark(time,result);beat++;return result;
  }
+ // Resume a saved take from its final marker without losing earlier taps.
+ // Repeats use visit IDs; a Y after reload is assigned to the correct
+ // beat and the next T can continue into a newly added fifth pass.
+ function restore(marks){
+  var valid=(Array.isArray(marks)?marks:[]).filter(function(m){
+   var v=Number(m.visit),b=Number(m.beat)||1;
+   return Number.isInteger(v)&&v>=0&&v<sequence.length&&
+    sequence[v]===Number(m.measure)&&Number.isInteger(b)&&b>=1&&b<=perBar&&
+    Number.isFinite(Number(m.time))&&Number(m.time)>=0;
+  }).sort(function(a,b){return Number(a.time)-Number(b.time);});
+  if(!valid.length)return false;
+  var lastMark=valid[valid.length-1];
+  index=Number(lastMark.visit);beat=Math.min(perBar+1,(Number(lastMark.beat)||1)+1);
+  started=true;last=Number(lastMark.time);history=[];
+  return true;
+ }
  function undo(){
   if(!history.length)return null;
   var record=history.pop(),old=record.before;
@@ -90,7 +106,7 @@ function session(order,count,beats){
  return {
   mark:mark,markDownbeat:markDownbeat,markOffbeat:markOffbeat,undo:undo,
   current:current,nextDownbeat:nextDownbeat,
-  selectVisit:selectVisit,selectMeasure:selectMeasure,
+  selectVisit:selectVisit,selectMeasure:selectMeasure,restore:restore,
   setMode:setMode,setBeats:setBeats,
   getMode:function(){return mode;},
   getBeats:function(){return perBar;},
