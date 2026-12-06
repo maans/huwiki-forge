@@ -84,7 +84,7 @@ function measureAtTime(marks,time,order){
 function timeAtMeasure(marks,measure,near,order){
  marks=cues(JSON.stringify(marks||[]));measure=Math.round(Number(measure));near=Number(near)||0;
  var choices=[];
- marks.forEach(function(mark){if(mark.measure===measure)choices.push(mark.time);});
+ marks.forEach(function(mark){if(mark.measure===measure&&(!mark.beat||mark.beat===1))choices.push(mark.time);});
  for(var i=1;i<marks.length;i++){
   var a=marks[i-1],b=marks[i];
   if(Array.isArray(order)&&order.length&&Number.isInteger(a.visit)&&Number.isInteger(b.visit)&&b.visit>a.visit){
