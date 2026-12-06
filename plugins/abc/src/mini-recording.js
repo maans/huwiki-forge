@@ -256,7 +256,7 @@ function mount(host,options){
  var controls=el('details','huwabc-mini-recording-align');
  var summary=el('summary','', 'Synkronisér ved at tappe');
  var instruction=el('p','',
-  'Start synkroniseringen herfra: første slag i introen sættes præcist til 0:00, og akkorderne bliver synlige. T=slag 1 i næste takt; Y=øvrige slag. Dine tidligere markeringer bevares, medmindre du erstatter samme slag.');
+  'Start herfra: det første slag sættes til 0:00, og akkorderne bliver synlige. Ved genstart ryddes kun introens gamle markeringer; vers og slutning bevares. T=slag 1 i næste takt, Y=de øvrige slag.');
  var startSync=el('button','huwabc-mini-recording-start','▶ Start fra 0:00 · vis akkorder');
  startSync.type='button';
  startSync.title='Start en ny gennemgang fra 0:00, ret introens første slag og fold minimixeren for at se akkorderne';
@@ -443,6 +443,11 @@ function mount(host,options){
   controls.open=true;
   if(!audio.paused)audio.pause();
   audio.currentTime=0;
+  // The user's uploaded intro was explicitly marked unreliable.
+  // An intentional restart removes ONLY the first pre-verse bars. All
+  // other 250+ saved timestamps, and their reversible raw backup, remain.
+  var firstVerseVisit=8;
+  markers=markers.filter(function(m){return !Number.isInteger(m.visit)||m.visit>=firstVerseVisit;});
   taps.selectVisit(0);
   var anchor=taps.markDownbeat(0);
   if(!anchor)return false;
@@ -454,7 +459,7 @@ function mount(host,options){
   markers.push(anchor);markers=cues(JSON.stringify(markers));
   changedSync();claimAlignment();
   if(typeof options.onSyncStart==='function')options.onSyncStart();
-  status.textContent='Start ved 0:00 · introens første slag er sat. Brug Y/Y/Y og dernæst T på takt 2.';
+  status.textContent='Start ved 0:00 · introens usikre markeringer er ryddet. Resten af synkroniseringen er bevaret. Brug Y/Y/Y og T på takt 2.';
   return start();
  }
  startSync.addEventListener('click',startAtZero);
