@@ -127,7 +127,7 @@ function mount(paper,opts){
     var at=wordIndex++;
     var marks=wordAnchors.filter(function(m){return m.lyricLine===lineIndex&&m.lyricWord===at&&chordByBar[m.measure];});
     marks.sort(function(a,b){return Number(!!b.confirmed)-Number(!!a.confirmed);});
-    var span=node('span','huwabc-song-word');
+    var span=node('span','huwabc-song-word');span.setAttribute('data-word-index',String(at));
     if(marks.length){
      var chord=node('span','huwabc-song-chord',chordByBar[marks[0].measure]);
      chord.setAttribute('title',marks[0].confirmed?'Bekræftet ord på 1-slaget':'Anslået ordplacering – skal kontrolleres');
