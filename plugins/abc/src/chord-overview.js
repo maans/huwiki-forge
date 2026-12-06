@@ -106,7 +106,7 @@ function mount(paper,opts){
  // A singer-songwriter sheet is the default when lyric lines exist.
  // Chords appear above actual words; the slash-bar chart remains available
  // without placing prose inside its chord cells.
- var lyricRows=model.transcription.lines||[],wordAnchors=model.transcription.wordAnchors||[];
+ var lyricRows=model.transcription.lines||[],wordAnchors=model.transcription.wordAnchors||[],repaintWords=null;
  var showAsLyrics=!!(opts.fields&&opts.fields['repertoire-sheet-format']==='lyrics'&&lyricRows.length);
  if(lyricRows.length){
   var singer=node('section','huwabc-chord-overview-text huwabc-song-lyrics');
@@ -116,7 +116,9 @@ function mount(paper,opts){
   var chordByBar={};(model.chart.measures||[]).forEach(function(bar){
    if(bar.chords&&bar.chords.length)chordByBar[bar.number]=bar.chords[0].name;
   });
-  lyricRows.forEach(function(line,lineIndex){
+  repaintWords=function(nextAnchors){
+   lyricList.textContent='';wordAnchors=nextAnchors||[];
+   lyricRows.forEach(function(line,lineIndex){
    var p=node('p','huwabc-chord-overview-text-line huwabc-song-lyrics-line');
    p.setAttribute('data-lyric-line',String(lineIndex));
    var tokens=String(line.text||'').match(/\s+|\S+/g)||[],wordIndex=0;
@@ -135,7 +137,9 @@ function mount(paper,opts){
     span.appendChild(doc.createTextNode(token));p.appendChild(span);
    });
    lyricList.appendChild(p);
-  });
+   });
+  };
+  repaintWords(wordAnchors);
   singer.appendChild(lyricList);root.appendChild(singer);
  }
  var rhythmContainer=showAsLyrics?node('details','huwabc-chord-overview-rhythm'):root;
@@ -207,6 +211,10 @@ function mount(paper,opts){
   return target;
  }
  return {root:root,model:model,clear:clear,follow:follow,
+  refreshWords:function(marks){
+   if(repaintWords&&Recording.downbeatWordAnchors)
+    repaintWords(Recording.downbeatWordAnchors(marks,lyricRows));
+  },
   destroy:function(){clear();if(root.parentNode)root.parentNode.removeChild(root);}};
 }
 exports.describe=describe;
