@@ -506,16 +506,6 @@ exports.mount=function(host,options){
    shortcutHost.addEventListener('pointerdown',activateByPointer,true);
   }catch(error){failure(error);}
  }
- // Make the mixer available immediately on opening a single song:
- // no overlay on the score, and no extra tap on the mixer button.
- if(options.sidebarMixer&&options.audio!==false&&!options.compactReader&&alive()){
-  var side=doc.querySelector('.tc-sidebar-scrollable');
-  var sideState=options.wiki&&options.wiki.getTiddlerText&&options.wiki.getTiddlerText('$:/state/sidebar','yes');
-  if(side&&!/^(?:no|hide|hidden|closed)$/i.test(String(sideState||'yes'))){
-   var sideRect=side.getBoundingClientRect(),sideStyle=doc.defaultView.getComputedStyle(side);
-   if(sideRect.width>10&&sideRect.height>10&&sideStyle.display!=='none'&&sideStyle.visibility!=='hidden')ensureMiniMixer().show();
-  }
- }
  locale=I18n.observe(box,options.wiki);
  if(externalControls)controlsLocale=I18n.observe(controls,options.wiki);
  if(typeof MutationObserver==='function'&&doc.documentElement){
