@@ -302,6 +302,38 @@ function mount(host,options){
   if(typeof options.onTime==='function')options.onTime(t,bar,clock);
  }
  takeSelect.addEventListener('change',function(){switchTake(takeSelect.value,true);});
+ function markWord(lineIndex,wordIndex,fromSheet){
+  var line=lyrics[lineIndex],word=line&&wordList(line)[wordIndex];
+  if(!word)return false;
+  var now=Number(audio.currentTime)||0;
+  if(!controls.open||!shown){
+   if(fromSheet&&shown){
+    // Clicking the large singer sheet starts word alignment in the sidebar.
+    controls.open=true;claimAlignment();
+   }else{
+    audio.currentTime=line.start;update();start();return false;
+   }
+  }
+  var latest=null;
+  markersForTake(selectedTake).forEach(function(mark){
+   if((mark.beat||1)!==1)return;
+   if(mark.time<=now+.25&&now-mark.time<=1.2&&(!latest||mark.time>latest.time))latest=mark;
+  });
+  if(!latest&&!audio.paused){
+   var cursor=cursorAtTime(markersForTake(selectedTake),now,taps.getOrder(),taps.getBeats(),false);
+   if(cursor&&Number.isInteger(cursor.visit)&&taps.getVisit()>cursor.visit+1)
+    taps.selectVisit(Math.min(taps.getOrder().length-1,cursor.visit+(cursor.beat>1?1:0)));
+   return addTap(null,'downbeat',{line:lineIndex,word:wordIndex});
+  }
+  if(!latest){
+   status.textContent='Afspil optagelsen, og tryk på ordet på taktens 1-slag. Du kan også trykke T først.';
+   return false;
+  }
+  latest.lyricLine=lineIndex;latest.lyricWord=wordIndex;latest.lyricSource='manual';
+  changedSync();
+  status.textContent='Takt '+latest.measure+' · 1-slag på ”'+word+'”. De øvrige ord fordeles automatisk.';
+  return true;
+ }
  lyrics.forEach(function(line,lineIndex){
   var b=el('div','huwabc-mini-recording-lyric');
   var seek=el('button','huwabc-mini-recording-lyric-time',stamp(line.start));
@@ -316,43 +348,7 @@ function mount(host,options){
    token.type='button';token.setAttribute('data-lyric-line',String(lineIndex));
    token.setAttribute('data-lyric-word',String(wordIndex));
    token.title='Klik på ordet, der synges på taktens første slag';
-   token.addEventListener('click',function(){
-    var now=Number(audio.currentTime)||0;
-    if(!controls.open||!shown){
-     // In normal listening mode, words are ordinary navigation aids;
-     // marking a word requires explicitly enabled synchronization.
-     audio.currentTime=line.start;update();start();return;
-    }
-    var latest=null;
-    markersForTake(selectedTake).forEach(function(mark){
-     // Never attach lyrics to offbeats: ONE confirmed word per bar's downbeat.
-     if((mark.beat||1)!==1)return;
-     if(mark.time<=now+.25&&now-mark.time<=1.2&&
-        (!latest||mark.time>latest.time))latest=mark;
-    });
-    if(!latest&&!audio.paused){
-     // A single word tap on beat one replaces the separate T-key press.
-     // T/Y may already contain hundreds of older positions. Select the
-     // actual performance visit at the playhead before adding a new cue,
-     // instead of accidentally appending to the end of the last session.
-     var cursor=cursorAtTime(markersForTake(selectedTake),now,taps.getOrder(),taps.getBeats(),false);
-     // Only reposition a restored tapper that is still parked many
-     // repeats after the audio playhead. During a live T/Y session the
-     // tapper already knows the NEXT bar; resetting it would overwrite
-     // the previous T instead of appending the next downbeat.
-     if(cursor&&Number.isInteger(cursor.visit)&&taps.getVisit()>cursor.visit+1)
-      taps.selectVisit(Math.min(taps.getOrder().length-1,cursor.visit+(cursor.beat>1?1:0)));
-     addTap(null,'downbeat',{line:lineIndex,word:wordIndex});
-     return;
-    }
-    if(!latest){
-     status.textContent='Afspil optagelsen, og tryk på ordet på taktens 1-slag. Du kan også trykke T først.';
-     return;
-    }
-    latest.lyricLine=lineIndex;latest.lyricWord=wordIndex;latest.lyricSource='manual';
-    changedSync();
-    status.textContent='Takt '+latest.measure+' · 1-slag på ”'+word+'”. De øvrige ord fordeles automatisk.';
-   });
+   token.addEventListener('click',function(){markWord(lineIndex,wordIndex,false);});
    text.appendChild(token);wordButtons[lineIndex].push(token);
   });
   b.appendChild(text);buttons.push(b);transcript.appendChild(b);
@@ -707,6 +703,7 @@ function mount(host,options){
   autoFirstCue:autoFirstCue,
   startAtZero:startAtZero,
   tapMeasure:function(measure){if(!shown||!controls.open)return false;return addTap(measure,'downbeat');},
+  tapWord:function(line,word){return markWord(Number(line),Number(word),true);},
   seekToMeasure:seekToMeasure,
   destroy:function(){if(closed)return;shown=false;claimAlignment();closed=true;keyHost.removeEventListener('keydown',keyboardTap,true);stop();host.textContent='';},
   element:root
