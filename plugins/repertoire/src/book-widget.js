@@ -767,6 +767,12 @@ Book.prototype.draw=function(){
     self.draw();
    });
    settingsBody.insertBefore(songView,sourceSelect||settingsBody.firstChild);
+   // One ABC source needs only the presentation selector. The source selector
+   // would show a second identical "Noder · ABC" with no additional choice.
+   // Preserve the source selector for pieces with genuinely different sources.
+   if(sourceSelect&&variants.length===1&&variants[0].abc&&variants[0].role===notation.role){
+    sourceSelect.remove();sourceSelect=null;
+   }
   }
  }
 
