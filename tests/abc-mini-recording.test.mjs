@@ -116,3 +116,37 @@ test('time seeking ignores offbeat markers at the same chord',()=>{
  ]));
  assert.equal(module.timeAtMeasure(marks,1,5.6,[1,2]),5);
 });
+
+
+test('irregular T/Y beat intervals remain independently timed in an instrumental and rubato phrase',()=>{
+ const order=[27,28,29],marks=module.cues(JSON.stringify([
+  {time:0,measure:27,visit:0,beat:1},
+  {time:.32,measure:27,visit:0,beat:2},
+  {time:1.04,measure:27,visit:0,beat:3},
+  {time:1.37,measure:27,visit:0,beat:4},
+  {time:2.55,measure:28,visit:1,beat:1},
+  {time:3.2,measure:28,visit:1,beat:2},
+  {time:5.7,measure:28,visit:1,beat:3}, // held beat in rubato
+  {time:6.05,measure:28,visit:1,beat:4},
+  {time:8.1,measure:29,visit:2,beat:1}
+ ]));
+ const cases=[
+  {t:.15,bar:27,beat:1,bpm:188},
+  {t:.6,bar:27,beat:2,bpm:83},
+  {t:1.2,bar:27,beat:3,bpm:182},
+  {t:3.5,bar:28,beat:2,bpm:24},
+  {t:5.8,bar:28,beat:3,bpm:171},
+  {t:7,bar:28,beat:4,bpm:29},
+  {t:8.1,bar:29,beat:1}
+ ];
+ for(const item of cases){
+  const pos=module.cursorAtTime(marks,item.t,order,4,false);
+  assert.equal(pos?.measure,item.bar);
+  assert.equal(pos?.beat,item.beat);
+  if(item.bpm!==undefined)assert.equal(pos.tempo,item.bpm);
+ }
+ assert.equal(module.cursorAtTime(marks,2.1,order,4,false).measure,27,
+  'a long beat does not cause the cursor to skip ahead');
+ assert.equal(module.cursorAtTime(marks,3.8,order,4,false).beat,2,
+  'tempo must remain slow during a rubato-held beat');
+});
