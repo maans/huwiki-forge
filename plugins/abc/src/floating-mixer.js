@@ -67,7 +67,12 @@ module-type: library
     function safeState() { try { return JSON.parse(win.sessionStorage.getItem(storeKey) || 'null'); } catch (_) { return null; } }
     function saveState() { try { win.sessionStorage.setItem(storeKey, JSON.stringify({floating:floating,x:x,y:y,collapsed:collapsed})); } catch (_) {} }
     var initial = safeState() || positions.get(doc) || {};
-    var floating = !!(options.initialFloating || initial.floating);
+    // Opening a new score prefers the visible sidebar, even if a different
+    // tiddler was detached earlier. Retain its last floating coordinates,
+    // but do not remember the detached state across tiddler openings.
+    // Explicit initialFloating (e.g. fullscreen/desk) still takes priority.
+    var manuallyDetached=!!options.initialFloating;
+    var floating=manuallyDetached;
     var floatingAnchor=options.anchor||null;
     var overlap=doc.querySelectorAll('.huwabc-mini-mixer--floating').length;
     var x = Number.isFinite(initial.x) ? initial.x : 100+overlap*26;
@@ -384,7 +389,13 @@ module-type: library
       if (opts.anchor && !visibleRequested && !options.sidebarMixer) positionFromAnchor(opts.anchor);
       visibleRequested = true;
       var immersive=options.host.closest&&options.host.closest('.huwabc-fullscreen-surface');
-      if (!floating && (!sidebarVisible() || opts.floating || immersive)) layout(true);
+      if(opts.floating){
+        manuallyDetached=true;
+        layout(true);
+      }else if(!manuallyDetached&&!immersive&&floating&&sidebarVisible()){
+        // The sidebar may have become visible after initial rendering.
+        layout(false);
+      }else if(!floating&&(!sidebarVisible()||immersive))layout(true);
       else syncVisibility();
       // WebKit can finish responsive sidebar layout after the tap. Verify the
       // panel itself, both now and after that layout, rather than its container.
@@ -396,6 +407,7 @@ module-type: library
     function toggle(opts) {if (isVisible()) hide();else show(opts);}
     toggleDock.addEventListener('click',function(){
       if (!floating) positionFromSidebar();
+      manuallyDetached=!floating;
       layout(!floating);
     });
     close.addEventListener('click',hide);
@@ -416,8 +428,8 @@ module-type: library
         if(Math.hypot(dx,dy)<(e.pointerType==='touch'?9:5))return;
         dragging.moved=true;
         if(!floating){
-          // Docked windows become floating the moment their title is dragged.
-          // The initial pointer offset is retained; there is no visual jump.
+          // An explicit drag detaches the mixer until the musician docks it.
+          manuallyDetached=true;
           x=dragging.left;y=dragging.top;layout(true);
         }
         panel.classList.add('huwabc-mini-mixer--dragging');
@@ -905,7 +917,13 @@ module-type: library
       if (changes && changes['$:/state/sidebar']) {onResize();win.requestAnimationFrame(onResize);}
       if(changes&&(changes[musicTitle]||changes[(hasRecording?recordingInfo:MiniYoutube.video(wiki,musicTitle)).workTitle])){youtube.refresh();play.disabled=selectedTab===mediaTab?(hasRecording?false:!MiniYoutube.video(wiki,musicTitle).id):!!options.videoOnly;}
     }
-    function onResize(){if (floating) clamp();else if(visibleRequested&&!sidebarVisible())layout(true);else syncVisibility();}
+    function onResize(){
+      if(!manuallyDetached&&floating&&sidebarVisible()&&!doc.fullscreenElement&&
+         !(options.host.closest&&options.host.closest('.huwabc-fullscreen-surface')))layout(false);
+      else if(floating)clamp();
+      else if(visibleRequested&&!sidebarVisible())layout(true);
+      else syncVisibility();
+    }
     // The mixer is a persistent transport, not a dismiss-on-outside dialog.
     var dismissPopups=require('$:/plugins/huwiki/abc/popup-behavior.js').bind(panel,{containScroll:true,keepOpen:function(menu,target){
       // Collapsing the preceding instrument on pointerdown moves the next
