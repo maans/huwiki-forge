@@ -129,3 +129,36 @@ test("printed chord chart keeps a visible lyric lane, and later aligns lyrics by
  assert.ok(paper.querySelector('.huwabc-chord-overview-bar[data-bar="2"]').textContent.includes("Second lyric phrase"));
  aligned.destroy();
 });
+
+
+test("part names, double bars and two volta endings remain visible in a combined chord sheet",async()=>{
+ const src=await readFile(path.join(root,"plugins/abc/src/chord-overview.js"),"utf8");
+ const chart={measures:Array.from({length:8},(_,i)=>({number:i+1,chords:[{name:i<4?"E":"B",index:i,startChar:i*15,time:i}]})),chords:[]};
+ const m={};runInNewContext(src,{exports:m,require:name=>{
+  if(name.endsWith("/chord-chart.js"))return {extract:()=>chart,atEvent:()=>0};
+  if(name.endsWith("/mini-recording.js"))return {cues:()=>[],measureAtTime:()=>null};
+  throw Error("Unexpected "+name);
+ }});
+ const abc=[
+  "X:1","M:4/4","K:E",
+  "P:Intro",
+  "\"E\"z4 | \"A\"z4 | \"E\"z4 | \"B\"z4 ||",
+  "P:Vers",
+  "|: \"E\"z4 | \"B\"z4 |",
+  "[1 \"A\"z4 :|",
+  "[2 \"E\"z4 |]"
+ ].join("\n");
+ const info=m.describe({},abc,4,{});
+ assert.deepEqual(info.rows.map(x=>x.name),["Intro","Vers"]);
+ assert.equal(info.rows[0].bars[3].double,true);
+ assert.equal(info.rows[1].startRepeat,true);
+ assert.equal(info.rows[1].bars[2].ending,"1");
+ assert.equal(info.rows[1].bars[3].ending,"2");
+ assert.equal(info.rows[1].bars[2].endRepeat,true);
+ const {svgDocument}=await import("./helpers/svg-test-dom.mjs");
+ const doc=svgDocument(),paper=doc.createElement("section");doc.body.appendChild(paper);
+ const view=m.mount(paper,{source:abc,ABC:{},barsPerLine:4,fields:{}});
+ assert.ok(paper.querySelector('.huwabc-chord-overview-volta'));
+ assert.ok(paper.querySelector('.huwabc-chord-overview-internal-bar'));
+ view.destroy();
+});
