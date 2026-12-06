@@ -112,7 +112,9 @@ function cursorAtTime(marks,time,order,beats,project){
  if(!a)return null;
  var val=offset(a),est=false,period=null;
  if(b&&b.time>a.time&&offset(b)>=val){
-  val+=(offset(b)-offset(a))*(time-a.time)/(b.time-a.time);
+  var deltaBeats=offset(b)-offset(a);
+  val+=deltaBeats*(time-a.time)/(b.time-a.time);
+  if(deltaBeats>0)period=(b.time-a.time)/deltaBeats;
  }else if(project){
   var previous=null;
   for(var j=all.length-1;j>=0;j--){
@@ -135,7 +137,7 @@ function cursorAtTime(marks,time,order,beats,project){
  return {measure:seq[visit],visit:visit,beat:Math.min(n,Math.floor(within+.000001)+1),
   progress:Math.max(0,Math.min(1,within/n)),estimated:est,
   occurrence:seq.slice(0,visit+1).filter(function(m){return m===seq[visit];}).length,
-  tempo:period&&Math.round(60/period)||null,beats:n};
+  tempo:period>=.1&&period<=3?Math.round(60/period):null,beats:n};
 }
 function stamp(t){
  var secs=Math.max(0,Math.floor(Number(t)||0));
