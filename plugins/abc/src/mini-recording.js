@@ -270,7 +270,8 @@ function mount(host,options){
  firstAdjust.hidden=true;
  var actionRow=el('div','huwabc-mini-recording-align-row');
  var undo=el('button','huwabc-mini-recording-undo','↶ Fortryd');undo.type='button';undo.disabled=true;
- var save=el('button','huwabc-mini-recording-save','Gem synk');save.type='button';save.disabled=true;
+ var save=el('button','huwabc-mini-recording-save','Gem wiki');save.type='button';save.disabled=true;
+ save.title='Synkpunkter lagres straks i den åbne wiki. Gem den opdaterede HTML-fil her.';
  actionRow.appendChild(undo);actionRow.appendChild(save);
  var history=el('details','huwabc-mini-recording-history'),historyTitle=el('summary','','Markeringer · 0'),marksList=el('div','huwabc-mini-recording-marks');
  history.appendChild(historyTitle);history.appendChild(marksList);
@@ -278,9 +279,11 @@ function mount(host,options){
  history.appendChild(clear);
  var tapRow=el('div','huwabc-mini-recording-tap-row');
  tapRow.appendChild(tap);tapRow.appendChild(offbeat);
+ var storeHint=el('p','huwabc-mini-recording-store-hint',
+  'T/Y gemmes automatisk i den åbne wiki. Brug Gem wiki for at gemme HTML-filen på din enhed.');
  controls.appendChild(summary);controls.appendChild(instruction);controls.appendChild(modeRow);controls.appendChild(chooseLabel);
  controls.appendChild(tapRow);controls.appendChild(nextLine);
- controls.appendChild(firstLine);controls.appendChild(actionRow);controls.appendChild(history);root.appendChild(controls);
+ controls.appendChild(firstLine);controls.appendChild(actionRow);controls.appendChild(storeHint);controls.appendChild(history);root.appendChild(controls);
  taps.setMode('hybrid');
  function renderBarSelect(){
   var all=taps.getOrder(),current=taps.current(),next=taps.nextDownbeat(),visits={};choose.textContent='';
@@ -325,10 +328,29 @@ function mount(host,options){
    line.appendChild(el('span','',stamp(m.time)+' · takt '+m.measure+(m.beat?' · slag '+m.beat:'')));
    var jump=el('button','','▶');jump.type='button';jump.title='Gå til synkpunkt';jump.addEventListener('click',function(){audio.currentTime=m.time;update();start();});
    var remove=el('button','','×');remove.type='button';remove.title='Fjern dette synkpunkt';remove.addEventListener('click',function(){
-    markers.splice(index,1);save.disabled=false;renderMarks();update();if(options.onSyncChanged)options.onSyncChanged(markers);
+    markers.splice(index,1);changedSync();
    });
    line.appendChild(jump);line.appendChild(remove);marksList.appendChild(line);
   });
+ }
+ function persistSync(){
+  var t=resolve(wiki,title);
+  if(!t||!wiki.addTiddler||typeof $tw==='undefined'||!$tw.Tiddler)return false;
+  var marks=JSON.stringify(markers),order=JSON.stringify(taps.getOrder());
+  if(t.fields['repertoire-audio-sync']!==marks||t.fields['repertoire-audio-order']!==order){
+   wiki.addTiddler(new $tw.Tiddler(t,{
+    'repertoire-audio-sync':marks,'repertoire-audio-order':order
+   }));
+  }
+  save.disabled=false;
+  return true;
+ }
+ function changedSync(){
+  var ok=persistSync();
+  renderBarSelect();renderMarks();update();
+  if(options.onSyncChanged)options.onSyncChanged(markers);
+  if(!ok)status.textContent='Synkpunkterne er kun i afspilleren. Gem dem i en redigerbar wiki.';
+  return ok;
  }
  function addTap(measure,kind){
   if(!inTake(Number(audio.currentTime)||0)){
@@ -355,9 +377,9 @@ function mount(host,options){
      (m.beat||1)===(hit.beat||1)&&(m.take||0)===(hit.take||0));
   });
   markers.push(hit);markers=cues(JSON.stringify(markers));
-  save.disabled=false;renderBarSelect();renderMarks();update();
-  if(options.onSyncChanged)options.onSyncChanged(markers);
-  status.textContent='Takt '+hit.measure+(hit.beat?' · slag '+hit.beat:'')+' markeret ved '+stamp(hit.time)+'.';
+  var committed=changedSync();
+  if(committed)status.textContent='Takt '+hit.measure+(hit.beat?' · slag '+hit.beat:'')+
+   ' markeret ved '+stamp(hit.time)+' · i wikien. Gem HTML-filen efter gennemlytningen.';
   return true;
  }
  function autoFirstCue(){
@@ -375,8 +397,7 @@ function mount(host,options){
   if(!hit)return false;
   if(currentTake())hit.take=currentTake().id;
   markers.push(hit);markers=cues(JSON.stringify(markers));
-  save.disabled=false;renderBarSelect();renderMarks();update();
-  if(options.onSyncChanged)options.onSyncChanged(markers);
+  changedSync();
   status.textContent='Takt 1, slag 1 sat automatisk ved '+hit.time.toFixed(2).replace('.',',')+
     ' s. Brug Y på slag 2, 3 og 4 og T ved næste taktstart.';
   return true;
@@ -388,8 +409,7 @@ function mount(host,options){
   var time=Math.round((first.time+delta)*100)/100;
   if(time<0||time>10||next&&time>next.time-0.12)return false;
   first.time=time;markers=cues(JSON.stringify(markers));
-  save.disabled=false;renderMarks();update();
-  if(options.onSyncChanged)options.onSyncChanged(markers);
+  changedSync();
   status.textContent='Første taktslag flyttet til '+time.toFixed(2).replace('.',',')+' s.';
   return true;
  }
@@ -409,28 +429,27 @@ function mount(host,options){
   if(!previous)return;
   var at=markers.findIndex(function(m){return m.time===previous.time&&m.measure===previous.measure&&m.visit===previous.visit&&m.beat===previous.beat&&(!currentTake()||Number(m.take)===currentTake().id);});
   if(at>=0)markers.splice(at,1);
-  save.disabled=false;renderBarSelect();renderMarks();update();if(options.onSyncChanged)options.onSyncChanged(markers);
-  status.textContent='Sidste klik fortrudt.';
+  changedSync();
+  status.textContent='Sidste klik fortrudt · ændringen er gemt i den åbne wiki.';
  });
  clear.addEventListener('click',function(){
   var win=doc.defaultView;
   if(win&&typeof win.confirm==='function'&&!win.confirm('Vil du rydde alle synkroniseringspunkter for denne optagelse?'))return;
   if(currentTake())markers=markers.filter(function(m){return Number(m.take)!==currentTake().id;});
   else markers=[];
-  save.disabled=false;resetTapper();renderMarks();update();
-  if(options.onSyncChanged)options.onSyncChanged(markers);
-  status.textContent='Synkpunkter for denne indspilning er ryddet. Tryk Gem synk for at gemme ændringen.';
+  resetTapper();changedSync();
+  status.textContent='Synkpunkter ryddet i den åbne wiki. Brug Gem wiki for at gemme HTML-filen.';
  });
  save.addEventListener('click',function(){
-  var t=resolve(wiki,title);
-  if(!t||!wiki.addTiddler||typeof $tw==='undefined'){
-   status.textContent='Kan ikke gemme automatisk her. Åbn den redigerbare wiki.';return;
+  if(!persistSync()){
+   status.textContent='Kan ikke gemme direkte i denne visning. Åbn den redigerbare wiki.';return;
   }
-  wiki.addTiddler(new $tw.Tiddler(t,{
-   'repertoire-audio-sync':JSON.stringify(markers),
-   'repertoire-audio-order':JSON.stringify(taps.getOrder())
-  }));
-  save.disabled=true;status.textContent='Synkpunkter gemt i wikien. Gem derefter selve wikifilen for at bevare dem.';
+  if(typeof $tw!=='undefined'&&$tw.rootWidget&&typeof $tw.rootWidget.dispatchEvent==='function'){
+   $tw.rootWidget.dispatchEvent({type:'tm-save-wiki'});
+   status.textContent='Synkpunkter er i wikien. Gem den HTML-fil, som browseren tilbyder.';
+  }else{
+   status.textContent='Synkpunkter er i den åbne wiki. Brug wikiens almindelige Gem-funktion.';
+  }
  });
  function visiblyArmed(){
   if(closed||!shown||!controls.open||!root.isConnected)return false;
