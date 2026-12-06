@@ -110,24 +110,11 @@ function mount(paper,opts){
  // A transcript belongs in one full-width lyric view, never repeated in bars.
  // Even a legacy chord-format song must not hide the recording's lyrics.
  var showAsLyrics=lyricRows.length>0;
- var singer=null,rhythmContainer=null,viewControls=null,viewMode=showAsLyrics?'lyrics':'chords';
- if(showAsLyrics){
-  // Let musicians switch views without editing or copying the transcript.
-  viewControls=node('div','huwabc-song-view-controls');
-  var lyricButton=node('button','huwabc-song-view-button','Sangtekst + akkorder');
-  var chartButton=node('button','huwabc-song-view-button','Akkordoverblik');
-  lyricButton.type='button';chartButton.type='button';
-  viewControls.appendChild(lyricButton);viewControls.appendChild(chartButton);
-  root.appendChild(viewControls);
-  function chooseView(next){
-   viewMode=next==='chords'?'chords':'lyrics';
-   if(singer)singer.style.display=viewMode==='lyrics'?'':'none';
-   if(rhythmContainer)rhythmContainer.open=viewMode==='chords';
-   lyricButton.setAttribute('aria-pressed',String(viewMode==='lyrics'));
-   chartButton.setAttribute('aria-pressed',String(viewMode==='chords'));
-  }
-  lyricButton.addEventListener('click',function(){chooseView('lyrics');});
-  chartButton.addEventListener('click',function(){chooseView('chords');});
+ var singer=null,rhythmContainer=null,viewMode=showAsLyrics?'lyrics':'chords';
+ function chooseView(next){
+  viewMode=next==='chords'?'chords':'lyrics';
+  if(singer)singer.hidden=viewMode!=='lyrics';
+  if(rhythmContainer&&showAsLyrics)rhythmContainer.open=viewMode==='chords';
  }
  if(lyricRows.length){
   singer=node('section','huwabc-chord-overview-text huwabc-song-lyrics');
@@ -177,7 +164,7 @@ function mount(paper,opts){
  if(showAsLyrics){
   rhythmContainer.appendChild(node('summary','huwabc-chord-overview-rhythm-title','Taktark · akkorder og slag'));
   root.appendChild(rhythmContainer);
-  chooseView('lyrics');
+  chooseView(opts.viewMode||'lyrics');
  }
  model.rows.forEach(function(row,i){
   var section=node('section','huwabc-chord-overview-row');
@@ -228,7 +215,7 @@ function mount(paper,opts){
   if(active!==target){clear();active=target;target.classList.add('huwabc-chord-overview-current');}
   return target;
  }
- return {root:root,model:model,clear:clear,follow:follow,
+ return {root:root,model:model,clear:clear,follow:follow,setView:chooseView,
   refreshWords:function(marks){
    if(repaintWords&&Recording.downbeatWordAnchors)
     repaintWords(Recording.downbeatWordAnchors(marks,lyricRows));
