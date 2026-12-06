@@ -226,7 +226,7 @@ module-type: library
         return [];
       },
       onTime:recordingTime,
-      onSyncChanged:function(){lastRecordingScoreBar=null;updateSyncBadge();},
+      onSyncChanged:function(marks){lastRecordingScoreBar=null;updateSyncBadge();if(options.onRecordingSyncChanged)options.onRecordingSyncChanged(marks);},
       onAlignmentChanged:function(){updateSyncBadge();},
       // The sync-start button controls the complete workflow: start from
       // zero, then expose the score immediately instead of making the
