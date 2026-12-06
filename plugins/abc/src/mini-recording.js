@@ -98,6 +98,42 @@ function timeAtMeasure(marks,measure,near,order){
  choices.sort(function(a,b){return Math.abs(a-near)-Math.abs(b-near);});
  return choices[0];
 }
+// Read-only audio playhead. Exact taps are anchors; interpolated beats are
+// estimates. Only extrapolate up to one bar beyond the last observed tap while
+// the alignment editor is being used. No invented cues are written to the wiki.
+function cursorAtTime(marks,time,order,beats,project){
+ var seq=Array.isArray(order)?order:[],n=Math.max(1,Math.min(12,Math.floor(Number(beats)||4)));
+ var all=cues(JSON.stringify(marks||[])).filter(function(m){return Number.isInteger(m.visit)&&m.visit>=0&&m.visit<seq.length;});
+ time=Number(time);if(!Number.isFinite(time)||!all.length||time<all[0].time-.02)return null;
+ function offset(m){return m.visit*n+(m.beat||1)-1;}
+ var a=null,b=null;
+ for(var i=0;i<all.length;i++){if(all[i].time<=time+.0001)a=all[i];else{b=all[i];break;}}
+ if(!a)return null;
+ var val=offset(a),est=false,period=null;
+ if(b&&b.time>a.time&&offset(b)>=val){
+  val+=(offset(b)-offset(a))*(time-a.time)/(b.time-a.time);
+ }else if(project){
+  var previous=null;
+  for(var j=all.length-1;j>=0;j--){
+   if(all[j].time>=a.time)continue;
+   if(offset(all[j])<offset(a)){previous=all[j];break;}
+  }
+  if(previous){
+   period=(a.time-previous.time)/(offset(a)-offset(previous));
+   if(period>=.1&&period<=3&&time-a.time>=0){
+    val=Math.min(offset(a)+n,val+(time-a.time)/period);est=time>a.time+.06;
+   }
+  }
+  if(!period&&time-a.time>Math.min(3,n))return null;
+ }else if(time-a.time>Math.min(3,n))return null;
+ var visit=Math.floor((val+.000001)/n);
+ if(visit>=seq.length){visit=seq.length-1;val=(visit+1)*n-.000001;est=true;}
+ if(visit<0)return null;
+ var within=val-visit*n;
+ return {measure:seq[visit],visit:visit,beat:Math.min(n,Math.floor(within+.000001)+1),
+  progress:Math.max(0,Math.min(1,within/n)),estimated:est,
+  tempo:period&&Math.round(60/period)||null,beats:n};
+}
 function stamp(t){
  var secs=Math.max(0,Math.floor(Number(t)||0));
  return String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');
@@ -179,10 +215,13 @@ function mount(host,options){
   }
   lyricsAt(t);
   // Never interpolate across the long break between two full takes.
-  var bar=found<0?null:measureAtTime(markersForTake(selectedTake),t,taps.getOrder());
+  var clock=found<0?null:cursorAtTime(markersForTake(selectedTake),t,taps.getOrder(),taps.getBeats(),shown&&controls.open);
+  var bar=clock?clock.measure:found<0?null:measureAtTime(markersForTake(selectedTake),t,taps.getOrder());
   if(found<0&&recordingTakes.length)currentBar.textContent='Pause mellem indspilninger – ingen takter';
+  else if(clock)currentBar.textContent='▶ Takt '+clock.measure+' · slag '+clock.beat+' af '+clock.beats+
+    (clock.estimated?' · beregnet cursor':' · synkroniseret')+(clock.tempo?' · ca. '+clock.tempo+' BPM':'');
   else currentBar.textContent=bar===null?'Nodefølge: afventer synkpunkter':('Takt '+bar+' · følger '+(currentTake()?currentTake().label:'optagelsen'));
-  if(typeof options.onTime==='function')options.onTime(t,bar);
+  if(typeof options.onTime==='function')options.onTime(t,bar,clock);
  }
  takeSelect.addEventListener('change',function(){switchTake(takeSelect.value,true);});
  lyrics.forEach(function(line){
@@ -197,26 +236,21 @@ function mount(host,options){
  var controls=el('details','huwabc-mini-recording-align');
  var summary=el('summary','', 'Synkronisér ved at tappe');
  var instruction=el('p','',
-  'Afspil optagelsen. Tryk MELLEMRUM (eller T) ved hver taktstart – eller tryk den store knap. Takterne går automatisk frem, også gennem gentagelser og volter.');
+  'Afspil MP3. Tryk T på første slag i hver takt. For større præcision tryk Y på slag 2, 3 og 4. Du kan også klikke direkte på en takt i nodearket for at sætte T dér.');
  var modeRow=el('div','huwabc-mini-recording-align-row');
- var modeLabel=el('label','huwabc-mini-recording-mode-label','Markér');
- var mode=el('select','huwabc-mini-recording-mode');
- mode.setAttribute('aria-label','Synkroniseringsmetode');
- [['bar','Taktstart'],['beat','Hvert taktslag']].forEach(function(pair){
-  var o=el('option','',pair[1]);o.value=pair[0];mode.appendChild(o);
- });
- modeLabel.appendChild(mode);modeRow.appendChild(modeLabel);
  var beatsLabel=el('label','huwabc-mini-recording-beats-label','Slag pr. takt');
  var beatsSelect=el('select','huwabc-mini-recording-beats');
  beatsSelect.setAttribute('aria-label','Taktslag i hver takt');
  [2,3,4,5,6,7,8,9,12].forEach(function(n){var o=el('option','',n+' slag');o.value=String(n);beatsSelect.appendChild(o);});
  beatsSelect.value=String(taps.getBeats());if(!beatsSelect.value){var custom=el('option','',taps.getBeats()+' slag');custom.value=String(taps.getBeats());beatsSelect.appendChild(custom);beatsSelect.value=custom.value;}
- beatsLabel.appendChild(beatsSelect);beatsLabel.hidden=true;modeRow.appendChild(beatsLabel);
+ beatsLabel.appendChild(beatsSelect);beatsLabel.hidden=false;modeRow.appendChild(beatsLabel);
  var chooseLabel=el('label','huwabc-mini-recording-choose-label','Start fra');
  var choose=el('select','huwabc-mini-recording-bar');choose.setAttribute('aria-label','Vælg takt og gennemspilning');
  chooseLabel.appendChild(choose);
- var tap=el('button','huwabc-mini-recording-tap','● TAP · Takt 1');tap.type='button';
- tap.title='Markér den valgte takt i optagelsen (mellemrum eller T)';
+ var tap=el('button','huwabc-mini-recording-tap','T · 1 · takt 1');tap.type='button';
+ tap.title='T: markér første slag i den næste takt';
+ var offbeat=el('button','huwabc-mini-recording-beat','Y · slag 2–4');offbeat.type='button';
+ offbeat.title='Y: markér slag 2, 3 eller 4 i den aktuelle takt';
  var nextLine=el('div','huwabc-mini-recording-next');nextLine.setAttribute('aria-live','polite');
  var actionRow=el('div','huwabc-mini-recording-align-row');
  var undo=el('button','huwabc-mini-recording-undo','↶ Fortryd');undo.type='button';undo.disabled=true;
@@ -226,23 +260,31 @@ function mount(host,options){
  history.appendChild(historyTitle);history.appendChild(marksList);
  var clear=el('button','huwabc-mini-recording-clear','Ryd markeringer');clear.type='button';
  history.appendChild(clear);
+ var tapRow=el('div','huwabc-mini-recording-tap-row');
+ tapRow.appendChild(tap);tapRow.appendChild(offbeat);
  controls.appendChild(summary);controls.appendChild(instruction);controls.appendChild(modeRow);controls.appendChild(chooseLabel);
- controls.appendChild(tap);controls.appendChild(nextLine);controls.appendChild(actionRow);controls.appendChild(history);root.appendChild(controls);
+ controls.appendChild(tapRow);controls.appendChild(nextLine);controls.appendChild(actionRow);controls.appendChild(history);root.appendChild(controls);
+ taps.setMode('hybrid');
  function renderBarSelect(){
-  var all=taps.getOrder(),current=taps.current(),visits={};choose.textContent='';
+  var all=taps.getOrder(),current=taps.current(),next=taps.nextDownbeat(),visits={};choose.textContent='';
   all.forEach(function(measure,i){
    var o=el('option');
    visits[measure]=(visits[measure]||0)+1;
    o.value=String(i);o.textContent='Takt '+measure+(visits[measure]>1?' · '+visits[measure]+'. gang':'');
    choose.appendChild(o);
   });
-  if(current){choose.value=String(current.visit);tap.disabled=false;
-   tap.textContent='● TAP · Takt '+current.measure+(taps.getMode()==='beat'?' · slag '+current.beat:'');
-   nextLine.textContent='Næste: takt '+current.measure+(taps.getMode()==='beat'?' · slag '+current.beat+' af '+taps.getBeats():'')+'.';
-  }else{
-   choose.value='';tap.disabled=true;tap.textContent='Færdig – vælg takt';
-   nextLine.textContent='Alle takter er gennemgået. Du kan vælge en takt og fortsætte.';
-  }
+  choose.value=current?String(current.visit):'';
+  tap.disabled=!next;
+  tap.textContent=next?'T · 1 · takt '+next.measure:'T · slut';
+  offbeat.disabled=!current||!current.activeStarted||taps.getBeats()===1||
+    taps.lastMark()&&taps.lastMark().beat===taps.getBeats();
+  offbeat.textContent=current&&current.activeStarted&&!offbeat.disabled?
+    'Y · slag '+current.beat:'Y · slag 2–'+taps.getBeats();
+  var last=taps.lastMark();
+  nextLine.textContent=last?
+   'Cursor: takt '+last.measure+' · slag '+(last.beat||1)+
+    ' · næste T: '+(next?'takt '+next.measure:'slut')+'.':
+   'Klar til T i takt '+(next?next.measure:'1')+'.';
   undo.disabled=!taps.historyLength();
  }
  function renderMarks(){
@@ -258,7 +300,7 @@ function mount(host,options){
    line.appendChild(jump);line.appendChild(remove);marksList.appendChild(line);
   });
  }
- function addTap(measure){
+ function addTap(measure,kind){
   if(!inTake(Number(audio.currentTime)||0)){
    status.textContent='Du er i pausen eller uden for den valgte indspilning. Vælg den første eller anden indspilning.';
    return false;
@@ -266,8 +308,14 @@ function mount(host,options){
   if(measure!==undefined&&measure!==null){
    if(!taps.selectMeasure(measure)){status.textContent='Denne takt findes ikke i nodearket.';return false;}
   }
-  var hit=taps.mark(Number(audio.currentTime)||0);
-  if(!hit){status.textContent='Markeringen er for tæt på den forrige, eller der mangler en takt at markere.';return false;}
+  var hit=kind==='offbeat'?taps.markOffbeat(Number(audio.currentTime)||0):
+    taps.markDownbeat(Number(audio.currentTime)||0);
+  if(!hit){
+   status.textContent=kind==='offbeat'?
+      'Y kræver først T på taktens første slag. Brug Y højst '+(taps.getBeats()-1)+' gange pr. takt.':
+      'Der mangler en ny takt, eller trykket kom for tæt på det forrige.';
+   return false;
+  }
   markers=markers.filter(function(m){return Math.abs(m.time-hit.time)>0.09;});
   if(currentTake())hit.take=currentTake().id;
   markers.push(hit);markers=cues(JSON.stringify(markers));
@@ -277,14 +325,14 @@ function mount(host,options){
   return true;
  }
  function resetTapper(){
-  var oldMode=mode.value||'bar',b=Number(beatsSelect.value)||4;
+  var b=Number(beatsSelect.value)||4;
   taps=Tapper.session(performanceOrder(),Math.max(measureCount(),1),b);
-  taps.setMode(oldMode);renderBarSelect();
+  taps.setMode('hybrid');renderBarSelect();
  }
  choose.addEventListener('change',function(){taps.selectVisit(Number(choose.value));renderBarSelect();});
- mode.addEventListener('change',function(){taps.setMode(mode.value);beatsLabel.hidden=mode.value!=='beat';renderBarSelect();});
  beatsSelect.addEventListener('change',function(){taps.setBeats(Number(beatsSelect.value));renderBarSelect();});
- tap.addEventListener('click',function(){addTap();});
+ tap.addEventListener('click',function(){addTap(null,'downbeat');});
+ offbeat.addEventListener('click',function(){addTap(null,'offbeat');});
  undo.addEventListener('click',function(){
   var previous=taps.undo();
   if(!previous)return;
@@ -335,18 +383,18 @@ function mount(host,options){
   if(event.defaultPrevented||event.isComposing||event.shiftKey||
      event.repeat||event.ctrlKey||event.metaKey||event.altKey||!visiblyArmed())return;
   if(activeAlignments.get(doc)!==root)return;
-  if(event.key!==' '&&event.key!=='Spacebar'&&event.code!=='Space'&&
-     String(event.key).toLowerCase()!=='t')return;
+  var letter=String(event.key||'').toLowerCase();
+  if(letter!=='t'&&letter!=='y')return;
   var target=event.target;
   if(target&&target.closest&&target.closest('input,textarea,select,summary,a[href],audio,[contenteditable],[role="textbox"],[role="combobox"],[role="menuitem"],dialog[open]'))return;
   if(target&&target.closest&&target.closest('button,[role="button"]')&&target!==tap)return;
   // Window capture runs before the ABC transport's document capture.
   // Stop the event and mark once, including when a focused TAP button is activated.
   event.preventDefault();event.stopImmediatePropagation();
-  addTap();
+  addTap(null,letter==='y'?'offbeat':'downbeat');
  }
- // Capturing on Window (before Document) guarantees that the existing
- // Space/Shift+Space musical transport does not steal an armed TAP.
+ // T and Y do not compete with the score's Space/Shift+Space transport.
+ // Window capture still precedes the document's other musical shortcuts.
  var keyHost=doc.defaultView||doc;
  keyHost.addEventListener('keydown',keyboardTap,true);
  function onPlay(){if(options.onPlay)options.onPlay();if(options.onState)options.onState(true);}
@@ -387,7 +435,7 @@ function mount(host,options){
   selectTake:switchTake,
   isAligning:function(){return shown&&controls.open;},
   isKeyboardTapActive:visiblyArmed,
-  tapMeasure:function(measure){if(!shown||!controls.open)return false;return addTap(measure);},
+  tapMeasure:function(measure){if(!shown||!controls.open)return false;return addTap(measure,'downbeat');},
   seekToMeasure:seekToMeasure,
   destroy:function(){if(closed)return;shown=false;claimAlignment();closed=true;keyHost.removeEventListener('keydown',keyboardTap,true);stop();host.textContent='';},
   element:root
@@ -398,6 +446,7 @@ exports.cues=cues;
 exports.takes=takes;
 exports.takeIndexAtTime=takeIndexAtTime;
 exports.measureAtTime=measureAtTime;
+exports.cursorAtTime=cursorAtTime;
 exports.timeAtMeasure=timeAtMeasure;
 exports.mount=mount;
 })();
