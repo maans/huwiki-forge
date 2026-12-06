@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 
+const tap={};
+runInNewContext(await readFile(new URL('../plugins/abc/src/recording-tap.js',import.meta.url),'utf8'),{exports:tap});
 const module={};
-runInNewContext(await readFile(new URL('../plugins/abc/src/mini-recording.js',import.meta.url),'utf8'),{exports:module});
+runInNewContext(await readFile(new URL('../plugins/abc/src/mini-recording.js',import.meta.url),'utf8'),{exports:module,require:id=>id.endsWith('/recording-tap.js')?tap:null});
 
 test('recording metadata uses the exact score, not a YouTube video or arbitrary URL',()=>{
  const wiki={getTiddler:title=>({fields:{title,'repertoire-audio':'./media/ring-them-bells.mp3',
@@ -51,4 +53,20 @@ test('a lone or uncertain lyric timestamp never produces invented bar-following 
  assert.equal(module.timeAtMeasure(mark,8,46),45);
  assert.equal(module.timeAtMeasure(mark,9,46),null);
  assert.deepEqual(Array.from(module.cues('garbled')),[]);
+});
+
+test('played visits interpolate through a repeated section and the second ending',()=>{
+ const order=[1,2,3,4,1,2,3,5,6];
+ const points=module.cues(JSON.stringify([
+  {time:0,measure:1,visit:0},
+  {time:16,measure:1,visit:4},
+  {time:28,measure:5,visit:7},
+  {time:32,measure:6,visit:8}
+ ]));
+ assert.equal(module.measureAtTime(points,8,order),3);
+ assert.equal(module.measureAtTime(points,18,order),1);
+ assert.equal(module.measureAtTime(points,24,order),3);
+ assert.equal(module.timeAtMeasure(points,3,24,order),24);
+ assert.equal(module.timeAtMeasure(points,3,8,order),8);
+ assert.equal(module.measureAtTime(points,33,order),null);
 });
