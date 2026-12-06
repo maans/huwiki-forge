@@ -215,3 +215,25 @@ button.huwabc-preparing>.huwabc-preparing-label{display:inline!important;white-s
  .huwabc-chord-overview-bar.huwabc-recording-follow::after,
  .huwabc-chord-overview-bar .huwabc-recording-beat-cursor{display:none!important}
 }
+
+/* Dense chord rhythms stay legible instead of writing long slash symbols
+   over the neighbouring chord (e.g. C#m/G# next to B/F#). */
+.huwabc-chord-overview-chords:has(>.huwabc-chord-overview-chord:nth-child(4)){
+ gap:0;
+}
+.huwabc-chord-overview-chords:has(>.huwabc-chord-overview-chord:nth-child(4))>.huwabc-chord-overview-chord{
+ font-size:clamp(.65rem,1.22vw,.92rem);letter-spacing:-.25px;padding:5px 0;
+}
+.huwabc-chord-overview-line:has(.huwabc-chord-overview-chord:nth-child(4)){
+ overflow-x:auto;overscroll-behavior-x:contain;
+}
+.huwabc-chord-overview-bars:has(.huwabc-chord-overview-chord:nth-child(4)){
+ min-width:max(100%,calc(var(--huwabc-bar-count) * 250px));
+}
+@media print{
+ .huwabc-chord-overview-line:has(.huwabc-chord-overview-chord:nth-child(4)){overflow:visible}
+ .huwabc-chord-overview-bars:has(.huwabc-chord-overview-chord:nth-child(4)){min-width:0}
+ .huwabc-chord-overview-chords:has(>.huwabc-chord-overview-chord:nth-child(4))>.huwabc-chord-overview-chord{
+  font-size:9pt;letter-spacing:-.3px
+ }
+}
