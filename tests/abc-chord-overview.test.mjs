@@ -149,7 +149,7 @@ test("part names, double bars and two volta endings remain visible in a combined
   "[2 \"E\"z4 |]"
  ].join("\n");
  const info=m.describe({},abc,4,{});
- assert.deepEqual(info.rows.map(x=>x.name),["Intro","Vers"]);
+ assert.deepEqual(Array.from(info.rows,x=>x.name),["Intro","Vers"]);
  assert.equal(info.rows[0].bars[3].double,true);
  assert.equal(info.rows[1].startRepeat,true);
  assert.equal(info.rows[1].bars[2].ending,"1");
