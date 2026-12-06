@@ -97,7 +97,7 @@ test("Chord-only overview keeps ABCJS wrappers out of normal layout while preser
 });
 
 
-test("printed chord chart keeps a visible lyric lane, and later aligns lyrics by recording taps",async()=>{
+test("song sheet uses one canonical transcript, never copies phrases into chord bars",async()=>{
  const {svgDocument}=await import("./helpers/svg-test-dom.mjs");
  const source=await readFile(path.join(root,"plugins/abc/src/chord-overview.js"),"utf8");
  const chart={chords:[],measures:[1,2,3,4].map(number=>({number,chords:[{
@@ -121,14 +121,20 @@ test("printed chord chart keeps a visible lyric lane, and later aligns lyrics by
  const preview=mod.mount(paper,{ABC:{},source:"X:1\nK:E\nP:A\n\"E\"z4 | \"B\"z4 | \"A\"z4 | \"E\"z4 |",fields,barsPerLine:4});
  assert.ok(paper.querySelector(".huwabc-chord-overview-text-lines"),"unplaced transcript stays inside score");
  assert.equal(paper.querySelectorAll(".huwabc-chord-overview-bar").length,4);
+ assert.equal(paper.querySelectorAll(".huwabc-song-lyrics-line").length,2,
+  "show recording transcript even if legacy repertoire-sheet-format is absent");
+ assert.ok(paper.querySelector(".huwabc-chord-overview-rhythm"),
+  "separate expandable rhythm chart from lyrics");
  assert.equal(paper.querySelectorAll(".huwabc-chord-overview-lyricline").length,0,"no inaccurate bar assignment");
  preview.destroy();
  fields["repertoire-audio-sync"]=JSON.stringify([{time:0,measure:1},{time:4,measure:2},{time:8,measure:3}]);
  const aligned=mod.mount(paper,{ABC:{},source:"X:1\nK:E\nP:A\n\"E\"z4 | \"B\"z4 | \"A\"z4 | \"E\"z4 |",fields,barsPerLine:4});
- assert.equal(paper.querySelectorAll(".huwabc-chord-overview-lyricline").length,2);
- assert.ok(paper.querySelector('.huwabc-chord-overview-lyric-lane [data-lyric-bar="2"]').textContent.includes("Second lyric phrase"));
+ assert.equal(paper.querySelectorAll(".huwabc-song-lyrics-line").length,2);
+ assert.equal(paper.querySelectorAll(".huwabc-chord-overview-lyricline").length,0,
+  "never generate another lyric copy per bar");
+ assert.ok(paper.querySelector('.huwabc-song-lyrics-line[data-lyric-line="1"]').textContent.includes("Second lyric phrase"));
  assert.ok(!paper.querySelector('.huwabc-chord-overview-bar[data-bar="2"]').textContent.includes("Second lyric phrase"),
-   "lyrics must be on their own row, never inside chord boxes");
+   "chord bars contain only chords and beats");
  aligned.destroy();
 });
 
