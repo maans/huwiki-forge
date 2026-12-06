@@ -512,7 +512,7 @@ Book.prototype.mountScore=function(scoreHost,sourceTitle,agreement,row,audioOnly
   var source=wiki.getTiddler(sourceTitle),f=source&&source.fields||{};
   // Three presentations share the same source, media and T/Y alignment.
   // Chord and lyric screens are both the compact complete-chord renderer.
-  var songMode=this._songViews&&this._songViews[sourceTitle]||"notes";
+  var songMode=this._songViews&&this._songViews[sourceTitle]||(f["repertoire-sheet-format"]==="chords"?"chords":"notes");
   var chordDisplay=songMode==="lyrics"||songMode==="chords";
   var tree={type:"huwiki-abc",attributes:{tiddler:{type:"string",value:sourceTitle},view:{type:"string",value:chordDisplay?"chords":"full"},embedded:{type:"string",value:"yes"},audio:{type:"string",value:"all"},"show-title":{type:"string",value:"no"}}};
   this._score=new Score(tree,{wiki:wiki,parentWidget:this,document:doc});
@@ -750,7 +750,7 @@ Book.prototype.draw=function(){
    [["notes","Noder · ABC"],["chords","Akkordoverblik"],["lyrics","Sangtekst + akkorder"]].forEach(function(pair){
     songView.appendChild(choice(doc,pair[0],pair[1]));
    });
-   songView.value=this._songViews[songSourceTitle]||"notes";
+   songView.value=this._songViews[songSourceTitle]||(songFields["repertoire-sheet-format"]==="chords"?"chords":"notes");
    songView.addEventListener("change",function(){
     self._songViews[songSourceTitle]=songView.value;
     wiki.addTiddler(new $tw.Tiddler({title:"$:/state/huwabc/song-view/"+songSourceTitle,
