@@ -37,12 +37,26 @@ function resolve(wiki,title){
  }
  return t;
 }
+function takes(raw){
+ return readArray(raw).map(function(x,i){
+  return {id:i+1,label:String(x.label||((i+1)+'. optagelse')),start:Number(x.start),end:Number(x.end)};
+ }).filter(function(x){return Number.isFinite(x.start)&&x.start>=0&&Number.isFinite(x.end)&&x.end>x.start;})
+ .sort(function(a,b){return a.start-b.start;});
+}
+function takeIndexAtTime(groups,time){
+ if(!groups.length)return 0;
+ for(var i=0;i<groups.length;i++){
+  if(time>=groups[i].start&&time<groups[i].end)return i;
+ }
+ return -1;
+}
 function recording(wiki,title){
  var t=resolve(wiki,title),f=t&&t.fields||{};
  var src=String(f['repertoire-audio']||'').trim();
  if(src&&!/^(?:https:\/\/|\.\/|\/(?!\/))/i.test(src))src='';
  return {src:src,title:f['repertoire-audio-title']||f.title||title,workTitle:f.title||title,
-  sync:cues(f['repertoire-audio-sync']),lyrics:lines(f['repertoire-audio-lyrics']),order:readArray(f['repertoire-audio-order'])};
+  sync:cues(f['repertoire-audio-sync']),lyrics:lines(f['repertoire-audio-lyrics']),order:readArray(f['repertoire-audio-order']),
+  takes:takes(f['repertoire-audio-takes'])};
 }
 function measureAtTime(marks,time,order){
  marks=cues(JSON.stringify(marks||[]));time=Number(time);
@@ -91,6 +105,19 @@ function mount(host,options){
  options=options||{};
  var doc=host.ownerDocument,wiki=options.wiki,title=options.title||'',closed=false,shown=false;
  var details=recording(wiki,title),markers=details.sync.slice(),lyrics=details.lyrics,buttons=[],active=-1;
+ var recordingTakes=details.takes||[],selectedTake=0;
+ function currentTake(){return recordingTakes[selectedTake]||null;}
+ function inTake(time){
+  var take=currentTake();return !take||time>=take.start&&time<take.end;
+ }
+ function markersForTake(takeIndex){
+  if(!recordingTakes.length)return markers.slice();
+  var selected=recordingTakes[takeIndex];if(!selected)return [];
+  return markers.filter(function(m){
+   if(m.take!==undefined)return Number(m.take)===selected.id;
+   return m.time>=selected.start&&m.time<selected.end;
+  });
+ }
  function measureCount(){return typeof options.getMeasureCount==='function'?Math.max(1,Math.floor(Number(options.getMeasureCount())||1)):1;}
  function performanceOrder(){
   var derived=typeof options.getPerformanceOrder==='function'?options.getPerformanceOrder():[];
@@ -104,6 +131,13 @@ function mount(host,options){
  }
  var root=el('section','huwabc-mini-recording');
  var label=el('strong','huwabc-mini-recording-caption',details.title);
+ var takeLabel=el('label','huwabc-mini-recording-take-label','Vælg gennemspilning');
+ var takeSelect=el('select','huwabc-mini-recording-take');
+ takeSelect.setAttribute('aria-label','Indspilning til synkronisering');
+ recordingTakes.forEach(function(t,i){
+  var choice=el('option','',t.label+' · '+stamp(t.start)+'–'+stamp(t.end));choice.value=String(i);takeSelect.appendChild(choice);
+ });
+ takeLabel.appendChild(takeSelect);if(recordingTakes.length<2)takeLabel.hidden=true;
  var audio=el('audio','huwabc-mini-recording-audio');
  audio.controls=true;audio.preload='metadata';audio.setAttribute('playsinline','');
  if(details.src)audio.src=details.src;
@@ -113,7 +147,7 @@ function mount(host,options){
  var currentBar=el('div','huwabc-mini-recording-current','');currentBar.setAttribute('aria-live','off');
  var transcript=el('div','huwabc-mini-recording-lyrics');
  transcript.setAttribute('role','group');transcript.setAttribute('aria-label','Sangtekst med tidsstempler');
- root.appendChild(label);root.appendChild(audio);root.appendChild(status);root.appendChild(currentBar);root.appendChild(guide);root.appendChild(transcript);
+ root.appendChild(label);root.appendChild(takeLabel);root.appendChild(audio);root.appendChild(status);root.appendChild(currentBar);root.appendChild(guide);root.appendChild(transcript);
  function lyricsAt(t){
   var found=-1;
   for(var i=0;i<lyrics.length;i++){
@@ -129,14 +163,27 @@ function mount(host,options){
    }
   }
  }
+ function switchTake(index,seek){
+  var i=Math.floor(Number(index));
+  if(!Number.isInteger(i)||i<0||i>=Math.max(1,recordingTakes.length))return false;
+  selectedTake=i;takeSelect.value=String(i);
+  if(seek&&currentTake())audio.currentTime=currentTake().start;
+  resetTapper();renderMarks();update();return true;
+ }
  function update(){
   if(closed)return;
-  var t=audio.currentTime||0;
+  var t=audio.currentTime||0,found=takeIndexAtTime(recordingTakes,t);
+  if(recordingTakes.length&&found>=0&&found!==selectedTake){
+   selectedTake=found;takeSelect.value=String(found);resetTapper();renderMarks();
+  }
   lyricsAt(t);
-  var bar=measureAtTime(markers,t,taps.getOrder());
-  currentBar.textContent=bar===null?'Nodefølge: afventer synkpunkter':('Takt '+bar+' · følger optagelsens markeringer');
+  // Never interpolate across the long break between two full takes.
+  var bar=found<0?null:measureAtTime(markersForTake(selectedTake),t,taps.getOrder());
+  if(found<0&&recordingTakes.length)currentBar.textContent='Pause mellem indspilninger – ingen takter';
+  else currentBar.textContent=bar===null?'Nodefølge: afventer synkpunkter':('Takt '+bar+' · følger '+(currentTake()?currentTake().label:'optagelsen'));
   if(typeof options.onTime==='function')options.onTime(t,bar);
  }
+ takeSelect.addEventListener('change',function(){switchTake(takeSelect.value,true);});
  lyrics.forEach(function(line){
   var b=el('button','huwabc-mini-recording-lyric');
   b.type='button';b.title='Afspil fra '+stamp(line.start);
@@ -198,8 +245,9 @@ function mount(host,options){
   undo.disabled=!taps.historyLength();
  }
  function renderMarks(){
-  marksList.textContent='';historyTitle.textContent='Markeringer · '+markers.length;
-  markers.forEach(function(m,index){
+  marksList.textContent='';historyTitle.textContent='Markeringer · '+markersForTake(selectedTake).length;
+  markersForTake(selectedTake).forEach(function(m){
+   var index=markers.indexOf(m);
    var line=el('div','huwabc-mini-recording-mark');
    line.appendChild(el('span','',stamp(m.time)+' · takt '+m.measure+(m.beat?' · slag '+m.beat:'')));
    var jump=el('button','','▶');jump.type='button';jump.title='Gå til synkpunkt';jump.addEventListener('click',function(){audio.currentTime=m.time;update();start();});
@@ -210,12 +258,17 @@ function mount(host,options){
   });
  }
  function addTap(measure){
+  if(!inTake(Number(audio.currentTime)||0)){
+   status.textContent='Du er i pausen eller uden for den valgte indspilning. Vælg den første eller anden indspilning.';
+   return false;
+  }
   if(measure!==undefined&&measure!==null){
    if(!taps.selectMeasure(measure)){status.textContent='Denne takt findes ikke i nodearket.';return false;}
   }
   var hit=taps.mark(Number(audio.currentTime)||0);
   if(!hit){status.textContent='Markeringen er for tæt på den forrige, eller der mangler en takt at markere.';return false;}
   markers=markers.filter(function(m){return Math.abs(m.time-hit.time)>0.09;});
+  if(currentTake())hit.take=currentTake().id;
   markers.push(hit);markers=cues(JSON.stringify(markers));
   save.disabled=false;renderBarSelect();renderMarks();update();
   if(options.onSyncChanged)options.onSyncChanged(markers);
@@ -234,7 +287,7 @@ function mount(host,options){
  undo.addEventListener('click',function(){
   var previous=taps.undo();
   if(!previous)return;
-  var at=markers.findIndex(function(m){return m.time===previous.time&&m.measure===previous.measure&&m.visit===previous.visit&&m.beat===previous.beat;});
+  var at=markers.findIndex(function(m){return m.time===previous.time&&m.measure===previous.measure&&m.visit===previous.visit&&m.beat===previous.beat&&(!currentTake()||Number(m.take)===currentTake().id);});
   if(at>=0)markers.splice(at,1);
   save.disabled=false;renderBarSelect();renderMarks();update();if(options.onSyncChanged)options.onSyncChanged(markers);
   status.textContent='Sidste klik fortrudt.';
@@ -242,9 +295,11 @@ function mount(host,options){
  clear.addEventListener('click',function(){
   var win=doc.defaultView;
   if(win&&typeof win.confirm==='function'&&!win.confirm('Vil du rydde alle synkroniseringspunkter for denne optagelse?'))return;
-  markers=[];save.disabled=false;resetTapper();renderMarks();update();
+  if(currentTake())markers=markers.filter(function(m){return Number(m.take)!==currentTake().id;});
+  else markers=[];
+  save.disabled=false;resetTapper();renderMarks();update();
   if(options.onSyncChanged)options.onSyncChanged(markers);
-  status.textContent='Alle synkpunkter er ryddet. Tryk Gem synk for at gemme ændringen.';
+  status.textContent='Synkpunkter for denne indspilning er ryddet. Tryk Gem synk for at gemme ændringen.';
  });
  save.addEventListener('click',function(){
   var t=resolve(wiki,title);
@@ -304,13 +359,15 @@ function mount(host,options){
  host.appendChild(root);renderBarSelect();renderMarks();
  function start(){
   if(!audio.src)return false;
+  var at=Number(audio.currentTime)||0;
+  if(currentTake()&&!inTake(at))audio.currentTime=currentTake().start;
   try{var promise=audio.play();if(promise&&promise.catch)promise.catch(function(e){if(!closed)status.textContent='Kunne ikke afspille MP3: '+e.message;});}
   catch(e){status.textContent='Kunne ikke afspille MP3: '+e.message;return false;}
   return true;
  }
  function stop(){if(!audio.paused)audio.pause();}
  function seekToMeasure(measure,play){
-  var time=timeAtMeasure(markers,measure,audio.currentTime||0,taps.getOrder());
+  var time=timeAtMeasure(markersForTake(selectedTake),measure,audio.currentTime||0,taps.getOrder());
   if(time===null)return false;
   audio.currentTime=time;update();if(play)start();return true;
  }
@@ -325,6 +382,8 @@ function mount(host,options){
   restoreAfterMove:function(resume){if(!resume)return;audio.currentTime=resume.time||0;if(resume.playing&&audio.paused)start();},
   time:function(){return audio.currentTime||0;},
   cues:function(){return markers.slice();},
+  selectedTake:function(){return selectedTake;},
+  selectTake:switchTake,
   isAligning:function(){return shown&&controls.open;},
   isKeyboardTapActive:visiblyArmed,
   tapMeasure:function(measure){if(!shown||!controls.open)return false;return addTap(measure);},
@@ -335,6 +394,8 @@ function mount(host,options){
 }
 exports.recording=recording;
 exports.cues=cues;
+exports.takes=takes;
+exports.takeIndexAtTime=takeIndexAtTime;
 exports.measureAtTime=measureAtTime;
 exports.timeAtMeasure=timeAtMeasure;
 exports.mount=mount;
