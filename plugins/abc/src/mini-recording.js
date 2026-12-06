@@ -17,6 +17,7 @@ function cues(raw){
   var mark={time:Number(c.time),measure:Math.round(Number(c.measure))};
   if(Number.isInteger(Number(c.visit))&&Number(c.visit)>=0&&c.visit!==undefined)mark.visit=Number(c.visit);
   if(Number.isInteger(Number(c.beat))&&Number(c.beat)>=1&&c.beat!==undefined)mark.beat=Number(c.beat);
+  if(Number.isInteger(Number(c.take))&&Number(c.take)>=1&&c.take!==undefined)mark.take=Number(c.take);
   return mark;
  }).filter(function(c){return Number.isFinite(c.time)&&c.time>=0&&Number.isFinite(c.measure)&&c.measure>=1;})
  .sort(function(a,b){return a.time-b.time;});
