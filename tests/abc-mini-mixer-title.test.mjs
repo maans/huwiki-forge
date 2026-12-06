@@ -74,10 +74,10 @@ test("A visible sidebar keeps tall mixers docked; hidden show-button markup does
  assert.match(reveal,/if\(!sidebarVisible\(\)\)/,"only a genuinely unavailable sidebar triggers fallback");
 });
 
-test("Repertoire song players prefer the visible sidebar and keep explicit desk/fullscreen floating behavior",()=>{
+test("Repertoire song players prefer the visible sidebar and keep explicit desk/fullscreen floating behavior",async()=>{
  const minimal=tiddlers["$:/plugins/huwiki/abc/minimal-player.js"].text;
  const score=tiddlers["$:/plugins/huwiki/abc/score-widget.js"].text;
- const book=tiddlers["$:/plugins/huwiki/repertoire/book-widget.js"]?.text||"";
+ const book=await readFile(path.join(root,"plugins/repertoire/src/book-widget.js"),"utf8");
  assert.match(minimal,/sidebarMixer&&options\.audio!==false[\s\S]*?ensureMiniMixer\(\)\.show\(\)/,
   "opening a song with the sidebar visible automatically shows its mixer");
  assert.doesNotMatch(minimal,/initialFloating:!options\.sidebarMixer/);
