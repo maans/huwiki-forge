@@ -47,3 +47,39 @@ test('the rendered toolbar follows the visible source and both print entries ope
   const save=host.querySelector('.huwrep-save-pdf');assert.equal(save.textContent,'Gem PDF');save.click();assert.equal(printed,2);
  }
 });
+
+test('Repertoire ABC ⋯ menu offers three presentation modes for a recorded song',()=>{
+ const doc=svgDocument(),host=doc.createElement('section');doc.body.appendChild(host);
+ const fields={title:'Ring Them Bells','abc-source':'X:1\\nK:E\\n"E"z4|',
+  'abc-chords-overview':'yes','repertoire-sheet-format':'lyrics',
+  'repertoire-audio-lyrics':'[{"start":0,"end":2,"text":"Ring them bells"}]'};
+ const notation={abc:true,format:'abc',role:'abc',sourceTitle:'Ring Them Bells',label:'ABC'};
+ const model={presentation:()=>notation,collections:()=>[],availableViews:()=>[notation],effective:()=>({}),video:()=>({id:''}),orchestras:()=>[]};
+ const stored=new Map(),wiki={getTiddler:title=>title==='Ring Them Bells'?{fields}:stored.get(title),
+  getTiddlerText:(_title,fallback)=>fallback,addTiddler(t){stored.set(t.fields.title,t);}};
+ const module={};
+ runInNewContext(readFileSync(new URL('../plugins/repertoire/src/book-widget.js',import.meta.url),'utf8'),{exports:module,require:name=>{
+  if(name.endsWith('/popup-behavior.js'))return popupBehavior;
+  if(name.endsWith('/model.js'))return model;
+  if(name.endsWith('/instrument-view.js'))return {mount:()=>({destroy(){}})};
+  if(name.endsWith('/performance-surface.js'))return {create:()=>({element:doc.createElement('div')})};
+  if(name.endsWith('/book-layout.js'))return {mode:()=> 'single'};
+  if(name.endsWith('/print.js'))return {};
+  return {widget:function(){}};
+ }});
+ const book=Object.create(module['huwiki-repertoire-book'].prototype);
+ Object.assign(book,{wiki,document:doc,host,pieceTitle:'Ring Them Bells',activeItem:'Ring Them Bells',
+  setlistTitle:'',preference:'single',_songViews:Object.create(null),_win:{innerWidth:1000,innerHeight:800},
+  disposeScore(){},updateMode(){},practicePanel:()=>doc.createElement('div'),
+  mountScore(){this._score={openPrintPreview(){return true;}};}});
+ book.draw();
+ const control=host.querySelector('.huwrep-book-song-view');
+ assert.ok(control,'presentation control belongs to Repertoire ⋯ settings');
+ assert.deepEqual(Array.from(control.children,x=>x.textContent),
+  ['Noder · ABC','Akkordoverblik','Sangtekst + akkorder']);
+ control.value='lyrics';control.dispatch('change');
+ assert.equal(book._songViews['Ring Them Bells'],'lyrics');
+ assert.equal(stored.get('$:/state/huwabc/song-view/Ring Them Bells').fields.text,'lyrics');
+ assert.equal(fields['repertoire-audio-lyrics'],'[{"start":0,"end":2,"text":"Ring them bells"}]',
+  'view changes do not modify transcription or recording');
+});
