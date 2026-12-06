@@ -160,3 +160,30 @@ button.huwabc-preparing>.huwabc-preparing-label{display:inline!important;white-s
 .huw-music-media-abc:has(>.huwrep-book)>.huw-music-section-label{display:none!important}
 .huw-music-view:has(>.huw-music-media-abc>.huwrep-book)>.huw-music-practice,
 .huw-music-view:has(>.huw-music-media-abc>.huwrep-book)>.huw-music-bottomnav{display:none}
+
+/* Lyrics and chord symbols share the same printed score surface. Text
+   remains unassigned until recording taps establish bar positions. */
+.huwabc-chord-overview-text{display:grid;gap:6px;padding:13px 15px 15px;
+ border:1px solid #d5e0d9;border-radius:9px;background:#f6faf8;}
+.huwabc-chord-overview-text-title{font:700 15px/1.3 system-ui,sans-serif;color:#264c40}
+.huwabc-chord-overview-text-note{font:12px/1.5 system-ui,sans-serif;color:#557267;margin:0}
+.huwabc-chord-overview-text-lines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px}
+.huwabc-chord-overview-text-line{margin:0!important;font:13px/1.45 system-ui,sans-serif;color:#243b32;overflow-wrap:break-word}
+.huwabc-chord-overview-bar:has(.huwabc-chord-overview-lyricline){flex-direction:column;align-items:stretch}
+.huwabc-chord-overview-lyricline{display:flex;flex-direction:column;gap:2px;box-sizing:border-box;
+ width:100%;min-width:0;padding:6px 6px 3px;border-bottom:1px dashed #b5c9bb;
+ font:500 12px/1.3 system-ui,sans-serif;color:#283e35;overflow-wrap:break-word}
+.huwabc-chord-overview-lyricphrase{display:block;min-width:0;white-space:normal}
+.huwabc-chord-overview-lyricline+.huwabc-chord-overview-chords{min-height:45px}
+@media (max-width:680px){
+ .huwabc-chord-overview-text{padding:9px}
+ .huwabc-chord-overview-text-lines{grid-template-columns:1fr}
+ .huwabc-chord-overview-text-line{font-size:12px}
+ .huwabc-chord-overview-lyricline{font-size:10px;padding:4px 2px}
+}
+@media print{
+ .huwabc-chord-overview:has(.huwabc-chord-overview-text){break-inside:auto!important}
+ .huwabc-chord-overview-text{break-inside:auto;background:#fff}
+ .huwabc-chord-overview-row{break-inside:avoid}
+ .huwabc-chord-overview-lyricline{font-size:10pt;color:#000}
+}
