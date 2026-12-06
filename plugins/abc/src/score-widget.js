@@ -345,7 +345,7 @@ ABCWidget.prototype.draw=function(){
         require('$:/plugins/huwiki/abc/mixer-visibility.js').prepareRedraw(controller,longestRenderMs);
         scoreProjection=view.cycle(key);projectFullScore();fullMiniMixer.refreshScoreView();
       },
-      initiallyVisible:!!self._standaloneView,sidebarMixer:!!self._standaloneView,onChordNavigate:function(chord){
+      initiallyVisible:!!self._standaloneView,sidebarMixer:!!(self._standaloneView||host.closest('.huwrep-book')),onChordNavigate:function(chord){
         if(visual===audioTune)ensureCueData();
         require('$:/plugins/huwiki/abc/chord-navigation.js').jump(chord,audioTune,controller,self._pager,function(ms){pendingStart=ms;},visual===audioTune?null:visibleEvent);
       },
