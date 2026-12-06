@@ -752,9 +752,17 @@ Book.prototype.draw=function(){
    });
    songView.value=this._songViews[songSourceTitle]||(songFields["repertoire-sheet-format"]==="chords"?"chords":"notes");
    songView.addEventListener("change",function(){
+    var previous=self._songViews[songSourceTitle]||(songFields["repertoire-sheet-format"]==="chords"?"chords":"notes");
     self._songViews[songSourceTitle]=songView.value;
     wiki.addTiddler(new $tw.Tiddler({title:"$:/state/huwabc/song-view/"+songSourceTitle,
      type:"text/plain",text:songView.value==="chords"?"chords":"lyrics"}));
+    // Both text/chord presentations are two layouts of the SAME mounted
+    // chord reader. Switch in place so the current MP3 keeps playing.
+    if(previous!=="notes"&&songView.value!=="notes"&&
+       self._score&&self._score._minimalPlayer&&self._score._minimalPlayer.setSongView&&
+       self._score._minimalPlayer.setSongView(songView.value)){
+      settings.open=false;return;
+    }
     self.draw();
    });
    settingsBody.insertBefore(songView,sourceSelect||settingsBody.firstChild);
