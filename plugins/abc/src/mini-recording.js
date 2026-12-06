@@ -57,7 +57,8 @@ function recording(wiki,title){
  if(src&&!/^(?:https:\/\/|\.\/|\/(?!\/))/i.test(src))src='';
  return {src:src,title:f['repertoire-audio-title']||f.title||title,workTitle:f.title||title,
   sync:cues(f['repertoire-audio-sync']),lyrics:lines(f['repertoire-audio-lyrics']),order:readArray(f['repertoire-audio-order']),
-  takes:takes(f['repertoire-audio-takes'])};
+  takes:takes(f['repertoire-audio-takes']),
+  firstBeat:Math.max(0,Math.min(10,Number(f['repertoire-audio-first-beat'])||0))};
 }
 function measureAtTime(marks,time,order){
  marks=cues(JSON.stringify(marks||[]));time=Number(time);
@@ -254,6 +255,19 @@ function mount(host,options){
  var offbeat=el('button','huwabc-mini-recording-beat','Y · slag 2–4');offbeat.type='button';
  offbeat.title='Y: markér slag 2, 3 eller 4 i den aktuelle takt';
  var nextLine=el('div','huwabc-mini-recording-next');nextLine.setAttribute('aria-live','polite');
+ var firstLine=el('div','huwabc-mini-recording-first');
+ var firstNote=el('span','huwabc-mini-recording-first-note',
+  'Når du starter MP3 fra begyndelsen, sættes takt 1, slag 1 automatisk.');
+ var firstAdjust=el('div','huwabc-mini-recording-first-adjust');
+ var firstEarlier=el('button','','− 0,05 s'),firstLater=el('button','','+ 0,05 s');
+ firstEarlier.type=firstLater.type='button';
+ firstEarlier.title='Flyt første slag 0,05 sekund tidligere';
+ firstLater.title='Flyt første slag 0,05 sekund senere';
+ firstEarlier.setAttribute('aria-label',firstEarlier.title);
+ firstLater.setAttribute('aria-label',firstLater.title);
+ firstAdjust.appendChild(firstEarlier);firstAdjust.appendChild(firstLater);
+ firstLine.appendChild(firstNote);firstLine.appendChild(firstAdjust);
+ firstAdjust.hidden=true;
  var actionRow=el('div','huwabc-mini-recording-align-row');
  var undo=el('button','huwabc-mini-recording-undo','↶ Fortryd');undo.type='button';undo.disabled=true;
  var save=el('button','huwabc-mini-recording-save','Gem synk');save.type='button';save.disabled=true;
@@ -265,7 +279,8 @@ function mount(host,options){
  var tapRow=el('div','huwabc-mini-recording-tap-row');
  tapRow.appendChild(tap);tapRow.appendChild(offbeat);
  controls.appendChild(summary);controls.appendChild(instruction);controls.appendChild(modeRow);controls.appendChild(chooseLabel);
- controls.appendChild(tapRow);controls.appendChild(nextLine);controls.appendChild(actionRow);controls.appendChild(history);root.appendChild(controls);
+ controls.appendChild(tapRow);controls.appendChild(nextLine);
+ controls.appendChild(firstLine);controls.appendChild(actionRow);controls.appendChild(history);root.appendChild(controls);
  taps.setMode('hybrid');
  function renderBarSelect(){
   var all=taps.getOrder(),current=taps.current(),next=taps.nextDownbeat(),visits={};choose.textContent='';
@@ -289,7 +304,20 @@ function mount(host,options){
    'Klar til T i takt '+(next?next.measure:'1')+'.';
   undo.disabled=!taps.historyLength();
  }
+ function findFirstCue(){
+  return markersForTake(selectedTake).find(function(m){return m.visit===0&&m.measure===1&&(!m.beat||m.beat===1);})||null;
+ }
+ function renderFirstCue(){
+  var first=findFirstCue();
+  firstAdjust.hidden=!first;
+  firstNote.textContent=first?'Takt 1 · slag 1: '+first.time.toFixed(2).replace('.',',')+
+   ' s · finjustér ved behov':
+   'Start MP3 fra begyndelsen: takt 1, slag 1 sættes automatisk.';
+  firstEarlier.disabled=!first||first.time<0.05;
+  firstLater.disabled=!first||first.time>=10;
+ }
  function renderMarks(){
+  renderFirstCue();
   marksList.textContent='';historyTitle.textContent='Markeringer · '+markersForTake(selectedTake).length;
   markersForTake(selectedTake).forEach(function(m){
    var index=markers.indexOf(m);
@@ -318,14 +346,55 @@ function mount(host,options){
       'Der mangler en ny takt, eller trykket kom for tæt på det forrige.';
    return false;
   }
-  markers=markers.filter(function(m){return Math.abs(m.time-hit.time)>0.09;});
   if(currentTake())hit.take=currentTake().id;
+  // Retapping a downbeat replaces the old beat-1 anchor of the same
+  // performance visit, including the automatically inserted first mark.
+  markers=markers.filter(function(m){
+   if(Math.abs(m.time-hit.time)<0.09)return false;
+   return !(m.visit===hit.visit&&m.measure===hit.measure&&
+     (m.beat||1)===(hit.beat||1)&&(m.take||0)===(hit.take||0));
+  });
   markers.push(hit);markers=cues(JSON.stringify(markers));
   save.disabled=false;renderBarSelect();renderMarks();update();
   if(options.onSyncChanged)options.onSyncChanged(markers);
   status.textContent='Takt '+hit.measure+(hit.beat?' · slag '+hit.beat:'')+' markeret ved '+stamp(hit.time)+'.';
   return true;
  }
+ function autoFirstCue(){
+  // Only a new, explicitly opened alignment session gets an automatic cue.
+  // Never alter existing saved work, seeking in the middle, or normal playback.
+  if(!shown||!controls.open||!root.isConnected||markersForTake(selectedTake).length||
+     taps.historyLength())return false;
+  var first=taps.nextDownbeat();
+  if(!first||first.visit!==0||first.measure!==1)return false;
+  var origin=currentTake()?currentTake().start:0;
+  var now=Number(audio.currentTime)||0;
+  if(now<origin-0.05||now>origin+0.3)return false;
+  var anchor=Math.round((origin+details.firstBeat)*100)/100;
+  var hit=taps.markDownbeat(anchor);
+  if(!hit)return false;
+  if(currentTake())hit.take=currentTake().id;
+  markers.push(hit);markers=cues(JSON.stringify(markers));
+  save.disabled=false;renderBarSelect();renderMarks();update();
+  if(options.onSyncChanged)options.onSyncChanged(markers);
+  status.textContent='Takt 1, slag 1 sat automatisk ved '+hit.time.toFixed(2).replace('.',',')+
+    ' s. Brug Y på slag 2, 3 og 4 og T ved næste taktstart.';
+  return true;
+ }
+ function nudgeFirst(delta){
+  var first=findFirstCue();
+  if(!first)return false;
+  var next=markersForTake(selectedTake).find(function(m){return m.time>first.time&&m!==first;});
+  var time=Math.round((first.time+delta)*100)/100;
+  if(time<0||time>10||next&&time>next.time-0.12)return false;
+  first.time=time;markers=cues(JSON.stringify(markers));
+  save.disabled=false;renderMarks();update();
+  if(options.onSyncChanged)options.onSyncChanged(markers);
+  status.textContent='Første taktslag flyttet til '+time.toFixed(2).replace('.',',')+' s.';
+  return true;
+ }
+ firstEarlier.addEventListener('click',function(){nudgeFirst(-0.05);});
+ firstLater.addEventListener('click',function(){nudgeFirst(0.05);});
  function resetTapper(){
   var b=Number(beatsSelect.value)||4;
   taps=Tapper.session(performanceOrder(),Math.max(measureCount(),1),b);
@@ -400,7 +469,11 @@ function mount(host,options){
  // Window capture still precedes the document's other musical shortcuts.
  var keyHost=doc.defaultView||doc;
  keyHost.addEventListener('keydown',keyboardTap,true);
- function onPlay(){if(options.onPlay)options.onPlay();if(options.onState)options.onState(true);}
+ function onPlay(){
+  autoFirstCue();
+  if(options.onPlay)options.onPlay();
+  if(options.onState)options.onState(true);
+ }
  function onPause(){if(options.onState)options.onState(false);}
  audio.addEventListener('timeupdate',update);
  audio.addEventListener('seeked',update);
@@ -438,6 +511,7 @@ function mount(host,options){
   selectTake:switchTake,
   isAligning:function(){return shown&&controls.open;},
   isKeyboardTapActive:visiblyArmed,
+  autoFirstCue:autoFirstCue,
   tapMeasure:function(measure){if(!shown||!controls.open)return false;return addTap(measure,'downbeat');},
   seekToMeasure:seekToMeasure,
   destroy:function(){if(closed)return;shown=false;claimAlignment();closed=true;keyHost.removeEventListener('keydown',keyboardTap,true);stop();host.textContent='';},
