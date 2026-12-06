@@ -516,6 +516,7 @@ Book.prototype.mountScore=function(scoreHost,sourceTitle,agreement,row,audioOnly
   var chordDisplay=songMode==="lyrics"||songMode==="chords";
   var tree={type:"huwiki-abc",attributes:{tiddler:{type:"string",value:sourceTitle},view:{type:"string",value:chordDisplay?"chords":"full"},embedded:{type:"string",value:"yes"},audio:{type:"string",value:"all"},"show-title":{type:"string",value:"no"}}};
   this._score=new Score(tree,{wiki:wiki,parentWidget:this,document:doc});
+  this._score._songView=songMode;
   if(!audioOnly)this.connectReadingPages(this._score);
   this._score._instrumentView=this._instrumentView;
   this._score._repertoireTransport=this._toolbar;
