@@ -336,7 +336,12 @@ function mount(host,options){
      // actual performance visit at the playhead before adding a new cue,
      // instead of accidentally appending to the end of the last session.
      var cursor=cursorAtTime(markersForTake(selectedTake),now,taps.getOrder(),taps.getBeats(),false);
-     if(cursor&&Number.isInteger(cursor.visit))taps.selectVisit(cursor.visit);
+     // Only reposition a restored tapper that is still parked many
+     // repeats after the audio playhead. During a live T/Y session the
+     // tapper already knows the NEXT bar; resetting it would overwrite
+     // the previous T instead of appending the next downbeat.
+     if(cursor&&Number.isInteger(cursor.visit)&&taps.getVisit()>cursor.visit+1)
+      taps.selectVisit(Math.min(taps.getOrder().length-1,cursor.visit+(cursor.beat>1?1:0)));
      addTap(null,'downbeat',{line:lineIndex,word:wordIndex});
      return;
     }
