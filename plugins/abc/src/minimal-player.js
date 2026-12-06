@@ -45,6 +45,18 @@ exports.mount=function(host,options){
  // the engraving and match visible events to that same performed time.
  var audioVisual=null,scoreProjection=null,viewTimeline=null,lastSoundEvent=null;
  var viewport=null,chordOverview=null,miniMixer=null,mixerButton=null,preparing=false;
+ // The standard TiddlyWiki ⋯ menu writes only an ephemeral view preference.
+ // Switching views never edits the song or interrupts recording playback.
+ var songViewTitle='$:/state/huwabc/song-view/'+(options.mixerTitle||fields.title||'');
+ function selectedSongView(){
+  var value=options.wiki&&options.wiki.getTiddlerText&&options.wiki.getTiddlerText(songViewTitle,'');
+  return value==='chords'?'chords':'lyrics';
+ }
+ function songViewChanged(changes){
+  if(changes&&changes[songViewTitle]&&chordOverview&&chordOverview.setView)
+   chordOverview.setView(selectedSongView());
+ }
+ if(options.wiki&&options.wiki.addEventListener)options.wiki.addEventListener('change',songViewChanged);
  var showOverview=!!(options.followChordsOnly&&fields['abc-chords-overview']==='yes');
  var drone=options.audio===false?null:Accompaniment.createDrone(function(){return config;},function(){return source;});
  function make(tag,cls,text){var node=doc.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
@@ -389,7 +401,7 @@ exports.mount=function(host,options){
     // A score tiddler may contain stale or separate draft lyrics.
     'repertoire-audio-lyrics':JSON.stringify(recordingState.lyrics)
    });
-   chordOverview=ChordOverview.mount(paper,{ABC:ABC,source:displayed,fields:overviewFields,barsPerLine:fields['abc-bars-per-line'],
+   chordOverview=ChordOverview.mount(paper,{ABC:ABC,source:displayed,fields:overviewFields,barsPerLine:fields['abc-bars-per-line'],viewMode:selectedSongView(),
     onWordTap:function(line,word){
      var mixer=ensureMiniMixer();if(!mixer)return false;
      if(!mixer.isVisible())mixer.show();
@@ -464,6 +476,7 @@ exports.mount=function(host,options){
   }};
  function destroy(){
   if(closed)return;if(pager)pager.destroy();closed=true;
+  if(options.wiki&&options.wiki.removeEventListener)options.wiki.removeEventListener('change',songViewChanged);
   if(stopInstrumentObserver)stopInstrumentObserver();
   if(miniMixer){miniMixer.destroy();miniMixer=null;}
   if(detachObserver)detachObserver.disconnect();if(locale)locale.destroy();if(controlsLocale)controlsLocale.destroy();
