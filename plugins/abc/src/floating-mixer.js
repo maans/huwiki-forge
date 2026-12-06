@@ -295,9 +295,9 @@ module-type: library
       if (!canDock || !dock.isConnected) return false;
       var state = wiki && wiki.getTiddlerText && wiki.getTiddlerText('$:/state/sidebar','yes');
       if (/^(?:no|hide|hidden|closed)$/i.test(String(state))) return false;
-      // Responsive TiddlyWiki keeps sidebar DOM even when it is below the
-      // story or scrolled out of sight. Dock presence is not visible space.
-      if(doc.querySelector('.tc-show-sidebar-btn'))return false;
+      // Themes can leave the hidden "show sidebar" button in the DOM
+      // while the actual sidebar is visible. Check sidebar geometry/CSS,
+      // not merely the existence of that button.
       var target=dockHeader||sidebar,rect=target.getBoundingClientRect();
       var style=win.getComputedStyle(target);
       return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0&&
@@ -376,8 +376,10 @@ module-type: library
     }
     function revealDocked(anchor) {
       if(closed||!visibleRequested||floating)return;
-      var r=panel.getBoundingClientRect();
-      if(!sidebarVisible()||r.width<=0||r.height<=0||r.left<0||r.top<0||r.right>win.innerWidth||r.bottom>win.innerHeight){
+      // A tall mixer may extend past the viewport *inside* the sidebar;
+      // the dock is scrollable and must not undock over the notation.
+      // Only a genuinely hidden/sidebar-offscreen state requires fallback.
+      if(!sidebarVisible()){
         if(anchor)positionFromAnchor(anchor);else positionFromSidebar();
         layout(true);clamp();
       }
