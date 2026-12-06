@@ -239,7 +239,7 @@ function mount(host,options){
  var controls=el('details','huwabc-mini-recording-align');
  var summary=el('summary','', 'Synkronisér ved at tappe');
  var instruction=el('p','',
-  'Afspil MP3. Tryk T på første slag i hver takt. For større præcision tryk Y på slag 2, 3 og 4. Du kan også klikke direkte på en takt i nodearket for at sætte T dér.');
+  'Start MP3 fra 0:00: slag 1 i takt 1 markeres automatisk. Tryk derefter Y på slag 2, 3 og 4, og T på første slag i næste takt. Du kan også markere en bestemt takt ved at klikke på nodearket.');
  var modeRow=el('div','huwabc-mini-recording-align-row');
  var beatsLabel=el('label','huwabc-mini-recording-beats-label','Slag pr. takt');
  var beatsSelect=el('select','huwabc-mini-recording-beats');
