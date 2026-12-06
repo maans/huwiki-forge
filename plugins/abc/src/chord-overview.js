@@ -110,8 +110,27 @@ function mount(paper,opts){
  // A transcript belongs in one full-width lyric view, never repeated in bars.
  // Even a legacy chord-format song must not hide the recording's lyrics.
  var showAsLyrics=lyricRows.length>0;
+ var singer=null,rhythmContainer=null,viewControls=null,viewMode=showAsLyrics?'lyrics':'chords';
+ if(showAsLyrics){
+  // Let musicians switch views without editing or copying the transcript.
+  viewControls=node('div','huwabc-song-view-controls');
+  var lyricButton=node('button','huwabc-song-view-button','Sangtekst + akkorder');
+  var chartButton=node('button','huwabc-song-view-button','Akkordoverblik');
+  lyricButton.type='button';chartButton.type='button';
+  viewControls.appendChild(lyricButton);viewControls.appendChild(chartButton);
+  root.appendChild(viewControls);
+  function chooseView(next){
+   viewMode=next==='chords'?'chords':'lyrics';
+   if(singer)singer.style.display=viewMode==='lyrics'?'':'none';
+   if(rhythmContainer)rhythmContainer.open=viewMode==='chords';
+   lyricButton.setAttribute('aria-pressed',String(viewMode==='lyrics'));
+   chartButton.setAttribute('aria-pressed',String(viewMode==='chords'));
+  }
+  lyricButton.addEventListener('click',function(){chooseView('lyrics');});
+  chartButton.addEventListener('click',function(){chooseView('chords');});
+ }
  if(lyricRows.length){
-  var singer=node('section','huwabc-chord-overview-text huwabc-song-lyrics');
+  singer=node('section','huwabc-chord-overview-text huwabc-song-lyrics');
   singer.setAttribute('aria-label','Sangtekst med akkorder over ord');
   singer.appendChild(node('div','huwabc-song-lyrics-label','Sangtekst · optagelse'));
   var lyricList=node('div','huwabc-chord-overview-text-lines huwabc-song-lyrics-lines');
@@ -154,10 +173,11 @@ function mount(paper,opts){
   repaintWords(wordAnchors);
   singer.appendChild(lyricList);root.appendChild(singer);
  }
- var rhythmContainer=showAsLyrics?node('details','huwabc-chord-overview-rhythm'):root;
+ rhythmContainer=showAsLyrics?node('details','huwabc-chord-overview-rhythm'):root;
  if(showAsLyrics){
   rhythmContainer.appendChild(node('summary','huwabc-chord-overview-rhythm-title','Taktark · akkorder og slag'));
   root.appendChild(rhythmContainer);
+  chooseView('lyrics');
  }
  model.rows.forEach(function(row,i){
   var section=node('section','huwabc-chord-overview-row');
