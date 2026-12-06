@@ -193,6 +193,10 @@ module-type: library
       onTime:recordingTime,
       onSyncChanged:function(){lastRecordingScoreBar=null;updateSyncBadge();},
       onAlignmentChanged:function(){updateSyncBadge();},
+      // The sync-start button controls the complete workflow: start from
+      // zero, then expose the score immediately instead of making the
+      // musician waste the intro reopening/collapsing controls.
+      onSyncStart:function(){setCollapsed(true);},
       onState:function(playing){updatePlayback(playing,true);},
       onPlay:function(){if((currentlyPlaying||currentlyPreparing)&&options.onStopPlayback)options.onStopPlayback();}
     }):MiniYoutube.mount(youtubeList,{wiki:wiki,title:musicTitle,
