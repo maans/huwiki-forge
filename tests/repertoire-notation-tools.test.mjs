@@ -58,7 +58,8 @@ test('Repertoire ABC ⋯ menu offers three presentation modes for a recorded son
  const stored=new Map(),wiki={getTiddler:title=>title==='Ring Them Bells'?{fields}:stored.get(title),
   getTiddlerText:(_title,fallback)=>fallback,addTiddler(t){stored.set(t.fields.title,t);}};
  const module={};
- runInNewContext(readFileSync(new URL('../plugins/repertoire/src/book-widget.js',import.meta.url),'utf8'),{exports:module,require:name=>{
+ class Tiddler{constructor(fields){this.fields=fields;}}
+ runInNewContext(readFileSync(new URL('../plugins/repertoire/src/book-widget.js',import.meta.url),'utf8'),{$tw:{Tiddler},exports:module,require:name=>{
   if(name.endsWith('/popup-behavior.js'))return popupBehavior;
   if(name.endsWith('/model.js'))return model;
   if(name.endsWith('/instrument-view.js'))return {mount:()=>({destroy(){}})};
