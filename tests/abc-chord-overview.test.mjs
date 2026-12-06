@@ -183,10 +183,18 @@ test("singer-songwriter sheet puts chords over words and shows a compact slash c
  }});
  const doc=svgDocument(),paper=doc.createElement("section");doc.body.appendChild(paper);
  const fields={"repertoire-sheet-format":"lyrics","repertoire-audio-lyrics":JSON.stringify(songLines)};
- const result=module.mount(paper,{ABC:{},source:'X:1\nK:G\n"G"z4 | "D"z4 |',fields,barsPerLine:4});
+ let wordTap=null;
+ const result=module.mount(paper,{ABC:{},source:'X:1\nK:G\n"G"z4 | "D"z4 |',fields,barsPerLine:4,
+  onWordTap:(line,word)=>{wordTap=[line,word];}});
  assert.equal(paper.querySelectorAll(".huwabc-song-lyrics-line").length,1);
  assert.deepEqual(Array.from(paper.querySelectorAll(".huwabc-song-chord"),n=>n.textContent),["G","D"]);
  assert.equal(paper.querySelectorAll(".huwabc-song-chord--estimated").length,1);
+ const words=paper.querySelectorAll(".huwabc-song-word");
+ assert.equal(words.length,4);
+ words[2].click();
+ assert.deepEqual(wordTap,[0,2],"tapping word in the large score must reach mixer callback");
+ assert.equal(words[2].getAttribute("role"),"button");
+
  assert.ok(paper.querySelector(".huwabc-chord-overview-rhythm"));
  assert.equal(paper.querySelectorAll(".huwabc-chord-overview-pulse").length,2);
  assert.equal(paper.querySelectorAll(".huwabc-chord-overview-pulse .huwabc-chord-overview-slash").length,8);
