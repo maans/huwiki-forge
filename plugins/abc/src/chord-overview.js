@@ -107,11 +107,13 @@ function mount(paper,opts){
  // Chords appear above actual words; the slash-bar chart remains available
  // without placing prose inside its chord cells.
  var lyricRows=model.transcription.lines||[],wordAnchors=model.transcription.wordAnchors||[],repaintWords=null;
- var showAsLyrics=!!(opts.fields&&opts.fields['repertoire-sheet-format']==='lyrics'&&lyricRows.length);
+ // A transcript belongs in one full-width lyric view, never repeated in bars.
+ // Even a legacy chord-format song must not hide the recording's lyrics.
+ var showAsLyrics=lyricRows.length>0;
  if(lyricRows.length){
   var singer=node('section','huwabc-chord-overview-text huwabc-song-lyrics');
   singer.setAttribute('aria-label','Sangtekst med akkorder over ord');
-  singer.appendChild(node('div','huwabc-song-lyrics-label','Sangtekst · kladde'));
+  singer.appendChild(node('div','huwabc-song-lyrics-label','Sangtekst · optagelse'));
   var lyricList=node('div','huwabc-chord-overview-text-lines huwabc-song-lyrics-lines');
   var chordByBar={};(model.chart.measures||[]).forEach(function(bar){
    if(bar.chords&&bar.chords.length)chordByBar[bar.number]=bar.chords[0].name;
@@ -168,15 +170,9 @@ function mount(paper,opts){
   if(row.startRepeat)line.appendChild(node('span','huwabc-chord-overview-repeat huwabc-chord-overview-repeat-start','|:'));
   var bars=node('div','huwabc-chord-overview-bars');
   bars.style.setProperty('--huwabc-bar-count',String(row.bars.length));
-  var rowLyrics=[];
   row.bars.forEach(function(bar){
    var cell=node('div','huwabc-chord-overview-bar');cell.setAttribute('data-bar',String(bar.number));
    if(bar.ending)cell.appendChild(node('span','huwabc-chord-overview-volta',bar.ending+'.'));
-   // Keep the entire lyric phrase in a separate full-width lane below
-   // the bar row. Never insert large text into a narrow chord box.
-   if(!showAsLyrics)bar.lyrics.forEach(function(text){
-    if(!rowLyrics.some(function(x){return x.text===text;}))rowLyrics.push({bar:bar.number,text:text});
-   });
    var chords=node('div','huwabc-chord-overview-chords');
    chords.style.setProperty('--huwabc-chord-count',String(Math.max(1,bar.chords.length)));
    bar.chords.forEach(function(chord){
@@ -199,14 +195,6 @@ function mount(paper,opts){
   line.appendChild(bars);
   if(row.endRepeat)line.appendChild(node('span','huwabc-chord-overview-repeat huwabc-chord-overview-repeat-end',':|'));
   section.appendChild(line);
-  if(rowLyrics.length){
-   var lane=node('div','huwabc-chord-overview-lyric-lane');
-   rowLyrics.forEach(function(item){
-    var p=node('p','huwabc-chord-overview-lyricline',item.text);
-    p.setAttribute('data-lyric-bar',String(item.bar));lane.appendChild(p);
-   });
-   section.appendChild(lane);
-  }
   rhythmContainer.appendChild(section);
  });
  paper.appendChild(root);
