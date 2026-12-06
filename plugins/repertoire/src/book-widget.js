@@ -837,8 +837,13 @@ Book.prototype.draw=function(){
  if(selected==='youtube'&&!notation.missing){
   this._performance.element.hidden=true;
   this._video=require('$:/plugins/huwiki/repertoire/youtube-video.js').mount(stage,{video:notation.video,title:shortName(wiki,this.activeItem)});
- }else if(notation.missing&&notation.role){
-  stage.appendChild(el(doc,"p","huwrep-muted huwrep-book-source-unavailable",(model.viewLabels[notation.role]||"Denne nodevisning")+" findes endnu ikke til dette nummer. Vælg en af nummerets tilgængelige visninger ovenfor."));
+ }else if(notation.missing||!notation.abc&&!notation.pdf&&selected!=="youtube"){
+  stage.appendChild(el(doc,"p","huwrep-muted huwrep-book-source-unavailable","Der er endnu ikke et færdigt nodeark til dette nummer."));
+  // A lyric-only repertoire item must still be readable from its nodebook.
+  var draftLink=btn(doc,"Åbn sangens tekst og arbejdsudgave",function(){
+   self.leave(source&&source.fields&&source.fields.title||name(wiki,self.activeItem));
+  },"huwrep-song-draft-link");
+  stage.appendChild(draftLink);
  }else if(selected==="pdf"&&notation.pdf){
   var pdfHost=el(doc,"section","huwrep-book-pdf");stage.appendChild(pdfHost);
   var PDF=require("$:/plugins/huwiki/repertoire/pdf-score.js");
