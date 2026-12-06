@@ -63,6 +63,10 @@ module-type: library
     if(!dock||!dock.isConnected)return false;
     var state=wiki&&wiki.getTiddlerText&&wiki.getTiddlerText('$:/state/sidebar','yes');
     if(/^(?:no|hide|hidden|closed)$/i.test(String(state)))return false;
+    // On iPad/narrow layouts TiddlyWiki keeps an offscreen sidebar in the
+    // DOM and displays the "show sidebar" button instead. Do not autostart
+    // a floating mixer just because that hidden DOM container has dimensions.
+    if(doc.querySelector('.tc-show-sidebar-btn'))return false;
     var target=header||sidebar,rect=target.getBoundingClientRect();
     var win=doc.defaultView,style=win&&win.getComputedStyle?win.getComputedStyle(target):null;
     return !!style&&style.display!=='none'&&style.visibility!=='hidden'&&
