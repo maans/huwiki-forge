@@ -7,6 +7,7 @@ on:
       - 'scripts/build-abc-ui.mjs'
       - 'plugins/abc/src/popup-behavior.js'
       - 'tests/abc-mini-youtube.test.mjs'
+      - 'tests/abc-mini-recording.test.mjs'
       - 'tests/abc-playback-feedback.test.mjs'
       - 'tests/repertoire-mixed-notation.test.mjs'
       - 'tests/repertoire-notation-tools.test.mjs'
@@ -42,7 +43,7 @@ jobs:
           node scripts/build-forge-plugin-library.mjs
       - name: Verify mixer lifecycle, playback, source choices and publication
         run: |
-          node --test tests/abc-score-parts.test.mjs tests/abc-staff-groups.test.mjs tests/abc-ensemble-groups.test.mjs tests/repertoire-notation-tools.test.mjs tests/abc-mixer-shortcuts.test.mjs tests/print-output-actions.test.mjs tests/abc-tab-collision.test.mjs tests/abc-rhythm-head-audio.test.mjs tests/abc-mini-youtube.test.mjs tests/abc-mini-mixer-title.test.mjs tests/abc-reader-mode.test.mjs tests/abc-playback-feedback.test.mjs tests/repertoire-mixed-notation.test.mjs tests/repertoire-youtube.test.mjs tests/repertoire-source-roles.test.mjs tests/repertoire-mixed-publication.test.mjs
+          node --test tests/abc-score-parts.test.mjs tests/abc-staff-groups.test.mjs tests/abc-ensemble-groups.test.mjs tests/repertoire-notation-tools.test.mjs tests/abc-mixer-shortcuts.test.mjs tests/print-output-actions.test.mjs tests/abc-tab-collision.test.mjs tests/abc-rhythm-head-audio.test.mjs tests/abc-mini-youtube.test.mjs tests/abc-mini-recording.test.mjs tests/abc-mini-mixer-title.test.mjs tests/abc-reader-mode.test.mjs tests/abc-playback-feedback.test.mjs tests/repertoire-mixed-notation.test.mjs tests/repertoire-youtube.test.mjs tests/repertoire-source-roles.test.mjs tests/repertoire-mixed-publication.test.mjs
           node scripts/build-abc-ui.mjs --check
           node scripts/build-repertoire-plugin.mjs --check
           node scripts/build-print-article.mjs --check
@@ -55,17 +56,30 @@ jobs:
               subprocess.run([sys.executable, 'scripts/update_abc_plugin.py', '--title', f'$:/plugins/huwiki/{name}', '--plugin', f'plugins/{name}/dist/plugin.json', *map(str, files)], check=True)
           PY
           git diff --check
-      - name: Publish versioned packages, registry and existing wikis
+      - name: Publish versioned packages and existing wikis without a stale rebase
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- plugins/abc/dist/plugin.json plugins/repertoire/dist/plugin.json plugins/print-article/dist/plugin.json library/plugins/registry.json index.html 'editions/**/index.html'
-          if ! git diff --cached --quiet; then
+          for attempt in 1 2 3 4 5; do
+            # Reapply generated changes to the CURRENT main. Large single-file
+            # TiddlyWikis are also published by other workflows, so rebasing an
+            # earlier generated HTML blob causes unresolvable content conflicts.
+            git fetch origin main
+            git reset --hard origin/main
+            node scripts/build-abc-ui.mjs
+            node scripts/build-repertoire-plugin.mjs
+            node scripts/build-print-article.mjs
+            node scripts/build-forge-plugin-library.mjs
+            python3 - <<'PY'
+          import pathlib, subprocess, sys
+          files = [pathlib.Path('index.html'), *sorted(pathlib.Path('editions').rglob('index.html'))]
+          for name in ('abc', 'repertoire', 'print-article'):
+              subprocess.run([sys.executable, 'scripts/update_abc_plugin.py', '--title', f'$:/plugins/huwiki/{name}', '--plugin', f'plugins/{name}/dist/plugin.json', *map(str, files)], check=True)
+          PY
+            git diff --check
+            git add -- plugins/abc/dist/plugin.json plugins/repertoire/dist/plugin.json plugins/print-article/dist/plugin.json library/plugins/registry.json index.html 'editions/**/index.html'
+            if git diff --cached --quiet; then exit 0; fi
             git commit -m "build(music): publish shared ABC and Repertoire packages in all existing wikis"
-            for attempt in 1 2 3 4; do
-              git fetch origin main
-              git rebase origin/main
-              if git push origin HEAD:main; then exit 0; fi
-            done
-            exit 1
-          fi
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
