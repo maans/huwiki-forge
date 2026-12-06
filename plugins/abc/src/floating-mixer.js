@@ -87,20 +87,41 @@ module-type: library
     var recordingInfo=typeof MiniRecording.recording==='function'?MiniRecording.recording(wiki,musicTitle):null;
     var hasRecording=!!(recordingInfo&&recordingInfo.src),mediaTab=hasRecording?'recording':'youtube';
     var lastRecordingScoreBar=null;
-    function recordingTime(seconds,measure){
+    function recordingTime(seconds,measure,cursor){
       if(!hasRecording)return;
       var scoreRoot=options.host.closest&&options.host.closest('.huwabc-score,.huwrep-book')||options.host;
-      if(lastRecordingScoreBar!==measure){
-        if(scoreRoot&&scoreRoot.querySelectorAll){
-          Array.prototype.forEach.call(scoreRoot.querySelectorAll('.huwabc-chord-overview-bar.huwabc-recording-follow'),function(e){e.classList.remove('huwabc-recording-follow');});
-          if(measure!==null)Array.prototype.forEach.call(scoreRoot.querySelectorAll('.huwabc-chord-overview-bar[data-bar="'+measure+'"]'),function(e){e.classList.add('huwabc-recording-follow');});
-        }
-        lastRecordingScoreBar=measure;
+      function clear(root,selector){
+        if(!root||!root.querySelectorAll)return;
+        Array.prototype.forEach.call(root.querySelectorAll(selector),function(cell){
+          cell.classList.remove('huwabc-recording-follow','huwabc-recording-estimated');
+          cell.style.removeProperty('--huwabc-playhead');
+          var chip=cell.querySelector('.huwabc-recording-beat-cursor');
+          if(chip)chip.remove();
+        });
       }
-      Array.prototype.forEach.call(chordList.querySelectorAll('.huwabc-mini-mixer-chordbar.huwabc-recording-follow'),function(e){e.classList.remove('huwabc-recording-follow');});
+      function follow(cell){
+        if(!cell)return;
+        cell.classList.add('huwabc-recording-follow');
+        if(!cursor)return;
+        cell.classList.toggle('huwabc-recording-estimated',!!cursor.estimated);
+        cell.style.setProperty('--huwabc-playhead',String(cursor.progress));
+        var chip=cell.querySelector('.huwabc-recording-beat-cursor');
+        if(!chip){
+          chip=node('span','huwabc-recording-beat-cursor');
+          chip.setAttribute('aria-hidden','true');
+          cell.appendChild(chip);
+        }
+        chip.textContent=String(cursor.beat)+'/'+String(cursor.beats)+(cursor.occurrence>1?' · '+cursor.occurrence+'. gang':'');
+        chip.title='Takt '+measure+' · slag '+cursor.beat+' af '+cursor.beats+
+          (cursor.estimated?' · beregnet':' · markeret');
+      }
+      clear(scoreRoot,'.huwabc-chord-overview-bar.huwabc-recording-follow');
+      clear(chordList,'.huwabc-mini-mixer-chordbar.huwabc-recording-follow');
+      lastRecordingScoreBar=measure;
       if(measure===null)return;
-      var chordRow=chordList.querySelector('.huwabc-mini-mixer-chordbar[data-bar="'+measure+'"]');
-      if(chordRow)chordRow.classList.add('huwabc-recording-follow');
+      if(scoreRoot&&scoreRoot.querySelectorAll)Array.prototype.forEach.call(
+        scoreRoot.querySelectorAll('.huwabc-chord-overview-bar[data-bar="'+measure+'"]'),follow);
+      follow(chordList.querySelector('.huwabc-mini-mixer-chordbar[data-bar="'+measure+'"]'));
       var target=chart.measures.find(function(bar){return bar.number===measure;});
       if(target&&target.chords&&target.chords[0])updateEvent({musicalTime:target.chords[0].time+0.00001});
     }
