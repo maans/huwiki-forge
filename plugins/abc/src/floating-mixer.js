@@ -131,6 +131,9 @@ module-type: library
     panel.setAttribute('aria-label',word('Minimixer','Mini mixer'));
     var header = node('div','huwabc-mini-mixer-header');
     var title = node('button','huwabc-mini-mixer-title',caption);title.type='button';
+    var syncBadge=node('span','huwabc-mini-mixer-sync-badge','');
+    syncBadge.hidden=true;
+    syncBadge.setAttribute('aria-live','polite');
     title.title=word('Fold mixer sammen eller ud','Collapse or expand mixer');
     title.setAttribute('aria-label',caption+' · '+title.title);
     var count = node('span','huwabc-mini-mixer-count');
@@ -141,7 +144,7 @@ module-type: library
     var toggleDock = node('button','huwabc-mini-mixer-detach');toggleDock.type = 'button';
     var close = node('button','huwabc-mini-mixer-close','×');close.type = 'button';
     close.title = word('Skjul mixeren','Close mixer');close.setAttribute('aria-label',close.title);
-    header.appendChild(title);header.appendChild(count);header.appendChild(tools);
+    header.appendChild(title);header.appendChild(count);header.appendChild(syncBadge);header.appendChild(tools);
     tools.appendChild(play);tools.appendChild(toggleDock);tools.appendChild(close);panel.appendChild(header);
     var content=node('div','huwabc-mini-mixer-content');panel.appendChild(content);
     var tabbar = node('div','huwabc-mini-mixer-tabs');tabbar.setAttribute('role','tablist');
@@ -188,7 +191,8 @@ module-type: library
         return [];
       },
       onTime:recordingTime,
-      onSyncChanged:function(){lastRecordingScoreBar=null;},
+      onSyncChanged:function(){lastRecordingScoreBar=null;updateSyncBadge();},
+      onAlignmentChanged:function(){updateSyncBadge();},
       onState:function(playing){updatePlayback(playing,true);},
       onPlay:function(){if((currentlyPlaying||currentlyPreparing)&&options.onStopPlayback)options.onStopPlayback();}
     }):MiniYoutube.mount(youtubeList,{wiki:wiki,title:musicTitle,
@@ -256,13 +260,21 @@ module-type: library
     play.addEventListener('click',function(e){e.stopPropagation();togglePlayback();});
     updatePlayback(options.getPlaying&&options.getPlaying());
     updatePreparing(options.getPreparing&&options.getPreparing());
+    function updateSyncBadge(){
+      var armed=!!(hasRecording&&youtube&&youtube.isAligning&&youtube.isAligning());
+      syncBadge.hidden=!(armed&&collapsed&&visibleRequested&&!closed);
+      if(!syncBadge.hidden){
+       syncBadge.textContent='T/Y aktiv · '+(youtube.cues?youtube.cues().length:0);
+       syncBadge.title='T og Y registreres, mens mixeren er foldet sammen. Fold ud for at gemme HTML-filen.';
+      }
+    }
     function setCollapsed(value){
       if(value)closeSoundPicker(false);
       collapsed=!!value;content.hidden=collapsed;count.hidden=collapsed;
       panel.classList.toggle('huwabc-mini-mixer--collapsed',collapsed);
       title.setAttribute('aria-expanded',String(!collapsed));
       title.title=word(collapsed?'Fold mixer ud':'Fold mixer sammen',collapsed?'Expand mixer':'Collapse mixer');
-      syncYoutube();
+      syncYoutube();updateSyncBadge();
       if(floating)clamp();saveState();
     }
     title.addEventListener('click',function(e){
@@ -286,7 +298,7 @@ module-type: library
     function isVisible() { return !closed && visibleRequested && (floating || sidebarVisible()); }
     function syncVisibility() {
       panel.hidden = !isVisible();
-      syncYoutube();
+      syncYoutube();updateSyncBadge();
       if (lastReportedVisible !== !panel.hidden) {
         lastReportedVisible = !panel.hidden;
         if (typeof options.onVisibilityChange === 'function') options.onVisibilityChange(!panel.hidden, floating);
