@@ -466,7 +466,9 @@ exports.mount=function(host,options){
  var stopInstrumentObserver=instrumentView.observe(function(){
   if(alive())update(fields,source,{score:true,projection:scoreProjection});
  });
- var api={element:box,pager:pager,controller:null,visual:null,destroy:destroy,update:update,cue:cueHit,cuePage:cuePage,setScoreView:function(projection){
+ var api={element:box,pager:pager,controller:null,visual:null,destroy:destroy,update:update,cue:cueHit,cuePage:cuePage,
+ setSongView:function(mode){if(!chordOverview||!chordOverview.setView)return false;chordOverview.setView(mode);return true;},
+ setScoreView:function(projection){
   scoreProjection=projection;if(!renderPending)projectScore();
  },refreshScoreView:function(){if(miniMixer&&miniMixer.refreshScoreView)miniMixer.refreshScoreView();},openMixer:function(anchor){if(options.audio===false||closed)return false;ensureMiniMixer().show({anchor:anchor,floating:!!(options.floatingMixer&&options.floatingMixer())});return true;},updateConfig:function(next){
   var previous=Accompaniment.read(fields),fresh=Accompaniment.clean(next),live=Accompaniment.liveConfigChange(previous,fresh);config=fresh;
