@@ -223,15 +223,13 @@ test("singer-songwriter sheet puts chords over words and shows a compact slash c
  result.destroy();
 });
 
-test("ABC song presentation actions are located in the standard tiddler more menu",async()=>{
- const menu=await readFile(path.join(root,"plugins/abc/src/SongViewMenu.tid"),"utf8");
+test("song presentation is selected in the Repertoire player menu",async()=>{
+ const book=await readFile(path.join(root,"plugins/repertoire/src/book-widget.js"),"utf8");
  const player=await readFile(path.join(root,"plugins/abc/src/minimal-player.js"),"utf8");
- assert.match(menu,/tags: \$:\/tags\/ViewToolbar/);
- assert.match(menu,/get\[abc-chords-overview\]match\[yes\]/);
- assert.match(menu,/Sangtekst \+ akkorder/);
- assert.match(menu,/Akkordoverblik/);
- assert.match(menu,/\$:\/state\/huwabc\/song-view\//);
- assert.match(player,/options\.wiki\.addEventListener\('change',songViewChanged\)/);
- assert.match(player,/chordOverview\.setView\(selectedSongView\(\)\)/);
- assert.match(player,/options\.wiki\.removeEventListener\('change',songViewChanged\)/);
+ assert.match(book,/huwrep-book-song-view/);
+ assert.match(book,/Sangtekst \+ akkorder/);
+ assert.match(book,/Akkordoverblik/);
+ assert.match(book,/Noder · ABC/);
+ assert.match(book,/setSongView\(songView.value\)/);
+ assert.match(player,/setSongView:function\(mode\)/);
 });
