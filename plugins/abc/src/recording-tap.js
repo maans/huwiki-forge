@@ -45,8 +45,12 @@ function session(order,count,beats){
  function selectMeasure(value){
   var measure=Math.floor(Number(value));
   if(!Number.isInteger(measure)||measure<1||measure>Math.max(Number(count)||1,largest))return false;
-  var at=sequence.findIndex(function(v,i){return i>=index&&v===measure;});
-  if(at<0){sequence.splice(index,0,measure);at=index;}
+  // Clicking the already playing bar after its T must mean its NEXT
+  // occurrence (or an intentional repetition), never overwrite that bar's
+  // downbeat after Y beats have already been recorded.
+  var next=index+(mode==="hybrid"&&started?1:0);
+  var at=sequence.findIndex(function(v,i){return i>=next&&v===measure;});
+  if(at<0){sequence.splice(next,0,measure);at=next;}
   index=at;beat=1;started=false;last=-Infinity;return true;
  }
  function mark(value){
