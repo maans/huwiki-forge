@@ -299,3 +299,17 @@ button.huwabc-preparing>.huwabc-preparing-label{display:inline!important;white-s
 @media print{
  .huwabc-song-word--current,.huwabc-song-word--estimated{background:transparent!important;box-shadow:none!important;}
 }
+
+
+/* The main lyric sheet is the word-level T/downbeat input, not a read-only preview. */
+.huwabc-song-word[role="button"]{cursor:pointer;touch-action:manipulation;}
+.huwabc-song-word[role="button"]:hover{background:#e5f3e8;border-radius:2px;}
+.huwabc-song-word[role="button"]:focus-visible{
+ outline:2px solid #277f65;outline-offset:3px;border-radius:2px;
+}
+@media print{
+ .huwabc-song-word[role="button"]:hover,
+ .huwabc-song-word[role="button"]:focus-visible{
+  outline:none!important;background:transparent!important;
+ }
+}
