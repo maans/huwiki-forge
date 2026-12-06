@@ -132,6 +132,7 @@ function cursorAtTime(marks,time,order,beats,project){
  var within=val-visit*n;
  return {measure:seq[visit],visit:visit,beat:Math.min(n,Math.floor(within+.000001)+1),
   progress:Math.max(0,Math.min(1,within/n)),estimated:est,
+  occurrence:seq.slice(0,visit+1).filter(function(m){return m===seq[visit];}).length,
   tempo:period&&Math.round(60/period)||null,beats:n};
 }
 function stamp(t){
@@ -218,7 +219,7 @@ function mount(host,options){
   var clock=found<0?null:cursorAtTime(markersForTake(selectedTake),t,taps.getOrder(),taps.getBeats(),shown&&controls.open);
   var bar=clock?clock.measure:found<0?null:measureAtTime(markersForTake(selectedTake),t,taps.getOrder());
   if(found<0&&recordingTakes.length)currentBar.textContent='Pause mellem indspilninger – ingen takter';
-  else if(clock)currentBar.textContent='▶ Takt '+clock.measure+' · slag '+clock.beat+' af '+clock.beats+
+  else if(clock)currentBar.textContent='▶ Takt '+clock.measure+(clock.occurrence>1?' · '+clock.occurrence+'. gennemspilning':'')+' · slag '+clock.beat+' af '+clock.beats+
     (clock.estimated?' · beregnet cursor':' · synkroniseret')+(clock.tempo?' · ca. '+clock.tempo+' BPM':'');
   else currentBar.textContent=bar===null?'Nodefølge: afventer synkpunkter':('Takt '+bar+' · følger '+(currentTake()?currentTake().label:'optagelsen'));
   if(typeof options.onTime==='function')options.onTime(t,bar,clock);
