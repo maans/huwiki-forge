@@ -291,11 +291,11 @@ Book.prototype.applyEntry=function(pager){
 };
 Book.prototype.openMiniMixer=function(anchor){
  if(this._score&&this._score.openMiniMixer)return this._score.openMiniMixer(anchor);
- if(this._videoMixer){this._videoMixer.show({anchor:anchor,floating:true});return;}
+ if(this._videoMixer){this._videoMixer.show({anchor:anchor});return;}
  var source=name(this.wiki,this.activeItem);
  if(this._video){this._video.destroy();this._video=null;}
- this._videoMixer=require("$:/plugins/huwiki/abc/floating-mixer.js").mount({host:this.host,wiki:this.wiki,title:source,source:"",videoOnly:true,initiallyVisible:false,initialFloating:true,onTransportState:function(playing){if(anchor){anchor.textContent=playing?"⏸":"▶";anchor.title=playing?"Pause · YouTube":"Afspil · YouTube";anchor.setAttribute("aria-label",anchor.title);anchor.setAttribute("aria-pressed",String(playing));}}});
- this._videoMixer.show({anchor:anchor,floating:true});
+ this._videoMixer=require("$:/plugins/huwiki/abc/floating-mixer.js").mount({host:this.host,wiki:this.wiki,title:source,source:"",videoOnly:true,initiallyVisible:false,initialFloating:false,onTransportState:function(playing){if(anchor){anchor.textContent=playing?"⏸":"▶";anchor.title=playing?"Pause · YouTube":"Afspil · YouTube";anchor.setAttribute("aria-label",anchor.title);anchor.setAttribute("aria-pressed",String(playing));}}});
+ this._videoMixer.show({anchor:anchor});
 };
 Book.prototype.onSwipeStart=function(event){
  this._swipe=null;
