@@ -76,7 +76,9 @@ try{
    const fields={title,'abc-source':source,'abc-bars-per-line':'4'};
    if(mode==='minimal'){
     const Minimal=$tw.modules.execute('$:/plugins/huwiki/abc/minimal-player.js');
-    h.player=Minimal.mount(host,{ABC,source,fields,wiki:$tw.wiki,audio:true,paged:true,showTitle:true,mixerButton:true,mixerTitle:title,sidebarMixer:sidebar});
+    // Keep this test's explicit floating scenario independent of the new
+    // product default: ordinary songs dock automatically in a visible sidebar.
+    h.player=Minimal.mount(host,{ABC,source,fields,wiki:$tw.wiki,audio:true,paged:true,showTitle:true,mixerButton:true,mixerTitle:title,sidebarMixer:sidebar,floatingMixer:()=>!sidebar});
     h.controller=h.player.controller;h.pager=h.player.pager;
    }else{
     $tw.wiki.addTiddler(new $tw.Tiddler(fields));
@@ -145,8 +147,8 @@ try{
 
  await setup('minimal',true);
  await openMinimalMixer();
- // The production mixer deliberately remembers floating placement across
- // scores. Exercise its real Dock control before checking the docked case.
+ // The sidebar scenario starts docked by default. Keep the Dock action
+ // check as a fallback if a preceding explicit-floating test reuses state.
  if((await state()).floating){
   const dock=page.locator('.huwabc-mini-mixer-detach');
   assert.equal(await dock.textContent(),'I sidepanel','A remembered floating mixer offers its normal Dock action');
