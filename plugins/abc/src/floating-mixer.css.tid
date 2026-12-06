@@ -222,3 +222,18 @@ body:has(.tc-show-sidebar-btn) .huwabc-mini-mixer:not(.huwabc-mini-mixer--floati
  .huwabc-mini-recording-tap-row>button{min-height:56px;font-size:14px}
  .huwabc-recording-beat-cursor{font-size:9px}
 }
+
+/* Collapsed transport retains T/Y recording and makes that state obvious. */
+.huwabc-mini-mixer-sync-badge:not([hidden]){
+ display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+ padding:2px 6px;border:1px solid #5b9980;border-radius:20px;
+ background:#def4e8;color:#17533e;font:700 10px/1.3 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;
+}
+.huwabc-mini-mixer-sync-badge[hidden]{display:none!important}
+.huwabc-mini-mixer--collapsed .huwabc-mini-mixer-title{
+ min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+@media (max-width:380px){
+ .huwabc-mini-mixer--collapsed .huwabc-mini-mixer-sync-badge{font-size:9px;padding:2px 4px}
+}
