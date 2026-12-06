@@ -32,30 +32,59 @@ function transcription(fields,measures){
 
 // A full-song overview for chord-only tunes. The original ABCJS score and its
 // event timing stay mounted; only their screen presentation is replaced.
+function scanWrittenStructure(source){
+ var parts=[],bars={},count=0,inside=false;
+ function bar(n){return bars[n]||(bars[n]={number:n,startRepeat:false,endRepeat:false,double:false,ending:''});}
+ String(source||'').split(/\r?\n/).forEach(function(raw){
+  var line=raw.replace(/%.*$/,'').replace(/"[^"]*"/g,'');
+  if(/^\s*K:/.test(line)){inside=true;return;}
+  if(!inside||!line.trim())return;
+  var part=/^\s*P:\s*(.+?)\s*$/.exec(line);
+  if(part){parts.push({name:part[1],start:count+1});return;}
+  if(/^\s*[A-Za-z]:/.test(line))return;
+  var volta=/^\s*\[(\d+(?:\s*,\s*\d+)*)/.exec(line);
+  if(volta)bar(count+1).ending=volta[1];
+  var matches=line.match(/\|:|:\||\|\]|\|\||\|/g)||[];
+  matches.forEach(function(token){
+   if(token==='|:')bar(count+1).startRepeat=true;
+   else {
+    count++;
+    var meta=bar(count);
+    if(token===':|')meta.endRepeat=true;
+    if(token==='||'||token==='|]')meta.double=true;
+   }
+  });
+ });
+ return {parts:parts,bars:bars,written:count};
+}
 function describe(ABC,source,barsPerLine,fields){
  var chart=ChordChart.extract(ABC,source),perLine=Math.max(1,Math.min(8,Number(barsPerLine)||4));
- var parts=[],current=null,inBody=false;
- var lyrics=transcription(fields,chart.measures||[]);
- String(source||'').split(/\r?\n/).forEach(function(line){
-  if(/^K:/.test(line)){inBody=true;return;}if(!inBody)return;
-  var m=line.match(/^\s*P:\s*([A-Za-z])\s*$/);
-  if(m){current={name:m[1].toUpperCase(),startRepeat:false,endRepeat:false};parts.push(current);return;}
-  if(!current||!/[|]/.test(line)||/^\s*(?:%|%%)/.test(line))return;
-  if(/^\s*\|:/.test(line))current.startRepeat=true;
-  if(/:\|\s*(?:%.*)?$/.test(line))current.endRepeat=true;
- });
- var rows=[],measures=chart.measures||[];
- for(var i=0;i<measures.length;i+=perLine){
-  var p=parts[rows.length]||{},name=p.name||String(rows.length+1);
-  rows.push({name:name,startRepeat:!!p.startRepeat,endRepeat:!!p.endRepeat,
-   doubleTime:!!(fields&&fields['abc-double-time-section']===name),
-   bars:measures.slice(i,i+perLine).map(function(m){
-    return {number:m.number,lyrics:(lyrics.byMeasure[m.number]||[]).slice(0,4),chords:(m.chords||[]).map(function(c){
+ var lyrics=transcription(fields,chart.measures||[]),structure=scanWrittenStructure(source);
+ var rows=[],measures=chart.measures||[],parts=structure.parts;
+ for(var i=0;i<measures.length;){
+  var first=measures[i].number,part=null,nextPart=Infinity;
+  for(var k=0;k<parts.length;k++){
+   if(parts[k].start<=first)part=parts[k];
+   else {nextPart=parts[k].start;break;}
+  }
+  var rowBars=[],limit=Math.min(measures.length,i+perLine);
+  for(var j=i;j<limit&&measures[j].number<nextPart;j++){
+   var m=measures[j],bar=structure.bars[m.number]||{};
+   rowBars.push({number:m.number,ending:bar.ending||'',double:!!bar.double,
+    startRepeat:!!bar.startRepeat,endRepeat:!!bar.endRepeat,
+    lyrics:(lyrics.byMeasure[m.number]||[]).slice(0,4),
+    chords:(m.chords||[]).map(function(c){
      return {name:c.name,index:c.index,startChar:c.startChar};
-    })};
-   })});
+    })});
+  }
+  if(!rowBars.length){i++;continue;}
+  var name=part&&part.name||String(rows.length+1),last=rowBars[rowBars.length-1];
+  rows.push({name:name,startRepeat:!!rowBars[0].startRepeat,endRepeat:!!last.endRepeat,
+   doubleTime:!!(fields&&fields['abc-double-time-section']===name),
+   bars:rowBars});
+  i+=rowBars.length;
  }
- return {chart:chart,rows:rows,transcription:lyrics};
+ return {chart:chart,rows:rows,transcription:lyrics,structure:structure};
 }
 function mount(paper,opts){
  opts=opts||{};var doc=paper.ownerDocument||document;
@@ -95,6 +124,7 @@ function mount(paper,opts){
   bars.style.setProperty('--huwabc-bar-count',String(row.bars.length));
   row.bars.forEach(function(bar){
    var cell=node('div','huwabc-chord-overview-bar');cell.setAttribute('data-bar',String(bar.number));
+   if(bar.ending)cell.appendChild(node('span','huwabc-chord-overview-volta',bar.ending+'.'));
    if(bar.lyrics.length){
     var words=node('div','huwabc-chord-overview-lyricline');words.setAttribute('aria-label','Sangtekst takt '+bar.number);
     bar.lyrics.forEach(function(line){words.appendChild(node('span','huwabc-chord-overview-lyricphrase',line));});
@@ -109,7 +139,11 @@ function mount(paper,opts){
     b.setAttribute('aria-label',row.name+', takt '+bar.number+', '+chord.name);
     buttons[chord.index]=b;chords.appendChild(b);
    });
-   cell.appendChild(chords);bars.appendChild(cell);
+   cell.appendChild(chords);
+   if(bar.double)cell.appendChild(node('span','huwabc-chord-overview-internal-bar','‖'));
+   if(bar.endRepeat&&bar!==row.bars[row.bars.length-1])cell.appendChild(node('span','huwabc-chord-overview-internal-bar',':|'));
+   if(bar.startRepeat&&bar!==row.bars[0])cell.appendChild(node('span','huwabc-chord-overview-internal-bar','|:'));
+   bars.appendChild(cell);
   });
   line.appendChild(bars);
   if(row.endRepeat)line.appendChild(node('span','huwabc-chord-overview-repeat huwabc-chord-overview-repeat-end',':|'));
