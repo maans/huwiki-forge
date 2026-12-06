@@ -332,6 +332,11 @@ function mount(host,options){
     });
     if(!latest&&!audio.paused){
      // A single word tap on beat one replaces the separate T-key press.
+     // T/Y may already contain hundreds of older positions. Select the
+     // actual performance visit at the playhead before adding a new cue,
+     // instead of accidentally appending to the end of the last session.
+     var cursor=cursorAtTime(markersForTake(selectedTake),now,taps.getOrder(),taps.getBeats(),false);
+     if(cursor&&Number.isInteger(cursor.visit))taps.selectVisit(cursor.visit);
      addTap(null,'downbeat',{line:lineIndex,word:wordIndex});
      return;
     }
