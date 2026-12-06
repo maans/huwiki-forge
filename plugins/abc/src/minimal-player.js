@@ -522,6 +522,13 @@ exports.mount=function(host,options){
   detachObserver=new MutationObserver(function(){if(!alive())destroy();});
   detachObserver.observe(doc.documentElement,{childList:true,subtree:true});
  }
+ // Opening a score in a visible TiddlyWiki sidebar should show its mixer
+ // immediately. No song autoplay and no overlay on a narrow/hidden sidebar.
+ // The user can still detach or fold the panel after the score is open.
+ if(visual&&options.audio!==false&&options.sidebarMixer&&
+    FloatingMixer.sidebarAvailable&&FloatingMixer.sidebarAvailable(doc,options.wiki)){
+  ensureMiniMixer().show();
+ }
  return api;
 };
 })();
