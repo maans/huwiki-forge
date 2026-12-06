@@ -187,3 +187,11 @@ button.huwabc-preparing>.huwabc-preparing-label{display:inline!important;white-s
  .huwabc-chord-overview-row{break-inside:avoid}
  .huwabc-chord-overview-lyricline{font-size:10pt;color:#000}
 }
+
+.huwabc-chord-overview-bar{position:relative}
+.huwabc-chord-overview-volta{position:absolute;top:-19px;left:2px;z-index:2;
+ background:#fffdf8;padding:0 4px;border-top:1px solid #587b70;
+ font:700 11px/1.1 system-ui,sans-serif;color:#32584a}
+.huwabc-chord-overview-internal-bar{position:absolute;right:0;top:50%;transform:translate(50%,-50%);
+ font:800 16px/1 system-ui,sans-serif;color:#294a44;background:#fffdf8;z-index:1}
+@media print{.huwabc-chord-overview-volta,.huwabc-chord-overview-internal-bar{color:#000!important;background:#fff}}
