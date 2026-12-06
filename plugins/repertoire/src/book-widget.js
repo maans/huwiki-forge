@@ -117,6 +117,7 @@ Book.prototype.render=function(parent,nextSibling){
  this.setlistTitle=this.getAttribute("setlist","")||this.wiki.getTiddlerText(TEMP)||"";
  this.pieceTitle=this.getAttribute("piece","");this.singleRole=this.getAttribute("role","");
  this.activeItem="";this._notationChoice=Object.create(null);
+ this._songViews=Object.create(null);
  this.practiceEnabled=false;this.practiceMetronome=false;
  this.practiceMuteByItem=Object.create(null);this.practiceOpen=false;
  this._resize=this.updateMode.bind(this);
@@ -509,7 +510,11 @@ Book.prototype.mountScore=function(scoreHost,sourceTitle,agreement,row,audioOnly
  try{
   var Score=require("$:/plugins/huwiki/abc/score-widget.js")["huwiki-abc"];
   var source=wiki.getTiddler(sourceTitle),f=source&&source.fields||{};
-  var tree={type:"huwiki-abc",attributes:{tiddler:{type:"string",value:sourceTitle},view:{type:"string",value:f["repertoire-sheet-format"]==="chords"?"chords":"full"},embedded:{type:"string",value:"yes"},audio:{type:"string",value:"all"},"show-title":{type:"string",value:"no"}}};
+  // Three presentations share the same source, media and T/Y alignment.
+  // Chord and lyric screens are both the compact complete-chord renderer.
+  var songMode=this._songViews&&this._songViews[sourceTitle]||"notes";
+  var chordDisplay=songMode==="lyrics"||songMode==="chords";
+  var tree={type:"huwiki-abc",attributes:{tiddler:{type:"string",value:sourceTitle},view:{type:"string",value:chordDisplay?"chords":"full"},embedded:{type:"string",value:"yes"},audio:{type:"string",value:"all"},"show-title":{type:"string",value:"no"}}};
   this._score=new Score(tree,{wiki:wiki,parentWidget:this,document:doc});
   if(!audioOnly)this.connectReadingPages(this._score);
   this._score._instrumentView=this._instrumentView;
@@ -734,6 +739,28 @@ Book.prototype.draw=function(){
   if(itemRole&&!variants.some(function(v){return v.role===itemRole;})){var unavailable=choice(doc,itemRole,"Dette nummer · "+(model.viewLabels[itemRole]||itemRole)+" (ikke tilgængelig)");unavailable.disabled=true;sourceSelect.appendChild(unavailable);}
   sourceSelect.value=itemRole;sourceSelect.addEventListener("change",function(){self.changeItemView(sourceSelect.value);});settingsBody.insertBefore(sourceSelect,settingsBody.firstChild);
  }
+ // Song presentation belongs in THIS Repertoire ⋯ menu, beside Noder · ABC.
+ // Changing the mode never modifies the musician's source tiddler or cues.
+ if(notation.abc){
+  var songSourceTitle=notation.sourceTitle||source.fields.title;
+  var songSource=wiki.getTiddler(songSourceTitle),songFields=songSource&&songSource.fields||{};
+  if(songFields['abc-chords-overview']==='yes'&&songFields['repertoire-audio-lyrics']){
+   var songView=el(doc,"select","huwrep-input huwrep-book-song-view");
+   songView.setAttribute("aria-label","Visning af sangtekst og akkorder");
+   [["notes","Noder · ABC"],["chords","Akkordoverblik"],["lyrics","Sangtekst + akkorder"]].forEach(function(pair){
+    songView.appendChild(choice(doc,pair[0],pair[1]));
+   });
+   songView.value=this._songViews[songSourceTitle]||"notes";
+   songView.addEventListener("change",function(){
+    self._songViews[songSourceTitle]=songView.value;
+    wiki.addTiddler(new $tw.Tiddler({title:"$:/state/huwabc/song-view/"+songSourceTitle,
+     type:"text/plain",text:songView.value==="chords"?"chords":"lyrics"}));
+    self.draw();
+   });
+   settingsBody.insertBefore(songView,sourceSelect||settingsBody.firstChild);
+  }
+ }
+
  // The structured ABC reader owns its transport, parts and practice controls.
  // Keep this book's existing per-number source selector and PDF alternatives.
  var ensemble=notation.abc&&wiki.getTiddler(notation.sourceTitle||source.fields.title);
