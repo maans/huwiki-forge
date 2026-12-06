@@ -384,7 +384,10 @@ exports.mount=function(host,options){
    var recordingState=require('$:/plugins/huwiki/abc/mini-recording.js').recording(options.wiki,options.mixerTitle||fields.title||'');
    var overviewFields=Object.assign({},fields,{
     'repertoire-audio-sync':JSON.stringify(recordingState.sync),
-    'repertoire-audio-order':JSON.stringify(recordingState.order)
+    'repertoire-audio-order':JSON.stringify(recordingState.order),
+    // Use the very same resolved transcript as the recording minimixer.
+    // A score tiddler may contain stale or separate draft lyrics.
+    'repertoire-audio-lyrics':JSON.stringify(recordingState.lyrics)
    });
    chordOverview=ChordOverview.mount(paper,{ABC:ABC,source:displayed,fields:overviewFields,barsPerLine:fields['abc-bars-per-line'],
     onWordTap:function(line,word){
