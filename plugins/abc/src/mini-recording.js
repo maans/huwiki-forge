@@ -121,6 +121,7 @@ function cursorAtTime(marks,time,order,beats,project){
   if(previous){
    period=(a.time-previous.time)/(offset(a)-offset(previous));
    if(period>=.1&&period<=3&&time-a.time>=0){
+    if(time-a.time>period*(n+0.5))return null;
     val=Math.min(offset(a)+n,val+(time-a.time)/period);est=time>a.time+.06;
    }
   }
@@ -388,7 +389,7 @@ function mount(host,options){
   if(letter!=='t'&&letter!=='y')return;
   var target=event.target;
   if(target&&target.closest&&target.closest('input,textarea,select,summary,a[href],audio,[contenteditable],[role="textbox"],[role="combobox"],[role="menuitem"],dialog[open]'))return;
-  if(target&&target.closest&&target.closest('button,[role="button"]')&&target!==tap)return;
+  if(target&&target.closest&&target.closest('button,[role="button"]')&&target!==tap&&target!==offbeat)return;
   // Window capture runs before the ABC transport's document capture.
   // Stop the event and mark once, including when a focused TAP button is activated.
   event.preventDefault();event.stopImmediatePropagation();
