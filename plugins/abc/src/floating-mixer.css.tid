@@ -192,3 +192,33 @@ body:has(.tc-show-sidebar-btn) .huwabc-mini-mixer:not(.huwabc-mini-mixer--floati
 .huwabc-mini-mixer-chordbar.huwabc-recording-follow{outline:2px solid #27826c;outline-offset:-1px;background:#d7f0e5}
 .huwabc-mini-mixer-chordbar:has(button.huwabc-mini-mixer-chord):hover{background:#eef8f1}
 @media (max-width:420px){.huwabc-mini-recording-align>button.huwabc-mini-recording-tap{min-height:67px}}
+
+
+/* Two unambiguous precision taps: T on beat 1, Y on the remaining beats.
+   A bar-only pass needs T alone. */
+.huwabc-mini-recording-tap-row{display:flex;gap:7px;align-items:stretch;margin:8px 0 4px;min-width:0}
+.huwabc-mini-recording-tap-row>button{cursor:pointer;touch-action:manipulation;user-select:none;
+ -webkit-tap-highlight-color:transparent;border-radius:9px;padding:8px 5px;
+ font:750 16px/1.2 system-ui,sans-serif;min-height:64px;min-width:0}
+.huwabc-mini-recording-tap-row>.huwabc-mini-recording-tap{
+ flex:1.5;border:2px solid #236f5c;color:#fff;background:#237a61;}
+.huwabc-mini-recording-tap-row>.huwabc-mini-recording-beat{
+ flex:1;border:2px solid #7199a6;background:#ecf6f7;color:#255365;}
+.huwabc-mini-recording-tap-row>button:disabled{opacity:.42;cursor:default}
+.huwabc-mini-recording-tap-row>button:active:not(:disabled){filter:brightness(.91);transform:scale(.991)}
+.huwabc-mini-recording-current{font-variant-numeric:tabular-nums;font-weight:700;
+ border-left:3px solid #2c896e;padding:3px 6px;background:#eef8f3;border-radius:2px;}
+.huwabc-mini-mixer-chordbar{position:relative}
+.huwabc-mini-mixer-chordbar.huwabc-recording-follow{background:#dff4e9;outline:2px solid #287861}
+.huwabc-mini-mixer-chordbar.huwabc-recording-estimated{outline-style:dashed}
+.huwabc-recording-beat-cursor{position:absolute;bottom:2px;right:2px;z-index:6;
+ padding:1px 3px;border-radius:4px;background:#276e59;color:white;
+ font:700 10px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;
+ box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.huwabc-mini-mixer-chordbar.huwabc-recording-follow::after{content:"";position:absolute;
+ left:calc(var(--huwabc-playhead,0) * 100%);bottom:0;height:100%;
+ width:2px;background:#23866b;pointer-events:none;opacity:.65}
+@media (max-width:380px){
+ .huwabc-mini-recording-tap-row>button{min-height:56px;font-size:14px}
+ .huwabc-recording-beat-cursor{font-size:9px}
+}
