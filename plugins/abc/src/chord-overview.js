@@ -6,11 +6,36 @@ module-type: library
 (function(){
 'use strict';
 var ChordChart=require('$:/plugins/huwiki/abc/chord-chart.js');
+var Recording=require('$:/plugins/huwiki/abc/mini-recording.js');
+function readArray(value){
+ try{var arr=JSON.parse(String(value||'[]'));return Array.isArray(arr)?arr:[];}catch(ignore){return [];}
+}
+function transcript(fields){
+ fields=fields||{};
+ return readArray(fields['repertoire-audio-lyrics']).map(function(item){
+  return {start:Number(item.start),end:Number(item.end),text:String(item.text||'').trim()};
+ }).filter(function(x){return Number.isFinite(x.start)&&x.start>=0&&Number.isFinite(x.end)&&x.end>x.start&&x.text;})
+ .sort(function(a,b){return a.start-b.start;});
+}
+function transcription(fields,measures){
+ var rows=transcript(fields),marks=Recording.cues(fields&&fields['repertoire-audio-sync']),order=readArray(fields&&fields['repertoire-audio-order']);
+ var byMeasure={},unplaced=[];
+ rows.forEach(function(line){
+  var bar=marks.length>=2?Recording.measureAtTime(marks,line.start,order):null;
+  if(!bar||bar>measures.length){unplaced.push(line);return;}
+  if(!byMeasure[bar])byMeasure[bar]=[];
+  // Keep different verses and repeated passes; avoid duplicate ASR phrases.
+  if(byMeasure[bar].indexOf(line.text)<0)byMeasure[bar].push(line.text);
+ });
+ return {byMeasure:byMeasure,unplaced:unplaced,hasSync:marks.length>=2};
+}
+
 // A full-song overview for chord-only tunes. The original ABCJS score and its
 // event timing stay mounted; only their screen presentation is replaced.
 function describe(ABC,source,barsPerLine,fields){
  var chart=ChordChart.extract(ABC,source),perLine=Math.max(1,Math.min(8,Number(barsPerLine)||4));
  var parts=[],current=null,inBody=false;
+ var lyrics=transcription(fields,chart.measures||[]);
  String(source||'').split(/\r?\n/).forEach(function(line){
   if(/^K:/.test(line)){inBody=true;return;}if(!inBody)return;
   var m=line.match(/^\s*P:\s*([A-Za-z])\s*$/);
@@ -25,18 +50,38 @@ function describe(ABC,source,barsPerLine,fields){
   rows.push({name:name,startRepeat:!!p.startRepeat,endRepeat:!!p.endRepeat,
    doubleTime:!!(fields&&fields['abc-double-time-section']===name),
    bars:measures.slice(i,i+perLine).map(function(m){
-    return {number:m.number,chords:(m.chords||[]).map(function(c){
+    return {number:m.number,lyrics:(lyrics.byMeasure[m.number]||[]).slice(0,4),chords:(m.chords||[]).map(function(c){
      return {name:c.name,index:c.index,startChar:c.startChar};
     })};
    })});
  }
- return {chart:chart,rows:rows};
+ return {chart:chart,rows:rows,transcription:lyrics};
 }
 function mount(paper,opts){
  opts=opts||{};var doc=paper.ownerDocument||document;
  var model=describe(opts.ABC,opts.source,opts.barsPerLine,opts.fields),active=null,buttons=[];
  function node(tag,cls,value){var result=doc.createElement(tag);result.className=cls;if(value!==undefined)result.textContent=value;return result;}
  var root=node('div','huwabc-chord-overview');root.setAttribute('role','group');root.setAttribute('aria-label','Hele becifringsarket');
+ var draft=model.transcription.unplaced;
+ if(draft.length){
+  // Until a user taps the bar downbeats, don't invent where lyrics belong.
+  // Show the actual transcript on this very sheet, in a separate text lane.
+  var overview=node('section','huwabc-chord-overview-text');
+  overview.appendChild(node('strong','huwabc-chord-overview-text-title','Sangtekst · arbejdsudgave'));
+  overview.appendChild(node('p','huwabc-chord-overview-text-note',
+   model.transcription.hasSync?'Disse fraser mangler stadig taktplacering.':'Teksten står på samme nodeark som akkorderne. Når du synkroniserer taktstarterne med MP3, placeres fraserne ved de tilhørende takter.'));
+  var collection=node('div','huwabc-chord-overview-text-lines');
+  // The recording often contains an entire second take. Start with the first
+  // pass, and preserve the full timestamped transcript in the source field.
+  var cutoff=draft[draft.length-1].end/2;
+  var shown=draft.filter(function(line){return line.start<cutoff;});
+  if(shown.length<3)shown=draft;
+  shown.forEach(function(line){
+   var p=node('p','huwabc-chord-overview-text-line',line.text);
+   collection.appendChild(p);
+  });
+  overview.appendChild(collection);root.appendChild(overview);
+ }
  model.rows.forEach(function(row,i){
   var section=node('section','huwabc-chord-overview-row');
   section.setAttribute('data-part',row.name);
@@ -50,6 +95,11 @@ function mount(paper,opts){
   bars.style.setProperty('--huwabc-bar-count',String(row.bars.length));
   row.bars.forEach(function(bar){
    var cell=node('div','huwabc-chord-overview-bar');cell.setAttribute('data-bar',String(bar.number));
+   if(bar.lyrics.length){
+    var words=node('div','huwabc-chord-overview-lyricline');words.setAttribute('aria-label','Sangtekst takt '+bar.number);
+    bar.lyrics.forEach(function(line){words.appendChild(node('span','huwabc-chord-overview-lyricphrase',line));});
+    cell.appendChild(words);
+   }
    var chords=node('div','huwabc-chord-overview-chords');
    chords.style.setProperty('--huwabc-chord-count',String(Math.max(1,bar.chords.length)));
    bar.chords.forEach(function(chord){
