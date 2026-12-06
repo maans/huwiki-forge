@@ -54,3 +54,66 @@ test('ignore accidental double taps and reject unusable positions',()=>{
  assert.equal(t.selectMeasure(0),false);
  assert.equal(t.setMode('unrecognized'),undefined);
 });
+
+
+test('T marks beat one in each written bar; optional Y fills beats 2–4 without changing bar',()=>{
+ const t=engine.session([1,2,3,1,2,4],4,4);
+ t.setMode('hybrid');
+ const hit=[
+  t.markDownbeat(0),
+  t.markOffbeat(0.5),
+  t.markOffbeat(1),
+  t.markOffbeat(1.5),
+  t.markDownbeat(2),
+  t.markDownbeat(4),
+  t.markOffbeat(4.5),
+  t.markDownbeat(6),
+  t.markDownbeat(8),
+  t.markDownbeat(10)
+ ];
+ assert.deepEqual(hit.map(m=>m.measure),[1,1,1,1,2,3,3,1,2,4]);
+ assert.deepEqual(hit.map(m=>m.visit),[0,0,0,0,1,2,2,3,4,5]);
+ assert.deepEqual(hit.map(m=>m.beat),[1,2,3,4,1,1,2,1,1,1]);
+ assert.equal(t.nextDownbeat(),null);
+ assert.equal(t.markDownbeat(12),null,'end of form cannot invent a new bar');
+});
+
+test('Y is rejected before T and after final beat; T may skip missing Y taps',()=>{
+ const t=engine.session([1,2,3],3,4);t.setMode('hybrid');
+ assert.equal(t.markOffbeat(0),null);
+ assert.equal(t.markDownbeat(0).beat,1);
+ assert.equal(t.markOffbeat(0.03),null,'debounce too-fast tap');
+ assert.equal(t.markOffbeat(.4).beat,2);
+ assert.equal(t.markOffbeat(.8).beat,3);
+ assert.equal(t.markOffbeat(1.2).beat,4);
+ assert.equal(t.markOffbeat(1.6),null,'no fifth beat in 4/4');
+ assert.equal(t.current().measure,1,'score cursor remains on the current bar until T');
+ assert.equal(t.nextDownbeat().measure,2);
+ assert.equal(t.markDownbeat(1.6).measure,2);
+ assert.equal(t.markDownbeat(3.2).measure,3,'T-only after a bar remains possible');
+});
+
+test('clicking a specific written bar retargets T; repeated passages keep distinct visit numbers',()=>{
+ const t=engine.session([1,2,3,1,2,4],4,4);t.setMode('hybrid');
+ assert.equal(t.selectVisit(3),true);
+ assert.equal(t.nextDownbeat().measure,1);
+ const repeat=t.markDownbeat(12);
+ assert.deepEqual({...repeat},{time:12,measure:1,visit:3,beat:1});
+ assert.equal(t.selectMeasure(2),true);
+ const second=t.markDownbeat(14);
+ assert.equal(second.visit,4);
+ assert.equal(second.measure,2);
+ assert.equal(t.undo().beat,1);
+ assert.equal(t.current().measure,2);
+ assert.equal(t.current().activeStarted,false);
+ assert.equal(t.markDownbeat(14).visit,4);
+});
+
+test('hybrid beat count follows 3/4 and can be changed before tapping',()=>{
+ const t=engine.session([1,2],2,3);t.setMode('hybrid');
+ assert.equal(t.markDownbeat(0).beat,1);
+ assert.equal(t.markOffbeat(.5).beat,2);
+ assert.equal(t.markOffbeat(1).beat,3);
+ assert.equal(t.markOffbeat(1.5),null);
+ assert.equal(t.markDownbeat(1.5).measure,2);
+});
