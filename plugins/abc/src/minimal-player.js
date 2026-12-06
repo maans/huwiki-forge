@@ -304,7 +304,7 @@ exports.mount=function(host,options){
    onChordNavigate:function(chord){
     if(visual===audioVisual)ensureCueData();
     require('$:/plugins/huwiki/abc/chord-navigation.js').jump(chord,audioVisual,controller,pager,function(ms){pendingStart=ms;},visual===audioVisual?null:visibleEvent);
-   },anchor:mixerButton,initialFloating:!options.sidebarMixer||!!(options.floatingMixer&&options.floatingMixer()),initiallyVisible:false,
+   },anchor:mixerButton,initialFloating:!!(options.floatingMixer&&options.floatingMixer()),initiallyVisible:false,
    getConfig:function(){return config;},onVisibilityChange:mixerVisibility,
    onTogglePlayback:function(){if(controller)controller.play().catch(failure);},
    onTransportState:function(value,video){if(playButton){playButton.classList.toggle('abcjs-pushed',value);playButton.setAttribute('aria-pressed',String(value));playButton.title=(value?'Pause':'Afspil')+(video?' · YouTube':'');}},getPlaying:function(){return !!(controller&&controller.isStarted);},
@@ -327,7 +327,7 @@ exports.mount=function(host,options){
   path.setAttribute('stroke-linecap','round');path.setAttribute('fill','none');svg.appendChild(path);
   mixerButton.appendChild(svg);
   mixerButton.addEventListener('click',function(event){
-   event.stopPropagation();ensureMiniMixer().toggle({anchor:mixerButton,floating:!options.sidebarMixer});
+   event.stopPropagation();ensureMiniMixer().toggle({anchor:mixerButton,floating:!!(options.floatingMixer&&options.floatingMixer())});
    mixerVisibility();
   });
   playButton.parentNode.insertBefore(mixerButton,playButton.nextSibling);
@@ -439,7 +439,7 @@ exports.mount=function(host,options){
  });
  var api={element:box,pager:pager,controller:null,visual:null,destroy:destroy,update:update,cue:cueHit,cuePage:cuePage,setScoreView:function(projection){
   scoreProjection=projection;if(!renderPending)projectScore();
- },refreshScoreView:function(){if(miniMixer&&miniMixer.refreshScoreView)miniMixer.refreshScoreView();},openMixer:function(anchor){if(options.audio===false||closed)return false;ensureMiniMixer().show({anchor:anchor,floating:true});return true;},updateConfig:function(next){
+ },refreshScoreView:function(){if(miniMixer&&miniMixer.refreshScoreView)miniMixer.refreshScoreView();},openMixer:function(anchor){if(options.audio===false||closed)return false;ensureMiniMixer().show({anchor:anchor,floating:!!(options.floatingMixer&&options.floatingMixer())});return true;},updateConfig:function(next){
   var previous=Accompaniment.read(fields),fresh=Accompaniment.clean(next),live=Accompaniment.liveConfigChange(previous,fresh);config=fresh;
   fields=Object.assign({},fields,{'abc-accompaniment':JSON.stringify(config)});
   if(miniMixer)miniMixer.update(config);
@@ -460,7 +460,8 @@ exports.mount=function(host,options){
   if(box.parentNode)box.parentNode.removeChild(box);
  }
  try{render(fields,source);api.visual=audioVisual=visual;}catch(error){show('Nodefejl: '+error.message,true);if(controls)controls.hidden=true;}
- // The mixer is available via its icon, but Minimal view starts without a sidebar panel.
+ // Standalone/repertoire node sheets use the sidebar when it is visible.
+ // Inline examples still open the mixer only on explicit request.
  if(visual&&controls){
   if(!ABC.synth||!ABC.synth.supportsAudio||!ABC.synth.supportsAudio())show('Lydafspilning er ikke tilgængelig i denne browser.',true);
   else try{
@@ -504,6 +505,16 @@ exports.mount=function(host,options){
    },{ownsTarget:function(target){return !!(miniMixer&&miniMixer.element.contains(target));}});
    shortcutHost.addEventListener('pointerdown',activateByPointer,true);
   }catch(error){failure(error);}
+ }
+ // Make the mixer available immediately on opening a single song:
+ // no overlay on the score, and no extra tap on the mixer button.
+ if(options.sidebarMixer&&options.audio!==false&&!options.compactReader&&alive()){
+  var side=doc.querySelector('.tc-sidebar-scrollable');
+  var sideState=options.wiki&&options.wiki.getTiddlerText&&options.wiki.getTiddlerText('$:/state/sidebar','yes');
+  if(side&&!/^(?:no|hide|hidden|closed)$/i.test(String(sideState||'yes'))){
+   var sideRect=side.getBoundingClientRect(),sideStyle=doc.defaultView.getComputedStyle(side);
+   if(sideRect.width>10&&sideRect.height>10&&sideStyle.display!=='none'&&sideStyle.visibility!=='hidden')ensureMiniMixer().show();
+  }
  }
  locale=I18n.observe(box,options.wiki);
  if(externalControls)controlsLocale=I18n.observe(controls,options.wiki);
