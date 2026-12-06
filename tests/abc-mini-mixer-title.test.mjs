@@ -63,3 +63,27 @@ test("Newly opened scores prefer the visible sidebar, but manual detach and desk
  assert.match(js,/function onResize\(\)[\s\S]*?!manuallyDetached&&floating&&sidebarVisible\(\)/);
  assert.match(score,/mixer\.show\(\{anchor:anchor,floating:desk\}\)/,"ordinary score button must not force a floating mixer");
 });
+
+
+test("A visible sidebar keeps tall mixers docked; hidden show-button markup does not force a floating overlay",()=>{
+ const js=tiddlers["$:/plugins/huwiki/abc/floating-mixer.js"].text;
+ assert.doesNotMatch(js,/if\(doc\.querySelector\('\.tc-show-sidebar-btn'\)\)return false/);
+ assert.match(js,/function sidebarVisible\(\)[\s\S]*?target\.getBoundingClientRect\(\)/);
+ const reveal=js.slice(js.indexOf("function revealDocked("),js.indexOf("function show(",js.indexOf("function revealDocked(")));
+ assert.doesNotMatch(reveal,/r\.bottom>win\.innerHeight/,"tall docked mixer must be scrollable in sidebar");
+ assert.match(reveal,/if\(!sidebarVisible\(\)\)/,"only a genuinely unavailable sidebar triggers fallback");
+});
+
+test("Repertoire song players prefer the visible sidebar and keep explicit desk/fullscreen floating behavior",()=>{
+ const minimal=tiddlers["$:/plugins/huwiki/abc/minimal-player.js"].text;
+ const score=tiddlers["$:/plugins/huwiki/abc/score-widget.js"].text;
+ const book=tiddlers["$:/plugins/huwiki/repertoire/book-widget.js"]?.text||"";
+ assert.match(minimal,/sidebarMixer&&options\.audio!==false[\s\S]*?ensureMiniMixer\(\)\.show\(\)/,
+  "opening a song with the sidebar visible automatically shows its mixer");
+ assert.doesNotMatch(minimal,/initialFloating:!options\.sidebarMixer/);
+ assert.match(minimal,/openMixer:function\(anchor\)[\s\S]*?floating:!!\(options\.floatingMixer/);
+ assert.match(score,/sidebarMixer:self\._standaloneView\|\|!!host\.closest\("\.huwrep-book"\)/);
+ assert.match(score,/floating:desk/,"desk keeps its intended floating mixer");
+ assert.doesNotMatch(book,/initialFloating:true,onTransportState/);
+ assert.doesNotMatch(book,/_videoMixer\.show\(\{anchor:anchor,floating:true\}\)/);
+});
