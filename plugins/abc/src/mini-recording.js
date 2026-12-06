@@ -146,46 +146,130 @@ function mount(host,options){
  });
  if(!lyrics.length)transcript.appendChild(el('p','', 'Der er endnu ingen tidsstemplet sangtekst.'));
  var controls=el('details','huwabc-mini-recording-align');
- var summary=el('summary','', 'Synkronisér takter');
- var row=el('div','huwabc-mini-recording-align-row');
- var choose=el('select','huwabc-mini-recording-bar');choose.setAttribute('aria-label','Takt i ABC-becifringsarket');
- var mark=el('button','','Sæt synkpunkt');mark.type='button';
- var save=el('button','','Gem synkpunkter');save.type='button';save.disabled=true;
- var marksList=el('div','huwabc-mini-recording-marks');
- controls.appendChild(summary);controls.appendChild(el('p','',
-  'Afspil MP3, vælg den takt du hører lige nu, og tryk Sæt synkpunkt. Gentag ved formdele, gentagelser og volter. Først mellem indstillede punkter kan nodefølgen beregnes.'));
- row.appendChild(choose);row.appendChild(mark);row.appendChild(save);controls.appendChild(row);controls.appendChild(marksList);root.appendChild(controls);
+ var summary=el('summary','', 'Synkronisér ved at tappe');
+ var instruction=el('p','',
+  'Afspil optagelsen. Tryk MELLEMRUM (eller T) ved hver taktstart – eller tryk den store knap. Takterne går automatisk frem, også gennem gentagelser og volter.');
+ var modeRow=el('div','huwabc-mini-recording-align-row');
+ var modeLabel=el('label','huwabc-mini-recording-mode-label','Markér');
+ var mode=el('select','huwabc-mini-recording-mode');
+ mode.setAttribute('aria-label','Synkroniseringsmetode');
+ [['bar','Taktstart'],['beat','Hvert taktslag']].forEach(function(pair){
+  var o=el('option','',pair[1]);o.value=pair[0];mode.appendChild(o);
+ });
+ modeLabel.appendChild(mode);modeRow.appendChild(modeLabel);
+ var beatsLabel=el('label','huwabc-mini-recording-beats-label','Slag pr. takt');
+ var beatsSelect=el('select','huwabc-mini-recording-beats');
+ beatsSelect.setAttribute('aria-label','Taktslag i hver takt');
+ [2,3,4,5,6,7,8,9,12].forEach(function(n){var o=el('option','',n+' slag');o.value=String(n);beatsSelect.appendChild(o);});
+ beatsSelect.value=String(taps.getBeats());if(!beatsSelect.value){var custom=el('option','',taps.getBeats()+' slag');custom.value=String(taps.getBeats());beatsSelect.appendChild(custom);beatsSelect.value=custom.value;}
+ beatsLabel.appendChild(beatsSelect);beatsLabel.hidden=true;modeRow.appendChild(beatsLabel);
+ var chooseLabel=el('label','huwabc-mini-recording-choose-label','Start fra');
+ var choose=el('select','huwabc-mini-recording-bar');choose.setAttribute('aria-label','Vælg takt og gennemspilning');
+ chooseLabel.appendChild(choose);
+ var tap=el('button','huwabc-mini-recording-tap','● TAP · Takt 1');tap.type='button';
+ tap.title='Markér den valgte takt i optagelsen (mellemrum eller T)';
+ var nextLine=el('div','huwabc-mini-recording-next');nextLine.setAttribute('aria-live','polite');
+ var actionRow=el('div','huwabc-mini-recording-align-row');
+ var undo=el('button','huwabc-mini-recording-undo','↶ Fortryd');undo.type='button';undo.disabled=true;
+ var save=el('button','huwabc-mini-recording-save','Gem synk');save.type='button';save.disabled=true;
+ actionRow.appendChild(undo);actionRow.appendChild(save);
+ var history=el('details','huwabc-mini-recording-history'),historyTitle=el('summary','','Markeringer · 0'),marksList=el('div','huwabc-mini-recording-marks');
+ history.appendChild(historyTitle);history.appendChild(marksList);
+ var clear=el('button','huwabc-mini-recording-clear','Ryd markeringer');clear.type='button';
+ history.appendChild(clear);
+ controls.appendChild(summary);controls.appendChild(instruction);controls.appendChild(modeRow);controls.appendChild(chooseLabel);
+ controls.appendChild(tap);controls.appendChild(nextLine);controls.appendChild(actionRow);controls.appendChild(history);root.appendChild(controls);
  function renderBarSelect(){
-  var count=typeof options.getMeasureCount==='function'?Math.max(1,Number(options.getMeasureCount())||1):1;
-  var selected=Number(choose.value)||1;choose.textContent='';
-  for(var i=1;i<=count;i++){var o=el('option','', 'Takt '+i);o.value=String(i);choose.appendChild(o);}
-  choose.value=String(Math.min(Math.max(1,selected),count));
+  var all=taps.getOrder(),current=taps.current(),visits={};choose.textContent='';
+  all.forEach(function(measure,i){
+   var o=el('option');
+   visits[measure]=(visits[measure]||0)+1;
+   o.value=String(i);o.textContent='Takt '+measure+(visits[measure]>1?' · '+visits[measure]+'. gang':'');
+   choose.appendChild(o);
+  });
+  if(current){choose.value=String(current.visit);tap.disabled=false;
+   tap.textContent='● TAP · Takt '+current.measure+(taps.getMode()==='beat'?' · slag '+current.beat:'');
+   nextLine.textContent='Næste: takt '+current.measure+(taps.getMode()==='beat'?' · slag '+current.beat+' af '+taps.getBeats():'')+'.';
+  }else{
+   choose.value='';tap.disabled=true;tap.textContent='Færdig – vælg takt';
+   nextLine.textContent='Alle takter er gennemgået. Du kan vælge en takt og fortsætte.';
+  }
+  undo.disabled=!taps.historyLength();
  }
  function renderMarks(){
-  marksList.textContent='';
+  marksList.textContent='';historyTitle.textContent='Markeringer · '+markers.length;
   markers.forEach(function(m,index){
    var line=el('div','huwabc-mini-recording-mark');
-   line.appendChild(el('span','',stamp(m.time)+' · takt '+m.measure));
+   line.appendChild(el('span','',stamp(m.time)+' · takt '+m.measure+(m.beat?' · slag '+m.beat:'')));
    var jump=el('button','','▶');jump.type='button';jump.title='Gå til synkpunkt';jump.addEventListener('click',function(){audio.currentTime=m.time;update();start();});
-   var remove=el('button','','×');remove.type='button';remove.title='Fjern synkpunkt';remove.addEventListener('click',function(){markers.splice(index,1);save.disabled=false;renderMarks();update();if(options.onSyncChanged)options.onSyncChanged(markers);});
+   var remove=el('button','','×');remove.type='button';remove.title='Fjern dette synkpunkt';remove.addEventListener('click',function(){
+    markers.splice(index,1);save.disabled=false;renderMarks();update();if(options.onSyncChanged)options.onSyncChanged(markers);
+   });
    line.appendChild(jump);line.appendChild(remove);marksList.appendChild(line);
   });
  }
- mark.addEventListener('click',function(){
-  var m={time:Math.round((audio.currentTime||0)*100)/100,measure:Number(choose.value)};
-  markers=markers.filter(function(x){return Math.abs(x.time-m.time)>0.25;});
-  markers.push(m);markers=cues(JSON.stringify(markers));
-  save.disabled=false;renderMarks();update();if(options.onSyncChanged)options.onSyncChanged(markers);
-  status.textContent='Synkpunkt tilføjet, men endnu ikke gemt.';
+ function addTap(measure){
+  if(measure!==undefined&&measure!==null){
+   if(!taps.selectMeasure(measure)){status.textContent='Denne takt findes ikke i nodearket.';return false;}
+  }
+  var hit=taps.mark(Number(audio.currentTime)||0);
+  if(!hit){status.textContent='Markeringen er for tæt på den forrige, eller der mangler en takt at markere.';return false;}
+  markers=markers.filter(function(m){return Math.abs(m.time-hit.time)>0.09;});
+  markers.push(hit);markers=cues(JSON.stringify(markers));
+  save.disabled=false;renderBarSelect();renderMarks();update();
+  if(options.onSyncChanged)options.onSyncChanged(markers);
+  status.textContent='Takt '+hit.measure+(hit.beat?' · slag '+hit.beat:'')+' markeret ved '+stamp(hit.time)+'.';
+  return true;
+ }
+ function resetTapper(){
+  var oldMode=mode.value||'bar',b=Number(beatsSelect.value)||4;
+  taps=Tapper.session(performanceOrder(),Math.max(measureCount(),1),b);
+  taps.setMode(oldMode);renderBarSelect();
+ }
+ choose.addEventListener('change',function(){taps.selectVisit(Number(choose.value));renderBarSelect();});
+ mode.addEventListener('change',function(){taps.setMode(mode.value);beatsLabel.hidden=mode.value!=='beat';renderBarSelect();});
+ beatsSelect.addEventListener('change',function(){taps.setBeats(Number(beatsSelect.value));renderBarSelect();});
+ tap.addEventListener('click',function(){addTap();});
+ undo.addEventListener('click',function(){
+  var previous=taps.undo();
+  if(!previous)return;
+  var at=markers.findIndex(function(m){return m.time===previous.time&&m.measure===previous.measure&&m.visit===previous.visit&&m.beat===previous.beat;});
+  if(at>=0)markers.splice(at,1);
+  save.disabled=false;renderBarSelect();renderMarks();update();if(options.onSyncChanged)options.onSyncChanged(markers);
+  status.textContent='Sidste klik fortrudt.';
+ });
+ clear.addEventListener('click',function(){
+  var win=doc.defaultView;
+  if(win&&typeof win.confirm==='function'&&!win.confirm('Vil du rydde alle synkroniseringspunkter for denne optagelse?'))return;
+  markers=[];save.disabled=false;resetTapper();renderMarks();update();
+  if(options.onSyncChanged)options.onSyncChanged(markers);
+  status.textContent='Alle synkpunkter er ryddet. Tryk Gem synk for at gemme ændringen.';
  });
  save.addEventListener('click',function(){
   var t=resolve(wiki,title);
   if(!t||!wiki.addTiddler||typeof $tw==='undefined'){
    status.textContent='Kan ikke gemme automatisk her. Åbn den redigerbare wiki.';return;
   }
-  wiki.addTiddler(new $tw.Tiddler(t,{'repertoire-audio-sync':JSON.stringify(markers)}));
-  save.disabled=true;status.textContent='Synkpunkter gemt i wikien. Husk at gemme selve wikifilen.';
+  wiki.addTiddler(new $tw.Tiddler(t,{
+   'repertoire-audio-sync':JSON.stringify(markers),
+   'repertoire-audio-order':JSON.stringify(taps.getOrder())
+  }));
+  save.disabled=true;status.textContent='Synkpunkter gemt i wikien. Gem derefter selve wikifilen for at bevare dem.';
  });
+ controls.addEventListener('toggle',function(){
+  if(controls.open&&!taps.historyLength()&&!markers.some(function(m){return Number.isInteger(m.visit);}))resetTapper();
+ });
+ function keyboardTap(event){
+  if(closed||!shown||!controls.open||event.repeat||event.ctrlKey||event.metaKey||event.altKey)return;
+  if(event.key!==' '&&String(event.key).toLowerCase()!=='t')return;
+  var target=event.target;
+  if(target&&target.closest&&target.closest('input,textarea,select,[contenteditable="true"],audio'))return;
+  if(target&&target.tagName==='BUTTON'&&target!==tap)return;
+  // Only capture globally while the user has explicitly opened the editor.
+  event.preventDefault();event.stopPropagation();
+  addTap();
+ }
+ doc.addEventListener('keydown',keyboardTap,true);
  function onPlay(){if(options.onPlay)options.onPlay();if(options.onState)options.onState(true);}
  function onPause(){if(options.onState)options.onState(false);}
  audio.addEventListener('timeupdate',update);
@@ -218,8 +302,10 @@ function mount(host,options){
   restoreAfterMove:function(resume){if(!resume)return;audio.currentTime=resume.time||0;if(resume.playing&&audio.paused)start();},
   time:function(){return audio.currentTime||0;},
   cues:function(){return markers.slice();},
+  isAligning:function(){return shown&&controls.open;},
+  tapMeasure:function(measure){if(!shown||!controls.open)return false;return addTap(measure);},
   seekToMeasure:seekToMeasure,
-  destroy:function(){if(closed)return;closed=true;stop();host.textContent='';},
+  destroy:function(){if(closed)return;closed=true;doc.removeEventListener('keydown',keyboardTap,true);stop();host.textContent='';},
   element:root
  };
 }
