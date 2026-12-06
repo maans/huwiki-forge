@@ -113,7 +113,7 @@ function mount(paper,opts){
  var singer=null,rhythmContainer=null,viewMode=showAsLyrics?'lyrics':'chords';
  function chooseView(next){
   viewMode=next==='chords'?'chords':'lyrics';
-  if(singer)singer.hidden=viewMode!=='lyrics';
+  if(singer)singer.style.display=viewMode==='lyrics'?'':'none';
   if(rhythmContainer&&showAsLyrics)rhythmContainer.open=viewMode==='chords';
  }
  if(lyricRows.length){
