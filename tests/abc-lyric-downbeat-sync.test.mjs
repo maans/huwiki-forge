@@ -35,6 +35,12 @@ test('existing T/Y markers survive new optional downbeat lyric anchors',async()=
  assert.equal(JSON.stringify(recording.cues(JSON.stringify(marks))),JSON.stringify(marks));
  assert.equal(recording.wordAtTime([{start:0,end:4,text:'one two three four'}],1.2).word,1);
  assert.equal(recording.wordAtTime([{start:0,end:4,text:'one two three four'}],4.2),null);
+ const anchors=recording.downbeatWordAnchors(marks,[{start:0,end:4,text:'one two three four five six'}]);
+ assert.equal(anchors.length,2,'Y has no word anchor');
+ assert.equal(anchors[0].word,'one','historical T gets provisional word without overwriting cue');
+ assert.equal(anchors[0].confirmed,false);
+ assert.equal(anchors[1].word,'five','existing manual annotation overrides estimates');
+ assert.equal(anchors[1].confirmed,true);
 });
 
 test('one lyric word tap creates or corrects only a first-beat anchor',async()=>{
