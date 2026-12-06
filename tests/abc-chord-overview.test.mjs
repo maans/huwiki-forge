@@ -233,3 +233,23 @@ test("song presentation is selected in the Repertoire player menu",async()=>{
  assert.match(book,/setSongView\(songView.value\)/);
  assert.match(player,/setSongView:function\(mode\)/);
 });
+
+test("unsynced user-recording lyrics display separately when the recording has no timestamps",async()=>{
+ const source=await readFile(path.join(root,"plugins/abc/src/chord-overview.js"),"utf8");
+ const mod={};runInNewContext(source,{exports:mod,require:name=>{
+  if(name.endsWith("/chord-chart.js"))return {extract:()=>({measures:[{number:1,chords:[{name:"G",index:0}]}],chords:[]}),atEvent:()=>0};
+  if(name.endsWith("/mini-recording.js"))return {cues:()=>[],downbeatWordAnchors:()=>[],measureAtTime:()=>null};
+  throw Error(name);
+ }});
+ const {svgDocument}=await import("./helpers/svg-test-dom.mjs");
+ const doc=svgDocument(),host=doc.createElement("section");doc.body.appendChild(host);
+ const fields={"repertoire-lyrics-draft":JSON.stringify(["First recognized line","Second recognized line"]),
+  "repertoire-sheet-format":"chords"};
+ const view=mod.mount(host,{ABC:{},source:'X:1\\nK:G\\n"G"z4 |',fields});
+ assert.equal(host.querySelectorAll(".huwabc-song-lyrics-line").length,2);
+ assert.ok(host.querySelector(".huwabc-song-lyrics").textContent.includes("Second recognized line"));
+ assert.ok(host.querySelector(".huwabc-song-lyrics").textContent.includes("ufuldstændigt"));
+ assert.equal(host.querySelectorAll(".huwabc-song-chord").length,0,"no invented word-to-chord placements");
+ assert.equal(host.querySelectorAll(".huwabc-chord-overview-lyricline").length,0);
+ view.destroy();
+});
