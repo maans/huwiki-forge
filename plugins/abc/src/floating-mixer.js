@@ -1008,6 +1008,7 @@ module-type: library
     if (wiki && wiki.addEventListener) wiki.addEventListener('change',onWikiChange);
     return {element:panel,update:update,refreshScoreView:refreshScoreView,refreshInstrumentViews:refreshInstrumentViews,destroy:destroy,redock:function(){layout(false);},
       show:show,hide:hide,toggle:toggle,isVisible:isVisible,isFloating:function(){return floating;},
+      tapRecordingWord:function(line,word){return !!(hasRecording&&youtube&&youtube.tapWord&&youtube.tapWord(line,word));},
       isVideoPlaying:function(){return (selectedTab===mediaTab||hasRecording)&&youtube.isPlaying();},stopVideo:function(){youtube.stop();if(selectedTab===mediaTab)youtube.refresh();},togglePlayback:togglePlayback,isPlaying:function(){return selectedTab===mediaTab||hasRecording&&youtube.isPlaying()?youtube.isPlaying():currentlyPlaying;},selectTab:chooseTab,updateEvent:updateEvent,updatePlayback:updatePlayback,updatePreparing:updatePreparing,collapse:setCollapsed};
   }
   exports.sidebarAvailable=sidebarAvailable;
