@@ -24,8 +24,9 @@ test("ABC chord overview shows every bar with part names and repeat signs",async
  });
  const module={};
  runInNewContext(src,{exports:module,require(name){
-  assert.equal(name,"$:/plugins/huwiki/abc/chord-chart.js");
-  return {extract:()=>chart,atEvent:(chart,event)=>event.index};
+  if(name==="$:/plugins/huwiki/abc/chord-chart.js")return {extract:()=>chart,atEvent:(chart,event)=>event.index};
+  if(name==="$:/plugins/huwiki/abc/mini-recording.js")return {cues:()=>[],measureAtTime:()=>null};
+  assert.fail('Unexpected module '+name);
  }});
  const abc=String.raw`X:1
 T:Oh verden
