@@ -388,8 +388,9 @@ function mount(host,options){
   var letter=String(event.key||'').toLowerCase();
   if(letter!=='t'&&letter!=='y')return;
   var target=event.target;
-  if(target&&target.closest&&target.closest('input,textarea,select,summary,a[href],audio,[contenteditable],[role="textbox"],[role="combobox"],[role="menuitem"],dialog[open]'))return;
-  if(target&&target.closest&&target.closest('button,[role="button"]')&&target!==tap&&target!==offbeat)return;
+  // T/Y have no native media/button action; allow them while the MP3 play
+  // button or the audio control has focus. Never steal ordinary text input.
+  if(target&&target.closest&&target.closest('input,textarea,select,[contenteditable],[role="textbox"],[role="combobox"],[role="menuitem"],dialog[open]'))return;
   // Window capture runs before the ABC transport's document capture.
   // Stop the event and mark once, including when a focused TAP button is activated.
   event.preventDefault();event.stopImmediatePropagation();
