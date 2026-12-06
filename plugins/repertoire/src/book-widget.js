@@ -744,7 +744,7 @@ Book.prototype.draw=function(){
  if(notation.abc){
   var songSourceTitle=notation.sourceTitle||source.fields.title;
   var songSource=wiki.getTiddler(songSourceTitle),songFields=songSource&&songSource.fields||{};
-  if(songFields['abc-chords-overview']==='yes'&&songFields['repertoire-audio-lyrics']){
+  if(songFields['abc-chords-overview']==='yes'&&(songFields['repertoire-audio-lyrics']||songFields['repertoire-lyrics-draft'])){
    var songView=el(doc,"select","huwrep-input huwrep-book-song-view");
    songView.setAttribute("aria-label","Visning af sangtekst og akkorder");
    [["notes","Noder · ABC"],["chords","Akkordoverblik"],["lyrics","Sangtekst + akkorder"]].forEach(function(pair){
