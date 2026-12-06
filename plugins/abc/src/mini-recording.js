@@ -51,12 +51,22 @@ function takeIndexAtTime(groups,time){
  }
  return -1;
 }
+function syncTitle(title){
+ return '$:/huwiki/abc/recording-sync/'+encodeURIComponent(String(title||''));
+}
 function recording(wiki,title){
  var t=resolve(wiki,title),f=t&&t.fields||{};
+ // Store timing separately from the score tiddler. Saving a timing mark
+ // on the source score causes TiddlyWiki to re-render the complete player,
+ // close the open sync panel and interrupt recording during play.
+ var sidecar=wiki&&wiki.getTiddler&&wiki.getTiddler(syncTitle(f.title||title));
+ var overrides=sidecar&&sidecar.fields||{};
  var src=String(f['repertoire-audio']||'').trim();
  if(src&&!/^(?:https:\/\/|\.\/|\/(?!\/))/i.test(src))src='';
  return {src:src,title:f['repertoire-audio-title']||f.title||title,workTitle:f.title||title,
-  sync:cues(f['repertoire-audio-sync']),lyrics:lines(f['repertoire-audio-lyrics']),order:readArray(f['repertoire-audio-order']),
+  sync:cues(overrides['repertoire-audio-sync']!==undefined?overrides['repertoire-audio-sync']:f['repertoire-audio-sync']),
+  lyrics:lines(f['repertoire-audio-lyrics']),
+  order:readArray(overrides['repertoire-audio-order']!==undefined?overrides['repertoire-audio-order']:f['repertoire-audio-order']),
   takes:takes(f['repertoire-audio-takes']),
   firstBeat:Math.max(0,Math.min(10,Number(f['repertoire-audio-first-beat'])||0))};
 }
@@ -163,8 +173,13 @@ function mount(host,options){
  function measureCount(){return typeof options.getMeasureCount==='function'?Math.max(1,Math.floor(Number(options.getMeasureCount())||1)):1;}
  function performanceOrder(){
   var derived=typeof options.getPerformanceOrder==='function'?options.getPerformanceOrder():[];
-  var initial=details.order&&details.order.length?details.order:derived;
-  return Tapper.cleanOrder(initial,Math.max(measureCount(),...(initial||[1])));
+  var saved=details.order&&details.order.length?details.order:[];
+  // When the source gains another repeat, the saved traversal is a valid
+  // prefix but must not prevent T/Y from continuing into the new passages.
+  var grows=derived.length>saved.length&&saved.every(function(n,i){return n===derived[i];});
+  var initial=grows||!saved.length?derived:saved;
+  var largest=Math.max(measureCount(),initial.reduce(function(n,m){return Math.max(n,Number(m)||0);},1));
+  return Tapper.cleanOrder(initial,largest);
  }
  function pulses(){return typeof options.getBeatsPerMeasure==='function'?options.getBeatsPerMeasure():4;}
  var taps=Tapper.session(performanceOrder(),Math.max(measureCount(),1),pulses());
@@ -338,10 +353,12 @@ function mount(host,options){
  function persistSync(){
   var t=resolve(wiki,title);
   if(!t||!wiki.addTiddler||typeof $tw==='undefined'||!$tw.Tiddler)return false;
-  var marks=JSON.stringify(markers),order=JSON.stringify(taps.getOrder());
-  if(t.fields['repertoire-audio-sync']!==marks||t.fields['repertoire-audio-order']!==order){
-   wiki.addTiddler(new $tw.Tiddler(t,{
-    'repertoire-audio-sync':marks,'repertoire-audio-order':order
+  var markJson=JSON.stringify(markers),orderJson=JSON.stringify(taps.getOrder());
+  var id=syncTitle(t.fields.title),old=wiki.getTiddler(id);
+  if(!old||old.fields['repertoire-audio-sync']!==markJson||old.fields['repertoire-audio-order']!==orderJson){
+   wiki.addTiddler(new $tw.Tiddler(old||{title:id},{
+    'repertoire-audio-sync':markJson,
+    'repertoire-audio-order':orderJson
    }));
   }
   save.disabled=false;
@@ -420,7 +437,9 @@ function mount(host,options){
  function resetTapper(){
   var b=Number(beatsSelect.value)||4;
   taps=Tapper.session(performanceOrder(),Math.max(measureCount(),1),b);
-  taps.setMode('hybrid');renderBarSelect();
+  taps.setMode('hybrid');
+  if(markersForTake(selectedTake).length)taps.restore(markersForTake(selectedTake));
+  renderBarSelect();
  }
  choose.addEventListener('change',function(){taps.selectVisit(Number(choose.value));renderBarSelect();});
  beatsSelect.addEventListener('change',function(){taps.setBeats(Number(beatsSelect.value));renderBarSelect();});
@@ -471,7 +490,7 @@ function mount(host,options){
   else if(activeAlignments.get(doc)===root)activeAlignments.delete(doc);
  }
  controls.addEventListener('toggle',function(){
-  if(controls.open&&!taps.historyLength()&&!markers.some(function(m){return Number.isInteger(m.visit);}))resetTapper();
+  if(controls.open&&!taps.historyLength())resetTapper();
   claimAlignment();
   if(typeof options.onAlignmentChanged==='function')options.onAlignmentChanged(controls.open);
  });
@@ -548,6 +567,7 @@ function mount(host,options){
  };
 }
 exports.recording=recording;
+exports.syncTitle=syncTitle;
 exports.cues=cues;
 exports.takes=takes;
 exports.takeIndexAtTime=takeIndexAtTime;
