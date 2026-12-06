@@ -306,6 +306,7 @@ exports.mount=function(host,options){
     require('$:/plugins/huwiki/abc/chord-navigation.js').jump(chord,audioVisual,controller,pager,function(ms){pendingStart=ms;},visual===audioVisual?null:visibleEvent);
    },anchor:mixerButton,initialFloating:!!(options.floatingMixer&&options.floatingMixer()),initiallyVisible:false,
    getConfig:function(){return config;},onVisibilityChange:mixerVisibility,
+   onRecordingSyncChanged:function(marks){if(chordOverview&&chordOverview.refreshWords)chordOverview.refreshWords(marks);},
    onTogglePlayback:function(){if(controller)controller.play().catch(failure);},
    onTransportState:function(value,video){if(playButton){playButton.classList.toggle('abcjs-pushed',value);playButton.setAttribute('aria-pressed',String(value));playButton.title=(value?'Pause':'Afspil')+(video?' · YouTube':'');}},getPlaying:function(){return !!(controller&&controller.isStarted);},
    onStopPlayback:stopAndReset,
