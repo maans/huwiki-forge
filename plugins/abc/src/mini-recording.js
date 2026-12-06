@@ -222,7 +222,7 @@ function mount(host,options){
  if(details.src)audio.src=details.src;
  var status=el('p','huwabc-mini-recording-status');status.setAttribute('role','status');
  var guide=el('p','huwabc-mini-recording-hint',
-  'Teksttider følger optagelsen. For at få noderne til at følge takterne skal du sætte synkpunkter i optagelsen.');
+  'Klik på ét ord pr. takt: det, der falder på 1-slaget. Resten af teksten placeres foreløbigt automatisk.');
  var currentBar=el('div','huwabc-mini-recording-current','');currentBar.setAttribute('aria-live','off');
  var transcript=el('div','huwabc-mini-recording-lyrics');
  transcript.setAttribute('role','group');transcript.setAttribute('aria-label','Sangtekst med tidsstempler');
@@ -305,21 +305,33 @@ function mount(host,options){
    var token=el('button','huwabc-mini-recording-word',word);
    token.type='button';token.setAttribute('data-lyric-line',String(lineIndex));
    token.setAttribute('data-lyric-word',String(wordIndex));
-   token.title='Knyt dette ord til det sidst markerede T/Y-slag';
+   token.title='Klik på ordet, der synges på taktens første slag';
    token.addEventListener('click',function(){
-    var now=Number(audio.currentTime)||0,latest=null;
+    var now=Number(audio.currentTime)||0;
+    if(!controls.open||!shown){
+     // In normal listening mode, words are ordinary navigation aids;
+     // marking a word requires explicitly enabled synchronization.
+     audio.currentTime=line.start;update();start();return;
+    }
+    var latest=null;
     markersForTake(selectedTake).forEach(function(mark){
-     if(mark.time<=now+.35&&now-mark.time<=2.5&&
+     // Never attach lyrics to offbeats: ONE confirmed word per bar's downbeat.
+     if((mark.beat||1)!==1)return;
+     if(mark.time<=now+.25&&now-mark.time<=1.2&&
         (!latest||mark.time>latest.time))latest=mark;
     });
+    if(!latest&&!audio.paused){
+     // A single word tap on beat one replaces the separate T-key press.
+     addTap(null,'downbeat',{line:lineIndex,word:wordIndex});
+     return;
+    }
     if(!latest){
-     status.textContent='Tryk først T eller Y ved det sungne ord, og klik derefter på ordet for at rette markeringen.';
+     status.textContent='Afspil optagelsen, og tryk på ordet på taktens 1-slag. Du kan også trykke T først.';
      return;
     }
     latest.lyricLine=lineIndex;latest.lyricWord=wordIndex;latest.lyricSource='manual';
     changedSync();
-    status.textContent='Takt '+latest.measure+', slag '+(latest.beat||1)+
-      ' er nu knyttet til ”'+word+'”. Tid og takt er uændret.';
+    status.textContent='Takt '+latest.measure+' · 1-slag på ”'+word+'”. De øvrige ord fordeles automatisk.';
    });
    text.appendChild(token);wordButtons[lineIndex].push(token);
   });
@@ -329,7 +341,7 @@ function mount(host,options){
  var controls=el('details','huwabc-mini-recording-align');
  var summary=el('summary','', 'Synkronisér ved at tappe');
  var instruction=el('p','',
-  'Start herfra: det første slag sættes til 0:00, og akkorderne bliver synlige. Ved genstart ryddes kun introens gamle markeringer; vers og slutning bevares. T=slag 1 i næste takt, Y=de øvrige slag.');
+  'Klik på ordet, der falder på 1-slaget: så markeres både takten og tekstens placering. Du kan også bruge T på 1-slaget og Y på de øvrige slag. Mellem ordene beregnes placeringen automatisk.');
  var startSync=el('button','huwabc-mini-recording-start','▶ Start fra 0:00 · vis akkorder');
  startSync.type='button';
  startSync.title='Start en ny gennemgang fra 0:00, ret introens første slag og fold minimixeren for at se akkorderne';
@@ -450,7 +462,7 @@ function mount(host,options){
   if(!ok)status.textContent='Synkpunkterne er kun i afspilleren. Gem dem i en redigerbar wiki.';
   return ok;
  }
- function addTap(measure,kind){
+ function addTap(measure,kind,selectedWord){
   if(!inTake(Number(audio.currentTime)||0)){
    status.textContent='Du er i pausen eller uden for den valgte indspilning. Vælg den første eller anden indspilning.';
    return false;
@@ -467,8 +479,11 @@ function mount(host,options){
    return false;
   }
   if(currentTake())hit.take=currentTake().id;
-  var word=wordAtTime(lyrics,hit.time);
-  if(word){hit.lyricLine=word.line;hit.lyricWord=word.word;hit.lyricSource='estimated';}
+  if(kind!=='offbeat'){
+   var word=selectedWord||wordAtTime(lyrics,hit.time);
+   if(word){hit.lyricLine=word.line;hit.lyricWord=word.word;
+    hit.lyricSource=selectedWord?'manual':'estimated';}
+  }
   // Retapping a downbeat replaces the old beat-1 anchor of the same
   // performance visit, including the automatically inserted first mark.
   markers=markers.filter(function(m){
@@ -479,7 +494,8 @@ function mount(host,options){
   markers.push(hit);markers=cues(JSON.stringify(markers));
   var committed=changedSync();
   if(committed)status.textContent='Takt '+hit.measure+(hit.beat?' · slag '+hit.beat:'')+
-   ' markeret ved '+stamp(hit.time)+' · i wikien. Gem HTML-filen efter gennemlytningen.';
+   ' markeret ved '+stamp(hit.time)+(selectedWord?' · ordet bekræftet':'')+
+   ' · i wikien. Gem HTML-filen efter gennemlytningen.';
   return true;
  }
  function autoFirstCue(){
