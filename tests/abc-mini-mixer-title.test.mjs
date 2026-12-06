@@ -68,7 +68,8 @@ test("Newly opened scores prefer the visible sidebar, but manual detach and desk
 test("A visible sidebar keeps tall mixers docked; hidden show-button markup does not force a floating overlay",()=>{
  const js=tiddlers["$:/plugins/huwiki/abc/floating-mixer.js"].text;
  assert.doesNotMatch(js,/if\(doc\.querySelector\('\.tc-show-sidebar-btn'\)\)return false/);
- assert.match(js,/function sidebarVisible\(\)[\s\S]*?target\.getBoundingClientRect\(\)/);
+ assert.match(js,/function sidebarAvailable\(doc,wiki\)[\s\S]*?target\.getBoundingClientRect\(\)/);
+ assert.match(js,/function sidebarVisible\(\)\{return canDock&&sidebarAvailable\(doc,wiki\);\}/);
  const reveal=js.slice(js.indexOf("function revealDocked("),js.indexOf("function show(",js.indexOf("function revealDocked(")));
  assert.doesNotMatch(reveal,/r\.bottom>win\.innerHeight/,"tall docked mixer must be scrollable in sidebar");
  assert.match(reveal,/if\(!sidebarVisible\(\)\)/,"only a genuinely unavailable sidebar triggers fallback");
