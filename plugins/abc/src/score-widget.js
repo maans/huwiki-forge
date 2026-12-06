@@ -358,7 +358,10 @@ ABCWidget.prototype.draw=function(){
       onChange:function(next){accompControls.setConfig(next,true);} });
     self._floatingMixer=fullMiniMixer;return fullMiniMixer;
   }
-  self._showMiniMixer=function(anchor){var mixer=ensureFullMiniMixer();if(!mixer)return false;mixer.show({anchor:anchor,floating:true});return true;};
+  self._showMiniMixer=function(anchor){var mixer=ensureFullMiniMixer();if(!mixer)return false;
+    var desk=!!(self._pager&&self._pager.info().desk);
+    // Ordinary scores dock in a visible sidebar; desk/fullscreen retains a floating mixer.
+    mixer.show({anchor:anchor,floating:desk});return true;};
   var soundHelp=SoundHelp.mount(audio,{
     getEngineMode:function(){return self.wiki.getTiddlerText('$:/config/huwiki/abc/audio-engine-mode','auto');},
     onEngine:function(mode){
