@@ -49,6 +49,16 @@ function wordAtTime(lyrics,time){
  }
  return null;
 }
+function downbeatWordAnchors(marks,lyrics){
+ return cues(JSON.stringify(marks||[])).filter(function(m){return !m.beat||m.beat===1;}).map(function(m){
+  var selected=Number.isInteger(m.lyricLine)&&Number.isInteger(m.lyricWord)?
+   {line:m.lyricLine,word:m.lyricWord}:wordAtTime(lyrics,m.time);
+  var text=selected&&lyrics[selected.line]&&wordList(lyrics[selected.line])[selected.word];
+  return {time:m.time,visit:m.visit,measure:m.measure,beat:1,
+   lyricLine:text?selected.line:null,lyricWord:text?selected.word:null,
+   word:text||'',confirmed:!!(text&&m.lyricSource==='manual')};
+ });
+}
 function resolve(wiki,title){
  var t=wiki&&wiki.getTiddler&&wiki.getTiddler(title),seen={};
  while(t&&!seen[t.fields.title]){
@@ -428,12 +438,13 @@ function mount(host,options){
  function renderMarks(){
   renderFirstCue();
   marksList.textContent='';historyTitle.textContent='Markeringer · '+markersForTake(selectedTake).length;
+  var suggestions=downbeatWordAnchors(markersForTake(selectedTake),lyrics);
   markersForTake(selectedTake).forEach(function(m){
    var index=markers.indexOf(m);
    var line=el('div','huwabc-mini-recording-mark');
-   var word=lyrics[m.lyricLine]&&wordList(lyrics[m.lyricLine])[m.lyricWord];
+   var anchor=(!m.beat||m.beat===1)?suggestions.find(function(x){return x.time===m.time&&x.measure===m.measure;}):null;
    line.appendChild(el('span','',stamp(m.time)+' · takt '+m.measure+(m.beat?' · slag '+m.beat:'')+
-     (word?' → '+word+(m.lyricSource==='manual'?'':' (anslået)'):'')));
+     (anchor&&anchor.word?' → '+anchor.word+(anchor.confirmed?'':' (forslag)'):'')));
    var jump=el('button','','▶');jump.type='button';jump.title='Gå til synkpunkt';jump.addEventListener('click',function(){audio.currentTime=m.time;update();start();});
    var remove=el('button','','×');remove.type='button';remove.title='Fjern dette synkpunkt';remove.addEventListener('click',function(){
     markers.splice(index,1);changedSync();
@@ -695,6 +706,7 @@ exports.recording=recording;
 exports.syncTitle=syncTitle;
 exports.cues=cues;
 exports.wordAtTime=wordAtTime;
+exports.downbeatWordAnchors=downbeatWordAnchors;
 exports.takes=takes;
 exports.takeIndexAtTime=takeIndexAtTime;
 exports.measureAtTime=measureAtTime;
