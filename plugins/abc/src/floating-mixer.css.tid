@@ -137,3 +137,30 @@ body:has(.tc-show-sidebar-btn) .huwabc-mini-mixer:not(.huwabc-mini-mixer--floati
 .huwabc-mini-notation-fields select{width:100%;max-width:100%;min-width:0;font-size:12px;padding:4px;}
 .huwabc-mini-notation-error{margin:0 6px 6px;font-size:11px;color:#9e3b2f;}
 .huwabc-mini-notation-error:empty{display:none;}
+
+/* Local MP3 source tab: transcript follows the real recording clock. */
+.huwabc-mini-recording{display:grid;gap:7px;min-width:0;font:12px/1.35 system-ui,sans-serif}
+.huwabc-mini-recording-caption{font-size:12px;font-weight:650}
+.huwabc-mini-recording-audio{width:100%;height:34px}
+.huwabc-mini-recording-status:empty{display:none}
+.huwabc-mini-recording-status,.huwabc-mini-recording-hint{margin:0;color:#526d62;font-size:11px}
+.huwabc-mini-recording-current{font-size:11px;font-weight:650;color:#275f53}
+.huwabc-mini-recording-lyrics{display:grid;gap:3px;max-height:200px;overflow:auto;overscroll-behavior:contain}
+.huwabc-mini-recording-lyric{display:grid;grid-template-columns:37px minmax(0,1fr);gap:6px;min-width:0;
+  padding:4px 5px;text-align:left;border:1px solid #d5e5dd;border-radius:4px;background:white;color:#36594e;
+  cursor:pointer;font:11px/1.3 system-ui,sans-serif}
+.huwabc-mini-recording-lyric-time{font-variant-numeric:tabular-nums;font-weight:650;color:#577468}
+.huwabc-mini-recording-lyric--current{background:#d6efe4;border-color:#629a82;outline:1px solid #639981}
+.huwabc-mini-recording-align{border-top:1px solid #d4e4dc;padding-top:5px;font-size:11px}
+.huwabc-mini-recording-align>summary{cursor:pointer;font-weight:650}
+.huwabc-mini-recording-align>p{margin:6px 0;color:#526d62}
+.huwabc-mini-recording-align-row{display:flex;flex-wrap:wrap;gap:4px}
+.huwabc-mini-recording-align-row select,.huwabc-mini-recording-align-row button,
+.huwabc-mini-recording-mark button{font:11px system-ui,sans-serif;border:1px solid #9abcb0;border-radius:4px;background:white;padding:5px;cursor:pointer}
+.huwabc-mini-recording-align-row select{flex:1}
+.huwabc-mini-recording-align-row button:disabled{opacity:.45}
+.huwabc-mini-recording-marks{display:grid;gap:3px;margin-top:6px}
+.huwabc-mini-recording-mark{display:flex;gap:5px;align-items:center}
+.huwabc-mini-recording-mark span{flex:1}
+.huwabc-chord-overview-bar.huwabc-recording-follow{outline:2px solid #287861;outline-offset:-1px;background:#dff4e9}
+@media print{.huwabc-mini-recording{display:none!important}}
