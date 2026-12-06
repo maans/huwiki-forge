@@ -79,7 +79,7 @@ test("Repertoire song players prefer the visible sidebar and keep explicit desk/
  const minimal=tiddlers["$:/plugins/huwiki/abc/minimal-player.js"].text;
  const score=tiddlers["$:/plugins/huwiki/abc/score-widget.js"].text;
  const book=await readFile(path.join(root,"plugins/repertoire/src/book-widget.js"),"utf8");
- assert.match(minimal,/sidebarMixer&&options\.audio!==false[\s\S]*?ensureMiniMixer\(\)\.show\(\)/,
+ assert.match(minimal,/options\.audio!==false&&options\.sidebarMixer&&[\s\S]*?ensureMiniMixer\(\)\.show\(\)/,
   "opening a song with the sidebar visible automatically shows its mixer");
  assert.doesNotMatch(minimal,/initialFloating:!options\.sidebarMixer/);
  assert.match(minimal,/openMixer:function\(anchor\)[\s\S]*?floating:!!\(options\.floatingMixer/);
