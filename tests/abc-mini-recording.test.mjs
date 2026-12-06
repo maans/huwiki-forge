@@ -70,3 +70,49 @@ test('played visits interpolate through a repeated section and the second ending
  assert.equal(module.timeAtMeasure(points,3,8,order),8);
  assert.equal(module.measureAtTime(points,33,order),null);
 });
+
+
+test('T/Y audio playhead follows four beats and the exact repeat visit',()=>{
+ const order=[1,2,3,1,2,4],marks=module.cues(JSON.stringify([
+  {time:0,measure:1,visit:0,beat:1},
+  {time:.5,measure:1,visit:0,beat:2},
+  {time:1,measure:1,visit:0,beat:3},
+  {time:1.5,measure:1,visit:0,beat:4},
+  {time:2,measure:2,visit:1,beat:1},
+  {time:4,measure:3,visit:2,beat:1},
+  {time:6,measure:1,visit:3,beat:1},
+  {time:8,measure:2,visit:4,beat:1}
+ ]));
+ const cases=[[.1,1,1,0],[.75,1,2,0],[1.25,1,3,0],[1.75,1,4,0],
+  [3,2,3,1],[6.5,1,2,3]];
+ cases.forEach(([time,measure,beat,visit])=>{
+  const c=module.cursorAtTime(marks,time,order,4,false);
+  assert.equal(c.measure,measure);assert.equal(c.beat,beat);assert.equal(c.visit,visit);
+ });
+ assert.equal(module.cursorAtTime(marks,6.5,order,4,false).occurrence,2);
+ assert.equal(module.timeAtMeasure(marks,1,6.4,order),6,'seeks second occurrence on T rather than Y');
+});
+
+test('real-time beat cursor projects at measured tempo, but not indefinitely into silence',()=>{
+ const order=[1,2,3,1,2,4],marks=module.cues(JSON.stringify([
+  {time:0,measure:1,visit:0,beat:1},
+  {time:.5,measure:1,visit:0,beat:2},
+  {time:1,measure:1,visit:0,beat:3}
+ ]));
+ const live=module.cursorAtTime(marks,1.8,order,4,true);
+ assert.equal(live.measure,1);assert.equal(live.beat,4);
+ assert.equal(live.estimated,true);
+ assert.equal(live.tempo,120);
+ assert.equal(module.cursorAtTime(marks,10,order,4,true),null);
+ assert.equal(module.cursorAtTime(marks,10,order,4,false),null);
+});
+
+test('time seeking ignores offbeat markers at the same chord',()=>{
+ const marks=module.cues(JSON.stringify([
+  {time:5,measure:1,visit:0,beat:1},
+  {time:5.5,measure:1,visit:0,beat:2},
+  {time:6,measure:1,visit:0,beat:3},
+  {time:7,measure:2,visit:1,beat:1}
+ ]));
+ assert.equal(module.timeAtMeasure(marks,1,5.6,[1,2]),5);
+});
