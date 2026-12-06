@@ -401,6 +401,13 @@ exports.mount=function(host,options){
     // A score tiddler may contain stale or separate draft lyrics.
     'repertoire-audio-lyrics':JSON.stringify(recordingState.lyrics)
    });
+   // Unsynced lyric drafts may live in their own ordinary editable tiddler.
+   // That linked tiddler is authoritative over any older JSON field copy.
+   var draftTitle=String(fields['repertoire-lyrics-draft-source']||'').trim();
+   if(draftTitle&&options.wiki&&options.wiki.getTiddlerText){
+    var draftText=options.wiki.getTiddlerText(draftTitle,'');
+    if(draftText)overviewFields['repertoire-lyrics-draft']=JSON.stringify(draftText.split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean));
+   }
    chordOverview=ChordOverview.mount(paper,{ABC:ABC,source:displayed,fields:overviewFields,barsPerLine:fields['abc-bars-per-line'],viewMode:selectedSongView(),
     onWordTap:function(line,word){
      var mixer=ensureMiniMixer();if(!mixer)return false;
