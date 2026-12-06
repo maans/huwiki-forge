@@ -50,7 +50,7 @@ exports.mount=function(host,options){
  var songViewTitle='$:/state/huwabc/song-view/'+(options.mixerTitle||fields.title||'');
  function selectedSongView(){
   var value=options.wiki&&options.wiki.getTiddlerText&&options.wiki.getTiddlerText(songViewTitle,'');
-  return value==='chords'?'chords':'lyrics';
+  return value==='chords'?'chords':value==='lyrics'?'lyrics':options.songView==='chords'?'chords':'lyrics';
  }
  function songViewChanged(changes){
   if(changes&&changes[songViewTitle]&&chordOverview&&chordOverview.setView)
