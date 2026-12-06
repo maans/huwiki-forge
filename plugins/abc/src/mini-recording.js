@@ -6,6 +6,7 @@ module-type: library
 (function(){
 "use strict";
 var Tapper=require("$:/plugins/huwiki/abc/recording-tap.js");
+var activeAlignments=new WeakMap();
 // External rehearsal recordings use the <audio> clock, never ABC MIDI timing.
 // ASR timestamps belong to lyrics; notation follows only deliberately aligned bar cues.
 function readArray(value){
@@ -256,20 +257,42 @@ function mount(host,options){
   }));
   save.disabled=true;status.textContent='Synkpunkter gemt i wikien. Gem derefter selve wikifilen for at bevare dem.';
  });
+ function visiblyArmed(){
+  if(closed||!shown||!controls.open||!root.isConnected)return false;
+  // A collapsed mixer or a different mixer tab must never reserve Space.
+  if(root.closest('[hidden]'))return false;
+  var panel=root.closest('.huwabc-mini-mixer');
+  if(panel&&(panel.hidden||panel.classList.contains('huwabc-mini-mixer--collapsed')))return false;
+  return true;
+ }
+ function claimAlignment(){
+  if(visiblyArmed())activeAlignments.set(doc,root);
+  else if(activeAlignments.get(doc)===root)activeAlignments.delete(doc);
+ }
  controls.addEventListener('toggle',function(){
   if(controls.open&&!taps.historyLength()&&!markers.some(function(m){return Number.isInteger(m.visit);}))resetTapper();
+  claimAlignment();
  });
+ controls.addEventListener('focusin',claimAlignment);
+ controls.addEventListener('pointerdown',claimAlignment);
  function keyboardTap(event){
-  if(closed||!shown||!controls.open||event.repeat||event.ctrlKey||event.metaKey||event.altKey)return;
-  if(event.key!==' '&&String(event.key).toLowerCase()!=='t')return;
+  if(event.defaultPrevented||event.isComposing||event.shiftKey||
+     event.repeat||event.ctrlKey||event.metaKey||event.altKey||!visiblyArmed())return;
+  if(activeAlignments.get(doc)!==root)return;
+  if(event.key!==' '&&event.key!=='Spacebar'&&event.code!=='Space'&&
+     String(event.key).toLowerCase()!=='t')return;
   var target=event.target;
-  if(target&&target.closest&&target.closest('input,textarea,select,[contenteditable="true"],audio'))return;
-  if(target&&target.tagName==='BUTTON'&&target!==tap)return;
-  // Only capture globally while the user has explicitly opened the editor.
-  event.preventDefault();event.stopPropagation();
+  if(target&&target.closest&&target.closest('input,textarea,select,summary,a[href],audio,[contenteditable],[role="textbox"],[role="combobox"],[role="menuitem"],dialog[open]'))return;
+  if(target&&target.closest&&target.closest('button,[role="button"]')&&target!==tap)return;
+  // Window capture runs before the ABC transport's document capture.
+  // Stop the event and mark once, including when a focused TAP button is activated.
+  event.preventDefault();event.stopImmediatePropagation();
   addTap();
  }
- doc.addEventListener('keydown',keyboardTap,true);
+ // Capturing on Window (before Document) guarantees that the existing
+ // Space/Shift+Space musical transport does not steal an armed TAP.
+ var keyHost=doc.defaultView||doc;
+ keyHost.addEventListener('keydown',keyboardTap,true);
  function onPlay(){if(options.onPlay)options.onPlay();if(options.onState)options.onState(true);}
  function onPause(){if(options.onState)options.onState(false);}
  audio.addEventListener('timeupdate',update);
@@ -292,8 +315,8 @@ function mount(host,options){
   audio.currentTime=time;update();if(play)start();return true;
  }
  return {
-  show:function(){shown=true;renderBarSelect();update();},
-  hide:function(){shown=false;stop();},
+  show:function(){shown=true;renderBarSelect();update();claimAlignment();},
+  hide:function(){shown=false;claimAlignment();stop();},
   refresh:function(){var next=recording(wiki,title);if(next.src&&next.src!==details.src){details=next;audio.src=details.src;}}, 
   isPlaying:function(){return !audio.paused&&!audio.ended;},
   toggle:function(){return audio.paused?start():(stop(),true);},
@@ -303,9 +326,10 @@ function mount(host,options){
   time:function(){return audio.currentTime||0;},
   cues:function(){return markers.slice();},
   isAligning:function(){return shown&&controls.open;},
+  isKeyboardTapActive:visiblyArmed,
   tapMeasure:function(measure){if(!shown||!controls.open)return false;return addTap(measure);},
   seekToMeasure:seekToMeasure,
-  destroy:function(){if(closed)return;closed=true;doc.removeEventListener('keydown',keyboardTap,true);stop();host.textContent='';},
+  destroy:function(){if(closed)return;shown=false;claimAlignment();closed=true;keyHost.removeEventListener('keydown',keyboardTap,true);stop();host.textContent='';},
   element:root
  };
 }
