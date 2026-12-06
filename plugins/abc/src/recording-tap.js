@@ -13,7 +13,8 @@ function cleanOrder(order,count){
  return seq.length?seq:Array.from({length:n},function(_,i){return i+1;});
 }
 function session(order,count,beats){
- var sequence=cleanOrder(order,count),perBar=Math.max(1,Math.min(12,Math.floor(Number(beats)||4)));
+ var largest=Array.isArray(order)?order.reduce(function(n,value){return Math.max(n,Math.floor(Number(value)||0));},0):0;
+ var sequence=cleanOrder(order,Math.max(Number(count)||1,largest)),perBar=Math.max(1,Math.min(12,Math.floor(Number(beats)||4)));
  var mode="bar",index=0,beat=1,history=[],last=-Infinity;
  function current(){return index<sequence.length?{measure:sequence[index],visit:index,beat:beat}:null;}
  function setMode(value){
