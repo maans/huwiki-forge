@@ -51,6 +51,24 @@ module-type: library
     return Array.isArray(tags)&&tags.indexOf(orchestra)>=0&&tags.indexOf(orchestra+"Track")>=0?song:full;
   }
 
+  // Match TiddlyWiki's actual sidebar visibility (not merely its presence
+  // in the DOM). Used before building a mixer so an open score can dock
+  // immediately instead of briefly covering the notation.
+  function sidebarAvailable(doc,wiki){
+    if(!doc||!doc.querySelector)return false;
+    var sidebar=doc.querySelector('.tc-sidebar-scrollable');
+    var wrapper=sidebar&&sidebar.firstElementChild;
+    var header=wrapper&&wrapper.querySelector('.tc-sidebar-header');
+    var dock=header?wrapper:sidebar;
+    if(!dock||!dock.isConnected)return false;
+    var state=wiki&&wiki.getTiddlerText&&wiki.getTiddlerText('$:/state/sidebar','yes');
+    if(/^(?:no|hide|hidden|closed)$/i.test(String(state)))return false;
+    var target=header||sidebar,rect=target.getBoundingClientRect();
+    var win=doc.defaultView,style=win&&win.getComputedStyle?win.getComputedStyle(target):null;
+    return !!style&&style.display!=='none'&&style.visibility!=='hidden'&&
+      rect.width>0&&rect.height>0&&rect.right>24&&rect.left<win.innerWidth-24&&
+      rect.bottom>0&&rect.bottom<win.innerHeight-40;
+  }
   function mount(options) {
     options = options || {};
     var doc = options.host && options.host.ownerDocument || document;
@@ -291,18 +309,8 @@ module-type: library
       setCollapsed(!collapsed);
     });
 
-    function sidebarVisible() {
-      if (!canDock || !dock.isConnected) return false;
-      var state = wiki && wiki.getTiddlerText && wiki.getTiddlerText('$:/state/sidebar','yes');
-      if (/^(?:no|hide|hidden|closed)$/i.test(String(state))) return false;
-      // Themes can leave the hidden "show sidebar" button in the DOM
-      // while the actual sidebar is visible. Check sidebar geometry/CSS,
-      // not merely the existence of that button.
-      var target=dockHeader||sidebar,rect=target.getBoundingClientRect();
-      var style=win.getComputedStyle(target);
-      return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0&&
-        rect.right>24&&rect.left<win.innerWidth-24&&rect.bottom>0&&rect.bottom<win.innerHeight-40;
-    }
+    function sidebarVisible(){return canDock&&sidebarAvailable(doc,wiki);}
+
     var lastReportedVisible;
     function isVisible() { return !closed && visibleRequested && (floating || sidebarVisible()); }
     function syncVisibility() {
@@ -973,6 +981,7 @@ module-type: library
       show:show,hide:hide,toggle:toggle,isVisible:isVisible,isFloating:function(){return floating;},
       isVideoPlaying:function(){return (selectedTab===mediaTab||hasRecording)&&youtube.isPlaying();},stopVideo:function(){youtube.stop();if(selectedTab===mediaTab)youtube.refresh();},togglePlayback:togglePlayback,isPlaying:function(){return selectedTab===mediaTab||hasRecording&&youtube.isPlaying()?youtube.isPlaying():currentlyPlaying;},selectTab:chooseTab,updateEvent:updateEvent,updatePlayback:updatePlayback,updatePreparing:updatePreparing,collapse:setCollapsed};
   }
+  exports.sidebarAvailable=sidebarAvailable;
   exports.displayMusicTitle=displayMusicTitle;
   exports.mount=mount;
 })();
