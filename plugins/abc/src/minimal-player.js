@@ -378,7 +378,15 @@ exports.mount=function(host,options){
     node.classList.add('huwabc-chord-overview-source');
     node.setAttribute('aria-hidden','true');
    });
-   chordOverview=ChordOverview.mount(paper,{ABC:ABC,source:displayed,fields:fields,barsPerLine:fields['abc-bars-per-line'],
+   // The T/Y editor saves corrected words in a sidecar to avoid resetting
+   // audio. Reopening the tiddler must use those saved marks, not the older
+   // song-source snapshot.
+   var recordingState=require('$:/plugins/huwiki/abc/mini-recording.js').recording(options.wiki,options.mixerTitle||fields.title||'');
+   var overviewFields=Object.assign({},fields,{
+    'repertoire-audio-sync':JSON.stringify(recordingState.sync),
+    'repertoire-audio-order':JSON.stringify(recordingState.order)
+   });
+   chordOverview=ChordOverview.mount(paper,{ABC:ABC,source:displayed,fields:overviewFields,barsPerLine:fields['abc-bars-per-line'],
     onWordTap:function(line,word){
      var mixer=ensureMiniMixer();if(!mixer)return false;
      if(!mixer.isVisible())mixer.show();
