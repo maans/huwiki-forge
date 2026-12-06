@@ -95,3 +95,37 @@ test("Chord-only overview keeps ABCJS wrappers out of normal layout while preser
  assert.match(css,/position:absolute!important/);
  assert.ok(css.includes("height:1px!important"));
 });
+
+
+test("printed chord chart keeps a visible lyric lane, and later aligns lyrics by recording taps",async()=>{
+ const {svgDocument}=await import("./helpers/svg-test-dom.mjs");
+ const source=await readFile(path.join(root,"plugins/abc/src/chord-overview.js"),"utf8");
+ const chart={chords:[],measures:[1,2,3,4].map(number=>({number,chords:[{
+  name:["E","B","A","E"][number-1],index:number-1,time:number-1,startChar:number*10
+ }]}))};
+ const recording={
+  cues:raw=>JSON.parse(raw||"[]"),
+  measureAtTime:(marks,time)=> {
+   const a=[...marks].reverse().find(x=>x.time<=time);
+   return a?a.measure:null;
+  }
+ };
+ const mod={};runInNewContext(source,{exports:mod,require:name=>{
+  if(name.endsWith("/chord-chart.js"))return {extract:()=>chart,atEvent:()=>0};
+  if(name.endsWith("/mini-recording.js"))return recording;
+  throw Error("Unexpected "+name);
+ }});
+ const words=[{start:0,end:3,text:"First lyric phrase"},{start:4,end:7,text:"Second lyric phrase"}];
+ const fields={"repertoire-audio-lyrics":JSON.stringify(words),"abc-bars-per-line":"4"};
+ const doc=svgDocument(),paper=doc.createElement("section");doc.body.appendChild(paper);
+ const preview=mod.mount(paper,{ABC:{},source:"X:1\nK:E\nP:A\n\"E\"z4 | \"B\"z4 | \"A\"z4 | \"E\"z4 |",fields,barsPerLine:4});
+ assert.ok(paper.querySelector(".huwabc-chord-overview-text-lines"),"unplaced transcript stays inside score");
+ assert.equal(paper.querySelectorAll(".huwabc-chord-overview-bar").length,4);
+ assert.equal(paper.querySelectorAll(".huwabc-chord-overview-lyricline").length,0,"no inaccurate bar assignment");
+ preview.destroy();
+ fields["repertoire-audio-sync"]=JSON.stringify([{time:0,measure:1},{time:4,measure:2},{time:8,measure:3}]);
+ const aligned=mod.mount(paper,{ABC:{},source:"X:1\nK:E\nP:A\n\"E\"z4 | \"B\"z4 | \"A\"z4 | \"E\"z4 |",fields,barsPerLine:4});
+ assert.equal(paper.querySelectorAll(".huwabc-chord-overview-lyricline").length,2);
+ assert.ok(paper.querySelector('.huwabc-chord-overview-bar[data-bar="2"]').textContent.includes("Second lyric phrase"));
+ aligned.destroy();
+});
