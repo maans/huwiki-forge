@@ -97,7 +97,10 @@ module-type: library
         }
         lastRecordingScoreBar=measure;
       }
+      Array.prototype.forEach.call(chordList.querySelectorAll('.huwabc-mini-mixer-chordbar.huwabc-recording-follow'),function(e){e.classList.remove('huwabc-recording-follow');});
       if(measure===null)return;
+      var chordRow=chordList.querySelector('.huwabc-mini-mixer-chordbar[data-bar="'+measure+'"]');
+      if(chordRow)chordRow.classList.add('huwabc-recording-follow');
       var target=chart.measures.find(function(bar){return bar.number===measure;});
       if(target&&target.chords&&target.chords[0])updateEvent({musicalTime:target.chords[0].time+0.00001});
     }
@@ -148,6 +151,21 @@ module-type: library
     });
     var youtube=(hasRecording?MiniRecording.mount(youtubeList,{wiki:wiki,title:musicTitle,
       getMeasureCount:function(){return chart.measures.length;},
+      getBeatsPerMeasure:function(){
+        var meter=/^M:\s*(\d+)\s*\/\s*(\d+)/m.exec(String(options.getChordSource?options.getChordSource():options.source||''));
+        return meter?Math.max(1,Math.min(12,Number(meter[1]))):4;
+      },
+      getPerformanceOrder:function(){
+        try{
+          if(!options.ABC||!options.source)return [];
+          var plan=require('$:/plugins/huwiki/abc/repeat-plan.js').build(options.ABC,
+            String(options.getChordSource?options.getChordSource():options.source),{});
+          var count=chart.measures.length;
+          if(plan&&Array.isArray(plan.order)&&plan.order.length&&
+             (!count||plan.written.length===count))return plan.order.map(function(i){return i+1;});
+        }catch(error){ /* The manual bar picker remains available when the source has uncertain repeats. */ }
+        return [];
+      },
       onTime:recordingTime,
       onSyncChanged:function(){lastRecordingScoreBar=null;},
       onState:function(playing){updatePlayback(playing,true);},
@@ -670,12 +688,15 @@ module-type: library
       chart=options.getChordChart?options.getChordChart():ChordChart.extract(options.ABC,options.getChordSource?options.getChordSource():source);chordList.textContent='';chordNodes=[];activeChord=-1;
       chart.measures.forEach(function(measure){
         var row=node('div','huwabc-mini-mixer-chordbar');
+        row.setAttribute('data-bar',String(measure.number));
         row.appendChild(node('span','huwabc-mini-mixer-barnum',String(measure.number)));
         var names=node('div','huwabc-mini-mixer-chordnames');
         measure.chords.forEach(function(c){
           var name=node(typeof options.onChordNavigate==='function'?'button':'span','huwabc-mini-mixer-chord',c.name);if(typeof options.onChordNavigate==='function'){name.type='button';name.style.cssText='border:0;cursor:pointer';name.setAttribute('aria-label',word('Takt ','Bar ')+measure.number+' · '+c.name);name.addEventListener('click',function(e){
             e.stopPropagation();
-            // The score navigates the real recording once bar cues exist.
+            // During alignment the musician can tap the actual chord/bar row.
+            if(hasRecording&&youtube.isAligning&&youtube.isAligning()&&youtube.tapMeasure(measure.number))return;
+            // Later, clicking the same bar seeks the recording; otherwise use ABC.
             if(hasRecording&&youtube.seekToMeasure&&youtube.seekToMeasure(measure.number,true))return;
             options.onChordNavigate(c);
           });}name.dataset.measure=measure.number;name.dataset.time=c.time;
@@ -855,8 +876,19 @@ module-type: library
       return !!(notationList&&notationList.contains(target)&&menu.classList.contains('huwabc-mini-notation-part'));
     }});
     function onViewportScroll(){if(!closed&&visibleRequested&&!floating)revealDocked();}
+    function tapScoreBar(event){
+      if(!hasRecording||!youtube.isAligning||!youtube.isAligning())return;
+      var cell=event.target&&event.target.closest&&event.target.closest('.huwabc-chord-overview-bar[data-bar]');
+      if(!cell)return;
+      var scoreRoot=options.host.closest&&options.host.closest('.huwrep-book,.huwabc-score')||options.host;
+      if(scoreRoot.contains&&!scoreRoot.contains(cell))return;
+      var bar=Number(cell.getAttribute('data-bar'));
+      if(youtube.tapMeasure(bar)){event.preventDefault();event.stopPropagation();}
+    }
+    if(hasRecording)doc.addEventListener('click',tapScoreBar,true);
     function destroy() {
       if (closed) return;
+      if(hasRecording)doc.removeEventListener('click',tapScoreBar,true);
       endDrag();positions.set(doc,{floating:floating,x:x,y:y});
       closed=true;closeSoundPicker(false);dismissPopups();youtube.destroy();if (panel.parentNode) panel.parentNode.removeChild(panel);
       win.removeEventListener('resize',onResize);
