@@ -12,10 +12,16 @@ function readArray(value){
 }
 function transcript(fields){
  fields=fields||{};
- return readArray(fields['repertoire-audio-lyrics']).map(function(item){
+ var recording=readArray(fields['repertoire-audio-lyrics']).map(function(item){
   return {start:Number(item.start),end:Number(item.end),text:String(item.text||'').trim()};
  }).filter(function(x){return Number.isFinite(x.start)&&x.start>=0&&Number.isFinite(x.end)&&x.end>x.start&&x.text;})
  .sort(function(a,b){return a.start-b.start;});
+ if(recording.length)return recording;
+ // An unfinished cover without timestamps can still have readable lyrics.
+ // Synthetic ordering indexes are NOT song timings and create no beat markers.
+ return readArray(fields['repertoire-lyrics-draft']).map(function(item,index){
+  return {start:index,end:index+1,text:String(typeof item==='string'?item:item&&item.text||'').trim()};
+ }).filter(function(item){return !!item.text;});
 }
 function transcription(fields,measures){
  var rows=transcript(fields),marks=Recording.cues(fields&&fields['repertoire-audio-sync']),order=readArray(fields&&fields['repertoire-audio-order']);
@@ -119,7 +125,9 @@ function mount(paper,opts){
  if(lyricRows.length){
   singer=node('section','huwabc-chord-overview-text huwabc-song-lyrics');
   singer.setAttribute('aria-label','Sangtekst med akkorder over ord');
-  singer.appendChild(node('div','huwabc-song-lyrics-label','Sangtekst · optagelse'));
+  singer.appendChild(node('div','huwabc-song-lyrics-label',
+   opts.fields&&opts.fields['repertoire-audio-lyrics']&&readArray(opts.fields['repertoire-audio-lyrics']).length?
+   'Sangtekst · optagelse':'Sangtekst · ufuldstændigt udkast'));
   var lyricList=node('div','huwabc-chord-overview-text-lines huwabc-song-lyrics-lines');
   var chordByBar={};(model.chart.measures||[]).forEach(function(bar){
    if(bar.chords&&bar.chords.length)chordByBar[bar.number]=bar.chords[0].name;
