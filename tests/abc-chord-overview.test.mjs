@@ -197,7 +197,15 @@ test("singer-songwriter sheet puts chords over words and shows a compact slash c
  const result=module.mount(paper,{ABC:{},source:'X:1\nK:G\n"G"z4 | "D"z4 |',fields,barsPerLine:4,
   onWordTap:(line,word)=>{wordTap=[line,word];}});
  assert.equal(paper.querySelectorAll(".huwabc-song-lyrics-line").length,1);
+ assert.equal(paper.querySelectorAll(".huwabc-song-view-button").length,0,
+  "view buttons belong to the tiddler ⋯ menu, not the score");
  assert.deepEqual(Array.from(paper.querySelectorAll(".huwabc-song-chord"),n=>n.textContent),["G","D"]);
+ result.setView("chords");
+ assert.equal(paper.querySelector(".huwabc-song-lyrics").style.display,"none");
+ assert.equal(paper.querySelector(".huwabc-chord-overview-rhythm").open,true);
+ result.setView("lyrics");
+ assert.equal(paper.querySelector(".huwabc-song-lyrics").style.display,"");
+ assert.equal(paper.querySelector(".huwabc-chord-overview-rhythm").open,false);
  assert.equal(paper.querySelectorAll(".huwabc-song-chord--estimated").length,1);
  const words=paper.querySelectorAll(".huwabc-song-word");
  assert.equal(words.length,4);
@@ -213,4 +221,17 @@ test("singer-songwriter sheet puts chords over words and shows a compact slash c
  assert.equal(paper.querySelectorAll(".huwabc-song-chord").length,2,
    "updating only text anchors does not rebuild audio or notation");
  result.destroy();
+});
+
+test("ABC song presentation actions are located in the standard tiddler more menu",async()=>{
+ const menu=await readFile(path.join(root,"plugins/abc/src/SongViewMenu.tid"),"utf8");
+ const player=await readFile(path.join(root,"plugins/abc/src/minimal-player.js"),"utf8");
+ assert.match(menu,/tags: \$:\/tags\/ViewToolbar/);
+ assert.match(menu,/get\[abc-chords-overview\]match\[yes\]/);
+ assert.match(menu,/Sangtekst \+ akkorder/);
+ assert.match(menu,/Akkordoverblik/);
+ assert.match(menu,/\$:\/state\/huwabc\/song-view\//);
+ assert.match(player,/options\.wiki\.addEventListener\('change',songViewChanged\)/);
+ assert.match(player,/chordOverview\.setView\(selectedSongView\(\)\)/);
+ assert.match(player,/options\.wiki\.removeEventListener\('change',songViewChanged\)/);
 });
