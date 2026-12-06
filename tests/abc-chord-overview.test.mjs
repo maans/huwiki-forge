@@ -90,6 +90,10 @@ test("Chord-only overview keeps ABCJS wrappers out of normal layout while preser
  const player=await readFile(path.join(root,"plugins/abc/src/minimal-player.js"),"utf8");
  const css=await readFile(path.join(root,"plugins/abc/src/NormalStyles.tid"),"utf8");
  assert.ok(player.includes("node.classList.add('huwabc-chord-overview-source')"));
+ assert.ok(player.includes("'repertoire-audio-lyrics':JSON.stringify(recordingState.lyrics)"),
+  "song sheet and mini recording must use the exact same resolved transcript");
+ assert.ok(player.includes("'repertoire-audio-sync':JSON.stringify(recordingState.sync)"),
+  "song sheet must read preserved sidecar T/Y marks");
  assert.ok(player.includes("node.setAttribute('aria-hidden','true')"));
  assert.ok(css.includes(".huwabc-minimal-paper>.huwabc-chord-overview-source"));
  assert.match(css,/position:absolute!important/);
