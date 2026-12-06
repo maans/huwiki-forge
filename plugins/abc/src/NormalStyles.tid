@@ -292,3 +292,10 @@ button.huwabc-preparing>.huwabc-preparing-label{display:inline!important;white-s
  .huwabc-chord-overview-rhythm-title{display:none!important;}
  .huwabc-chord-overview-chord{color:#000!important;}
 }
+
+/* Follow word-by-word without shifting chords or text baselines. */
+.huwabc-song-word--current{background:#dceee0;box-shadow:inset 0 -2px #4e9670;border-radius:2px;}
+.huwabc-song-word--current.huwabc-song-word--estimated{box-shadow:inset 0 -2px #9cb8a9;}
+@media print{
+ .huwabc-song-word--current,.huwabc-song-word--estimated{background:transparent!important;box-shadow:none!important;}
+}
