@@ -63,12 +63,20 @@ module-type: library
     if(!dock||!dock.isConnected)return false;
     var state=wiki&&wiki.getTiddlerText&&wiki.getTiddlerText('$:/state/sidebar','yes');
     if(/^(?:no|hide|hidden|closed)$/i.test(String(state)))return false;
-    // On iPad/narrow layouts TiddlyWiki keeps an offscreen sidebar in the
-    // DOM and displays the "show sidebar" button instead. Do not autostart
-    // a floating mixer just because that hidden DOM container has dimensions.
-    if(doc.querySelector('.tc-show-sidebar-btn'))return false;
+    // TiddlyWiki may keep the "show sidebar" button in the DOM even while
+    // it is hidden. Only a visibly rendered button indicates a collapsed
+    // sidebar. This also handles narrow iPad layouts where the sidebar is
+    // offscreen but still has dimensions.
+    var win=doc.defaultView,showButton=doc.querySelector('.tc-show-sidebar-btn');
+    if(showButton&&win&&win.getComputedStyle){
+      var buttonStyle=win.getComputedStyle(showButton),buttonRect=showButton.getBoundingClientRect();
+      if(buttonStyle.display!=='none'&&buttonStyle.visibility!=='hidden'&&
+         Number(buttonStyle.opacity)!==0&&buttonRect.width>0&&buttonRect.height>0&&
+         buttonRect.right>0&&buttonRect.left<win.innerWidth&&
+         buttonRect.bottom>0&&buttonRect.top<win.innerHeight)return false;
+    }
     var target=header||sidebar,rect=target.getBoundingClientRect();
-    var win=doc.defaultView,style=win&&win.getComputedStyle?win.getComputedStyle(target):null;
+    var style=win&&win.getComputedStyle?win.getComputedStyle(target):null;
     return !!style&&style.display!=='none'&&style.visibility!=='hidden'&&
       rect.width>0&&rect.height>0&&rect.right>24&&rect.left<win.innerWidth-24&&
       rect.bottom>0&&rect.bottom<win.innerHeight-40;
