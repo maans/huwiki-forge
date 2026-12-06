@@ -128,6 +128,16 @@ function mount(paper,opts){
     var marks=wordAnchors.filter(function(m){return m.lyricLine===lineIndex&&m.lyricWord===at&&chordByBar[m.measure];});
     marks.sort(function(a,b){return Number(!!b.confirmed)-Number(!!a.confirmed);});
     var span=node('span','huwabc-song-word');span.setAttribute('data-word-index',String(at));
+    // The full-size song sheet is itself the downbeat editor. One click
+    // connects the chosen lyric word to T (first beat), no extra tap on Y.
+    if(typeof opts.onWordTap==='function'){
+     span.setAttribute('role','button');span.setAttribute('tabindex','0');
+     span.setAttribute('title','Knyt ordet til taktens 1-slag');
+     span.addEventListener('click',function(){opts.onWordTap(lineIndex,at);});
+     span.addEventListener('keydown',function(event){
+      if(event.key==='Enter'||event.key===' '){event.preventDefault();opts.onWordTap(lineIndex,at);}
+     });
+    }
     if(marks.length){
      var chord=node('span','huwabc-song-chord',chordByBar[marks[0].measure]);
      chord.setAttribute('title',marks[0].confirmed?'Bekræftet ord på 1-slaget':'Anslået ordplacering – skal kontrolleres');
