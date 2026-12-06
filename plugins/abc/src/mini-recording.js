@@ -455,10 +455,15 @@ function mount(host,options){
  });
  function visiblyArmed(){
   if(closed||!shown||!controls.open||!root.isConnected)return false;
-  // A collapsed mixer or a different mixer tab must never reserve Space.
-  if(root.closest('[hidden]'))return false;
   var panel=root.closest('.huwabc-mini-mixer');
-  if(panel&&(panel.hidden||panel.classList.contains('huwabc-mini-mixer--collapsed')))return false;
+  if(panel){
+   // Collapsing the mixer's content frees the chord score, but must
+   // not disarm the already opened T/Y synchronization session.
+   if(panel.hidden)return false;
+   if(panel.classList.contains('huwabc-mini-mixer--collapsed'))return true;
+  }
+  // An actually hidden tab/player (not a folded mixer) cannot claim T/Y.
+  if(root.closest('[hidden]'))return false;
   return true;
  }
  function claimAlignment(){
@@ -468,6 +473,7 @@ function mount(host,options){
  controls.addEventListener('toggle',function(){
   if(controls.open&&!taps.historyLength()&&!markers.some(function(m){return Number.isInteger(m.visit);}))resetTapper();
   claimAlignment();
+  if(typeof options.onAlignmentChanged==='function')options.onAlignmentChanged(controls.open);
  });
  controls.addEventListener('focusin',claimAlignment);
  controls.addEventListener('pointerdown',claimAlignment);
@@ -519,7 +525,9 @@ function mount(host,options){
  }
  return {
   show:function(){shown=true;renderBarSelect();update();claimAlignment();},
-  hide:function(){shown=false;claimAlignment();stop();},
+  hide:function(){shown=false;claimAlignment();stop();
+   if(typeof options.onAlignmentChanged==='function')options.onAlignmentChanged(false);
+  },
   refresh:function(){var next=recording(wiki,title);if(next.src&&next.src!==details.src){details=next;audio.src=details.src;}}, 
   isPlaying:function(){return !audio.paused&&!audio.ended;},
   toggle:function(){return audio.paused?start():(stop(),true);},
