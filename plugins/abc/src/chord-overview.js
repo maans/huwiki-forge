@@ -19,9 +19,19 @@ function transcript(fields){
 }
 function transcription(fields,measures){
  var rows=transcript(fields),marks=Recording.cues(fields&&fields['repertoire-audio-sync']),order=readArray(fields&&fields['repertoire-audio-order']);
+ var groups=Recording.takes?Recording.takes(fields&&fields['repertoire-audio-takes']):[];
  var byMeasure={},unplaced=[];
  rows.forEach(function(line){
-  var bar=marks.length>=2?Recording.measureAtTime(marks,line.start,order):null;
+  var takeIndex=groups.length&&Recording.takeIndexAtTime?Recording.takeIndexAtTime(groups,line.start):-1;
+  if(groups.length&&takeIndex<0){unplaced.push(line);return;}
+  // Two complete recordings share the written chart but never share clock
+  // anchors across the silent break.
+  var within=groups.length?marks.filter(function(mark){
+   var selected=groups[takeIndex];
+   return mark.take!==undefined?Number(mark.take)===selected.id:
+      mark.time>=selected.start&&mark.time<selected.end;
+  }):marks;
+  var bar=within.length>=2?Recording.measureAtTime(within,line.start,order):null;
   if(!bar||bar>measures.length){unplaced.push(line);return;}
   if(!byMeasure[bar])byMeasure[bar]=[];
   // Keep different verses and repeated passes; avoid duplicate ASR phrases.
