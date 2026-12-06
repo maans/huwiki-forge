@@ -378,7 +378,12 @@ exports.mount=function(host,options){
     node.classList.add('huwabc-chord-overview-source');
     node.setAttribute('aria-hidden','true');
    });
-   chordOverview=ChordOverview.mount(paper,{ABC:ABC,source:displayed,fields:fields,barsPerLine:fields['abc-bars-per-line']});
+   chordOverview=ChordOverview.mount(paper,{ABC:ABC,source:displayed,fields:fields,barsPerLine:fields['abc-bars-per-line'],
+    onWordTap:function(line,word){
+     var mixer=ensureMiniMixer();if(!mixer)return false;
+     if(!mixer.isVisible())mixer.show();
+     return !!(mixer.tapRecordingWord&&mixer.tapRecordingWord(line,word));
+    }});
   }
   if(visual.warnings&&visual.warnings.length)show('ABCJS: '+visual.warnings.slice(0,2).join(' · '),true);
   else if(warning||tabOptions.message)show(warning||tabOptions.message,true);
