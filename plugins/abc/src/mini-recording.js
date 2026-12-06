@@ -5,6 +5,7 @@ module-type: library
 \*/
 (function(){
 "use strict";
+var Tapper=require("$:/plugins/huwiki/abc/recording-tap.js");
 // External rehearsal recordings use the <audio> clock, never ABC MIDI timing.
 // ASR timestamps belong to lyrics; notation follows only deliberately aligned bar cues.
 function readArray(value){
@@ -12,7 +13,10 @@ function readArray(value){
 }
 function cues(raw){
  return readArray(raw).map(function(c){
-  return {time:Number(c.time),measure:Math.round(Number(c.measure))};
+  var mark={time:Number(c.time),measure:Math.round(Number(c.measure))};
+  if(Number.isInteger(Number(c.visit))&&Number(c.visit)>=0&&c.visit!==undefined)mark.visit=Number(c.visit);
+  if(Number.isInteger(Number(c.beat))&&Number(c.beat)>=1&&c.beat!==undefined)mark.beat=Number(c.beat);
+  return mark;
  }).filter(function(c){return Number.isFinite(c.time)&&c.time>=0&&Number.isFinite(c.measure)&&c.measure>=1;})
  .sort(function(a,b){return a.time-b.time;});
 }
@@ -37,9 +41,9 @@ function recording(wiki,title){
  var src=String(f['repertoire-audio']||'').trim();
  if(src&&!/^(?:https:\/\/|\.\/|\/(?!\/))/i.test(src))src='';
  return {src:src,title:f['repertoire-audio-title']||f.title||title,workTitle:f.title||title,
-  sync:cues(f['repertoire-audio-sync']),lyrics:lines(f['repertoire-audio-lyrics'])};
+  sync:cues(f['repertoire-audio-sync']),lyrics:lines(f['repertoire-audio-lyrics']),order:readArray(f['repertoire-audio-order'])};
 }
-function measureAtTime(marks,time){
+function measureAtTime(marks,time,order){
  marks=cues(JSON.stringify(marks||[]));time=Number(time);
  if(!Number.isFinite(time)||!marks.length)return null;
  for(var i=0;i<marks.length;i++){
@@ -47,20 +51,30 @@ function measureAtTime(marks,time){
   if(time<marks[i].time){
    if(i===0)return null;
    var a=marks[i-1],b=marks[i],delta=b.time-a.time;
-   if(delta<=0||b.measure<a.measure)return null; // Repeat/volta: wait for next confirmed cue.
+   if(delta<=0)return null;
+   // A visit is one occurrence in the played form, not a written bar number.
+   // It can run 4,5,6,7,4,5 when a repeat returns to the same notation.
+   if(Array.isArray(order)&&order.length&&Number.isInteger(a.visit)&&Number.isInteger(b.visit)&&b.visit>=a.visit){
+    var at=Math.floor(a.visit+(b.visit-a.visit)*(time-a.time)/delta+0.0000001);
+    return order[at]||null;
+   }
+   if(b.measure<a.measure)return null; // Unknown repeat: never fabricate a traversal.
    if(b.measure===a.measure)return delta<9?a.measure:null;
    return Math.min(b.measure,Math.max(a.measure,Math.floor(a.measure+(b.measure-a.measure)*(time-a.time)/delta)));
   }
  }
  return null; // Never extrapolate beyond the last bar cue.
 }
-function timeAtMeasure(marks,measure,near){
+function timeAtMeasure(marks,measure,near,order){
  marks=cues(JSON.stringify(marks||[]));measure=Math.round(Number(measure));near=Number(near)||0;
  var choices=[];
  marks.forEach(function(mark){if(mark.measure===measure)choices.push(mark.time);});
  for(var i=1;i<marks.length;i++){
   var a=marks[i-1],b=marks[i];
-  if(a.measure<measure&&measure<b.measure&&b.time>a.time){
+  if(Array.isArray(order)&&order.length&&Number.isInteger(a.visit)&&Number.isInteger(b.visit)&&b.visit>a.visit){
+   for(var visit=a.visit+1;visit<b.visit;visit++)if(order[visit]===measure)
+    choices.push(a.time+(visit-a.visit)*(b.time-a.time)/(b.visit-a.visit));
+  }else if(a.measure<measure&&measure<b.measure&&b.time>a.time){
    choices.push(a.time+(measure-a.measure)*(b.time-a.time)/(b.measure-a.measure));
   }
  }
@@ -76,6 +90,14 @@ function mount(host,options){
  options=options||{};
  var doc=host.ownerDocument,wiki=options.wiki,title=options.title||'',closed=false,shown=false;
  var details=recording(wiki,title),markers=details.sync.slice(),lyrics=details.lyrics,buttons=[],active=-1;
+ function measureCount(){return typeof options.getMeasureCount==='function'?Math.max(1,Math.floor(Number(options.getMeasureCount())||1)):1;}
+ function performanceOrder(){
+  var derived=typeof options.getPerformanceOrder==='function'?options.getPerformanceOrder():[];
+  var initial=details.order&&details.order.length?details.order:derived;
+  return Tapper.cleanOrder(initial,Math.max(measureCount(),...(initial||[1])));
+ }
+ function pulses(){return typeof options.getBeatsPerMeasure==='function'?options.getBeatsPerMeasure():4;}
+ var taps=Tapper.session(performanceOrder(),Math.max(measureCount(),1),pulses());
  function el(tag,cls,value){
   var e=doc.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e;
  }
@@ -110,8 +132,8 @@ function mount(host,options){
   if(closed)return;
   var t=audio.currentTime||0;
   lyricsAt(t);
-  var bar=measureAtTime(markers,t);
-  currentBar.textContent=bar===null?'Nodefølge: afventer synkpunkter':('Takt '+bar+' · omtrentlig placering mellem synkpunkter');
+  var bar=measureAtTime(markers,t,taps.getOrder());
+  currentBar.textContent=bar===null?'Nodefølge: afventer synkpunkter':('Takt '+bar+' · følger optagelsens markeringer');
   if(typeof options.onTime==='function')options.onTime(t,bar);
  }
  lyrics.forEach(function(line){
@@ -181,7 +203,7 @@ function mount(host,options){
  }
  function stop(){if(!audio.paused)audio.pause();}
  function seekToMeasure(measure,play){
-  var time=timeAtMeasure(markers,measure,audio.currentTime||0);
+  var time=timeAtMeasure(markers,measure,audio.currentTime||0,taps.getOrder());
   if(time===null)return false;
   audio.currentTime=time;update();if(play)start();return true;
  }
