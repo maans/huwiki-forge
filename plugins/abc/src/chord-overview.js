@@ -119,9 +119,9 @@ function mount(paper,opts){
   lyricRows.forEach(function(line,lineIndex){
    var p=node('p','huwabc-chord-overview-text-line huwabc-song-lyrics-line');
    p.setAttribute('data-lyric-line',String(lineIndex));
-   var tokens=String(line.text||'').match(/\\s+|\\S+/g)||[],wordIndex=0;
+   var tokens=String(line.text||'').match(/\s+|\S+/g)||[],wordIndex=0;
    tokens.forEach(function(token){
-    if(/^\\s+$/.test(token)){p.appendChild(doc.createTextNode(token));return;}
+    if(/^\s+$/.test(token)){p.appendChild(doc.createTextNode(token));return;}
     var at=wordIndex++;
     var marks=wordAnchors.filter(function(m){return m.lyricLine===lineIndex&&m.lyricWord===at&&chordByBar[m.measure];});
     marks.sort(function(a,b){return Number(!!b.confirmed)-Number(!!a.confirmed);});
