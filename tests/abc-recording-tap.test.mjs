@@ -117,3 +117,19 @@ test('hybrid beat count follows 3/4 and can be changed before tapping',()=>{
  assert.equal(t.markOffbeat(1.5),null);
  assert.equal(t.markDownbeat(1.5).measure,2);
 });
+
+
+test('direct score click after Y chooses a later visit of the same bar, not a backwards downbeat',()=>{
+ const t=engine.session([1,2,1,3],3,4);t.setMode('hybrid');
+ const first=t.markDownbeat(0);assert.equal(first.visit,0);
+ assert.equal(t.markOffbeat(.5).beat,2);
+ assert.equal(t.selectMeasure(1),true);
+ assert.equal(t.nextDownbeat().visit,2,'existing repeat is chosen ahead of current bar');
+ const second=t.markDownbeat(2);
+ assert.equal(second.visit,2);assert.equal(second.measure,1);
+ const manual=engine.session([1,2,3],3,4);manual.setMode('hybrid');
+ manual.selectVisit(2);manual.markDownbeat(6);manual.markOffbeat(6.6);
+ manual.selectMeasure(3);
+ assert.deepEqual(Array.from(manual.getOrder()),[1,2,3,3],'explicit new repeat inserted after current bar');
+ assert.equal(manual.markDownbeat(8).visit,3);
+});
