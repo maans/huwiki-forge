@@ -256,7 +256,10 @@ function mount(host,options){
  var controls=el('details','huwabc-mini-recording-align');
  var summary=el('summary','', 'Synkronisér ved at tappe');
  var instruction=el('p','',
-  'Start MP3 fra 0:00: slag 1 i takt 1 markeres automatisk. Tryk derefter Y på slag 2, 3 og 4, og T på første slag i næste takt. Du kan også markere en bestemt takt ved at klikke på nodearket.');
+  'Start synkroniseringen herfra: første slag i introen sættes præcist til 0:00, og akkorderne bliver synlige. T=slag 1 i næste takt; Y=øvrige slag. Dine tidligere markeringer bevares, medmindre du erstatter samme slag.');
+ var startSync=el('button','huwabc-mini-recording-start','▶ Start fra 0:00 · vis akkorder');
+ startSync.type='button';
+ startSync.title='Start en ny gennemgang fra 0:00, ret introens første slag og fold minimixeren for at se akkorderne';
  var modeRow=el('div','huwabc-mini-recording-align-row');
  var beatsLabel=el('label','huwabc-mini-recording-beats-label','Slag pr. takt');
  var beatsSelect=el('select','huwabc-mini-recording-beats');
@@ -298,7 +301,8 @@ function mount(host,options){
  tapRow.appendChild(tap);tapRow.appendChild(offbeat);
  var storeHint=el('p','huwabc-mini-recording-store-hint',
   'T/Y gemmes automatisk i den åbne wiki. Brug Gem wiki for at gemme HTML-filen på din enhed.');
- controls.appendChild(summary);controls.appendChild(instruction);controls.appendChild(modeRow);controls.appendChild(chooseLabel);
+ controls.appendChild(summary);controls.appendChild(instruction);controls.appendChild(startSync);
+ controls.appendChild(modeRow);controls.appendChild(chooseLabel);
  controls.appendChild(tapRow);controls.appendChild(nextLine);
  controls.appendChild(firstLine);controls.appendChild(actionRow);controls.appendChild(storeHint);controls.appendChild(history);root.appendChild(controls);
  taps.setMode('hybrid');
@@ -432,6 +436,28 @@ function mount(host,options){
   status.textContent='Første taktslag flyttet til '+time.toFixed(2).replace('.',',')+' s.';
   return true;
  }
+ function startAtZero(){
+  if(!shown||closed)return false;
+  // This is an explicit reset-to-beginning action. Keep the previously
+  // synchronized verses/ending; retap only the beats the user edits.
+  controls.open=true;
+  if(!audio.paused)audio.pause();
+  audio.currentTime=0;
+  taps.selectVisit(0);
+  var anchor=taps.markDownbeat(0);
+  if(!anchor)return false;
+  if(currentTake())anchor.take=currentTake().id;
+  markers=markers.filter(function(m){
+   return !(m.visit===0&&m.measure===1&&(m.beat||1)===1&&
+     (m.take||0)===(anchor.take||0));
+  });
+  markers.push(anchor);markers=cues(JSON.stringify(markers));
+  changedSync();claimAlignment();
+  if(typeof options.onSyncStart==='function')options.onSyncStart();
+  status.textContent='Start ved 0:00 · introens første slag er sat. Brug Y/Y/Y og dernæst T på takt 2.';
+  return start();
+ }
+ startSync.addEventListener('click',startAtZero);
  firstEarlier.addEventListener('click',function(){nudgeFirst(-0.05);});
  firstLater.addEventListener('click',function(){nudgeFirst(0.05);});
  function resetTapper(){
@@ -560,6 +586,7 @@ function mount(host,options){
   isAligning:function(){return shown&&controls.open;},
   isKeyboardTapActive:visiblyArmed,
   autoFirstCue:autoFirstCue,
+  startAtZero:startAtZero,
   tapMeasure:function(measure){if(!shown||!controls.open)return false;return addTap(measure,'downbeat');},
   seekToMeasure:seekToMeasure,
   destroy:function(){if(closed)return;shown=false;claimAlignment();closed=true;keyHost.removeEventListener('keydown',keyboardTap,true);stop();host.textContent='';},
