@@ -76,6 +76,10 @@ test('Repertoire ABC ⋯ menu offers three presentation modes for a recorded son
  book.draw();
  const control=host.querySelector('.huwrep-book-song-view');
  assert.ok(control,'presentation control belongs to Repertoire ⋯ settings');
+ assert.equal(host.querySelectorAll('.huwrep-book-source').length,0,
+  'a single ABC source must not create another Noder · ABC dropdown');
+ assert.equal(host.querySelectorAll('.huwrep-book-song-view').length,1,
+  'the ⋯ menu needs exactly one song-presentation dropdown');
  assert.deepEqual(Array.from(control.children,x=>x.textContent),
   ['Noder · ABC','Akkordoverblik','Sangtekst + akkorder']);
  control.value='lyrics';control.dispatch('change');
