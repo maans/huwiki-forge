@@ -51,3 +51,15 @@ test("Mixer retains full source identity, while visible title and play labels ar
  assert.match(js,/play\.setAttribute\('aria-label',caption/);
  assert.doesNotMatch(js,/huwabc-mini-mixer-title',musicTitle/);
 });
+
+test("Newly opened scores prefer the visible sidebar, but manual detach and desk mode remain possible",()=>{
+ const js=tiddlers["$:/plugins/huwiki/abc/floating-mixer.js"].text;
+ const score=tiddlers["$:/plugins/huwiki/abc/score-widget.js"].text;
+ assert.match(js,/var manuallyDetached=!!options\.initialFloating/);
+ assert.match(js,/var floating=manuallyDetached/);
+ assert.doesNotMatch(js,/options\.initialFloating\s*\|\|\s*initial\.floating/,"an old floating preference must not hide a new score's sidebar");
+ assert.match(js,/manuallyDetached=!floating;\s*layout\(!floating\)/,"dock/detach button explicitly switches modes");
+ assert.match(js,/!manuallyDetached&&floating&&sidebarVisible\(\)/,"showing an already visible sidebar automatically redocks");
+ assert.match(js,/function onResize\(\)[\s\S]*?!manuallyDetached&&floating&&sidebarVisible\(\)/);
+ assert.match(score,/mixer\.show\(\{anchor:anchor,floating:desk\}\)/,"ordinary score button must not force a floating mixer");
+});
