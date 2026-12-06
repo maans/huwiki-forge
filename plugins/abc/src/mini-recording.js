@@ -18,6 +18,14 @@ function cues(raw){
   if(Number.isInteger(Number(c.visit))&&Number(c.visit)>=0&&c.visit!==undefined)mark.visit=Number(c.visit);
   if(Number.isInteger(Number(c.beat))&&Number(c.beat)>=1&&c.beat!==undefined)mark.beat=Number(c.beat);
   if(Number.isInteger(Number(c.take))&&Number(c.take)>=1&&c.take!==undefined)mark.take=Number(c.take);
+  // A beat may also point to a word in the recorded transcript. Preserve
+  // both manual corrections and estimates through T/Y saves and reloads.
+  if(c.lyricLine!==undefined&&c.lyricWord!==undefined&&
+     Number.isInteger(Number(c.lyricLine))&&Number(c.lyricLine)>=0&&
+     Number.isInteger(Number(c.lyricWord))&&Number(c.lyricWord)>=0){
+   mark.lyricLine=Number(c.lyricLine);mark.lyricWord=Number(c.lyricWord);
+   mark.lyricSource=c.lyricSource==='manual'?'manual':'estimated';
+  }
   return mark;
  }).filter(function(c){return Number.isFinite(c.time)&&c.time>=0&&Number.isFinite(c.measure)&&c.measure>=1;})
  .sort(function(a,b){return a.time-b.time;});
@@ -27,6 +35,29 @@ function lines(raw){
   return {start:Number(c.start),end:Number(c.end),text:String(c.text||'').trim()};
  }).filter(function(c){return Number.isFinite(c.start)&&Number.isFinite(c.end)&&c.end>c.start&&c.text;})
  .sort(function(a,b){return a.start-b.start;});
+}
+function wordList(line){return String(line&&line.text||'').trim().match(/\S+/g)||[];}
+// ASR provides phrase timestamps, not word timestamps. This is only a
+// provisional starting point; a musician confirms by clicking a word.
+function wordAtTime(lyrics,time){
+ time=Number(time);if(!Number.isFinite(time))return null;
+ for(var i=0;i<lyrics.length;i++){
+  var line=lyrics[i],words=wordList(line);
+  if(time<line.start||time>=line.end||!words.length)continue;
+  var fraction=Math.max(0,Math.min(.999999,(time-line.start)/(line.end-line.start)));
+  return {line:i,word:Math.min(words.length-1,Math.floor(fraction*words.length))};
+ }
+ return null;
+}
+function downbeatWordAnchors(marks,lyrics){
+ return cues(JSON.stringify(marks||[])).filter(function(m){return !m.beat||m.beat===1;}).map(function(m){
+  var selected=Number.isInteger(m.lyricLine)&&Number.isInteger(m.lyricWord)?
+   {line:m.lyricLine,word:m.lyricWord}:wordAtTime(lyrics,m.time);
+  var text=selected&&lyrics[selected.line]&&wordList(lyrics[selected.line])[selected.word];
+  return {time:m.time,visit:m.visit,measure:m.measure,beat:1,
+   lyricLine:text?selected.line:null,lyricWord:text?selected.word:null,
+   word:text||'',confirmed:!!(text&&m.lyricSource==='manual')};
+ });
 }
 function resolve(wiki,title){
  var t=wiki&&wiki.getTiddler&&wiki.getTiddler(title),seen={};
@@ -156,7 +187,8 @@ function stamp(t){
 function mount(host,options){
  options=options||{};
  var doc=host.ownerDocument,wiki=options.wiki,title=options.title||'',closed=false,shown=false;
- var details=recording(wiki,title),markers=details.sync.slice(),lyrics=details.lyrics,buttons=[],active=-1;
+ var details=recording(wiki,title),markers=details.sync.slice(),lyrics=details.lyrics,buttons=[],wordButtons=[],active=-1;
+ var highlightedWord=null;
  var recordingTakes=details.takes||[],selectedTake=0;
  function currentTake(){return recordingTakes[selectedTake]||null;}
  function inTake(time){
@@ -200,11 +232,24 @@ function mount(host,options){
  if(details.src)audio.src=details.src;
  var status=el('p','huwabc-mini-recording-status');status.setAttribute('role','status');
  var guide=el('p','huwabc-mini-recording-hint',
-  'Teksttider følger optagelsen. For at få noderne til at følge takterne skal du sætte synkpunkter i optagelsen.');
+  'Klik på ét ord pr. takt: det, der falder på 1-slaget. Resten af teksten placeres foreløbigt automatisk.');
  var currentBar=el('div','huwabc-mini-recording-current','');currentBar.setAttribute('aria-live','off');
  var transcript=el('div','huwabc-mini-recording-lyrics');
  transcript.setAttribute('role','group');transcript.setAttribute('aria-label','Sangtekst med tidsstempler');
  root.appendChild(label);root.appendChild(takeLabel);root.appendChild(audio);root.appendChild(status);root.appendChild(currentBar);root.appendChild(guide);root.appendChild(transcript);
+ function highlightWord(line,word,confirmed){
+  if(highlightedWord){
+   highlightedWord.classList.remove('huwabc-mini-recording-word--current');
+   highlightedWord.classList.remove('huwabc-mini-recording-word--confirmed');
+   highlightedWord.removeAttribute('aria-current');
+  }
+  highlightedWord=line!==null&&line!==undefined&&wordButtons[line]?wordButtons[line][word]||null:null;
+  if(highlightedWord){
+   highlightedWord.classList.add('huwabc-mini-recording-word--current');
+   if(confirmed)highlightedWord.classList.add('huwabc-mini-recording-word--confirmed');
+   highlightedWord.setAttribute('aria-current','true');
+  }
+ }
  function lyricsAt(t){
   var found=-1;
   for(var i=0;i<lyrics.length;i++){
@@ -219,6 +264,19 @@ function mount(host,options){
     if(transcript.clientHeight)buttons[found].scrollIntoView({block:'nearest'});
    }
   }
+  // An exact T/Y anchor wins over a time-proportional word estimate.
+  // Never claim that uncorrected ASR has established word-level precision.
+  var pinned=null;
+  if(found>=0){
+   markersForTake(selectedTake).forEach(function(mark){
+    if(mark.lyricLine===found&&Number.isInteger(mark.lyricWord)&&
+       mark.time>=lyrics[found].start-.1&&mark.time<=t+.08&&
+       (!pinned||mark.time>pinned.time))pinned=mark;
+   });
+  }
+  var candidate=pinned?{line:pinned.lyricLine,word:pinned.lyricWord}:wordAtTime(lyrics,t);
+  highlightWord(candidate&&candidate.line,candidate&&candidate.word,
+    !!(pinned&&pinned.lyricSource==='manual'));
  }
  function switchTake(index,seek){
   var i=Math.floor(Number(index));
@@ -244,19 +302,62 @@ function mount(host,options){
   if(typeof options.onTime==='function')options.onTime(t,bar,clock);
  }
  takeSelect.addEventListener('change',function(){switchTake(takeSelect.value,true);});
- lyrics.forEach(function(line){
-  var b=el('button','huwabc-mini-recording-lyric');
-  b.type='button';b.title='Afspil fra '+stamp(line.start);
-  b.appendChild(el('time','huwabc-mini-recording-lyric-time',stamp(line.start)));
-  b.appendChild(el('span','huwabc-mini-recording-lyric-text',line.text));
-  b.addEventListener('click',function(){audio.currentTime=line.start;update();start();});
-  buttons.push(b);transcript.appendChild(b);
+ function markWord(lineIndex,wordIndex,fromSheet){
+  var line=lyrics[lineIndex],word=line&&wordList(line)[wordIndex];
+  if(!word)return false;
+  var now=Number(audio.currentTime)||0;
+  if(!controls.open||!shown){
+   if(fromSheet&&shown){
+    // Clicking the large singer sheet starts word alignment in the sidebar.
+    controls.open=true;claimAlignment();
+   }else{
+    audio.currentTime=line.start;update();start();return false;
+   }
+  }
+  var latest=null;
+  markersForTake(selectedTake).forEach(function(mark){
+   if((mark.beat||1)!==1)return;
+   if(mark.time<=now+.25&&now-mark.time<=1.2&&(!latest||mark.time>latest.time))latest=mark;
+  });
+  if(!latest&&!audio.paused){
+   var cursor=cursorAtTime(markersForTake(selectedTake),now,taps.getOrder(),taps.getBeats(),false);
+   if(cursor&&Number.isInteger(cursor.visit)&&taps.getVisit()>cursor.visit+1)
+    taps.selectVisit(Math.min(taps.getOrder().length-1,cursor.visit+(cursor.beat>1?1:0)));
+   return addTap(null,'downbeat',{line:lineIndex,word:wordIndex});
+  }
+  if(!latest){
+   status.textContent='Afspil optagelsen, og tryk på ordet på taktens 1-slag. Du kan også trykke T først.';
+   return false;
+  }
+  latest.lyricLine=lineIndex;latest.lyricWord=wordIndex;latest.lyricSource='manual';
+  changedSync();
+  status.textContent='Takt '+latest.measure+' · 1-slag på ”'+word+'”. De øvrige ord fordeles automatisk.';
+  return true;
+ }
+ lyrics.forEach(function(line,lineIndex){
+  var b=el('div','huwabc-mini-recording-lyric');
+  var seek=el('button','huwabc-mini-recording-lyric-time',stamp(line.start));
+  seek.type='button';seek.title='Afspil fra '+stamp(line.start);
+  seek.addEventListener('click',function(){audio.currentTime=line.start;update();start();});
+  b.appendChild(seek);
+  var text=el('span','huwabc-mini-recording-lyric-text');
+  wordButtons[lineIndex]=[];
+  wordList(line).forEach(function(word,wordIndex){
+   if(wordIndex)text.appendChild(doc.createTextNode(' '));
+   var token=el('button','huwabc-mini-recording-word',word);
+   token.type='button';token.setAttribute('data-lyric-line',String(lineIndex));
+   token.setAttribute('data-lyric-word',String(wordIndex));
+   token.title='Klik på ordet, der synges på taktens første slag';
+   token.addEventListener('click',function(){markWord(lineIndex,wordIndex,false);});
+   text.appendChild(token);wordButtons[lineIndex].push(token);
+  });
+  b.appendChild(text);buttons.push(b);transcript.appendChild(b);
  });
  if(!lyrics.length)transcript.appendChild(el('p','', 'Der er endnu ingen tidsstemplet sangtekst.'));
  var controls=el('details','huwabc-mini-recording-align');
  var summary=el('summary','', 'Synkronisér ved at tappe');
  var instruction=el('p','',
-  'Start herfra: det første slag sættes til 0:00, og akkorderne bliver synlige. Ved genstart ryddes kun introens gamle markeringer; vers og slutning bevares. T=slag 1 i næste takt, Y=de øvrige slag.');
+  'Klik på ordet, der falder på 1-slaget: så markeres både takten og tekstens placering. Du kan også bruge T på 1-slaget og Y på de øvrige slag. Mellem ordene beregnes placeringen automatisk.');
  var startSync=el('button','huwabc-mini-recording-start','▶ Start fra 0:00 · vis akkorder');
  startSync.type='button';
  startSync.title='Start en ny gennemgang fra 0:00, ret introens første slag og fold minimixeren for at se akkorderne';
@@ -343,10 +444,13 @@ function mount(host,options){
  function renderMarks(){
   renderFirstCue();
   marksList.textContent='';historyTitle.textContent='Markeringer · '+markersForTake(selectedTake).length;
+  var suggestions=downbeatWordAnchors(markersForTake(selectedTake),lyrics);
   markersForTake(selectedTake).forEach(function(m){
    var index=markers.indexOf(m);
    var line=el('div','huwabc-mini-recording-mark');
-   line.appendChild(el('span','',stamp(m.time)+' · takt '+m.measure+(m.beat?' · slag '+m.beat:'')));
+   var anchor=(!m.beat||m.beat===1)?suggestions.find(function(x){return x.time===m.time&&x.measure===m.measure;}):null;
+   line.appendChild(el('span','',stamp(m.time)+' · takt '+m.measure+(m.beat?' · slag '+m.beat:'')+
+     (anchor&&anchor.word?' → '+anchor.word+(anchor.confirmed?'':' (forslag)'):'')));
    var jump=el('button','','▶');jump.type='button';jump.title='Gå til synkpunkt';jump.addEventListener('click',function(){audio.currentTime=m.time;update();start();});
    var remove=el('button','','×');remove.type='button';remove.title='Fjern dette synkpunkt';remove.addEventListener('click',function(){
     markers.splice(index,1);changedSync();
@@ -375,7 +479,7 @@ function mount(host,options){
   if(!ok)status.textContent='Synkpunkterne er kun i afspilleren. Gem dem i en redigerbar wiki.';
   return ok;
  }
- function addTap(measure,kind){
+ function addTap(measure,kind,selectedWord){
   if(!inTake(Number(audio.currentTime)||0)){
    status.textContent='Du er i pausen eller uden for den valgte indspilning. Vælg den første eller anden indspilning.';
    return false;
@@ -392,6 +496,11 @@ function mount(host,options){
    return false;
   }
   if(currentTake())hit.take=currentTake().id;
+  if(kind!=='offbeat'){
+   var word=selectedWord||wordAtTime(lyrics,hit.time);
+   if(word){hit.lyricLine=word.line;hit.lyricWord=word.word;
+    hit.lyricSource=selectedWord?'manual':'estimated';}
+  }
   // Retapping a downbeat replaces the old beat-1 anchor of the same
   // performance visit, including the automatically inserted first mark.
   markers=markers.filter(function(m){
@@ -402,7 +511,8 @@ function mount(host,options){
   markers.push(hit);markers=cues(JSON.stringify(markers));
   var committed=changedSync();
   if(committed)status.textContent='Takt '+hit.measure+(hit.beat?' · slag '+hit.beat:'')+
-   ' markeret ved '+stamp(hit.time)+' · i wikien. Gem HTML-filen efter gennemlytningen.';
+   ' markeret ved '+stamp(hit.time)+(selectedWord?' · ordet bekræftet':'')+
+   ' · i wikien. Gem HTML-filen efter gennemlytningen.';
   return true;
  }
  function autoFirstCue(){
@@ -593,6 +703,7 @@ function mount(host,options){
   autoFirstCue:autoFirstCue,
   startAtZero:startAtZero,
   tapMeasure:function(measure){if(!shown||!controls.open)return false;return addTap(measure,'downbeat');},
+  tapWord:function(line,word){return markWord(Number(line),Number(word),true);},
   seekToMeasure:seekToMeasure,
   destroy:function(){if(closed)return;shown=false;claimAlignment();closed=true;keyHost.removeEventListener('keydown',keyboardTap,true);stop();host.textContent='';},
   element:root
@@ -601,6 +712,8 @@ function mount(host,options){
 exports.recording=recording;
 exports.syncTitle=syncTitle;
 exports.cues=cues;
+exports.wordAtTime=wordAtTime;
+exports.downbeatWordAnchors=downbeatWordAnchors;
 exports.takes=takes;
 exports.takeIndexAtTime=takeIndexAtTime;
 exports.measureAtTime=measureAtTime;

@@ -126,7 +126,9 @@ test("printed chord chart keeps a visible lyric lane, and later aligns lyrics by
  fields["repertoire-audio-sync"]=JSON.stringify([{time:0,measure:1},{time:4,measure:2},{time:8,measure:3}]);
  const aligned=mod.mount(paper,{ABC:{},source:"X:1\nK:E\nP:A\n\"E\"z4 | \"B\"z4 | \"A\"z4 | \"E\"z4 |",fields,barsPerLine:4});
  assert.equal(paper.querySelectorAll(".huwabc-chord-overview-lyricline").length,2);
- assert.ok(paper.querySelector('.huwabc-chord-overview-bar[data-bar="2"]').textContent.includes("Second lyric phrase"));
+ assert.ok(paper.querySelector('.huwabc-chord-overview-lyric-lane [data-lyric-bar="2"]').textContent.includes("Second lyric phrase"));
+ assert.ok(!paper.querySelector('.huwabc-chord-overview-bar[data-bar="2"]').textContent.includes("Second lyric phrase"),
+   "lyrics must be on their own row, never inside chord boxes");
  aligned.destroy();
 });
 
@@ -161,4 +163,44 @@ test("part names, double bars and two volta endings remain visible in a combined
  assert.ok(paper.querySelector('.huwabc-chord-overview-volta'));
  assert.ok(paper.querySelector('.huwabc-chord-overview-internal-bar'));
  view.destroy();
+});
+
+
+test("singer-songwriter sheet puts chords over words and shows a compact slash chart on request",async()=>{
+ const {svgDocument}=await import("./helpers/svg-test-dom.mjs");
+ const source=await readFile(path.join(root,"plugins/abc/src/chord-overview.js"),"utf8");
+ const songLines=[{start:0,end:4,text:"Ring the bell tonight"}];
+ const measures=[{number:1,chords:[{name:"G",index:0,startChar:10}]},
+  {number:2,chords:[{name:"D",index:1,startChar:24}]}];
+ const module={};
+ runInNewContext(source,{exports:module,require:name=>{
+  if(name.endsWith("/chord-chart.js"))return {extract:()=>({measures,chords:[]}),atEvent:()=>0};
+  if(name.endsWith("/mini-recording.js"))return {
+   cues:()=>[],downbeatWordAnchors:(_marks,_lines)=>[{time:0.1,measure:1,lyricLine:0,lyricWord:0,word:"Ring",confirmed:true},
+    {time:2.1,measure:2,lyricLine:0,lyricWord:2,word:"bell",confirmed:false}],
+   measureAtTime:()=>null};
+  throw Error("Unexpected module "+name);
+ }});
+ const doc=svgDocument(),paper=doc.createElement("section");doc.body.appendChild(paper);
+ const fields={"repertoire-sheet-format":"lyrics","repertoire-audio-lyrics":JSON.stringify(songLines)};
+ let wordTap=null;
+ const result=module.mount(paper,{ABC:{},source:'X:1\nK:G\n"G"z4 | "D"z4 |',fields,barsPerLine:4,
+  onWordTap:(line,word)=>{wordTap=[line,word];}});
+ assert.equal(paper.querySelectorAll(".huwabc-song-lyrics-line").length,1);
+ assert.deepEqual(Array.from(paper.querySelectorAll(".huwabc-song-chord"),n=>n.textContent),["G","D"]);
+ assert.equal(paper.querySelectorAll(".huwabc-song-chord--estimated").length,1);
+ const words=paper.querySelectorAll(".huwabc-song-word");
+ assert.equal(words.length,4);
+ words[2].click();
+ assert.deepEqual(wordTap,[0,2],"tapping word in the large score must reach mixer callback");
+ assert.equal(words[2].getAttribute("role"),"button");
+
+ assert.ok(paper.querySelector(".huwabc-chord-overview-rhythm"));
+ assert.equal(paper.querySelectorAll(".huwabc-chord-overview-pulse").length,2);
+ assert.equal(paper.querySelectorAll(".huwabc-chord-overview-pulse .huwabc-chord-overview-slash").length,8);
+ assert.equal(paper.querySelectorAll(".huwabc-chord-overview-bar .huwabc-chord-overview-lyricline").length,0);
+ result.refreshWords([]);
+ assert.equal(paper.querySelectorAll(".huwabc-song-chord").length,2,
+   "updating only text anchors does not rebuild audio or notation");
+ result.destroy();
 });

@@ -121,10 +121,27 @@ module-type: library
     var selectedTab = 'voices';
     var recordingInfo=typeof MiniRecording.recording==='function'?MiniRecording.recording(wiki,musicTitle):null;
     var hasRecording=!!(recordingInfo&&recordingInfo.src),mediaTab=hasRecording?'recording':'youtube';
-    var lastRecordingScoreBar=null;
+    var lastRecordingScoreBar=null,latestRecordingSync=recordingInfo?recordingInfo.sync.slice():[];
     function recordingTime(seconds,measure,cursor){
       if(!hasRecording)return;
       var scoreRoot=options.host.closest&&options.host.closest('.huwabc-score,.huwrep-book')||options.host;
+      // Display the estimated current spoken/sung word on its own lyric line.
+      // Saved downbeat-word corrections take priority exactly at their cue.
+      if(recordingInfo.lyrics&&recordingInfo.lyrics.length&&scoreRoot&&scoreRoot.querySelector){
+       var current=MiniRecording.wordAtTime&&MiniRecording.wordAtTime(recordingInfo.lyrics,seconds);
+       var old=scoreRoot.querySelector('.huwabc-song-word--current');
+       if(old){old.classList.remove('huwabc-song-word--current');old.classList.remove('huwabc-song-word--estimated');}
+       if(current){
+        var pins=MiniRecording.downbeatWordAnchors?MiniRecording.downbeatWordAnchors(latestRecordingSync,recordingInfo.lyrics):[];
+        var pin=null;
+        pins.forEach(function(a){if(a.lyricLine===current.line&&a.word&&
+          Math.abs(a.time-seconds)<.36&&(!pin||Math.abs(a.time-seconds)<Math.abs(pin.time-seconds)))pin=a;});
+        var targetWord=pin?pin.lyricWord:current.word;
+        var at=scoreRoot.querySelector('.huwabc-song-lyrics-line[data-lyric-line="'+current.line+'"] .huwabc-song-word[data-word-index="'+targetWord+'"]');
+        if(at){at.classList.add('huwabc-song-word--current');
+         if(!pin||!pin.confirmed)at.classList.add('huwabc-song-word--estimated');}
+       }
+      }
       function clear(root,selector){
         if(!root||!root.querySelectorAll)return;
         Array.prototype.forEach.call(root.querySelectorAll(selector),function(cell){
@@ -226,7 +243,7 @@ module-type: library
         return [];
       },
       onTime:recordingTime,
-      onSyncChanged:function(){lastRecordingScoreBar=null;updateSyncBadge();},
+      onSyncChanged:function(marks){lastRecordingScoreBar=null;latestRecordingSync=marks.slice();updateSyncBadge();if(options.onRecordingSyncChanged)options.onRecordingSyncChanged(marks);},
       onAlignmentChanged:function(){updateSyncBadge();},
       // The sync-start button controls the complete workflow: start from
       // zero, then expose the score immediately instead of making the
@@ -991,6 +1008,7 @@ module-type: library
     if (wiki && wiki.addEventListener) wiki.addEventListener('change',onWikiChange);
     return {element:panel,update:update,refreshScoreView:refreshScoreView,refreshInstrumentViews:refreshInstrumentViews,destroy:destroy,redock:function(){layout(false);},
       show:show,hide:hide,toggle:toggle,isVisible:isVisible,isFloating:function(){return floating;},
+      tapRecordingWord:function(line,word){return !!(hasRecording&&youtube&&youtube.tapWord&&youtube.tapWord(line,word));},
       isVideoPlaying:function(){return (selectedTab===mediaTab||hasRecording)&&youtube.isPlaying();},stopVideo:function(){youtube.stop();if(selectedTab===mediaTab)youtube.refresh();},togglePlayback:togglePlayback,isPlaying:function(){return selectedTab===mediaTab||hasRecording&&youtube.isPlaying()?youtube.isPlaying():currentlyPlaying;},selectTab:chooseTab,updateEvent:updateEvent,updatePlayback:updatePlayback,updatePreparing:updatePreparing,collapse:setCollapsed};
   }
   exports.sidebarAvailable=sidebarAvailable;
