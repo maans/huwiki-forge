@@ -604,6 +604,26 @@ StoryStudio.prototype.renderMedia = function(parent, scene) {
     reader.onerror = function() { self.alert(self.tr("Billedet kunne ikke læses.", "The image could not be read.")); };
     reader.readAsDataURL(file);
   });
+  var urlRow = this.el("div", "fs-inline fs-image-url-row", null, body);
+  var urlLabel = this.el("label", "fs-field fs-grow", null, urlRow);
+  this.el("span", "fs-label", this.tr("Indsæt billedlink", "Insert image link"), urlLabel);
+  var imageUrl = this.el("input", "fs-input", null, urlLabel);
+  imageUrl.type = "url";
+  imageUrl.placeholder = "https://...";
+  imageUrl.value = model.isRemoteImageUrl(scene.image) ? scene.image : "";
+  var useLink = function() {
+    var url = imageUrl.value.trim();
+    if(!model.isRemoteImageUrl(url)) {
+      self.alert(self.tr("Indsæt et direkte HTTPS-link til et billede.", "Enter a direct HTTPS link to an image."));
+      return;
+    }
+    self.mutate(function() { scene.image = url; });
+  };
+  this.button(urlRow, this.tr("Brug billedlink", "Use image link"), useLink, "fs-secondary");
+  imageUrl.addEventListener("keydown", function(event) {
+    if(event.key === "Enter") { event.preventDefault(); useLink(); }
+  });
+  this.el("p", "fs-muted", this.tr("Kopiér billedets adresse, ikke linket til siden med billedet.", "Copy the image address, not the page containing the image."), body);
   var sources = [];
   try { if(publisher.listSources) sources = publisher.listSources(this.wiki); } catch(error) { this.alert(error); }
   if(publisher.listSources || scene.source) {
@@ -810,7 +830,7 @@ StoryStudio.prototype.issueText = function(issue) {
     "effect-type":"Konsekvensens værdi har en forkert type: " + detail,
     "effect-number":"Brug en talværdi og et tal, når der skal lægges til.",
     "twine-link":"Et link peger på en scene, som ikke findes: " + detail,
-    image:"Indlejr billedet som PNG, JPEG, GIF, WebP eller AVIF.",
+    image:"Brug en billedfil eller et direkte HTTPS-billedlink.",
     "ending-choices":"Scenen er markeret som en slutning og har også valg.",
     unreachable:"Scenen kan ikke nås fra historiens begyndelse.",
     "no-ending":"Alle scener har valg. Overvej at tilføje en slutning."
