@@ -4,7 +4,7 @@
 
 ## Before beginning
 
-The story concerns serious illness or the abduction of a child and irreversible choices. Explain the subject beforehand. Students may observe or work with another story. Do not ask for personal experiences of illness, loss, displacement or guilt. Discuss the fictional characters; do not rank classmates’ lives or hold personal survival votes.
+The story concerns a child’s abduction and threats against a family. Explain the subject beforehand. Students may observe or work with another story. Do not ask for personal experiences of illness, loss, displacement or guilt. Discuss the fictional characters; do not rank classmates’ lives or hold personal survival votes.
 
 ## Premise and adaptation
 
@@ -37,14 +37,14 @@ All endings describe consequences rather than moral scores. None is the story’
 
 | Opening | Next choice | Final alternatives |
 |---|---|---|
-| We intend to acquit Adam because he is innocent. | We tell Vera about the threat before any verdict. | We step aside and ask for an independent decision. / We insist on acquitting Adam ourselves while Vera knows about the pressure. |
-| We intend to acquit Adam because he is innocent. | We keep the threat to ourselves until the decision. | We acquit Adam and disclose the threat afterwards. / We change course and convict Adam in an attempt to save Freja. |
-| We intend to convict Adam to try to free Freja. | We maintain the conviction but intend to disclose the pressure afterwards. | We convict and immediately disclose that the decision resulted from blackmail. / We convict and delay disclosure until we know more about Freja. |
-| We intend to convict Adam to try to free Freja. | We let uncertainty about the promise challenge our plan. | We abandon the false verdict and ask someone else to take over. / We convict Adam because even an uncertain chance for Freja matters most to us. |
-| We disclose the threat and intend to withdraw from the case. | We tell the successor everything without asking for a particular result. | We let the successor decide without further pressure. / We nevertheless ask the successor to let concern for Freja determine the verdict. |
-| We disclose the threat and intend to withdraw from the case. | We consider what Adam should be told about pressure on his case. | We request a protected review in which Adam can have his case examined. / We ask to delay any explanation to Adam until Freja is found. |
-| We seek a short delay and give the police the new message. | We set a limit on delay so Adam is not left waiting indefinitely. | We follow the boundary and acquit Adam. / We break our own boundary and convict Adam to try to save Freja. |
-| We seek a short delay and give the police the new message. | We examine whether another delay can be justified. | We ask for more time and openly acknowledge that we have no new lead. / We forgo further delay and immediately hand the case to someone else. |
+| We plan to find Adam not guilty | We show Vera the message before giving a verdict | We step aside and ask for an independent decision → **After the choice: step aside and ask for an independent decision**; We insist on acquitting Adam ourselves while Vera knows about the pressure → **After the choice: insist on acquitting Adam ourselves while Vera knows about the pressure** |
+| We plan to find Adam not guilty | We keep the threat to ourselves until the verdict | We acquit Adam and disclose the threat afterwards → **After the choice: acquit Adam and disclose the threat afterwards**; We change course and convict Adam in an attempt to save Freja → **After the choice: change course and convict Adam in an attempt to save Freja** |
+| We consider finding Adam guilty for Freja’s sake | We make a plan to report the threat after the verdict | We convict and immediately disclose that the decision resulted from blackmail → **After the choice: convict and immediately disclose that the decision resulted from blackmail**; We convict and delay disclosure until we know more about Freja → **After the choice: convict and delay disclosure until we know more about Freja** |
+| We consider finding Adam guilty for Freja’s sake | We talk to Vera about the promise before deciding | We report the threat and ask another judge to take over → **After the choice: abandon the false verdict and ask someone else to take over**; We find Adam guilty despite the uncertain promise → **After the choice: convict Adam because even an uncertain chance for Freja matters most to us** |
+| We report the threat and hand the case to another judge | We speak to the new judge without asking for a particular verdict | We let the successor decide without further pressure → **After the choice: let the successor decide without further pressure**; We nevertheless ask the successor to let concern for Freja determine the verdict → **After the choice: nevertheless ask the successor to let concern for Freja determine the verdict** |
+| We report the threat and hand the case to another judge | We discuss with Vera what Adam should be told | We request a protected review in which Adam can have his case examined → **After the choice: request a protected review in which Adam can have his case examined**; We ask to delay any explanation to Adam until Freja is found → **After the choice: ask to delay any explanation to Adam until Freja is found** |
+| We ask for a short delay and give the police the message | We set a limit: decide the case when the break ends | We follow the boundary and acquit Adam → **After the choice: follow the boundary and acquit Adam**; We break our own boundary and convict Adam to try to save Freja → **After the choice: break our own boundary and convict Adam to try to save Freja** |
+| We ask for a short delay and give the police the message | We consider asking for another delay | We ask for more time and openly acknowledge that we have no new lead → **After the choice: ask for more time and openly acknowledge that we have no new lead**; We forgo further delay and immediately hand the case to someone else → **After the choice: forgo further delay and immediately hand the case to someone else** |
 
 ## Editing and source
 

@@ -32,16 +32,16 @@ Keep the facts of the story in view. Poul is suitable; Noor is better qualified 
 
 The table shows the four starting options and the choices that follow. Each row begins after the first decision; its final two alternatives form the story's third decision.
 
-| Starting option | Second decision and next scene | Third decision and ending |
+| First choice | Second choice | Final options and endings |
 | --- | --- | --- |
-| Disclose the friendship and stay involved | Stick to the advertised requirements → **Poul calls** | Hire Noor and give a specific explanation → **A difficult conversation**. Hire Noor and give a brief rejection → **A brief rejection**. |
-| Disclose the friendship and stay involved | Give personal trust weight → **What should count?** | Hire Poul and disclose the reason → **Friendship as a criterion**. Return to the advertised requirements and explain to Poul why → **A difficult conversation**. |
-| Let Lea assess the applicants | Give her authority to choose → **Your colleague has chosen** | Respect her choice and speak to Poul yourself → **The decision stands**. Withdraw her authority and hire Poul → **Authority withdrawn**. |
-| Let Lea assess the applicants | Ask only for a recommendation → **The recommendation is ready** | Follow her recommendation and speak to Poul yourself → **The decision stands**. Let Lea complete the recruitment → **Lea delivers the rejection**. |
-| Assess work samples without names | Agree on criteria and their relative weight first → **The names behind the samples** | Hire Noor and explain the role of the task → **The work samples count**. Choose Poul because you know you can work together → **The work samples are set aside**. |
-| Assess work samples without names | Use them to ask the same interview questions → **The same interview questions** | Hire Noor following the overall assessment → **The work samples count**. Change the requirements and start a new round → **The job is advertised again**. |
-| Openly recommend Poul | Ask for arguments against your recommendation → **An honest challenge** | Follow those arguments and hire Noor → **The recommendation changes**. Hire Poul and accept responsibility → **The boss owns the choice**. |
-| Openly recommend Poul | Describe the choice in terms of working together rather than friendship → **The polished explanation** | Make the friendship clear and hire Poul → **The boss owns the choice**. Leave it out of the official explanation → **The friendship is hidden**. |
+| We tell the team about the friendship and stay involved | We stick to the requirements in the advert | We hire Noor and explain to Poul which requirements decided the choice → **Noor gets the job · a difficult conversation**; We hire Noor and give Poul a brief rejection without discussing it further → **Noor gets the job · a brief rejection** |
+| We tell the team about the friendship and stay involved | We also give weight to the fact that we trust Poul | We hire Poul and tell both applicants that our personal trust in him counted → **Poul gets the job · friendship as a criterion**; We hire Noor based on the advertised requirements and explain to Poul why → **Noor gets the job · a difficult conversation** |
+| We ask a colleague to assess them without us | We let Lea choose | We let Lea's choice stand and speak to Poul ourselves → **Noor gets the job · the decision stands**; We take the decision back from Lea and hire Poul → **Poul gets the job · authority withdrawn** |
+| We ask a colleague to assess them without us | We ask Lea for advice but make the choice ourselves | We follow the recommendation and tell Poul about the decision ourselves → **Noor gets the job · the decision stands**; We let Lea complete the recruitment and tell Poul he has not been chosen → **Noor gets the job · Lea delivers the rejection** |
+| We look at work samples with the names hidden | We agree what counts before looking at the samples | We offer Noor the job → **Noor gets the job · the work samples count**; We offer Poul the job even though Noor scored higher → **Poul gets the job · the work samples are set aside** |
+| We look at work samples with the names hidden | We use the samples to ask both applicants the same questions | We offer Noor the job → **Noor gets the job · the work samples count**; We change the requirements and advertise the job again → **The job is advertised again** |
+| We say we would rather hire Poul | We ask our colleagues whom they would choose and why | We change our recommendation and offer Noor the job → **Noor gets the job · the recommendation changes**; We choose Poul and openly take responsibility for the extra training → **Poul gets the job · the boss owns the choice** |
+| We say we would rather hire Poul | We draft an explanation that gives teamwork as the reason for choosing Poul | We make the friendship clear and take responsibility for choosing Poul → **Poul gets the job · the boss owns the choice**; We hire Poul using the explanation about working together and leave out the friendship → **Poul gets the job · the friendship is hidden** |
 
 ### Useful pairs of endings to compare
 

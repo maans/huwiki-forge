@@ -4,7 +4,7 @@
 
 ## Før I begynder
 
-Fortællingen omhandler alvorlig sygdom eller bortførelse af et barn og uigenkaldelige valg. Fortæl klassen om emnet på forhånd. Elever må være observatører eller arbejde med en anden historie. Bed ikke om private erfaringer med sygdom, tab, flugt eller skyld. Lad eleverne argumentere om de fiktive personer; undgå at rangordne klassekammeraters liv eller afholde personlige overlevelsesafstemninger.
+Fortællingen omhandler alvorlig sygdom, død og et umuligt behandlingsvalg. Fortæl klassen om emnet på forhånd. Elever må være observatører eller arbejde med en anden historie. Bed ikke om private erfaringer med sygdom, tab, flugt eller skyld. Lad eleverne argumentere om de fiktive personer; undgå at rangordne klassekammeraters liv eller afholde personlige overlevelsesafstemninger.
 
 ## Præmis og bearbejdning
 
@@ -37,14 +37,14 @@ Alle afslutninger beskriver følger frem for moralpoint. Ingen er historiens off
 
 | Indgang | Næste valg | Sidste muligheder |
 |---|---|---|
-| Vi vil give Jonas medicinen. | Vi fastholder behandlingen og vil forklare grænsen. | Vi giver medicinen og siger åbent, at vi afviste at redde fem på denne måde. / Vi giver medicinen og holder forklaringen på et generelt princip. |
-| Vi vil give Jonas medicinen. | Vi genovervejer beslutningen i lyset af de fem liv. | Vi undlader medicinen, fordi de fem liv får afgørende vægt. / Vi giver medicinen og fastholder grænsen, også efter at have hørt de fem navne. |
-| Vi vil undlade medicinen for at redde de fem. | Vi fortæller Jonas om behandlingen og vores hensigt. | Vi følger hans ønske og giver medicinen. / Vi undlader medicinen trods hans nej og står ved, at valget er vores. |
-| Vi vil undlade medicinen for at redde de fem. | Vi holder foreløbig behandlingsmuligheden tilbage for Jonas. | Vi bryder tavsheden og giver Jonas medicinen, da han beder om den. / Vi fastholder tavsheden og undlader medicinen for at redde de fem. |
-| Vi vil først høre Jonas uden at bede ham ofre sig. | Vi siger tydeligt, at Jonas ikke skylder andre sin død. | Vi respekterer hans bekræftede afkald i tankeeksperimentet. / Vi giver medicinen trods hans afkald, fordi vi ikke stoler på frivilligheden. |
-| Vi vil først høre Jonas uden at bede ham ofre sig. | Vi spørger, hvad Jonas selv ønsker, når han ikke skal begrunde sin værdi. | Vi giver medicinen uden at kræve, at Jonas forsvarer sit ønske bedre. / Vi fastholder de fem som prioritet, selv efter at have hørt Jonas. |
-| Vi beder Lea prøve vores begrundelse, før vi vælger. | Vi prøver en regel, som også skulle gælde, hvis vi selv var Jonas. | Vi vælger reglen om behandling af den enkelte og giver medicinen. / Vi vælger reglen om flest reddede og undlader medicinen. |
-| Vi beder Lea prøve vores begrundelse, før vi vælger. | Vi beder Lea formulere den stærkeste indsigelse mod vores valg. | Vi følger Leas indsigelse og giver medicinen med vores egen begrundelse. / Vi redder de fem og bevarer Leas indsigelse i gennemgangen. |
+| Vi vil give Jonas medicinen | Vi fastholder behandlingen og vil forklare grænsen | Vi giver medicinen og siger åbent, at vi afviste at redde fem på denne måde → **Efter valget: giver medicinen og siger åbent, at vi afviste at redde fem på denne måde**; Vi giver medicinen og holder forklaringen på et generelt princip → **Efter valget: giver medicinen og holder forklaringen på et generelt princip** |
+| Vi vil give Jonas medicinen | Vi genovervejer beslutningen i lyset af de fem liv | Vi undlader medicinen, fordi de fem liv får afgørende vægt → **Efter valget: undlader medicinen, fordi de fem liv får afgørende vægt**; Vi giver medicinen og fastholder grænsen, også efter at have hørt de fem navne → **Efter valget: giver medicinen og fastholder grænsen, også efter at have hørt de fem navne** |
+| Vi vil undlade medicinen og redde de fem | Vi fortæller Jonas om behandlingen og vores hensigt | Vi følger hans ønske og giver medicinen → **Efter valget: følger hans ønske og giver medicinen**; Vi undlader medicinen trods hans nej og står ved, at valget er vores → **Efter valget: undlader medicinen trods hans nej og står ved, at valget er vores** |
+| Vi vil undlade medicinen og redde de fem | Vi holder foreløbig behandlingsmuligheden tilbage for Jonas | Vi fortæller Jonas sandheden og lader hans svar afgøre det → **Efter valget: bryder tavsheden og giver Jonas medicinen, da han beder om den**; Vi fortæller ham ikke om medicinen og undlader at give den → **Efter valget: fastholder tavsheden og undlader medicinen for at redde de fem** |
+| Vi spørger først Jonas, hvad han selv ønsker | Vi siger, at Jonas ikke skylder andre sit liv, og giver ham tid alene med Lea | Vi respekterer Jonas’ nej og undlader medicinen → **Efter valget: respekterer hans bekræftede afkald i tankeeksperimentet**; Vi giver ham medicinen, fordi hans nej kan skyldes pres → **Efter valget: giver medicinen trods hans afkald, fordi vi ikke stoler på frivilligheden** |
+| Vi spørger først Jonas, hvad han selv ønsker | Vi spørger, hvad Jonas selv ønsker lige nu | Vi giver medicinen uden at kræve, at Jonas forsvarer sit ønske bedre → **Efter valget: giver medicinen uden at kræve, at Jonas forsvarer sit ønske bedre**; Vi fastholder de fem som prioritet, selv efter at have hørt Jonas → **Efter valget: fastholder de fem som prioritet, selv efter at have hørt Jonas** |
+| Vi taler med Lea, før Sara beslutter sig | Vi prøver at vælge en regel uden at vide, hvilken patient vi selv ville være | Vi vælger reglen om behandling af den enkelte og giver medicinen → **Efter valget: vælger reglen om behandling af den enkelte og giver medicinen**; Vi vælger reglen om flest reddede og undlader medicinen → **Efter valget: vælger reglen om flest reddede og undlader medicinen** |
+| Vi taler med Lea, før Sara beslutter sig | Vi hører, hvad Lea ville gøre, og hvorfor | Vi følger Leas indsigelse og giver medicinen med vores egen begrundelse → **Efter valget: følger Leas indsigelse og giver medicinen med vores egen begrundelse**; Vi redder de fem og bevarer Leas indsigelse i gennemgangen → **Efter valget: redder de fem og bevarer Leas indsigelse i gennemgangen** |
 
 ## Redigering og kilde
 

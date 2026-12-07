@@ -14,7 +14,7 @@
     {
       "id": "ulykken-start",
       "name": "Two places, one responder",
-      "text": "This is a fictional thought experiment with deliberately limited options.\n\nYou are making decisions for Signe, an ambulance worker on her way to a serious car accident. On the way, she is involved in a collision herself. She is unhurt. The other driver is her uncle Erik, to whom she is very close.\n\nErik is in pain and frightened. The information Signe has suggests that he can wait. At the first accident, time could be critical. No other ambulance worker can get there quickly. Signe does not know how things will turn out for either person.\n\n**Talk together:** Which obligation matters most right now, and what are you basing that judgement on?",
+      "text": "In this fictional story, you choose what Signe, an emergency responder, does. On her way to a serious crash, she is involved in a minor collision herself. She is unhurt and her vehicle can still drive. The other driver is her uncle Erik. He is in pain and scared, but from what Signe can see, he seems able to wait.\n\nDispatch knows about both crashes and is sending help to Erik, but it is some way off. At the first crash, every minute may matter. In this story, Signe has to make the next decision.\n\n**Talk together:** What matters more: the help Erik needs now, or the risk of making the other person wait?",
       "tags": [],
       "x": 0,
       "y": 0,
@@ -23,28 +23,28 @@
       "choices": [
         {
           "id": "ulykken-start-valg-1",
-          "label": "We continue towards the first accident.",
+          "label": "We drive on to the first crash",
           "target": "ulykken-videre",
           "condition": null,
           "effects": []
         },
         {
           "id": "ulykken-start-valg-2",
-          "label": "We stay with Uncle Erik.",
+          "label": "We stay with Erik",
           "target": "ulykken-blive",
           "condition": null,
           "effects": []
         },
         {
           "id": "ulykken-start-valg-3",
-          "label": "We involve the control room in the decision.",
+          "label": "We ask dispatch for advice before Signe decides",
           "target": "ulykken-central",
           "condition": null,
           "effects": []
         },
         {
           "id": "ulykken-start-valg-4",
-          "label": "We ask Erik what he needs.",
+          "label": "We ask Erik what he needs before Signe decides",
           "target": "ulykken-erik",
           "condition": null,
           "effects": []
@@ -63,14 +63,14 @@
       "choices": [
         {
           "id": "ulykken-videre-valg-1",
-          "label": "We promise to come back as soon as we can.",
+          "label": "We promise Erik to come back for him as soon as possible",
           "target": "ulykken-loefte",
           "condition": null,
           "effects": []
         },
         {
           "id": "ulykken-videre-valg-2",
-          "label": "We explain that we do not know when we can return.",
+          "label": "We say Signe cannot promise to come back",
           "target": "ulykken-aerlig",
           "condition": null,
           "effects": []
@@ -80,7 +80,7 @@
     {
       "id": "ulykken-blive",
       "name": "The minutes with Erik",
-      "text": "Signe stays. Erik calms down a little when she sits beside him. This is the uncle who used to collect her from school and sit with her mother when the family was going through a difficult time.\n\nA voice on the radio asks why she has not arrived at the first accident. She needs to explain the delay. Saying “my uncle” makes her dilemma clear. It could also lead others to see the decision as personal rather than professional.\n\n**Talk together:** What information do other people need in order to understand our choices?",
+      "text": "Signe stays, and Erik calms down a little. Dispatch asks over the radio why she is no longer on her way. While they look for another responder, the person at the first crash has to wait longer. Signe now has to decide how much to tell dispatch.\n\n**Talk together:** What information do other people need in order to understand our choices?",
       "tags": [],
       "x": -350,
       "y": 250,
@@ -89,14 +89,14 @@
       "choices": [
         {
           "id": "ulykken-blive-valg-1",
-          "label": "We explain that the injured person is Signe's uncle.",
+          "label": "We say that the injured person is Signe’s uncle",
           "target": "ulykken-aaben",
           "condition": null,
           "effects": []
         },
         {
           "id": "ulykken-blive-valg-2",
-          "label": "We explain the delay and the injuries but leave out the family relationship.",
+          "label": "We report Erik’s condition and the delay without mentioning that they are related",
           "target": "ulykken-afgraenset",
           "condition": null,
           "effects": []
@@ -158,7 +158,7 @@
     {
       "id": "ulykken-loefte",
       "name": "The promise Signe made",
-      "text": "Signe reaches the first accident. The call takes longer than she expected. Erik receives help from others, but she does not make it back while he is still at the roadside.\n\nLater, she receives a short message: “I waited for you.” She does not yet know how the other injured person is doing. Erik says nothing about what he thinks of the priorities she chose. His message is about what she said to him.\n\n**Talk together:** What do you owe someone when an understandable decision has still left them disappointed?",
+      "text": "Signe reaches the serious crash. The job takes longer than expected. By the time she can return, the other responder has picked up Erik. Later he texts: ‘I thought I’d see you there again. I kept looking out for you.’ Signe can’t change the wait, but she can decide how to respond.\n\n**Talk together:** What do you owe someone when an understandable decision has still left them disappointed?",
       "tags": [],
       "x": -1225,
       "y": 500,
@@ -219,14 +219,14 @@
       "choices": [
         {
           "id": "ulykken-aaben-valg-1",
-          "label": "We include the family relationship in the explanation to those affected.",
+          "label": "We tell those affected that the two are related",
           "target": "ulykken-slut-navn",
           "condition": null,
           "effects": []
         },
         {
           "id": "ulykken-aaben-valg-2",
-          "label": "We ask for an explanation that describes the priorities without private details.",
+          "label": "We explain the delay without sharing Erik’s private details",
           "target": "ulykken-slut-papir",
           "condition": null,
           "effects": []
@@ -245,14 +245,14 @@
       "choices": [
         {
           "id": "ulykken-afgraenset-valg-1",
-          "label": "We explain the family relationship and include it in the account that follows.",
+          "label": "We disclose the relationship in the review and to those affected",
           "target": "ulykken-slut-navn",
           "condition": null,
           "effects": []
         },
         {
           "id": "ulykken-afgraenset-valg-2",
-          "label": "We explain the family relationship internally but want a more limited account for those outside.",
+          "label": "We disclose the relationship only in the review",
           "target": "ulykken-slut-papir",
           "condition": null,
           "effects": []
@@ -288,7 +288,7 @@
     {
       "id": "ulykken-uenig",
       "name": "When Signe disagreed",
-      "text": "Signe says that she is staying with Erik. The control room disagrees but continues to work with the options available. Later, Signe and the dispatcher are asked to explain what happened.\n\nSigne fears that the conversation will be about obedience. The dispatcher fears that responsibility for the other call will be shifted onto the control room. Both want to be taken seriously. They could begin with a joint conversation or first record their experiences separately.\n\n**Talk together:** How do you examine a disagreement without deciding in advance who should take the blame?",
+      "text": "Signe says she is staying with Erik. Dispatch disagrees but looks for another responder for the first crash. Erik does not have to wait alone, while the person at the first crash has to wait longer.\n\nLater, Signe and the dispatcher are asked to explain what each of them knew when the decision was made.\n\n**Talk together:** How do you examine a disagreement without deciding in advance who should take the blame?",
       "tags": [],
       "x": 525,
       "y": 500,
@@ -314,7 +314,7 @@
     {
       "id": "ulykken-ord",
       "name": "Taking someone's wishes seriously",
-      "text": "Signe leaves both because she considers the other call urgent and because she chooses to believe Erik's words. Later, they sit together. “I did tell you to go,” he says.\n\nSigne cannot tell whether his words express relief or reproach. She could use them in her defence: he asked her to leave. She could also begin with his experience and save her explanation for later. The first choice was hers, even though his wishes played a part.\n\n**Talk together:** What is the difference between listening to someone's wishes and making that person responsible for the decision?",
+      "text": "Signe takes Erik at his word and drives on. She reaches the first crash sooner, while Erik waits for the other responder. Later Erik says, ‘I did tell you to go.’ Signe cannot tell whether he is relieved or hurt. She can listen first, or start by owning her decision.\n\n**Talk together:** What is the difference between listening to someone's wishes and making that person responsible for the decision?",
       "tags": [],
       "x": 875,
       "y": 500,
@@ -340,7 +340,7 @@
     {
       "id": "ulykken-frygt",
       "name": "Interpreting another person",
-      "text": "Signe stays, even though Erik told her to go. Later, he asks: “Didn't you believe me?” She replies that he sounded frightened. “I was,” he says. “But I still meant it.”\n\nSigne tried to protect him. Now she needs to consider whether she also gave his own words less weight. She could begin by listening to what that meant to him. She could also explain her responsibility and the information she considered most important.\n\n**Talk together:** Can you act with care while also overriding another person's right to decide for themselves?",
+      "text": "Signe stays, even though Erik told her to go. Erik has her with him, but the other injured person has to wait longer. Later Erik asks, ‘Didn’t you believe me?’ She says he sounded scared. ‘I was,’ he says. ‘But I still meant it.’\n\n**Talk together:** Can you act with care while also overriding another person's right to decide for themselves?",
       "tags": [],
       "x": 1225,
       "y": 500,
@@ -392,7 +392,7 @@
     {
       "id": "ulykken-slut-navn",
       "name": "The family relationship in the explanation",
-      "text": "The explanation to those affected now states that the injured person at the roadside was Signe's uncle. Some see this as an important explanation. Others think it is precisely why she should have chosen differently.\n\nSigne cannot control how her reasons are received. She can stand by what she knew and acknowledge the importance of their close relationship. Erik has become part of an account shared with a wider group, which also affects his privacy.\n\n**Talk together:** What does openness achieve, and who might also pay a price for it?\n\nUse **Back** to reconsider the most recent decision.",
+      "text": "The explanation given to those affected says that Signe stayed with a close relative. Some now understand better why she stayed. Others ask whether she would have done the same for a stranger. It does not name Erik, but more people now know something about his private life.\n\n**Talk together:** What does openness achieve, and who might also pay a price for it?\n\nUse **Back** to reconsider the most recent decision.",
       "tags": [
         "ending"
       ],
@@ -405,7 +405,7 @@
     {
       "id": "ulykken-slut-papir",
       "name": "The limited explanation",
-      "text": "The internal review describes the family relationship. The explanation to those affected says that Signe stopped with another injured person and that this made the wait longer. The family is not identified.\n\nSigne wanted both accountability and privacy. A relative of the other injured person asks why it mattered so much to her to stay at that particular place. The explanation is accurate, but it does not answer every question about her reasons. She needs to consider whether the boundary she set is still the right one.\n\n**Talk together:** When can an accurate explanation still give an incomplete picture?\n\nUse **Back** if you want to choose a different boundary for openness.",
+      "text": "The internal review records that Signe and Erik are related. Those affected hear how the delay happened, but not that the two are related. A family member still asks, ‘Why did she stay there in particular?’ The explanation protects Erik’s privacy, but it does not give the full answer.\n\n**Talk together:** When can an accurate explanation still give an incomplete picture?\n\nUse **Back** if you want to choose a different boundary for openness.",
       "tags": [
         "ending"
       ],

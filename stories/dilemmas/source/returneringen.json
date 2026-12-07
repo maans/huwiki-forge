@@ -14,7 +14,7 @@
     {
       "id": "ret-start",
       "name": "Fem tusind for meget",
-      "text": "Computeren kostede normalt 15.000 kr., men I købte den på tilbud til 10.000 kr. Nu har I returneret den. Den venlige ekspedient tæller 15.000 kr. op på disken. Det er 5.000 kr. mere, end I betalte.\n\nPå navneskiltet står der »Ny i jobbet«. I kender chefen som streng og frygter, at en stor fejl kan koste ekspedienten jobbet. I ved ikke, om det faktisk vil ske.\n\n**Tal sammen:** Hvem har I ansvar for i denne situation, og hvad vil I først gøre?",
+      "text": "I købte en computer på tilbud til 10.000 kr. Normalprisen var 15.000 kr. Nu afleverer I computeren tilbage. En ny ekspedient giver jer en returkvittering og 15.000 kr. kontant. Det er 5.000 kr. mere, end I betalte. I har både købs- og returkvitteringen.\n\nChefen plejer at reagere hårdt på fejl. I er bekymrede for den nye ekspedient, men ved ikke, om fejlen faktisk kan koste jobbet.\n\n**Tal sammen:** Hvordan vil I reagere på, at I har fået for mange penge, uden at gøre situationen værre for ekspedienten?",
       "tags": [
         "valg"
       ],
@@ -25,28 +25,28 @@
       "choices": [
         {
           "id": "ret-start-valg-1",
-          "label": "Vi siger straks, at der er 5.000 kr. for meget.",
+          "label": "Vi siger straks, at der er 5.000 kr. for meget",
           "target": "ret-kassen",
           "condition": null,
           "effects": []
         },
         {
           "id": "ret-start-valg-2",
-          "label": "Vi træder til side og kontrollerer begge kvitteringer.",
+          "label": "Vi går til side og tjekker begge kvitteringer",
           "target": "ret-kvitteringer",
           "condition": null,
           "effects": []
         },
         {
           "id": "ret-start-valg-3",
-          "label": "Vi beder om at tale diskret med ekspedienten.",
+          "label": "Vi taler med ekspedienten væk fra køen",
           "target": "ret-diskret",
           "condition": null,
           "effects": []
         },
         {
           "id": "ret-start-valg-4",
-          "label": "Vi går hjem med pengene uden at sige noget.",
+          "label": "Vi går hjem med alle pengene uden at sige noget",
           "target": "ret-hjemme",
           "condition": null,
           "effects": []
@@ -56,7 +56,7 @@
     {
       "id": "ret-kassen",
       "name": "Fejlen bliver sagt højt",
-      "text": "»Der er 5.000 kr. for meget,« siger I. Ekspedienten ser på tilbudskvitteringen og bliver stille. Køen bag jer vokser.\n\n»Jeg brugte normalprisen. Kan jeg bare få de 5.000 tilbage?« spørger ekspedienten. I kan aflevere dem med det samme. Men I ved ikke, hvordan rettelsen bliver registreret, eller hvem der får den at se. Ekspedienten vil helst undgå at kalde på chefen.\n\n**Tal sammen:** Er det nok, at pengene kommer tilbage, eller betyder måden også noget?",
+      "text": "I siger til ekspedienten, at I har fået 5.000 kr. for meget. Ekspedienten ser på kvitteringen: »Jeg brugte normalprisen. Kan jeg bare få de 5.000 kr. tilbage?« Der står stadig kunder bag jer. Ekspedienten vil helst ikke kalde på chefen, og I har endnu ikke afleveret pengene.\n\n**Tal sammen:** Hvilken forskel gør det at bede om en kvittering eller få en kollega med?",
       "tags": [
         "valg"
       ],
@@ -67,14 +67,14 @@
       "choices": [
         {
           "id": "ret-kassen-valg-1",
-          "label": "Vi beder om en kvittering på rettelsen.",
+          "label": "Vi spørger, hvordan vi får en kvittering på rettelsen",
           "target": "ret-dokumentation",
           "condition": null,
           "effects": []
         },
         {
           "id": "ret-kassen-valg-2",
-          "label": "Vi spørger, om en kollega kan hjælpe uden at hente chefen.",
+          "label": "Vi beder en erfaren kollega om hjælp",
           "target": "ret-kollega",
           "condition": null,
           "effects": []
@@ -189,7 +189,7 @@
     {
       "id": "ret-dokumentation",
       "name": "Et spor i systemet",
-      "text": "Ekspedienten finder frem til, hvordan beløbet kan rettes. Hvis I afleverer 5.000 kr., kan I få en kvittering, som viser, at forskellen er betalt tilbage.\n\n»Rettelsen bliver stående sammen med den oprindelige ekspedition,« siger ekspedienten. »Mit medarbejdernummer står på den.« En kvittering skaber klarhed for jer og butikken, men skjuler ikke fejlen. I ved ikke, om chefen vil læse registreringen.\n\n**Tal sammen:** Skal dokumentation beskytte kunden, medarbejderen eller begge? Hvad kan den ikke sikre?",
+      "text": "Butikken kan rette udbetalingen og give jer en kvittering, når I afleverer de ekstra 5.000 kr. Den oprindelige fejl står stadig i systemet sammen med ekspedientens medarbejdernummer. En kvittering vil vise, at I har afleveret pengene, men den vil ikke skjule fejlen for chefen.\n\n**Tal sammen:** Hvad kan en kvittering beskytte jer og ekspedienten mod? Hvad kan den ikke ændre?",
       "tags": [
         "valg"
       ],
@@ -200,14 +200,14 @@
       "choices": [
         {
           "id": "ret-dokumentation-valg-1",
-          "label": "Vi afleverer de 5.000 kr. og får rettelsen på skrift.",
+          "label": "Vi afleverer de 5.000 kr. og får en kvittering",
           "target": "ret-slut-registreret",
           "condition": null,
           "effects": []
         },
         {
           "id": "ret-dokumentation-valg-2",
-          "label": "Vi spørger, om pengene kan afleveres uden en registrering.",
+          "label": "Vi spørger, om vi kan aflevere uden at registrere beløbet",
           "target": "ret-privatretur",
           "condition": null,
           "effects": []
@@ -252,7 +252,7 @@
     {
       "id": "ret-opkald",
       "name": "En stemme i telefonen",
-      "text": "I ringer og forklarer, at der er udbetalt 5.000 kr. for meget. Medarbejderen i telefonen beder om tidspunktet og nummeret på returkvitteringen for at finde sagen.\n\nOplysningerne kan føre tilbage til ekspedienten. I kan sende dem skriftligt og afvente et svar. I kan også tage hen til butikken og få beløbet rettet med det samme. Pengene ligger stadig urørt hos jer.\n\n**Tal sammen:** Hvad vil I opnå med henvendelsen, og hvilke oplysninger er nødvendige for at nå det?",
+      "text": "I ringer og forklarer, at I har fået 5.000 kr. for meget. Medarbejderen beder om nummeret på returkvitteringen for at finde sagen. Nummeret viser også, hvem der lavede udbetalingen. De ekstra penge ligger stadig urørt hos jer.\n\n**Tal sammen:** Vil I give butikken det, den skal bruge for at finde fejlen? Hvorfor eller hvorfor ikke?",
       "tags": [
         "valg"
       ],
@@ -263,21 +263,21 @@
       "choices": [
         {
           "id": "ret-opkald-valg-1",
-          "label": "Vi skriver til butikken, så forklaringen kan følge sagen.",
+          "label": "Vi skriver til butikken og forklarer hele forløbet",
           "target": "ret-skriftligt",
           "condition": null,
           "effects": []
         },
         {
           "id": "ret-opkald-valg-2",
-          "label": "Vi møder op og afleverer forskellen mod en kvittering.",
+          "label": "Vi tager tilbage med pengene og beder om en kvittering",
           "target": "ret-slut-registreret",
           "condition": null,
           "effects": []
         },
         {
           "id": "ret-opkald-valg-3",
-          "label": "Vi afslutter opkaldet uden sagsoplysninger og beholder beløbet urørt.",
+          "label": "Vi stopper efter opkaldet uden at oplyse kvitteringsnummeret",
           "target": "ret-slut-urort",
           "condition": null,
           "effects": []
@@ -287,7 +287,7 @@
     {
       "id": "ret-afventning",
       "name": "En uge uden besked",
-      "text": "Der er gået en uge. Ingen fra butikken har kontaktet jer. De ekstra 5.000 kr. ligger stadig urørt, adskilt fra jeres egne 10.000 kr.\n\n»Hvis pengene virkelig manglede, havde de vel ringet?« siger jeres ven. Men stilheden fortæller jer ikke, om fejlen er opdaget, om den bliver undersøgt, eller om butikken kan finde frem til jer. I ved heller ikke, hvordan ekspedienten har det.\n\n**Tal sammen:** Giver ventetid jer nye rettigheder, eller gør den bare beslutningen lettere at udsætte?",
+      "text": "Der er gået en uge, og butikken har ikke kontaktet jer. De ekstra 5.000 kr. ligger stadig urørt.\n\n»Hvis pengene manglede, havde de vel ringet?« siger jeres ven. Men butikken kan godt have opdaget fejlen uden at vide, hvordan den får fat i jer. I ved stadig ikke, hvad fejlen betyder for ekspedienten.\n\n**Tal sammen:** Har stilheden givet jer en ny grund til at beholde pengene, eller er det bare blevet nemmere at vente?",
       "tags": [
         "valg"
       ],
@@ -298,21 +298,21 @@
       "choices": [
         {
           "id": "ret-afventning-valg-1",
-          "label": "Vi tager tilbage og afleverer de 5.000 kr. mod kvittering.",
+          "label": "Vi tager tilbage med de 5.000 kr. og beder om en kvittering",
           "target": "ret-slut-registreret",
           "condition": null,
           "effects": []
         },
         {
           "id": "ret-afventning-valg-2",
-          "label": "Vi lader pengene ligge urørt og tager ikke mere kontakt.",
+          "label": "Vi lader pengene ligge og kontakter ikke butikken",
           "target": "ret-slut-urort",
           "condition": null,
           "effects": []
         },
         {
           "id": "ret-afventning-valg-3",
-          "label": "Vi bruger 2.000 kr. på nyt udstyr.",
+          "label": "Vi bruger 2.000 kr. af de ekstra penge på udstyr",
           "target": "ret-koeb",
           "condition": null,
           "effects": []
@@ -392,7 +392,7 @@
     {
       "id": "ret-privatretur",
       "name": "En kuvert uden kvittering",
-      "text": "Ekspedienten foreslår en kuvert med de 5.000 kr., som kan lægges til side, mens fejlen bliver ordnet. »Så behøver vi ikke tage det foran alle lige nu,« siger ekspedienten.\n\nDet kan give ro ved disken. Men uden en kvittering kan I ikke vise, at pengene er afleveret. I ved heller ikke, hvornår eller hvordan kuverten kommer ind i regnskabet. Ekspedienten lover ikke, at chefen aldrig får det at vide.\n\n**Tal sammen:** Hvor meget tillid vil I vise, når aftalen efterlader et hul i dokumentationen?",
+      "text": "Ekspedienten foreslår at lægge de 5.000 kr. i en kuvert. Så kan I gå, og ekspedienten kan rette fejlen, når køen er væk. Men uden en kvittering har I intet bevis for, at I har afleveret pengene. Ekspedienten ved heller ikke, om chefen vil se rettelsen bagefter.\n\n**Tal sammen:** Vil I stole på aftalen? Hvad kan gå galt for jer eller ekspedienten, hvis kuverten ikke bliver registreret?",
       "tags": [
         "valg"
       ],
@@ -403,14 +403,14 @@
       "choices": [
         {
           "id": "ret-privatretur-valg-1",
-          "label": "Vi afleverer de 5.000 kr. i kuverten uden kvittering.",
+          "label": "Vi afleverer de 5.000 kr. i en kuvert uden kvittering",
           "target": "ret-slut-uformelt",
           "condition": null,
           "effects": []
         },
         {
           "id": "ret-privatretur-valg-2",
-          "label": "Vi beder i stedet om en registreret rettelse og afleverer pengene.",
+          "label": "Vi afleverer pengene, men får rettelsen registreret",
           "target": "ret-slut-registreret",
           "condition": null,
           "effects": []
@@ -571,7 +571,7 @@
     {
       "id": "ret-slut-urort",
       "name": "Fem tusind på vent",
-      "text": "I vælger at lade de ekstra 5.000 kr. ligge urørt uden at tage mere kontakt. Jeres egne 10.000 kr. til computeren er stadig adskilt fra dem. I kan betale forskellen tilbage, hvis I senere beslutter jer for det.\n\nDer er ingen aftale om, hvad der skal ske. Stilheden fortæller jer hverken, at butikken har accepteret beløbet, eller at ekspedienten er sluppet for problemer. I har bevaret jeres muligheder, men ikke skabt afklaring.\n\n**Tal sammen:** Er det et valg at vente? Brug **Tilbage** og undersøg en aktiv henvendelse.",
+      "text": "I beholder de ekstra 5.000 kr. uden at bruge dem, men laver ingen aftale om at betale tilbage. Hvis butikken finder fejlen og beder om pengene, kan I stadig betale hele beløbet. Indtil videre mangler butikken 5.000 kr., og I ved ikke, hvordan det går ekspedienten.\n\n**Tal sammen:** Hvad opnår I ved at holde pengene urørt? Hvad får I ikke løst?",
       "tags": [
         "afslutning"
       ],
@@ -584,7 +584,7 @@
     {
       "id": "ret-slut-chef",
       "name": "En sag om tal",
-      "text": "I afleverer de ekstra 5.000 kr. til butikken og får rettelsen på skrift. I har igen jeres egne 10.000 kr. til en ny computer. Chefen har set fejlen, og I har forklaret beløbene uden at udtale jer om medarbejderens arbejde.\n\nSagen om pengene er afsluttet. I ved ikke, om jeres saglige forklaring hjælper ekspedienten, eller om chefen savner oplysninger om forløbet. Ingen har fortalt jer, hvad der nu sker med ansættelsen.\n\n**Tal sammen:** Var jeres tilbageholdenhed fair? Brug **Tilbage** og prøv at tale medarbejderens sag.",
+      "text": "I afleverer de ekstra 5.000 kr. og får en kvittering. I har 10.000 kr. tilbage til en ny computer. Chefen kender fejlen, men har kun hørt om beløbet og kvitteringerne. I ved ikke, hvordan chefen vil reagere over for ekspedienten.\n\n**Tal sammen:** Var det fair kun at tale om pengene, eller burde I også fortælle om betjeningen?",
       "tags": [
         "afslutning"
       ],

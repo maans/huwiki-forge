@@ -14,7 +14,7 @@
     {
       "id": "ulykken-start",
       "name": "To steder, én redder",
-      "text": "Dette er et opdigtet tankeeksperiment med bevidst begrænsede handlemuligheder.\n\nI vælger for Signe, en redder på vej til en alvorlig bilulykke. Undervejs bliver hun selv involveret i et sammenstød. Hun er uskadt. Den anden fører er hendes onkel Erik, som står hende meget nær.\n\nErik har smerter og er bange. De oplysninger, Signe har, tyder på, at han kan vente. Ved den første ulykke kan tiden være afgørende. Ingen anden redder kan nå hurtigt frem. Signe kender ikke udfaldet for nogen af dem.\n\n**Tal sammen:** Hvilken forpligtelse vejer tungest lige nu, og hvad bygger I vurderingen på?",
+      "text": "I denne opdigtede historie vælger I for Signe, en redder på vej til en alvorlig bilulykke. Undervejs er hun selv med i et mindre sammenstød. Hun er uskadt, og bilen kan køre videre. Den anden fører er hendes onkel Erik. Han har smerter og er bange, men det, Signe kan se, tyder på, at han kan vente.\n\nVagtcentralen kender begge ulykker og sender hjælp til Erik, men den er et stykke væk. Ved den første ulykke kan hvert minut betyde noget. I historien er det Signe, der skal tage den næste beslutning.\n\n**Tal sammen:** Hvad skal veje tungest: den hjælp, Erik har brug for nu, eller risikoen ved at lade den anden vente?",
       "tags": [],
       "x": 0,
       "y": 0,
@@ -23,28 +23,28 @@
       "choices": [
         {
           "id": "ulykken-start-valg-1",
-          "label": "Vi fortsætter mod den første ulykke.",
+          "label": "Vi kører videre til den første ulykke",
           "target": "ulykken-videre",
           "condition": null,
           "effects": []
         },
         {
           "id": "ulykken-start-valg-2",
-          "label": "Vi bliver hos onkel Erik.",
+          "label": "Vi bliver hos Erik",
           "target": "ulykken-blive",
           "condition": null,
           "effects": []
         },
         {
           "id": "ulykken-start-valg-3",
-          "label": "Vi inddrager vagtcentralen i beslutningen.",
+          "label": "Vi beder vagtcentralen om råd, før Signe vælger",
           "target": "ulykken-central",
           "condition": null,
           "effects": []
         },
         {
           "id": "ulykken-start-valg-4",
-          "label": "Vi spørger Erik, hvad han har brug for.",
+          "label": "Vi spørger Erik, hvad han har brug for, før Signe vælger",
           "target": "ulykken-erik",
           "condition": null,
           "effects": []
@@ -63,14 +63,14 @@
       "choices": [
         {
           "id": "ulykken-videre-valg-1",
-          "label": "Vi lover at vende tilbage, så snart vi kan.",
+          "label": "Vi lover Erik at komme tilbage til ham, så snart det er muligt",
           "target": "ulykken-loefte",
           "condition": null,
           "effects": []
         },
         {
           "id": "ulykken-videre-valg-2",
-          "label": "Vi fortæller, at vi ikke ved, hvornår vi kan komme.",
+          "label": "Vi siger, at Signe ikke kan love at komme tilbage",
           "target": "ulykken-aerlig",
           "condition": null,
           "effects": []
@@ -80,7 +80,7 @@
     {
       "id": "ulykken-blive",
       "name": "Minutterne hos Erik",
-      "text": "Signe bliver. Erik falder lidt til ro, da hun sætter sig ved siden af ham. Det er den samme onkel, som hentede hende efter skole og sad hos hendes mor, da familien havde det svært.\n\nI radioen bliver hun spurgt, hvorfor hun ikke er fremme ved den første ulykke. Hun skal forklare forsinkelsen. At sige »min onkel« gør hendes dilemma tydeligt. Det kan også få andre til at se beslutningen som privat frem for faglig.\n\n**Tal sammen:** Hvilke oplysninger har andre brug for, når de skal forstå vores valg?",
+      "text": "Signe bliver, og Erik falder lidt til ro. Vagtcentralen spørger over radioen, hvorfor hun ikke er på vej. Mens de leder efter en anden redder, må personen ved den første ulykke vente længere. Signe skal nu beslutte, hvor meget hun fortæller centralen.\n\n**Tal sammen:** Hvilke oplysninger har andre brug for, når de skal forstå vores valg?",
       "tags": [],
       "x": -350,
       "y": 250,
@@ -89,14 +89,14 @@
       "choices": [
         {
           "id": "ulykken-blive-valg-1",
-          "label": "Vi fortæller, at den tilskadekomne er Signes onkel.",
+          "label": "Vi fortæller, at den tilskadekomne er Signes onkel",
           "target": "ulykken-aaben",
           "condition": null,
           "effects": []
         },
         {
           "id": "ulykken-blive-valg-2",
-          "label": "Vi fortæller om forsinkelsen og skaderne, men udelader slægtskabet.",
+          "label": "Vi beskriver Eriks tilstand og forsinkelsen uden at nævne slægtskabet",
           "target": "ulykken-afgraenset",
           "condition": null,
           "effects": []
@@ -158,7 +158,7 @@
     {
       "id": "ulykken-loefte",
       "name": "Det løfte, Signe gav",
-      "text": "Signe kommer frem til den første ulykke. Opgaven varer længere, end hun forestillede sig. Erik får hjælp fra andre, men hun når ikke tilbage, mens han stadig er ved vejen.\n\nSenere får hun en kort besked: »Jeg ventede på dig.« Hun ved endnu ikke, hvordan den anden tilskadekomne klarer sig. Erik siger heller ikke, hvad han tænker om selve prioriteringen. Beskeden handler om det, hun sagde til ham.\n\n**Tal sammen:** Hvad skylder man et menneske, når en forståelig beslutning alligevel har skabt en skuffelse?",
+      "text": "Signe kommer frem til den alvorlige ulykke. Opgaven trækker ud. Da hun endelig kan vende tilbage, er Erik blevet hentet af den anden redder. Senere skriver han: »Jeg troede, jeg ville se dig igen dér. Jeg blev ved med at kigge efter dig.« Signe kan ikke gøre ventetiden om, men hun kan vælge, hvordan hun svarer.\n\n**Tal sammen:** Hvad skylder man et menneske, når en forståelig beslutning alligevel har skabt en skuffelse?",
       "tags": [],
       "x": -1225,
       "y": 500,
@@ -219,14 +219,14 @@
       "choices": [
         {
           "id": "ulykken-aaben-valg-1",
-          "label": "Vi lader også familierelationen indgå i forklaringen til de berørte.",
+          "label": "Vi forklarer de berørte, at de to er i familie",
           "target": "ulykken-slut-navn",
           "condition": null,
           "effects": []
         },
         {
           "id": "ulykken-aaben-valg-2",
-          "label": "Vi beder om en forklaring, der beskriver prioriteringen uden private detaljer.",
+          "label": "Vi forklarer forsinkelsen uden at dele Eriks private forhold",
           "target": "ulykken-slut-papir",
           "condition": null,
           "effects": []
@@ -245,14 +245,14 @@
       "choices": [
         {
           "id": "ulykken-afgraenset-valg-1",
-          "label": "Vi forklarer slægtskabet og lader det indgå i den videre redegørelse.",
+          "label": "Vi fortæller om slægtskabet både internt og til de berørte",
           "target": "ulykken-slut-navn",
           "condition": null,
           "effects": []
         },
         {
           "id": "ulykken-afgraenset-valg-2",
-          "label": "Vi forklarer slægtskabet internt, men ønsker en udadtil afgrænset redegørelse.",
+          "label": "Vi fortæller om slægtskabet internt, men ikke til de berørte",
           "target": "ulykken-slut-papir",
           "condition": null,
           "effects": []
@@ -288,7 +288,7 @@
     {
       "id": "ulykken-uenig",
       "name": "Da Signe sagde imod",
-      "text": "Signe siger, at hun bliver hos Erik. Centralen er uenig, men arbejder videre med de muligheder, der er. Senere bliver Signe og medarbejderen bedt om at forklare forløbet.\n\nSigne frygter, at samtalen vil handle om lydighed. Medarbejderen frygter, at ansvaret for den anden opgave bliver skubbet over på centralen. Begge vil gerne tages alvorligt. De kan begynde med en fælles samtale eller først fastholde deres oplevelser hver for sig.\n\n**Tal sammen:** Hvordan undersøger man en uenighed uden på forhånd at bestemme, hvem der skal bære skylden?",
+      "text": "Signe siger, at hun bliver hos Erik. Centralen er uenig, men leder efter en anden redder til den første ulykke. Erik skal ikke vente alene, mens den første tilskadekomne må vente længere.\n\nSenere bliver Signe og medarbejderen på centralen bedt om at forklare, hvad de hver især vidste, da beslutningen blev truffet.\n\n**Tal sammen:** Hvordan undersøger man en uenighed uden på forhånd at bestemme, hvem der skal bære skylden?",
       "tags": [],
       "x": 525,
       "y": 500,
@@ -314,7 +314,7 @@
     {
       "id": "ulykken-ord",
       "name": "At tage et ønske alvorligt",
-      "text": "Signe kører, fordi hun både vurderer opgaven som presserende og vælger at tro på Eriks ord. Senere sidder de sammen. »Jeg sagde jo, at du skulle køre,« siger han.\n\nSigne kan ikke høre, om ordene er en lettelse eller en bebrejdelse. Hun kunne bruge dem som et forsvar: Han bad hende selv om det. Hun kunne også begynde med hans oplevelse og vente med sin forklaring. Det første valg var hendes, selv om hans ønske indgik.\n\n**Tal sammen:** Hvad er forskellen på at lytte til et ønske og at lægge ansvaret hos den, der fremsætter det?",
+      "text": "Signe tager Erik på ordet og kører. Hun når hurtigere frem til den første ulykke, mens Erik venter på den anden redder. Senere siger Erik: »Jeg sagde jo, at du skulle køre.« Signe ved ikke, om han siger det med lettelse eller som en bebrejdelse. Hun kan lytte først eller begynde med at stå ved sin egen beslutning.\n\n**Tal sammen:** Hvad er forskellen på at lytte til et ønske og at lægge ansvaret hos den, der fremsætter det?",
       "tags": [],
       "x": 875,
       "y": 500,
@@ -340,7 +340,7 @@
     {
       "id": "ulykken-frygt",
       "name": "At fortolke et andet menneske",
-      "text": "Signe bliver, selv om Erik sagde, at hun skulle køre. Senere spørger han: »Troede du ikke på mig?« Hun svarer, at han lød bange. »Det var jeg også,« siger han. »Men jeg mente det stadig.«\n\nSigne har prøvet at beskytte ham. Nu må hun overveje, om hun samtidig gjorde hans egne ord mindre værd. Hun kan begynde med at høre, hvad det betød for ham. Hun kan også forklare sit ansvar og de oplysninger, hun lagde vægt på.\n\n**Tal sammen:** Kan man handle omsorgsfuldt og samtidig tilsidesætte et andet menneskes selvbestemmelse?",
+      "text": "Signe bliver, selv om Erik sagde, at hun skulle køre. Erik får hende hos sig, men den anden tilskadekomne må vente længere. Senere spørger Erik: »Troede du ikke på mig?« Hun svarer, at han lød bange. »Det var jeg også,« siger han. »Men jeg mente det stadig.«\n\n**Tal sammen:** Kan man handle omsorgsfuldt og samtidig tilsidesætte et andet menneskes selvbestemmelse?",
       "tags": [],
       "x": 1225,
       "y": 500,
@@ -392,7 +392,7 @@
     {
       "id": "ulykken-slut-navn",
       "name": "Familierelationen i forklaringen",
-      "text": "I forklaringen til de berørte står nu, at den tilskadekomne ved vejen var Signes onkel. Nogle ser det som en vigtig forklaring. Andre mener, at netop derfor burde hun have valgt anderledes.\n\nSigne kan ikke bestemme, hvordan hendes begrundelse bliver modtaget. Hun kan stå ved, hvad hun vidste, og erkende betydningen af det nære forhold. Erik er blevet en del af en fortælling til en bredere kreds, som også angår hans privatliv.\n\n**Tal sammen:** Hvad vinder man ved åbenhed, og hvem kan samtidig komme til at betale for den?\n\nBrug **Tilbage** for at genoverveje den seneste beslutning.",
+      "text": "I forklaringen til de berørte står der, at Signe blev hos en nær slægtning. Nogle forstår nu bedre, hvorfor hun blev. Andre spørger, om hun ville have gjort det samme for en fremmed. Eriks navn står ikke i forklaringen, men en del af hans privatliv er nu kendt af flere.\n\n**Tal sammen:** Hvad vinder man ved åbenhed, og hvem kan samtidig komme til at betale for den?\n\nBrug **Tilbage** for at genoverveje den seneste beslutning.",
       "tags": [
         "afslutning"
       ],
@@ -405,7 +405,7 @@
     {
       "id": "ulykken-slut-papir",
       "name": "Den afgrænsede forklaring",
-      "text": "Den interne gennemgang beskriver slægtskabet. Forklaringen til de berørte beskriver, at Signe standsede ved en anden tilskadekommen, og at det forlængede ventetiden. Familien bliver ikke identificeret.\n\nSigne har ønsket både ansvarlighed og privatliv. En pårørende spørger imidlertid, hvorfor det var så vigtigt for hende at blive netop dér. Forklaringen er korrekt, men den besvarer ikke alle spørgsmål om hendes begrundelse. Hun må overveje, om grænsen stadig er den rigtige.\n\n**Tal sammen:** Hvornår giver en korrekt forklaring alligevel et ufuldstændigt billede?\n\nBrug **Tilbage**, hvis I vil vælge en anden grænse for åbenheden.",
+      "text": "Den interne gennemgang beskriver, at Signe og Erik er i familie. De berørte får at vide, hvordan forsinkelsen opstod, men ikke at de to er i familie. En pårørende spørger derfor stadig: »Hvorfor blev hun netop der?« Forklaringen beskytter Eriks privatliv, men giver ikke hele svaret.\n\n**Tal sammen:** Hvornår giver en korrekt forklaring alligevel et ufuldstændigt billede?\n\nBrug **Tilbage**, hvis I vil vælge en anden grænse for åbenheden.",
       "tags": [
         "afslutning"
       ],

@@ -14,7 +14,7 @@
     {
       "id": "start",
       "name": "Ansøgningerne på bordet",
-      "text": "I leder en lille virksomhed og skal ansætte en ny medarbejder. Jeres nære ven Poul har søgt. Han er kvalificeret og ville kunne løse opgaverne. Men Noor har mere erfaring med netop de opgaver, I beskrev i opslaget. Efter de annoncerede krav er hun den stærkere kandidat.\n\nTo kolleger deltager i vurderingen. I har sidste ord. Poul har skrevet: »Det kunne være fantastisk at arbejde sammen.« Ansøgningerne ligger foran jer.\n\n**Tal sammen:** Hvem skylder I hvad, før I vælger?",
+      "text": "I driver en lille café og skal ansætte en ny medarbejder. Jeres ven Poul har søgt. Han kan godt klare jobbet, men Noor har mere erfaring med netop de opgaver, I skrev i opslaget. To kolleger hjælper med at vælge. I har sidste ord. Poul skriver: »Det kunne være fedt at arbejde sammen.«\n\n**Tal sammen:** Hvad skylder I Poul, Noor og jeres kolleger?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -26,28 +26,28 @@
       "choices": [
         {
           "id": "start-valg-1",
-          "label": "Vi fortæller gruppen om venskabet og bliver i vurderingen.",
+          "label": "Vi fortæller om venskabet og bliver i gruppen",
           "target": "a",
           "condition": null,
           "effects": []
         },
         {
           "id": "start-valg-2",
-          "label": "Vi beder en kollega vurdere ansøgerne uden os.",
+          "label": "Vi beder en kollega vurdere dem uden os",
           "target": "b",
           "condition": null,
           "effects": []
         },
         {
           "id": "start-valg-3",
-          "label": "Vi lader gruppen bedømme arbejdsprøver uden navne.",
+          "label": "Vi ser deres arbejdsprøver uden navne",
           "target": "c",
           "condition": null,
           "effects": []
         },
         {
           "id": "start-valg-4",
-          "label": "Vi anbefaler Poul og fortæller, at han er vores ven.",
+          "label": "Vi siger, at vi helst vil ansætte Poul",
           "target": "d",
           "condition": null,
           "effects": []
@@ -57,7 +57,7 @@
     {
       "id": "a",
       "name": "Venskabet bliver sagt højt",
-      "text": "»Poul er min nære ven,« siger I. »Det kan påvirke mig.« En kollega takker for oplysningen. Den anden spørger, hvad den skal betyde for vurderingen. At sige venskabet højt har ikke fjernet det.\n\nNoor står stærkest efter kravene i opslaget. I kender til gengæld Pouls måde at samarbejde på fra mange år som venner. Den viden har I ikke om Noor. Gruppen venter på jeres forslag.\n\n**Tal sammen:** Hvornår er personligt kendskab relevant viden, og hvornår giver det en urimelig fordel?",
+      "text": "»Poul er en nær ven. Det kan påvirke mit valg,« siger I. En kollega spørger, om venskabet skal tælle med. I ved, hvordan Poul samarbejder, fordi I kender ham. Noor har ikke haft samme chance for at vise jer det.\n\n**Tal sammen:** Er det fair at bruge det, I ved om Poul som ven?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -69,14 +69,14 @@
       "choices": [
         {
           "id": "a-valg-1",
-          "label": "Vi holder fast i de krav, begge ansøgere kendte.",
+          "label": "Vi holder os til kravene i opslaget",
           "target": "a1",
           "condition": null,
           "effects": []
         },
         {
           "id": "a-valg-2",
-          "label": "Vi foreslår, at vores tillid til Poul også får vægt.",
+          "label": "Vi vil også lægge vægt på, at vi stoler på Poul",
           "target": "a2",
           "condition": null,
           "effects": []
@@ -86,7 +86,7 @@
     {
       "id": "b",
       "name": "Beslutningen på afstand",
-      "text": "Kollegaen Lea vil gerne læse ansøgningerne uden jeres deltagelse. Hun kender hverken Poul eller Noor. »Men får jeg lov at vælge,« spørger hun, »eller vil du bare høre, hvad jeg synes?«\n\nI kan give hende ansvaret for selve valget. I kan også bede om en anbefaling og beholde sidste ord. Poul vil stadig opfatte jer som den, der kunne have givet ham jobbet. Virksomheden er stadig jeres ansvar.\n\n**Tal sammen:** Hvad giver I fra jer, hvis I træder til side, og hvad beholder I?",
+      "text": "Lea kender ingen af ansøgerne og vil gerne vurdere dem uden jer. »Skal jeg vælge, eller skal jeg bare anbefale én?« spørger hun. Indtil videre har ingen fået tilbudt jobbet.\n\n**Tal sammen:** Hvad er forskellen på at bede om råd og lade Lea vælge?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -98,14 +98,14 @@
       "choices": [
         {
           "id": "b-valg-1",
-          "label": "Vi giver Lea mandat til at vælge mellem de to.",
+          "label": "Vi lader Lea vælge",
           "target": "b1",
           "condition": null,
           "effects": []
         },
         {
           "id": "b-valg-2",
-          "label": "Vi beder om en anbefaling og beholder sidste ord.",
+          "label": "Vi spørger Lea til råds, men vælger selv",
           "target": "b2",
           "condition": null,
           "effects": []
@@ -115,7 +115,7 @@
     {
       "id": "c",
       "name": "Arbejdsprøver uden navne",
-      "text": "Begge ansøgere har afleveret den samme korte arbejdsopgave. En kollega fjerner navne og personlige oplysninger fra prøverne. I kan ikke se, hvem der har lavet hvilken. Ansøgningerne har I allerede læst; den viden kan ingen viske ud.\n\nPrøverne kan gøre en del af sammenligningen mere ens. Men en kort opgave viser ikke alt om et menneskes arbejde. Gruppen spørger, hvordan resultaterne skal bruges, før den åbner dem.\n\n**Tal sammen:** Hvad kan en prøve vise, og hvad risikerer I at overse?",
+      "text": "De har begge løst den samme korte opgave. En kollega skjuler navnene, så I ikke ved, hvem der har lavet hvilken besvarelse. En prøve kan vise, hvordan de løser én opgave, men ikke alt om, hvordan de arbejder. Gruppen spørger, hvad prøverne skal bruges til.\n\n**Tal sammen:** Hvad kan prøven vise? Hvad kan den ikke vise?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -127,14 +127,14 @@
       "choices": [
         {
           "id": "c-valg-1",
-          "label": "Vi aftaler faste kriterier og vægte, før vi ser prøverne.",
+          "label": "Vi aftaler, hvad der tæller, før vi ser prøverne",
           "target": "c1",
           "condition": null,
           "effects": []
         },
         {
           "id": "c-valg-2",
-          "label": "Vi bruger prøverne til ens spørgsmål ved en samtale med hver.",
+          "label": "Vi bruger prøverne til at stille de samme spørgsmål til begge",
           "target": "c2",
           "condition": null,
           "effects": []
@@ -144,7 +144,7 @@
     {
       "id": "d",
       "name": "Vi vil gerne have Poul",
-      "text": "»Jeg vil gerne ansætte Poul,« siger I. »Han kan arbejdet, og jeg har tillid til ham.« I fortæller også, at I er venner. Den ene kollega nikker. Den anden peger på Noors ansøgning: »Hun opfylder jo vores krav bedre.«\n\nI har nu vist, hvem I håber på. Kollegerne ved også, at I bestemmer. Det kan gøre deres svar forsigtige. Poul har endnu ikke fået noget løfte.\n\n**Tal sammen:** Hvordan får man en ærlig vurdering fra nogen, der ved, hvad chefen ønsker?",
+      "text": "I siger, at I helst vil ansætte Poul, som I kender og stoler på. En kollega nikker. Den anden siger: »Noor har mere erfaring med det, vi har brug for.« Kollegerne ved, at I bestemmer, og at I allerede hælder til Poul.\n\n**Tal sammen:** Hvor let er det at sige chefen imod?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -156,14 +156,14 @@
       "choices": [
         {
           "id": "d-valg-1",
-          "label": "Vi beder kollegerne udfordre vores anbefaling med konkrete grunde.",
+          "label": "Vi beder kollegerne sige, hvem de ville vælge og hvorfor",
           "target": "d1",
           "condition": null,
           "effects": []
         },
         {
           "id": "d-valg-2",
-          "label": "Vi går videre med Poul og taler om samarbejde frem for venskab.",
+          "label": "Vi skriver et udkast, hvor vi begrunder valget af Poul med samarbejde",
           "target": "d2",
           "condition": null,
           "effects": []
@@ -173,7 +173,7 @@
     {
       "id": "a1",
       "name": "Poul ringer",
-      "text": "Gruppen har vurderet ansøgningerne efter opslagets krav og peger på Noor. Tilbuddet er klar, men ikke sendt. Så ringer Poul: »Du ved jo, hvad jeg kan. Tæller det slet ikke?«\n\nI kan forklare, at han er kvalificeret, men at Noor passer bedre til de beskrevne opgaver. I kan også give et kort afslag og holde ansættelsen adskilt fra venskabet. Ingen forklaring kan love, at han bliver mindre skuffet.\n\n**Tal sammen:** Hvor meget forklaring skylder man en ven, uden at udlevere den anden ansøger?",
+      "text": "Gruppen peger på Noor. Inden I sender tilbuddet, ringer Poul: »Du ved jo, hvad jeg kan. Tæller det slet ikke?« I kan fortælle, hvilke krav I lagde vægt på, uden at fortælle ham private ting om Noor.\n\n**Tal sammen:** Hvordan forklarer I afslaget uden at fortælle private ting om Noor?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -202,7 +202,7 @@
     {
       "id": "a2",
       "name": "Hvad må tælle med?",
-      "text": "I siger, at tilliden til Poul kan gøre samarbejdet lettere. En kollega svarer: »Det kan være rigtigt. Men Noor har ikke haft mulighed for at blive din ven.«\n\nSamarbejdsevne stod i opslaget, men mange års personligt kendskab til chefen gjorde ikke. Noor er stadig stærkere på de opgaver, jobbet kræver. I kan alligevel vælge Poul. Så må I tage stilling til, om venskabet også skal stå i jeres begrundelse.\n\n**Tal sammen:** Kan en fordel være reel og samtidig være urimeligt fordelt?",
+      "text": "En kollega siger: »Det kan godt være, at I arbejder godt sammen. Men Noor har ikke haft chance for at vise jer det på samme måde.« Evnen til at samarbejde stod i opslaget. At kende chefen gjorde ikke.\n\n**Tal sammen:** Hvis I stoler mere på Poul, er det så en god grund til at vælge ham? Hvorfor?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -231,7 +231,7 @@
     {
       "id": "b1",
       "name": "Kollegaen har valgt",
-      "text": "Lea vælger Noor. Hun viser, hvordan begge ansøgere er vurderet efter kravene i opslaget. Poul er egnet, men Noor er bedre kvalificeret. Det var netop den beslutning, I gav Lea mandat til at træffe.\n\nDa I lægger papirerne væk, kommer en besked fra Poul: »Jeg glæder mig til at høre noget fra dig.« I mærker stadig lysten til at vælge ham. At give ansvaret videre har ikke fjernet jeres følelser.\n\n**Tal sammen:** Hvad er et mandat værd, hvis det kan trækkes tilbage ved et uønsket resultat?",
+      "text": "Lea vælger Noor og viser, hvordan hun har brugt kravene fra opslaget. Den aftale, I lavede med Lea, var, at hendes valg skulle gælde. Ingen af ansøgerne har endnu fået besked. Så skriver Poul: »Jeg glæder mig til at høre noget fra dig.«\n\n**Tal sammen:** Hvad betyder jeres aftale med Lea, hvis I kun følger den, når I er enige?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -260,7 +260,7 @@
     {
       "id": "b2",
       "name": "Anbefalingen ligger klar",
-      "text": "Lea anbefaler Noor og begrunder det med de opgaver, stillingen indeholder. Hun understreger, at Poul godt kunne udføre jobbet. »Det er din beslutning,« siger hun. »Jeg har bare givet dig min vurdering.«\n\nI er klar til at følge anbefalingen, men har svært ved at ringe til Poul. Lea kan stå for afslaget. Så slipper I for den første svære samtale, mens hun skal forklare et valg, som I stadig har sidste ord i.\n\n**Tal sammen:** Hvornår er det ansvarlig arbejdsdeling, og hvornår gemmer man sig bag en anden?",
+      "text": "Lea anbefaler Noor. I beslutter at følge hendes råd. Nu skal Poul have besked. I kan selv ringe, eller I kan bede Lea give ham afslaget. I begge tilfælde er valget jeres.\n\n**Tal sammen:** Hvornår er det god arbejdsdeling at lade Lea ringe? Hvornår er det bare lettere for jer?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -289,7 +289,7 @@
     {
       "id": "c1",
       "name": "Navnene på prøverne",
-      "text": "Den ene prøve løser opgaven mere præcist og kræver færre rettelser. Den anden er brugbar, men mindre sikker. Gruppen giver point efter de kriterier, I aftalte. Først bagefter bliver navnene vist: Den stærkeste prøve er Noors.\n\nPoul er stadig kvalificeret. I ved også stadig, at I holder af ham og har tillid til ham. Prøven har gjort en forskel tydeligere, men har ikke bestemt, hvad I skal prioritere.\n\n**Tal sammen:** Hvad forpligter en aftalt metode jer til, når resultatet rammer nogen, I holder af?",
+      "text": "I aftaler på forhånd, hvad en god besvarelse skal kunne. Gruppen giver point. Først bagefter ser I navnene: Noor har fået flest. Poul kan stadig klare jobbet, og I ved fra jeres venskab, at I samarbejder godt med ham.\n\n**Tal sammen:** Hvad betyder jeres aftale, hvis I ikke bryder jer om resultatet?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -301,14 +301,14 @@
       "choices": [
         {
           "id": "c1-valg-1",
-          "label": "Vi tilbyder Noor jobbet og forklarer, hvordan arbejdsprøven indgik.",
+          "label": "Vi tilbyder Noor jobbet",
           "target": "end-c1",
           "condition": null,
           "effects": []
         },
         {
           "id": "c1-valg-2",
-          "label": "Vi tilsidesætter prøvens forspring og ansætter Poul for samarbejdets skyld.",
+          "label": "Vi tilbyder Poul jobbet, selv om Noor fik flest point",
           "target": "end-c2",
           "condition": null,
           "effects": []
@@ -318,7 +318,7 @@
     {
       "id": "c2",
       "name": "Den samme samtale",
-      "text": "Prøverne bliver brugt til de samme spørgsmål ved hver sin samtale. Da navnene kommer frem, står Noor stærkest på opgaven. Samtalerne ændrer ikke det samlede billede: Begge kan arbejdet, men Noor har mere relevant erfaring.\n\nPoul får jer til at grine under samtalen. I opdager, hvor meget I ønsker en hverdag med ham. Hvis I nu vil lægge større vægt på noget andet end opslagets krav, skal de ansøgere, der allerede har brugt tid, også forholde sig til ændringen.\n\n**Tal sammen:** Hvornår opdager man et vigtigt kriterium, og hvornår opfinder man en begrundelse?",
+      "text": "Gruppen læser prøverne uden navn. Til samtalerne ved I, hvem der sidder foran jer, og begge får de samme spørgsmål. Noor står stadig stærkest. Poul får jer til at grine. I får lyst til at gøre godt samarbejde vigtigere, end I skrev i opslaget.\n\n**Tal sammen:** Har I opdaget noget vigtigt om jobbet, eller leder I efter en grund til at vælge Poul?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -330,14 +330,14 @@
       "choices": [
         {
           "id": "c2-valg-1",
-          "label": "Vi vælger Noor ud fra ansøgning, prøve og samtale.",
+          "label": "Vi tilbyder Noor jobbet",
           "target": "end-c1",
           "condition": null,
           "effects": []
         },
         {
           "id": "c2-valg-2",
-          "label": "Vi ændrer kravene åbent og slår stillingen op igen.",
+          "label": "Vi ændrer kravene og slår jobbet op igen",
           "target": "end-c3",
           "condition": null,
           "effects": []
@@ -347,7 +347,7 @@
     {
       "id": "d1",
       "name": "Et ærligt modsvar",
-      "text": "Kollegerne siger nu tydeligt, at de anbefaler Noor. De fremhæver hendes erfaring med de opgaver, som fylder mest i stillingen. Poul kan lære mere undervejs, men oplæringen vil kræve tid fra de andre.\n\n»Du må vælge,« siger den ene. »Men vi vil ikke kalde kandidaterne lige stærke, når vi ikke mener det.« I kan ændre jeres anbefaling. I kan også vælge Poul og selv forklare, hvorfor I accepterer forskellen.\n\n**Tal sammen:** Er det svaghed eller ansvar at ændre mening, efter man har sagt sin præference højt?",
+      "text": "Kollegerne siger klart, at de anbefaler Noor. Hun har erfaring med det, der fylder mest i jobbet. Poul kan lære det, men en kollega skal tage tid fra sit eget arbejde for at lære ham op.\n\n**Tal sammen:** Hvad kunne få jer til at ændre mening?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -376,7 +376,7 @@
     {
       "id": "d2",
       "name": "Den pæne forklaring",
-      "text": "I formulerer et udkast: »Poul passer bedst ind i vores samarbejde.« En kollega spørger, hvordan det er blevet vurderet ens for begge kandidater. I har ikke et godt svar. Jeres tillid bygger især på venskabet.\n\nPoul er kvalificeret. Noor er bedre kvalificeret efter opslaget. En pæn formulering ændrer ikke de forhold. I kan stadig vælge Poul og sige åbent, hvad I gør, eller lade begrundelsen lyde mere upersonlig, end den faktisk er.\n\n**Tal sammen:** Er en begrundelse ærlig, hvis ordene er sande, men skjuler det afgørende?",
+      "text": "I skriver et udkast til begrundelsen: »Poul passer bedst ind i holdet.« En kollega spørger: »Hvordan fandt I ud af det på samme måde for begge?« I har ikke et godt svar. I stoler især på Poul, fordi I er venner.\n\n**Tal sammen:** Er forklaringen ærlig, hvis den udelader den vigtigste grund?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -405,7 +405,7 @@
     {
       "id": "end-a1",
       "name": "Noor får jobbet · en svær samtale",
-      "text": "Noor får tilbuddet. I forklarer Poul, hvilke krav der afgjorde valget, uden at dele Noors private oplysninger. »Jeg havde håbet, at du ville vælge mig,« siger han. I svarer, at han er egnet, og at I alligevel valgte en anden.\n\nI har gjort begrundelsen tydelig. Det afgør ikke, hvordan venskabet bliver bagefter. Poul beder om lidt tid, før I ses igen.\n\n**Tal sammen:** Hvad beskyttede jeres valg? Hvem måtte bære en omkostning? Ville et kortere afslag have været bedre?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "text": "Noor får tilbudt jobbet. I forklarer Poul, hvilke krav I lagde vægt på, uden at dele private oplysninger om Noor. »Jeg havde håbet, I ville vælge mig,« siger han. Han beder om lidt tid, før I ses igen.\n\n**Tal sammen:** Hvad beskyttede jeres valg? Hvem måtte bære en omkostning? Ville et kortere afslag have været bedre?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "Dilemma",
         "Slutning"
@@ -419,7 +419,7 @@
     {
       "id": "end-a2",
       "name": "Noor får jobbet · et kort afslag",
-      "text": "Noor får tilbuddet. Poul modtager et kort afslag: Virksomheden har valgt en anden kandidat. I har fulgt de annoncerede krav, men fortæller ham ikke nærmere hvorfor.\n\nSenere skriver Poul: »Må jeg få at vide, hvad der afgjorde det?« Den samtale har I udskudt. Afslaget deler ingen oplysninger om Noor, men giver heller ikke Poul meget at forstå sin situation ud fra.\n\n**Tal sammen:** Sammenlign med et begrundet afslag: Skylder I alle ansøgere den samme forklaring? Giver venskabet en ekstra forpligtelse eller en grund til afstand?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "text": "Noor får tilbudt jobbet. Poul får kun at vide, at I har valgt en anden. Senere skriver han og spørger hvorfor. I har ikke delt noget om Noor, men nu skal I alligevel tage stilling til, hvad I vil forklare ham.\n\n**Tal sammen:** Skylder I en ven en anden forklaring end andre ansøgere?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "Dilemma",
         "Slutning"
@@ -433,7 +433,7 @@
     {
       "id": "end-a3",
       "name": "Poul får jobbet · venskab som kriterium",
-      "text": "Poul får tilbuddet. I fortæller begge kandidater, at jeres personlige tillid til ham vejede tungt. Noor spørger: »Hvordan kunne jeg have konkurreret på det?« I kan forklare jeres valg, men kan ikke give hende samme historie sammen med jer.\n\nPoul er glad for tilbuddet. Kollegerne skal nu samarbejde med den medarbejder, I valgte, selv om Noor var stærkere på de annoncerede krav.\n\n**Tal sammen:** Sammenlign med at følge opslagets krav: Gør åbenhed et skævt udgangspunkt rimeligt? Hvilket ansvar følger med at prioritere personligt kendskab?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "text": "Poul får tilbudt jobbet. I fortæller begge, at jeres tillid til ham talte med. Poul er glad. Noor spørger: »Hvordan skulle jeg have vist jer, at I kunne stole lige så meget på mig?« I har ikke givet hende samme mulighed.\n\n**Tal sammen:** Bliver beslutningen mere fair af, at I fortæller den rigtige grund?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "Dilemma",
         "Slutning"
@@ -447,7 +447,7 @@
     {
       "id": "end-b1",
       "name": "Noor får jobbet · beslutningen står",
-      "text": "Noor får tilbuddet på baggrund af Leas vurdering. I fortæller selv Poul om valget og står ved det. I siger ikke, at afslaget kun er Leas ansvar. Det var jer, der valgte at bruge hendes vurdering.\n\nPoul spørger, om I ville have valgt ham uden Lea. I kan ikke fjerne spørgsmålet ved at pege på processen. I skal stadig finde ud af, hvordan I vil være hans ven efter afslaget.\n\n**Tal sammen:** Sammenlign med selv at afgøre valget: Hvilken forskel gjorde Leas vurdering? Hvilket ansvar blev hos jer?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "text": "Noor får tilbudt jobbet. I fortæller selv Poul det og siger, at I står ved beslutningen. Poul spørger: »Ville I have valgt mig, hvis Lea ikke havde været med?« I må svare som hans venner, ikke bare som dem, der ansætter.\n\n**Tal sammen:** Sammenlign med selv at afgøre valget: Hvilken forskel gjorde Leas vurdering? Hvilket ansvar blev hos jer?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "Dilemma",
         "Slutning"
@@ -461,7 +461,7 @@
     {
       "id": "end-b2",
       "name": "Poul får jobbet · mandatet trækkes tilbage",
-      "text": "Poul får tilbuddet, efter at I tager beslutningen tilbage fra Lea. I fortæller hende, at I alligevel vil arbejde sammen med jeres ven. Hun svarer: »Så havde jeg ikke den beslutning, du sagde, jeg havde.«\n\nI har valgt Poul og beholdt kontrollen over virksomheden. Men Lea ved nu, at hendes mandat kunne forsvinde, da hendes vurdering gik imod jeres ønske. Det må I håndtere i jeres videre samarbejde.\n\n**Tal sammen:** Hvad ændrede I ved at trække mandatet tilbage? Ville situationen være anderledes, hvis Lea kun havde været rådgiver?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "text": "I tager valget tilbage og tilbyder Poul jobbet. Lea siger: »Så måtte jeg kun bestemme, hvis jeg valgte den, I ville have.« Hun beder om at få på skrift, hvem der vælger næste gang.\n\n**Tal sammen:** Hvad mistede Lea, da I tog valget tilbage?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "Dilemma",
         "Slutning"
@@ -475,7 +475,7 @@
     {
       "id": "end-b3",
       "name": "Noor får jobbet · Lea giver afslaget",
-      "text": "Lea afslutter ansættelsen med Noor og giver Poul afslaget. I har accepteret resultatet, men lader hende være den, Poul først møder. Hun holder sig til de faglige grunde.\n\nPoul skriver bagefter til jer: »Var det dit valg eller hendes?« I har skabt afstand til ansættelsen, men spørgsmålet om jeres eget ansvar ligger stadig i indbakken. En kollega kan udføre opgaven uden at overtage venskabet.\n\n**Tal sammen:** Hvad løste arbejdsdelingen, og hvad udskød den? Sammenlign med selv at tage samtalen.\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "text": "Noor får tilbudt jobbet, og Lea giver Poul afslaget. I slipper for at ringe. Senere skriver Poul: »Var det dit valg eller hendes?« I skal stadig forklare, at beslutningen var jeres.\n\n**Tal sammen:** Hvad løste arbejdsdelingen, og hvad udskød den? Sammenlign med selv at tage samtalen.\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "Dilemma",
         "Slutning"
@@ -489,7 +489,7 @@
     {
       "id": "end-c1",
       "name": "Noor får jobbet · prøverne tæller",
-      "text": "Noor får tilbuddet. Arbejdsprøverne har givet gruppen et fælles grundlag for en del af vurderingen, og I forklarer, hvordan de indgik. I påstår ikke, at en prøve viser alt om et menneske.\n\nPoul spørger, om mange års kendskab slet ikke tæller. I har valgt at lade den sammenlignelige faglige viden veje tungere. Det gør jeres begrundelse tydeligere, men fjerner ikke hans skuffelse eller prøvens begrænsninger.\n\n**Tal sammen:** Sammenlign med at vælge ud fra personligt kendskab: Hvad blev mere retfærdigt gennem metoden? Hvad kunne den ikke afgøre?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "text": "Noor får tilbudt jobbet. I forklarer, hvordan arbejdsprøven indgik. Begge fik samme opgave. Poul spørger, om det slet ikke tæller, at I har kendt hinanden i mange år. Prøven gjorde det nemmere at sammenligne deres arbejde, men den målte ikke jeres tillid til dem.\n\n**Tal sammen:** Sammenlign med at vælge ud fra personligt kendskab: Hvad blev mere retfærdigt gennem metoden? Hvad kunne den ikke afgøre?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "Dilemma",
         "Slutning"
@@ -503,7 +503,7 @@
     {
       "id": "end-c2",
       "name": "Poul får jobbet · prøverne tilsidesættes",
-      "text": "Poul får tilbuddet. I fortæller gruppen, at I vælger det kendte samarbejde, selv om Noor klarede arbejdsprøven bedre. Det er ikke længere prøvens resultat, der bærer jeres beslutning.\n\nEn kollega spørger, hvorfor I aftalte kriterierne, før prøverne blev vurderet. Noor får at vide, at hun stod stærkest i den del, men ikke fik jobbet. I må forklare, hvad prøven så skulle bruges til.\n\n**Tal sammen:** Hvornår er det rimeligt at tilsidesætte en metode? Ville I have gjort det samme, hvis Poul havde fået flest point?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "text": "Poul får tilbudt jobbet. I fortæller gruppen, at I valgte den, I allerede ved, at I arbejder godt sammen med. Noor løste prøveopgaven bedst. Nu spørger en kollega, hvorfor I overhovedet aftalte, hvordan I ville bedømme den.\n\n**Tal sammen:** Hvornår er det rimeligt at tilsidesætte en metode? Ville I have gjort det samme, hvis Poul havde fået flest point?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "Dilemma",
         "Slutning"
@@ -517,7 +517,7 @@
     {
       "id": "end-c3",
       "name": "Stillingen slås op igen",
-      "text": "I stopper ansættelsen og fortæller begge kandidater, at I vil ændre kravene og slå stillingen op igen. I lover ikke Poul jobbet. I forklarer også, at han er jeres ven, og at I er i tvivl om jeres vurdering.\n\nStillingen forbliver ubesat imens. Noor og Poul har allerede brugt tid på den første runde; ingen af dem skylder jer at søge igen. Et nyt opslag sletter ikke den proces, de har været igennem.\n\n**Tal sammen:** Sammenlign med at afslutte første runde: Hvem får en ny mulighed, og hvem betaler for omstarten?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "text": "I fortæller begge ansøgere, at I ændrer kravene og slår jobbet op igen. Ingen er lovet jobbet. Stillingen står tom imens, og kollegerne må dække de ekstra vagter. Noor siger, at hun ikke regner med at søge igen.\n\n**Tal sammen:** Hvem får en ny chance, og hvem skal bruge ekstra tid?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "Dilemma",
         "Slutning"
@@ -531,7 +531,7 @@
     {
       "id": "end-d1",
       "name": "Noor får jobbet · anbefalingen ændres",
-      "text": "I fortæller kollegerne, at deres argumenter har ændret jeres beslutning. Noor får tilbuddet. Poul får at vide, at I først ønskede at vælge ham, men endte med at lade stillingens krav veje tungest.\n\nI har vist, at kollegernes modsigelse kunne få betydning. Det gør ikke samtalen med Poul let. Jeres første ønske var reelt, og det sidste valg blev et andet. Begge dele må I kunne stå ved.\n\n**Tal sammen:** Sammenlign med at stå ved den første anbefaling: Hvad gjorde det muligt at ændre mening? Hvad skylder I Poul at fortælle?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "text": "I fortæller kollegerne, hvad der fik jer til at ændre mening. Noor får tilbudt jobbet. Poul bliver skuffet over afslaget, men jeres kolleger kan se, at deres indvendinger fik betydning.\n\n**Tal sammen:** Sammenlign med at stå ved den første anbefaling: Hvad gjorde det muligt at ændre mening? Hvad skylder I Poul at fortælle?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "Dilemma",
         "Slutning"
@@ -545,7 +545,7 @@
     {
       "id": "end-d2",
       "name": "Poul får jobbet · chefen står ved valget",
-      "text": "Poul får tilbuddet. I siger åbent, at venskabet og jeres tillid til ham vejede tungt, selv om Noor var bedre kvalificeret. I står selv som ansvarlige for valget og for at afsætte tid til den oplæring, der er brug for.\n\nKollegerne behøver ikke kalde Poul den stærkeste kandidat. De skal stadig arbejde sammen med ham. Åbenheden gør det muligt at diskutere beslutningen, men gør ikke alle enige i den.\n\n**Tal sammen:** Sammenlign med at skjule venskabet: Hvad betyder det konkret at tage ansvar? Kan man stadig behandle nogen urimeligt?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "text": "Poul får tilbudt jobbet. I siger åbent, at venskabet talte med. I sætter selv tid af til at lære ham op. Noor stod stærkere efter kravene, og en kollega siger, at hun stadig synes, valget var skævt.\n\n**Tal sammen:** Sammenlign med at skjule venskabet: Hvad betyder det konkret at tage ansvar? Kan man stadig behandle nogen urimeligt?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "Dilemma",
         "Slutning"
@@ -559,7 +559,7 @@
     {
       "id": "end-d3",
       "name": "Poul får jobbet · venskabet skjules",
-      "text": "Poul får tilbuddet. Den officielle begrundelse siger, at han passer bedst ind i samarbejdet. I nævner ikke, hvor meget venskabet afgjorde valget. Ansættelsesgruppen ved det, men Noor får ikke den forklaring.\n\nI har undgået at skrive den mest personlige grund. Til gengæld kan Noor ikke vurdere beslutningen på samme grundlag som jer. Kollegerne skal nu forholde sig til forskellen mellem det, I sagde ved bordet, og det, der står på papiret.\n\n**Tal sammen:** Hvem beskytter formuleringen? Hvad ville ændre sig, hvis Noor kendte hele begrundelsen?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "text": "Poul får tilbudt jobbet. I skriver til Noor, at han passer bedst ind i holdet. I fortæller ikke, hvor meget venskabet talte med. Noor spørger, hvordan I vurderede samarbejde. Nu skal kollegerne forklare en begrundelse, der ikke siger hele sandheden.\n\n**Tal sammen:** Hvem beskytter formuleringen? Hvad ville ændre sig, hvis Noor kendte hele begrundelsen?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "Dilemma",
         "Slutning"

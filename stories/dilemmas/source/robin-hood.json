@@ -14,7 +14,7 @@
     {
       "id": "robin-hood-start",
       "name": "En gave med en historie",
-      "text": "I vælger for Alex, som er frivillig på børnehjemmet Lindely. For to dage siden så Alex et bankrøveri og genkendte røveren, Jonas, fra kvarteret. Politiet kender til røveriet, men ved endnu ikke, hvem røveren er. Alex har ikke afgivet sin forklaring.\n\nNu opdager Alex, at Jonas har givet hele udbyttet, 300.000 kroner, til Lindely. I dette tankeeksperiment er forbindelsen sikker. Børnene har fået ordentligt vintertøj og bedre måltider; resten skal bruges på hverdagen og en fælles tur. Lederen kender endnu ikke pengenes oprindelse.\n\nHvis Alex fortæller, hvad hun ved, risikerer Lindely at miste pengene. Hvis hun tier, beholder politiet foreløbig et hul i efterforskningen. Bankmedarbejderen, som stod over for Jonas, er stadig sygemeldt.\n\n**Tal sammen:** Hvem bliver berørt af jeres valg, også blandt dem der ikke er til stede?",
+      "text": "I bestemmer, hvad Alex gør. Hun er frivillig på Lindely, et hjem for børn og unge. For to dage siden så hun et bankrøveri og genkendte Jonas fra kvarteret. Politiet kender endnu ikke hans navn. Mette, der var på arbejde i banken, er stadig sygemeldt efter røveriet.\n\nLindely har lige fået 300.000 kr. af Jonas. Da Alex spørger ham om pengene, fortæller han hende, at hele beløbet kommer fra røveriet. Lederen, Lea, ved ikke, hvor pengene kommer fra. Lindely har allerede bestilt vintertøj og bedre mad for en del af pengene. Resten skal blandt andet gå til en fælles tur.\n\nHvis Alex fortæller, hvad hun ved, kan Lindely miste pengene. Hvis hun tier, mangler politiet hendes vidneudsagn.\n\n**Tal sammen:** Hvem kan vinde eller miste noget ved jeres valg?",
       "tags": [],
       "x": 0.0,
       "y": 0,
@@ -23,28 +23,28 @@
       "choices": [
         {
           "id": "robin-hood-start-valg-1",
-          "label": "Vi giver politiet vores forklaring nu.",
+          "label": "Vi fortæller politiet, hvad Alex så og ved",
           "target": "robin-hood-melde",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-start-valg-2",
-          "label": "Vi tier foreløbig for at beskytte børnenes støtte.",
+          "label": "Vi venter med at fortælle for at beskytte støtten",
           "target": "robin-hood-tie",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-start-valg-3",
-          "label": "Vi fortæller først Lindelys leder, hvor pengene kommer fra.",
+          "label": "Vi fortæller først Lea, hvor pengene kommer fra",
           "target": "robin-hood-leder",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-start-valg-4",
-          "label": "Vi beder først Jonas tage ansvar for røveriet.",
+          "label": "Vi beder først Jonas om selv at melde sig",
           "target": "robin-hood-jonas",
           "condition": null,
           "effects": []
@@ -54,7 +54,7 @@
     {
       "id": "robin-hood-melde",
       "name": "To slags tab",
-      "text": "Alex fortæller politiet, hvad hun så, hvem hun genkendte, og hvad hun ved om donationen. Lederen får besked om, at de resterende penge skal stå urørt, mens sagen undersøges. Turen bliver sat på pause. I fortællingen er dette sagens foreløbige forløb, ikke en regel om, hvad der altid sker.\n\nLederen siger: »Jeg forstår, at du fortalte det. Men børnene har lige lært at tro på en aftale igen.« Bankmedarbejderen har også mistet noget, som en tilbagebetaling ikke alene kan give tilbage. Alex har tid til én ekstra opgave denne uge.\n\n**Tal sammen:** Hvilket ansvar følger med at fortælle sandheden, når andre mærker følgerne?",
+      "text": "Alex fortæller politiet, at hun så Jonas i banken, og hvad han sagde om pengene. Lea sætter resten af gaven til side, mens sagen undersøges. Turen bliver sat på pause. »Nu skal jeg forklare børnene, hvorfor de måske ikke kommer af sted,« siger Lea.\n\nAlex vil gerne hjælpe. Hun har kun tid til én ekstra opgave denne uge. Hun kan finde nogen, der kan hjælpe Lindely med at skaffe nye penge, eller tilbyde Mette en samtale. Mette bestemmer selv, om hun vil tale.\n\n**Tal sammen:** Hvilken følge af røveriet vil I helst hjælpe med nu? Hvem bliver nødt til at vente?",
       "tags": [],
       "x": -525.0,
       "y": 300,
@@ -63,14 +63,14 @@
       "choices": [
         {
           "id": "robin-hood-melde-valg-1",
-          "label": "Vi hjælper Lindely med at skaffe nye, lovlige donationer.",
+          "label": "Vi hjælper Lindely med at starte en indsamling",
           "target": "robin-hood-indsamling",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-melde-valg-2",
-          "label": "Vi tilbyder bankmedarbejderen at lytte til hendes oplevelse.",
+          "label": "Vi spørger Mette, om hun har lyst til at tale",
           "target": "robin-hood-bank",
           "condition": null,
           "effects": []
@@ -132,7 +132,7 @@
     {
       "id": "robin-hood-jonas",
       "name": "Gavmildhedens grænse",
-      "text": "Alex ringer til Jonas. Han benægter ikke røveriet. »De penge ændrer ingenting for banken. Du har selv set, hvad de betyder på Lindely,« siger han. Alex nævner medarbejderen, der ikke er kommet tilbage på arbejde. Jonas bliver stille og svarer så: »Det var ikke hende, jeg ville ramme.«\n\nHan siger, at han vil overveje at melde sig, hvis Alex giver ham til i morgen. Han kan ikke love, at børnene får lov at beholde pengene. Alex kan heller ikke love ham, at hans gode hensigt afgør, hvad andre bør gøre.\n\n**Tal sammen:** Hvor meget bør hensigten tælle, når en handling også har følger, som personen ikke ønskede?",
+      "text": "Alex beder Jonas om selv at gå til politiet. »Du har set, hvad pengene betyder for Lindely,« siger han. Da Alex nævner, at Mette stadig er sygemeldt, svarer han: »Det var ikke hende, jeg ville ramme.«\n\nJonas beder om frist til i morgen. Han vil overveje at melde sig, men lover det ikke. Alex ved, at Lindely fortsat kan bruge penge, Lea ikke ved er stjålet.\n\n**Tal sammen:** Hvem får noget ud af en dags ventetid? Hvem bærer risikoen, hvis Jonas ikke melder sig?",
       "tags": [],
       "x": 525.0,
       "y": 300,
@@ -141,14 +141,14 @@
       "choices": [
         {
           "id": "robin-hood-jonas-valg-1",
-          "label": "Vi giver Jonas til i morgen til selv at melde sig.",
+          "label": "Vi giver Jonas til i morgen til selv at melde sig",
           "target": "robin-hood-frist",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-jonas-valg-2",
-          "label": "Vi fortæller Jonas, at vi giver politiet vores forklaring nu.",
+          "label": "Vi siger til Jonas, at Alex går til politiet nu",
           "target": "robin-hood-uden",
           "condition": null,
           "effects": []
@@ -210,7 +210,7 @@
     {
       "id": "robin-hood-fortsat",
       "name": "En forkert mistanke",
-      "text": "Nyhedsbrevet bliver sendt. Børnene får deres tur, og donationen bliver omtalt som en overraskende håndsrækning. Alex ser noget godt ske med penge, hun ved er stjålet.\n\nEn uge senere efterlyser politiet flere vidner. En lokal avis skriver, at en anden person bliver undersøgt. Det er ikke en dom, og Alex ved ikke, hvilke andre oplysninger politiet har. Men hun ved, at hendes genkendelse af Jonas endnu mangler. Den oprindelige tavshed beskytter ikke længere kun en gave; den berører også en person uden forbindelse til donationen.\n\n**Tal sammen:** Bør et nyt hensyn ændre jeres valg, selv om begrundelsen for det første valg stadig gælder?",
+      "text": "Lindely skriver om gaven i sit nyhedsbrev, og de unge kommer på tur. En uge efter turen beder politiet flere vidner om at melde sig. En lokal avis skriver, at politiet er begyndt at undersøge, om en anden person var indblandet. Alex ved, at den person ikke er den røver, hun genkendte. Hun ved ikke, hvad politiet ellers har fundet ud af.\n\nHvis Alex fortæller, hvad hun så, kan hendes forklaring hjælpe politiet med at afklare mistanken. Lindely kan samtidig miste resten af pengene.\n\n**Tal sammen:** Ændrer det jeres valg, at en anden nu kan blive mistænkt?",
       "tags": [],
       "x": -525.0,
       "y": 600,
@@ -219,14 +219,14 @@
       "choices": [
         {
           "id": "robin-hood-fortsat-valg-1",
-          "label": "Vi giver nu vores fulde forklaring, også om ventetiden.",
+          "label": "Vi fortæller politiet, hvad Alex så, og hvorfor hun ventede",
           "target": "robin-hood-slut-sent",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-fortsat-valg-2",
-          "label": "Vi fastholder tavsheden for at beskytte støtten til børnene.",
+          "label": "Vi bliver ved med at tie for at beskytte støtten",
           "target": "robin-hood-slut-tavs",
           "condition": null,
           "effects": []
@@ -340,7 +340,7 @@
     {
       "id": "robin-hood-uden",
       "name": "En hensigt i forklaringen",
-      "text": "Alex fortæller politiet om røveriet og donationen. Jonas siger senere, at hun kun har fortalt halvdelen af historien: »Du ved, hvorfor jeg gjorde det.« Hun kender hans forklaring, men kan ikke vide, om den rummer alle hans grunde.\n\nAlex bliver spurgt, om hun vil tilføje noget til sin forklaring. Hun kan gengive Jonas’ ord som netop hans ord. Hun kan også holde sig til det, hun selv så, og det hun ved om pengene, og lade ham forklare sine hensigter. Donationens faktiske betydning for børnene er allerede oplyst.\n\n**Tal sammen:** Hvordan skelner et retfærdigt vidne mellem at forklare, at undskylde og at gætte?",
+      "text": "Alex giver politiet sin forklaring nu. Hun siger, hvad hun selv så i banken, og at Jonas fortalte, at han gav pengene til Lindely. Politiet spørger, om Jonas også sagde, hvorfor han gjorde det. Alex ved, hvad han sagde, men ikke om det var hele grunden.\n\n**Tal sammen:** Hvad er forskellen på at fortælle, hvad Jonas siger om sin hensigt, og at sige, at hans hensigt gør røveriet i orden?",
       "tags": [],
       "x": 1225.0,
       "y": 600,
@@ -349,14 +349,14 @@
       "choices": [
         {
           "id": "robin-hood-uden-valg-1",
-          "label": "Vi gengiver Jonas’ begrundelse og gør klart, at det er hans forklaring.",
+          "label": "Vi fortæller også, hvilken grund Jonas selv gav",
           "target": "robin-hood-slut-hensigt",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-uden-valg-2",
-          "label": "Vi holder vores tilføjelse til det, vi selv ved og har set.",
+          "label": "Vi lader Jonas selv fortælle om sin grund",
           "target": "robin-hood-slut-vidne",
           "condition": null,
           "effects": []
@@ -418,7 +418,7 @@
     {
       "id": "robin-hood-slut-sent",
       "name": "Sandheden efter turen",
-      "text": "Alex giver sin forklaring og fortæller om sin tøven. Politiet får nye oplysninger om Jonas; Alex får ingen garanti for, hvordan mistanken mod den anden person bliver afklaret. Lea sætter det resterende beløb til side. Børnene har allerede haft glæde af turen. Den glæde bliver ikke usket, men spørgsmålene om pengene og Alex’ ventetid er heller ikke væk.\n\n**Tal sammen:** Kan en senere handling rette noget op uden at gøre den tidligere beslutning rigtig?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "Alex fortæller politiet, hvad hun så, og hvorfor hun ventede. Politiet får hendes forklaring om Jonas, men Alex ved endnu ikke, om mistanken mod den anden person forsvinder. Lea lægger resten af pengene til side. De unge har allerede været på tur, men Lindely kan ikke regne med at have penge til de næste planer.\n\n**Tal sammen:** Hvad retter Alex op på ved at fortælle nu? Hvad kan hun ikke gøre om?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
       "tags": [
         "afslutning"
       ],
@@ -431,7 +431,7 @@
     {
       "id": "robin-hood-slut-tavs",
       "name": "Det, ingen spørger Alex om",
-      "text": "Lindely beholder foreløbig støtten, og planerne fortsætter. Alex glæder sig med børnene. Hun ved stadig ikke, hvad efterforskningen vil føre til for den anden person. Hun har valgt at lade den fortsætte uden sit vidneudsagn. Ingen på Lindely kan drøfte den beslutning med hende, fordi de ikke kender den. Tavsheden har beskyttet noget konkret og holdt andre uden for valget.\n\n**Tal sammen:** Hvilken risiko ville I acceptere på andres vegne for at bevare et sikkert gode?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "Lindely beholder foreløbig resten af pengene og kan fortsætte sine planer. Politiet får ikke Alex’ vidneudsagn. Den anden person kan derfor fortsat være under mistanke, uden at politiet har hørt, hvem Alex så. Lea kender stadig ikke pengenes oprindelse og træffer sine valg uden den viden.\n\n**Tal sammen:** Er det rimeligt at lade andre løbe en risiko for at beskytte noget, børnene har brug for?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
       "tags": [
         "afslutning"
       ],
@@ -535,7 +535,7 @@
     {
       "id": "robin-hood-slut-mere",
       "name": "Endnu en dag",
-      "text": "Alex giver en ekstra dag. Jonas får mere tid til at vælge selv, og Alex slipper foreløbig for at lukke den mulighed. Dagen begynder uden sikkerhed for, at han vil handle anderledes. Lindely bruger fortsat penge uden at kende oprindelsen, og politiet mangler stadig Alex’ forklaring. Fortællingen slutter før fristens udløb: en ny frist er en hensigt, ikke allerede en handling.\n\n**Tal sammen:** Hvad ville I gøre, hvis Jonas beder om endnu en dag, og hvorfor skulle den grænse holde?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "Alex giver Jonas én dag mere. Han melder sig ikke den dag. Dagen efter gør Alex, hvad hun sagde: Hun fortæller politiet, hvad hun så, og hvad Jonas sagde om pengene. I den ekstra ventetid når Lindely at bruge flere af pengene uden at vide, hvor de kom fra.\n\n**Tal sammen:** Var det værd at give Jonas en chance mere, selv om han ikke brugte den?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
       "tags": [
         "afslutning"
       ],

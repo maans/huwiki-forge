@@ -1,6 +1,6 @@
 # Lærervejledning · Min ven søger jobbet
 
-Et fortællende dilemma til fælles læsning på tavlen eller i mindre grupper. Klassen spiller ledelsen af en lille virksomhed. Den nære ven Poul er kvalificeret til jobbet; Noor er **bedre kvalificeret efter kravene i opslaget**. Den forskel består gennem historien.
+Et fortællende dilemma til fælles læsning på tavlen eller i mindre grupper. Klassen spiller ledelsen af en lille café. Den nære ven Poul er kvalificeret til jobbet; Noor er **bedre kvalificeret efter kravene i opslaget**. Den forskel består gennem historien.
 
 ## Formål
 
@@ -32,16 +32,16 @@ Hold fast i historiens oplysninger. Poul er egnet; Noor er bedre kvalificeret ti
 
 Tabellen viser de fire indgange og de efterfølgende valg. Hver række begynder efter første beslutning; dens to sidste muligheder er historiens tredje beslutning.
 
-| Indgang | Anden beslutning og næste scene | Tredje beslutning og slutning |
+| Indgang | Andet valg | Sidste muligheder og afslutninger |
 | --- | --- | --- |
-| Fortæl om venskabet, og bliv i vurderingen | Hold fast i opslagets krav → **Poul ringer** | Ansæt Noor med en konkret forklaring → **En svær samtale**. Ansæt Noor med et kort afslag → **Et kort afslag**. |
-| Fortæl om venskabet, og bliv i vurderingen | Giv den personlige tillid vægt → **Hvad må tælle med?** | Ansæt Poul og oplys begrundelsen → **Venskab som kriterium**. Vend tilbage til opslagets krav og forklar Poul hvorfor → **En svær samtale**. |
-| Lad Lea vurdere ansøgerne | Giv hende mandat til at vælge → **Kollegaen har valgt** | Respekter valget og tag selv samtalen → **Beslutningen står**. Tag mandatet tilbage og ansæt Poul → **Mandatet trækkes tilbage**. |
-| Lad Lea vurdere ansøgerne | Bed kun om en anbefaling → **Anbefalingen ligger klar** | Følg anbefalingen og tag selv samtalen → **Beslutningen står**. Lad Lea stå for afslutningen → **Lea giver afslaget**. |
-| Bedøm arbejdsprøver uden navne | Aftal kriterier og vægte først → **Navnene på prøverne** | Ansæt Noor med en forklaring af prøvens rolle → **Prøverne tæller**. Vælg Poul for samarbejdets skyld → **Prøverne tilsidesættes**. |
-| Bedøm arbejdsprøver uden navne | Brug dem til ens spørgsmål ved samtalerne → **Den samme samtale** | Ansæt Noor efter den samlede vurdering → **Prøverne tæller**. Ændr kravene og begynd en ny runde → **Stillingen slås op igen**. |
-| Anbefal Poul åbent | Bed om modargumenter → **Et ærligt modsvar** | Følg modargumenterne og ansæt Noor → **En anbefaling ændres**. Ansæt Poul og stå ved ansvaret → **Chefen står ved valget**. |
-| Anbefal Poul åbent | Beskriv valget som samarbejde frem for venskab → **Den pæne forklaring** | Gør venskabet synligt og ansæt Poul → **Chefen står ved valget**. Udelad det fra den officielle begrundelse → **Venskabet skjules**. |
+| Vi fortæller om venskabet og bliver i gruppen | Vi holder os til kravene i opslaget | Vi ansætter Noor og forklarer Poul, hvilke krav der afgjorde valget → **Noor får jobbet · en svær samtale**; Vi ansætter Noor og giver Poul et kort afslag uden nærmere samtale → **Noor får jobbet · et kort afslag** |
+| Vi fortæller om venskabet og bliver i gruppen | Vi vil også lægge vægt på, at vi stoler på Poul | Vi ansætter Poul og fortæller begge, at vores personlige tillid talte med → **Poul får jobbet · venskab som kriterium**; Vi ansætter Noor efter opslagets krav og forklarer Poul hvorfor → **Noor får jobbet · en svær samtale** |
+| Vi beder en kollega vurdere dem uden os | Vi lader Lea vælge | Vi lader Leas valg gælde og tager selv samtalen med Poul → **Noor får jobbet · beslutningen står**; Vi tager beslutningen tilbage fra Lea og ansætter Poul → **Poul får jobbet · mandatet trækkes tilbage** |
+| Vi beder en kollega vurdere dem uden os | Vi spørger Lea til råds, men vælger selv | Vi følger anbefalingen og fortæller selv Poul om beslutningen → **Noor får jobbet · beslutningen står**; Vi lader Lea afslutte ansættelsen og give Poul afslaget → **Noor får jobbet · Lea giver afslaget** |
+| Vi ser deres arbejdsprøver uden navne | Vi aftaler, hvad der tæller, før vi ser prøverne | Vi tilbyder Noor jobbet → **Noor får jobbet · prøverne tæller**; Vi tilbyder Poul jobbet, selv om Noor fik flest point → **Poul får jobbet · prøverne tilsidesættes** |
+| Vi ser deres arbejdsprøver uden navne | Vi bruger prøverne til at stille de samme spørgsmål til begge | Vi tilbyder Noor jobbet → **Noor får jobbet · prøverne tæller**; Vi ændrer kravene og slår jobbet op igen → **Stillingen slås op igen** |
+| Vi siger, at vi helst vil ansætte Poul | Vi beder kollegerne sige, hvem de ville vælge og hvorfor | Vi ændrer anbefalingen og tilbyder Noor jobbet → **Noor får jobbet · anbefalingen ændres**; Vi vælger Poul og tager åbent ansvar for den ekstra oplæring → **Poul får jobbet · chefen står ved valget** |
+| Vi siger, at vi helst vil ansætte Poul | Vi skriver et udkast, hvor vi begrunder valget af Poul med samarbejde | Vi gør venskabet tydeligt og står selv ved valget af Poul → **Poul får jobbet · chefen står ved valget**; Vi ansætter Poul med formuleringen om samarbejde og udelader venskabet → **Poul får jobbet · venskabet skjules** |
 
 ### Gode par af slutninger at sammenligne
 

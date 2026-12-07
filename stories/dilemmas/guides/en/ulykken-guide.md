@@ -34,12 +34,16 @@ The story awards no moral points and offers no medical answer key. It does not d
 
 Every route moves from the first choice to a choice about reasons or competing concerns, then to a choice about what happens afterwards. The two scenes following each starting option lead to the same pair of endings, but students arrive there with different experiences.
 
-| Starting option | Second choice | Final choice and possible endings |
+| First choice | Second choice | Final options and endings |
 | --- | --- | --- |
-| Continue towards the first accident | Promise to return, or be open about the uncertainty | Contact Erik yourself: **Making the first move**. Leave the initiative to him: **Space and distance**. |
-| Stay with Erik | Disclose the family relationship immediately, or limit the first message | Include the relationship in the later explanation: **The family relationship in the explanation**. Keep the external explanation limited: **The limited explanation**. |
-| Involve the control room | Follow the shared assessment of priorities, or explain your disagreement and stay | Review the decision together: **Examining responsibility together**. Write separately first: **Two accounts**. |
-| Ask Erik | Take his words seriously and leave, or interpret his fear and stay | Listen first: **A conversation without complete agreement**. Explain your own responsibility first: **Owning your choice**. |
+| We drive on to the first crash | We promise Erik to come back for him as soon as possible | We get in touch ourselves and ask how Erik experienced it → **Making the first move**; We give Erik space and wait for him to get in touch → **Space and distance** |
+| We drive on to the first crash | We say Signe cannot promise to come back | We get in touch ourselves and make room for Erik's experience → **Making the first move**; We wait and let Erik decide when we talk → **Space and distance** |
+| We stay with Erik | We say that the injured person is Signe’s uncle | We tell those affected that the two are related → **The family relationship in the explanation**; We explain the delay without sharing Erik’s private details → **The limited explanation** |
+| We stay with Erik | We report Erik’s condition and the delay without mentioning that they are related | We disclose the relationship in the review and to those affected → **The family relationship in the explanation**; We disclose the relationship only in the review → **The limited explanation** |
+| We ask dispatch for advice before Signe decides | We follow the shared assessment of priorities and continue | We review the decision together with the dispatcher → **Examining responsibility together**; We each write our own account before meeting → **Two accounts** |
+| We ask dispatch for advice before Signe decides | We explain that we are choosing to stay with Erik | We begin by reviewing the decision together → **Examining responsibility together**; We each write our own account before meeting → **Two accounts** |
+| We ask Erik what he needs before Signe decides | We take Erik at his word and continue | We listen to Erik's experience first, even if it is difficult to hear → **A conversation without complete agreement**; We begin by explaining why Signe made the decision herself → **Owning your choice** |
+| We ask Erik what he needs before Signe decides | We give more weight to his fear and stay | We first give Erik room to describe how it felt → **A conversation without complete agreement**; We begin by explaining that the decision and the responsibility were Signe's → **Owning your choice** |
 
 **Example route:** `ulykken-start → ulykken-erik → ulykken-frygt → ulykken-slut-lytte`. The group chooses to ask, then overrides Erik's expressed wish and ends by listening to his experience. Ask whether the final conversation changes the group's assessment of its earlier choice, and why.
 

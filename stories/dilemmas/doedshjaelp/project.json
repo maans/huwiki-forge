@@ -14,7 +14,7 @@
     {
       "id": "doedshjaelp-start",
       "name": "Et ønske, et ansvar",
-      "text": "I undersøger en samtale mellem to fiktive ægtefæller, Nora og Erik. Erik har en uhelbredelig sygdom og vedvarende smerter. Han siger, at han gerne vil dø, og beder Nora hjælpe ham med at afslutte sit liv. Hun elsker ham og har svært ved at se hans lidelse. I kildens og denne fortællings ramme er den hjælp, han beder om, ulovlig. Det er en præmis, ikke en redegørelse for gældende lovgivning.\n\nFortællingen undersøger deres samtaler og forpligtelser. Den beskriver ingen metoder eller praktisk hjælp til selvmord. Ingen gren lover en kur, fuld smertelindring eller en enkel afslutning. At lytte, støtte og drøfte et ønske er ikke det samme som at udføre det. Slutningerne viser, hvad deres valg gør ved tillid, ansvar og den videre samtale.\n\n**Tal sammen:** Hvordan kan man tage et ønske om at dø alvorligt uden at overse lidelse, omsorg eller egne grænser?",
+      "text": "Erik har en sygdom, der ikke kan helbredes, og har smerter hver dag. Han siger til sin kone Nora: »Jeg vil gerne dø. Vil du hjælpe mig?« Nora elsker Erik. Hun vil gerne tage ham alvorligt, men ved ikke, hvad hun skal sige. I denne fiktive historie er den hjælp, Erik beder om, ulovlig.\n\nHistorien handler om, hvad Nora siger og gør i samtalen. Den viser ingen måder at afslutte et liv på.\n\n**Tal sammen:** Hvordan kan Nora tage Erik alvorligt uden at gå imod sine egne grænser?",
       "tags": [],
       "x": 0,
       "y": 0,
@@ -23,28 +23,28 @@
       "choices": [
         {
           "id": "doedshjaelp-start-valg-1",
-          "label": "Vi lader Nora først lytte til, hvad Erik mener med sit ønske.",
+          "label": "Vi lader Nora spørge, hvad Erik ønsker, hun skal forstå",
           "target": "doedshjaelp-lytte",
           "condition": null,
           "effects": []
         },
         {
           "id": "doedshjaelp-start-valg-2",
-          "label": "Vi lader Nora sige, at hun ikke vil hjælpe med at afslutte hans liv.",
+          "label": "Vi lader Nora sige, at hun ikke vil hjælpe Erik med at dø",
           "target": "doedshjaelp-graense",
           "condition": null,
           "effects": []
         },
         {
           "id": "doedshjaelp-start-valg-3",
-          "label": "Vi lader Nora udtrykke, at hun moralsk kan forstå at hjælpe ham med at dø.",
+          "label": "Vi lader Nora sige, at hun forstår, hvorfor Erik spørger",
           "target": "doedshjaelp-tilsagn",
           "condition": null,
           "effects": []
         },
         {
           "id": "doedshjaelp-start-valg-4",
-          "label": "Vi lader Nora foreslå faglig støtte, mens hun fortsat lytter til Erik.",
+          "label": "Vi lader Nora foreslå en samtale med en fagperson",
           "target": "doedshjaelp-stoette",
           "condition": null,
           "effects": []
@@ -106,7 +106,7 @@
     {
       "id": "doedshjaelp-gentage-slut-1",
       "name": "Efter valget: lader Nora sige nej til at hjælpe med døden og ja til fortsat nærvær",
-      "text": "Erik bliver skuffet over svaret, men ved nu, hvad Nora kan stå ved. Hun tilbyder at fortsætte samtalen og søge støtte sammen. Det løser ikke hans smerter eller uenigheden. Hendes omsorg bliver ikke gjort afhængig af, at han holder op med at tale om sit ønske.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Erik er skuffet over Noras nej. Hun tilbyder at blive og søge støtte sammen med ham. Hans smerter er der stadig, men han ved nu, at han ikke behøver at tie om dem eller om sit ønske.\n\n**Tal sammen:** Hvad vinder og mister Erik ved at få et svar med det samme? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -119,7 +119,7 @@
     {
       "id": "doedshjaelp-gentage-slut-2",
       "name": "Efter valget: lader Nora bede om en aftalt pause uden at give et skjult løfte",
-      "text": "De aftaler at vende tilbage til samtalen. Nora siger, at pausen ikke er et tilsagn om senere hjælp til at dø. Erik lever fortsat med smerter og usikkerhed, men ved, at spørgsmålet ikke blot er forsvundet. Tid har her en pris for begge.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "De aftaler, hvornår de vil tale videre. Nora siger, at pausen ikke er et løfte om, at hun vil hjælpe ham med at dø. Erik skal stadig vente på at høre, hvor hun står.\n\n**Tal sammen:** Hvad vinder og mister Erik ved at få et svar med det samme? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -158,7 +158,7 @@
     {
       "id": "doedshjaelp-byrde-slut-1",
       "name": "Efter valget: lader Nora søge støtte til dem begge og holde Eriks egne grunde synlige",
-      "text": "Nora beder om hjælp til omsorgen og om en samtale, hvor Erik selv kan komme til orde. Hun lover ikke, at støtte ændrer hans ønske. Han oplever, at hendes udmattelse ikke alene skal afgøre hans fremtid, men sygdommen og uenigheden består.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Nora beder om hjælp til omsorgen. Erik får mulighed for selv at fortælle, hvordan han har det. Nora skal ikke bære alt alene, og hendes træthed bliver ikke den eneste forklaring på hans ønske.\n\n**Tal sammen:** Hvad gør det ved samtalen, om de taler åbent om Noras træthed? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -171,7 +171,7 @@
     {
       "id": "doedshjaelp-byrde-slut-2",
       "name": "Efter valget: lader Nora forsikre ham om sin kærlighed uden at tale om sin egen udmattelse",
-      "text": "Erik hører, at han er elsket, men kan stadig se Nora kæmpe. Hendes forsøg på at skåne ham gør en del af presset tavst. Hans smerter og ønske bliver ikke ugyldige af den grund; samtalen mangler nu viden om noget, der påvirker dem begge.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Erik hører, at Nora elsker ham. Han ser stadig, hvor træt hun er, men ved ikke, om han kan spørge til det. De har talt om kærlighed, men ikke om det pres, de begge mærker.\n\n**Tal sammen:** Hvad gør det ved samtalen, om de taler åbent om Noras træthed? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -236,7 +236,7 @@
     {
       "id": "doedshjaelp-lov-slut-1",
       "name": "Efter valget: lader Nora skelne mellem at følge reglen og at diskutere dens begrundelse",
-      "text": "Nora fastholder sit nej i den givne ramme og lytter til Eriks kritik af den. Han får ikke det, han bad om, men bliver ikke gjort tavs af lovhenvisningen. Deres uenighed bliver tydeligere, uden at nogen praktisk handling er aftalt.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Nora holder fast i sit nej. Hun lytter, da Erik fortæller, hvorfor han synes, reglen er urimelig. Han får ikke det, han bad om, men han kan stadig fortælle hende, hvad reglen betyder for ham.\n\n**Tal sammen:** Hvad kan de stadig tale om, selv når reglen ikke ændrer sig? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -249,7 +249,7 @@
     {
       "id": "doedshjaelp-lov-slut-2",
       "name": "Efter valget: lader Nora bruge loven som afslutning på samtalen",
-      "text": "Noras grænse står klart, men Erik oplever, at hans spørgsmål om lidelse ikke bliver besvaret. Hun har ikke lovet noget, hun ikke kan holde. Til gengæld er en vigtig samtale lukket, selv om behovet for omsorg og støtte fortsætter.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Nora siger, at reglen afgør det, og lukker samtalen. Erik ved, hvor hendes grænse går. Han fik ikke fortalt, hvorfor han ønskede et andet svar.\n\n**Tal sammen:** Hvad kan de stadig tale om, selv når reglen ikke ændrer sig? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -288,7 +288,7 @@
     {
       "id": "doedshjaelp-samvittighed-slut-1",
       "name": "Efter valget: lader Nora blive og acceptere, at Erik er vred eller skuffet",
-      "text": "Nora fastholder sin grænse uden at kræve, at Erik kalder den god. Hun bliver ved hans side og foreslår støtte til dem begge. Konflikten er ikke løst, men omsorgen er ikke gjort til en belønning for enighed.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Nora holder fast i sit nej og bliver hos Erik. Han er stadig skuffet, men hun viser, at han ikke behøver at være enig for at få hendes støtte.\n\n**Tal sammen:** Hvordan kan Nora tage en pause, uden at Erik oplever det som at blive forladt? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -301,7 +301,7 @@
     {
       "id": "doedshjaelp-samvittighed-slut-2",
       "name": "Efter valget: lader Nora bede om afstand, fordi hun ikke kan rumme samtalen lige nu",
-      "text": "Nora siger, at hun har brug for en pause og hjælp fra andre til at være der for Erik. Han oplever stadig afstand. Hun har erkendt en grænse for sin egen kapacitet, men må ikke forveksle den med, at hans behov er forsvundet. Fortsat omsorg kræver mere end hendes gode hensigt.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Nora siger, at hun har brug for en pause og hjælp til omsorgen. Erik mærker, at hun trækker sig, selv om hun ikke vil lade ham stå alene. Nu skal de finde ud af, hvem der kan støtte dem.\n\n**Tal sammen:** Hvordan kan Nora tage en pause, uden at Erik oplever det som at blive forladt? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -314,7 +314,7 @@
     {
       "id": "doedshjaelp-tilsagn",
       "name": "Forståelse og forpligtelse",
-      "text": "Nora vil tage Eriks selvbestemmelse alvorligt. Han hører hendes ord som et tilsagn om selv at hjælpe. Hun opdager, at moralsk forståelse og et personligt løfte ikke var det samme for hende. De har endnu ikke aftalt nogen handling.\n\n**Tal sammen:** Hvornår bliver forståelse hørt som et løfte, og hvem har ansvar for at afklare det?",
+      "text": "»Jeg kan godt forstå, hvorfor du beder om det,« siger Nora. Erik spørger: »Betyder det, at du vil hjælpe mig?« Hun opdager, at han hørte noget andet, end hun mente.\n\n**Tal sammen:** Hvorfor kan Erik høre hendes ord som et ja?",
       "tags": [],
       "x": 600,
       "y": 300,
@@ -323,14 +323,14 @@
       "choices": [
         {
           "id": "doedshjaelp-tilsagn-valg-1",
-          "label": "Vi lader Nora undersøge, hvad Erik mener, hun har lovet.",
+          "label": "Vi lader Nora spørge, hvad Erik tror, hun har lovet",
           "target": "doedshjaelp-loefte",
           "condition": null,
           "effects": []
         },
         {
           "id": "doedshjaelp-tilsagn-valg-2",
-          "label": "Vi lader Nora undersøge, om hendes egen udmattelse påvirker hendes tilsagn.",
+          "label": "Vi lader Nora tænke over, om hendes egen træthed påvirker hendes svar",
           "target": "doedshjaelp-egnegrunde",
           "condition": null,
           "effects": []
@@ -340,7 +340,7 @@
     {
       "id": "doedshjaelp-loefte",
       "name": "Et nyt valg: lader Nora undersøge, hvad Erik mener, hun har lovet.",
-      "text": "Erik siger, at han regnede med hendes medvirken. Nora ved nu, at hendes ord har skabt en forventning. Hun kan bekræfte en moralsk villighed eller præcisere, at hun ikke kan give et løfte. Fortællingen går ikke videre til metoder eller udførelse.\n\n**Tal sammen:** Kan et løfte være bindende, når dets betydning først bliver klar bagefter?",
+      "text": "Erik fortæller, at han troede, hun ville hjælpe. Nora kan forklare, at hun stadig synes, hans ønske fortjener at blive hørt. Hun kan også gøre sit nej tydeligt, selv om hun ved, at han bliver skuffet.\n\n**Tal sammen:** Hvad skylder Nora Erik, når han har hørt et løfte, hun ikke mente at give?",
       "tags": [],
       "x": 300,
       "y": 600,
@@ -349,14 +349,14 @@
       "choices": [
         {
           "id": "doedshjaelp-loefte-valg-1",
-          "label": "Vi lader Nora fastholde sin moralske villighed, men afvise, at samtalen er en praktisk aftale.",
+          "label": "Vi lader Nora tage ønsket alvorligt, men sige, at hun ikke har lovet noget",
           "target": "doedshjaelp-loefte-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "doedshjaelp-loefte-valg-2",
-          "label": "Vi lader Nora trække sit uklare tilsagn tilbage og anerkende skuffelsen.",
+          "label": "Vi lader Nora sige nej og undskylde for de uklare ord",
           "target": "doedshjaelp-loefte-slut-2",
           "condition": null,
           "effects": []
@@ -366,7 +366,7 @@
     {
       "id": "doedshjaelp-loefte-slut-1",
       "name": "Efter valget: lader Nora fastholde sin moralske villighed, men afvise, at samtalen er en praktisk aftale",
-      "text": "Nora siger, at hun fortsat kan forstå ønsket om hjælp, men at ordene ikke har afklaret ansvar, pres eller hendes egne grænser. Erik oplever både genkendelse og usikkerhed. Der er intet aftalt eller udført indgreb ved slutningen; uenigheden om, hvad hendes tilsagn betyder, står tilbage.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Erik føler sig hørt. Han ved nu, at Nora ikke har lovet at hjælpe ham med at dø. Han ved stadig ikke, hvad hun selv mener, og spørger, om de kan tale videre om det.\n\n**Tal sammen:** Hvad er forskellen på at sige »jeg forstår« og at give et løfte? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -379,7 +379,7 @@
     {
       "id": "doedshjaelp-loefte-slut-2",
       "name": "Efter valget: lader Nora trække sit uklare tilsagn tilbage og anerkende skuffelsen",
-      "text": "Erik føler sig svigtet. Nora siger ikke, at han blot misforstod; hun tager ansvar for sine uklare ord. Hun kan stadig tilbyde nærvær og støtte, men kan ikke kræve, at det straks genopretter tilliden. Hendes ændrede grænse og hans oplevelse må begge høres.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Nora siger klart nej og undskylder, at hun ikke gjorde det før. Erik er skuffet. Nu ved han, hvor hun står, men han har brug for tid, før han stoler på hendes ord igen.\n\n**Tal sammen:** Hvad er forskellen på at sige »jeg forstår« og at give et løfte? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -418,7 +418,7 @@
     {
       "id": "doedshjaelp-egnegrunde-slut-1",
       "name": "Efter valget: lader Nora sige åbent, at hun selv behøver hjælp, før hun lover noget",
-      "text": "Nora beder om støtte og holder sit eget behov adskilt fra Eriks ønske. Erik er ikke dermed forpligtet til at ændre mening. Samtalen bliver mere ærlig, men også mere sårbar: han ser nu, hvor belastet hun er. Der er ingen enkel løsning eller handling aftalt.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Nora siger, at hun selv har brug for hjælp. Hun synes ikke, at det skal afgøre, hvad Erik ønsker. Han hører nu, hvor svært hun har det, og deres samtale bliver mere åben, men også sværere.\n\n**Tal sammen:** Hvordan kan Nora tale om sin egen træthed uden at gøre den til Eriks ansvar? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -431,7 +431,7 @@
     {
       "id": "doedshjaelp-egnegrunde-slut-2",
       "name": "Efter valget: lader Nora fastholde sit standpunkt, men erkende de blandede motiver",
-      "text": "Nora siger, at hun moralsk fortsat forstår hans ønske, og at hendes egen udmattelse også er til stede. Det er ikke et praktisk tilsagn. Erik kan vurdere hendes ord med mere viden, men det er stadig uklart, hvad hun kan påtage sig. Ærlighed er begyndelsen på en afklaring, ikke dens afslutning.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Nora siger, at hun stadig forstår, hvorfor Erik spørger. Samtidig fortæller hun, at hun selv er udmattet. Han ved nu mere om, hvor hendes svar kommer fra, men hun har stadig ikke sagt, hvor hendes grænse går.\n\n**Tal sammen:** Hvordan kan Nora tale om sin egen træthed uden at gøre den til Eriks ansvar? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -496,7 +496,7 @@
     {
       "id": "doedshjaelp-stemmer-slut-1",
       "name": "Efter valget: lader dem begynde sammen og give begge stemmer plads",
-      "text": "I samtalen får Erik sat ord på sin lidelse og Nora på sin belastning. Ingen kan love en bestemt løsning. De har nu et fælles sted at vende tilbage til, men må stadig undersøge, om de siger noget for at skåne hinanden. Et ekstra menneske gør ikke automatisk samtalen fri for pres.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "De taler med en fagperson sammen. Erik får fortalt om sin smerte og Nora om sin udmattelse. Begge har hørt, hvad den anden sagde. Det, de holdt tilbage for at skåne hinanden, er endnu ikke kommet frem.\n\n**Tal sammen:** Hvad er lettere at sige sammen, og hvad er lettere at sige hver for sig? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -509,7 +509,7 @@
     {
       "id": "doedshjaelp-stemmer-slut-2",
       "name": "Efter valget: lader dem bede om samtaler hver for sig, før de taler sammen igen",
-      "text": "Erik og Nora får mulighed for at tale uden straks at skulle beskytte den anden. Det giver plads til egne ord, men skaber også nye spørgsmål om, hvad de vil dele bagefter. Støtten ophæver hverken sygdommen eller konflikten. Samtalen kan fortsætte på et bedre oplyst grundlag.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "De taler hver for sig. Begge kan sige noget, de måske ville holde tilbage foran den anden. Bagefter skal de vælge, hvad de selv vil dele, når de mødes igen.\n\n**Tal sammen:** Hvad er lettere at sige sammen, og hvad er lettere at sige hver for sig? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -522,7 +522,7 @@
     {
       "id": "doedshjaelp-afslaa",
       "name": "Et nyt valg: lader Nora høre Eriks nej til en fælles faglig samtale uden at opgive omsorgen.",
-      "text": "Erik vil ikke tale med en fagperson sammen lige nu. Nora kan ikke tvinge tillid frem, men har selv behov for støtte. Hun må vælge, hvordan hun kan søge den uden at bruge hans nej som anledning til at tie ham ihjel.\n\n**Tal sammen:** Hvor går grænsen mellem respekt for den andens valg og ansvar for egne behov?",
+      "text": "Erik vil ikke have en fælles samtale med en fagperson lige nu. Nora respekterer hans nej, men har selv brug for støtte. Skal hun søge den nu eller blive og tale med Erik først?\n\n**Tal sammen:** Hvordan kan Nora respektere Eriks nej og samtidig få den støtte, hun har brug for?",
       "tags": [],
       "x": 2100,
       "y": 600,
@@ -531,14 +531,14 @@
       "choices": [
         {
           "id": "doedshjaelp-afslaa-valg-1",
-          "label": "Vi lader Nora søge støtte til sig selv og aftale at vende tilbage til Erik.",
+          "label": "Vi lader Nora søge støtte nu og aftale, hvornår de taler videre",
           "target": "doedshjaelp-afslaa-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "doedshjaelp-afslaa-valg-2",
-          "label": "Vi lader Nora blive i samtalen nu og sige, at hun også senere behøver støtte.",
+          "label": "Vi lader Nora blive og fortælle, at hun senere vil søge støtte",
           "target": "doedshjaelp-afslaa-slut-2",
           "condition": null,
           "effects": []
@@ -548,7 +548,7 @@
     {
       "id": "doedshjaelp-afslaa-slut-1",
       "name": "Efter valget: lader Nora søge støtte til sig selv og aftale at vende tilbage til Erik",
-      "text": "Nora respekterer, at Erik ikke vil deltage nu, og siger åbent, at hun selv søger hjælp. Hun bruger ikke hjælpen som trussel eller som løfte om at ændre ham. Erik kan fortsat være uenig. Hun er mindre alene om sin belastning, men deres etiske spørgsmål står stadig åbent.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Nora søger støtte uden Erik. Han ved, at hun respekterer hans nej, og at de har aftalt at tale videre. Hun får nogen at tale med, men deres uenighed er der stadig.\n\n**Tal sammen:** Hvad koster det hver af dem, hvis Nora søger støtte nu frem for senere? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -561,7 +561,7 @@
     {
       "id": "doedshjaelp-afslaa-slut-2",
       "name": "Efter valget: lader Nora blive i samtalen nu og sige, at hun også senere behøver støtte",
-      "text": "Erik oplever, at hans nej ikke afslutter nærværet. Nora lover ikke at kunne bære alt alene. De taler videre uden et tilsagn om hjælp til at dø og uden en garanti om lindring. Omsorg viser sig her som en fortsat relation med grænser, ikke som et færdigt svar.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Nora bliver hos Erik. Han oplever, at hans nej til fælles hjælp ikke får hende til at gå. For Nora betyder det, at hun må vente med selv at få støtte.\n\n**Tal sammen:** Hvad koster det hver af dem, hvis Nora søger støtte nu frem for senere? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],

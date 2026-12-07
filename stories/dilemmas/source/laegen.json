@@ -14,7 +14,7 @@
     {
       "id": "laegen-start",
       "name": "Den sjette patient",
-      "text": "I vælger for lægen Sara. Fem patienter vil dø, hvis de ikke får hver sit forskellige organ. Hospitalet har ingen organer til dem. Den sjette patient, Jonas, vil dø før de fem, hvis han ikke får den medicin, Sara har. Medicinen kan give ham nogle få år mere. Uden den vil han dø, og hans organer kan redde alle fem.\n\nDet er kildens kunstige tankeeksperiment: sammenhængen er sikker, og der kommer ingen anden redning. Det beskriver ikke virkelige regler for behandling eller donation. Sara kan tale med Jonas og en kollega, før hun beslutter sig. »Jeg havde håbet på mere tid,« siger Jonas. Bag fem andre døre er der mennesker med samme håb.\n\n**Tal sammen:** Hvilket ansvar har en læge over for hver enkelt, når hensynet til én koster fem andre livet?",
+      "text": "I bestemmer for lægen Sara. Fem patienter vil dø, hvis de ikke får nye organer. Sara behandler også Jonas. Medicinen vil give ham nogle få år mere. Får han den ikke, dør han før de fem, og hans organer kan redde dem alle.\n\nDet er en opdigtet situation. Der er ingen anden behandling eller donor, og Sara ved, hvad begge valg vil føre til. Virkelig behandling og organdonation fungerer ikke sådan. Sara har tid til at tale med Jonas og sin kollega Lea, før hun beslutter sig.\n\n**Tal sammen:** Må Sara lade Jonas dø for at redde fem andre?",
       "tags": [],
       "x": 0,
       "y": 0,
@@ -23,28 +23,28 @@
       "choices": [
         {
           "id": "laegen-start-valg-1",
-          "label": "Vi vil give Jonas medicinen.",
+          "label": "Vi vil give Jonas medicinen",
           "target": "laegen-behandle",
           "condition": null,
           "effects": []
         },
         {
           "id": "laegen-start-valg-2",
-          "label": "Vi vil undlade medicinen for at redde de fem.",
+          "label": "Vi vil undlade medicinen og redde de fem",
           "target": "laegen-fem",
           "condition": null,
           "effects": []
         },
         {
           "id": "laegen-start-valg-3",
-          "label": "Vi vil først høre Jonas uden at bede ham ofre sig.",
+          "label": "Vi spørger først Jonas, hvad han selv ønsker",
           "target": "laegen-patient",
           "condition": null,
           "effects": []
         },
         {
           "id": "laegen-start-valg-4",
-          "label": "Vi beder Lea prøve vores begrundelse, før vi vælger.",
+          "label": "Vi taler med Lea, før Sara beslutter sig",
           "target": "laegen-kollega",
           "condition": null,
           "effects": []
@@ -106,7 +106,7 @@
     {
       "id": "laegen-graense-slut-1",
       "name": "Efter valget: giver medicinen og siger åbent, at vi afviste at redde fem på denne måde",
-      "text": "Jonas får de ekstra år; de fem kan ikke reddes. Sara forklarer, at hun traf et valg, ikke at hun manglede medicin eller handlemuligheder. De efterladte kan stadig være uenige. Åbenhed gør hendes begrundelse mulig at anfægte, men gør ikke tabet mindre.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Jonas får medicinen og lever nogle år mere. De fem dør. Sara forklarer deres familier, at hun kunne have reddet de fem, men ikke ville gøre det ved at lade Jonas dø.\n\n**Tal sammen:** Hvad ændrer Saras forklaring for de pårørende? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -119,7 +119,7 @@
     {
       "id": "laegen-graense-slut-2",
       "name": "Efter valget: giver medicinen og holder forklaringen på et generelt princip",
-      "text": "Jonas behandles, og de fem dør. Sara siger, at en patient ikke må bruges som middel, men undgår at drøfte dette konkrete alternativ med de berørte. Hun beskytter en tydelig grænse, men efterlader dem med mindre mulighed for at få svar på deres særlige tab.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Jonas får medicinen og lever nogle år mere. De fem dør. Sara siger, at enhver patient har ret til at blive behandlet. De pårørende får aldrig at vide, at hun havde et andet valg i netop denne situation.\n\n**Tal sammen:** Hvad ændrer Saras forklaring for de pårørende? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -158,7 +158,7 @@
     {
       "id": "laegen-genovervej-slut-1",
       "name": "Efter valget: undlader medicinen, fordi de fem liv får afgørende vægt",
-      "text": "Jonas dør uden den behandling, Sara kunne give. De fem reddes. Sara har ændret sit første standpunkt, men kan ikke beskrive Jonas som én, hun ingen hjælp havde til. Han bar prisen for hendes prioritering af antallet.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Sara undlader at give Jonas medicinen. Han dør, og de fem reddes. Der kom ingen ny viden. Sara lagde bare mere vægt på de fem, efter at hun havde læst deres navne.\n\n**Tal sammen:** Ville I have valgt det samme, hvis I havde mødt de fem før Jonas? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -171,7 +171,7 @@
     {
       "id": "laegen-genovervej-slut-2",
       "name": "Efter valget: giver medicinen og fastholder grænsen, også efter at have hørt de fem navne",
-      "text": "Jonas får medicinen. De fem navne står tilbage i Saras erindring som mennesker, ikke som et argument hun har gjort uvigtigt. Hun handler konsekvent, men konsekvens alene beviser ikke, at hendes princip var det rette.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Sara giver Jonas medicinen. Han lever nogle år mere, og de fem dør. Hun kender nu deres navne, men står ved, at Jonas ikke skal miste sin behandling for at redde dem.\n\n**Tal sammen:** Ville I have valgt det samme, hvis I havde mødt de fem før Jonas? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -236,7 +236,7 @@
     {
       "id": "laegen-aaben-slut-1",
       "name": "Efter valget: følger hans ønske og giver medicinen",
-      "text": "Jonas får behandling, og de fem dør. Sara lader et konkret nej ændre sin prioritering. Det giver Jonas reel indflydelse, men de fems krav på hjælp er ikke blevet mindre, fordi hans stemme var den, hun hørte.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Sara respekterer Jonas’ ønske om behandling. Han får medicinen og lever nogle år mere. De fem dør.\n\n**Tal sammen:** Hvad betyder Jonas’ nej for, hvad Sara må gøre? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -249,7 +249,7 @@
     {
       "id": "laegen-aaben-slut-2",
       "name": "Efter valget: undlader medicinen trods hans nej og står ved, at valget er vores",
-      "text": "Jonas dør mod sit udtrykte ønske; de fem reddes. Sara kan ikke kalde det hans offer eller samtykke. Hun står ved beslutningen, men ærlig placering af ansvar gør ikke i sig selv handlingen forsvarlig.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Sara undlader medicinen. Jonas dør mod sit udtrykte ønske, og de fem reddes. Sara kan ikke kalde det Jonas’ offer: Det var hendes valg.\n\n**Tal sammen:** Hvad betyder Jonas’ nej for, hvad Sara må gøre? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -262,7 +262,7 @@
     {
       "id": "laegen-fortie",
       "name": "Et nyt valg: holder foreløbig behandlingsmuligheden tilbage for Jonas.",
-      "text": "Lea siger, at tavsheden fratager Jonas muligheden for at protestere. Sara frygter, at en samtale vil gøre beslutningen sværere. Der er stadig tid til at sige sandheden; den vil ikke ændre de medicinske forudsætninger.\n\n**Tal sammen:** Hvem bliver beskyttet af tavsheden: patienten, de fem eller den, der skal beslutte?",
+      "text": "Lea siger: »Hvis Jonas ikke ved, at der findes medicin, kan han heller ikke sige, hvad han vil.« Sara ved, at der stadig er tid til at fortælle ham sandheden og høre hans svar.\n\n**Tal sammen:** Hvem beskytter Sara ved at tie?",
       "tags": [],
       "x": -300.0,
       "y": 600,
@@ -271,14 +271,14 @@
       "choices": [
         {
           "id": "laegen-fortie-valg-1",
-          "label": "Vi bryder tavsheden og giver Jonas medicinen, da han beder om den.",
+          "label": "Vi fortæller Jonas sandheden og lader hans svar afgøre det",
           "target": "laegen-fortie-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "laegen-fortie-valg-2",
-          "label": "Vi fastholder tavsheden og undlader medicinen for at redde de fem.",
+          "label": "Vi fortæller ham ikke om medicinen og undlader at give den",
           "target": "laegen-fortie-slut-2",
           "condition": null,
           "effects": []
@@ -288,7 +288,7 @@
     {
       "id": "laegen-fortie-slut-1",
       "name": "Efter valget: bryder tavsheden og giver Jonas medicinen, da han beder om den",
-      "text": "Jonas får behandling efter at have fået sandheden. Han bliver lettet, men spørger, hvorfor han først blev holdt udenfor. De fem dør. Den ændrede beslutning genopretter ikke automatisk tilliden mellem Sara og Jonas.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Da Sara fortæller om medicinen, beder Jonas om at få den. Sara giver ham den. Han får nogle år mere; de fem dør. Jonas er lettet, men spørger, hvorfor hun ikke fortalte ham det fra starten.\n\n**Tal sammen:** Kan Sara genvinde Jonas’ tillid, selv om hun først holdt noget vigtigt skjult? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -314,7 +314,7 @@
     {
       "id": "laegen-patient",
       "name": "En stemme i beslutningen",
-      "text": "Sara fortæller Jonas om hans mulighed for ekstra år og om de fem. Han siger, at han både ønsker at leve og føler ansvar, når han ved, at andre kan reddes. Han spørger: »Hvad forventer I egentlig af mig?«\n\n**Tal sammen:** Kan man give relevant viden uden samtidig at lægge en byrde på den, der hører den?",
+      "text": "Sara forklarer Jonas, at der findes medicin til ham. Hun fortæller også, hvorfor de fem andre patienter kan reddes, hvis han ikke får den. »Forventer I, at jeg siger nej til medicinen?« spørger han.\n\n**Tal sammen:** Hvordan kan Sara fortælle sandheden uden at få Jonas til at føle, at han skylder de andre noget?",
       "tags": [],
       "x": 600.0,
       "y": 300,
@@ -323,14 +323,14 @@
       "choices": [
         {
           "id": "laegen-patient-valg-1",
-          "label": "Vi siger tydeligt, at Jonas ikke skylder andre sin død.",
+          "label": "Vi siger, at Jonas ikke skylder andre sit liv, og giver ham tid alene med Lea",
           "target": "laegen-pres",
           "condition": null,
           "effects": []
         },
         {
           "id": "laegen-patient-valg-2",
-          "label": "Vi spørger, hvad Jonas selv ønsker, når han ikke skal begrunde sin værdi.",
+          "label": "Vi spørger, hvad Jonas selv ønsker lige nu",
           "target": "laegen-oenske",
           "condition": null,
           "effects": []
@@ -340,7 +340,7 @@
     {
       "id": "laegen-pres",
       "name": "Et nyt valg: siger tydeligt, at Jonas ikke skylder andre sin død.",
-      "text": "Efter en samtale alene med Lea siger Jonas stadig, at han vil afstå fra medicinen, så de fem kan leve. Han ved, at det koster hans eget liv, og beder Sara tage hans ord alvorligt. Sara tvivler fortsat på, hvor meget situationens pres betyder.\n\n**Tal sammen:** Hvornår beskytter tvivl om frivillighed et menneske, og hvornår tilsidesætter den hans egen stemme?",
+      "text": "Efter samtalen med Lea siger Jonas: »Jeg ved, at jeg dør uden medicinen. Jeg vil stadig sige nej, så de fem kan leve.« Sara er usikker på, om han vælger frit, eller om han føler, at han ikke kan sige andet.\n\n**Tal sammen:** Hvad kan få Sara til at stole på, at Jonas selv har valgt?",
       "tags": [],
       "x": 300.0,
       "y": 600,
@@ -349,14 +349,14 @@
       "choices": [
         {
           "id": "laegen-pres-valg-1",
-          "label": "Vi respekterer hans bekræftede afkald i tankeeksperimentet.",
+          "label": "Vi respekterer Jonas’ nej og undlader medicinen",
           "target": "laegen-pres-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "laegen-pres-valg-2",
-          "label": "Vi giver medicinen trods hans afkald, fordi vi ikke stoler på frivilligheden.",
+          "label": "Vi giver ham medicinen, fordi hans nej kan skyldes pres",
           "target": "laegen-pres-slut-2",
           "condition": null,
           "effects": []
@@ -418,7 +418,7 @@
     {
       "id": "laegen-oenske-slut-1",
       "name": "Efter valget: giver medicinen uden at kræve, at Jonas forsvarer sit ønske bedre",
-      "text": "Jonas behandles. Han har ikke vundet ved at fortælle den bedste historie, men fordi Sara lader hans ønske om behandling tælle afgørende. De fem dør uden samme udfald. Sara må kunne forklare forskellen uden at rangordne deres personligheder.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Sara giver Jonas medicinen. Han får nogle år mere, og de fem dør. Hun valgte ikke Jonas, fordi hans historie var mere rørende, men fordi han ønskede den behandling, hun kunne give ham.\n\n**Tal sammen:** Hvad vil det sige at lytte til Jonas, hvis hans svar ikke ændrer valget? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -431,7 +431,7 @@
     {
       "id": "laegen-oenske-slut-2",
       "name": "Efter valget: fastholder de fem som prioritet, selv efter at have hørt Jonas",
-      "text": "Jonas får ikke medicinen; de fem reddes. Sara har lyttet, men ikke givet hans ønske afgørende vægt. Hun kan ikke bruge samtalen som bevis på enighed. Hans almindelige håb gør prisen konkret, også i hendes egen forklaring.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Sara undlader medicinen. Jonas dør, og de fem reddes. Sara har hørt, hvad Jonas ville, men valgte alligevel at gå imod hans ønske.\n\n**Tal sammen:** Hvad vil det sige at lytte til Jonas, hvis hans svar ikke ændrer valget? Brug Tilbage og sammenlign.",
       "tags": [
         "afslutning"
       ],
@@ -444,7 +444,7 @@
     {
       "id": "laegen-kollega",
       "name": "Delt overvejelse, eget ansvar",
-      "text": "Lea kan diskutere sagen, men har hverken ekstra medicin eller organer. Samtalen kan gøre begrundelsen bedre; den kan ikke fjerne konflikten. Sara har stadig ansvaret for den endelige beslutning i denne fortælling.\n\n**Tal sammen:** Hvad kan en fælles overvejelse give, når den ikke kan tilbyde en tredje redning?",
+      "text": "Lea kan hjælpe Sara med at tænke sig om. Hun har ikke en tredje mulighed, der kan redde alle. Sara må stadig selv beslutte, hvad hun vil gøre.\n\n**Tal sammen:** Hvad kan Lea hjælpe med, selv om hun ikke kan redde alle?",
       "tags": [],
       "x": 1800.0,
       "y": 300,
@@ -453,14 +453,14 @@
       "choices": [
         {
           "id": "laegen-kollega-valg-1",
-          "label": "Vi prøver en regel, som også skulle gælde, hvis vi selv var Jonas.",
+          "label": "Vi prøver at vælge en regel uden at vide, hvilken patient vi selv ville være",
           "target": "laegen-regel",
           "condition": null,
           "effects": []
         },
         {
           "id": "laegen-kollega-valg-2",
-          "label": "Vi beder Lea formulere den stærkeste indsigelse mod vores valg.",
+          "label": "Vi hører, hvad Lea ville gøre, og hvorfor",
           "target": "laegen-uenighed",
           "condition": null,
           "effects": []
