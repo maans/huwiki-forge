@@ -47,7 +47,7 @@
 @media print{.classroom-reader .classroom-scene{display:block;padding:0}.classroom-reader .scene-visual{display:none}.classroom-reader .try-another{display:none}.classroom-reader .choices{display:block}.classroom-reader .choice{margin:10px 0;box-shadow:none}.classroom-reader *{animation:none!important}}
 
 /* Keep the two-column tablet reader while allowing vertical scrolling on iPad. */
-@media (pointer:coarse) and (max-width:1366px) {
+@media (pointer:coarse) and (min-width:701px) and (max-width:1366px) {
   html, body { min-height:100%; overflow-x:hidden; overflow-y:auto; -webkit-overflow-scrolling:touch; }
   .classroom-reader { font-size:clamp(17px,1.8vw,20px); }
   .classroom-reader .classroom-scene { padding-bottom:64px; grid-template-columns:minmax(0,.82fr) minmax(0,1.5fr); }
