@@ -174,12 +174,6 @@ var renderProse=function renderProse(text) {
     var heading=document.createElement('h1'); heading.textContent=scene.name; heading.tabIndex=-1; content.appendChild(heading);
     if (scene.image && !classroom) { var img=document.createElement('img'); img.src=scene.image; img.alt=scene.name; img.className='scene-image'; content.appendChild(img); }
     if (scene.mediaHtml) { var frame=document.createElement('iframe'); frame.title=scene.name; frame.className='scene-media'; frame.setAttribute('sandbox','allow-scripts allow-downloads'); frame.setAttribute('allow','autoplay; fullscreen'); frame.srcdoc=scene.mediaHtml; content.appendChild(frame); }
-    if(scene.id===project.start) {
-      var intro=document.createElement('p'), film=document.createElement('a');
-      film.href="https://forge.xn--mns-ula.dk/demo/?edition=theseus-ship&lang=en"; film.target='_blank'; film.rel='noopener';
-      film.textContent="Watch the animation first (optional)";
-      intro.setAttribute('data-story-intro','theseus-animation'); intro.appendChild(film); content.appendChild(intro);
-    }
     var prose=document.createElement('div'); prose.className='prose'; prose.innerHTML=api.renderProse(scene.text); content.appendChild(prose);
     if(classroom) Array.prototype.forEach.call(prose.querySelectorAll('p'),function(p) { if(/^(Discuss|Tal sammen|Sammenlign|Drøft|Eftertanke|Talk together|Compare|Discuss|Reflect):/.test(p.textContent)) p.classList.add('discussion'); });
     var choices=document.createElement('nav'); choices.className='choices'; choices.setAttribute('aria-label',word('Dine valg','Your choices')); content.appendChild(choices);
