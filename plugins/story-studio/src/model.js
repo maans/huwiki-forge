@@ -111,6 +111,12 @@ function extractLinks(text) {
   }
   return links;
 }
+function isRemoteImageUrl(value) {
+  // Direct HTTPS image addresses are kept as links, not fetched into the wiki.
+  // Reject schemes and URL syntax that could be interpreted as active content.
+  return typeof value === "string" && value.length <= 4096 &&
+    /^https:\/\/(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?::\d{1,5})?(?:[/?#][^\s<>"'`\\]*)?$/i.test(value);
+}
 function validate(value) {
   var issues=[],p;
   function add(level,code,message,id) { var item={level:level,code:code,message:message}; if(id) item.passageId=id; issues.push(item); }
@@ -148,7 +154,7 @@ function validate(value) {
     if(p.mode === "twine") extractLinks(s.text).forEach(function(l) {
       if(!own(names,l.target)) add("warning","twine-link","A static link points to a missing passage: "+l.target,s.id);
     });
-    if(p.mode === "forge" && s.image && !/^data:image\/(?:png|jpeg|gif|webp|avif);base64,[A-Za-z0-9+/=\r\n]+$/.test(s.image)) add("error","image","Use an embedded PNG, JPEG, GIF, WebP or AVIF image.",s.id);
+    if(p.mode === "forge" && s.image && !/^data:image\/(?:png|jpeg|gif|webp|avif);base64,[A-Za-z0-9+/=\r\n]+$/.test(s.image) && !isRemoteImageUrl(s.image)) add("error","image","Use an embedded image or a direct HTTPS image URL.",s.id);
     if(s.ending && s.choices.length) add("warning","ending-choices","This ending also has choices.",s.id);
   });
   if(p.mode === "forge") {
@@ -226,6 +232,7 @@ exports.newProject=newProject;
 exports.newPassage=newPassage;
 exports.normalize=normalize;
 exports.validate=validate;
+exports.isRemoteImageUrl=isRemoteImageUrl;
 exports.extractLinks=extractLinks;
 exports.storyTitle=storyTitle;
 exports.sceneTitle=sceneTitle;
