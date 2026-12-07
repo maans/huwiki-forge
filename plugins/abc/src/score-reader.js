@@ -64,6 +64,8 @@ exports.mount=function(widget,host,ABC,tiddler,source){
  }
  [noteInstrument,noteCapo,noteTranspose].forEach(function(select){select.addEventListener('change',applyNoteFields);});
  var noteStyle=el('style','',host);
+  // The notation indicator belongs to the existing toolbar area, never a new row above paper.
+  // Keep the music sheet's A4 page geometry independent of the indicator.
  noteStyle.textContent='.huwabc-score-reader .huwabc-single-notation-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:end;margin:0 0 7px;padding:8px;border:1px solid #c5d6cc;border-radius:8px;background:#edf5ee}.huwabc-score-reader .huwabc-single-notation-fields strong{grid-column:1/-1;font-size:12px}.huwabc-score-reader .huwabc-single-notation-field{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:11px}.huwabc-score-reader .huwabc-single-notation-field select{min-width:0;width:100%;max-width:100%;font-size:12px}.huwabc-score-reader .huwabc-single-notation-fields[hidden]{display:none!important}.huwabc-score-reader .huwabc-ensemble-options.huwabc-single-notation-only>:not(.huwabc-single-notation-fields){display:none!important}@media(max-width:600px){.huwabc-score-reader .huwabc-single-notation-fields{grid-template-columns:1fr 1fr}.huwabc-score-reader .huwabc-single-notation-field:first-of-type{grid-column:1/-1}}';
  var choices=el('div','',ui.options);choices.className='bb-tools';var partSelect=ui.choice('Stemme eller gruppe',[],choices),rhythm=ui.choice('Rytmegruppe',[['off','Fra'],['on','Til — vis og afspil']],choices);rhythm.value=saved&&saved.rhythm==='on'?'on':'off';
  var pitch=ui.choice('Tonehøjde',[['concert','C-partitur'],['written','Skrevne stemmer']],choices);pitch.value=mode;
@@ -78,7 +80,7 @@ exports.mount=function(widget,host,ABC,tiddler,source){
  ui.options.addEventListener('toggle',function(){
   noteButton.setAttribute('aria-expanded',String(!!ui.options.open&&ui.options.classList.contains('huwabc-single-notation-only')));
  });
- var notationBadges=el('div','',host);notationBadges.className='huwabc-notation-badges';notationBadges.hidden=true;notationBadges.setAttribute('aria-label','Viste stemmers nodeindstillinger');
+ var notationBadges=el('div','',ui.controls);notationBadges.className='huwabc-notation-badges';notationBadges.hidden=true;notationBadges.setAttribute('aria-label','Viste stemmers nodeindstillinger');
  var notes=el('div','',host);notes.className='huwabc-generic-notes';var status=el('p','',host);status.style.cssText='font-size:12px;margin:6px 12px';status.setAttribute('role','status');ui.finish();var unbind=Controls.bind(host,ui.controls,ui.options,ui.optionsButton,widget._bookNavigation);
  function remember(){widget._scoreReaderState={title:title,chosen:Array.from(chosen),selection:selection,viewModes:Object.assign({},viewState.modes),lines:lines,bars:bars,mode:mode,view:view,zoom:zoom};}
  function saveSelection(){
@@ -113,7 +115,7 @@ exports.mount=function(widget,host,ABC,tiddler,source){
   if(groupUI)groupUI.destroy();groupUI=G.mount(groupHost,{wiki:wiki,title:title});
  }
  function selected(){var name=selection,section=sections.find(function(group){return name==='group:'+group.name;});var own=units.filter(function(u){return name==='all'||name==='custom'&&chosen.has(u.id)||name==='part:'+u.id||section&&section.ids.includes(u.id);});if(rhythm.value==='on')units.forEach(function(u){if(/piano|klaver|guitar|tromm|drum|\bbas\b|\bbass\b/i.test(u.label)&&own.indexOf(u)<0)own.push(u);});return own;}
- function viewFields(selectedIDs,count){var f=Object.assign({},fields),n=bars==='auto'?(count>9?4:count>1?12:16):Number(bars);f['abc-bars-per-line']=String(lines);f['abc-lines-per-page']=String(view==='flow'?1:Math.max(1,Math.ceil(n/lines)));var config=JSON.parse(fields['abc-accompaniment']||'{}');f['abc-accompaniment']=JSON.stringify(G.remap(config,fullIDs,selectedIDs));
+ function viewFields(selectedIDs,count){var f=Object.assign({},fields),n=bars==='auto'?(count>9?4:count>1?12:16):Number(bars);f['abc-bars-per-line']=String(lines);f['abc-lines-per-page']=String(view==='flow'?1:bars==='auto'?0:Math.max(1,Math.ceil(n/lines)));var config=JSON.parse(fields['abc-accompaniment']||'{}');f['abc-accompaniment']=JSON.stringify(G.remap(config,fullIDs,selectedIDs));
   if(config.style==='score-swing')f.scoreSwingSource=base;
   return f;}
  function scoreFor(parts,notation){
@@ -128,7 +130,7 @@ exports.mount=function(widget,host,ABC,tiddler,source){
  function syncSingleNotation(){
   var row=shown&&shown.parts.length===1?instrumentViews().find(function(item){return item.key==='part:'+shown.parts[0].id;}):null;
   if(row&&row.disabled)row=null;
-  noteButton.hidden=!row;noteFields.hidden=!row;
+  noteButton.hidden=!row;noteButton.style.display=row?'inline-flex':'none';noteFields.hidden=!row;
   if(!row){
    if(ui.options.classList.contains('huwabc-single-notation-only')){
     ui.options.classList.remove('huwabc-single-notation-only');ui.options.open=false;
