@@ -7,6 +7,7 @@
   "tiddlers": [
     "tiddlers/config.json",
     "tiddlers/seed.json",
+    "tiddlers/tutorial.json",
     "tiddlers/twine-examples.json",
     "../shared/libraries.json"
   ],
