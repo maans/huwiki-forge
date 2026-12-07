@@ -94,7 +94,10 @@ function recording(wiki,title){
  var overrides=sidecar&&sidecar.fields||{};
  var src=String(f['repertoire-audio']||'').trim();
  if(src&&!/^(?:https:\/\/|\.\/|\/(?!\/))/i.test(src))src='';
- return {src:src,title:f['repertoire-audio-title']||f.title||title,workTitle:f.title||title,
+ // Optional sibling file in a portable ZIP. The HTTPS source stays canonical.
+ var localSrc=String(f['repertoire-audio-local']||'').trim();
+ if(localSrc&&!/^\.\/[^/\\?#]+(?:\?[^#]*)?$/.test(localSrc))localSrc='';
+ return {src:src,localSrc:localSrc,title:f['repertoire-audio-title']||f.title||title,workTitle:f.title||title,
   sync:cues(overrides['repertoire-audio-sync']!==undefined?overrides['repertoire-audio-sync']:f['repertoire-audio-sync']),
   lyrics:lines(f['repertoire-audio-lyrics']),
   order:readArray(overrides['repertoire-audio-order']!==undefined?overrides['repertoire-audio-order']:f['repertoire-audio-order']),
@@ -229,7 +232,19 @@ function mount(host,options){
  takeLabel.appendChild(takeSelect);if(recordingTakes.length<2)takeLabel.hidden=true;
  var audio=el('audio','huwabc-mini-recording-audio');
  audio.controls=true;audio.preload='metadata';audio.setAttribute('playsinline','');
- if(details.src)audio.src=details.src;
+ function setAudioSources(){
+  // Use sibling audio from an extracted ZIP on file:// pages. Native
+  // <source> fallback tries HTTPS when the local file is missing.
+  audio.removeAttribute('src');
+  while(audio.firstChild)audio.removeChild(audio.firstChild);
+  var localFirst=!!(details.localSrc&&doc.defaultView&&doc.defaultView.location&&
+   doc.defaultView.location.protocol==='file:');
+  if(localFirst){
+   var local=el('source');local.src=details.localSrc;audio.appendChild(local);
+   if(details.src){var remote=el('source');remote.src=details.src;audio.appendChild(remote);}
+  }else if(details.src)audio.src=details.src;
+ }
+ setAudioSources();
  var status=el('p','huwabc-mini-recording-status');status.setAttribute('role','status');
  var guide=el('p','huwabc-mini-recording-hint',
   'Klik på ét ord pr. takt: det, der falder på 1-slaget. Resten af teksten placeres foreløbigt automatisk.');
@@ -670,7 +685,7 @@ function mount(host,options){
  audio.addEventListener('error',function(){status.textContent='MP3-filen kunne ikke åbnes: kontrollér filens adresse.';});
  host.appendChild(root);renderBarSelect();renderMarks();
  function start(){
-  if(!audio.src)return false;
+  if(!details.src&&!details.localSrc)return false;
   var at=Number(audio.currentTime)||0;
   if(currentTake()&&!inTake(at))audio.currentTime=currentTake().start;
   try{var promise=audio.play();if(promise&&promise.catch)promise.catch(function(e){if(!closed)status.textContent='Kunne ikke afspille MP3: '+e.message;});}
@@ -688,7 +703,7 @@ function mount(host,options){
   hide:function(){shown=false;claimAlignment();stop();
    if(typeof options.onAlignmentChanged==='function')options.onAlignmentChanged(false);
   },
-  refresh:function(){var next=recording(wiki,title);if(next.src&&next.src!==details.src){details=next;audio.src=details.src;}}, 
+  refresh:function(){var next=recording(wiki,title);if(next.src!==details.src||next.localSrc!==details.localSrc){details=next;setAudioSources();audio.load();}}, 
   isPlaying:function(){return !audio.paused&&!audio.ended;},
   toggle:function(){return audio.paused?start():(stop(),true);},
   stop:stop,

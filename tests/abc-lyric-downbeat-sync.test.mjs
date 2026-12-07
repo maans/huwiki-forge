@@ -94,3 +94,33 @@ test('one lyric word tap creates or corrects only a first-beat anchor',async()=>
  assert.equal(audio.currentTime,0);
  player.destroy();
 });
+
+test('portable recording reads sibling audio first on file pages and retains HTTPS fallback',async()=>{
+ const {recording,objects,wiki}=await load();
+ const source=objects.get('Test song').fields;
+ source['repertoire-audio']='https://example.org/audio/test.mp3';
+ source['repertoire-audio-local']='./test.mp3';
+ assert.equal(recording.recording(wiki,'Test song').localSrc,'./test.mp3');
+ const doc=svgDocument();doc.defaultView.location={protocol:'file:'};
+ doc.defaultView.addEventListener=()=>{};doc.defaultView.removeEventListener=()=>{};
+ const host=doc.createElement('div');doc.body.appendChild(host);
+ const player=recording.mount(host,{wiki,title:'Test song',getMeasureCount:()=>4});
+ const sources=host.querySelectorAll('audio source');
+ assert.deepEqual(sources.map(s=>s.src),['./test.mp3','https://example.org/audio/test.mp3']);
+ assert.equal(host.querySelector('audio').getAttribute('src'),null);
+ player.destroy();
+});
+
+test('hosted recording streams the canonical HTTPS file directly',async()=>{
+ const {recording,objects,wiki}=await load();
+ const source=objects.get('Test song').fields;
+ source['repertoire-audio']='https://example.org/audio/test.mp3';
+ source['repertoire-audio-local']='./test.mp3';
+ const doc=svgDocument();doc.defaultView.location={protocol:'https:'};
+ doc.defaultView.addEventListener=()=>{};doc.defaultView.removeEventListener=()=>{};
+ const host=doc.createElement('div');doc.body.appendChild(host);
+ const player=recording.mount(host,{wiki,title:'Test song',getMeasureCount:()=>4});
+ assert.equal(host.querySelector('audio').src,'https://example.org/audio/test.mp3');
+ assert.equal(host.querySelectorAll('audio source').length,0);
+ player.destroy();
+});
