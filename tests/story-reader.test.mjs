@@ -263,7 +263,7 @@ test('native and Twine readers preserve direct HTTPS image links; unsafe schemes
  assert.equal(payload.passages[0].image,url);
  assert.ok(native.includes(url));
  const html=publisher.publishTwine(p,wiki());
- assert.ok(html.includes(url),'SugarCube passage retains the source image URL');
+ assert.ok(html.includes(url.replace(/&/g,'&amp;')),'SugarCube safely escapes URL query separators in the HTML passage');
  const stored=model.toTiddlers(p),restored=model.fromWiki(wiki(stored),model.storyTitle(p.id));
  assert.equal(restored.passages[0].image,url);
  for(const invalid of ['javascript:alert(1)','http://images.example.org/a.jpg','data:text/html;base64,PHNjcmlwdD4=','https://user:pass@images.example.org/a.jpg','https://images.example.org/a.jpg" onerror="alert(1)']) {
