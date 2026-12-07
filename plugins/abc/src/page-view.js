@@ -364,7 +364,7 @@ function mount(root,opts){
  }
  function resize(){
   var widthReading=zoom!=='page';
-  pages.forEach(function(p){var body=p.element.firstElementChild,margin=widthReading?1:g.margin/g.width*100,scale=widthReading?1:p.scale;p.element.style.aspectRatio=widthReading||opts.flexiblePages?'auto':g.width+' / '+g.height;body.style.width=(100-2*margin)*scale+'%';body.style.margin=margin+'% auto';});
+  pages.forEach(function(p){var body=p.element.firstElementChild,margin=widthReading?1:g.margin/g.width*100,scale=widthReading?1:p.scale;p.element.style.aspectRatio=opts.flexiblePages?'auto':g.width+' / '+g.height;body.style.width=(100-2*margin)*scale+'%';body.style.margin=margin+'% auto';});
   warning.hidden=widthReading||!pages.some(function(p){return p.scale<.999;});
   if(closed)return;var width=viewport.clientWidth;if(!width)return;
   var gap=12,shown=countShown(),pageWidth=(width-(shown-1)*gap)/shown;
