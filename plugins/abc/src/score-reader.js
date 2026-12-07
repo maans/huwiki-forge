@@ -24,11 +24,47 @@ exports.mount=function(widget,host,ABC,tiddler,source){
  viewState=Visibility.create(saved?saved.modes:previous.viewModes);
  function el(tag,text,parent){var n=d.createElement(tag);if(text)n.textContent=text;if(parent)parent.appendChild(n);return n;}
  var playSlot=el('div','',ui.controls),desk=ui.button('Nodepult',ui.controls,function(){setDesk(!deskState);});
+ var noteButton=ui.button('♯',ui.controls,function(){
+  if(noteButton.hidden)return;
+  var wasOnly=ui.options.classList.contains('huwabc-single-notation-only')&&!!ui.options.open;
+  if(wasOnly){
+   if(ui.optionsButton)ui.optionsButton.click();else ui.options.open=false;
+   ui.options.classList.remove('huwabc-single-notation-only');
+  }else{
+   if(!ui.options.open){if(ui.optionsButton)ui.optionsButton.click();else ui.options.open=true;}
+   ui.options.classList.add('huwabc-single-notation-only');
+   if(noteInstrument&&typeof noteInstrument.focus==='function')noteInstrument.focus({preventScroll:true});
+  }
+  noteButton.setAttribute('aria-expanded',String(!wasOnly&&!!ui.options.open));
+ });noteButton.className='huwabc-single-notation-button';noteButton.setAttribute('aria-label','Nodeindstillinger · vist instrument');noteButton.setAttribute('title','Nodeindstillinger · toneart, capo og blæserstemning');noteButton.setAttribute('aria-expanded','false');noteButton.hidden=true;
+
  var lineSelect=ui.choice('Takter pr. linje',[['2','2 pr. linje'],['4','4 pr. linje'],['6','6 pr. linje'],['8','8 pr. linje']]);lineSelect.value=String(lines);
  var barSelect=ui.choice('Takter pr. side',[['auto','Auto · takter pr. side']].concat([4,6,7,8,12,16,24,32].map(function(n){return [String(n),n+' pr. side'];})));barSelect.value=String(bars);
  var viewSelect=ui.choice('Visning',ui.specs.pages);viewSelect.value=view;var zoomSelect=ui.choice('Zoom',ui.specs.zoom);zoomSelect.value=zoom;
  var prev=ui.button('← Forrige',ui.pageTools,function(){player.pager.previous();}),pageSelect=ui.choice('Side',[],ui.pageTools),next=ui.button('Næste →',ui.pageTools,function(){player.pager.next();});
  var print=ui.button('',ui.controls,function(){openPrint();});print.className='huwabc-ensemble-print-score';print.setAttribute('aria-label','Udskriv');print.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6z"/><path d="M17 11h1"/></svg>';
+ var noteFields=el('section','',ui.options);noteFields.className='huwabc-single-notation-fields';noteFields.hidden=true;
+ var noteTitle=el('strong','',noteFields);
+ function noteField(label,name){
+  var wrap=el('label','',noteFields);wrap.className='huwabc-single-notation-field';
+  el('span',label,wrap);var select=el('select','',wrap);select.className='huwabc-single-notation-'+name;
+  select.setAttribute('aria-label',label);return select;
+ }
+ function noteOption(select,value,label){var option=el('option',label,select);option.value=String(value);}
+ var noteInstrument=noteField('Instrumentnoder','instrument'),noteCapo=noteField('Capo','capo'),noteTranspose=noteField('Visning ±','transpose');
+ var noteProfiles=require('$:/plugins/huwiki/abc/instrument-view.js').profiles||{};
+ noteOption(noteInstrument,'source','Følg nodearket');
+ Object.keys(noteProfiles).forEach(function(id){noteOption(noteInstrument,id,noteProfiles[id].labelDa||noteProfiles[id].button||id);});
+ noteOption(noteCapo,0,'Capo fra');for(var capoIndex=1;capoIndex<=8;capoIndex++)noteOption(noteCapo,capoIndex,'Capo '+capoIndex);
+ for(var shift=-11;shift<=11;shift++)noteOption(noteTranspose,shift,shift>0?'+'+shift:String(shift));
+ function applyNoteFields(){
+  if(!shown||shown.parts.length!==1)return;
+  var row=instrumentViews().find(function(item){return item.key==='part:'+shown.parts[0].id;});
+  if(row&&!row.disabled)changeInstrumentView(row.key,{id:noteInstrument.value,capo:Number(noteCapo.value),transpose:Number(noteTranspose.value)});
+ }
+ [noteInstrument,noteCapo,noteTranspose].forEach(function(select){select.addEventListener('change',applyNoteFields);});
+ var noteStyle=el('style','',host);
+ noteStyle.textContent='.huwabc-score-reader .huwabc-single-notation-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:end;margin:0 0 7px;padding:8px;border:1px solid #c5d6cc;border-radius:8px;background:#edf5ee}.huwabc-score-reader .huwabc-single-notation-fields strong{grid-column:1/-1;font-size:12px}.huwabc-score-reader .huwabc-single-notation-field{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:11px}.huwabc-score-reader .huwabc-single-notation-field select{min-width:0;width:100%;max-width:100%;font-size:12px}.huwabc-score-reader .huwabc-single-notation-fields[hidden]{display:none!important}.huwabc-score-reader .huwabc-ensemble-options.huwabc-single-notation-only>:not(.huwabc-single-notation-fields){display:none!important}@media(max-width:600px){.huwabc-score-reader .huwabc-single-notation-fields{grid-template-columns:1fr 1fr}.huwabc-score-reader .huwabc-single-notation-field:first-of-type{grid-column:1/-1}}';
  var choices=el('div','',ui.options);choices.className='bb-tools';var partSelect=ui.choice('Stemme eller gruppe',[],choices),rhythm=ui.choice('Rytmegruppe',[['off','Fra'],['on','Til — vis og afspil']],choices);rhythm.value=saved&&saved.rhythm==='on'?'on':'off';
  var pitch=ui.choice('Tonehøjde',[['concert','C-partitur'],['written','Skrevne stemmer']],choices);pitch.value=mode;
  var custom=el('details','',ui.options);el('summary','Frit stemmevalg',custom);var pickList=el('div','',custom);pickList.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:5px';
@@ -36,6 +72,12 @@ exports.mount=function(widget,host,ABC,tiddler,source){
  ui.button('Rediger viste stemmer',choices,function(){widget.dispatchEvent({type:'tm-edit-tiddler',param:title,tiddlerTitle:title});});
  var groupHost=el('div','',ui.options),groupUI=null;
  var files=el('details','',ui.options);el('summary','Rettelser og filer',files);var actions=el('div','',files);actions.className='bb-tools';ui.button('Gem PDF',actions,function(){openPrint();});ui.button('Hent valgt ABC',actions,function(){Tools.download(displayed,Tools.fileName(title)+'.abc','text/vnd.abc;charset=utf-8');});ui.button('Åbn nodeeditor',actions,function(){widget.dispatchEvent({type:'tm-edit-tiddler',param:title,tiddlerTitle:title});});
+ if(ui.optionsButton)ui.optionsButton.addEventListener('click',function(){
+  ui.options.classList.remove('huwabc-single-notation-only');noteButton.setAttribute('aria-expanded','false');
+ });
+ ui.options.addEventListener('toggle',function(){
+  noteButton.setAttribute('aria-expanded',String(!!ui.options.open&&ui.options.classList.contains('huwabc-single-notation-only')));
+ });
  var notes=el('div','',host);notes.className='huwabc-generic-notes';var status=el('p','',host);status.style.cssText='font-size:12px;margin:6px 12px';status.setAttribute('role','status');ui.finish();var unbind=Controls.bind(host,ui.controls,ui.options,ui.optionsButton,widget._bookNavigation);
  function remember(){widget._scoreReaderState={title:title,chosen:Array.from(chosen),selection:selection,viewModes:Object.assign({},viewState.modes),lines:lines,bars:bars,mode:mode,view:view,zoom:zoom};}
  function saveSelection(){
@@ -82,7 +124,23 @@ exports.mount=function(widget,host,ABC,tiddler,source){
   return {parts:parts,ids:ids,source:projected,fields:viewFields(ids,parts.length)};
  }
  function instrumentViews(){return PartNotation.rows(units,partNotation,base);}
- function changeInstrumentView(key,value){
+ function syncSingleNotation(){
+  var row=shown&&shown.parts.length===1?instrumentViews().find(function(item){return item.key==='part:'+shown.parts[0].id;}):null;
+  if(row&&row.disabled)row=null;
+  noteButton.hidden=!row;noteFields.hidden=!row;
+  if(!row){
+   if(ui.options.classList.contains('huwabc-single-notation-only')){
+    ui.options.classList.remove('huwabc-single-notation-only');ui.options.open=false;
+    if(ui.optionsButton)ui.optionsButton.setAttribute('aria-expanded','false');
+   }
+   noteButton.setAttribute('aria-expanded','false');return;
+  }
+  noteTitle.textContent=row.label+' · nodeindstillinger';
+  noteInstrument.value=row.value.id||'source';
+  noteCapo.value=String(row.value.capo||0);
+  noteTranspose.value=String(row.value.transpose||0);
+ }
+  function changeInstrumentView(key,value){
   var unit=units.find(function(u){return key==='part:'+u.id;});if(!unit||instrumentViews().find(function(row){return row.key===key;}).disabled)return;
   var proposed=Object.assign({},partNotation);proposed[unit.id]=PartNotation.clean(value);
   // Validate the engraving before storing it. A notation-only projection
@@ -114,7 +172,7 @@ exports.mount=function(widget,host,ABC,tiddler,source){
   partSelect.value=partOption;checks.forEach(function(item){item.check.checked=ids.has(item.id);});
   displayed=shown.source;displayIDs=shown.ids;host.dataset.voices=displayIDs.join(',');
   status.textContent=shown.parts.length+' instrumenter · '+notationLabel();
-  print.disabled=!displayed;remember();sync();
+  print.disabled=!displayed;syncSingleNotation();remember();sync();
  }
  function cycleScoreView(key){
   viewState.cycle(key);shown=showing();
