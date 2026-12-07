@@ -549,10 +549,24 @@ Book.prototype.mountScore=function(scoreHost,sourceTitle,agreement,row,audioOnly
   if(this._performance)this._performance.element.appendChild(el(doc,"p","huwrep-error","Afspilleren kunne ikke indlæses: "+error.message));
  }
 };
+// In a one-part repertoire tune the instrument-view object is shared with the
+// existing ♯ menu. This caption is personal, never a saved concert agreement.
+Book.prototype.updateSingleNotationMarker=function(){
+ var badge=this._singleNotationBadge,view=this._instrumentView;
+ if(!badge||!view||typeof view.current!=='function')return;
+ var current=view.current(),parts=[],shift=Number(current.semitones)||0;
+ if(current.id&&current.id!=='c')parts.push(current.button||current.id);
+ if(current.capo)parts.push('Capo '+current.capo);
+ if(current.transpose)parts.push((current.transpose>0?'+':'')+current.transpose+' halvtoner');
+ if(current.tab&&current.tab!=='off')parts.push('Tabulatur');
+ badge.textContent='';
+ badge.hidden=!parts.length;
+ if(parts.length)badge.appendChild(el(this.document,'span','huwabc-notation-badge','Melodistemme · '+parts.join(' · ')+' · '+(shift?'Noder ≠ klang · lyd uændret':'Lyd uændret')));
+};
 Book.prototype.draw=function(){
  var self=this,doc=this.document,wiki=this.wiki,host=this.host;
  if(!host||this._editReturn)return;
- this.disposeScore();host.textContent="";
+ this.disposeScore();host.textContent="";this._singleNotationBadge=null;
  this._scoreOwnsLayout=false;
  this._pageStatus=null;this._pageSelect=null;
  var sets=model.collections(wiki);
@@ -566,6 +580,7 @@ Book.prototype.draw=function(){
   var library=require('$:/plugins/huwiki/abc/instrument-view.js'),viewSet=this.pieceTitle?'':this.setlistTitle,viewItem=this.activeItem;
   if(library.create)this._instrumentView=library.create(Object.assign({id:library.current().id},model.notationSettings(wiki,viewSet,viewItem)),function(value){
    model.setNotationSettings(wiki,viewSet,viewItem,value);
+   self.updateSingleNotationMarker();
    var saved=viewSet&&wiki.getTiddler(viewSet);self._notationSavedSet=saved?JSON.stringify(saved.fields):null;
   });
  }catch(ignore){}
@@ -865,6 +880,7 @@ Book.prototype.draw=function(){
   host.insertBefore(this.practicePanel(doc),stage);
   var scoreHost=el(doc,"div","huwrep-book-score");stage.appendChild(scoreHost);
   this.mountScore(scoreHost,notation.sourceTitle||source.fields.title,agreement,row,false);
+  if(singlePart){this._singleNotationBadge=el(doc,'div','huwabc-notation-badges');scoreHost.insertBefore(this._singleNotationBadge,scoreHost.firstChild);this.updateSingleNotationMarker();}
  }else{
   var imageTitle=f&&f["repertoire-image"]||"";
   var image=wiki.getTiddler(imageTitle)||source;

@@ -9,6 +9,18 @@ const popupBehavior={};runInNewContext(readFileSync(new URL('../plugins/abc/src/
 const exports={};
 runInNewContext(readFileSync(new URL('../plugins/repertoire/src/book-widget.js',import.meta.url),'utf8'),{exports,require:()=>({widget:function(){}})});
 const allowed=(source,extra={},notation={abc:true})=>exports.singlePartNotation(notation,{'abc-source':source,...extra});
+test('single-part capo gets a clear part notice but never rewrites concert agreements',()=>{
+ const doc=svgDocument(),notice=doc.createElement('div');
+ const view={current:()=>({id:'c',semitones:-1,capo:1,transpose:0,tab:'off'})};
+ const book=Object.create(exports['huwiki-repertoire-book'].prototype);
+ Object.assign(book,{document:doc,_instrumentView:view,_singleNotationBadge:notice});
+ book.updateSingleNotationMarker();
+ assert.equal(notice.hidden,false);
+ assert.match(notice.textContent,/Melodistemme · Capo 1 · Noder ≠ klang · lyd uændret/);
+ view.current=()=>({id:'c',semitones:0,capo:0,transpose:0,tab:'off'});
+ book.updateSingleNotationMarker();assert.equal(notice.hidden,true);
+});
+
 test('PDF playback ABC and videos never grant visible notation tools',()=>{
  for(const notation of [{abc:false,pdf:'score.pdf'},{format:'youtube'}])assert.equal(allowed('K:C\nCDEF|',{},notation),false);
 });
