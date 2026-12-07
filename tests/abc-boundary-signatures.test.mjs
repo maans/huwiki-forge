@@ -13,3 +13,15 @@ test('spacing and grace anchors take no musical time; invisible timed rests keep
  api.prepare(t,{'abc-parts-new-line':'no'});
  assert.equal(spacer.duration,0);assert.equal(grace.duration,0);assert.equal(grace.gracenotes.length,1);assert.equal(timed.duration,.25);
 });
+
+test('wrapped notation does not accumulate identical key-signature sharps',()=>{
+ const sig=[{note:'f',acc:'sharp'},{note:'c',acc:'sharp'},{note:'g',acc:'sharp'},{note:'d',acc:'sharp'}];
+ const repeated=sig.concat(sig,sig).map(a=>({...a}));
+ const tune={lines:[{staff:[{key:{root:'E',acc:'',mode:'',accidentals:repeated},voices:[[{el_type:'note',duration:1},{el_type:'bar',type:'bar_thin'}]]}]}]};
+ api.prepare(tune,{'abc-parts-new-line':'no'});
+ assert.deepEqual(Array.from(tune.lines[0].staff[0].key.accidentals,a=>a.note),['f','c','g','d']);
+ const genuine={root:'C',acc:'',mode:'',accidentals:[{note:'f',acc:'dblsharp'},{note:'g',acc:'sharp'}]};
+ const special={lines:[{staff:[{key:genuine,voices:[[{el_type:'note',duration:1}]]}]}]};
+ api.prepare(special,{'abc-parts-new-line':'no'});
+ assert.equal(special.lines[0].staff[0].key.accidentals[0].acc,'dblsharp');
+});
