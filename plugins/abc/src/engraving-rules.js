@@ -81,6 +81,22 @@ function boundarySignatures(line,next){
   });
  });
 }
+// ABCJS can accumulate the same key-signature sharps/flats again on each
+// wrapped system after transposition. A conventional signature has at most
+// seven distinct pitch letters. Collapse only identical repeated entries;
+// preserve true double-sharps, cancellations and unusual explicit changes.
+function cleanRepeatedKey(key){
+ if(!key||!Array.isArray(key.accidentals)||key.accidentals.length<=7)return key;
+ var seen=new Set(),accidentals=[];
+ key.accidentals.forEach(function(a){
+  var name=a&&a.note&&a.acc?String(a.note).toUpperCase()+':'+a.acc:null;
+  if(name&&seen.has(name))return;
+  if(name)seen.add(name);
+  accidentals.push(a);
+ });
+ return accidentals.length<key.accidentals.length&&accidentals.length<=7?
+  Object.assign({},key,{accidentals:accidentals}):key;
+}
 function combineBars(voice){
  for(var i=1;i<voice.length;i++){var a=voice[i-1],b=voice[i];if(a.el_type!=='bar'||b.el_type!=='bar'||b.type!=='bar_left_repeat')continue;
   // Endings and decorations can carry different meanings; retain unusual
@@ -124,6 +140,8 @@ function prepare(tune,fields,source){
  }
  var firstSystem=true;
  (tune.lines||[]).forEach(function(l){if(!l.staff)return;l.staff.forEach(function(s){
+  if(s.key)s.key=cleanRepeatedKey(s.key);
+  s.voices.forEach(function(voice){voice.forEach(function(event){if(event.el_type==='key')event.accidentals=cleanRepeatedKey(event).accidentals;});});
   // ABCJS wrapping retains both title and abbrevTitle but repeats title on
   // every wrapped system. Respect the source's short label after system one.
   if(!firstSystem&&Array.isArray(s.abbrevTitle))s.title=s.abbrevTitle.slice();
