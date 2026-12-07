@@ -41,9 +41,10 @@ jobs:
               else if(item.name==='index.html'){
                 const source=await readFile(filepath,'utf8');
                 if(!source.includes('classroom-reader') || !source.includes('forge-story-data'))continue;
-                const updated=source.replace(/<style>[\s\S]*?<\/style>/,'<style>'+css+'</style>');
-                if(updated===source)throw Error('Reader style not found in '+filepath);
-                await writeFile(filepath,updated);
+              const style=/(<style(?:\s[^>]*)?>)[\s\S]*?(<\/style>)/i;
+              if(!style.test(source))throw Error('Reader style not found in '+filepath);
+              const updated=source.replace(style,(_,open,close)=>open+css+close);
+              if(updated!==source)await writeFile(filepath,updated);
               }
             }
           }
