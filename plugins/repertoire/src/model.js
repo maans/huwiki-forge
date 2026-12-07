@@ -244,7 +244,7 @@ function sourceAgreement(wiki,itemTitle,setlistTitle){
 function baseline(wiki,itemTitle,setlistTitle){
  var item=wiki.getTiddler(itemTitle),f=item&&item.fields||{},source=sourceAgreement(wiki,itemTitle,setlistTitle);
  return {key:f["repertoire-key"]||source.key,tempo:f["repertoire-tempo"]||source.tempo,
-  form:f["repertoire-form"]||"",instrumentation:f["repertoire-instrumentation"]||"",cues:f["repertoire-cues"]||""};
+  form:f["repertoire-form"]||"",instrumentation:f["repertoire-instrumentation"]||"",notationAgreement:f["repertoire-notation-agreement"]||"",cues:f["repertoire-cues"]||""};
 }
 function effective(wiki,setlistTitle,itemTitle){
  var details=baseline(wiki,itemTitle,setlistTitle),setlist=wiki.getTiddler(setlistTitle);
@@ -261,20 +261,20 @@ function saveArrangement(wiki,itemTitle,setlistTitle,values,scope){
  var item=wiki.getTiddler(itemTitle);if(!item||item.fields[KIND]!=="orchestra-item")throw Error("Repertoirepost mangler.");
  var source=sourceAgreement(wiki,itemTitle,setlistTitle),base=baseline(wiki,itemTitle,setlistTitle),details={
   key:normalized(values.key)||base.key,tempo:normalized(values.tempo)||base.tempo,
-  form:String(values.form||"").trim(),instrumentation:String(values.instrumentation||"").trim(),cues:String(values.cues||"").trim()
+  form:String(values.form||"").trim(),instrumentation:String(values.instrumentation||"").trim(),notationAgreement:String(values.notationAgreement||"").trim(),cues:String(values.cues||"").trim()
  };
  if(scope==="orchestra"){
   // An unchanged value keeps following the score instead of freezing a copy of its header.
   update(wiki,item,{"repertoire-key":details.key===source.key?"":details.key,
    "repertoire-tempo":details.tempo===source.tempo?"":details.tempo,
-   "repertoire-form":details.form,"repertoire-instrumentation":details.instrumentation,"repertoire-cues":details.cues});
+   "repertoire-form":details.form,"repertoire-instrumentation":details.instrumentation,"repertoire-notation-agreement":details.notationAgreement,"repertoire-cues":details.cues});
  }else if(scope==="setlist"){
   var list=wiki.getTiddler(setlistTitle);
   if(!list||list.fields["orchestra-title"]!==item.fields["orchestra-title"]||entries(wiki,setlistTitle).indexOf(itemTitle)<0)
    throw Error("Vælg en sætliste med denne melodi.");
   var changes=overrides(list),delta={};
-  ["sourceRole","sheetFormat"].forEach(function(field){if(changes[itemTitle]&&changes[itemTitle][field])delta[field]=changes[itemTitle][field];});
-  ["key","tempo","form","instrumentation","cues"].forEach(function(field){
+  ["sourceRole","sheetFormat","notation"].forEach(function(field){if(changes[itemTitle]&&changes[itemTitle][field])delta[field]=changes[itemTitle][field];});
+  ["key","tempo","form","instrumentation","notationAgreement","cues"].forEach(function(field){
    if(details[field]!==base[field])delta[field]=details[field];
   });
   if(Object.keys(delta).length)changes[itemTitle]=delta;

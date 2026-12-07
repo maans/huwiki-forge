@@ -63,4 +63,18 @@ function description(units,parts,language){
   return row.label+': '+details.join(' · ');
  }).join(' · ');
 }
-exports.clean=clean;exports.read=read;exports.save=save;exports.rows=rows;exports.voiceMap=voiceMap;exports.description=description;
+// Only deliberate, non-default per-instrument notation choices get a visual
+// marker. The score continues sounding at its source/concert pitch.
+function indicators(units,parts,language){
+ var en=language==='en';
+ return rows(units,parts).filter(function(row){return !row.disabled&&!isDefault(row.value);}).map(function(row){
+  var value=row.value,details=[];
+  if(value.id!=='source'&&profiles[value.id])details.push(profiles[value.id][en?'labelEn':'labelDa']);
+  if(value.capo)details.push('Capo '+value.capo);
+  if(value.transpose)details.push((value.transpose>0?'+':'')+value.transpose+(en?' semitones':' halvtoner'));
+  var shift=(value.id!=='source'&&profiles[value.id]?profiles[value.id].semitones:0)+(value.transpose||0)-(value.capo||0);
+  var hint=shift?(en?'Notes ≠ pitch · sound unchanged':'Noder ≠ klang · lyd uændret'):(en?'Sound unchanged':'Lyd uændret');
+  return {key:row.key,name:row.label,label:row.label+' · '+details.join(' · ')+' · '+hint};
+ });
+}
+exports.clean=clean;exports.read=read;exports.save=save;exports.rows=rows;exports.voiceMap=voiceMap;exports.description=description;exports.indicators=indicators;

@@ -176,9 +176,11 @@ test("multiple orchestras share one original score but keep their own agreements
  const setTwo=model.createSetlist(wiki,orchestraA,"Koncert");
  model.addEntry(wiki,setOne,a);model.addEntry(wiki,setOne,a);model.addEntry(wiki,setTwo,a);
  assert.equal(model.entries(wiki,setOne).length,1,"same song appears once within a setlist");
- model.saveArrangement(wiki,a,setOne,{key:"Dm",tempo:"95",form:"Intro 4 takter",instrumentation:"Fløjte på A, bas på B",cues:"Tegn til sidste A"},"setlist");
+ model.saveArrangement(wiki,a,setOne,{key:"Dm",tempo:"95",form:"Intro 4 takter",instrumentation:"Fløjte på A, bas på B",notationAgreement:"Guitar: capo 1, B♭-klarinet: skrevne noder",cues:"Tegn til sidste A"},"setlist");
  assert.equal(model.effective(wiki,setOne,a).key,"Dm");
  assert.equal(model.effective(wiki,setOne,a).instrumentation,"Fløjte på A, bas på B");
+ assert.equal(model.effective(wiki,setOne,a).notationAgreement,"Guitar: capo 1, B♭-klarinet: skrevne noder");
+ assert.equal(model.effective(wiki,setTwo,a).notationAgreement,"","other sets must not inherit local notation agreements");
  assert.equal(model.effective(wiki,setOne,a).cues,"Tegn til sidste A");
  assert.equal(model.effective(wiki,setTwo,a).key,"Gm","other setlist uses original ABC K");
  assert.equal(model.effective(wiki,setTwo,a).instrumentation,"");
@@ -344,7 +346,7 @@ test("Repertoire Publisher prepares instrument-specific collections without repl
  const {model,wiki,Tiddler}=makeWiki(),source=new Tiddler({title:"Melodi","abc-source":"X:1\nT:Melodi\nK:Gm\nG A|",text:"Original"});
  wiki.addTiddler(source);wiki.addTiddler(new Tiddler({title:"$:/plugins/huwiki/print-article"}));wiki.addTiddler(new Tiddler({title:"$:/plugins/huwiki/site-publisher"}));
  const orchestra=model.orchestra(wiki,"Silba"),item=model.addItem(wiki,orchestra,"Melodi").title,set=model.createSetlist(wiki,orchestra,"Aftener");model.addEntry(wiki,set,item);
- model.saveArrangement(wiki,item,set,{key:"Gm",form:"AABB",instrumentation:"Fløjte og guitar",cues:"Tegn ved coda"},"setlist");
+ model.saveArrangement(wiki,item,set,{key:"Gm",form:"AABB",instrumentation:"Fløjte og guitar",notationAgreement:"Guitar · Capo 1",cues:"Tegn ved coda"},"setlist");
  const printing=tiddlers["$:/plugins/huwiki/repertoire/print.js"],out={};
  runInNewContext(printing.text,{exports:out,$tw:{Tiddler,utils:{$dummy:null,stringifyList(titles){return titles.map(t=>"[[ "+t+" ]]").join(" ");}}},require(name){if(name.endsWith("/model.js"))return model;throw Error(name);}});
  const events=[],widget={dispatchEvent(e){events.push(e);}};
@@ -356,6 +358,7 @@ test("Repertoire Publisher prepares instrument-specific collections without repl
  assert.equal(JSON.parse(summary["repertoire-publication-sources"]).Melodi.notation.id,"bb");
  assert.match(events[0].paramObject.siteTitle,/B♭/,"PDF filename identifies the selected instrument");
  assert.match(wiki.getTiddler(pdf.summary).fields.text,/Fløjte og guitar/);
+ assert.match(wiki.getTiddler(pdf.summary).fields.text,/Nodeaftale:.*Guitar · Capo 1/);
  assert.equal(events[0].type,"tm-huwiki-print-article");
  assert.equal(events[0].paramObject.instrumentId,"bb");
  const site=out.open(wiki,set,widget,{scores:true,site:true,instrumentId:"ebalto"});

@@ -405,12 +405,14 @@ Repertoire.prototype.draw=function(){
  tempo.wrap.appendChild(el(doc,"small","huwrep-field-help","Taktslag: "+beatName));
  var arrangement=labelled(doc,"Form: intro, dele, soloer og afslutning",effective.form,"textarea");
  var instrumentation=labelled(doc,"Instrumentering: hvem spiller hvad?",effective.instrumentation,"textarea");
+ var notationAgreement=labelled(doc,"Nodeaftale · capo, blæserstemninger eller særlige greb",effective.notationAgreement,"textarea");
  var cues=labelled(doc,"Indsatser, tegn og andre aftaler",effective.cues,"textarea");
- arrangement.input.rows=3;instrumentation.input.rows=2;cues.input.rows=2;
- form.append(key.wrap,tempo.wrap,arrangement.wrap,instrumentation.wrap,cues.wrap);
+ arrangement.input.rows=3;instrumentation.input.rows=2;notationAgreement.input.rows=2;cues.input.rows=2;
+ notationAgreement.wrap.style.gridColumn="1 / -1";
+ form.append(key.wrap,tempo.wrap,arrangement.wrap,instrumentation.wrap,notationAgreement.wrap,cues.wrap);
  function agreementValues(){return {key:key.input.value,
   tempo:tempoForSave(tempo.input.value,beat,effective.tempo),
-  form:arrangement.input.value,instrumentation:instrumentation.input.value,cues:cues.input.value};}
+  form:arrangement.input.value,instrumentation:instrumentation.input.value,notationAgreement:notationAgreement.input.value,cues:cues.input.value};}
  editorPanel.appendChild(form);
  var actions=el(doc,"div","huwrep-inline huwrep-editor-actions");editorPanel.appendChild(actions);
  actions.appendChild(button(doc,"Gem kun i denne sætliste",function(){

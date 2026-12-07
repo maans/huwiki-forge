@@ -716,6 +716,7 @@ Book.prototype.draw=function(){
  if(agreement.tempo)row.appendChild(el(doc,"span","","Tempo: "+agreement.tempo));
  if(agreement.form)row.appendChild(el(doc,"span","huwrep-book-form","Form: "+agreement.form));
  if(agreement.instrumentation)row.appendChild(el(doc,"span","huwrep-book-form","Instrumentering: "+agreement.instrumentation));
+ if(agreement.notationAgreement)row.appendChild(el(doc,"span","huwrep-book-form huwrep-book-notation-agreement","Nodeaftale: "+agreement.notationAgreement));
  if(agreement.cues)row.appendChild(el(doc,"span","huwrep-book-form","Tegn: "+agreement.cues));
  if(row.childNodes.length)host.appendChild(row);
  var stage=el(doc,"main","huwrep-book-stage");host.appendChild(stage);

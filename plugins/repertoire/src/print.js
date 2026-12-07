@@ -68,7 +68,7 @@ function open(wiki,setlistTitle,widget,options){
   var a=e.agreement;
   if(e.source)add(lines,"Udskriftsudgave",e.source.label+(e.source.format==="pdf"&&instrumentId!=="c"?" · original PDF, uden transponering":""));
   if(a.key||a.tempo)lines.push("''"+[a.key?"Klingende toneart: "+clean(a.key):"",a.tempo?"Tempo: "+clean(a.tempo):""].filter(Boolean).join(" · ")+"''\n");
-  add(lines,"Form",a.form);add(lines,"Instrumentering",a.instrumentation);add(lines,"Indsatser og tegn",a.cues);
+  add(lines,"Form",a.form);add(lines,"Instrumentering",a.instrumentation);add(lines,"Nodeaftale",a.notationAgreement);add(lines,"Indsatser og tegn",a.cues);
  });
  var titles=[summaryTitle];
  if(scores)entries.forEach(function(e){if(wiki.getTiddler(e.title))titles.push(e.title);});

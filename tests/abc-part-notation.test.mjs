@@ -33,6 +33,9 @@ test('an instrument unit keeps all its piano staves together without configuring
  assert.deepEqual(rows.map(row=>row.key),['part:S','part:R','part:B']);
  assert.deepEqual(rows[0].value,{id:'source',capo:0,transpose:0});
  assert.match(f.api.description(units,preferences),/Klaver: Capo 2 · \+1 halvtoner/);
+ const markers=json(f.api.indicators(units,preferences));
+ assert.equal(markers.length,1);
+ assert.match(markers[0].label,/Klaver · Capo 2.*Noder ≠ klang · lyd uændret/);
  const reordered=[units[2],units[0],units[1]];
  assert.deepEqual(json(f.api.voiceMap(reordered,preferences)),json(f.api.voiceMap(units,preferences)),'group reordering cannot attach settings to another part');
 });
@@ -88,10 +91,13 @@ test('changing one shared-reader instrument projects notation without rebuilding
  const inlineCapo=host.querySelector('.huwabc-single-notation-capo');
  assert.ok(inlineCapo);inlineCapo.value='2';inlineCapo.dispatch('change');
  assert.equal(f.api.read(f.wiki,fields.title).G.capo,2,'inline capo uses the existing per-part mixer storage');
+ const notice=host.querySelector('.huwabc-notation-badges');
+ assert.equal(notice.hidden,false);assert.match(notice.textContent,/Guitar · Capo 2 · Noder ≠ klang/);
  options.cycleScoreView('part:G');
  assert.equal(inline.hidden,false,'hiding the first part leaves the second as a solo');
  options.cycleScoreView('part:G');
  assert.equal(inline.hidden,true,'restoring multiple visible parts hides the inline notation menu');
+ assert.match(notice.textContent,/Guitar · Capo 2/,'the marker identifies its own part in a multi-part score');
  options.cycleScoreView('part:G');
  assert.equal(inline.hidden,false);
  assert.deepEqual(json(options.getInstrumentViews()).map(row=>row.key),['part:G','part:F'],'hidden instruments retain their own settings rows');

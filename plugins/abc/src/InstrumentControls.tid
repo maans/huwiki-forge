@@ -18,3 +18,11 @@ tags: $:/tags/Stylesheet
 .huwabc-reader-options:has(>.huwabc-reader-field[hidden]){grid-template-columns:1fr;}
 .huwrep-book.huwrep-reader-practice:has(.huwabc-reader-controls-open)>.huwrep-book-practice{display:none!important;}
 @media print{.huwabc-notation-status{display:none!important;}}
+
+/* Staff-scoped notation notices: short, quiet labels above the visible score.
+   No overlay on noteheads; only explicit per-part notation changes are shown. */
+.huwabc-notation-badges[hidden]{display:none!important}
+.huwabc-notation-badges{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:4px 9px;margin:0;background:#f8faf8;border-bottom:1px solid #dfe9e1;box-sizing:border-box}
+.huwabc-notation-badge{display:inline-flex;align-items:center;max-width:100%;min-height:23px;box-sizing:border-box;padding:3px 8px;border:1px solid #b5cabe;border-radius:6px;background:#eef5f0;color:#23483a;font:600 11px/1.35 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere}
+.huwabc-notation-badge::before{content:"♯";display:inline-block;margin-right:6px;color:#527a63}
+@media print{.huwabc-notation-badges{display:none!important}}

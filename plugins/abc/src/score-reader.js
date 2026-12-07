@@ -78,6 +78,7 @@ exports.mount=function(widget,host,ABC,tiddler,source){
  ui.options.addEventListener('toggle',function(){
   noteButton.setAttribute('aria-expanded',String(!!ui.options.open&&ui.options.classList.contains('huwabc-single-notation-only')));
  });
+ var notationBadges=el('div','',host);notationBadges.className='huwabc-notation-badges';notationBadges.hidden=true;notationBadges.setAttribute('aria-label','Viste stemmers nodeindstillinger');
  var notes=el('div','',host);notes.className='huwabc-generic-notes';var status=el('p','',host);status.style.cssText='font-size:12px;margin:6px 12px';status.setAttribute('role','status');ui.finish();var unbind=Controls.bind(host,ui.controls,ui.options,ui.optionsButton,widget._bookNavigation);
  function remember(){widget._scoreReaderState={title:title,chosen:Array.from(chosen),selection:selection,viewModes:Object.assign({},viewState.modes),lines:lines,bars:bars,mode:mode,view:view,zoom:zoom};}
  function saveSelection(){
@@ -161,6 +162,12 @@ exports.mount=function(widget,host,ABC,tiddler,source){
   return scoreFor(Object.keys(viewState.modes).length?viewState.visible(units,sections):audible.parts,partNotation);
  }
  function notationLabel(){return shown&&Object.keys(PartNotation.voiceMap(shown.parts,partNotation)).length?'Individuel nodevisning':mode==='written'?'Skrevne stemmer':'C-partitur';}
+ function syncNotationBadges(){
+  var indicators=shown&&PartNotation.indicators?PartNotation.indicators(shown.parts,partNotation):[];
+  notationBadges.textContent='';
+  indicators.forEach(function(info){var badge=el('span',info.label,notationBadges);badge.className='huwabc-notation-badge';badge.dataset.part=info.key;});
+  notationBadges.hidden=!indicators.length;
+ }
  function syncSelection(){
   var ids=new Set(shown.parts.map(function(u){return u.id;})),partOption=selection;
   if(shown!==audible){
@@ -172,7 +179,7 @@ exports.mount=function(widget,host,ABC,tiddler,source){
   partSelect.value=partOption;checks.forEach(function(item){item.check.checked=ids.has(item.id);});
   displayed=shown.source;displayIDs=shown.ids;host.dataset.voices=displayIDs.join(',');
   status.textContent=shown.parts.length+' instrumenter · '+notationLabel();
-  print.disabled=!displayed;syncSingleNotation();remember();sync();
+  print.disabled=!displayed;syncSingleNotation();syncNotationBadges();remember();sync();
  }
  function cycleScoreView(key){
   viewState.cycle(key);shown=showing();
