@@ -14,7 +14,7 @@
     {
       "id": "dommeren-start",
       "name": "Dommen og datteren",
-      "text": "I bestemmer, hvad dommeren Mikkel gør. Han skal afgøre, om Adam begik et bankrøveri. Beviserne peger på, at Adam skal frifindes, og Mikkel ved, at han er uskyldig. Men nogen, der vil ramme Adam, har bortført Mikkels niårige datter Freja. Politiet leder efter hende. I en ny besked står der: »Døm Adam skyldig, så slipper vi Freja fri.« Mikkel ved ikke, om de holder ord.\n\nRetssagen er forenklet i denne fortælling. I får ikke at vide, hvad der sker med Freja.\n\n**Tal sammen:** Må Mikkel lade en uskyldig blive dømt for at prøve at redde sit barn?",
+      "text": "Mikkel er dommer i en sag om bankrøveri. Han ved, at Adam er uskyldig, og beviserne peger på, at Adam skal gå fri. Men nogen har bortført Mikkels niårige datter Freja. Politiet leder efter hende. Mikkel får en besked: »Døm Adam skyldig, så slipper vi Freja fri.« Han ved ikke, om de holder ord. Retssagen er forenklet i historien, og Frejas skæbne bliver ikke afsløret.\n\n**Tal sammen:** Hvem må bære risikoen, hvis Mikkel prøver at redde Freja med en falsk dom? Hvad kunne en anden dommer eller en kort pause ændre?",
       "tags": [],
       "x": 0,
       "y": 0,
@@ -23,28 +23,28 @@
       "choices": [
         {
           "id": "dommeren-start-valg-1",
-          "label": "Vi går efter at frifinde Adam",
+          "label": "Vi går efter at lade Adam gå fri",
           "target": "dommeren-frifind",
           "condition": null,
           "effects": []
         },
         {
           "id": "dommeren-start-valg-2",
-          "label": "Vi overvejer at dømme Adam skyldig for Frejas skyld",
+          "label": "Vi overvejer at dømme Adam for Frejas skyld",
           "target": "dommeren-doemme",
           "condition": null,
           "effects": []
         },
         {
           "id": "dommeren-start-valg-3",
-          "label": "Vi fortæller om truslen og overlader sagen til en anden",
+          "label": "Vi fortæller om truslen og giver sagen videre",
           "target": "dommeren-afslore",
           "condition": null,
           "effects": []
         },
         {
           "id": "dommeren-start-valg-4",
-          "label": "Vi beder om en kort pause og giver politiet beskeden",
+          "label": "Vi giver politiet beskeden og beder om en kort pause",
           "target": "dommeren-tid",
           "condition": null,
           "effects": []
@@ -54,7 +54,7 @@
     {
       "id": "dommeren-frifind",
       "name": "En grænse under pres",
-      "text": "Mikkel vil ikke lade Adam betale prisen for at redde Freja. Men han er stadig bange. Vera, en anden dommer, spørger, om der er noget galt. Mikkel kan vise hende beskeden eller holde den for sig selv, indtil han har afgjort sagen.\n\n**Tal sammen:** Hvad kan Vera hjælpe med, hvis Mikkel fortæller hende om truslen?",
+      "text": "Mikkel vil lade Adam gå fri i stedet for at bruge dommen til at prøve at få Freja hjem. Vera, en anden dommer, ser, at han er urolig. Mikkel kan vise hende truslen nu eller sige det efter dommen.\n\n**Tal sammen:** Er det vigtigst, at Vera ved, hvad der presser Mikkel, før han dømmer, eller at han holder truslen for sig selv, mens han træffer afgørelsen?",
       "tags": [],
       "x": -1800.0,
       "y": 300,
@@ -63,14 +63,14 @@
       "choices": [
         {
           "id": "dommeren-frifind-valg-1",
-          "label": "Vi viser Vera beskeden, før der falder dom",
+          "label": "Vi viser Vera beskeden før dommen",
           "target": "dommeren-dele",
           "condition": null,
           "effects": []
         },
         {
           "id": "dommeren-frifind-valg-2",
-          "label": "Vi holder truslen for os selv, indtil der falder dom",
+          "label": "Vi venter med at fortælle om truslen til efter dommen",
           "target": "dommeren-alene",
           "condition": null,
           "effects": []
@@ -80,7 +80,7 @@
     {
       "id": "dommeren-dele",
       "name": "Et nyt valg: fortæller Vera om truslen, før der falder dom.",
-      "text": "Vera mener, at Mikkel bør overlade afgørelsen til en anden. Hun kan hjælpe med at holde truslen væk fra bevisvurderingen, men kan ikke love Frejas sikkerhed. Mikkel frygter, at det at give slip også er at opgive sin datter.\n\n**Tal sammen:** Hvad er forskellen på at opgive kontrol og på at opgive ansvar?",
+      "text": "Vera læser beskeden og siger, at en anden bør afgøre sagen. Mikkel kan stadig hjælpe politiet med Freja. Men han ved ikke, hvordan bortførerne vil reagere, hvis han ikke selv dømmer. Han kan overlade sagen til en anden eller selv lade Adam gå fri.\n\n**Tal sammen:** Hvis Adam kan gå fri uanset hvem der dømmer, betyder det så stadig noget, at Mikkel giver sagen videre? Hvad mister Mikkel ved det?",
       "tags": [],
       "x": -2100.0,
       "y": 600,
@@ -89,14 +89,14 @@
       "choices": [
         {
           "id": "dommeren-dele-valg-1",
-          "label": "Vi træder til side og beder om en uafhængig afgørelse.",
+          "label": "Vi lader en anden dommer afgøre sagen",
           "target": "dommeren-dele-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "dommeren-dele-valg-2",
-          "label": "Vi fastholder selv at frifinde og lader Vera kende presset.",
+          "label": "Vi beholder sagen og lader Adam gå fri",
           "target": "dommeren-dele-slut-2",
           "condition": null,
           "effects": []
@@ -106,7 +106,7 @@
     {
       "id": "dommeren-dele-slut-1",
       "name": "Efter valget: træder til side og beder om en uafhængig afgørelse",
-      "text": "I fortællingens forenklede ret overtager en anden dommer og frifinder Adam på sagens grundlag. Mikkel deltager fortsat i arbejdet med at finde Freja, men kan ikke styre kidnappernes reaktion. Adams frihed er sikret; datterens skæbne er stadig ukendt.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Mikkel giver sagen videre. Den nye dommer ser på beviserne og lader Adam gå fri. Mikkel kan stadig hjælpe politiet med at finde Freja, men han kan ikke længere bruge dommen til at prøve at få hende fri. Han ved ikke, hvor hun er.\n\n**Tal sammen:** Har Mikkel gjort nok for Freja, når han hjælper politiet, men ikke længere afgør, om Adam skal dømmes?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -119,7 +119,7 @@
     {
       "id": "dommeren-dele-slut-2",
       "name": "Efter valget: fastholder selv at frifinde og lader Vera kende presset",
-      "text": "Mikkel frifinder Adam. Vera fortæller bagefter, at hun kendte til truslen. Derfor må retten undersøge, hvorfor Mikkel beholdt sagen. Adam går fri, men politiet ved stadig ikke, hvor Freja er.\n\n**Tal sammen:** Betyder det noget, hvem der dømmer, når Adam alligevel går fri?",
+      "text": "Mikkel beholder sagen og lader Adam gå fri. Vera fortæller retten om truslen, og retten må nu se på, hvorfor Mikkel blev på sagen. Adam går fri, men Freja er stadig savnet.\n\n**Tal sammen:** Hvis I var Adam, ville den rigtige dom så være nok, eller ville I også kræve, at en dommer under pres for sit eget barn træder til side?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -132,7 +132,7 @@
     {
       "id": "dommeren-alene",
       "name": "Et nyt valg: holder truslen for os selv frem til afgørelsen.",
-      "text": "Mikkel står med frifindelsen foran sig. Han forestiller sig Freja vente på ham, men får ingen nye oplysninger om hende. Han kan fastholde sin grænse eller ændre beslutningen i håb om, at løftet bliver holdt.\n\n**Tal sammen:** Hvordan bør frygt tælle, når den bliver stærkere uden at vores viden bliver bedre?",
+      "text": "Mikkel fortæller ikke Vera om truslen. Nu står han alene med afgørelsen. Han har ikke fået nyt om Freja. Han kan stadig lade Adam gå fri eller dømme ham skyldig i håb om, at løftet bliver holdt.\n\n**Tal sammen:** Hvor meget bør håbet om at få Freja hjem betyde, når I ved sikkert, at Adam er uskyldig, men ikke ved, om løftet holder?",
       "tags": [],
       "x": -1500.0,
       "y": 600,
@@ -141,14 +141,14 @@
       "choices": [
         {
           "id": "dommeren-alene-valg-1",
-          "label": "Vi frifinder Adam og fortæller bagefter om truslen.",
+          "label": "Vi lader Adam gå fri og fortæller bagefter om truslen",
           "target": "dommeren-alene-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "dommeren-alene-valg-2",
-          "label": "Vi ændrer kurs og dømmer Adam skyldig for at forsøge at redde Freja.",
+          "label": "Vi skifter mening og dømmer Adam i håb om at redde Freja",
           "target": "dommeren-alene-slut-2",
           "condition": null,
           "effects": []
@@ -158,7 +158,7 @@
     {
       "id": "dommeren-alene-slut-1",
       "name": "Efter valget: frifinder Adam og fortæller bagefter om truslen",
-      "text": "Adam frifindes. Først bagefter kan Vera og politiet forholde sig til hele presset på Mikkel. Hans tavshed gav ham kontrol over afgørelsen, men afskar andre fra at hjælpe før den. Der kommer ingen bekræftelse på Frejas frigivelse.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Adam går fri. Først bagefter fortæller Mikkel Vera og politiet, at han blev truet til at dømme Adam. Ingen kunne hjælpe ham med at håndtere det pres før dommen. Freja er stadig savnet.\n\n**Tal sammen:** Burde Mikkel have fortalt om truslen før dommen, selv om han endte med at beskytte Adams frihed? Hvordan kunne det have hjulpet begge?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -171,7 +171,7 @@
     {
       "id": "dommeren-alene-slut-2",
       "name": "Efter valget: ændrer kurs og dømmer Adam skyldig for at forsøge at redde Freja",
-      "text": "Adam bliver uretmæssigt dømt. Mikkel har handlet på et løfte, han ikke kan kontrollere, og der kommer endnu ingen bekræftelse på frigivelse. Frygten forklarer hans skift, men gør ikke Adams uskyld eller tab mindre virkeligt.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Mikkel skifter mening i sidste øjeblik. Adam bliver dømt for noget, han ikke har gjort, og går ikke fri. Mikkel ved stadig ikke, om det har hjulpet Freja.\n\n**Tal sammen:** Hvad, hvis noget, kunne gøre det rigtigt at tage Adams frihed for en chance for at få Freja hjem?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -184,7 +184,7 @@
     {
       "id": "dommeren-doemme",
       "name": "Et løfte fra dem, der truer",
-      "text": "Mikkel overvejer at dømme Adam skyldig, selv om han ved, at Adam er uskyldig. Måske kan han fortælle om truslen bagefter. Men så er Adam allerede dømt, og Freja er ikke nødvendigvis fri. Der er endnu ikke faldet dom.\n\n**Tal sammen:** Gør det en forskel, hvis Mikkel har tænkt sig at rette den falske dom bagefter?",
+      "text": "Mikkel overvejer at dømme Adam skyldig for at få Freja fri. Hvis han fortæller om truslen efter dommen, er Adam allerede dømt. Hvis han taler med Vera nu, kan hun udfordre planen, før Adam bliver dømt.\n\n**Tal sammen:** Hvad er farligst: at fortælle Vera før dommen og ændre Mikkels plan, eller først fortælle om truslen, når en uskyldig allerede er dømt?",
       "tags": [],
       "x": -600.0,
       "y": 300,
@@ -200,7 +200,7 @@
         },
         {
           "id": "dommeren-doemme-valg-2",
-          "label": "Vi taler med Vera om løftet, før der falder dom",
+          "label": "Vi viser Vera beskeden før dommen",
           "target": "dommeren-usikkert",
           "condition": null,
           "effects": []
@@ -210,7 +210,7 @@
     {
       "id": "dommeren-senere",
       "name": "Et nyt valg: fastholder dommen, men vil selv afsløre presset bagefter.",
-      "text": "Mikkel kan ikke love, at en senere gennemgang hurtigt får Adam fri. Hvis han fortæller om presset straks, kan det også påvirke kidnappernes reaktion. Begge hensyn var der før dommen; planen om at vente har ikke fjernet dem.\n\n**Tal sammen:** Kan man låne et andet menneskes frihed, når man ikke kan love at levere den tilbage?",
+      "text": "Mikkel planlægger at fortælle om truslen efter dommen. Han kan fortælle det straks, så andre kan undersøge den falske dom, eller vente på nyt om Freja. Hvis han venter, får Adam ikke hjælp til at få dommen undersøgt imens.\n\n**Tal sammen:** Når Adam først er dømt, hvad skal komme først: hjælp til Adam nu eller håbet om, at tavshed gør det lettere at få Freja tilbage?",
       "tags": [],
       "x": -900.0,
       "y": 600,
@@ -219,14 +219,14 @@
       "choices": [
         {
           "id": "dommeren-senere-valg-1",
-          "label": "Vi dømmer og oplyser straks, at afgørelsen skyldtes afpresning.",
+          "label": "Vi dømmer Adam og fortæller straks om truslen",
           "target": "dommeren-senere-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "dommeren-senere-valg-2",
-          "label": "Vi dømmer og venter med at afsløre presset, til vi ved mere om Freja.",
+          "label": "Vi dømmer Adam og venter med at fortælle, til der er nyt om Freja",
           "target": "dommeren-senere-slut-2",
           "condition": null,
           "effects": []
@@ -236,7 +236,7 @@
     {
       "id": "dommeren-senere-slut-1",
       "name": "Efter valget: dømmer og oplyser straks, at afgørelsen skyldtes afpresning",
-      "text": "Adam er blevet dømt, og Mikkel beder nu om en uafhængig gennemgang. Han fremlægger sin egen rolle, men kan hverken ophæve skaden med sin forklaring eller garantere hurtig genoprejsning. Freja er ikke bekræftet fri. Begge menneskers usikkerhed består.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Adam bliver dømt, og Mikkel fortæller straks om truslen. En anden kan nu undersøge dommen, men Adam går ikke bare fri af den grund. Freja er stadig savnet.\n\n**Tal sammen:** Ville I dømme Adam for Frejas skyld, hvis I vidste, at en hurtig tilståelse ikke straks kunne give ham friheden tilbage?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -249,7 +249,7 @@
     {
       "id": "dommeren-senere-slut-2",
       "name": "Efter valget: dømmer og venter med at afsløre presset, til vi ved mere om Freja",
-      "text": "Adam bærer en falsk dom, mens Mikkel venter på nyt. Ventetiden har ingen sikker slutning. Mikkels omsorg for Freja betyder nu også, at Adams mulighed for at få sandheden frem bliver gjort afhængig af kidnapperne.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Adam bliver dømt, og Mikkel venter på nyt om Freja, før han fortæller om truslen. Der kommer ikke nyt. Adam er stadig dømt, og retten kender endnu ikke grunden til den falske dom.\n\n**Tal sammen:** Må Mikkel lade Adam vente på retfærdighed, mens han venter på Freja? Hvornår, hvis nogensinde, bør han holde op med at vente?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -262,7 +262,7 @@
     {
       "id": "dommeren-usikkert",
       "name": "Et nyt valg: lader usikkerheden om løftet udfordre vores plan.",
-      "text": "Mikkel fortæller Vera om truslen. Hun peger på to ting: En skyldig dom er uretfærdig over for Adam, og den sikrer ikke, at Freja kommer hjem. Der er stadig tid til at vælge anderledes.\n\n**Tal sammen:** Ville I vælge anderledes, hvis Mikkel vidste, at bortførerne holdt ord?",
+      "text": "Vera får truslen at se og siger: »Du ved, at Adam er uskyldig. Du ved ikke, om de slipper Freja fri.« Mikkel kan stadig give sagen videre eller dømme Adam skyldig.\n\n**Tal sammen:** Vil I lade et løfte, I ikke kan stole på, afgøre Adams frihed, eller lade en anden dømme og undvære den chance for Freja?",
       "tags": [],
       "x": -300.0,
       "y": 600,
@@ -271,7 +271,7 @@
       "choices": [
         {
           "id": "dommeren-usikkert-valg-1",
-          "label": "Vi fortæller om truslen og beder en anden overtage sagen",
+          "label": "Vi fortæller om truslen og giver sagen videre",
           "target": "dommeren-usikkert-slut-1",
           "condition": null,
           "effects": []
@@ -288,7 +288,7 @@
     {
       "id": "dommeren-usikkert-slut-1",
       "name": "Efter valget: opgiver den falske dom og beder en anden overtage sagen",
-      "text": "Mikkel afslører truslen, før Adam er dømt. I fortællingen overtager en anden og frifinder ham. Mikkel har afvist at satse Adams frihed på et usikkert løfte, men har endnu ikke begrundet, hvad han ville gøre ved et sikkert løfte. Frejas situation er uafklaret.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Mikkel fortæller om truslen og giver sagen videre. Den nye dommer lader Adam gå fri efter at have set på beviserne. Politiet leder stadig efter Freja; der er ikke kommet en ny besked.\n\n**Tal sammen:** Ville I stadig have givet sagen videre, hvis I vidste, at bortførerne ville holde deres løfte? Hvad gør den forskel ved Adams ret til at gå fri?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -301,7 +301,7 @@
     {
       "id": "dommeren-usikkert-slut-2",
       "name": "Efter valget: dømmer Adam, fordi selv en usikker chance for Freja vejer tungest for os",
-      "text": "Adam dømmes. Mikkel beskriver nu sin handling som en risiko, han påfører en uskyldig, ikke som en sikker redning. Det gør beskrivelsen mere ærlig. Det ændrer ikke, at Adam betaler for Mikkels prioritering af sit eget barn, uden bekræftelse på at barnet reddes.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Mikkel dømmer Adam, selv om Vera har mindet ham om, at løftet er usikkert. Adam går ikke fri. Mikkel ved stadig ikke, om Freja kommer hjem.\n\n**Tal sammen:** Hvis Freja ikke bliver frigivet, var det så forkert at tage chancen, eller var det forkert allerede før Mikkel kendte udfaldet? Hvorfor?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -314,7 +314,7 @@
     {
       "id": "dommeren-afslore",
       "name": "At overlade magten",
-      "text": "Mikkel viser Vera beskeden, og politiet får den. En anden dommer overtager sagen. Bortførernes løfte gjaldt kun, hvis Mikkel selv dømte Adam. Der er ikke kommet en ny besked. Mikkel kan stadig hjælpe politiet med at lede efter Freja.\n\n**Tal sammen:** Hvad kan Mikkel stadig gøre som far, når han ikke længere afgør sagen?",
+      "text": "Mikkel fortæller om truslen. Politiet får beskeden, og en anden dommer overtager sagen. Bortførernes løfte gjaldt kun, hvis Mikkel selv dømte Adam. Der er ikke kommet en ny besked. Mikkel kan tale med den nye dommer eller med Vera om, hvad Adam bør vide.\n\n**Tal sammen:** Hvad er vigtigst nu: at sikre, at den nye dommer træffer sit eget valg, eller at Adam får at vide, hvad hans sag er blevet brugt til? Hvorfor?",
       "tags": [],
       "x": 600.0,
       "y": 300,
@@ -330,7 +330,7 @@
         },
         {
           "id": "dommeren-afslore-valg-2",
-          "label": "Vi drøfter med Vera, hvad Adam bør få at vide",
+          "label": "Vi taler med Vera om, hvad Adam bør få at vide",
           "target": "dommeren-indsigt",
           "condition": null,
           "effects": []
@@ -340,7 +340,7 @@
     {
       "id": "dommeren-paavirke",
       "name": "Et nyt valg: fortæller efterfølgeren alt, men beder ikke om et bestemt resultat.",
-      "text": "Efterfølgeren siger, at Adam skal bedømmes på sagen. Mikkel forstår, at det peger mod frifindelse. Han får lyst til at ringe igen og bede hende tænke på Freja. Han har givet magten fra sig, men kan stadig forsøge at påvirke den.\n\n**Tal sammen:** Hvornår bliver det at dele sin frygt til et forsøg på at få andre til at bære ens kompromis?",
+      "text": "Den nye dommer siger til Mikkel, at hun vil se på beviserne, som peger på, at Adam skal gå fri. Mikkel kan lade hende afgøre det alene eller bede hende tage hensyn til Freja. Hun har ikke lovet at ændre sin afgørelse.\n\n**Tal sammen:** Må Mikkel bede en kollega om at dømme en uskyldig, når han ikke selv ville beholde sagen? Hvilket ansvar har han stadig som far?",
       "tags": [],
       "x": 300.0,
       "y": 600,
@@ -349,14 +349,14 @@
       "choices": [
         {
           "id": "dommeren-paavirke-valg-1",
-          "label": "Vi lader efterfølgeren afgøre sagen uden yderligere pres.",
+          "label": "Vi lader den nye dommer afgøre sagen selv",
           "target": "dommeren-paavirke-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "dommeren-paavirke-valg-2",
-          "label": "Vi beder alligevel efterfølgeren om at lade hensynet til Freja styre dommen.",
+          "label": "Vi beder hende alligevel tage hensyn til Freja i dommen",
           "target": "dommeren-paavirke-slut-2",
           "condition": null,
           "effects": []
@@ -366,7 +366,7 @@
     {
       "id": "dommeren-paavirke-slut-1",
       "name": "Efter valget: lader efterfølgeren afgøre sagen uden yderligere pres",
-      "text": "Adam frifindes. Mikkel har gjort sin konflikt synlig og undladt at flytte afpresningen videre til en kollega. Han er stadig bange og arbejder videre med politiet. Der er intet løfte om, at en ordentlig proces beskytter Freja mod kidnappernes valg.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Mikkel lader den nye dommer afgøre sagen selv. Hun lader Adam gå fri. Mikkel hjælper stadig politiet med at lede efter Freja, men ved ikke, hvor hun er.\n\n**Tal sammen:** Hvad kan Mikkel gøre for Freja uden at sætte Adams frihed på spil? Ville det føles som nok, hvis I var ham?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -379,7 +379,7 @@
     {
       "id": "dommeren-paavirke-slut-2",
       "name": "Efter valget: beder alligevel efterfølgeren om at lade hensynet til Freja styre dommen",
-      "text": "Den nye dommer afviser ønsket og frifinder Adam. Hun fortæller Vera, at Mikkel forsøgte at påvirke afgørelsen. Hans nye opkald bliver derfor også en del af det, retten må gennemgå. Mikkel ved stadig ikke, hvor Freja er.\n\n**Tal sammen:** Gør Mikkels opkald en forskel, selv om dommen bliver den samme?",
+      "text": "Mikkel beder den nye dommer tage hensyn til Freja. Hun siger nej og lader Adam gå fri. Hun fortæller Vera om opkaldet, så retten må undersøge også dét forsøg på at påvirke sagen. Freja er stadig savnet.\n\n**Tal sammen:** Bør det ændre jeres syn på Mikkels handling, at Adam faktisk går fri? Eller var det stadig forkert at ville bruge dommen til at få Freja tilbage?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -392,7 +392,7 @@
     {
       "id": "dommeren-indsigt",
       "name": "Et nyt valg: overvejer, hvad Adam bør få at vide om presset på sin sag.",
-      "text": "Politiet kender nu hele beskeden. Vera siger, at Adam bør kunne få undersøgt, om hans sag blev påvirket. Mikkel frygter, at bredere kendskab kan skade søgningen. Fortællingen fastslår ikke, at offentlighed enten hjælper eller skader Freja.\n\n**Tal sammen:** Hvordan kan man respektere den berørtes behov for indsigt uden at gøre barnet til offentligt stof?",
+      "text": "Vera siger, at Adam bør kunne få undersøgt, hvad der pressede dommeren i hans sag. Politiet kender truslen. Mikkel er bekymret for, at flere oplysninger om Freja kan gøre søgningen sværere, men han ved ikke, om det vil ske.\n\n**Tal sammen:** Skal Adam hurtigt have en forklaring på presset, eller skal han vente af hensyn til Freja? Kan I fortælle noget uden at fortælle alt?",
       "tags": [],
       "x": 900.0,
       "y": 600,
@@ -401,14 +401,14 @@
       "choices": [
         {
           "id": "dommeren-indsigt-valg-1",
-          "label": "Vi beder om en beskyttet gennemgang, hvor Adam kan få sin sag undersøgt.",
+          "label": "Vi støtter, at presset undersøges, så Adam kan få sin sag gennemgået",
           "target": "dommeren-indsigt-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "dommeren-indsigt-valg-2",
-          "label": "Vi beder om at udsætte enhver forklaring til Adam, indtil Freja er fundet.",
+          "label": "Vi beder om ikke at forklare Adam truslen, før Freja er fundet",
           "target": "dommeren-indsigt-slut-2",
           "condition": null,
           "effects": []
@@ -418,7 +418,7 @@
     {
       "id": "dommeren-indsigt-slut-1",
       "name": "Efter valget: beder om en beskyttet gennemgang, hvor Adam kan få sin sag undersøgt",
-      "text": "Adam frifindes af efterfølgeren, og Mikkel støtter en særskilt gennemgang af påvirkningen. Han beder om at begrænse personlige oplysninger om Freja. Han kan ikke love fuld hemmeligholdelse eller sikkerhed, men gør ikke privatliv til et argument imod enhver kontrol.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Den nye dommer lader Adam gå fri. Mikkel støtter, at presset på retten undersøges, så Adam kan få sin sag gennemgået. Han beder om, at private oplysninger om Freja begrænses. Han ved ikke, om dette gør en forskel for søgningen.\n\n**Tal sammen:** Kan Mikkel være fair mod Adam og passe på Freja på samme tid? Hvilke oplysninger bør Adam have, selv hvis Freja stadig er savnet?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -431,7 +431,7 @@
     {
       "id": "dommeren-indsigt-slut-2",
       "name": "Efter valget: beder om at udsætte enhver forklaring til Adam, indtil Freja er fundet",
-      "text": "Den nye dommer frifinder Adam. Efter Mikkels ønske får Adam foreløbig kun at vide, hvad dommeren afgjorde, ikke at hans sag blev brugt til at true Mikkel. Da Freja stadig ikke er fundet, ved Adam ikke, hvornår han kan få den forklaring.\n\n**Tal sammen:** Hvad mister Adam ved at skulle vente på forklaringen?",
+      "text": "Adam går fri, men efter Mikkels ønske får han kun selve dommen at vide. Han får ikke at vide, at nogen brugte hans sag til at true Mikkel. Forklaringen må vente, og ingen ved, hvornår Freja bliver fundet.\n\n**Tal sammen:** Hvor længe må Mikkel holde sandheden om Adams sag tilbage af hensyn til Freja? Er det nok for Adam bare at gå fri?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -444,7 +444,7 @@
     {
       "id": "dommeren-tid",
       "name": "Tid er ikke en garanti",
-      "text": "Mikkel giver den nye besked til politiet og får en kort pause i retssagen. Politiet leder videre, men finder endnu ikke Freja. Adam må blive og vente på afgørelsen.\n\n**Tal sammen:** Hvad kan pausen hjælpe med? Hvem koster den noget?",
+      "text": "Politiet får beskeden, og retssagen bliver sat på pause. Politiet leder videre efter Freja. Adam må vente på afgørelsen. Mikkel kan holde sig til den korte pause eller overveje at bede om mere tid.\n\n**Tal sammen:** Hvor længe er det rimeligt at lade Adam vente for at give søgningen efter Freja mere tid? Hvad ville gøre en længere pause rimelig?",
       "tags": [],
       "x": 1800.0,
       "y": 300,
@@ -460,7 +460,7 @@
         },
         {
           "id": "dommeren-tid-valg-2",
-          "label": "Vi overvejer at bede om endnu en pause",
+          "label": "Vi overvejer at bede om en ekstra pause",
           "target": "dommeren-mere",
           "condition": null,
           "effects": []
@@ -470,7 +470,7 @@
     {
       "id": "dommeren-frist",
       "name": "Et nyt valg: sætter en grænse for udsættelsen, så Adam ikke venter på ubestemt tid.",
-      "text": "Pausen er slut uden nyt. Mikkel havde lovet sig selv at afgøre sagen på dens grundlag, hvis søgningen ikke gav et gennembrud. Nu mærker han, hvor svært det er at følge en regel, han formulerede, mens han stadig håbede på en løsning.\n\n**Tal sammen:** Hvad er en selvvalgt grænse værd, når det øjeblik kommer, hvor den gør ondt at følge?",
+      "text": "Mikkel satte en frist: når pausen er slut, afgør han sagen ud fra beviserne. Nu er pausen slut, og der er intet nyt. Han har stadig ikke bevis for, at Adam er skyldig, men er endnu mere bange for Freja.\n\n**Tal sammen:** Skal Mikkel holde fast i det, han lovede, eller må frygten for Freja få ham til at dømme Adam, selv om intet nyt er kommet frem?",
       "tags": [],
       "x": 1500.0,
       "y": 600,
@@ -479,14 +479,14 @@
       "choices": [
         {
           "id": "dommeren-frist-valg-1",
-          "label": "Vi følger grænsen og frifinder Adam.",
+          "label": "Vi holder fristen og lader Adam gå fri",
           "target": "dommeren-frist-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "dommeren-frist-valg-2",
-          "label": "Vi bryder vores egen grænse og dømmer Adam for at forsøge at redde Freja.",
+          "label": "Vi går imod det, vi lovede, og dømmer Adam for Frejas skyld",
           "target": "dommeren-frist-slut-2",
           "condition": null,
           "effects": []
@@ -496,7 +496,7 @@
     {
       "id": "dommeren-frist-slut-1",
       "name": "Efter valget: følger grænsen og frifinder Adam",
-      "text": "Adam frifindes efter ventetiden. Mikkel har givet søgningen tid uden at gøre dens succes til betingelse for Adams frihed. Han ved stadig ikke, hvad der sker med Freja. Hans konsekvens ophæver hverken frygten eller ansvaret for den udsættelse, Adam bar.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Pausen slutter, og Mikkel lader Adam gå fri på grund af beviserne. Adam fik den rigtige dom, men ventede længere, end han ellers ville have gjort. Mikkel ved stadig ikke, hvor Freja er.\n\n**Tal sammen:** Var Adams ventetid en rimelig pris for at give søgningen efter Freja mere tid, selv om pausen ikke gav nyt?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -509,7 +509,7 @@
     {
       "id": "dommeren-frist-slut-2",
       "name": "Efter valget: bryder vores egen grænse og dømmer Adam for at forsøge at redde Freja",
-      "text": "Adam får en falsk dom efter først at have ventet. Der er ikke kommet nye oplysninger, kun stærkere frygt. Mikkel må forklare både ændringen og den skade, han påfører Adam. Kidnappernes løfte er fortsat ubekræftet.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Pausen slutter, og Mikkel dømmer Adam skyldig, selv om der ikke er nye beviser. Adam har både måttet vente og er nu dømt for noget, han ikke har gjort. Mikkel ved stadig ikke, om Freja bliver frigivet.\n\n**Tal sammen:** Hvad kunne retfærdiggøre at ændre valget, når der ikke kom nyt om Adam eller Freja, men Mikkel bare blev mere bange?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -522,7 +522,7 @@
     {
       "id": "dommeren-mere",
       "name": "Et nyt valg: undersøger, om endnu en udsættelse kan begrundes.",
-      "text": "Vera spørger, hvad der konkret er ændret. Politiet arbejder videre, men har ingen ny ledetråd. Mikkel ønsker mere tid, fordi det endelige valg skræmmer ham. I denne gren kan han bede om en ny pause, men ikke love, at den løser noget.\n\n**Tal sammen:** Skal en udsættelse kræve en ny grund, eller kan uændret alvor være grund nok?",
+      "text": "Mikkel overvejer at bede om en ekstra pause. Vera spørger, om politiet har fået et nyt spor. Det har de ikke. Hvis retssagen igen sættes på pause, må Adam vente. En anden dommer kan overtage nu uden at standse søgningen efter Freja.\n\n**Tal sammen:** Vil I holde sagen åben lidt endnu for Frejas skyld, eller lade en anden afgøre den nu af hensyn til Adam? Hvad taler for at vente uden nyt?",
       "tags": [],
       "x": 2100.0,
       "y": 600,
@@ -531,14 +531,14 @@
       "choices": [
         {
           "id": "dommeren-mere-valg-1",
-          "label": "Vi beder om mere tid og erkender åbent, at vi ikke har en ny ledetråd.",
+          "label": "Vi beder om en ekstra pause, selv om der ikke er nyt",
           "target": "dommeren-mere-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "dommeren-mere-valg-2",
-          "label": "Vi afstår fra mere udsættelse og overlader straks sagen til en anden.",
+          "label": "Vi dropper den ekstra pause og lader en anden overtage nu",
           "target": "dommeren-mere-slut-2",
           "condition": null,
           "effects": []
@@ -548,7 +548,7 @@
     {
       "id": "dommeren-mere-slut-1",
       "name": "Efter valget: beder om mere tid og erkender åbent, at vi ikke har en ny ledetråd",
-      "text": "I denne gren gives endnu en kort pause. Ingen dom er faldet ved fortællingens slutning, og Adam må fortsat vente. Mikkel har undgået en falsk dom foreløbig, men ikke valgt en løsning. Usikkerheden bæres nu længere af både Adam og familien.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Mikkel får endnu en kort pause, selv om der ikke er nyt. Adam er hverken dømt eller fri for sagen endnu. Freja er stadig savnet. Pausen har ikke løst konflikten; Adam må bare vente længere.\n\n**Tal sammen:** Er det etisk bedre at udskyde dommen end at dømme en uskyldig, selv om Adam stadig betaler for Mikkels håb om at redde Freja?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -561,7 +561,7 @@
     {
       "id": "dommeren-mere-slut-2",
       "name": "Efter valget: afstår fra mere udsættelse og overlader straks sagen til en anden",
-      "text": "Efterfølgeren frifinder Adam, mens politiets arbejde fortsætter. Mikkel har skilt rettens afgørelse fra sit ønske om mere tid. Han kan stadig handle som far, men ikke længere bruge Adams ventetid som sin egen mulighed for at udsætte valget.\n\n**Tal sammen:** Hvilket hensyn har I beskyttet, og hvilket hensyn står stadig ubesvaret? Brug Tilbage og sammenlign med det andet valg.",
+      "text": "Mikkel beder ikke om mere tid, men lader en anden dommer tage over. Adam går fri på beviserne, mens politiet fortsætter søgningen. Mikkel kan stadig hjælpe Freja som far, men ikke ved at afgøre Adams sag.\n\n**Tal sammen:** Hvad ville få jer til at adskille søgningen efter Freja fra afgørelsen om Adam? Hvilken mulighed opgiver Mikkel ved at gøre det?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],

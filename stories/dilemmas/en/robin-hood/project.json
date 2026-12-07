@@ -14,7 +14,7 @@
     {
       "id": "robin-hood-start",
       "name": "A gift with a history",
-      "text": "You decide what Alex does. She volunteers at Lindely, a home for children and teenagers. Two days ago she saw a bank robbery and recognised Jonas from the neighbourhood. The police do not know his name yet. Mette, who was working at the bank, is still off work after the robbery.\n\nLindely has just received 300,000 Danish kroner from Jonas. When Alex asks him where the money came from, he tells her it is all from the robbery. Lea, who runs Lindely, does not know where the money came from. Lindely has already ordered winter clothes and better food with some of it. Part of the rest is meant to pay for a group trip.\n\nIf Alex speaks up, Lindely may lose the money. If she stays silent, the police will still be missing her account.\n\n**Talk together:** Who could gain or lose something because of your choice?",
+      "text": "You decide what Alex does. She volunteers at Lindely, a home for children and teenagers. Two days ago she recognised her neighbour Jonas during a bank robbery. Mette, who worked at the bank, is still off work after the robbery. The police do not know Jonas’s name yet.\n\nLindely has just received 300,000 Danish kroner from Jonas. He tells Alex that it came from the robbery. Lindely has ordered winter clothes and better food with some of the money. Part of the rest is meant to pay for a trip. Lea, who runs Lindely, does not know where the money came from.\n\n**Talk together:** Which matters most right now: the police and Mette are missing Alex’s account, while Lindely could lose the money if she tells what she knows?",
       "tags": [],
       "x": 0,
       "y": 0,
@@ -23,28 +23,28 @@
       "choices": [
         {
           "id": "robin-hood-start-valg-1",
-          "label": "We tell the police what Alex saw and knows",
+          "label": "We tell the police what Alex saw and knows.",
           "target": "robin-hood-melde",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-start-valg-2",
-          "label": "We wait before speaking up to protect the donation",
+          "label": "We stay quiet for now to protect the donation to Lindely.",
           "target": "robin-hood-tie",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-start-valg-3",
-          "label": "We first tell Lea where the money came from",
+          "label": "We first tell Lea where the money came from.",
           "target": "robin-hood-leder",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-start-valg-4",
-          "label": "We first ask Jonas to turn himself in",
+          "label": "We first ask Jonas to turn himself in.",
           "target": "robin-hood-jonas",
           "condition": null,
           "effects": []
@@ -54,7 +54,7 @@
     {
       "id": "robin-hood-melde",
       "name": "Two kinds of loss",
-      "text": "Alex tells the police she saw Jonas in the bank and reports what he said about the money. Lea sets the rest of the donation aside while the case is looked into. The trip is put on hold. “Now I have to explain to the children why they might not get to go,” Lea says.\n\nAlex wants to help. She only has time for one extra task this week. She can find someone to help Lindely raise new funds, or offer Mette a chance to talk. Mette can decide for herself whether she wants to.\n\n**Talk together:** Which effect of the robbery do you most want to help with now? Who will have to wait?",
+      "text": "The police get Alex’s account about Jonas and the donation. When Lea learns where the money came from, she sets the rest aside. Lindely has to put the trip on hold.\n\nAlex has time for only one extra task this week. She can help Lea find new donations or ask Mette whether she wants to talk about the robbery.\n\n**Talk together:** Should Alex spend her time on the children who could now lose their trip, or on Mette, who is still dealing with the robbery’s effects?",
       "tags": [],
       "x": -525,
       "y": 300,
@@ -63,14 +63,14 @@
       "choices": [
         {
           "id": "robin-hood-melde-valg-1",
-          "label": "We help Lindely start a fundraiser",
+          "label": "We help Lindely start a fundraiser.",
           "target": "robin-hood-indsamling",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-melde-valg-2",
-          "label": "We ask Mette if she would like to talk",
+          "label": "We ask Mette whether she wants to talk.",
           "target": "robin-hood-bank",
           "condition": null,
           "effects": []
@@ -80,7 +80,7 @@
     {
       "id": "robin-hood-tie",
       "name": "The trip everyone mentions",
-      "text": "Alex says nothing yet. Lindely continues making purchases. Samira, one of the young residents, asks whether Alex will join the trip. “It will be good to go somewhere nobody knows our story,” she says.\n\nThat day the manager says the donation will soon appear in a newsletter. Alex can let daily life continue. She could also ask for a pause, but the manager will ask why. Nobody has asked Alex to carry this secret, and nobody knows she is carrying it.\n\n**Talk together:** Is silence merely doing nothing when others are making decisions without the knowledge you have?",
+      "text": "Alex says nothing, so Lea keeps buying supplies and planning the trip. Samira, one of the teenagers, asks Alex to come along. Lea plans to mention the donation in the next newsletter.\n\n**Talk together:** Do you let Lea keep spending the money without knowing the truth, or tell her now so she can decide whether to stop?",
       "tags": [],
       "x": -175,
       "y": 300,
@@ -89,14 +89,14 @@
       "choices": [
         {
           "id": "robin-hood-tie-valg-1",
-          "label": "We let the plans continue and keep what we know to ourselves.",
+          "label": "We stay quiet and let Lea go on with the plans.",
           "target": "robin-hood-fortsat",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-tie-valg-2",
-          "label": "We ask for a pause and tell the manager the full reason.",
+          "label": "We ask Lea to stop and tell her why.",
           "target": "robin-hood-pause",
           "condition": null,
           "effects": []
@@ -106,7 +106,7 @@
     {
       "id": "robin-hood-leder",
       "name": "The person accepting the gift",
-      "text": "Alex tells the manager, Lea, about the robbery and the donation. Lea puts down her shopping list. “I cannot accept something on the children’s behalf without knowing what we are accepting,” she says. “But they will lose something if we stop now, too.”\n\nLea plans to inform the board. She asks Alex to wait until tomorrow before giving her police statement so they can prepare an explanation for the children. The money can remain untouched meanwhile. Alex knows a day’s delay also means another day without her information in the investigation.\n\n**Talk together:** When does a short delay give others a voice, and when does it put off responsibility?",
+      "text": "Lea stops spending when Alex tells her where the donation came from. She asks Alex to wait until tomorrow before going to the police so she can brief staff and prepare what to tell the teenagers. The money will not be spent in the meantime.\n\n**Talk together:** Do you give Lea a day to prepare Lindely, or give the police Alex’s account today so the investigation does not have to wait?",
       "tags": [],
       "x": 175,
       "y": 300,
@@ -122,7 +122,7 @@
         },
         {
           "id": "robin-hood-leder-valg-2",
-          "label": "We give our account today and tell Lea we are doing so.",
+          "label": "We tell Lea, then go to the police today.",
           "target": "robin-hood-nu",
           "condition": null,
           "effects": []
@@ -132,7 +132,7 @@
     {
       "id": "robin-hood-jonas",
       "name": "The limits of generosity",
-      "text": "Alex asks Jonas to go to the police himself. “You’ve seen what the money means to Lindely,” he says. When Alex mentions that Mette is still off work, he says, “I didn’t mean to hurt her.”\n\nJonas asks for until tomorrow. He will think about turning himself in, but he does not promise to. Alex knows Lindely may keep spending money Lea does not know is stolen.\n\n**Talk together:** Who gains from waiting a day? Who bears the risk if Jonas does not turn himself in?",
+      "text": "When Alex asks Jonas to turn himself in, he asks for until tomorrow. He says he meant to help the children, not hurt Mette. He does not promise to turn himself in. Lea still does not know where the donation came from and could keep spending it.\n\n**Talk together:** Do you give Jonas a chance to take responsibility himself, even though the police have to wait, or tell them now and take that choice away from him?",
       "tags": [],
       "x": 525,
       "y": 300,
@@ -141,14 +141,14 @@
       "choices": [
         {
           "id": "robin-hood-jonas-valg-1",
-          "label": "We give Jonas until tomorrow to turn himself in",
+          "label": "We give Jonas until tomorrow to turn himself in.",
           "target": "robin-hood-frist",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-jonas-valg-2",
-          "label": "We tell Jonas that Alex is going to the police now",
+          "label": "We tell Jonas that Alex is going to the police now.",
           "target": "robin-hood-uden",
           "condition": null,
           "effects": []
@@ -158,7 +158,7 @@
     {
       "id": "robin-hood-indsamling",
       "name": "A story that could raise money",
-      "text": "A local association offers to help raise funds. Nobody can promise how much it will collect. The association suggests a story with pictures of the children and their cancelled plans. Samira says she wants the trip, but does not want to be the face of an appeal.\n\nLea will only use pictures with the necessary permissions. Alex must suggest how the campaign should explain the need. A more personal story may bring that need closer to donors. A less personal appeal can protect privacy but may attract less attention.\n\n**Talk together:** Who may tell a story about other people’s needs, and what should those people be able to refuse?",
+      "text": "A local group agrees to help raise money. It suggests an article with photos and stories from the teenagers. Samira wants to go on the trip but does not want to be in the article. The others have not answered yet.\n\n**Talk together:** Should the appeal protect everyone’s privacy, even if it gets less attention, or should those who want to speak be given a chance to tell their own stories?",
       "tags": [],
       "x": -1225,
       "y": 600,
@@ -167,14 +167,14 @@
       "choices": [
         {
           "id": "robin-hood-indsamling-valg-1",
-          "label": "We propose an appeal about the need without the children’s pictures or stories.",
+          "label": "We make an appeal without photos or stories about the teenagers.",
           "target": "robin-hood-slut-anonym",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-indsamling-valg-2",
-          "label": "We invite young residents who want to take part to shape the appeal themselves.",
+          "label": "We invite anyone who wants to help shape the appeal.",
           "target": "robin-hood-slut-stemmer",
           "condition": null,
           "effects": []
@@ -184,7 +184,7 @@
     {
       "id": "robin-hood-bank",
       "name": "A thank-you is not an ending",
-      "text": "The employee, Mette, accepts the offer of a conversation. “When people call him Robin Hood, it sounds as though I was just a prop,” she says. Alex does not share private details about the children. She listens as Mette describes still reacting to the sound of a door suddenly opening.\n\nMette wants Alex to say publicly that the robbery hurt a person. Alex could speak under her own name. She could also support Mette in a private conversation with the bank, which has not yet heard her full account.\n\n**Talk together:** What can public recognition offer that a private conversation cannot, and vice versa?",
+      "text": "Mette agrees to talk to Alex. “When people call him Robin Hood, it sounds as if no one was standing in front of him at the bank,” she says. She wants Alex to say publicly that the robbery hurt a real person. She also needs her employer to hear what support she has been missing.\n\n**Talk together:** Should Alex speak publicly about what she saw, even though people could turn the story against Lindely, or help Mette have a private conversation with the bank?",
       "tags": [],
       "x": -875,
       "y": 600,
@@ -193,14 +193,14 @@
       "choices": [
         {
           "id": "robin-hood-bank-valg-1",
-          "label": "We speak publicly about our own experience without exposing the children.",
+          "label": "We publicly tell what Alex saw without sharing private details about the teenagers.",
           "target": "robin-hood-slut-offentlig",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-bank-valg-2",
-          "label": "We offer to support Mette in a private conversation with the bank.",
+          "label": "We offer to go with Mette to a private meeting at the bank.",
           "target": "robin-hood-slut-privat",
           "condition": null,
           "effects": []
@@ -210,7 +210,7 @@
     {
       "id": "robin-hood-fortsat",
       "name": "A mistaken suspicion",
-      "text": "Lindely mentions the gift in its newsletter, and the teenagers go on the trip. A week after the trip, the police ask more witnesses to come forward. A local paper says the police are looking into whether someone else was involved. Alex knows that person is not the robber she recognised. She does not know what else the police have found.\n\nIf Alex shares what she saw, her account could help the police clear up the suspicion. At the same time, Lindely could lose the rest of the money.\n\n**Talk together:** Does it change your choice now that someone else may be under suspicion?",
+      "text": "Lea mentions the donation in the newsletter, and the teenagers go on the trip. Afterwards Alex reads that the police are looking for more witnesses and looking into another person. That is not the person Alex saw in the bank. She does not know what else the police have found.\n\n**Talk together:** Do you speak up now to help clear up the suspicion, even though Lindely could lose the rest of the money, or protect the donation by staying quiet?",
       "tags": [],
       "x": -525,
       "y": 600,
@@ -219,14 +219,14 @@
       "choices": [
         {
           "id": "robin-hood-fortsat-valg-1",
-          "label": "We tell the police what Alex saw and why she waited",
+          "label": "We tell the police what Alex saw and why she waited.",
           "target": "robin-hood-slut-sent",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-fortsat-valg-2",
-          "label": "We keep quiet to protect the donation",
+          "label": "We still say nothing so Lindely can keep the money for now.",
           "target": "robin-hood-slut-tavs",
           "condition": null,
           "effects": []
@@ -236,7 +236,7 @@
     {
       "id": "robin-hood-pause",
       "name": "What the manager now knows",
-      "text": "Lea stops new purchases when Alex tells her the truth. “I wish I had been able to choose before we promised the children anything,” she says. She decides to contact the police and the board herself. Alex no longer controls whether the money’s origin becomes known.\n\nLea asks Alex to join her when the young residents are told about the pause. Alex could explain that she knew earlier and waited. She could also let Lea explain the situation without making Alex’s own role the centre of the conversation.\n\n**Talk together:** When does a personal explanation help those affected, and when does it ask them to take care of an adult’s guilt?",
+      "text": "Lea stops spending when Alex tells her the truth. She contacts the police and asks Alex to join her when the teenagers are told the trip is on hold. Lea knows Alex waited to speak up, but the teenagers do not.\n\n**Talk together:** Should Alex tell them she waited so they know her part in it, or let Lea explain and leave as much room as possible for the teenagers’ own questions?",
       "tags": [],
       "x": -175,
       "y": 600,
@@ -245,14 +245,14 @@
       "choices": [
         {
           "id": "robin-hood-pause-valg-1",
-          "label": "We briefly explain our delay and take questions.",
+          "label": "We briefly explain why Alex waited and answer questions.",
           "target": "robin-hood-slut-indroemme",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-pause-valg-2",
-          "label": "We let Lea explain and use the meeting to listen.",
+          "label": "We let Lea explain while Alex listens.",
           "target": "robin-hood-slut-lytte",
           "condition": null,
           "effects": []
@@ -262,7 +262,7 @@
     {
       "id": "robin-hood-sammen",
       "name": "An agreement with a boundary",
-      "text": "The next morning Alex and Lea go to the police together. The money has remained untouched since their conversation, and both explain why they waited. Preparing together gave Lea time to inform the staff, but Alex’s information arrived a day later.\n\nThe children now need to hear that plans are uncertain. Lea suggests inviting the older residents to discuss what could be given up if the support disappears. A colleague thinks the adults should carry that responsibility and present a plan first.\n\n**Talk together:** How can children have a voice without becoming responsible for the adults’ problem?",
+      "text": "The police get Alex’s account the next morning. The money has stayed untouched, and Lea has had time to brief staff. There is not yet enough money for both the planned trip and better everyday meals.\n\n**Talk together:** Should the teenagers help decide which matters most, or should the adults draw up a plan first so the children do not feel responsible for what gets cut?",
       "tags": [],
       "x": 175,
       "y": 600,
@@ -271,14 +271,14 @@
       "choices": [
         {
           "id": "robin-hood-sammen-valg-1",
-          "label": "We invite the young residents to prioritise wishes while adults retain responsibility.",
+          "label": "We ask the teenagers what they most want to keep before the adults decide.",
           "target": "robin-hood-slut-med",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-sammen-valg-2",
-          "label": "We suggest that adults present a plan for the young residents to respond to.",
+          "label": "We let the adults propose a plan the teenagers can respond to.",
           "target": "robin-hood-slut-plan",
           "condition": null,
           "effects": []
@@ -288,7 +288,7 @@
     {
       "id": "robin-hood-nu",
       "name": "Acting separately",
-      "text": "Alex gives her account that day. She tells Lea first, but does not wait for the board meeting. Lea has to cancel purchases and answer staff questions before she has a plan. “You were entitled to say what you saw. But I was not asking for silence forever,” she says.\n\nAlex still believes the investigation should not have waited. She wants to continue volunteering. Lea offers a conversation about working together. Someone is also needed to run the usual reading evening so that not everything this week revolves around money.\n\n**Talk together:** How can you repair a working relationship without necessarily taking back your decision?",
+      "text": "The police get Alex’s account the same day. Lea has to put spending on hold before she has spoken to all the staff. She asks to talk about how she and Alex will work together. That evening Alex has promised to run the teenagers’ reading night.\n\n**Talk together:** Do you talk to Lea now so they can work together, or keep the promise the teenagers are counting on and talk to Lea later?",
       "tags": [],
       "x": 525,
       "y": 600,
@@ -297,14 +297,14 @@
       "choices": [
         {
           "id": "robin-hood-nu-valg-1",
-          "label": "We prioritise the conversation with Lea about working together.",
+          "label": "We talk to Lea now and ask someone else to run reading night.",
           "target": "robin-hood-slut-samarbejde",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-nu-valg-2",
-          "label": "We prioritise the reading evening and arrange to talk later.",
+          "label": "We run reading night and arrange to talk to Lea later.",
           "target": "robin-hood-slut-hverdag",
           "condition": null,
           "effects": []
@@ -314,7 +314,7 @@
     {
       "id": "robin-hood-frist",
       "name": "When tomorrow comes",
-      "text": "The next day Jonas has not come forward. He says he almost did, but now hopes to find replacement funds first. He has no concrete arrangement for doing so. “You gave me a chance. Give me another,” he says.\n\nAlex did not promise unlimited silence. Yet yesterday’s conversation has created a bond between them. Holding a boundary can make responsibility real. More time could give Jonas a chance to act for himself, but it requires others to keep waiting for what Alex knows.\n\n**Talk together:** What makes more time an act of trust rather than a hope whose risks are carried by others?",
+      "text": "The deadline passes and Jonas has not turned himself in. He asks for one more day because he hopes to find other money for Lindely. He has no arrangement for the money. Lea still does not know where the first donation came from.\n\n**Talk together:** Do you stick to the deadline so the police get the account now, or give Jonas one more chance while Lindely can keep spending the donation?",
       "tags": [],
       "x": 875,
       "y": 600,
@@ -323,14 +323,14 @@
       "choices": [
         {
           "id": "robin-hood-frist-valg-1",
-          "label": "We hold to the deadline and give our account.",
+          "label": "We stick to the deadline and tell the police what Alex knows.",
           "target": "robin-hood-slut-graense",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-frist-valg-2",
-          "label": "We give one extra day and state clearly that we will then speak.",
+          "label": "We give Jonas one extra day and say Alex will go to the police after that.",
           "target": "robin-hood-slut-mere",
           "condition": null,
           "effects": []
@@ -340,7 +340,7 @@
     {
       "id": "robin-hood-uden",
       "name": "An intention in the account",
-      "text": "Alex gives the police her account now. She tells them what she saw at the bank and says Jonas told her he gave the money to Lindely. The police ask if Jonas also said why he did it. Alex knows what he said, but does not know if it was the whole reason.\n\n**Talk together:** What is the difference between reporting Jonas’s reason and saying that his reason makes the robbery acceptable?",
+      "text": "Alex goes to the police, and they get her account of the robbery and the donation. They ask whether Jonas said why he did it. Alex knows he said he wanted to help the children. She does not know if that was the whole reason.\n\n**Talk together:** Do you give the police Jonas’s own explanation without presenting it as Alex’s view, or keep Alex’s account to what she saw and what she knows about the money?",
       "tags": [],
       "x": 1225,
       "y": 600,
@@ -349,14 +349,14 @@
       "choices": [
         {
           "id": "robin-hood-uden-valg-1",
-          "label": "We include the reason Jonas gave in his own words",
+          "label": "We also tell them the reason Jonas gave.",
           "target": "robin-hood-slut-hensigt",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-uden-valg-2",
-          "label": "We leave Jonas to explain his reason himself",
+          "label": "We leave Jonas to explain his motive himself.",
           "target": "robin-hood-slut-vidne",
           "condition": null,
           "effects": []
@@ -366,7 +366,7 @@
     {
       "id": "robin-hood-slut-anonym",
       "name": "An appeal without faces",
-      "text": "The association describes Lindely’s needs without the children’s names or pictures. Donations arrive, but so far they cannot cover the planned trip. Samira avoids becoming known as the child from the appeal. Lea still has to choose between competing wishes. Alex has tried to address a loss without making the children’s privacy the price of help.\n\n**Talk together:** Would you keep this approach if a personal campaign would probably raise more?\n\nUse **Back** to reconsider your latest choice.",
+      "text": "The group raises money without showing or naming anyone. There is enough for some supplies, but not for the group trip. Samira does not have to worry about being recognised from the appeal.\n\n**Talk together:** Was it still worth speaking up about the stolen money when the fundraiser protected the teenagers’ privacy but could not save the trip?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -379,7 +379,7 @@
     {
       "id": "robin-hood-slut-stemmer",
       "name": "Speaking in your own voice",
-      "text": "Two young residents choose to describe their wishes and approve their contributions with the responsible adults. Samira does not participate. The campaign brings support, but also questions from strangers that the young people had not imagined. Lea handles those enquiries. Their voice has been real; they cannot control every reader’s reaction or promise that stories already shared will disappear.\n\n**Talk together:** What do the adults owe the young people after they have agreed to participate?\n\nUse **Back** to reconsider your latest choice.",
+      "text": "Two teenagers explain in their own words what Lindely needs. Samira is not named. There is enough for a shorter trip, but strangers write directly to the two teenagers about their stories. Lea takes over responding.\n\n**Talk together:** Was it worth speaking up about the stolen money and raising funds in a way that paid for a trip but also made some of the teenagers visible to strangers?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -392,7 +392,7 @@
     {
       "id": "robin-hood-slut-offentlig",
       "name": "A person in the story",
-      "text": "Alex describes what she herself saw in the bank and leaves out the children’s private circumstances. Mette says she feels less invisible. Some readers listen; others use Alex’s words to attack Lindely. Alex responds that the children did not choose the robbery. She has made overlooked harm visible, but cannot control how others use her words.\n\n**Talk together:** Are you responsible for how others use a truthful account, and where is the limit?\n\nUse **Back** to reconsider your latest choice.",
+      "text": "Alex shares what she saw at the bank without giving private details about the teenagers. Mette says she finally feels heard. Some people still use the post to blame Lindely for taking the money.\n\n**Talk together:** How can Alex make the harm to Mette visible without blaming the children for the stolen money?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -405,7 +405,7 @@
     {
       "id": "robin-hood-slut-privat",
       "name": "The small meeting",
-      "text": "Alex accompanies Mette to a meeting Mette has requested. The bank hears what support she has missed and arranges a follow-up. Mette does not have to explain everything publicly. Outside, the story of the generous robber continues. Alex has supported one person’s opportunity to be heard while the wider debate carries on without her voice.\n\n**Talk together:** What can be enough in a personal responsibility even while a wider problem remains?\n\nUse **Back** to reconsider your latest choice.",
+      "text": "Alex goes to the meeting, and the bank arranges a follow-up with Mette about support at work. Mette does not have to tell her story publicly. Outside the meeting, people still talk about Jonas as a generous robber.\n\n**Talk together:** Is helping Mette in private enough if others still talk only about the gift and not about who was hurt by the robbery?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -418,7 +418,7 @@
     {
       "id": "robin-hood-slut-sent",
       "name": "The truth after the trip",
-      "text": "Alex tells the police what she saw and why she waited. The police get her account about Jonas, but Alex does not yet know if suspicion will lift from the other person. Lea sets aside the rest of the money. The teenagers have already been on the trip, but Lindely cannot count on having the money for its next plans.\n\n**Talk together:** What does Alex put right by speaking up now? What can she not undo?\n\nUse **Back** to reconsider your latest choice.",
+      "text": "The police get Alex’s account about Jonas and can weigh it against the suspicion about the other person. Lea sets the rest of the money aside. The teenagers have already been on the trip, but the next purchases have to wait.\n\n**Talk together:** Did the trip the teenagers got outweigh the delay in getting Alex’s account to the police and potentially helping the other suspect?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -431,7 +431,7 @@
     {
       "id": "robin-hood-slut-tavs",
       "name": "What nobody asks Alex",
-      "text": "For now Lindely keeps the rest of the money and can go ahead with its plans. The police do not get Alex’s account. The other person could remain under suspicion without the police hearing who Alex saw. Lea still does not know where the money came from and makes her decisions without that information.\n\n**Talk together:** Is it fair to let others bear a risk to protect something the children need?\n\nUse **Back** to reconsider your latest choice.",
+      "text": "Lindely spends more of the money on new supplies. Lea still does not know where it came from. The police are still missing Alex’s account while looking into the other person.\n\n**Talk together:** Is it fair to protect the children’s support by staying quiet when Lea cannot decide for herself and someone else may be under suspicion without the police having the full picture?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -444,7 +444,7 @@
     {
       "id": "robin-hood-slut-indroemme",
       "name": "An explanation without asking for forgiveness",
-      "text": "Alex briefly explains that she waited to protect the support. She does not ask the young residents to say it was all right. Samira asks why nobody told them the trip was uncertain. Another resident says she is glad to have her new clothes. Alex hears both. Lea has contacted the police, and Alex cannot promise the children a particular outcome.\n\n**Talk together:** What makes an apology or explanation useful to the person hearing it?\n\nUse **Back** to reconsider your latest choice.",
+      "text": "Alex tells the teenagers she waited to protect the trip. Samira asks why she was not told the truth sooner. Another teenager says the winter clothes have already made a difference. They now know why Alex waited, but the trip is still on hold.\n\n**Talk together:** Did the children deserve to know Alex kept the truth from them for their sake, even though knowing did not bring the money back?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -457,7 +457,7 @@
     {
       "id": "robin-hood-slut-lytte",
       "name": "Room for their questions",
-      "text": "Lea explains where the money came from and why plans are on hold. Alex listens as the young residents ask about clothing, food and the trip. The conversation centres on their daily lives. Alex’s earlier silence is not explained at the meeting; Lea knows about it, and it will be part of Alex’s police account. Making room for others has also left them without the full story of her role.\n\n**Talk together:** Which information do the young residents need now, and what can wait?\n\nUse **Back** to reconsider your latest choice.",
+      "text": "Lea explains where the money came from and why the trip is on hold. Alex listens while the teenagers ask whether they will still get their winter clothes. They have room for their questions but go home without knowing Alex initially kept quiet.\n\n**Talk together:** Did Alex spare the teenagers by not mentioning her role in the meeting, or repeat the choice to keep part of the story about the money from them?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -470,7 +470,7 @@
     {
       "id": "robin-hood-slut-med",
       "name": "Wishes, not responsibility for the bill",
-      "text": "The young residents are invited to prioritise activities while Lea keeps responsibility for the finances with the adults. Samira chooses the trip; others want better everyday dinners. Some do not want to help choose what to lose at all. Their different wishes become visible, and the adults still have to decide. Having a voice does not mean everyone gets what they want.\n\n**Talk together:** How can you distinguish a real voice from a responsibility you did not ask for?\n\nUse **Back** to reconsider your latest choice.",
+      "text": "The teenagers are asked what they most want to keep. Samira chooses the trip and others choose the food. One says she does not want to help choose what to cut. Lea lets her leave and puts off the adults’ decision until the next day.\n\n**Talk together:** When the children lose something because the stolen money cannot be used, is it fairer to let them have a say or keep them out of the difficult choice?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -483,7 +483,7 @@
     {
       "id": "robin-hood-slut-plan",
       "name": "A plan to respond to",
-      "text": "The adults present a plan that protects meals and postpones the trip. The young residents can ask questions and suggest changes. Samira says the adults have missed why this particular trip mattered. The plan offers some everyday stability, but its first priorities were set without the young people. Lea now has to decide how much can really be changed.\n\n**Talk together:** How open must a proposal be before it makes sense to ask others to respond?\n\nUse **Back** to reconsider your latest choice.",
+      "text": "The adults present a plan: keep the meals and put off the trip. The teenagers now know what is happening next week. Samira explains why the trip mattered to her, but some of the food has already been ordered.\n\n**Talk together:** Was it fair for the adults to choose what to protect when the robbery money was taken out of the plan?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -496,7 +496,7 @@
     {
       "id": "robin-hood-slut-samarbejde",
       "name": "Disagreeing and staying",
-      "text": "Alex and Lea discuss the day Alex refused to wait. Alex stands by speaking to the police and acknowledges that Lea faced consequences she was not prepared for. Lea stands by needing time, but does not demand Alex’s silence next time. They agree to give each other clearer notice. Someone else runs the reading evening; the disagreement remains, but their working relationship now has an agreement.\n\n**Talk together:** Which parts of a choice can you regret without believing the choice itself was wrong?\n\nUse **Back** to reconsider your latest choice.",
+      "text": "Alex and Lea agree to alert each other before making another decision that changes plans at Lindely. Alex stands by her statement to the police. Another volunteer runs reading night as promised.\n\n**Talk together:** Could Alex tell the truth about the money while doing more for the people at Lindely who had to deal with the consequences?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -509,7 +509,7 @@
     {
       "id": "robin-hood-slut-hverdag",
       "name": "Opening the book",
-      "text": "Alex runs the reading evening as promised. For a while, the questions concern people in a book. The children have a familiar activity during an unsettled week. Lea and Alex work alongside each other without resolving their disagreement. They have set aside time to talk later. Ordinary help has value, but cannot by itself explain or repair what happened between the adults.\n\n**Talk together:** When is postponing a difficult conversation to do something else important a responsible choice?\n\nUse **Back** to reconsider your latest choice.",
+      "text": "Alex runs reading night, giving the teenagers something familiar even though the trip is on hold. Lea and Alex agree to talk the next day. Until then they keep working without settling how to handle their disagreement.\n\n**Talk together:** Was reading night the best help for the teenagers right now, or should Alex first have repaired her working relationship with Lea after revealing where the money came from?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -522,7 +522,7 @@
     {
       "id": "robin-hood-slut-graense",
       "name": "A chance with an end",
-      "text": "Alex gives her account and explains that Jonas asked for time. He says she should have believed in him more. She does not know whether another day would have changed his decision. The police now have her information, and Lindely must address the origin of the money. Alex gave Jonas an opportunity to act for himself, but did not let his wishes set the boundary again.\n\n**Talk together:** Was the deadline a promise to Jonas, to others or to Alex herself?\n\nUse **Back** to reconsider your latest choice.",
+      "text": "Alex tells the police what she knows and says Jonas asked for extra time. Jonas is angry. Lea learns where the money came from and sets the rest aside. The teenagers can no longer count on going on the trip.\n\n**Talk together:** When the deadline passed, whose interests mattered most for Alex to consider: Jonas’s, Lindely’s, or the people hurt by the robbery?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -535,7 +535,7 @@
     {
       "id": "robin-hood-slut-mere",
       "name": "One more day",
-      "text": "Alex gives Jonas one more day. He does not turn himself in that day. The next day Alex does what she said she would: she tells the police what she saw and what Jonas said about the money. In the extra time, Lindely spends more of it without knowing where it came from.\n\n**Talk together:** Was it worth giving Jonas another chance, even though he did not take it?\n\nUse **Back** to reconsider your latest choice.",
+      "text": "Alex gives Jonas another day, but he still does not turn himself in. She goes to the police herself the next day as agreed. In the meantime Lea has ordered more things with the donation without knowing where it came from.\n\n**Talk together:** Was it fair to give Jonas another chance when both the police and Lea paid a price for waiting to see if he would turn himself in?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -548,7 +548,7 @@
     {
       "id": "robin-hood-slut-hensigt",
       "name": "His words in her account",
-      "text": "Alex reports Jonas’s reasoning and clearly separates his words from what she knows herself. His wish to help becomes part of the account alongside the robbery and the harm. That does not give Alex control over how his action is judged. Mette may still experience the attention to intention as softening the act, even though Alex has not called it right.\n\n**Talk together:** Can you make room for a reason without endorsing it?\n\nUse **Back** to reconsider your latest choice.",
+      "text": "Alex tells the police that Jonas himself said he wanted to help the children. The police record it as Jonas’s explanation and keep it separate from what Alex saw in the bank. Mette is still off work.\n\n**Talk together:** Should the gift helping the children change how we see the robbery, even though it does not change what happened to Mette?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -561,7 +561,7 @@
     {
       "id": "robin-hood-slut-vidne",
       "name": "The boundary of what she knows",
-      "text": "Alex stays with what she witnessed and what she knows about the donation. Jonas must explain his motives himself. Alex avoids guessing about his inner life, but his reasoning is not carried by her voice. The children’s needs and Mette’s experience remain regardless of the wording. A limited account can be accurate without containing everything that matters morally.\n\n**Talk together:** When is it reasonable to limit your responsibility for bringing out the whole story?\n\nUse **Back** to reconsider your latest choice.",
+      "text": "Alex sticks to what she saw in the bank and what she knows about the money. The police get her account of the robbery and donation, but not her retelling of Jonas’s motive. Jonas must explain why he did it himself.\n\n**Talk together:** Is it fairest to Mette and the children if Alex sticks to the facts, or should his good intention also be part of the account of the robbery?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],

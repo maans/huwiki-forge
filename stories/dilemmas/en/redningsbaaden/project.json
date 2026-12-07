@@ -14,7 +14,7 @@
     {
       "id": "redningsbaaden-start",
       "name": "Who Stays in the Boat?",
-      "text": "In this fictional story, Liv is one of 30 adults in a lifeboat with room for seven. If everyone stays aboard, the boat sinks and everyone dies. At most seven can stay. Together they must be able to row to shore, or they will not reach safety. Those who do not stay will not survive. In this story, no help can arrive in time. This is a thought experiment, not sea rescue guidance.\n\nLiv can row. Asta beside her is too exhausted to row. ‘I’m still here,’ says Asta when someone talks about her as a place they could free up. No one has been chosen to decide. The others ask Liv what she would suggest.\n\n**Talk together:** Who could have the right to make a decision that determines other people’s lives?",
+      "text": "Thirty people are in a lifeboat with room for at most seven. If everyone stays aboard, the boat sinks and everyone dies. Those who get a place must be able to row to shore together or they will not survive either. No help will arrive in time. This is a fictional story, not sea rescue advice.\n\nLiv can row. Asta beside her is too exhausted to help. With no leader, the others ask Liv what she thinks the group should do.\n\n**Talk together:** Should the group try to save some people by excluding others? If so, what should decide who gets a chance?",
       "tags": [],
       "x": 0,
       "y": 0,
@@ -23,21 +23,21 @@
       "choices": [
         {
           "id": "redningsbaaden-start-valg-1",
-          "label": "We refuse to choose people to leave the boat",
+          "label": "We refuse to exclude anyone",
           "target": "redningsbaaden-afvise",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-start-valg-2",
-          "label": "We propose drawing lots for the places among all 30",
+          "label": "We propose drawing lots among everyone",
           "target": "redningsbaaden-lod",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-start-valg-3",
-          "label": "We propose choosing people who can row the boat to shore together",
+          "label": "We give priority to those who can row the boat to shore together",
           "target": "redningsbaaden-evne",
           "condition": null,
           "effects": []
@@ -54,7 +54,7 @@
     {
       "id": "redningsbaaden-afvise",
       "name": "A boundary on action",
-      "text": "Liv says no one has the right to sacrifice others to survive themselves. Asta nods. Another person says, ‘But if everyone dies, we could have saved someone and chose not to.’ Now they ask Liv whether she will stick to her refusal or help find a way to choose.\n\n**Talk together:** Is there a difference between causing a loss and refusing an action that could limit it?",
+      "text": "When Liv refuses to exclude anyone, there are still thirty people aboard. Asta nods. Another person says, ‘If we all stay, we’ll lose the people who could have survived, too.’ Liv can stand by her refusal or agree to look for a rule.\n\n**Talk together:** Is it more important not to sacrifice anyone against their will, or to try to save those the group can?",
       "tags": [],
       "x": -1800,
       "y": 300,
@@ -70,7 +70,7 @@
         },
         {
           "id": "redningsbaaden-afvise-valg-2",
-          "label": "We agree to choose if the group can give a good reason",
+          "label": "We agree to find a rule for who can stay",
           "target": "redningsbaaden-aendre",
           "condition": null,
           "effects": []
@@ -80,7 +80,7 @@
     {
       "id": "redningsbaaden-graense",
       "name": "A further choice: maintain the boundary and acknowledge that everyone will then die.",
-      "text": "Liv will not support the selection. But the others disagree. Should she try to persuade everyone to stay aboard, or should she only refuse to take part in the decision herself?\n\n**Talk together:** What is the difference between a personal boundary and a rule demanded of everyone?",
+      "text": "Liv’s refusal means the group cannot count on her to help choose. Some still want to pick seven without her. She can try to persuade everyone to stay aboard, or let the others make their decision without her.\n\n**Talk together:** Should Liv try to stop a selection she believes is wrong, or only refuse to take part herself, knowing others can still go ahead?",
       "tags": [],
       "x": -2100,
       "y": 600,
@@ -106,7 +106,7 @@
     {
       "id": "redningsbaaden-graense-slut-1",
       "name": "After the choice: argue that the whole group should refuse selection",
-      "text": "After a difficult discussion the group follows Liv’s proposal. Everyone remains and, under the premise, everyone will die. Some support the boundary; others still believe some lives could have been saved. A shared decision has not created shared conviction.\n\n**Talk together:** Who got a chance to survive, and who paid the price for the choice? Use Back to compare the other choice.",
+      "text": "The group follows Liv’s proposal and no one is forced to give up a place. The boat sinks with everyone aboard, and no one survives.\n\n**Talk together:** At the start, some people might have survived if others were excluded. Was it worth that cost to avoid sacrificing people against their will?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -119,7 +119,7 @@
     {
       "id": "redningsbaaden-graense-slut-2",
       "name": "After the choice: refuse to participate ourselves but leave the others to make their choice",
-      "text": "The others choose seven rowers without Liv’s help. Liv takes herself out of the running for a place. Asta is excluded even though she did not agree to it. Seven can go on, but Liv’s refusal did not stop others from being excluded against their will.\n\n**Talk together:** Who got a chance to survive, and who paid the price for the choice? Use Back to compare the other choice.",
+      "text": "The others choose seven rowers without Liv’s help. Liv does not claim a place. Asta loses hers against her will. The seven rowers reach shore; Liv, Asta and the others do not survive.\n\n**Talk together:** Liv refused from the start to exclude others. Does it change her responsibility that seven survived because of a decision she left to other people?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -132,7 +132,7 @@
     {
       "id": "redningsbaaden-aendre",
       "name": "A further choice: accept that some should be saved but demand reasons for the selection.",
-      "text": "Liv changes her position. She now wants to limit the loss but does not believe that gives the strongest a right to rule. Others propose either allocating places by rowing ability or giving everyone an equal chance through a draw.\n\n**Talk together:** What follows from wanting to save some people, and what does not follow automatically?",
+      "text": "Once Liv agrees to look for a rule, the group has two proposals. It can pick rowers and form a crew that can reach shore. Or it can draw lots among everyone, giving Asta a chance even though those drawn may not be able to row far enough.\n\n**Talk together:** Should the ability to get the boat to shore decide who gets a place, or should people who cannot row have the same chance as everyone else?",
       "tags": [],
       "x": -1500,
       "y": 600,
@@ -141,14 +141,14 @@
       "choices": [
         {
           "id": "redningsbaaden-aendre-valg-1",
-          "label": "We support rowing ability as a criterion for making rescue possible.",
+          "label": "We pick seven who can row the boat to shore together",
           "target": "redningsbaaden-aendre-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-aendre-valg-2",
-          "label": "We support an equal draw and accept uncertainty about rowing ability.",
+          "label": "We draw lots among everyone, even if the group drawn may not be able to reach shore",
           "target": "redningsbaaden-aendre-slut-2",
           "condition": null,
           "effects": []
@@ -158,7 +158,7 @@
     {
       "id": "redningsbaaden-aendre-slut-1",
       "name": "After the choice: support rowing ability as a criterion for making rescue possible",
-      "text": "Seven capable of keeping the boat moving are selected. Liv is among them; Asta is not. The criterion connects to survival within the story’s setting, but Liv also benefits personally. That makes the reasoning more important to examine, not automatically true or false.\n\n**Talk together:** Who got a chance to survive, and who paid the price for the choice? Use Back to compare the other choice.",
+      "text": "The group chooses seven who can row to shore together, and they reach safety. Liv is one of them. Asta gets no place and does not survive.\n\n**Talk together:** Liv originally wanted to avoid excluding anyone. Do the seven lives saved change what you think about Asta not getting a chance?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -171,7 +171,7 @@
     {
       "id": "redningsbaaden-aendre-slut-2",
       "name": "After the choice: support an equal draw and accept uncertainty about rowing ability",
-      "text": "Seven names are drawn, but Liv is not one of them. The group finds that the seven cannot row the boat to shore together. The draw gave everyone the same chance of a place, but it did not give them a crew that could reach safety.\n\n**Talk together:** Who got a chance to survive, and who paid the price for the choice? Use Back to compare the other choice.",
+      "text": "Everyone gets the same chance in the draw. Liv is not picked. The seven names drawn do not form a crew that can reach shore, and no one survives.\n\n**Talk together:** If everyone could choose again just before the draw, would the risk of no one surviving justify excluding Asta from the start?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -184,7 +184,7 @@
     {
       "id": "redningsbaaden-lod",
       "name": "Equal chance, different outcome",
-      "text": "“Then we all count equally,” Liv says. An experienced rower asks what happens if the seven selected cannot keep the boat moving. Asta asks whether limiting the draw to rowers would already decide her fate.\n\nLiv must choose whether equality means equal access to the draw or equal chances among those meeting a requirement.\n\n**Talk together:** When is an eligibility requirement relevant, and when does it exclude someone unfairly?",
+      "text": "When Liv proposes a draw, Asta can hope for a place too. An experienced rower asks, ‘What if the seven names we draw can’t get us to shore?’ The group could restrict the draw to people who can row.\n\n**Talk together:** Should Asta have the same chance as everyone else, or is it fair to require that those who get places can help move the boat?",
       "tags": [],
       "x": -600,
       "y": 300,
@@ -193,14 +193,14 @@
       "choices": [
         {
           "id": "redningsbaaden-lod-valg-1",
-          "label": "We maintain equal participation for everyone.",
+          "label": "We draw lots among all thirty people",
           "target": "redningsbaaden-alle",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-lod-valg-2",
-          "label": "We limit the draw to people able to row.",
+          "label": "We draw lots only among those who can row",
           "target": "redningsbaaden-krav",
           "condition": null,
           "effects": []
@@ -210,7 +210,7 @@
     {
       "id": "redningsbaaden-alle",
       "name": "A further choice: maintain equal participation for everyone.",
-      "text": "Asta gets one of the places. Several of the seven are exhausted, and together they cannot row the boat to shore. A rower without a place now suggests changing the result. Asta asks, ‘Did I ever really have a place if you can just take it away now?’\n\n**Talk together:** May you change a procedure after seeing whom it benefits?",
+      "text": "Asta gets a place in the draw open to everyone. But several of the seven are exhausted, and together they cannot row to shore. A rower without a place proposes changing the result. Asta says, ‘You gave me a chance. Are you going to take it away because I won?’\n\n**Talk together:** Should the group keep the agreement Asta relied on, or change it so the seven aboard can survive?",
       "tags": [],
       "x": -900,
       "y": 600,
@@ -226,7 +226,7 @@
         },
         {
           "id": "redningsbaaden-alle-valg-2",
-          "label": "We replace some of those drawn so the seven can row to shore",
+          "label": "We change the result so there are enough rowers aboard",
           "target": "redningsbaaden-alle-slut-2",
           "condition": null,
           "effects": []
@@ -236,7 +236,7 @@
     {
       "id": "redningsbaaden-alle-slut-1",
       "name": "After the choice: maintain the result and the risk accepted before the draw",
-      "text": "Asta keeps her place. The group keeps its promise to respect the draw. But the seven cannot get the boat to shore, and in this story they do not reach safety.\n\n**Talk together:** Who got a chance to survive, and who paid the price for the choice? Use Back to compare the other choice.",
+      "text": "Asta keeps the place she won. The group keeps its agreement, but the seven do not reach shore. No one survives.\n\n**Talk together:** Was it still fair to give everyone the same chance once the group could see that the result could not save anyone?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -249,7 +249,7 @@
     {
       "id": "redningsbaaden-alle-slut-2",
       "name": "After the choice: propose setting the result aside and prioritising rowing ability",
-      "text": "The group gives some places to other rowers, and Asta loses hers. The seven can now row to shore. Asta had a chance in the draw, but lost the place she actually won.\n\n**Talk together:** Who got a chance to survive, and who paid the price for the choice? Use Back to compare the other choice.",
+      "text": "The group replaces Asta and some of the others selected with rowers. Seven reach shore. Asta does not survive, even though she won her place under the agreed rule.\n\n**Talk together:** Did the draw give Asta a real chance in the first place if the group could change the result whenever it did not suit them?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -262,7 +262,7 @@
     {
       "id": "redningsbaaden-krav",
       "name": "A further choice: limit the draw to people able to row.",
-      "text": "Asta is excluded before the draw. “You did not draw my name,” she says. “You ruled me out.” Liv acknowledges the difference. Among the rowers Liv is selected, while someone she knows well receives no place.\n\n**Talk together:** What happens to a principle when it harms someone we care about?",
+      "text": "Asta cannot enter the draw because she cannot row. Liv’s name is drawn, but someone she knows well does not get a place. That person can row just as well as Liv. The boat will still have enough rowers if Liv gives up her place.\n\n**Talk together:** Should Liv respect the group’s rule, or can she give her own place to someone she cares about if it leaves the crew just as strong?",
       "tags": [],
       "x": -300,
       "y": 600,
@@ -271,14 +271,14 @@
       "choices": [
         {
           "id": "redningsbaaden-krav-valg-1",
-          "label": "We maintain the result even for the person Liv knows.",
+          "label": "We keep Liv’s place as agreed in the draw",
           "target": "redningsbaaden-krav-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-krav-valg-2",
-          "label": "We give Liv’s place to the acquaintance, who can also row.",
+          "label": "We give Liv’s place to the person she knows, who can also row",
           "target": "redningsbaaden-krav-slut-2",
           "condition": null,
           "effects": []
@@ -288,7 +288,7 @@
     {
       "id": "redningsbaaden-krav-slut-1",
       "name": "After the choice: maintain the result even for the person Liv knows",
-      "text": "Liv keeps her place without demanding an exception for her acquaintance. The rule among rowers is applied equally. Asta and the other excluded passengers never had that chance, however. Equality within a group does not by itself answer who could join it.\n\n**Talk together:** Who got a chance to survive, and who paid the price for the choice? Use Back to compare the other choice.",
+      "text": "Liv keeps her place, and the seven rowers picked reach shore. The person she knows does not survive. Neither does Asta: she was never allowed into the draw.\n\n**Talk together:** The group followed the same rule for all the rowers. Did that make the selection fair to Asta, who was not allowed to take part?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -301,7 +301,7 @@
     {
       "id": "redningsbaaden-krav-slut-2",
       "name": "After the choice: give Liv’s place to the acquaintance, who can also row",
-      "text": "Liv gives up her place and the acquaintance takes it. Rowing ability is retained, but a personal relationship matters after a process intended to be impartial. The class must examine the difference between giving away your own place and claiming someone else’s.\n\n**Talk together:** Who got a chance to survive, and who paid the price for the choice? Use Back to compare the other choice.",
+      "text": "Liv gives her place to the person she knows. That person reaches shore with the other six rowers, while Liv does not survive. Other capable rowers whose names were not drawn do not get another chance.\n\n**Talk together:** Once a place has been given out, who should control it: Liv, who won it, or the group, which drew lots for it?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -314,7 +314,7 @@
     {
       "id": "redningsbaaden-evne",
       "name": "Ability is not worth",
-      "text": "Liv proposes choosing people who can keep the boat moving. Asta asks who may judge that. “I am exhausted. I am not less of a person,” she says.\n\nMore than seven people can row. Even if rowing ability is accepted as relevant, it does not alone identify which seven should have places. Liv can insist that assessments must be explained or delegate them to an experienced rower.\n\n**Talk together:** What authority does expertise give when the decision also concerns fairness?",
+      "text": "When Liv proposes giving rowers priority, at least eight people are able to help. So the rule alone does not say which seven get places. An experienced rower offers to make a list, but others want a chance to challenge it first.\n\n**Talk together:** Should the group trust an experienced rower to decide quickly, or let everyone affected raise concerns before the list is final?",
       "tags": [],
       "x": 600,
       "y": 300,
@@ -323,14 +323,14 @@
       "choices": [
         {
           "id": "redningsbaaden-evne-valg-1",
-          "label": "We require an open explanation that affected people can respond to.",
+          "label": "We ask the rower to explain the list and hear objections first",
           "target": "redningsbaaden-aaben",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-evne-valg-2",
-          "label": "We let an experienced rower name the seven and require an explanation afterwards.",
+          "label": "We let the rower pick seven and explain afterwards",
           "target": "redningsbaaden-delegere",
           "condition": null,
           "effects": []
@@ -340,7 +340,7 @@
     {
       "id": "redningsbaaden-aaben",
       "name": "A further choice: require an open explanation that affected people can respond to.",
-      "text": "The assessment is explained aloud. A passenger points out that the experienced rower counted a friend as essential although several people have the same ability. The group can correct the list or reject the entire assessment as untrustworthy.\n\n**Talk together:** When can an error be corrected within a process, and when does it undermine the process?",
+      "text": "When the rower explains the list, a passenger objects: the rower has given a friend a guaranteed place, even though others can row just as well. Several people lose trust in the list.\n\n**Talk together:** Should the group remove the unfair advantage and keep the rowing requirement, or drop it and give Asta a chance even if the lucky seven may not reach shore?",
       "tags": [],
       "x": 300,
       "y": 600,
@@ -349,14 +349,14 @@
       "choices": [
         {
           "id": "redningsbaaden-aaben-valg-1",
-          "label": "We correct the assessment and draw lots among equally capable people.",
+          "label": "We remove the friend’s guaranteed place and draw lots among equally capable rowers",
           "target": "redningsbaaden-aaben-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-aaben-valg-2",
-          "label": "We reject the assessment and support a draw among everyone.",
+          "label": "We drop the list and draw lots among everyone",
           "target": "redningsbaaden-aaben-slut-2",
           "condition": null,
           "effects": []
@@ -366,7 +366,7 @@
     {
       "id": "redningsbaaden-aaben-slut-1",
       "name": "After the choice: correct the assessment and draw lots among equally capable people",
-      "text": "The friend loses a guaranteed advantage and seven capable people are selected under corrected rules. The objection has changed the result. The weakest rowers are still excluded. A more impartial application does not necessarily settle the question of the criterion itself.\n\n**Talk together:** Who got a chance to survive, and who paid the price for the choice? Use Back to compare the other choice.",
+      "text": "The friend loses the guaranteed place and enters on the same terms as the other equally capable rowers. Seven rowers drawn reach shore. Asta cannot enter the draw and does not survive.\n\n**Talk together:** The group removed the advantage given to the rower’s friend. Is it also fair to exclude Asta from the start to make rescue more likely?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -379,7 +379,7 @@
     {
       "id": "redningsbaaden-aaben-slut-2",
       "name": "After the choice: reject the assessment and support a draw among everyone",
-      "text": "The group drops the rower’s list and holds a draw open to all. Asta gets a place. In this draw, enough of the seven can keep rowing for the boat to go on. A good result this time does not mean the same rule will always work.\n\n**Talk together:** Who got a chance to survive, and who paid the price for the choice? Use Back to compare the other choice.",
+      "text": "Asta gets a place after the group drops the list and draws lots among everyone. This time the other six are strong enough together to row to shore. Seven survive, but a different draw could have produced a group unable to make it.\n\n**Talk together:** Was giving everyone the same chance the right first choice, or does it only sound right now that the draw turned out well?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -392,7 +392,7 @@
     {
       "id": "redningsbaaden-delegere",
       "name": "A further choice: let an experienced rower name the seven and require an explanation afterwards.",
-      "text": "The rower names seven, including Liv. Asta asks whether it is too late to object. The list can still be changed. Liv must decide whether delegating meant that others lost the right to be heard.\n\n**Talk together:** Can you delegate a decision without transferring all your responsibility?",
+      "text": "The rower picks seven, including Liv, without asking others first. Asta has no place and asks whether she can object. The list can still change if the group agrees to reconsider it.\n\n**Talk together:** Should people be allowed to challenge a decision about their lives, or should the group stand by its decision to let the rower settle it quickly?",
       "tags": [],
       "x": 900,
       "y": 600,
@@ -401,14 +401,14 @@
       "choices": [
         {
           "id": "redningsbaaden-delegere-valg-1",
-          "label": "We reopen the list to objections before the decision.",
+          "label": "We hear objections before the list becomes final",
           "target": "redningsbaaden-delegere-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-delegere-valg-2",
-          "label": "We maintain the delegation and accept responsibility for it ourselves.",
+          "label": "We stick to the list the group asked the rower to make",
           "target": "redningsbaaden-delegere-slut-2",
           "condition": null,
           "effects": []
@@ -418,7 +418,7 @@
     {
       "id": "redningsbaaden-delegere-slut-1",
       "name": "After the choice: reopen the list to objections before the decision",
-      "text": "The list is reviewed and another rower replaces one selected person after a reasoned objection. Liv remains on the list. Those affected have gained a voice but not a veto. Being heard makes a real difference without guaranteeing rescue.\n\n**Talk together:** Who got a chance to survive, and who paid the price for the choice? Use Back to compare the other choice.",
+      "text": "The group hears an objection and learns that someone was left off even though they can row just as well as someone picked. The person left out gets the place. Liv and six others reach shore. Asta was heard, but still gets no place and dies.\n\n**Talk together:** Once some people had to be excluded, was the right to be heard enough for Asta when rowing ability still decided her fate?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -431,7 +431,7 @@
     {
       "id": "redningsbaaden-delegere-slut-2",
       "name": "After the choice: maintain the delegation and accept responsibility for it ourselves",
-      "text": "The list stands. Liv does not claim the decision belonged only to the rower: she supported this way of choosing. Asta receives an explanation but no opportunity to change the outcome. Decisiveness and participation have been given different priorities.\n\n**Talk together:** Who got a chance to survive, and who paid the price for the choice? Use Back to compare the other choice.",
+      "text": "The list is not reopened. The seven chosen by the rower, including Liv, reach shore. Asta hears why she did not get a place, but gets no chance to challenge the decision. She does not survive.\n\n**Talk together:** Was it right from the start to give one person the power to decide who got a chance to survive if it made the decision faster?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -444,7 +444,7 @@
     {
       "id": "redningsbaaden-frivillig",
       "name": "An offer under pressure",
-      "text": "Asta offers to give up a place. Liv questions how freely she is choosing when others have already called her a burden. There are far too few volunteers to resolve the situation.\n\nAsking may give people agency. It may also make refusal difficult when everyone around them is waiting for a sacrifice.\n\n**Talk together:** What must a refusal be allowed to mean before agreement can be called voluntary?",
+      "text": "When Liv asks for volunteers, Asta offers. But someone has just told her that she takes up space if she cannot row. There are still far too few volunteers. Liv can make clear that Asta can take back her offer, or give up her own place.\n\n**Talk together:** Does Liv help most by making it easier for Asta to say no, or by taking a risk herself without asking others to follow?",
       "tags": [],
       "x": 1800,
       "y": 300,
@@ -453,14 +453,14 @@
       "choices": [
         {
           "id": "redningsbaaden-frivillig-valg-1",
-          "label": "We say Asta may withdraw her offer without blame.",
+          "label": "We tell Asta clearly that she can withdraw her offer",
           "target": "redningsbaaden-beskytte",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-frivillig-valg-2",
-          "label": "We let Liv offer her own place without requiring others to follow.",
+          "label": "We have Liv give up her place without expecting others to follow",
           "target": "redningsbaaden-egetoffer",
           "condition": null,
           "effects": []
@@ -470,7 +470,7 @@
     {
       "id": "redningsbaaden-beskytte",
       "name": "A further choice: say Asta may withdraw her offer without blame.",
-      "text": "Asta withdraws her offer. Some people become angry. Liv promised room for refusal, and now that promise is tested. There are still too few volunteers; the group must either choose another way or let everyone remain.\n\n**Talk together:** What does Liv owe Asta after encouraging her to refuse freely?",
+      "text": "Asta takes back her offer. A passenger objects, but Liv insists that saying yes must not make it too late to change your mind. There are still too many people aboard. The group can draw lots among everyone or refuse to exclude anyone at all.\n\n**Talk together:** Is it enough to let Asta say no to volunteering if she can still lose her place in a draw? Or should the group refuse to exclude anyone?",
       "tags": [],
       "x": 1500,
       "y": 600,
@@ -479,14 +479,14 @@
       "choices": [
         {
           "id": "redningsbaaden-beskytte-valg-1",
-          "label": "We defend Asta’s refusal and propose the same draw for everyone.",
+          "label": "We let Asta join a draw open to everyone",
           "target": "redningsbaaden-beskytte-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-beskytte-valg-2",
-          "label": "We reject compulsory selection and let everyone remain.",
+          "label": "We exclude no one and let everyone stay aboard",
           "target": "redningsbaaden-beskytte-slut-2",
           "condition": null,
           "effects": []
@@ -496,7 +496,7 @@
     {
       "id": "redningsbaaden-beskytte-slut-1",
       "name": "After the choice: defend Asta’s refusal and propose the same draw for everyone",
-      "text": "Asta takes part on the same terms as everyone else, but her name is not drawn. The seven who get places have enough strength to row on. The group respected Asta’s decision not to volunteer. It did not promise she could stay.\n\n**Talk together:** Who got a chance to survive, and who paid the price for the choice? Use Back to compare the other choice.",
+      "text": "Asta enters the draw like everyone else but does not get a place and does not survive. The people drawn reach shore. The group respected Asta’s decision not to volunteer but did not let her decide whether she could stay.\n\n**Talk together:** Did the group’s original idea of asking for volunteers solve anything for Asta when she was ultimately excluded without agreeing to it?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -509,7 +509,7 @@
     {
       "id": "redningsbaaden-beskytte-slut-2",
       "name": "After the choice: reject compulsory selection and let everyone remain",
-      "text": "The group follows the proposal not to select anyone against their will. With too few volunteers, everyone remains. Under the premise all will die. Nobody has been made an unwilling sacrifice, but those who might have been saved have not been saved either.\n\n**Talk together:** Who got a chance to survive, and who paid the price for the choice? Use Back to compare the other choice.",
+      "text": "No one is excluded against their will. There are not enough volunteers, so everyone stays aboard. The boat sinks and no one survives.\n\n**Talk together:** If only a freely given yes was acceptable, did the group make the right decision by letting everyone stay even though up to seven could have survived?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -522,7 +522,7 @@
     {
       "id": "redningsbaaden-egetoffer",
       "name": "A further choice: let Liv offer her own place without requiring others to follow.",
-      "text": "Liv gives up her own place. Her offer does not persuade enough others to do the same. She cannot end everyone’s dilemma by sacrificing herself. The others still ask which principle she believes should apply to the rest.\n\n**Talk together:** Does a personal sacrifice give you a greater right to decide what others should do?",
+      "text": "Liv gives up her own chance at a place, but there are still not enough volunteers. The others ask who she now thinks should get the seven places. She can back a specific rule or leave the decision to them.\n\n**Talk together:** Should Liv help choose because she is accepting some of the cost herself, or keep her personal choice separate from the decision about others?",
       "tags": [],
       "x": 2100,
       "y": 600,
@@ -531,14 +531,14 @@
       "choices": [
         {
           "id": "redningsbaaden-egetoffer-valg-1",
-          "label": "We support choosing rowers for the seven places",
+          "label": "We support choosing seven who can row together",
           "target": "redningsbaaden-egetoffer-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-egetoffer-valg-2",
-          "label": "We let the others choose the method without Liv",
+          "label": "We stick to Liv’s own decision and let the others choose the method",
           "target": "redningsbaaden-egetoffer-slut-2",
           "condition": null,
           "effects": []
@@ -548,7 +548,7 @@
     {
       "id": "redningsbaaden-egetoffer-slut-1",
       "name": "After the choice: support rowing ability for the remaining places without using Liv’s sacrifice as an argument",
-      "text": "Seven rowers are selected without Liv. Her own sacrifice means she does not benefit from the criterion. Yet it still does not answer the objections of those excluded. A supporter paying a personal price does not by itself make a principle just.\n\n**Talk together:** Who got a chance to survive, and who paid the price for the choice? Use Back to compare the other choice.",
+      "text": "The group follows Liv’s proposal. Seven rowers reach shore without her. Neither she nor Asta survives. Liv gave up her place by choice; Asta was excluded without agreeing to it.\n\n**Talk together:** Does Liv’s decision to give up her own place make it more reasonable for her to support excluding people like Asta who never agreed?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -561,7 +561,7 @@
     {
       "id": "redningsbaaden-egetoffer-slut-2",
       "name": "After the choice: let the others choose the procedure and maintain only Liv’s own sacrifice",
-      "text": "The others choose a restricted draw among rowers. Liv has not demanded a decisive voice in return for her offer. Nor has she secured Asta a chance. Giving up your own advantage and protecting someone else’s rights are different actions.\n\n**Talk together:** Who got a chance to survive, and who paid the price for the choice? Use Back to compare the other choice.",
+      "text": "The others draw lots among the rowers without Liv. Seven reach shore. Liv does not survive. Neither does Asta: she never got into the draw.\n\n**Talk together:** When Liv decided to give up her own place, she could still have argued for Asta to have a chance. Was it her responsibility to do that?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
