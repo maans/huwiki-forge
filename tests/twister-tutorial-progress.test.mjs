@@ -46,7 +46,7 @@ test('Danish and English Twister steps keep one live current, completed and upco
      const button=buttons[i];
      const expected=i<step?'tt-step-complete':i===step?'tt-step-current':'tt-step-upcoming';
      assert.ok(hasClass(button,expected),language+' step '+step+' button '+i+' has '+expected);
-     assert.equal(button.getAttribute('aria-current'),i===step?'step':null,'current step is accessible');
+     assert.equal(button.getAttribute('aria-current')||null,i===step?'step':null,'current step is accessible');
     }
    }
   }
