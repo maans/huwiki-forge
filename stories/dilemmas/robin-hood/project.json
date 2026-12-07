@@ -14,7 +14,7 @@
     {
       "id": "robin-hood-start",
       "name": "En gave med en historie",
-      "text": "I bestemmer, hvad Alex gør. Hun er frivillig på Lindely, et hjem for børn og unge. For to dage siden så hun et bankrøveri og genkendte Jonas fra kvarteret. Politiet kender endnu ikke hans navn. Mette, der var på arbejde i banken, er stadig sygemeldt efter røveriet.\n\nLindely har lige fået 300.000 kr. af Jonas. Da Alex spørger ham om pengene, fortæller han hende, at hele beløbet kommer fra røveriet. Lederen, Lea, ved ikke, hvor pengene kommer fra. Lindely har allerede bestilt vintertøj og bedre mad for en del af pengene. Resten skal blandt andet gå til en fælles tur.\n\nHvis Alex fortæller, hvad hun ved, kan Lindely miste pengene. Hvis hun tier, mangler politiet hendes vidneudsagn.\n\n**Tal sammen:** Hvem kan vinde eller miste noget ved jeres valg?",
+      "text": "I bestemmer, hvad Alex gør. Hun er frivillig på Lindely, et hjem for børn og unge. For to dage siden genkendte hun naboen Jonas under et bankrøveri. Mette, der var på arbejde i banken, er sygemeldt efter røveriet. Politiet kender endnu ikke Jonas’ navn.\n\nLindely har lige fået 300.000 kr. af Jonas. Han fortæller Alex, at pengene er fra røveriet. Lindely har bestilt vintertøj og bedre mad for nogle af pengene. Resten skal blandt andet gå til en tur. Lederen Lea ved ikke, hvor pengene kommer fra.\n\n**Tal sammen:** Hvilket hensyn vejer tungest nu: politiet og Mette mangler Alex’ forklaring, mens Lindely kan miste pengene, hvis hun fortæller, hvad hun ved?",
       "tags": [],
       "x": 0,
       "y": 0,
@@ -23,28 +23,28 @@
       "choices": [
         {
           "id": "robin-hood-start-valg-1",
-          "label": "Vi fortæller politiet, hvad Alex så og ved",
+          "label": "Vi fortæller politiet, hvad Alex så og ved.",
           "target": "robin-hood-melde",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-start-valg-2",
-          "label": "Vi venter med at fortælle for at beskytte støtten",
+          "label": "Vi tier foreløbig for at beskytte støtten til Lindely.",
           "target": "robin-hood-tie",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-start-valg-3",
-          "label": "Vi fortæller først Lea, hvor pengene kommer fra",
+          "label": "Vi fortæller først Lea, hvor pengene kommer fra.",
           "target": "robin-hood-leder",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-start-valg-4",
-          "label": "Vi beder først Jonas om selv at melde sig",
+          "label": "Vi beder først Jonas om selv at melde sig.",
           "target": "robin-hood-jonas",
           "condition": null,
           "effects": []
@@ -54,7 +54,7 @@
     {
       "id": "robin-hood-melde",
       "name": "To slags tab",
-      "text": "Alex fortæller politiet, at hun så Jonas i banken, og hvad han sagde om pengene. Lea sætter resten af gaven til side, mens sagen undersøges. Turen bliver sat på pause. »Nu skal jeg forklare børnene, hvorfor de måske ikke kommer af sted,« siger Lea.\n\nAlex vil gerne hjælpe. Hun har kun tid til én ekstra opgave denne uge. Hun kan finde nogen, der kan hjælpe Lindely med at skaffe nye penge, eller tilbyde Mette en samtale. Mette bestemmer selv, om hun vil tale.\n\n**Tal sammen:** Hvilken følge af røveriet vil I helst hjælpe med nu? Hvem bliver nødt til at vente?",
+      "text": "Politiet får Alex’ forklaring om Jonas og gaven. Da Lea hører om pengene, sætter hun resten til side. Lindely må vente med turen.\n\nAlex har kun tid til én ekstra opgave denne uge. Hun kan hjælpe Lea med at finde nye bidrag eller spørge Mette, om hun vil tale om røveriet.\n\n**Tal sammen:** Skal Alex bruge sin tid på de børn, der nu kan miste turen, eller på Mette, som stadig mærker følgerne af røveriet?",
       "tags": [],
       "x": -525,
       "y": 300,
@@ -63,14 +63,14 @@
       "choices": [
         {
           "id": "robin-hood-melde-valg-1",
-          "label": "Vi hjælper Lindely med at starte en indsamling",
+          "label": "Vi hjælper Lindely med at starte en indsamling.",
           "target": "robin-hood-indsamling",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-melde-valg-2",
-          "label": "Vi spørger Mette, om hun har lyst til at tale",
+          "label": "Vi spørger Mette, om hun vil tale.",
           "target": "robin-hood-bank",
           "condition": null,
           "effects": []
@@ -80,7 +80,7 @@
     {
       "id": "robin-hood-tie",
       "name": "Den tur, de taler om",
-      "text": "Alex siger endnu ikke noget. Lindely fortsætter sine indkøb. Samira, en af de unge, spørger, om Alex vil med på turen. »Det bliver rart at komme et sted hen, hvor ingen kender vores historie,« siger hun.\n\nSamme dag fortæller lederen, at donationen snart bliver omtalt i et nyhedsbrev. Alex kan lade hverdagen fortsætte. Hun kan også bede om en pause, men så vil lederen spørge hvorfor. Ingen har bedt Alex om at bære hemmeligheden, og ingen ved, at hun gør det.\n\n**Tal sammen:** Er tavshed kun at undlade at handle, når andre træffer beslutninger uden den viden, I har?",
+      "text": "Alex siger ikke noget, så Lea fortsætter med at købe ind og planlægge turen. Samira, en af de unge, spørger Alex, om hun vil med. Lea vil skrive om gaven i næste nyhedsbrev.\n\n**Tal sammen:** Vil I lade Lea fortsætte med at bruge pengene uden at kende sandheden, eller fortælle hende den nu, så hun selv kan vælge, om hun vil stoppe?",
       "tags": [],
       "x": -175,
       "y": 300,
@@ -89,14 +89,14 @@
       "choices": [
         {
           "id": "robin-hood-tie-valg-1",
-          "label": "Vi lader planerne fortsætte og beholder vores viden.",
+          "label": "Vi tier og lader Lea fortsætte med planerne.",
           "target": "robin-hood-fortsat",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-tie-valg-2",
-          "label": "Vi beder om en pause og fortæller lederen hele grunden.",
+          "label": "Vi beder Lea stoppe og fortæller hende hvorfor.",
           "target": "robin-hood-pause",
           "condition": null,
           "effects": []
@@ -106,7 +106,7 @@
     {
       "id": "robin-hood-leder",
       "name": "Den, der skal tage imod",
-      "text": "Alex fortæller lederen, Lea, om røveriet og donationen. Lea lægger indkøbslisten fra sig. »Jeg kan ikke tage imod på børnenes vegne uden at vide, hvad vi tager imod,« siger hun. »Men de mister også noget, hvis vi stopper nu.«\n\nLea vil orientere bestyrelsen. Hun beder Alex vente til i morgen med sin politiforklaring, så de kan forberede en besked til børnene. Pengene kan stå urørt imens. Alex ved, at én dags ventetid også er endnu en dag uden hendes oplysninger i efterforskningen.\n\n**Tal sammen:** Hvornår giver en kort udsættelse andre indflydelse, og hvornår bliver den en måde at udskyde ansvar på?",
+      "text": "Lea stopper indkøbene, da Alex fortæller, hvor gaven kommer fra. Hun beder Alex vente til i morgen med at gå til politiet, så hun kan orientere medarbejderne og forberede en besked til de unge. Imens bliver pengene ikke brugt.\n\n**Tal sammen:** Vil I give Lea én dag til at forberede Lindely eller give politiet Alex’ forklaring i dag, så efterforskningen ikke skal vente?",
       "tags": [],
       "x": 175,
       "y": 300,
@@ -122,7 +122,7 @@
         },
         {
           "id": "robin-hood-leder-valg-2",
-          "label": "Vi giver forklaringen i dag og fortæller Lea det.",
+          "label": "Vi siger det til Lea og går til politiet i dag.",
           "target": "robin-hood-nu",
           "condition": null,
           "effects": []
@@ -132,7 +132,7 @@
     {
       "id": "robin-hood-jonas",
       "name": "Gavmildhedens grænse",
-      "text": "Alex beder Jonas om selv at gå til politiet. »Du har set, hvad pengene betyder for Lindely,« siger han. Da Alex nævner, at Mette stadig er sygemeldt, svarer han: »Det var ikke hende, jeg ville ramme.«\n\nJonas beder om frist til i morgen. Han vil overveje at melde sig, men lover det ikke. Alex ved, at Lindely fortsat kan bruge penge, Lea ikke ved er stjålet.\n\n**Tal sammen:** Hvem får noget ud af en dags ventetid? Hvem bærer risikoen, hvis Jonas ikke melder sig?",
+      "text": "Da Alex beder Jonas melde sig, beder han om frist til i morgen. Han siger, at han ville hjælpe børnene, ikke gøre Mette ondt. Han lover ikke at melde sig. Lea ved stadig ikke, hvor gaven kommer fra, og kan fortsat bruge af den.\n\n**Tal sammen:** Vil I give Jonas chancen for selv at tage ansvar, selv om politiet må vente, eller fortælle politiet nu og tage valget fra ham?",
       "tags": [],
       "x": 525,
       "y": 300,
@@ -141,14 +141,14 @@
       "choices": [
         {
           "id": "robin-hood-jonas-valg-1",
-          "label": "Vi giver Jonas til i morgen til selv at melde sig",
+          "label": "Vi giver Jonas til i morgen til selv at melde sig.",
           "target": "robin-hood-frist",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-jonas-valg-2",
-          "label": "Vi siger til Jonas, at Alex går til politiet nu",
+          "label": "Vi fortæller Jonas, at Alex går til politiet nu.",
           "target": "robin-hood-uden",
           "condition": null,
           "effects": []
@@ -158,7 +158,7 @@
     {
       "id": "robin-hood-indsamling",
       "name": "En historie, der kan samle penge",
-      "text": "En lokal forening vil hjælpe med en indsamling. Ingen kan love, hvor meget den vil give. Foreningen foreslår en artikel med billeder af børnene og deres tabte tur. Samira siger, at hun gerne vil på tur, men ikke vil være ansigt på en appel.\n\nLea vil kun bruge billeder med de nødvendige tilladelser. Alex skal foreslå, hvordan kampagnen skal fortælle om behovet. En mere personlig historie kan gøre behovet nærværende. En mindre personlig appel kan beskytte privatlivet, men få mindre opmærksomhed.\n\n**Tal sammen:** Hvem må fortælle en historie om andres behov, og hvad skal de berørte kunne sige nej til?",
+      "text": "En lokal forening siger ja til at hjælpe med at samle penge ind. Den foreslår en artikel med billeder og historier fra de unge. Samira siger, at hun gerne vil på tur, men ikke vil være med i artiklen. De andre har endnu ikke svaret.\n\n**Tal sammen:** Skal alle de unges privatliv skånes, også hvis appellen får mindre opmærksomhed, eller skal de, der gerne vil, selv have lov til at fortælle?",
       "tags": [],
       "x": -1225,
       "y": 600,
@@ -167,14 +167,14 @@
       "choices": [
         {
           "id": "robin-hood-indsamling-valg-1",
-          "label": "Vi foreslår en appel om behovet uden børnenes billeder og historier.",
+          "label": "Vi laver en appel uden billeder eller fortællinger om de unge.",
           "target": "robin-hood-slut-anonym",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-indsamling-valg-2",
-          "label": "Vi inviterer de unge, der ønsker det, til selv at forme appellen.",
+          "label": "Vi inviterer dem, der selv har lyst, til at forme appellen.",
           "target": "robin-hood-slut-stemmer",
           "condition": null,
           "effects": []
@@ -184,7 +184,7 @@
     {
       "id": "robin-hood-bank",
       "name": "En tak er ikke en afslutning",
-      "text": "Medarbejderen, Mette, takker ja til en samtale. »Når folk kalder ham Robin Hood, lyder det, som om jeg bare var en rekvisit,« siger hun. Alex fortæller ikke private detaljer om børnene. Hun lytter til, hvordan Mette stadig reagerer på lyden af en dør, der åbnes brat.\n\nMette vil gerne have Alex til at sige offentligt, at røveriet havde et menneskeligt offer. Alex kan stå frem med sit eget navn. Hun kan også støtte Mette i en privat henvendelse til banken, som endnu ikke har hørt hele hendes oplevelse.\n\n**Tal sammen:** Hvad kan offentlig anerkendelse give, som en privat samtale ikke giver — og omvendt?",
+      "text": "Mette siger ja til at tale med Alex. »Når folk kalder ham Robin Hood, lyder det, som om der ikke stod nogen foran ham i banken,« siger hun. Mette vil gerne have Alex til at sige offentligt, at røveriet gik ud over et menneske. Hun har også brug for, at hendes arbejdsplads hører, hvilken støtte hun har savnet.\n\n**Tal sammen:** Skal Alex fortælle offentligt, hvad hun selv så, selv om folk kan vende historien mod Lindely, eller hjælpe Mette med at tale privat med banken?",
       "tags": [],
       "x": -875,
       "y": 600,
@@ -193,14 +193,14 @@
       "choices": [
         {
           "id": "robin-hood-bank-valg-1",
-          "label": "Vi fortæller offentligt om vores egen oplevelse uden at udlevere børnene.",
+          "label": "Vi fortæller offentligt, hvad Alex så, uden at nævne private ting om de unge.",
           "target": "robin-hood-slut-offentlig",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-bank-valg-2",
-          "label": "Vi tilbyder at støtte Mette i en privat samtale med banken.",
+          "label": "Vi tilbyder at tage med Mette til en privat samtale i banken.",
           "target": "robin-hood-slut-privat",
           "condition": null,
           "effects": []
@@ -210,7 +210,7 @@
     {
       "id": "robin-hood-fortsat",
       "name": "En forkert mistanke",
-      "text": "Lindely skriver om gaven i sit nyhedsbrev, og de unge kommer på tur. En uge efter turen beder politiet flere vidner om at melde sig. En lokal avis skriver, at politiet er begyndt at undersøge, om en anden person var indblandet. Alex ved, at den person ikke er den røver, hun genkendte. Hun ved ikke, hvad politiet ellers har fundet ud af.\n\nHvis Alex fortæller, hvad hun så, kan hendes forklaring hjælpe politiet med at afklare mistanken. Lindely kan samtidig miste resten af pengene.\n\n**Tal sammen:** Ændrer det jeres valg, at en anden nu kan blive mistænkt?",
+      "text": "Lea skriver om gaven i sit nyhedsbrev, og de unge kommer på tur. Bagefter læser Alex, at politiet efterlyser flere vidner og undersøger en anden person. Det er ikke den person, Alex så i banken. Hun ved ikke, hvad politiet ellers har fundet.\n\n**Tal sammen:** Vil I fortælle nu for at hjælpe med at afklare mistanken, selv om Lindely kan miste resten af pengene, eller fortsat beskytte gaven ved at tie?",
       "tags": [],
       "x": -525,
       "y": 600,
@@ -219,14 +219,14 @@
       "choices": [
         {
           "id": "robin-hood-fortsat-valg-1",
-          "label": "Vi fortæller politiet, hvad Alex så, og hvorfor hun ventede",
+          "label": "Vi fortæller politiet, hvad Alex så, og hvorfor hun ventede.",
           "target": "robin-hood-slut-sent",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-fortsat-valg-2",
-          "label": "Vi bliver ved med at tie for at beskytte støtten",
+          "label": "Vi siger stadig ikke noget, så Lindely foreløbig kan beholde pengene.",
           "target": "robin-hood-slut-tavs",
           "condition": null,
           "effects": []
@@ -236,7 +236,7 @@
     {
       "id": "robin-hood-pause",
       "name": "Det, lederen nu ved",
-      "text": "Lea stopper de nye indkøb, da Alex fortæller sandheden. »Jeg ville gerne have haft mulighed for at vælge, før vi lovede børnene noget,« siger hun. Hun beslutter selv at kontakte politiet og bestyrelsen. Alex kan ikke længere alene bestemme, om pengenes oprindelse bliver kendt.\n\nLea beder Alex være med, når de unge får besked om pausen. Alex kan fortælle, at hun vidste det tidligere og ventede. Hun kan også lade Lea forklare situationen uden at gøre Alex’ egen rolle til samtalens centrum.\n\n**Tal sammen:** Hvornår hjælper en personlig forklaring de berørte, og hvornår beder den dem om at tage sig af den voksnes skyld?",
+      "text": "Lea stopper indkøbene, da Alex fortæller sandheden. Hun kontakter politiet og beder Alex komme med, når de unge får at vide, at turen er sat på pause. Lea ved, at Alex ventede med at fortælle det, men det gør de unge ikke.\n\n**Tal sammen:** Skal Alex fortælle dem, at hun ventede, så de kender hendes rolle, eller lade Lea forklare og give de unge mest mulig plads til deres egne spørgsmål?",
       "tags": [],
       "x": -175,
       "y": 600,
@@ -245,14 +245,14 @@
       "choices": [
         {
           "id": "robin-hood-pause-valg-1",
-          "label": "Vi fortæller kort om vores ventetid og tager imod spørgsmål.",
+          "label": "Vi fortæller kort, hvorfor Alex ventede, og svarer på spørgsmål.",
           "target": "robin-hood-slut-indroemme",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-pause-valg-2",
-          "label": "Vi lader Lea forklare og bruger mødet på at lytte.",
+          "label": "Vi lader Lea forklare, mens Alex lytter.",
           "target": "robin-hood-slut-lytte",
           "condition": null,
           "effects": []
@@ -262,7 +262,7 @@
     {
       "id": "robin-hood-sammen",
       "name": "En aftale med en grænse",
-      "text": "Næste morgen går Alex og Lea til politiet. Pengene har stået urørt siden samtalen, og begge forklarer, hvorfor de ventede. Den fælles forberedelse har givet Lea tid til at orientere medarbejderne, men Alex’ oplysninger er kommet en dag senere.\n\nBørnene skal nu have besked om, at planer er usikre. Lea foreslår at invitere de ældste med til at drøfte, hvad der kan undværes, hvis støtten forsvinder. En kollega mener, at de voksne bør bære det ansvar og præsentere en plan først.\n\n**Tal sammen:** Hvordan giver man børn indflydelse uden at gøre dem ansvarlige for de voksnes problem?",
+      "text": "Politiet får Alex’ forklaring næste morgen. Pengene har stået urørt, og Lea har kunnet orientere medarbejderne. Der er endnu ikke penge nok til både den planlagte tur og bedre mad i hverdagen.\n\n**Tal sammen:** Skal de unge være med til at vælge, hvad der er vigtigst, eller skal de voksne først lave en plan, så børnene ikke føler sig ansvarlige for det, der må skæres væk?",
       "tags": [],
       "x": 175,
       "y": 600,
@@ -271,14 +271,14 @@
       "choices": [
         {
           "id": "robin-hood-sammen-valg-1",
-          "label": "Vi inviterer de unge til at prioritere ønsker, mens de voksne beholder ansvaret.",
+          "label": "Vi spørger de unge, hvad de helst vil bevare, før de voksne beslutter.",
           "target": "robin-hood-slut-med",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-sammen-valg-2",
-          "label": "Vi foreslår, at de voksne fremlægger en plan, som de unge kan reagere på.",
+          "label": "Vi lader de voksne foreslå en plan, som de unge kan reagere på.",
           "target": "robin-hood-slut-plan",
           "condition": null,
           "effects": []
@@ -288,7 +288,7 @@
     {
       "id": "robin-hood-nu",
       "name": "At handle hver for sig",
-      "text": "Alex giver sin forklaring samme dag. Hun fortæller Lea det først, men venter ikke på bestyrelsesmødet. Lea må aflyse indkøb og svare medarbejderne, før hun har en samlet plan. »Du havde ret til at fortælle, hvad du så. Men jeg bad ikke om tavshed for altid,« siger hun.\n\nAlex mener stadig, at efterforskningen ikke burde vente. Hun vil fortsat være frivillig. Lea tilbyder en samtale om samarbejdet. Der er også brug for nogen til at holde den sædvanlige læseaften, så ikke alt denne uge handler om pengene.\n\n**Tal sammen:** Hvordan reparerer man et samarbejde uden nødvendigvis at trække sin beslutning tilbage?",
+      "text": "Politiet får Alex’ forklaring samme dag. Lea må sætte indkøbene på pause, før hun har talt med alle medarbejderne. Hun beder om en samtale med Alex om, hvordan de to skal arbejde sammen. Samme aften har Alex lovet at holde læseaften for de unge.\n\n**Tal sammen:** Vil I tale med Lea nu, så samarbejdet ikke går i stå, eller holde den aftale, de unge regner med, og tale med Lea senere?",
       "tags": [],
       "x": 525,
       "y": 600,
@@ -297,14 +297,14 @@
       "choices": [
         {
           "id": "robin-hood-nu-valg-1",
-          "label": "Vi prioriterer samtalen med Lea om samarbejdet.",
+          "label": "Vi taler med Lea nu og lader en anden holde læseaften.",
           "target": "robin-hood-slut-samarbejde",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-nu-valg-2",
-          "label": "Vi prioriterer læseaftenen og aftaler en senere samtale.",
+          "label": "Vi holder læseaften og aftaler en samtale med Lea senere.",
           "target": "robin-hood-slut-hverdag",
           "condition": null,
           "effects": []
@@ -314,7 +314,7 @@
     {
       "id": "robin-hood-frist",
       "name": "Da dagen kommer",
-      "text": "Næste dag har Jonas ikke meldt sig. Han siger, at han næsten gjorde det, men nu håber at skaffe andre penge først. Han har ingen konkret aftale om dem. »Du gav mig en chance. Giv mig en til,« siger han.\n\nAlex har ikke lovet ubegrænset tavshed. Alligevel mærker hun, at gårsdagens samtale har skabt et bånd mellem dem. At holde fast i en grænse kan gøre alvor af ansvaret. Mere tid kan give Jonas mulighed for selv at handle, men kræver, at andre fortsat venter på Alex’ viden.\n\n**Tal sammen:** Hvad skal der til, før mere tid er tillid frem for et håb, som andre bærer risikoen for?",
+      "text": "Fristen udløber, og Jonas har ikke meldt sig. Han beder om én dag mere, fordi han håber at finde andre penge til Lindely. Han har ikke en aftale om pengene. Lea ved stadig ikke, hvor den første gave kom fra.\n\n**Tal sammen:** Vil I holde fast i fristen, så politiet får forklaringen nu, eller give Jonas én chance mere, mens Lindely fortsat kan bruge af gaven?",
       "tags": [],
       "x": 875,
       "y": 600,
@@ -323,14 +323,14 @@
       "choices": [
         {
           "id": "robin-hood-frist-valg-1",
-          "label": "Vi holder fast i fristen og giver vores forklaring.",
+          "label": "Vi holder fristen og fortæller politiet, hvad Alex ved.",
           "target": "robin-hood-slut-graense",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-frist-valg-2",
-          "label": "Vi giver én ekstra dag og siger tydeligt, at vi derefter vil fortælle.",
+          "label": "Vi giver Jonas én ekstra dag og siger, at Alex derefter går til politiet.",
           "target": "robin-hood-slut-mere",
           "condition": null,
           "effects": []
@@ -340,7 +340,7 @@
     {
       "id": "robin-hood-uden",
       "name": "En hensigt i forklaringen",
-      "text": "Alex giver politiet sin forklaring nu. Hun siger, hvad hun selv så i banken, og at Jonas fortalte, at han gav pengene til Lindely. Politiet spørger, om Jonas også sagde, hvorfor han gjorde det. Alex ved, hvad han sagde, men ikke om det var hele grunden.\n\n**Tal sammen:** Hvad er forskellen på at fortælle, hvad Jonas siger om sin hensigt, og at sige, at hans hensigt gør røveriet i orden?",
+      "text": "Alex går til politiet, og de får hendes forklaring om røveriet og donationen. De spørger, om Jonas sagde, hvorfor han gjorde det. Alex ved, at han sagde, han ville hjælpe børnene. Hun ved ikke, om det var hele grunden.\n\n**Tal sammen:** Vil I give politiet Jonas’ forklaring, uden at gøre den til Alex’ egen, eller holde Alex’ forklaring til det, hun selv så og ved om pengene?",
       "tags": [],
       "x": 1225,
       "y": 600,
@@ -349,14 +349,14 @@
       "choices": [
         {
           "id": "robin-hood-uden-valg-1",
-          "label": "Vi fortæller også, hvilken grund Jonas selv gav",
+          "label": "Vi fortæller også, hvilken grund Jonas selv gav.",
           "target": "robin-hood-slut-hensigt",
           "condition": null,
           "effects": []
         },
         {
           "id": "robin-hood-uden-valg-2",
-          "label": "Vi lader Jonas selv fortælle om sin grund",
+          "label": "Vi lader Jonas forklare sit motiv selv.",
           "target": "robin-hood-slut-vidne",
           "condition": null,
           "effects": []
@@ -366,7 +366,7 @@
     {
       "id": "robin-hood-slut-anonym",
       "name": "En appel uden ansigter",
-      "text": "Foreningen beskriver Lindelys behov uden børnenes navne eller billeder. Der kommer bidrag, men foreløbig ikke nok til den planlagte tur. Samira slipper for at blive genkendt som barnet fra indsamlingen. Lea må stadig prioritere mellem ønsker. Alex har forsøgt at afhjælpe et tab uden at gøre børnenes privatliv til betaling for hjælpen.\n\n**Tal sammen:** Ville I fastholde formen, hvis en personlig kampagne sandsynligvis kunne skaffe mere?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "Foreningen samler ind uden at vise eller navngive nogen. Der kommer penge nok til nogle af indkøbene, men ikke til den fælles tur. Samira slipper for at blive genkendt fra appellen.\n\n**Tal sammen:** Var det stadig værd at fortælle om de stjålne penge, når den nye indsamling skånede børnenes privatliv, men ikke kunne redde turen?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -379,7 +379,7 @@
     {
       "id": "robin-hood-slut-stemmer",
       "name": "At tale med egen stemme",
-      "text": "To unge vælger at fortælle om deres ønsker og godkender deres egne bidrag sammen med de ansvarlige voksne. Samira deltager ikke. Kampagnen skaffer støtte, men også spørgsmål fra fremmede, som de unge ikke havde forestillet sig. Lea overtager kontakten. Indflydelsen har været reel; de kan ikke bestemme alle læsernes reaktioner eller love, at allerede delte historier forsvinder igen.\n\n**Tal sammen:** Hvad skylder de voksne de unge, efter at de har sagt ja til at deltage?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "To unge fortæller selv, hvad Lindely mangler. Samira bliver ikke nævnt. Der kommer nok ind til en kortere tur, men fremmede skriver direkte til de to unge om deres historier. Lea tager nu imod henvendelserne.\n\n**Tal sammen:** Var det værd at fortælle om de stjålne penge og samle ind på en måde, der gav en tur, men også gjorde nogle af de unge synlige for fremmede?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -392,7 +392,7 @@
     {
       "id": "robin-hood-slut-offentlig",
       "name": "Et menneske i fortællingen",
-      "text": "Alex fortæller om det, hun selv så i banken, og undlader børnenes private forhold. Mette siger, at hun nu føler sig mindre usynlig. Nogle læsere lytter; andre bruger Alex’ ord til at angribe Lindely. Alex svarer, at børnene ikke valgte røveriet. Hun har gjort en overset skade synlig, men kan ikke styre, hvordan andre bruger hendes ord.\n\n**Tal sammen:** Har man ansvar for andres brug af en sand forklaring, og hvor går grænsen?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "Alex fortæller, hvad hun selv så i banken, uden at fortælle private ting om de unge. Mette siger, at hun endelig føler sig hørt. Nogle bruger alligevel indlægget til at bebrejde Lindely, at de tog imod pengene.\n\n**Tal sammen:** Hvordan kan Alex gøre skaden på Mette synlig uden at give børnene skylden for de stjålne penge?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -405,7 +405,7 @@
     {
       "id": "robin-hood-slut-privat",
       "name": "Det lille møde",
-      "text": "Alex ledsager Mette til en samtale, som Mette selv har bedt om. Banken hører, hvad hun har savnet af støtte, og aftaler en ny opfølgning. Mette behøver ikke fortælle det hele offentligt. Udenfor lever fortællingen om den gavmilde røver videre. Alex har støttet ét menneskes mulighed for at blive hørt, mens den bredere debat fortsætter uden hendes stemme.\n\n**Tal sammen:** Hvad kan være tilstrækkeligt i et personligt ansvar, selv om et større problem består?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "Alex tager med til mødet, og banken aftaler en opfølgende samtale med Mette om hendes støtte på arbejdet. Mette behøver ikke fortælle det hele offentligt. Folk uden for mødet taler stadig om Jonas som en gavmild røver.\n\n**Tal sammen:** Er det nok at hjælpe Mette privat, hvis andre stadig kun taler om gaven og ikke om, hvem røveriet gik ud over?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -418,7 +418,7 @@
     {
       "id": "robin-hood-slut-sent",
       "name": "Sandheden efter turen",
-      "text": "Alex fortæller politiet, hvad hun så, og hvorfor hun ventede. Politiet får hendes forklaring om Jonas, men Alex ved endnu ikke, om mistanken mod den anden person forsvinder. Lea lægger resten af pengene til side. De unge har allerede været på tur, men Lindely kan ikke regne med at have penge til de næste planer.\n\n**Tal sammen:** Hvad retter Alex op på ved at fortælle nu? Hvad kan hun ikke gøre om?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "Politiet får Alex’ forklaring om Jonas og kan holde den op mod mistanken mod den anden person. Lea sætter resten af pengene til side. De unge har allerede været på tur, men de næste indkøb må vente.\n\n**Tal sammen:** Opvejede den tur, de unge fik, at politiet og den anden mistænkte måtte vente på Alex’ forklaring?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -431,7 +431,7 @@
     {
       "id": "robin-hood-slut-tavs",
       "name": "Det, ingen spørger Alex om",
-      "text": "Lindely beholder foreløbig resten af pengene og kan fortsætte sine planer. Politiet får ikke Alex’ vidneudsagn. Den anden person kan derfor fortsat være under mistanke, uden at politiet har hørt, hvem Alex så. Lea kender stadig ikke pengenes oprindelse og træffer sine valg uden den viden.\n\n**Tal sammen:** Er det rimeligt at lade andre løbe en risiko for at beskytte noget, børnene har brug for?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "Lindely bruger flere af pengene til nye indkøb. Lea ved stadig ikke, hvor de kommer fra. Politiet mangler Alex’ forklaring, mens de undersøger den anden person.\n\n**Tal sammen:** Er det fair at beskytte børnenes støtte med tavshed, når Lea ikke selv kan vælge, og en anden kan være mistænkt uden at politiet har hele billedet?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -444,7 +444,7 @@
     {
       "id": "robin-hood-slut-indroemme",
       "name": "En forklaring uden krav om tilgivelse",
-      "text": "Alex fortæller kort, at hun ventede for at beskytte støtten. Hun beder ikke de unge om at sige, at det var i orden. Samira spørger, hvorfor ingen lod dem vide, at turen var usikker. En anden siger, at hun er glad for det tøj, hun har fået. Alex hører begge dele. Lea har kontaktet politiet, og Alex kan ikke love børnene et bestemt udfald.\n\n**Tal sammen:** Hvad gør en undskyldning eller forklaring nyttig for den, som skal høre den?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "Alex fortæller de unge, at hun ventede for at beskytte turen. Samira spørger, hvorfor hun ikke fik sandheden at vide før. En anden fortæller, at vintertøjet allerede har gjort en forskel. De unge får et svar på, hvorfor Alex ventede, men turen er stadig sat på pause.\n\n**Tal sammen:** Var det børnenes sag at vide, at Alex holdt på sandheden for deres skyld, selv om det ikke gav dem pengene tilbage?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -457,7 +457,7 @@
     {
       "id": "robin-hood-slut-lytte",
       "name": "Plads til deres spørgsmål",
-      "text": "Lea forklarer pengenes oprindelse og pausen. Alex lytter, mens de unge spørger til tøj, mad og turen. Samtalen handler om deres hverdag. Alex’ tidligere tavshed bliver ikke forklaret på mødet; Lea kender den, og den skal indgå i Alex’ forklaring til politiet. At give andre plads har også betydet, at de endnu ikke har hørt hele historien om hendes rolle.\n\n**Tal sammen:** Hvilke oplysninger har de unge brug for nu, og hvilke kan vente?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "Lea fortæller, hvor pengene kom fra, og hvorfor turen er sat på pause. Alex lytter, mens de unge spørger, om de stadig får vintertøjet. De får plads til deres spørgsmål, men går hjem uden at vide, at Alex først valgte at tie.\n\n**Tal sammen:** Skånede Alex de unge ved at tie om sin egen rolle på mødet, eller gentog hun valget om ikke at give dem hele historien om pengene?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -470,7 +470,7 @@
     {
       "id": "robin-hood-slut-med",
       "name": "Ønsker, ikke ansvar for regningen",
-      "text": "De unge bliver inviteret til at prioritere aktiviteter, mens Lea fastholder, at økonomien er de voksnes ansvar. Samira vælger turen; andre ønsker bedre aftensmad i hverdagen. Nogle vil slet ikke være med til at vælge noget fra. Deres forskellige ønsker bliver synlige, og de voksne må stadig træffe en beslutning. Indflydelse betyder ikke, at alle får det, de ønsker.\n\n**Tal sammen:** Hvordan kan man se forskel på reel indflydelse og et ansvar, man ikke har bedt om?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "De unge bliver spurgt, hvad de helst vil bevare. Samira vælger turen, mens andre vælger maden. Én siger, at hun ikke vil være med til at vælge noget fra. Lea giver hende lov til at gå og lader de voksnes beslutning vente til dagen efter.\n\n**Tal sammen:** Når børnene mister et gode, fordi de stjålne penge ikke kan bruges, er det så mere fair at lade dem få indflydelse eller at holde dem ude af det svære valg?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -483,7 +483,7 @@
     {
       "id": "robin-hood-slut-plan",
       "name": "En plan at svare på",
-      "text": "De voksne fremlægger en plan, der beskytter måltiderne og udskyder turen. De unge kan stille spørgsmål og foreslå ændringer. Samira siger, at de voksne har overset, hvorfor netop turen var vigtig. Planen giver ro om noget af hverdagen, men dens første prioritering blev truffet uden de unge. Lea må nu afgøre, hvor meget der faktisk kan ændres.\n\n**Tal sammen:** Hvor åbent skal et forslag være, før det giver mening at bede andre reagere på det?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "De voksne fremlægger en plan: Maden bevares, og turen udskydes. De unge ved nu, hvad der sker næste uge. Samira forklarer, hvorfor turen var vigtig for hende, men nogle af indkøbene til maden er allerede bestilt.\n\n**Tal sammen:** Var det fair, at de voksne valgte, hvad der skulle beskyttes, da pengene fra røveriet forsvandt fra planen?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -496,7 +496,7 @@
     {
       "id": "robin-hood-slut-samarbejde",
       "name": "At være uenige og blive",
-      "text": "Alex og Lea taler om den dag, hvor Alex ikke ville vente. Alex fastholder sin forklaring til politiet og erkender, at Lea stod med følger, hun ikke var forberedt på. Lea fastholder sit ønske om tid, men kræver ikke, at Alex tier næste gang. De aftaler at varsle hinanden tydeligere. En anden overtager læseaftenen; uenigheden er ikke væk, men samarbejdet har fået en aftale.\n\n**Tal sammen:** Hvilke dele af et valg kan man beklage uden at mene, at selve valget var forkert?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "Alex og Lea aftaler at sige til hinanden, før de næste gang træffer en beslutning, der ændrer planerne på Lindely. Alex holder fast i sin forklaring til politiet. En anden frivillig tager læseaftenen, og de unge får den som aftalt.\n\n**Tal sammen:** Kunne Alex fortælle sandheden om pengene og samtidig tage bedre hensyn til dem på Lindely, der skulle håndtere følgerne?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -509,7 +509,7 @@
     {
       "id": "robin-hood-slut-hverdag",
       "name": "Bogen bliver åbnet",
-      "text": "Alex holder læseaften som aftalt. For en stund handler spørgsmålene om personerne i bogen. Børnene får en velkendt aktivitet i en urolig uge. Lea og Alex arbejder side om side uden at have afklaret deres uenighed. De har sat tid af til en senere samtale. Den almindelige hjælp har værdi, men kan ikke alene forklare eller reparere det, der skete mellem de voksne.\n\n**Tal sammen:** Hvornår er det ansvarligt at udsætte en svær samtale for at gøre noget andet vigtigt?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "Alex holder læseaften, og de unge får en kendt aktivitet, selv om turen er sat på pause. Lea og Alex aftaler at tale sammen næste dag. I mellemtiden arbejder de videre uden at have aftalt, hvordan de håndterer uenigheden.\n\n**Tal sammen:** Var læseaftenen den bedste hjælp til de unge lige nu, eller burde Alex først have ryddet op i samarbejdet efter afsløringen om pengene?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -522,7 +522,7 @@
     {
       "id": "robin-hood-slut-graense",
       "name": "Den chance, der fik en ende",
-      "text": "Alex giver sin forklaring og oplyser, at Jonas bad om tid. Han siger, at hun burde have troet mere på ham. Hun ved ikke, om endnu en dag ville have ændret hans beslutning. Politiet har nu hendes oplysninger, og Lindely må forholde sig til pengenes oprindelse. Alex gav Jonas mulighed for selv at handle, men lod ikke hans ønske bestemme grænsen igen.\n\n**Tal sammen:** Var fristen et løfte til Jonas, til andre eller til Alex selv?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "Alex fortæller politiet, hvad hun ved, og siger, at Jonas bad om ekstra tid. Jonas bliver vred. Lea får besked om pengene og sætter resten til side. De unge kan ikke længere regne med turen.\n\n**Tal sammen:** Da fristen udløb, hvem skyldte Alex mest at tage hensyn til: Jonas, Lindely eller dem, der blev ramt af røveriet?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -535,7 +535,7 @@
     {
       "id": "robin-hood-slut-mere",
       "name": "Endnu en dag",
-      "text": "Alex giver Jonas én dag mere. Han melder sig ikke den dag. Dagen efter gør Alex, hvad hun sagde: Hun fortæller politiet, hvad hun så, og hvad Jonas sagde om pengene. I den ekstra ventetid når Lindely at bruge flere af pengene uden at vide, hvor de kom fra.\n\n**Tal sammen:** Var det værd at give Jonas en chance mere, selv om han ikke brugte den?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "Alex giver Jonas én dag mere, men han melder sig stadig ikke. Dagen efter går hun selv til politiet som aftalt. I mellemtiden har Lea bestilt flere ting med gaven uden at vide, hvor pengene kom fra.\n\n**Tal sammen:** Var det fair at give Jonas en chance mere, når både politiet og Lea betalte prisen for at vente på, om han ville melde sig?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -548,7 +548,7 @@
     {
       "id": "robin-hood-slut-hensigt",
       "name": "Hans ord i hendes forklaring",
-      "text": "Alex gengiver Jonas’ begrundelse og markerer tydeligt, hvad der er hans ord, og hvad hun selv ved. Hans ønske om at hjælpe bliver en del af forklaringen sammen med røveriet og skaden. Det giver ikke Alex kontrol over, hvordan handlingen vurderes. Mette kan stadig opleve omtalen af hensigten som en formildelse, selv om Alex ikke har kaldt handlingen rigtig.\n\n**Tal sammen:** Kan man give plads til en begrundelse uden at tilslutte sig den?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "Alex fortæller politiet, at Jonas selv sagde, han ville hjælpe børnene. Politiet skriver hans begrundelse ned som hans forklaring og holder den adskilt fra det, Alex så i banken. Mette er stadig sygemeldt.\n\n**Tal sammen:** Bør det ændre, hvordan vi ser på røveriet, at gaven hjalp børnene, selv om det ikke ændrer, hvad der skete med Mette?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -561,7 +561,7 @@
     {
       "id": "robin-hood-slut-vidne",
       "name": "Grænsen for det, hun ved",
-      "text": "Alex holder sig til det, hun selv så, og det hun ved om donationen. Jonas må selv forklare sine motiver. Alex undgår at gætte på hans indre liv, men hans begrundelse får ikke plads gennem hendes stemme. Børnenes behov og Mettes oplevelse består uanset formuleringen. En afgrænset forklaring kan være præcis uden at rumme alt det, som er moralsk relevant.\n\n**Tal sammen:** Hvornår er det rimeligt at afgrænse sit ansvar for at få hele historien frem?\n\nBrug **Tilbage** for at genoverveje det seneste valg.",
+      "text": "Alex holder sig til, hvad hun så i banken, og hvad hun ved om pengene. Politiet får hendes forklaring om røveriet og donationen, men ikke hendes gengivelse af Jonas’ motiv. Jonas må selv fortælle, hvorfor han gjorde det.\n\n**Tal sammen:** Er det mest fair over for Mette og børnene, at Alex holder sig til fakta, eller bør den gode hensigt også med, når røveriet bliver fortalt?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
