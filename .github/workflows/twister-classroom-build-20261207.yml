@@ -1,0 +1,47 @@
+name: Build revised Twister stories for the classroom
+on:
+  push:
+    branches: [twister-klasse-20261207]
+    paths: ['.github/workflows/twister-classroom-build-20261207.yml']
+permissions:
+  contents: write
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply reviewed editorial changes
+        run: |
+          mkdir -p "$RUNNER_TEMP/twister-input"
+          base64 -d '.forge-release-classroom-20261207/input.b64' | tar -xz -C "$RUNNER_TEMP/twister-input"
+          python "$RUNNER_TEMP/twister-input/apply.py" "$RUNNER_TEMP/twister-input"/{vennen,clinical,risk,fairness,robin-hood,duty,guard,cave-ring,remaining-classics}.json
+          python "$RUNNER_TEMP/twister-input/guides.py"
+      - name: Install pinned build and test dependencies
+        run: |
+          npm ci --ignore-scripts
+          npm install --prefix "$RUNNER_TEMP/twister-tools" --no-save --no-package-lock --ignore-scripts jsdom@26.1.0
+      - name: Regenerate and verify both languages
+        env:
+          FORGE_STORY_DOM_MODULE: ${{ runner.temp }}/twister-tools/node_modules/jsdom/lib/api.js
+        run: |
+          node scripts/build-story-dilemmas.mjs
+          node scripts/build-story-studio.mjs
+          node scripts/build-forge-plugin-library.mjs
+          node scripts/build-story-dilemmas.mjs --check
+          node scripts/build-story-studio.mjs --check
+          sha256sum -c '.forge-release-classroom-20261207/expected-sha256.txt'
+          diff -u <(awk '{ print $2 }' '.forge-release-classroom-20261207/expected-sha256.txt' | LC_ALL=C sort) <(git diff --name-only | LC_ALL=C sort)
+          git diff --check
+          node "$RUNNER_TEMP/twister-input/verify-classics.cjs"
+          node --test tests/story-dilemma*.test.mjs tests/story-classroom-reader.test.mjs tests/twister-dilemma-edit.test.mjs
+      - name: Save tested release files on the staging branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- stories/dilemmas stories/filosofi plugins/story-studio/dist/plugin.json
+          git commit -m 'Build and verify revised bilingual classroom stories'
+          git push origin HEAD:refs/heads/twister-klasse-20261207
