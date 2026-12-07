@@ -8,6 +8,8 @@ Fortællingen omhandler død og uigenkaldelige valg. Fortæl klassen om emnet p�
 
 ## Præmis og bearbejdning
 
+Asta tilbyder først at sige nej til en plads, efter at en anden har sagt, at hun ikke kan ro. I begge forløb trækker Asta selv sit tilbud tilbage. Kun i det ene giver Liv afkald på sin egen chance. At melde sig frivilligt er ikke det samme som at tabe i en lodtrækning.
+
 Kildens dilemma 8, **Overfyldt redningsbåd**, opstiller 30 mennesker i en båd til syv og sikker undergang, hvis alle bliver. Kilden foreslår at ofre de svageste roere. Historien bevarer tallene, men gør det forslag til ét omstridt princip blandt flere. Den præciserer, at alle er voksne, og at de udvalgte skal kunne holde båden i bevægelse. Lodtrækning blandt alle garanterer derfor ikke redning. En regel kan give lige chancer og samtidig have en anden risiko.
 
 Liv, Asta, stemmerne og processerne er nye. Bådens fiktive betingelser er ikke søredningsfaglige oplysninger. Der gives ingen anvisning på at udføre vold. Fortællingen afslutter ved beslutningen og dens følger uden grafisk skildring. En gruppes tilslutning i en scene betyder ikke, at Liv har legitim myndighed; netop legitimiteten skal undersøges.
@@ -35,14 +37,14 @@ Alle afslutninger beskriver følger frem for moralpoint. Ingen er historiens off
 
 | Indgang | Næste valg | Sidste muligheder |
 |---|---|---|
-| Vi afviser at vælge nogen fra | Vi fastholder, at Liv ikke støtter udvælgelse | Vi prøver at overtale alle til at blive om bord → **Efter valget: argumenterer for, at hele gruppen skal afvise udvælgelsen**; Vi deltager ikke og lader de andre afgøre det → **Efter valget: nægter selv at deltage, men lader de andre afgøre deres valg** |
-| Vi afviser at vælge nogen fra | Vi går med til at finde en regel for, hvem der kan blive | Vi vælger syv, der sammen kan ro båden til land → **Efter valget: støtter roevne som kriterium for at gøre redning mulig**; Vi trækker lod blandt alle, selv om holdet måske ikke kan ro til land → **Efter valget: støtter lige lodtrækning og accepterer usikkerheden om roevnen** |
-| Vi foreslår at trække lod blandt alle | Vi trækker lod blandt alle 30 | Vi holder fast i resultatet, selv om de syv ikke kan ro til land → **Efter valget: fastholder resultatet og den risiko, vi accepterede før trækket**; Vi ændrer resultatet, så der kommer nok roere om bord → **Efter valget: foreslår at tilsidesætte resultatet og prioritere roevne** |
-| Vi foreslår at trække lod blandt alle | Vi trækker kun lod blandt dem, der kan ro | Vi beholder Livs plads som aftalt i lodtrækningen → **Efter valget: fastholder resultatet også for den, Liv kender**; Vi giver Livs plads til den bekendte, der også kan ro → **Efter valget: giver Livs plads til den bekendte, som også kan ro** |
-| Vi prioriterer dem, der tilsammen kan ro båden til land | Vi beder roeren forklare listen og høre indsigelser først | Vi fjerner vennens sikre plads og trækker lod blandt lige gode roere → **Efter valget: retter vurderingen og trækker lod mellem lige egnede**; Vi dropper listen og trækker lod blandt alle → **Efter valget: afviser vurderingen og støtter lodtrækning blandt alle** |
-| Vi prioriterer dem, der tilsammen kan ro båden til land | Vi lader roeren vælge de syv og forklare sig bagefter | Vi åbner listen for indsigelser, før den bliver endelig → **Efter valget: genåbner listen for indsigelser før afgørelsen**; Vi holder fast i den liste, gruppen bad roeren lave → **Efter valget: fastholder delegationen og står selv ved ansvaret for den** |
-| Vi spørger, om nogen selv vil give afkald på en plads | Vi siger tydeligt, at Asta må trække sit tilbud tilbage | Vi lader Asta deltage i en lodtrækning blandt alle → **Efter valget: forsvarer Astas nej og foreslår samme lodtrækning for alle**; Vi vælger ingen fra og lader alle blive om bord → **Efter valget: afviser at udvælge nogen med tvang og lader alle blive** |
-| Vi spørger, om nogen selv vil give afkald på en plads | Vi lader Liv give afkald uden at forvente, at andre følger hende | Vi støtter, at gruppen udpeger syv, der kan ro sammen → **Efter valget: støtter roevne for de resterende pladser uden at bruge Livs offer som argument**; Vi holder fast i Livs eget afkald og lader de andre vælge metoden → **Efter valget: lader de andre vælge fremgangsmåde og fastholder kun Livs eget afkald** |
+| Vi siger nej til at vælge nogen fra | Vi holder fast i Livs nej | Vi prøver at overtale alle til at blive → **Alle bliver om bord**; Vi deltager ikke og lader de andre vælge → **Syv bliver valgt uden Liv** |
+| Vi siger nej til at vælge nogen fra | Vi går med til at finde en regel | Vi giver alle syv pladser til roere → **Et hold når land**; Vi trækker lod blandt alle → **Lige chance, men ingen når land** |
+| Vi foreslår lodtrækning blandt alle | Vi giver alle 30 et lod | Vi holder fast i de syv navne fra lodtrækningen → **Resultatet står fast**; Vi ændrer resultatet, så der er nok roere → **Gruppen ændrer resultatet** |
+| Vi foreslår lodtrækning blandt alle | Vi giver kun lod til dem, der kan ro | Vi lader Liv beholde sin plads → **Liv beholder sin plads**; Vi lader Liv give sin plads til Bo → **Bo får Livs plads** |
+| Vi foreslår at vælge et hold, der kan ro | Vi beder roeren høre de andre, før listen gælder | Vi fjerner fordelen til vennen og trækker lod blandt lige gode roere → **Samme regel for alle roere**; Vi dropper listen og trækker lod blandt alle → **Asta og seks roere når land** |
+| Vi foreslår at vælge et hold, der kan ro | Vi lader roeren vælge de syv selv | Vi beder gruppen høre indsigelser, før listen gælder → **Gruppen lytter og ændrer listen**; Vi holder fast i roerens liste → **Roerens liste gælder** |
+| Vi spørger, hvem der frivilligt vil give afkald på en plads | Vi lader Liv sige til Asta, at hun selv må ombestemme sig | Vi trækker lod blandt alle, også Asta → **Asta får et lod, men ingen plads**; Vi vælger ingen fra og lader alle blive → **Ingen bliver valgt fra** |
+| Vi spørger, hvem der frivilligt vil give afkald på en plads | Vi lader Liv give afkald på sin egen chance | Vi lader Liv foreslå syv roere → **Liv anbefaler at vælge roere**; Vi lader de andre vælge reglen uden Livs råd → **De andre vælger reglen** |
 
 ## Redigering og kilde
 

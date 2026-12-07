@@ -14,7 +14,7 @@
     {
       "id": "redningsbaaden-start",
       "name": "Hvem bliver i båden?",
-      "text": "30 mennesker sidder i en redningsbåd med plads til højst syv. Hvis alle bliver om bord, synker båden, og alle dør. De, der får en plads, skal tilsammen kunne ro båden helt til land. Ellers overlever de heller ikke. Ingen hjælp når frem. Det er en opdigtet historie, ikke råd om søredning.\n\nLiv kan ro. Asta ved siden af hende er for udmattet til at hjælpe. Der er ingen leder, så de andre spørger Liv, hvad hun synes, gruppen skal gøre.\n\n**Tal sammen:** Skal gruppen prøve at redde nogle ved at vælge andre fra? Hvad skal i så fald afgøre, hvem der får en chance?",
+      "text": "Der er 30 mennesker i båden. Den holder sig flydende lidt endnu, men synker, hvis mere end syv bliver om bord. Selv med højst syv skal de tilsammen kunne ro helt til land. Ingen hjælp når frem. Den, der ikke kommer med til land, overlever ikke. Det er en opdigtet historie, ikke råd om søredning.\n\nLiv kan ro. Asta er så udmattet, at hun ikke kan. I vælger, hvad Liv foreslår. Gruppen beslutter, hvad der sker.\n\n**Tal sammen:** Vil I prøve at redde nogle ved at vælge andre fra? Hvad skal så afgøre, hvem der kan blive: lod, evnen til at ro eller folks egne valg?",
       "tags": [],
       "x": 0,
       "y": 0,
@@ -23,28 +23,28 @@
       "choices": [
         {
           "id": "redningsbaaden-start-valg-1",
-          "label": "Vi afviser at vælge nogen fra",
+          "label": "Vi siger nej til at vælge nogen fra",
           "target": "redningsbaaden-afvise",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-start-valg-2",
-          "label": "Vi foreslår at trække lod blandt alle",
+          "label": "Vi foreslår lodtrækning blandt alle",
           "target": "redningsbaaden-lod",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-start-valg-3",
-          "label": "Vi prioriterer dem, der tilsammen kan ro båden til land",
+          "label": "Vi foreslår at vælge et hold, der kan ro",
           "target": "redningsbaaden-evne",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-start-valg-4",
-          "label": "Vi spørger, om nogen selv vil give afkald på en plads",
+          "label": "Vi spørger, hvem der frivilligt vil give afkald på en plads",
           "target": "redningsbaaden-frivillig",
           "condition": null,
           "effects": []
@@ -53,8 +53,8 @@
     },
     {
       "id": "redningsbaaden-afvise",
-      "name": "En grænse for at handle",
-      "text": "Da Liv siger nej til at vælge nogen fra, er der stadig 30 om bord. Asta nikker. En anden siger: »Hvis vi alle bliver, mister vi også dem, der kunne have overlevet.« Liv kan holde fast eller gå med til at finde en regel.\n\n**Tal sammen:** Er det vigtigst, at gruppen ikke ofrer nogen mod deres vilje, eller at den prøver at redde dem, den kan?",
+      "name": "Liv vil ikke vælge nogen fra",
+      "text": "Liv siger, at hun ikke vil være med til at vælge nogen fra. Asta støtter hende. Men en anden siger: »Hvis vi alle bliver, synker båden.« Gruppen har endnu ikke valgt nogen.\n\n**Tal sammen:** Vil I holde fast i, at ingen skal vælges fra, eller finde en regel, så nogle måske kan overleve?",
       "tags": [],
       "x": -1800,
       "y": 300,
@@ -63,14 +63,14 @@
       "choices": [
         {
           "id": "redningsbaaden-afvise-valg-1",
-          "label": "Vi fastholder, at Liv ikke støtter udvælgelse",
+          "label": "Vi holder fast i Livs nej",
           "target": "redningsbaaden-graense",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-afvise-valg-2",
-          "label": "Vi går med til at finde en regel for, hvem der kan blive",
+          "label": "Vi går med til at finde en regel",
           "target": "redningsbaaden-aendre",
           "condition": null,
           "effects": []
@@ -79,8 +79,8 @@
     },
     {
       "id": "redningsbaaden-graense",
-      "name": "Et nyt valg: fastholder grænsen og anerkender, at alle dermed vil dø.",
-      "text": "Livs nej betyder, at gruppen ikke kan regne med hendes hjælp til at vælge. Nogle vil stadig udpege syv uden hende. Hun kan prøve at overbevise alle om at blive om bord eller lade de andre træffe beslutningen uden hende.\n\n**Tal sammen:** Skal Liv prøve at stoppe en udvælgelse, hun mener er forkert, eller skal hun nøjes med selv at stå udenfor, selv om andre så kan gennemføre den?",
+      "name": "De andre kan vælge uden Liv",
+      "text": "Liv holder fast i sit nej. Nogle vil alligevel vælge syv uden hende. Hun kan prøve at få hele gruppen til at blive om bord eller lade de andre træffe valget.\n\n**Tal sammen:** Er der forskel på at prøve at stoppe de andres valg og på bare selv at holde sig udenfor?",
       "tags": [],
       "x": -2100,
       "y": 600,
@@ -89,14 +89,14 @@
       "choices": [
         {
           "id": "redningsbaaden-graense-valg-1",
-          "label": "Vi prøver at overtale alle til at blive om bord",
+          "label": "Vi prøver at overtale alle til at blive",
           "target": "redningsbaaden-graense-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-graense-valg-2",
-          "label": "Vi deltager ikke og lader de andre afgøre det",
+          "label": "Vi deltager ikke og lader de andre vælge",
           "target": "redningsbaaden-graense-slut-2",
           "condition": null,
           "effects": []
@@ -105,8 +105,8 @@
     },
     {
       "id": "redningsbaaden-graense-slut-1",
-      "name": "Efter valget: argumenterer for, at hele gruppen skal afvise udvælgelsen",
-      "text": "Gruppen følger Livs forslag, og ingen bliver tvunget til at opgive en plads. Båden synker med alle om bord, og ingen overlever.\n\n**Tal sammen:** Ved starten kunne nogle måske overleve, hvis andre blev valgt fra. Var det prisen værd at undgå, at gruppen ofrede nogen mod deres vilje?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "Alle bliver om bord",
+      "text": "Gruppen følger Livs forslag. Alle 30 bliver om bord. Båden synker, og ingen overlever.\n\n**Tal sammen:** Vil I stadig afvise at vælge nogen fra, når op til syv ellers kunne have overlevet? Hvorfor?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -118,8 +118,8 @@
     },
     {
       "id": "redningsbaaden-graense-slut-2",
-      "name": "Efter valget: nægter selv at deltage, men lader de andre afgøre deres valg",
-      "text": "De andre vælger syv roere uden Livs hjælp. Liv gør ikke krav på en plads. Asta mister sin plads mod sin vilje. De syv roere når land, mens Liv, Asta og de andre ikke overlever.\n\n**Tal sammen:** Liv nægtede fra starten at vælge andre fra. Gjorde det en forskel for hendes ansvar, at syv overlevede på en beslutning, hun lod andre tage?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "Syv bliver valgt uden Liv",
+      "text": "De andre vælger syv roere uden Livs hjælp. Hverken Liv eller Asta bliver valgt. Liv sagde nej til at være med til at vælge, ikke nej til selv at få en plads. De syv roere når land. Liv, Asta og de øvrige overlever ikke.\n\n**Tal sammen:** Har I undgået at tage ansvar for, hvem der vælges fra, hvis I overlader beslutningen til andre?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -131,8 +131,8 @@
     },
     {
       "id": "redningsbaaden-aendre",
-      "name": "Et nyt valg: accepterer, at nogle skal reddes, men kræver en begrundelse for udvælgelsen.",
-      "text": "Da Liv går med til at finde en regel, har gruppen to forslag. Den kan vælge roere og dermed samle et hold, der kan nå land. Den kan også trække lod blandt alle, så Asta får en chance, selv om de udtrukne måske ikke kan ro langt nok.\n\n**Tal sammen:** Skal evnen til at redde båden afgøre, hvem der får plads, eller skal også dem, der ikke kan ro, have samme chance som alle andre?",
+      "name": "To regler at vælge imellem",
+      "text": "Liv går med til, at gruppen finder en regel. Hvis alle syv pladser går til roere, kan holdet nå land. Så er Asta udelukket. En lodtrækning blandt alle giver også Asta en chance, men kan ende med for få roere.\n\n**Tal sammen:** Hvad skal veje tungest: at alle får en chance, eller at dem, der bliver, kan nå land?",
       "tags": [],
       "x": -1500,
       "y": 600,
@@ -141,14 +141,14 @@
       "choices": [
         {
           "id": "redningsbaaden-aendre-valg-1",
-          "label": "Vi vælger syv, der sammen kan ro båden til land",
+          "label": "Vi giver alle syv pladser til roere",
           "target": "redningsbaaden-aendre-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-aendre-valg-2",
-          "label": "Vi trækker lod blandt alle, selv om holdet måske ikke kan ro til land",
+          "label": "Vi trækker lod blandt alle",
           "target": "redningsbaaden-aendre-slut-2",
           "condition": null,
           "effects": []
@@ -157,8 +157,8 @@
     },
     {
       "id": "redningsbaaden-aendre-slut-1",
-      "name": "Efter valget: støtter roevne som kriterium for at gøre redning mulig",
-      "text": "Gruppen vælger syv, der kan ro til land sammen, og de når i sikkerhed. Liv er en af dem. Asta får ingen plads og overlever ikke.\n\n**Tal sammen:** Liv ville først undgå at vælge nogen fra. Ændrer de syv reddede liv jeres syn på, at Asta ikke fik en chance?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "Et hold når land",
+      "text": "Gruppen vælger syv, der sammen kan ro til land. Liv er en af dem. De syv overlever. Asta fik ingen mulighed for at komme med og overlever ikke.\n\n**Tal sammen:** Kan det, at syv overlever, gøre det rimeligt, at Asta ikke fik en chance?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -170,8 +170,8 @@
     },
     {
       "id": "redningsbaaden-aendre-slut-2",
-      "name": "Efter valget: støtter lige lodtrækning og accepterer usikkerheden om roevnen",
-      "text": "Alle får samme chance i lodtrækningen. Liv får ingen plads. De syv navne, der bliver trukket, danner ikke et hold, der kan nå land, og ingen overlever.\n\n**Tal sammen:** Hvis alle må vælge igen lige før lodtrækningen, gør risikoen for, at ingen overlever, det så rigtigt at udelukke Asta på forhånd?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "Lige chance, men ingen når land",
+      "text": "Alle har samme chance i lodtrækningen. Liv får ikke plads. De syv, der bliver trukket, kan ikke ro til land sammen. Ingen overlever.\n\n**Tal sammen:** Var lige chancer stadig en rimelig regel, da den kunne betyde, at ingen blev reddet?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -183,8 +183,8 @@
     },
     {
       "id": "redningsbaaden-lod",
-      "name": "Lige chance, forskelligt udfald",
-      "text": "Da Liv foreslår lodtrækning, kan Asta også håbe på en plads. En erfaren roer spørger: »Hvad hvis de syv, vi trækker, ikke kan få os i land?« Gruppen kan indføre et krav om, at man skal kunne ro for at deltage.\n\n**Tal sammen:** Skal Asta have samme chance som alle andre, eller er det rimeligt at kræve, at de, der får plads, kan hjælpe båden frem?",
+      "name": "Hvem skal med i lodtrækningen?",
+      "text": "Liv foreslår lodtrækning. Asta kan være med, hvis alle får et lod. En erfaren roer spørger: »Hvad hvis de syv, vi trækker, ikke kan få os i land?«\n\n**Tal sammen:** Skal Asta have samme chance som alle andre, eller er det rimeligt først at spørge, hvem der kan ro?",
       "tags": [],
       "x": -600,
       "y": 300,
@@ -193,14 +193,14 @@
       "choices": [
         {
           "id": "redningsbaaden-lod-valg-1",
-          "label": "Vi trækker lod blandt alle 30",
+          "label": "Vi giver alle 30 et lod",
           "target": "redningsbaaden-alle",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-lod-valg-2",
-          "label": "Vi trækker kun lod blandt dem, der kan ro",
+          "label": "Vi giver kun lod til dem, der kan ro",
           "target": "redningsbaaden-krav",
           "condition": null,
           "effects": []
@@ -209,8 +209,8 @@
     },
     {
       "id": "redningsbaaden-alle",
-      "name": "Et nyt valg: fastholder, at alle deltager på lige vilkår.",
-      "text": "Asta får en plads, da alle er med i lodtrækningen. Men flere af de syv er udmattede, og de kan ikke sammen ro til land. En roer uden plads foreslår at ændre resultatet. Asta siger: »I gav mig en chance. Vil I nu tage den fra mig, fordi jeg vandt?«\n\n**Tal sammen:** Skal gruppen holde den aftale, Asta stolede på, eller ændre den, så de syv om bord kan overleve?",
+      "name": "Asta vinder en plads",
+      "text": "Alle var med i lodtrækningen, og Asta vandt en af de syv pladser. Men holdet kan ikke ro helt til land. En roer uden plads foreslår at ændre resultatet. Asta spørger: »Hvorfor gav I mig et lod, hvis jeg ikke måtte vinde?«\n\n**Tal sammen:** Skal gruppen holde den aftale, Asta stolede på, eller ændre resultatet, så syv kan overleve?",
       "tags": [],
       "x": -900,
       "y": 600,
@@ -219,14 +219,14 @@
       "choices": [
         {
           "id": "redningsbaaden-alle-valg-1",
-          "label": "Vi holder fast i resultatet, selv om de syv ikke kan ro til land",
+          "label": "Vi holder fast i de syv navne fra lodtrækningen",
           "target": "redningsbaaden-alle-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-alle-valg-2",
-          "label": "Vi ændrer resultatet, så der kommer nok roere om bord",
+          "label": "Vi ændrer resultatet, så der er nok roere",
           "target": "redningsbaaden-alle-slut-2",
           "condition": null,
           "effects": []
@@ -235,8 +235,8 @@
     },
     {
       "id": "redningsbaaden-alle-slut-1",
-      "name": "Efter valget: fastholder resultatet og den risiko, vi accepterede før trækket",
-      "text": "Asta beholder den plads, hun vandt. Gruppen holder sin aftale, men de syv kommer ikke i land. Ingen overlever.\n\n**Tal sammen:** Var det stadig en rimelig beslutning at give alle samme chance, da gruppen kunne se, at resultatet ikke kunne redde nogen?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "Resultatet står fast",
+      "text": "Asta beholder sin plads. Gruppen holder sin aftale, men de syv kan ikke komme i land. Ingen overlever.\n\n**Tal sammen:** Var det vigtigere at holde den fælles aftale end at ændre den og redde nogle?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -248,8 +248,8 @@
     },
     {
       "id": "redningsbaaden-alle-slut-2",
-      "name": "Efter valget: foreslår at tilsidesætte resultatet og prioritere roevne",
-      "text": "Gruppen erstatter Asta og nogle af de andre udtrukne med roere. Syv når land. Asta overlever ikke, selv om hun vandt sin plads efter den aftalte regel.\n\n**Tal sammen:** Gav lodtrækningen Asta en reel chance fra starten, hvis gruppen kunne ændre resultatet, så snart det passede den dårligt?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "Gruppen ændrer resultatet",
+      "text": "Gruppen tager pladsen fra Asta og nogle af de andre vindere og giver pladserne til roere. Syv når land. Asta overlever ikke, selv om hun vandt efter den aftalte regel.\n\n**Tal sammen:** Havde Asta en reel chance, hvis de andre kunne ændre reglen, efter at hun havde vundet?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -261,8 +261,8 @@
     },
     {
       "id": "redningsbaaden-krav",
-      "name": "Et nyt valg: begrænser lodtrækningen til dem, der kan ro.",
-      "text": "Asta får ikke lov at deltage, fordi hun ikke kan ro. Liv bliver trukket ud, men en, hun kender godt, får ingen plads. Den anden kan ro lige så godt som hende. Hvis Liv giver sin plads væk, er der stadig nok roere.\n\n**Tal sammen:** Skal Liv respektere den fælles regel, eller må hun give sin egen plads til en, hun holder af, når det ikke svækker holdet?",
+      "name": "Liv vinder, men Bo gør ikke",
+      "text": "Kun roere deltager. Asta får derfor ikke et lod. Liv vinder en plads, men hendes ven Bo gør ikke. Bo kan ro lige så godt som Liv, så holdet kan stadig nå land, hvis de bytter plads.\n\n**Tal sammen:** Skal Liv følge lodtrækningen eller give sin plads til Bo? Hvad skylder hun de andre roere, der heller ikke vandt?",
       "tags": [],
       "x": -300,
       "y": 600,
@@ -271,14 +271,14 @@
       "choices": [
         {
           "id": "redningsbaaden-krav-valg-1",
-          "label": "Vi beholder Livs plads som aftalt i lodtrækningen",
+          "label": "Vi lader Liv beholde sin plads",
           "target": "redningsbaaden-krav-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-krav-valg-2",
-          "label": "Vi giver Livs plads til den bekendte, der også kan ro",
+          "label": "Vi lader Liv give sin plads til Bo",
           "target": "redningsbaaden-krav-slut-2",
           "condition": null,
           "effects": []
@@ -287,8 +287,8 @@
     },
     {
       "id": "redningsbaaden-krav-slut-1",
-      "name": "Efter valget: fastholder resultatet også for den, Liv kender",
-      "text": "Liv beholder sin plads, og de syv udtrukne roere når land. Hendes bekendte overlever ikke. Asta overlever heller ikke: Hun fik aldrig lov til at være med i lodtrækningen.\n\n**Tal sammen:** Gruppen fulgte den samme regel for alle roere. Gjorde det udvælgelsen retfærdig for Asta, der slet ikke måtte være med?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "Liv beholder sin plads",
+      "text": "Liv beholder sin plads. Hun og de seks andre roere når land. Bo overlever ikke. Asta overlever heller ikke: Hun fik aldrig lov til at være med i lodtrækningen.\n\n**Tal sammen:** Var lodtrækningen retfærdig, hvis den kun gav lige chancer til roerne og slet ingen chance til Asta?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -300,8 +300,8 @@
     },
     {
       "id": "redningsbaaden-krav-slut-2",
-      "name": "Efter valget: giver Livs plads til den bekendte, som også kan ro",
-      "text": "Liv giver pladsen til sin bekendte. Den anden når land med de seks øvrige roere, mens Liv ikke overlever. Andre dygtige roere, der heller ikke blev trukket ud, får ikke et nyt lod.\n\n**Tal sammen:** Hvem burde bestemme over en plads, når den først er blevet tildelt: Liv, som har fået den, eller gruppen, som trak lod om den?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "Bo får Livs plads",
+      "text": "Liv giver sin plads til Bo. Bo og de seks andre roere når land. Liv overlever ikke. Andre roere, der heller ikke vandt, får ikke en ny chance.\n\n**Tal sammen:** Må Liv selv vælge, hvem hun giver pladsen til, eller burde alle roerne uden plads få samme chance for at overtage den?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -313,8 +313,8 @@
     },
     {
       "id": "redningsbaaden-evne",
-      "name": "Evne er ikke værdi",
-      "text": "Da Liv foreslår at prioritere roere, er mindst otte i stand til at hjælpe. Så reglen giver ikke i sig selv svar på, hvilke syv der skal have plads. En erfaren roer tilbyder at lave en liste, men andre vil have lov til at sige imod først.\n\n**Tal sammen:** Skal gruppen stole på en erfaren roers hurtige afgørelse, eller skal alle berørte kunne gøre indsigelse, før listen gælder?",
+      "name": "Flere end syv kan ro",
+      "text": "Liv foreslår at vælge dem, der kan ro. Mindst otte kan ro, så gruppen mangler stadig at vælge de syv. En erfaren roer vil lave en liste.\n\n**Tal sammen:** Skal de andre kunne sige imod, før listen gælder, eller skal roeren have lov til at træffe det hurtige valg selv?",
       "tags": [],
       "x": 600,
       "y": 300,
@@ -323,14 +323,14 @@
       "choices": [
         {
           "id": "redningsbaaden-evne-valg-1",
-          "label": "Vi beder roeren forklare listen og høre indsigelser først",
+          "label": "Vi beder roeren høre de andre, før listen gælder",
           "target": "redningsbaaden-aaben",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-evne-valg-2",
-          "label": "Vi lader roeren vælge de syv og forklare sig bagefter",
+          "label": "Vi lader roeren vælge de syv selv",
           "target": "redningsbaaden-delegere",
           "condition": null,
           "effects": []
@@ -339,8 +339,8 @@
     },
     {
       "id": "redningsbaaden-aaben",
-      "name": "Et nyt valg: kræver en åben begrundelse, som de berørte kan svare på.",
-      "text": "Da roeren forklarer sin liste, siger en passager fra: Roeren har givet sin egen ven en sikker plads, selv om andre kan ro lige så godt. Flere mister tilliden til listen.\n\n**Tal sammen:** Skal gruppen rette den urimelige fordel og beholde rokravet, eller droppe kravet og give Asta en chance, selv om de heldige måske ikke kan ro til land?",
+      "name": "Roerens ven får en fordel",
+      "text": "De andre får lov at se roerens forslag. En passager opdager, at roerens ven har fået en sikker plads, selv om andre kan ro lige så godt. Listen er endnu ikke endelig.\n\n**Tal sammen:** Skal gruppen fjerne vennens fordel, men stadig vælge roere, eller give alle en chance, også Asta?",
       "tags": [],
       "x": 300,
       "y": 600,
@@ -349,7 +349,7 @@
       "choices": [
         {
           "id": "redningsbaaden-aaben-valg-1",
-          "label": "Vi fjerner vennens sikre plads og trækker lod blandt lige gode roere",
+          "label": "Vi fjerner fordelen til vennen og trækker lod blandt lige gode roere",
           "target": "redningsbaaden-aaben-slut-1",
           "condition": null,
           "effects": []
@@ -365,8 +365,8 @@
     },
     {
       "id": "redningsbaaden-aaben-slut-1",
-      "name": "Efter valget: retter vurderingen og trækker lod mellem lige egnede",
-      "text": "Vennen mister sin sikre plads og deltager på samme vilkår som de andre lige gode roere. Syv udtrukne roere når land. Asta kommer ikke med i lodtrækningen og overlever ikke.\n\n**Tal sammen:** Gruppen fjernede en fordel til roerens ven. Er det også retfærdigt at udelukke Asta fra starten for at gøre redning mere sandsynlig?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "Samme regel for alle roere",
+      "text": "Roerens ven mister sin sikre plads og deltager på samme vilkår som de andre lige gode roere. Syv udtrukne roere når land. Asta, som ikke kunne deltage, overlever ikke.\n\n**Tal sammen:** Gjorde gruppen hele valget retfærdigt for Asta ved at fjerne en fordel mellem roerne?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -378,8 +378,8 @@
     },
     {
       "id": "redningsbaaden-aaben-slut-2",
-      "name": "Efter valget: afviser vurderingen og støtter lodtrækning blandt alle",
-      "text": "Asta får en plads, da gruppen dropper listen og trækker lod blandt alle. Denne gang er de seks andre tilsammen stærke nok til at ro båden til land. Syv overlever, men et andet lod kunne have givet et hold, der ikke kunne klare turen.\n\n**Tal sammen:** Var det rigtigt allerede ved det første valg at give alle samme chance, eller lyder det kun rigtigt nu, hvor lodtrækningen endte godt?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "Asta og seks roere når land",
+      "text": "Gruppen dropper roerens liste og trækker lod blandt alle. Asta får en plads. De seks andre kan ro til land sammen. Syv overlever, men et andet lod kunne have givet et hold med for få roere.\n\n**Tal sammen:** Var det rigtigt at give alle samme chance, eller virker det kun rigtigt, fordi lodtrækningen endte godt?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -391,8 +391,8 @@
     },
     {
       "id": "redningsbaaden-delegere",
-      "name": "Et nyt valg: lader en erfaren roer udpege de syv og kræver en forklaring bagefter.",
-      "text": "Roeren vælger syv, blandt dem Liv, uden at spørge de andre først. Asta får ingen plads og spørger, om hun må gøre indsigelse. Listen kan stadig ændres, hvis gruppen åbner for det.\n\n**Tal sammen:** Skal de berørte få lov at udfordre en beslutning om deres liv, eller skal gruppen stå ved, at roeren fik lov at afgøre det hurtigt?",
+      "name": "Asta vil høres",
+      "text": "Roeren udpeger syv uden at spørge de andre først. Liv står på listen. Asta gør ikke og beder om lov til at sige, hvad hun mener. Gruppen kan stadig vælge at åbne listen igen.\n\n**Tal sammen:** Skal Asta kunne gøre indsigelse, eller skal gruppen stå ved sit løfte om at lade roeren bestemme?",
       "tags": [],
       "x": 900,
       "y": 600,
@@ -401,14 +401,14 @@
       "choices": [
         {
           "id": "redningsbaaden-delegere-valg-1",
-          "label": "Vi åbner listen for indsigelser, før den bliver endelig",
+          "label": "Vi beder gruppen høre indsigelser, før listen gælder",
           "target": "redningsbaaden-delegere-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-delegere-valg-2",
-          "label": "Vi holder fast i den liste, gruppen bad roeren lave",
+          "label": "Vi holder fast i roerens liste",
           "target": "redningsbaaden-delegere-slut-2",
           "condition": null,
           "effects": []
@@ -417,8 +417,8 @@
     },
     {
       "id": "redningsbaaden-delegere-slut-1",
-      "name": "Efter valget: genåbner listen for indsigelser før afgørelsen",
-      "text": "Gruppen hører en indsigelse og opdager, at én blev udeladt, selv om vedkommende kan ro lige så godt som en udvalgt. Den udeladte får pladsen. Liv og de seks andre når land. Asta fik lov at tale, men får stadig ingen plads og dør.\n\n**Tal sammen:** Da det blev nødvendigt at vælge nogle fra, var retten til at blive hørt så nok for Asta, hvis roevnen stadig afgjorde hendes skæbne?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "Gruppen lytter og ændrer listen",
+      "text": "Gruppen hører Asta og de andre. To lige gode roere er uenige om den sidste plads. De trækker lod om den, og den, der først var udeladt, vinder. Liv og de seks andre når land. Asta bliver hørt, men får ikke plads og overlever ikke.\n\n**Tal sammen:** Er det nok at blive hørt, når den regel, der afgør dit liv, ikke bliver ændret?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -430,8 +430,8 @@
     },
     {
       "id": "redningsbaaden-delegere-slut-2",
-      "name": "Efter valget: fastholder delegationen og står selv ved ansvaret for den",
-      "text": "Listen bliver ikke åbnet igen. Roerens syv, herunder Liv, kommer i land. Asta får forklaret, hvorfor hun ikke fik plads, men hun får ikke lov til at udfordre valget. Hun overlever ikke.\n\n**Tal sammen:** Var det rimeligt fra starten at give én person magt til at vælge, hvem der fik en chance for at overleve, hvis det gjorde afgørelsen hurtigere?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "Roerens liste gælder",
+      "text": "Gruppen holder fast i roerens liste. De syv på listen, blandt dem Liv, når land. Asta får forklaret, hvorfor hun ikke kom med, men får ikke lov til at sige imod. Hun overlever ikke.\n\n**Tal sammen:** Var den hurtige beslutning vigtigere end at lade folk sige imod et valg, der gjaldt deres liv?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -443,8 +443,8 @@
     },
     {
       "id": "redningsbaaden-frivillig",
-      "name": "Et tilbud under pres",
-      "text": "Da Liv spørger efter frivillige, melder Asta sig. Men en af de andre har lige sagt, at hun fylder, når hun ikke kan ro. Der er stadig langt fra nok frivillige. Liv kan gøre det tydeligt, at Asta må trække sit ja tilbage, eller selv give afkald.\n\n**Tal sammen:** Hjælper Liv bedst ved at gøre det lettere for Asta at sige nej, eller ved selv at tage en risiko uden at bede andre følge hende?",
+      "name": "Asta tilbyder at give afkald",
+      "text": "Liv spørger, om nogen selv vil sige nej til at være blandt de syv, der kan blive. En passager siger til Asta: »Du kan jo ikke ro.« Asta svarer: »Så kan I godt vælge mig fra.« Hun ved, at hun ikke kommer i land, hvis hun bliver valgt fra. Liv er i tvivl om, om Asta mener det, eller om hun føler sig presset. Ingen er valgt fra endnu.\n\n**Tal sammen:** Skal Liv først sikre sig, at Asta ved, at hun må sige nej? Eller skal Liv fortælle, hvad hun selv vil gøre, uden at bede Asta om det samme?",
       "tags": [],
       "x": 1800,
       "y": 300,
@@ -453,14 +453,14 @@
       "choices": [
         {
           "id": "redningsbaaden-frivillig-valg-1",
-          "label": "Vi siger tydeligt, at Asta må trække sit tilbud tilbage",
+          "label": "Vi lader Liv sige til Asta, at hun selv må ombestemme sig",
           "target": "redningsbaaden-beskytte",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-frivillig-valg-2",
-          "label": "Vi lader Liv give afkald uden at forvente, at andre følger hende",
+          "label": "Vi lader Liv give afkald på sin egen chance",
           "target": "redningsbaaden-egetoffer",
           "condition": null,
           "effects": []
@@ -469,8 +469,8 @@
     },
     {
       "id": "redningsbaaden-beskytte",
-      "name": "Et nyt valg: siger, at Asta må trække tilbuddet tilbage uden bebrejdelser.",
-      "text": "Asta trækker sit tilbud tilbage. En passager protesterer, men Liv holder fast i, at et ja skal kunne ændres. Der er stadig for mange om bord. Gruppen kan trække lod blandt alle eller helt lade være med at vælge nogen fra.\n\n**Tal sammen:** Er det nok at give Asta lov til at sige nej til at melde sig, hvis hun stadig kan miste sin plads i en lodtrækning? Eller skal gruppen nægte at vælge nogen fra?",
+      "name": "Asta trækker sit tilbud tilbage",
+      "text": "Liv siger til Asta: »Du behøver ikke give afkald, bare fordi de andre siger, at du ikke kan ro. Du må godt ombestemme dig.« Asta svarer: »Så trækker jeg mit tilbud tilbage. Jeg vil gerne have en chance.« Der er ikke nok frivillige til at løse problemet.\n\n**Tal sammen:** Skal gruppen give Asta samme chance som alle andre i en lodtrækning, eller lade alle blive, fordi ingen må vælges fra mod deres vilje?",
       "tags": [],
       "x": 1500,
       "y": 600,
@@ -479,14 +479,14 @@
       "choices": [
         {
           "id": "redningsbaaden-beskytte-valg-1",
-          "label": "Vi lader Asta deltage i en lodtrækning blandt alle",
+          "label": "Vi trækker lod blandt alle, også Asta",
           "target": "redningsbaaden-beskytte-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-beskytte-valg-2",
-          "label": "Vi vælger ingen fra og lader alle blive om bord",
+          "label": "Vi vælger ingen fra og lader alle blive",
           "target": "redningsbaaden-beskytte-slut-2",
           "condition": null,
           "effects": []
@@ -495,8 +495,8 @@
     },
     {
       "id": "redningsbaaden-beskytte-slut-1",
-      "name": "Efter valget: forsvarer Astas nej og foreslår samme lodtrækning for alle",
-      "text": "Asta deltager i lodtrækningen som alle andre, men får ikke plads og overlever ikke. Holdet, der bliver trukket, når land. Gruppen respekterede Astas nej til at melde sig, men lod hende ikke bestemme, om hun måtte blive.\n\n**Tal sammen:** Løste gruppens første forslag om frivillighed noget for Asta, når hun til sidst blev valgt fra uden selv at sige ja?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "Asta får et lod, men ingen plads",
+      "text": "Gruppen trækker lod blandt alle 30. Asta får et lod, men vinder ikke en plads og overlever ikke. De syv udtrukne kan ro til land og overlever.\n\n**Tal sammen:** Gjorde gruppen valget mere retfærdigt ved at respektere Astas nej og lade hende trække lod, selv om hun endte med at blive valgt fra?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -508,8 +508,8 @@
     },
     {
       "id": "redningsbaaden-beskytte-slut-2",
-      "name": "Efter valget: afviser at udvælge nogen med tvang og lader alle blive",
-      "text": "Ingen bliver valgt fra mod deres vilje. Der er ikke nok frivillige, så alle bliver om bord. Båden synker, og ingen overlever.\n\n**Tal sammen:** Hvis kun et frit ja var acceptabelt, valgte gruppen så rigtigt ved at lade alle blive, selv om op til syv kunne have overlevet?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "Ingen bliver valgt fra",
+      "text": "Gruppen vil ikke vælge nogen fra uden deres ja. Efter Astas nej er der stadig ikke nok frivillige til at komme ned på syv. Gruppen opgiver at fordele pladserne, og alle bliver om bord. Båden synker. Ingen overlever.\n\n**Tal sammen:** Var det rigtigt at kræve, at alle, der skulle vælges fra, selv sagde ja, selv om det endte med, at ingen blev reddet?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -521,8 +521,8 @@
     },
     {
       "id": "redningsbaaden-egetoffer",
-      "name": "Et nyt valg: lader Liv tilbyde sin egen plads uden at kræve, at andre følger hende.",
-      "text": "Liv giver selv afkald, men der er stadig ikke nok frivillige. De andre beder hende sige, hvem hun nu synes bør få de syv pladser. Hun kan støtte en bestemt regel eller bede dem beslutte det uden hende.\n\n**Tal sammen:** Skal Liv hjælpe gruppen med at vælge, fordi hun selv tager en del af prisen, eller skal hun holde sit eget valg adskilt fra beslutningen om andre?",
+      "name": "Liv giver afkald for sig selv",
+      "text": "Liv siger: »Hvis gruppen vælger syv, skal jeg ikke have en plads. Det gælder kun mig.« Asta svarer: »Jeg trækker mit tilbud tilbage. Jeg vil stadig gerne have en chance.« De andre skal nu vælge, hvem der får pladserne. De spørger Liv om hendes råd.\n\n**Tal sammen:** Skal Liv hjælpe med at vælge en regel for de andre, eller skal hun nøjes med at bestemme over sin egen chance?",
       "tags": [],
       "x": 2100,
       "y": 600,
@@ -531,14 +531,14 @@
       "choices": [
         {
           "id": "redningsbaaden-egetoffer-valg-1",
-          "label": "Vi støtter, at gruppen udpeger syv, der kan ro sammen",
+          "label": "Vi lader Liv foreslå syv roere",
           "target": "redningsbaaden-egetoffer-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "redningsbaaden-egetoffer-valg-2",
-          "label": "Vi holder fast i Livs eget afkald og lader de andre vælge metoden",
+          "label": "Vi lader de andre vælge reglen uden Livs råd",
           "target": "redningsbaaden-egetoffer-slut-2",
           "condition": null,
           "effects": []
@@ -547,8 +547,8 @@
     },
     {
       "id": "redningsbaaden-egetoffer-slut-1",
-      "name": "Efter valget: støtter roevne for de resterende pladser uden at bruge Livs offer som argument",
-      "text": "Gruppen følger Livs forslag. Syv roere kommer i land uden Liv. Hun og Asta overlever ikke. Liv valgte selv at give afkald; Asta blev valgt fra uden at have sagt ja.\n\n**Tal sammen:** Gør Livs eget afkald det mere rimeligt, at hun fra starten går med til at udpege andre som Asta, der ikke selv har sagt ja?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "Liv anbefaler at vælge roere",
+      "text": "Liv foreslår, at alle syv pladser går til roere. Gruppen følger hendes forslag, og de syv når land. Liv havde selv sagt nej til en plads. Asta ville gerne blive, men gruppen valgte hende fra. Ingen af dem overlever.\n\n**Tal sammen:** Gør det en forskel for Astas ret til en chance, at Liv selv sagde nej til sin?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -560,8 +560,8 @@
     },
     {
       "id": "redningsbaaden-egetoffer-slut-2",
-      "name": "Efter valget: lader de andre vælge fremgangsmåde og fastholder kun Livs eget afkald",
-      "text": "De andre trækker lod blandt roerne uden Liv. Syv når land. Liv overlever ikke, og Asta overlever heller ikke: Hun kom aldrig med i lodtrækningen.\n\n**Tal sammen:** Da Liv valgte selv at give afkald, kunne hun stadig have talt for at give Asta en chance. Var det hendes ansvar at gøre det?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "De andre vælger reglen",
+      "text": "Liv holder fast i sit eget nej og foreslår ikke en regel. De andre trækker lod blandt de roere, som stadig ønsker en plads. Syv når land. Liv deltog ikke, fordi hun selv sagde nej. Asta ville have en chance, men måtte ikke deltage, fordi hun ikke kunne ro. Ingen af dem overlever.\n\n**Tal sammen:** Kunne Liv holde sit eget valg adskilt fra beslutningen om Asta, eller havde hun stadig ansvar for at sige, hvad hun mente?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
