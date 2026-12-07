@@ -68,6 +68,7 @@ jobs:
           node scripts/build-story-formats.mjs --check
           node scripts/update-story-library.mjs --check
           node scripts/build-story-dilemmas.mjs --check
+          node scripts/build-story-studio.mjs
           node scripts/build-story-studio.mjs --check
           node scripts/import-twine-examples.mjs --check
           git diff --check

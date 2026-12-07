@@ -252,3 +252,25 @@ test('Twine HTML roundtrip restores native controls, and source edits invalidate
   assert.ok(result.project.passages.some(p=>p.text.includes('<h1>New harbour</h1>')));
  }finally{dom.window.close();}
 });
+
+
+test('native and Twine readers preserve direct HTTPS image links; unsafe schemes are rejected',()=>{
+ const p=story(),url='https://images.example.org/story/first-scene.webp?size=large&v=2';
+ p.passages[0].image=url;
+ assert.ok(model.isRemoteImageUrl(url));
+ assert.equal(model.validate(p).some(issue=>issue.code==='image'),false);
+ const native=publisher.publish(p,wiki()),payload=nativePayload(native);
+ assert.equal(payload.passages[0].image,url);
+ assert.ok(native.includes(url));
+ const html=publisher.publishTwine(p,wiki());
+ assert.ok(html.includes(url.replace(/&/g,'&amp;')),'SugarCube safely escapes URL query separators in the HTML passage');
+ const stored=model.toTiddlers(p),restored=model.fromWiki(wiki(stored),model.storyTitle(p.id));
+ assert.equal(restored.passages[0].image,url);
+ for(const invalid of ['javascript:alert(1)','http://images.example.org/a.jpg','data:text/html;base64,PHNjcmlwdD4=','https://user:pass@images.example.org/a.jpg','https://images.example.org/a.jpg" onerror="alert(1)']) {
+  p.passages[0].image=invalid;
+  assert.equal(model.isRemoteImageUrl(invalid),false);
+  assert.ok(model.validate(p).some(issue=>issue.level==='error'&&issue.code==='image'),invalid);
+ }
+ p.passages[0].image='data:image/png;base64,aGVsbG8=';
+ assert.equal(model.validate(p).some(issue=>issue.code==='image'),false,'embedded image support remains');
+});

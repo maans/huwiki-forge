@@ -268,3 +268,30 @@ test('reader fullscreen expands an eligible document, updates its control and le
   f.editor.closeReaderPreview();assert.equal(exits,2,'keep fullscreen entered outside the reader');
  }finally{f.close();}
 });
+
+
+test('direct HTTPS image links can be added, previewed and saved without replacing the upload picker',domOptions,()=>{
+ const f=fixture();
+ try {
+  const url='https://upload.wikimedia.org/wikipedia/commons/example/scene.jpg?width=800&quality=90';
+  const field=f.document.querySelector('.fs-image-url-row input[type="url"]');
+  const apply=f.document.querySelector('.fs-image-url-row button');
+  assert.ok(field,'image link field');assert.ok(apply,'use image link control');
+  assert.ok(f.document.querySelector('.fs-media input[type="file"]'),'existing file picker stays available');
+  field.value=url;apply.click();
+  assert.equal(f.stored().passages[0].image,url);
+  assert.equal(f.document.querySelector('.fs-scene-image').getAttribute('src'),url);
+  assert.equal(f.document.querySelector('.fs-image-url-row input').value,url);
+  assert.equal(f.model.validate(f.stored()).some(x=>x.code==='image'),false);
+  let downloaded;
+  f.editor.download=(name,content)=>{downloaded={name,content};};
+  f.editor.exportStory('html');
+  assert.ok(downloaded);assert.ok(downloaded.content.includes(url),'published reader retains the exact image address');
+  let warning='';
+  f.editor.alert=message=>{warning=String(message);};
+  f.document.querySelector('.fs-image-url-row input').value='javascript:alert(1)';
+  f.document.querySelector('.fs-image-url-row button').click();
+  assert.match(warning,/HTTPS/);
+  assert.equal(f.stored().passages[0].image,url,'rejected URL does not replace the previous picture');
+ } finally {f.close();}
+});

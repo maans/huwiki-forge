@@ -5,6 +5,8 @@ on:
     paths:
       - 'plugins/story-studio/src/reader.css'
       - 'plugins/story-studio/src/library.css'
+      - 'plugins/story-studio/src/editor.js'
+      - 'plugins/story-studio/src/model.js'
       - '.github/workflows/publish-twister-ipad.yml'
 permissions:
   contents: write

@@ -62,7 +62,7 @@ Play and publication use the same publisher. Missing destinations and invalid co
 
 ## Images and existing wiki content
 
-The native scene image picker embeds PNG, JPEG, GIF or WebP images. **Content from the wiki** can select a supported tiddler, a Slideshow presentation or an AniMus production. Open the original to edit it in its existing tool. Play and export regenerate a reader snapshot from an available source; an imported snapshot can remain usable when the original source is absent.
+The native scene image picker embeds PNG, JPEG, GIF or WebP images. Alternatively, **Insert image link** accepts a direct HTTPS image URL; the link is preserved in editable projects and reader exports. Not every website permits direct embedding, so use the address of the image file rather than the page containing it. **Content from the wiki** can select a supported tiddler, a Slideshow presentation or an AniMus production. Open the original to edit it in its existing tool. Play and export regenerate a reader snapshot from an available source; an imported snapshot can remain usable when the original source is absent.
 
 Slideshow and SitePublisher collect the selected content and supported dependencies. A whole presentation is embedded within one story scene. Embedded presentations and animations do not automatically change story variables or branch when they finish. Graph widgets are not supported as reader scenes. Other arbitrary widgets need a suitable publishing adapter. Private/draft content and sources marked `publish: no` are excluded; unsupported or external media references can prevent export.
 
@@ -127,7 +127,7 @@ Prøv og Udgiv bruger samme publisher. Manglende målscener og ugyldige betingel
 
 ### Medier og begrænsninger
 
-Den native sceneeditors billedvælger indlejrer PNG-, JPEG-, GIF- eller WebP-billeder. Under **Indhold fra wikien** kan du vælge en understøttet tiddler, Slideshow-præsentation eller AniMus-produktion og åbne originalen i dens eget værktøj. Prøv og eksport opdaterer mediekopien fra en tilgængelig kilde. Et importeret snapshot kan fortsat bruges, hvis originalen mangler.
+Den native sceneeditors billedvælger indlejrer PNG-, JPEG-, GIF- eller WebP-billeder. Alternativt kan **Indsæt billedlink** bruges til et direkte HTTPS-link til et billede. Linket bevares både i projektet og i læserudgaven. Ikke alle websteder tillader direkte indlejring; brug derfor billedets adresse, ikke sidens. Under **Indhold fra wikien** kan du vælge en understøttet tiddler, Slideshow-præsentation eller AniMus-produktion og åbne originalen i dens eget værktøj. Prøv og eksport opdaterer mediekopien fra en tilgængelig kilde. Et importeret snapshot kan fortsat bruges, hvis originalen mangler.
 
 Slideshow og SitePublisher pakker valgt indhold og understøttede afhængigheder. En hel præsentation indgår i én historiescene. Klik og afslutning inde i præsentationer og animationer ændrer ikke automatisk historiens variable eller forløb. Grafwidgets er ikke læserscener; andre widgets kræver en egnet eksportforbindelse. Privat indhold, kladder og `publish: no`-kilder udelukkes. Eksterne eller ikke-understøttede medier kan blokere eksport.
 
