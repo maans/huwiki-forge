@@ -214,3 +214,13 @@
   .forge-story-studio .fs-classroom-entry-title { font-size: 23px; }
   .forge-story-studio .fs-library .fs-library-cover { width: calc(100% + 36px); margin-left: -18px; margin-right: -18px; }
 }
+
+/* Consistent story-card summaries; full project descriptions remain untouched. */
+.forge-story-studio .fs-library .fs-library-description {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:4;
+  line-clamp:4;
+  overflow:hidden;
+  min-height:6em;
+}
