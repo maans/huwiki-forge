@@ -1,0 +1,46 @@
+name: Build the clarified Twister lifeboat story
+on:
+  push:
+    branches: [twister-redningsbaad-20261207-v2]
+    paths: ['.github/workflows/twister-boat-build-20261207.yml']
+permissions:
+  contents: write
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply reviewed bilingual story changes
+        run: |
+          mkdir -p "$RUNNER_TEMP/boat-input"
+          base64 -d '.forge-release-boat-20261207/input.b64' | tar -xz -C "$RUNNER_TEMP/boat-input"
+          python "$RUNNER_TEMP/boat-input/apply.py" "$RUNNER_TEMP/boat-input"
+      - name: Install build and test dependencies
+        run: |
+          npm ci --ignore-scripts
+          npm install --prefix "$RUNNER_TEMP/twister-tools" --no-save --no-package-lock --ignore-scripts jsdom@26.1.0
+      - name: Regenerate and verify both languages
+        env:
+          FORGE_STORY_DOM_MODULE: ${{ runner.temp }}/twister-tools/node_modules/jsdom/lib/api.js
+        run: |
+          node scripts/build-story-dilemmas.mjs
+          node scripts/build-story-studio.mjs
+          node scripts/build-forge-plugin-library.mjs
+          node scripts/build-story-dilemmas.mjs --check
+          node scripts/build-story-studio.mjs --check
+          sha256sum -c '.forge-release-boat-20261207/expected-sha256.txt'
+          diff -u <(awk '{ print $2 }' '.forge-release-boat-20261207/expected-sha256.txt' | LC_ALL=C sort) <(git diff --name-only | LC_ALL=C sort)
+          git diff --check
+          node "$RUNNER_TEMP/boat-input/test.cjs"
+          node --test tests/story-dilemma*.test.mjs
+      - name: Save tested release files on the staging branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- stories/dilemmas plugins/story-studio/dist/plugin.json
+          git commit -m 'Build and verify clarified lifeboat story in both languages'
+          git push origin HEAD:refs/heads/twister-redningsbaad-20261207-v2
