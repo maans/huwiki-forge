@@ -23,7 +23,8 @@ const hasClass=(node,cls)=>String(node.className||'').split(/\s+/).includes(cls)
 
 test('Danish and English Twister steps keep one live current, completed and upcoming marker',async()=>{
  assert.equal(progress.length,2,'both localized progress bars exist');
- for(const cls of ['tt-step-current','tt-step-complete','tt-step-upcoming'])
+ assert.ok(stylesheet.text.includes('button.tt-step {'),'upcoming steps inherit the default button style');
+ for(const cls of ['tt-step-current','tt-step-complete'])
   assert.ok(stylesheet.text.includes('button.'+cls),'style for '+cls);
  const folder=await mkdtemp(path.join(os.tmpdir(),'twister-progress-'));
  try{
