@@ -4,7 +4,7 @@
 
 ## Før I begynder
 
-Fortællingen omhandler alvorlig sygdom eller bortførelse af et barn og uigenkaldelige valg. Fortæl klassen om emnet på forhånd. Elever må være observatører eller arbejde med en anden historie. Bed ikke om private erfaringer med sygdom, tab, flugt eller skyld. Lad eleverne argumentere om de fiktive personer; undgå at rangordne klassekammeraters liv eller afholde personlige overlevelsesafstemninger.
+Fortællingen omhandler bortførelse af et barn og trusler mod en familie. Fortæl klassen om emnet på forhånd. Elever må være observatører eller arbejde med en anden historie. Bed ikke om private erfaringer med sygdom, tab, flugt eller skyld. Lad eleverne argumentere om de fiktive personer; undgå at rangordne klassekammeraters liv eller afholde personlige overlevelsesafstemninger.
 
 ## Præmis og bearbejdning
 
@@ -37,14 +37,14 @@ Alle afslutninger beskriver følger frem for moralpoint. Ingen er historiens off
 
 | Indgang | Næste valg | Sidste muligheder |
 |---|---|---|
-| Vi vil frifinde Adam, fordi han er uskyldig. | Vi fortæller Vera om truslen, før der falder dom. | Vi træder til side og beder om en uafhængig afgørelse. / Vi fastholder selv at frifinde og lader Vera kende presset. |
-| Vi vil frifinde Adam, fordi han er uskyldig. | Vi holder truslen for os selv frem til afgørelsen. | Vi frifinder Adam og fortæller bagefter om truslen. / Vi ændrer kurs og dømmer Adam skyldig for at forsøge at redde Freja. |
-| Vi vil dømme Adam skyldig for at forsøge at få Freja fri. | Vi fastholder dommen, men vil selv afsløre presset bagefter. | Vi dømmer og oplyser straks, at afgørelsen skyldtes afpresning. / Vi dømmer og venter med at afsløre presset, til vi ved mere om Freja. |
-| Vi vil dømme Adam skyldig for at forsøge at få Freja fri. | Vi lader usikkerheden om løftet udfordre vores plan. | Vi opgiver den falske dom og beder en anden overtage sagen. / Vi dømmer Adam, fordi selv en usikker chance for Freja vejer tungest for os. |
-| Vi afslører truslen og vil træde ud af sagen. | Vi fortæller efterfølgeren alt, men beder ikke om et bestemt resultat. | Vi lader efterfølgeren afgøre sagen uden yderligere pres. / Vi beder alligevel efterfølgeren om at lade hensynet til Freja styre dommen. |
-| Vi afslører truslen og vil træde ud af sagen. | Vi overvejer, hvad Adam bør få at vide om presset på sin sag. | Vi beder om en beskyttet gennemgang, hvor Adam kan få sin sag undersøgt. / Vi beder om at udsætte enhver forklaring til Adam, indtil Freja er fundet. |
-| Vi søger en kort udsættelse og giver politiet den nye besked. | Vi sætter en grænse for udsættelsen, så Adam ikke venter på ubestemt tid. | Vi følger grænsen og frifinder Adam. / Vi bryder vores egen grænse og dømmer Adam for at forsøge at redde Freja. |
-| Vi søger en kort udsættelse og giver politiet den nye besked. | Vi undersøger, om endnu en udsættelse kan begrundes. | Vi beder om mere tid og erkender åbent, at vi ikke har en ny ledetråd. / Vi afstår fra mere udsættelse og overlader straks sagen til en anden. |
+| Vi går efter at frifinde Adam | Vi viser Vera beskeden, før der falder dom | Vi træder til side og beder om en uafhængig afgørelse → **Efter valget: træder til side og beder om en uafhængig afgørelse**; Vi fastholder selv at frifinde og lader Vera kende presset → **Efter valget: fastholder selv at frifinde og lader Vera kende presset** |
+| Vi går efter at frifinde Adam | Vi holder truslen for os selv, indtil der falder dom | Vi frifinder Adam og fortæller bagefter om truslen → **Efter valget: frifinder Adam og fortæller bagefter om truslen**; Vi ændrer kurs og dømmer Adam skyldig for at forsøge at redde Freja → **Efter valget: ændrer kurs og dømmer Adam skyldig for at forsøge at redde Freja** |
+| Vi overvejer at dømme Adam skyldig for Frejas skyld | Vi planlægger at fortælle om truslen efter dommen | Vi dømmer og oplyser straks, at afgørelsen skyldtes afpresning → **Efter valget: dømmer og oplyser straks, at afgørelsen skyldtes afpresning**; Vi dømmer og venter med at afsløre presset, til vi ved mere om Freja → **Efter valget: dømmer og venter med at afsløre presset, til vi ved mere om Freja** |
+| Vi overvejer at dømme Adam skyldig for Frejas skyld | Vi taler med Vera om løftet, før der falder dom | Vi fortæller om truslen og beder en anden overtage sagen → **Efter valget: opgiver den falske dom og beder en anden overtage sagen**; Vi dømmer Adam skyldig trods det usikre løfte → **Efter valget: dømmer Adam, fordi selv en usikker chance for Freja vejer tungest for os** |
+| Vi fortæller om truslen og overlader sagen til en anden | Vi taler med den nye dommer uden at bede om en bestemt dom | Vi lader efterfølgeren afgøre sagen uden yderligere pres → **Efter valget: lader efterfølgeren afgøre sagen uden yderligere pres**; Vi beder alligevel efterfølgeren om at lade hensynet til Freja styre dommen → **Efter valget: beder alligevel efterfølgeren om at lade hensynet til Freja styre dommen** |
+| Vi fortæller om truslen og overlader sagen til en anden | Vi drøfter med Vera, hvad Adam bør få at vide | Vi beder om en beskyttet gennemgang, hvor Adam kan få sin sag undersøgt → **Efter valget: beder om en beskyttet gennemgang, hvor Adam kan få sin sag undersøgt**; Vi beder om at udsætte enhver forklaring til Adam, indtil Freja er fundet → **Efter valget: beder om at udsætte enhver forklaring til Adam, indtil Freja er fundet** |
+| Vi beder om en kort pause og giver politiet beskeden | Vi sætter en frist: Sagen afgøres, når pausen er slut | Vi følger grænsen og frifinder Adam → **Efter valget: følger grænsen og frifinder Adam**; Vi bryder vores egen grænse og dømmer Adam for at forsøge at redde Freja → **Efter valget: bryder vores egen grænse og dømmer Adam for at forsøge at redde Freja** |
+| Vi beder om en kort pause og giver politiet beskeden | Vi overvejer at bede om endnu en pause | Vi beder om mere tid og erkender åbent, at vi ikke har en ny ledetråd → **Efter valget: beder om mere tid og erkender åbent, at vi ikke har en ny ledetråd**; Vi afstår fra mere udsættelse og overlader straks sagen til en anden → **Efter valget: afstår fra mere udsættelse og overlader straks sagen til en anden** |
 
 ## Redigering og kilde
 

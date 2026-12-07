@@ -36,16 +36,16 @@ Tal om personerne i fortællingen. Bed ikke elever om egne erfaringer med anbrin
 
 Alle ruter har deres egen afslutning. Tabellen viser andet valg efter hver indgang og de to mulige sidste valg. Afslutningerne er mulige følger i fortællingen, ikke sandsynlighedsberegninger eller moralske domme.
 
-| Indgang | Andet valg | Sidste valg og afslutninger |
+| Indgang | Andet valg | Sidste muligheder og afslutninger |
 |---|---|---|
-| Giv politiet forklaringen nu | Hjælp med nye donationer | Appel uden private historier: **En appel uden ansigter**. Frivillig medvirken og indflydelse: **At tale med egen stemme**. |
-| Giv politiet forklaringen nu | Lyt til Mette | Tal offentligt: **Et menneske i fortællingen**. Støt et privat møde: **Det lille møde**. |
-| Ti foreløbig | Lad planerne fortsætte | Giv forklaringen efter ny mistanke: **Sandheden efter turen**. Fasthold tavsheden: **Det, ingen spørger Alex om**. |
-| Ti foreløbig | Bed om pause og fortæl Lea grunden | Forklar ventetiden til de unge: **En forklaring uden krav om tilgivelse**. Lyt først: **Plads til deres spørgsmål**. |
-| Tal med lederen først | Gå sammen til politiet i morgen | Inddrag de unge før prioriteringen: **Ønsker, ikke ansvar for regningen**. Fremlæg en voksen plan først: **En plan at svare på**. |
-| Tal med lederen først | Giv forklaringen i dag | Prioritér samarbejdssamtalen: **At være uenige og blive**. Hold læseaften først: **Bogen bliver åbnet**. |
-| Tal med Jonas først | Giv ham til i morgen | Fasthold fristen: **Den chance, der fik en ende**. Giv én ekstra dag: **Endnu en dag**. |
-| Tal med Jonas først | Giv forklaringen nu | Gengiv hans begrundelse med tydelig kilde: **Hans ord i hendes forklaring**. Afgræns eget vidneudsagn: **Grænsen for det, hun ved**. |
+| Vi fortæller politiet, hvad Alex så og ved | Vi hjælper Lindely med at starte en indsamling | Vi foreslår en appel om behovet uden børnenes billeder og historier → **En appel uden ansigter**; Vi inviterer de unge, der ønsker det, til selv at forme appellen → **At tale med egen stemme** |
+| Vi fortæller politiet, hvad Alex så og ved | Vi spørger Mette, om hun har lyst til at tale | Vi fortæller offentligt om vores egen oplevelse uden at udlevere børnene → **Et menneske i fortællingen**; Vi tilbyder at støtte Mette i en privat samtale med banken → **Det lille møde** |
+| Vi venter med at fortælle for at beskytte støtten | Vi lader planerne fortsætte og beholder vores viden | Vi fortæller politiet, hvad Alex så, og hvorfor hun ventede → **Sandheden efter turen**; Vi bliver ved med at tie for at beskytte støtten → **Det, ingen spørger Alex om** |
+| Vi venter med at fortælle for at beskytte støtten | Vi beder om en pause og fortæller lederen hele grunden | Vi fortæller kort om vores ventetid og tager imod spørgsmål → **En forklaring uden krav om tilgivelse**; Vi lader Lea forklare og bruger mødet på at lytte → **Plads til deres spørgsmål** |
+| Vi fortæller først Lea, hvor pengene kommer fra | Vi aftaler at gå sammen til politiet i morgen | Vi inviterer de unge til at prioritere ønsker, mens de voksne beholder ansvaret → **Ønsker, ikke ansvar for regningen**; Vi foreslår, at de voksne fremlægger en plan, som de unge kan reagere på → **En plan at svare på** |
+| Vi fortæller først Lea, hvor pengene kommer fra | Vi giver forklaringen i dag og fortæller Lea det | Vi prioriterer samtalen med Lea om samarbejdet → **At være uenige og blive**; Vi prioriterer læseaftenen og aftaler en senere samtale → **Bogen bliver åbnet** |
+| Vi beder først Jonas om selv at melde sig | Vi giver Jonas til i morgen til selv at melde sig | Vi holder fast i fristen og giver vores forklaring → **Den chance, der fik en ende**; Vi giver én ekstra dag og siger tydeligt, at vi derefter vil fortælle → **Endnu en dag** |
+| Vi beder først Jonas om selv at melde sig | Vi siger til Jonas, at Alex går til politiet nu | Vi fortæller også, hvilken grund Jonas selv gav → **Hans ord i hendes forklaring**; Vi lader Jonas selv fortælle om sin grund → **Grænsen for det, hun ved** |
 
 **Eksempel:** `robin-hood-start → robin-hood-tie → robin-hood-fortsat → robin-hood-slut-sent`. Her ændrer Alex sit valg efter at have hørt om en anden person i efterforskningen. Spørg, om det nye hensyn ændrer den første beslutnings begrundelse eller kun den beslutning, der skal træffes nu.
 

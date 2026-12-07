@@ -4,7 +4,7 @@
 
 ## Before beginning
 
-The story concerns serious illness or the abduction of a child and irreversible choices. Explain the subject beforehand. Students may observe or work with another story. Do not ask for personal experiences of illness, loss, displacement or guilt. Discuss the fictional characters; do not rank classmates’ lives or hold personal survival votes.
+The story concerns serious illness, death and an impossible treatment choice. Explain the subject beforehand. Students may observe or work with another story. Do not ask for personal experiences of illness, loss, displacement or guilt. Discuss the fictional characters; do not rank classmates’ lives or hold personal survival votes.
 
 ## Premise and adaptation
 
@@ -37,14 +37,14 @@ All endings describe consequences rather than moral scores. None is the story’
 
 | Opening | Next choice | Final alternatives |
 |---|---|---|
-| We intend to give Jonas the medicine. | We maintain treatment and will explain the boundary. | We give the medicine and openly acknowledge rejecting this way of saving five. / We give the medicine and keep the explanation at the level of a general principle. |
-| We intend to give Jonas the medicine. | We reconsider in light of the five lives. | We withhold the medicine because the five lives carry decisive weight. / We give the medicine and maintain the boundary even after hearing the five names. |
-| We intend to withhold the medicine to save the five. | We tell Jonas about the treatment and our intention. | We follow his wish and give the medicine. / We withhold the medicine despite his refusal and acknowledge the decision as ours. |
-| We intend to withhold the medicine to save the five. | We initially keep the treatment option from Jonas. | We break the silence and give Jonas the medicine when he asks for it. / We maintain silence and withhold the medicine to save the five. |
-| We first want to hear Jonas without asking him to sacrifice himself. | We clearly say that Jonas does not owe others his death. | We respect his reaffirmed refusal within the thought experiment. / We give the medicine despite his refusal because we doubt its voluntariness. |
-| We first want to hear Jonas without asking him to sacrifice himself. | We ask what Jonas wants without asking him to justify his worth. | We give the medicine without requiring Jonas to defend his wish more strongly. / We keep the five as our priority even after hearing Jonas. |
-| We ask Lea to challenge our reasoning before we choose. | We test a rule that would also apply if we were Jonas. | We choose the rule of treating the individual and give the medicine. / We choose the rule of saving the most and withhold the medicine. |
-| We ask Lea to challenge our reasoning before we choose. | We ask Lea to state the strongest objection to our choice. | We accept Lea’s objection and give the medicine with our own explanation. / We save the five and preserve Lea’s objection in the review. |
+| We argue for giving Jonas the medicine | We maintain treatment and will explain the boundary | We give the medicine and openly acknowledge rejecting this way of saving five → **After the choice: give the medicine and openly acknowledge rejecting this way of saving five**; We give the medicine and keep the explanation at the level of a general principle → **After the choice: give the medicine and keep the explanation at the level of a general principle** |
+| We argue for giving Jonas the medicine | We reconsider in light of the five lives | We withhold the medicine because the five lives carry decisive weight → **After the choice: withhold the medicine because the five lives carry decisive weight**; We give the medicine and maintain the boundary even after hearing the five names → **After the choice: give the medicine and maintain the boundary even after hearing the five names** |
+| We argue for withholding the medicine to save the five | We tell Jonas about the treatment and our intention | We follow his wish and give the medicine → **After the choice: follow his wish and give the medicine**; We withhold the medicine despite his refusal and acknowledge the decision as ours → **After the choice: withhold the medicine despite his refusal and acknowledge the decision as ours** |
+| We argue for withholding the medicine to save the five | We initially keep the treatment option from Jonas | We tell Jonas the truth and let his answer decide → **After the choice: break the silence and give Jonas the medicine when he asks for it**; We keep the medicine secret and withhold it → **After the choice: maintain silence and withhold the medicine to save the five** |
+| We ask Jonas what he wants first | We say Jonas owes nobody his life and give him time alone with Lea | We respect Jonas’s refusal and withhold the medicine → **After the choice: respect his reaffirmed refusal within the thought experiment**; We give him the medicine because his refusal may be due to pressure → **After the choice: give the medicine despite his refusal because we doubt its voluntariness** |
+| We ask Jonas what he wants first | We ask Jonas what he wants right now | We give the medicine without requiring Jonas to defend his wish more strongly → **After the choice: give the medicine without requiring Jonas to defend his wish more strongly**; We keep the five as our priority even after hearing Jonas → **After the choice: keep the five as our priority even after hearing Jonas** |
+| We talk with Lea before Sara decides | We try choosing a rule without knowing which patient you would be | We choose the rule of treating the individual and give the medicine → **After the choice: choose the rule of treating the individual and give the medicine**; We choose the rule of saving the most and withhold the medicine → **After the choice: choose the rule of saving the most and withhold the medicine** |
+| We talk with Lea before Sara decides | We hear what Lea would do and why | We accept Lea’s objection and give the medicine with our own explanation → **After the choice: accept Lea’s objection and give the medicine with our own explanation**; We save the five and preserve Lea’s objection in the review → **After the choice: save the five and preserve Lea’s objection in the review** |
 
 ## Editing and source
 

@@ -36,16 +36,16 @@ Discuss the fictional characters. Do not ask students to share personal experien
 
 Every route has its own ending. The table shows the second decision after each opening and the two final options. Endings are possible developments in the fiction, not probability estimates or moral verdicts.
 
-| Opening | Second choice | Final choices and endings |
+| First choice | Second choice | Final options and endings |
 |---|---|---|
-| Give the police an account now | Help seek new donations | Avoid private stories: **An appeal without faces**. Voluntary participation and influence: **Speaking in your own voice**. |
-| Give the police an account now | Listen to Mette | Speak publicly: **A person in the story**. Support a private meeting: **The small meeting**. |
-| Stay silent for now | Let plans continue | Speak after the new suspicion: **The truth after the trip**. Maintain silence: **What nobody asks Alex**. |
-| Stay silent for now | Ask for a pause and tell Lea why | Explain the delay to the young residents: **An explanation without asking for forgiveness**. Listen first: **Room for their questions**. |
-| Speak to the manager first | Go to the police together tomorrow | Invite the young residents before setting priorities: **Wishes, not responsibility for the bill**. Present an adult plan first: **A plan to respond to**. |
-| Speak to the manager first | Give the account today | Prioritise the conversation about cooperation: **Disagreeing and staying**. Run the reading evening first: **Opening the book**. |
-| Speak to Jonas first | Give him until tomorrow | Keep the deadline: **A chance with an end**. Grant one extra day: **One more day**. |
-| Speak to Jonas first | Give the account now | Attribute his reasons clearly: **His words in her account**. Limit personal testimony: **The boundary of what she knows**. |
+| We tell the police what Alex saw and knows | We help Lindely start a fundraiser | We propose an appeal about the need without the children’s pictures or stories → **An appeal without faces**; We invite young residents who want to take part to shape the appeal themselves → **Speaking in your own voice** |
+| We tell the police what Alex saw and knows | We ask Mette if she would like to talk | We speak publicly about our own experience without exposing the children → **A person in the story**; We offer to support Mette in a private conversation with the bank → **The small meeting** |
+| We wait before speaking up to protect the donation | We let the plans continue and keep what we know to ourselves | We tell the police what Alex saw and why she waited → **The truth after the trip**; We keep quiet to protect the donation → **What nobody asks Alex** |
+| We wait before speaking up to protect the donation | We ask for a pause and tell the manager the full reason | We briefly explain our delay and take questions → **An explanation without asking for forgiveness**; We let Lea explain and use the meeting to listen → **Room for their questions** |
+| We first tell Lea where the money came from | We agree to go to the police together tomorrow | We invite the young residents to prioritise wishes while adults retain responsibility → **Wishes, not responsibility for the bill**; We suggest that adults present a plan for the young residents to respond to → **A plan to respond to** |
+| We first tell Lea where the money came from | We give our account today and tell Lea we are doing so | We prioritise the conversation with Lea about working together → **Disagreeing and staying**; We prioritise the reading evening and arrange to talk later → **Opening the book** |
+| We first ask Jonas to turn himself in | We give Jonas until tomorrow to turn himself in | We hold to the deadline and give our account → **A chance with an end**; We give one extra day and state clearly that we will then speak → **One more day** |
+| We first ask Jonas to turn himself in | We tell Jonas that Alex is going to the police now | We include the reason Jonas gave in his own words → **His words in her account**; We leave Jonas to explain his reason himself → **The boundary of what she knows** |
 
 **Example:** `robin-hood-start → robin-hood-tie → robin-hood-fortsat → robin-hood-slut-sent`. Alex changes her decision after hearing about another person in the investigation. Ask whether the new concern changes the justification for her first decision or only the decision she must make now.
 

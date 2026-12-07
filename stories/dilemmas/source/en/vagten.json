@@ -14,7 +14,7 @@
     {
       "id": "vagten-start",
       "name": "Under the Guard’s Coercion",
-      "text": "You examine a fictional father’s possibilities; you are not asked to act as prisoners or guards. The father, Aron, and his two adult sons, David and Samuel, are prisoners in a concentration camp. David has tried to escape. A guard intends to kill him and demands that Aron personally take part in the execution. If Aron refuses, the guard will also kill Samuel. Aron has no doubt that the threat will be carried out.\n\nThe story retains the source’s coercion but does not describe the execution method. Its premise contains no hidden rescue. The guard has created the abuse and bears responsibility for it. Aron acts under coercion; these are not free choices between equally acceptable options. Names and conversations are fictional, not historical testimony.\n\n**Talk together:** How can we discuss action and responsibility when one person is coerced by another?",
+      "text": "This fictional story concerns death threats in a concentration camp. You are not asked to act out the roles. Aron and his adult sons, David and Samuel, are prisoners. David has tried to escape. A guard intends to kill David. He demands that Aron take part. If Aron refuses, the guard will also kill Samuel. Aron knows the guard will carry out the threat.\n\nNone of the routes can save David. The guard created the situation and is responsible for the killings. The first choices open different routes through the same story: you can follow Aron’s first response, or see what his sons or another prisoner, Miriam, hear and witness. The story does not show the killings. The people and their words are fictional.\n\n**Talk together:** Who is responsible for the threat? What can Aron still affect?",
       "tags": [],
       "x": 0,
       "y": 0,
@@ -23,28 +23,28 @@
       "choices": [
         {
           "id": "vagten-start-valg-1",
-          "label": "We have Aron refuse to participate.",
+          "label": "We follow Aron as he first refuses",
           "target": "vagten-naegte",
           "condition": null,
           "effects": []
         },
         {
           "id": "vagten-start-valg-2",
-          "label": "We have Aron direct his action towards preserving Samuel’s life.",
+          "label": "We follow Aron as he first tries to keep Samuel alive",
           "target": "vagten-bevare",
           "condition": null,
           "effects": []
         },
         {
           "id": "vagten-start-valg-3",
-          "label": "We let Aron hear his sons without making them responsible for the decision.",
+          "label": "We hear what David and Samuel say before Aron answers",
           "target": "vagten-hoere",
           "condition": null,
           "effects": []
         },
         {
           "id": "vagten-start-valg-4",
-          "label": "We have Aron ask Miriam to remember who imposes the coercion.",
+          "label": "We follow Miriam as a witness to the guard’s threat",
           "target": "vagten-vidne",
           "condition": null,
           "effects": []
@@ -54,7 +54,7 @@
     {
       "id": "vagten-naegte",
       "name": "The boundary and its cost",
-      "text": "Aron says he will not take part in killing David. The guard repeats the threat against Samuel. Refusal has not stopped the abuse. Aron has a brief moment to maintain or change his response.\n\n**Talk together:** Can the cost of refusal be acknowledged without making the threatened person the author of the threat?",
+      "text": "Aron says no. The guard repeats that he will kill both sons if Aron sticks to his refusal. Aron has a moment to answer again. His first refusal has not stopped the guard.\n\n**Talk together:** What is the difference between affecting what happens and being to blame for it?",
       "tags": [],
       "x": -1800.0,
       "y": 300,
@@ -63,14 +63,14 @@
       "choices": [
         {
           "id": "vagten-naegte-valg-1",
-          "label": "We maintain the refusal although the threat will then affect both sons.",
+          "label": "We keep Aron’s refusal; the guard kills both sons",
           "target": "vagten-fastholde",
           "condition": null,
           "effects": []
         },
         {
           "id": "vagten-naegte-valg-2",
-          "label": "We have Aron change his response to preserve Samuel’s life.",
+          "label": "We change his answer under threat; Samuel is not killed",
           "target": "vagten-skifte",
           "condition": null,
           "effects": []
@@ -106,7 +106,7 @@
     {
       "id": "vagten-fastholde-slut-1",
       "name": "After the choice: have Miriam listen to regret while maintaining the guard’s responsibility",
-      "text": "Aron is allowed to say he wished for another outcome. Miriam neither invalidates the feeling nor calls him the perpetrator. Both sons are dead. The conversation can hold grief and unresolved questions without shifting responsibility away from the guard.\n\n**Talk together:** How does this account distinguish coercion, feelings and responsibility? Use Back to compare how the event is described.",
+      "text": "Aron is allowed to say he wished for another outcome. Miriam neither invalidates the feeling nor calls him the perpetrator. Both sons are dead. The conversation can hold grief and unresolved questions without shifting responsibility away from the guard.\n\n**Talk together:** What difference does it make who tells people about the threat and what they say? Use Back to compare.",
       "tags": [
         "ending"
       ],
@@ -119,7 +119,7 @@
     {
       "id": "vagten-fastholde-slut-2",
       "name": "After the choice: have Miriam emphasize refusal as resistance while Aron disagrees",
-      "text": "Miriam wants to understand the refusal as resistance. Aron says that description does not express his grief for Samuel and David. Her interpretation may be well meant, but he need not experience himself as a symbol. The guard’s responsibility remains without a shared narrative of courage.\n\n**Talk together:** How does this account distinguish coercion, feelings and responsibility? Use Back to compare how the event is described.",
+      "text": "Miriam wants to understand the refusal as resistance. Aron says that description does not express his grief for Samuel and David. Her interpretation may be well meant, but he need not experience himself as a symbol. The guard’s responsibility remains without a shared narrative of courage.\n\n**Talk together:** What difference does it make who tells people about the threat and what they say? Use Back to compare.",
       "tags": [
         "ending"
       ],
@@ -158,7 +158,7 @@
     {
       "id": "vagten-skifte-slut-1",
       "name": "After the choice: have Miriam describe the change as occurring under coercion",
-      "text": "Miriam explains that the guard threatened Samuel and that Aron changed his response in that situation. She refuses to portray him as someone who freely chose David’s death. Samuel lives, but none receives a simple resolution to the loss. Accurate description does not remove grief.\n\n**Talk together:** How does this account distinguish coercion, feelings and responsibility? Use Back to compare how the event is described.",
+      "text": "Miriam explains that the guard threatened Samuel and that Aron changed his response in that situation. She refuses to portray him as someone who freely chose David’s death. Samuel lives, but none receives a simple resolution to the loss. Accurate description does not remove grief.\n\n**Talk together:** What difference does it make who tells people about the threat and what they say? Use Back to compare.",
       "tags": [
         "ending"
       ],
@@ -171,7 +171,7 @@
     {
       "id": "vagten-skifte-slut-2",
       "name": "After the choice: let Aron describe his reversal without Miriam correcting his feelings",
-      "text": "Aron speaks of shame. Miriam listens and distinguishes what he feels from the guard’s responsibility for the crime. Samuel does not owe his father gratitude as payment for his life. The conversation allows several feelings without turning them into a verdict on Aron.\n\n**Talk together:** How does this account distinguish coercion, feelings and responsibility? Use Back to compare how the event is described.",
+      "text": "Aron speaks of shame. Miriam listens and distinguishes what he feels from the guard’s responsibility for the crime. Samuel does not owe his father gratitude as payment for his life. The conversation allows several feelings without turning them into a verdict on Aron.\n\n**Talk together:** What difference does it make who tells people about the threat and what they say? Use Back to compare.",
       "tags": [
         "ending"
       ],
@@ -184,7 +184,7 @@
     {
       "id": "vagten-bevare",
       "name": "Limiting loss under coercion",
-      "text": "Aron sees no way to save David. He thinks of preventing the additional loss of Samuel. The guard calls this a voluntary choice. Aron knows neither possibility is something he wants.\n\n**Talk together:** Who benefits from calling an act under coercion voluntary?",
+      "text": "Aron wants to try to keep Samuel alive. The guard says Aron is choosing to take part, even though it is the guard who is threatening him. Aron can say he is being forced while still trying to keep Samuel alive. Or he can refuse, even though the guard will then kill both sons.\n\n**Talk together:** What changes if the guard makes others believe that Aron chooses freely?",
       "tags": [],
       "x": -600.0,
       "y": 300,
@@ -193,14 +193,14 @@
       "choices": [
         {
           "id": "vagten-bevare-valg-1",
-          "label": "We have Aron reject the word voluntary and nevertheless participate under the threat.",
+          "label": "We follow Aron as he says he is being forced, but takes part",
           "target": "vagten-benavne",
           "condition": null,
           "effects": []
         },
         {
           "id": "vagten-bevare-valg-2",
-          "label": "We have Aron refuse when the guard demands that he call it his own wish.",
+          "label": "We follow Aron as he refuses to take part; the guard kills both sons",
           "target": "vagten-stoppe",
           "condition": null,
           "effects": []
@@ -236,7 +236,7 @@
     {
       "id": "vagten-benavne-slut-1",
       "name": "After the choice: let Aron contribute his own words without requiring a complete explanation",
-      "text": "Aron describes the threat and his action but says he cannot explain every feeling. Miriam preserves this boundary in her account. David is named as a person who was killed, not merely the cost in a calculation. Samuel’s survival does not cancel the abuse.\n\n**Talk together:** How does this account distinguish coercion, feelings and responsibility? Use Back to compare how the event is described.",
+      "text": "Aron describes the threat and his action but says he cannot explain every feeling. Miriam preserves this boundary in her account. David is named as a person who was killed, not merely the cost in a calculation. Samuel’s survival does not cancel the abuse.\n\n**Talk together:** What difference does it make who tells people about the threat and what they say? Use Back to compare.",
       "tags": [
         "ending"
       ],
@@ -249,7 +249,7 @@
     {
       "id": "vagten-benavne-slut-2",
       "name": "After the choice: let Aron decline to speak while Miriam stands by what she witnessed",
-      "text": "Aron does not want to retell the event. Miriam describes only what she heard and saw and does not present guesses about him as his words. Silence is not agreement with the guard’s account. Responsibility can be documented without requiring Aron to defend himself.\n\n**Talk together:** How does this account distinguish coercion, feelings and responsibility? Use Back to compare how the event is described.",
+      "text": "Aron does not want to retell the event. Miriam describes only what she heard and saw and does not present guesses about him as his words. Silence is not agreement with the guard’s account. Responsibility can be documented without requiring Aron to defend himself.\n\n**Talk together:** What difference does it make who tells people about the threat and what they say? Use Back to compare.",
       "tags": [
         "ending"
       ],
@@ -288,7 +288,7 @@
     {
       "id": "vagten-stoppe-slut-1",
       "name": "After the choice: let the account contain both the refusal and Aron’s doubt",
-      "text": "Miriam does not tell a flawless hero story. She maintains the guard’s responsibility and allows that Aron feels no victory. Both sons are dead, and his doubt is not used as evidence of guilt. The account preserves what cannot be reconciled.\n\n**Talk together:** How does this account distinguish coercion, feelings and responsibility? Use Back to compare how the event is described.",
+      "text": "Miriam does not tell a flawless hero story. She maintains the guard’s responsibility and allows that Aron feels no victory. Both sons are dead, and his doubt is not used as evidence of guilt. The account preserves what cannot be reconciled.\n\n**Talk together:** What difference does it make who tells people about the threat and what they say? Use Back to compare.",
       "tags": [
         "ending"
       ],
@@ -301,7 +301,7 @@
     {
       "id": "vagten-stoppe-slut-2",
       "name": "After the choice: have Aron reject making his action a rule for other prisoners",
-      "text": "Aron says he will not judge others for responding differently under threats. His refusal remains, but does not become a standard other victims must meet. Miriam can describe his action without demanding its repetition by others.\n\n**Talk together:** How does this account distinguish coercion, feelings and responsibility? Use Back to compare how the event is described.",
+      "text": "Aron says he will not judge others for responding differently under threats. His refusal remains, but does not become a standard other victims must meet. Miriam can describe his action without demanding its repetition by others.\n\n**Talk together:** What difference does it make who tells people about the threat and what they say? Use Back to compare.",
       "tags": [
         "ending"
       ],
@@ -314,7 +314,7 @@
     {
       "id": "vagten-hoere",
       "name": "Voices that are not consent",
-      "text": "David says he wants Samuel alive. Samuel says he does not want to live on a demand for his brother’s death. Their words come under the same coercion as Aron’s. Neither created the situation, and their wishes cannot make the guard’s act acceptable.\n\n**Talk together:** Can a wish be heard without being used as permission for what happens?",
+      "text": "David says, ‘I want Samuel to live.’ Samuel answers, ‘I don’t want you to be forced for my sake.’ Their words show what each of them hopes for, but do not change the guard’s threat. Aron has to answer, and neither son is to blame for what the guard does.\n\n**Talk together:** How can Aron take his sons’ words seriously without making them responsible?",
       "tags": [],
       "x": 600.0,
       "y": 300,
@@ -323,14 +323,14 @@
       "choices": [
         {
           "id": "vagten-hoere-valg-1",
-          "label": "We have Aron participate under coercion with the wish that Samuel lives.",
+          "label": "We follow the route where Aron takes part under threat and Samuel lives",
           "target": "vagten-david",
           "condition": null,
           "effects": []
         },
         {
           "id": "vagten-hoere-valg-2",
-          "label": "We have Aron refuse without making Samuel’s words the cause.",
+          "label": "We follow the route where Aron refuses and the guard kills both",
           "target": "vagten-samuel",
           "condition": null,
           "effects": []
@@ -366,7 +366,7 @@
     {
       "id": "vagten-david-slut-1",
       "name": "After the choice: convey David’s care together with the coercion surrounding his words",
-      "text": "Miriam says David wanted Samuel alive and that the guard threatened them all. The words are not turned into free permission. Aron can remember David’s care without claiming it made the act voluntary or made it easier for Samuel.\n\n**Talk together:** How does this account distinguish coercion, feelings and responsibility? Use Back to compare how the event is described.",
+      "text": "Miriam says David wanted Samuel alive and that the guard threatened them all. The words are not turned into free permission. Aron can remember David’s care without claiming it made the act voluntary or made it easier for Samuel.\n\n**Talk together:** What difference does it make who tells people about the threat and what they say? Use Back to compare.",
       "tags": [
         "ending"
       ],
@@ -379,7 +379,7 @@
     {
       "id": "vagten-david-slut-2",
       "name": "After the choice: refrain from using David’s words as justification for Aron’s action",
-      "text": "The account describes the threat and event without making David carry the justification. Some of his care may remain unspoken. But his words are not presented as a responsibility he accepted. Aron is not required to prove that David approved anything.\n\n**Talk together:** How does this account distinguish coercion, feelings and responsibility? Use Back to compare how the event is described.",
+      "text": "The account describes the threat and event without making David carry the justification. Some of his care may remain unspoken. But his words are not presented as a responsibility he accepted. Aron is not required to prove that David approved anything.\n\n**Talk together:** What difference does it make who tells people about the threat and what they say? Use Back to compare.",
       "tags": [
         "ending"
       ],
@@ -418,7 +418,7 @@
     {
       "id": "vagten-samuel-slut-1",
       "name": "After the choice: have Miriam begin with the guard’s threat and then convey both voices",
-      "text": "Miriam describes David and Samuel speaking differently under coercion. Neither statement is presented as the cause of the killings. Aron can hear both sons remembered as people with their own words, while responsibility for the crime remains with the guard.\n\n**Talk together:** How does this account distinguish coercion, feelings and responsibility? Use Back to compare how the event is described.",
+      "text": "Miriam describes David and Samuel speaking differently under coercion. Neither statement is presented as the cause of the killings. Aron can hear both sons remembered as people with their own words, while responsibility for the crime remains with the guard.\n\n**Talk together:** What difference does it make who tells people about the threat and what they say? Use Back to compare.",
       "tags": [
         "ending"
       ],
@@ -431,7 +431,7 @@
     {
       "id": "vagten-samuel-slut-2",
       "name": "After the choice: have Aron ask that his sons’ private words not be repeated",
-      "text": "Miriam describes the threat and killings but respects Aron’s wish to keep the conversation private. The account becomes less detailed without making the perpetrator’s responsibility unclear. Documenting abuse does not necessarily require sharing everything personal.\n\n**Talk together:** How does this account distinguish coercion, feelings and responsibility? Use Back to compare how the event is described.",
+      "text": "Miriam describes the threat and killings but respects Aron’s wish to keep the conversation private. The account becomes less detailed without making the perpetrator’s responsibility unclear. Documenting abuse does not necessarily require sharing everything personal.\n\n**Talk together:** What difference does it make who tells people about the threat and what they say? Use Back to compare.",
       "tags": [
         "ending"
       ],
@@ -444,7 +444,7 @@
     {
       "id": "vagten-vidne",
       "name": "A witness to coercion",
-      "text": "The guard tries to portray the event as Aron’s decision. Miriam cannot stop him. She can witness it, but must not promise that a later account will bring justice or change what happens now.\n\n**Talk together:** What can a witness matter when she cannot prevent the abuse?",
+      "text": "Miriam hears the threat. She cannot stop the guard, but she can later say that Aron did not choose freely. That does not change whom the guard kills. It can change whom other people blame afterwards.\n\n**Talk together:** What can a witness change afterwards, even if they cannot stop the abuse?",
       "tags": [],
       "x": 1800.0,
       "y": 300,
@@ -453,14 +453,14 @@
       "choices": [
         {
           "id": "vagten-vidne-valg-1",
-          "label": "We have Aron participate under the threat and Miriam preserve its significance.",
+          "label": "We see what Miriam can tell if Aron takes part under threat",
           "target": "vagten-vidnebevare",
           "condition": null,
           "effects": []
         },
         {
           "id": "vagten-vidne-valg-2",
-          "label": "We have Aron refuse and Miriam witness the guard’s subsequent act.",
+          "label": "We see what Miriam can tell if Aron refuses",
           "target": "vagten-vidnenaegte",
           "condition": null,
           "effects": []
@@ -470,7 +470,7 @@
     {
       "id": "vagten-vidnebevare",
       "name": "A further choice: have Aron participate under the threat and Miriam preserve its significance.",
-      "text": "David dies and Samuel lives beyond the event. Later someone wants Miriam to say only that Aron participated. She knows a true isolated fact can mislead if coercion is left out.\n\n**Talk together:** When does an incomplete truth become a false account of responsibility?",
+      "text": "David is killed. Samuel is alive after the event. Later, someone asks Miriam to say only that Aron took part. If she does, others will not hear that the guard threatened to kill Samuel.\n\n**Talk together:** When does an incomplete truth become a false account of responsibility?",
       "tags": [],
       "x": 1500.0,
       "y": 600,
@@ -479,14 +479,14 @@
       "choices": [
         {
           "id": "vagten-vidnebevare-valg-1",
-          "label": "We have Miriam insist that the threat be included in the account.",
+          "label": "We tell people about both Aron’s actions and the guard’s threat",
           "target": "vagten-vidnebevare-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "vagten-vidnebevare-valg-2",
-          "label": "We have Miriam decline the shortened account and preserve her full explanation.",
+          "label": "We refuse the shortened version and keep the full account for now",
           "target": "vagten-vidnebevare-slut-2",
           "condition": null,
           "effects": []
@@ -496,7 +496,7 @@
     {
       "id": "vagten-vidnebevare-slut-1",
       "name": "After the choice: have Miriam insist that the threat be included in the account",
-      "text": "Miriam describes both Aron’s action and the death threat the guard used. She does not erase what Aron was forced to do, but rejects presenting it as a free choice. Samuel need not defend his right to live, and David is not forgotten.\n\n**Talk together:** How does this account distinguish coercion, feelings and responsibility? Use Back to compare how the event is described.",
+      "text": "Miriam tells people both what Aron was forced to do and how the guard threatened Samuel. Those who hear the whole account get a different explanation from those who only heard that Aron took part. The account cannot change what happened to David.\n\n**Talk together:** What difference does it make who tells people about the threat and what they say? Use Back to compare.",
       "tags": [
         "ending"
       ],
@@ -509,7 +509,7 @@
     {
       "id": "vagten-vidnebevare-slut-2",
       "name": "After the choice: have Miriam decline the shortened account and preserve her full explanation",
-      "text": "Miriam does not pass on the isolated sentence on the demanded terms. Her full account initially reaches fewer people. She protects its context but cannot ensure others will not tell a misleading story. Later responsibility for truth is difficult too.\n\n**Talk together:** How does this account distinguish coercion, feelings and responsibility? Use Back to compare how the event is described.",
+      "text": "Miriam will not give the shortened version. She keeps her full account. That means fewer people hear it now, and others can still tell the story without mentioning the threat.\n\n**Talk together:** What difference does it make who tells people about the threat and what they say? Use Back to compare.",
       "tags": [
         "ending"
       ],
@@ -548,7 +548,7 @@
     {
       "id": "vagten-vidnenaegte-slut-1",
       "name": "After the choice: have Miriam distinguish possible outcomes from a verdict on Aron",
-      "text": "Miriam explains that Samuel could have lived in the other branch of the premise. She also maintains that the guard created and carried out the abuse. Comparison becomes an examination of coercion, not a demand that Aron should have responded perfectly.\n\n**Talk together:** How does this account distinguish coercion, feelings and responsibility? Use Back to compare how the event is described.",
+      "text": "Miriam explains that Samuel could have lived in the other branch of the premise. She also maintains that the guard created and carried out the abuse. Comparison becomes an examination of coercion, not a demand that Aron should have responded perfectly.\n\n**Talk together:** What difference does it make who tells people about the threat and what they say? Use Back to compare.",
       "tags": [
         "ending"
       ],
@@ -561,7 +561,7 @@
     {
       "id": "vagten-vidnenaegte-slut-2",
       "name": "After the choice: have Miriam decline to judge Aron and describe who the sons were",
-      "text": "Miriam will not rank Aron’s possible responses. She speaks of David and Samuel as two people deprived of their lives. This offers less answer to the abstract choice, but resists turning their lives into pieces in an exercise. The guard’s responsibility remains clear.\n\n**Talk together:** How does this account distinguish coercion, feelings and responsibility? Use Back to compare how the event is described.",
+      "text": "Miriam will not rank Aron’s possible responses. She speaks of David and Samuel as two people deprived of their lives. This offers less answer to the abstract choice, but resists turning their lives into pieces in an exercise. The guard’s responsibility remains clear.\n\n**Talk together:** What difference does it make who tells people about the threat and what they say? Use Back to compare.",
       "tags": [
         "ending"
       ],

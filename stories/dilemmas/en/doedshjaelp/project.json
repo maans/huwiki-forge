@@ -14,7 +14,7 @@
     {
       "id": "doedshjaelp-start",
       "name": "A Wish, a Responsibility",
-      "text": "You examine a conversation between two fictional spouses, Nora and Erik. Erik has an incurable illness and persistent pain. He says he wants to die and asks Nora to help end his life. She loves him and finds his suffering hard to witness. In the source and this story’s framework, the assistance he requests is illegal. This is a premise, not an account of current law.\n\nThe story examines their conversations and commitments. It describes no methods or practical assistance with suicide. No branch promises a cure, complete pain relief or a simple resolution. Listening, supporting and discussing a wish are not the same as carrying it out. Endings show what their choices do to trust, responsibility and the continuing conversation.\n\n**Talk together:** How can a wish to die be taken seriously without overlooking suffering, care or personal boundaries?",
+      "text": "Erik has an illness that cannot be cured and is in pain every day. He says to his wife Nora, “I want to die. Will you help me?” Nora loves Erik. She wants to take him seriously but does not know what to say. In this fictional story, the help Erik asks for is against the law.\n\nThe story is about what Nora says and does in the conversation. It does not show any way to end a life.\n\n**Talk together:** How can Nora take Erik seriously without going against her own limits?",
       "tags": [],
       "x": 0,
       "y": 0,
@@ -23,28 +23,28 @@
       "choices": [
         {
           "id": "doedshjaelp-start-valg-1",
-          "label": "We have Nora first listen to what Erik means by his wish.",
+          "label": "We ask what Erik wants Nora to understand",
           "target": "doedshjaelp-lytte",
           "condition": null,
           "effects": []
         },
         {
           "id": "doedshjaelp-start-valg-2",
-          "label": "We have Nora say she will not help end his life.",
+          "label": "We have Nora say she will not help Erik die",
           "target": "doedshjaelp-graense",
           "condition": null,
           "effects": []
         },
         {
           "id": "doedshjaelp-start-valg-3",
-          "label": "We have Nora express that she can morally understand helping him die.",
+          "label": "We have Nora say she understands why Erik is asking",
           "target": "doedshjaelp-tilsagn",
           "condition": null,
           "effects": []
         },
         {
           "id": "doedshjaelp-start-valg-4",
-          "label": "We have Nora propose professional support while continuing to listen to Erik.",
+          "label": "We have Nora suggest talking to a health professional",
           "target": "doedshjaelp-stoette",
           "condition": null,
           "effects": []
@@ -106,7 +106,7 @@
     {
       "id": "doedshjaelp-gentage-slut-1",
       "name": "After the choice: have Nora refuse assistance with death while committing to remain present",
-      "text": "Erik is disappointed but now knows what Nora can stand by. She offers to continue talking and seek support together. This does not resolve his pain or their disagreement. Her care is not made conditional on his ceasing to speak about his wish.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "text": "Erik is disappointed by Nora’s no. She offers to stay and seek support together. He is still in pain, but he knows he does not have to stop talking about it or about his request.\n\n**Talk together:** What does Erik gain and lose by getting an answer right away? Go Back and compare.",
       "tags": [
         "ending"
       ],
@@ -119,7 +119,7 @@
     {
       "id": "doedshjaelp-gentage-slut-2",
       "name": "After the choice: have Nora ask for an agreed pause without making a hidden promise",
-      "text": "They agree to return to the conversation. Nora says the pause is not a promise of later assistance with dying. Erik continues living with pain and uncertainty, but knows the question has not simply disappeared. Time has a cost for both.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "text": "They agree when to talk again. Nora says the pause is not a promise that she will help him die. Erik still has to wait to find out where she stands.\n\n**Talk together:** What does Erik gain and lose by getting an answer right away? Go Back and compare.",
       "tags": [
         "ending"
       ],
@@ -158,7 +158,7 @@
     {
       "id": "doedshjaelp-byrde-slut-1",
       "name": "After the choice: have Nora seek support for both while keeping Erik’s own reasons visible",
-      "text": "Nora asks for help with care and a conversation in which Erik can speak for himself. She does not promise that support will change his wish. He feels her exhaustion alone will not determine his future, but the illness and disagreement remain.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "text": "Nora asks for help with caring for Erik. He gets to describe how he feels himself. Nora does not have to carry everything alone, and her exhaustion is not treated as the only reason for his request.\n\n**Talk together:** What difference does it make if they talk openly about Nora’s exhaustion? Go Back and compare.",
       "tags": [
         "ending"
       ],
@@ -171,7 +171,7 @@
     {
       "id": "doedshjaelp-byrde-slut-2",
       "name": "After the choice: have Nora assure him of her love without discussing her exhaustion",
-      "text": "Erik hears that he is loved but can still see Nora struggling. Her attempt to spare him leaves part of the pressure unspoken. His pain and wish do not become invalid because of that; the conversation now lacks information about something affecting both.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "text": "Erik hears that Nora loves him. He can still see how tired she is but does not know if he can ask about it. They have talked about love, but not about the pressure they both feel.\n\n**Talk together:** What difference does it make if they talk openly about Nora’s exhaustion? Go Back and compare.",
       "tags": [
         "ending"
       ],
@@ -236,7 +236,7 @@
     {
       "id": "doedshjaelp-lov-slut-1",
       "name": "After the choice: have Nora distinguish following the rule from discussing its justification",
-      "text": "Nora maintains her refusal within the given framework and listens to Erik’s criticism of it. He does not receive what he requested, but the reference to law does not silence him. Their disagreement becomes clearer without agreement on any practical act.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "text": "Nora sticks to her refusal. She listens as Erik explains why he thinks the rule is unfair. He does not get what he asked for, but he can still tell her what the rule means to him.\n\n**Talk together:** What can they still talk about even if the rule does not change? Go Back and compare.",
       "tags": [
         "ending"
       ],
@@ -249,7 +249,7 @@
     {
       "id": "doedshjaelp-lov-slut-2",
       "name": "After the choice: have Nora use the law to close the conversation",
-      "text": "Nora’s boundary is clear, but Erik feels his question about suffering has not been answered. She has not promised something she cannot sustain. Yet an important conversation has closed while the need for care and support continues.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "text": "Nora says the rule settles it and ends the conversation. Erik knows where her boundary is. He did not get to explain why he wanted a different answer.\n\n**Talk together:** What can they still talk about even if the rule does not change? Go Back and compare.",
       "tags": [
         "ending"
       ],
@@ -288,7 +288,7 @@
     {
       "id": "doedshjaelp-samvittighed-slut-1",
       "name": "After the choice: have Nora stay and accept that Erik is angry or disappointed",
-      "text": "Nora maintains her boundary without requiring Erik to call it good. She stays beside him and proposes support for them both. The conflict is unresolved, but care has not been made a reward for agreement.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "text": "Nora sticks to her refusal and stays with Erik. He is still disappointed, but she shows that he does not have to agree to have her support.\n\n**Talk together:** How can Nora take a break without making Erik feel abandoned? Go Back and compare.",
       "tags": [
         "ending"
       ],
@@ -301,7 +301,7 @@
     {
       "id": "doedshjaelp-samvittighed-slut-2",
       "name": "After the choice: have Nora ask for some distance because she cannot hold the conversation right now",
-      "text": "Nora says she needs a pause and help from others to be there for Erik. He still experiences distance. She has acknowledged a limit to her own capacity, but must not mistake it for his needs disappearing. Continuing care requires more than good intentions.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "text": "Nora says that she needs a break and help with caring for Erik. He feels her pull away, even though she does not want to leave him alone. Now they have to work out who can support them.\n\n**Talk together:** How can Nora take a break without making Erik feel abandoned? Go Back and compare.",
       "tags": [
         "ending"
       ],
@@ -314,7 +314,7 @@
     {
       "id": "doedshjaelp-tilsagn",
       "name": "Understanding and commitment",
-      "text": "Nora wants to take Erik’s autonomy seriously. He hears her words as a promise to help personally. She realizes that moral understanding and a personal promise were not the same for her. They have not agreed on any act.\n\n**Talk together:** When is understanding heard as a promise, and who is responsible for clarifying it?",
+      "text": "“I understand why you’re asking,” Nora says. Erik asks, “Does that mean you’ll help me?” She realises he heard something different from what she meant.\n\n**Talk together:** Why might Erik hear her words as a yes?",
       "tags": [],
       "x": 600,
       "y": 300,
@@ -323,14 +323,14 @@
       "choices": [
         {
           "id": "doedshjaelp-tilsagn-valg-1",
-          "label": "We have Nora explore what Erik believes she has promised.",
+          "label": "We have Nora ask what Erik thinks she promised",
           "target": "doedshjaelp-loefte",
           "condition": null,
           "effects": []
         },
         {
           "id": "doedshjaelp-tilsagn-valg-2",
-          "label": "We have Nora examine whether her own exhaustion influences her assent.",
+          "label": "We have Nora consider whether her own exhaustion affects her answer",
           "target": "doedshjaelp-egnegrunde",
           "condition": null,
           "effects": []
@@ -340,7 +340,7 @@
     {
       "id": "doedshjaelp-loefte",
       "name": "A further choice: have Nora explore what Erik believes she has promised.",
-      "text": "Erik says he counted on her participation. Nora now knows her words created an expectation. She can reaffirm a moral willingness or clarify that she cannot make a promise. The story does not proceed to methods or implementation.\n\n**Talk together:** Can a promise be binding when its meaning becomes clear only afterwards?",
+      "text": "Erik says he thought Nora would help. Nora can explain that she still thinks his request deserves to be heard. She can also make her refusal clear, knowing he will be disappointed.\n\n**Talk together:** What does Nora owe Erik after he heard a promise she did not mean to make?",
       "tags": [],
       "x": 300,
       "y": 600,
@@ -349,14 +349,14 @@
       "choices": [
         {
           "id": "doedshjaelp-loefte-valg-1",
-          "label": "We have Nora maintain her moral willingness while rejecting that the conversation is a practical agreement.",
+          "label": "We have Nora take the request seriously but say she did not promise",
           "target": "doedshjaelp-loefte-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "doedshjaelp-loefte-valg-2",
-          "label": "We have Nora withdraw her unclear assent and acknowledge the disappointment.",
+          "label": "We have Nora refuse and apologise for the unclear words",
           "target": "doedshjaelp-loefte-slut-2",
           "condition": null,
           "effects": []
@@ -366,7 +366,7 @@
     {
       "id": "doedshjaelp-loefte-slut-1",
       "name": "After the choice: have Nora maintain her moral willingness while rejecting that the conversation is a practical agreement",
-      "text": "Nora says she can still understand the wish for assistance, but the words have not resolved responsibility, pressure or her own boundaries. Erik feels both recognition and uncertainty. No intervention is agreed or carried out at the ending; disagreement about what her assent means remains.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "text": "Erik feels heard. He now knows Nora has not promised to help him die. He still does not know where she stands and asks whether they can keep talking about it.\n\n**Talk together:** How is saying ‘I understand’ different from making a promise? Go Back and compare.",
       "tags": [
         "ending"
       ],
@@ -379,7 +379,7 @@
     {
       "id": "doedshjaelp-loefte-slut-2",
       "name": "After the choice: have Nora withdraw her unclear assent and acknowledge the disappointment",
-      "text": "Erik feels let down. Nora does not say he merely misunderstood; she takes responsibility for unclear words. She can still offer presence and support but cannot demand that this immediately restore trust. Her changed boundary and his experience both need to be heard.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "text": "Nora says no clearly and apologises for not doing so sooner. Erik is disappointed. He now knows where she stands, but he needs time before he trusts her words again.\n\n**Talk together:** How is saying ‘I understand’ different from making a promise? Go Back and compare.",
       "tags": [
         "ending"
       ],
@@ -418,7 +418,7 @@
     {
       "id": "doedshjaelp-egnegrunde-slut-1",
       "name": "After the choice: have Nora openly say she needs help herself before promising anything",
-      "text": "Nora asks for support and distinguishes her own need from Erik’s wish. Erik is not thereby obliged to change his mind. The conversation becomes more honest but also more vulnerable: he now sees how strained she is. No simple solution or act is agreed.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "text": "Nora says she needs help herself. She does not think that should decide what Erik wants. He hears how hard things are for her, and their conversation becomes more open but also harder.\n\n**Talk together:** How can Nora talk about being exhausted without making it Erik’s responsibility? Go Back and compare.",
       "tags": [
         "ending"
       ],
@@ -431,7 +431,7 @@
     {
       "id": "doedshjaelp-egnegrunde-slut-2",
       "name": "After the choice: have Nora maintain her position while acknowledging mixed motives",
-      "text": "Nora says she still morally understands his wish and that her own exhaustion is also present. This is not a practical commitment. Erik can assess her words with more information, but what she can undertake remains unclear. Honesty begins clarification; it does not finish it.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "text": "Nora says she still understands why Erik is asking. She also tells him that she is exhausted. He knows more about where her answer comes from, but she still has not said where her boundary is.\n\n**Talk together:** How can Nora talk about being exhausted without making it Erik’s responsibility? Go Back and compare.",
       "tags": [
         "ending"
       ],
@@ -496,7 +496,7 @@
     {
       "id": "doedshjaelp-stemmer-slut-1",
       "name": "After the choice: have them begin together and make room for both voices",
-      "text": "In the conversation Erik puts his suffering into words and Nora describes her strain. Nobody can promise a particular solution. They now have a shared place to return to, but must still examine whether they say things to spare one another. An additional person does not automatically remove pressure.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "text": "They see a health professional together. Erik talks about his pain, and Nora talks about being exhausted. Both heard what the other said. Anything they held back to spare each other is still unsaid.\n\n**Talk together:** What is easier to say together, and what is easier to say separately? Go Back and compare.",
       "tags": [
         "ending"
       ],
@@ -509,7 +509,7 @@
     {
       "id": "doedshjaelp-stemmer-slut-2",
       "name": "After the choice: have them ask for separate conversations before talking together again",
-      "text": "Erik and Nora get an opportunity to speak without immediately protecting the other. This gives room for their own words, but creates questions about what to share afterwards. Support removes neither the illness nor the conflict. Conversation can continue on a better informed basis.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "text": "They talk separately. Each can say things they might hold back in front of the other. Afterwards, they have to decide what to share when they meet again.\n\n**Talk together:** What is easier to say together, and what is easier to say separately? Go Back and compare.",
       "tags": [
         "ending"
       ],
@@ -522,7 +522,7 @@
     {
       "id": "doedshjaelp-afslaa",
       "name": "A further choice: have Nora hear Erik’s refusal of a joint professional conversation without abandoning care.",
-      "text": "Erik does not want a joint professional conversation right now. Nora cannot force trust, but needs support herself. She must choose how to seek it without using his refusal as a reason to silence him.\n\n**Talk together:** Where is the boundary between respecting another person’s choice and taking responsibility for your own needs?",
+      "text": "Erik does not want them to see a health professional together right now. Nora respects his answer, but she needs support herself. Should she seek it now or stay and talk with Erik first?\n\n**Talk together:** How can Nora respect Erik’s refusal and still get the support she needs?",
       "tags": [],
       "x": 2100,
       "y": 600,
@@ -531,14 +531,14 @@
       "choices": [
         {
           "id": "doedshjaelp-afslaa-valg-1",
-          "label": "We have Nora seek support for herself and agree to return to the conversation with Erik.",
+          "label": "We have Nora seek support now and agree when to talk again",
           "target": "doedshjaelp-afslaa-slut-1",
           "condition": null,
           "effects": []
         },
         {
           "id": "doedshjaelp-afslaa-valg-2",
-          "label": "We have Nora remain in the conversation now and say she will also need support later.",
+          "label": "We have Nora stay and say that she will seek support later",
           "target": "doedshjaelp-afslaa-slut-2",
           "condition": null,
           "effects": []
@@ -548,7 +548,7 @@
     {
       "id": "doedshjaelp-afslaa-slut-1",
       "name": "After the choice: have Nora seek support for herself and agree to return to the conversation with Erik",
-      "text": "Nora respects that Erik does not want to participate now and openly says she will seek help herself. She does not use support as a threat or a promise to change him. Erik may still disagree. She is less alone with her strain, but their ethical question remains open.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "text": "Nora seeks support without Erik. He knows she respects his refusal and that they agreed to talk again. She gets someone to talk to, but their disagreement remains.\n\n**Talk together:** What does it cost each of them if Nora seeks support now rather than later? Go Back and compare.",
       "tags": [
         "ending"
       ],
@@ -561,7 +561,7 @@
     {
       "id": "doedshjaelp-afslaa-slut-2",
       "name": "After the choice: have Nora remain in the conversation now and say she will also need support later",
-      "text": "Erik experiences that his refusal does not end her presence. Nora does not promise to carry everything alone. They continue talking without a commitment to assist death or a guarantee of relief. Care here is a continuing relationship with boundaries, not a finished answer.\n\n**Talk together:** Which concern have you protected, and which remains unanswered? Use Back and compare the other choice.",
+      "text": "Nora stays with Erik. He sees that refusing to seek help together does not make her leave. For Nora, it means having to wait to get support herself.\n\n**Talk together:** What does it cost each of them if Nora seeks support now rather than later? Go Back and compare.",
       "tags": [
         "ending"
       ],

@@ -10,6 +10,8 @@ En passende arbejdsform er par eller grupper på tre. Beregn cirka 15–25 minut
 
 Dette er et fiktivt tankeeksperiment med bevidst begrænsede handlemuligheder. Det beskriver ikke virkelige redningsprocedurer og giver ingen behandlingsanvisninger. I originalens dilemma opstilles sikre udfald: Onklen behøver ikke øjeblikkelig behandling, og den anden mand vil dø, hvis redderen bliver eller bruger tid på at tilkalde hjælp. Denne bearbejdning fastholder prioriteringsproblemet, men erstatter de sikre udfald med begrænsede oplysninger og usikkerhed. Virkelige omstændigheder, bemanding, kommunikationsmuligheder og faglige krav kan være anderledes.
 
+Ved første valg er vagtcentralen allerede orienteret om begge ulykker. Signes bil kan køre, og hjælpen til Erik er på vej. Det åbne spørgsmål er, hvor Signe selv skal være.
+
 Eleverne må gerne udfordre forudsætningerne. Lad dem først undersøge, hvad de ville vælge inden for fortællingens ramme, og derefter spørge, hvilke ekstra muligheder eller oplysninger der kunne ændre valget. Spørgsmålet om den bedste redningsprocedure kræver andre kilder end denne historie.
 
 Fortællingen giver ingen moralpoint og ingen lægefaglig facitliste. Den afgør ikke, hvem der overlever, som en belønning eller straf for elevens valg. Afslutningerne viser især, hvordan begrundelser og relationer får betydning bagefter. En ubehagelig reaktion fra Erik eller en kollega beviser ikke, at beslutningen var forkert.
@@ -34,12 +36,16 @@ Fortællingen giver ingen moralpoint og ingen lægefaglig facitliste. Den afgør
 
 Alle ruter går fra første valg til et valg om begrundelse eller hensyn og derefter til et valg om efterspillet. De to scener efter hver indgang ender i samme par afslutninger, men eleverne kommer frem med forskellige erfaringer.
 
-| Indgang | Andet valg | Sidste valg og mulige afslutninger |
+| Indgang | Andet valg | Sidste muligheder og afslutninger |
 |---|---|---|
-| Fortsæt mod den første ulykke | Lov at vende tilbage, eller vær åben om usikkerheden | Opsøg Erik: **Den opsøgte samtale**. Giv ham initiativet: **Plads og afstand**. |
-| Bliv hos Erik | Oplys slægtskabet med det samme, eller afgræns den første besked | Medtag relationen i den videre forklaring: **Familierelationen i forklaringen**. Hold den eksterne forklaring afgrænset: **Den afgrænsede forklaring**. |
-| Inddrag centralen | Følg den fælles prioritering, eller meld uenighed og bliv | Gennemgå sammen: **Et ansvar, der kan undersøges sammen**. Skriv først hver for sig: **To redegørelser**. |
-| Spørg Erik | Tag hans ord alvorligt og kør, eller fortolk frygten og bliv | Lyt først: **En samtale uden færdig enighed**. Forklar eget ansvar først: **At stå ved sit eget valg**. |
+| Vi kører videre til den første ulykke | Vi lover Erik at komme tilbage til ham, så snart det er muligt | Vi tager selv kontakt og undersøger, hvordan Erik oplevede det → **Den opsøgte samtale**; Vi giver Erik plads og venter på, at han selv tager kontakt → **Plads og afstand** |
+| Vi kører videre til den første ulykke | Vi siger, at Signe ikke kan love at komme tilbage | Vi tager selv kontakt og giver plads til Eriks oplevelse → **Den opsøgte samtale**; Vi venter og lader Erik bestemme, hvornår vi taler → **Plads og afstand** |
+| Vi bliver hos Erik | Vi fortæller, at den tilskadekomne er Signes onkel | Vi forklarer de berørte, at de to er i familie → **Familierelationen i forklaringen**; Vi forklarer forsinkelsen uden at dele Eriks private forhold → **Den afgrænsede forklaring** |
+| Vi bliver hos Erik | Vi beskriver Eriks tilstand og forsinkelsen uden at nævne slægtskabet | Vi fortæller om slægtskabet både internt og til de berørte → **Familierelationen i forklaringen**; Vi fortæller om slægtskabet internt, men ikke til de berørte → **Den afgrænsede forklaring** |
+| Vi beder vagtcentralen om råd, før Signe vælger | Vi følger den fælles prioritering og fortsætter | Vi gennemgår beslutningen sammen med centralen → **Et ansvar, der kan undersøges sammen**; Vi skriver hver vores redegørelse, før vi mødes → **To redegørelser** |
+| Vi beder vagtcentralen om råd, før Signe vælger | Vi fortæller, at vi vælger at blive hos Erik | Vi begynder med en fælles gennemgang af beslutningen → **Et ansvar, der kan undersøges sammen**; Vi skriver hver vores redegørelse, før vi mødes → **To redegørelser** |
+| Vi spørger Erik, hvad han har brug for, før Signe vælger | Vi tager Erik på ordet og fortsætter | Vi lytter først til Eriks oplevelse, også hvis den er svær at høre → **En samtale uden færdig enighed**; Vi begynder med at forklare, hvorfor Signe selv traf beslutningen → **At stå ved sit eget valg** |
+| Vi spørger Erik, hvad han har brug for, før Signe vælger | Vi lægger vægt på hans frygt og bliver | Vi giver først Erik plads til at fortælle, hvordan det føltes → **En samtale uden færdig enighed**; Vi begynder med at forklare, at beslutningen og ansvaret var Signes → **At stå ved sit eget valg** |
 
 **Eksempel på en rute:** `ulykken-start → ulykken-erik → ulykken-frygt → ulykken-slut-lytte`. Her vælger gruppen at spørge, tilsidesætter derefter Eriks udtrykte ønske og afslutter med at høre hans oplevelse. Spørg, om den afsluttende samtale ændrer gruppens vurdering af det tidligere valg, og hvorfor.
 
