@@ -92,7 +92,7 @@ test('changing one shared-reader instrument projects notation without rebuilding
  assert.ok(inlineCapo);inlineCapo.value='2';inlineCapo.dispatch('change');
  assert.equal(f.api.read(f.wiki,fields.title).G.capo,2,'inline capo uses the existing per-part mixer storage');
  const notice=host.querySelector('.huwabc-notation-badges');
- assert.equal(notice.hidden,false);assert.match(notice.textContent,/Guitar · Capo 2 · Noder ≠ klang/);
+ assert.equal(notice.hidden,false);assert.match(notice.textContent,/Guitar · Capo 2/);assert.match(notice.querySelector('.huwabc-notation-badge').title,/Noder ≠ klang/);
  options.cycleScoreView('part:G');
  assert.equal(inline.hidden,false,'hiding the first part leaves the second as a solo');
  options.cycleScoreView('part:G');
