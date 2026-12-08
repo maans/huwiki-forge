@@ -40,17 +40,6 @@ function pack(items,g){
   // A system taller than a whole page must stay intact, rather than be clipped.
   current.scale=Math.min(1,g.capacity/Math.max(current.height,1e-9));
  });
- // Keep short tunes on one A4 sheet if a modest (at most 10%) reduction
- // is sufficient. Honour explicit page breaks and system limits.
- if(pages.length>1&&!g.fixed&&!g.lines&&
-    !items.some(function(x){return x.breakBefore;})){
-  var total=pages.reduce(function(n,p){return n+p.height;},0);
-  if(total<=g.capacity/0.9){
-   var merged={items:[],groups:[],height:total,systems:0,scale:Math.min(1,g.capacity/Math.max(total,1e-9))};
-   pages.forEach(function(p){merged.items=merged.items.concat(p.items);merged.groups=merged.groups.concat(p.groups);merged.systems+=p.systems;});
-   pages=[merged];
-  }
- }
  // Avoid a solitary final system when the preceding page can donate a system.
  // Never move music across an explicit new-page directive or the requested cap.
  if(pages.length>1){
