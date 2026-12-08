@@ -67,6 +67,7 @@ exports.mount=function(widget,host,ABC,tiddler,source){
   // The notation indicator belongs to the existing toolbar area, never a new row above paper.
   // Keep the music sheet's A4 page geometry independent of the indicator.
  noteStyle.textContent='.huwabc-score-reader .huwabc-single-notation-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:end;margin:0 0 7px;padding:8px;border:1px solid #c5d6cc;border-radius:8px;background:#edf5ee}.huwabc-score-reader .huwabc-single-notation-fields strong{grid-column:1/-1;font-size:12px}.huwabc-score-reader .huwabc-single-notation-field{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:11px}.huwabc-score-reader .huwabc-single-notation-field select{min-width:0;width:100%;max-width:100%;font-size:12px}.huwabc-score-reader .huwabc-single-notation-fields[hidden]{display:none!important}.huwabc-score-reader .huwabc-ensemble-options.huwabc-single-notation-only>:not(.huwabc-single-notation-fields){display:none!important}@media(max-width:600px){.huwabc-score-reader .huwabc-single-notation-fields{grid-template-columns:1fr 1fr}.huwabc-score-reader .huwabc-single-notation-field:first-of-type{grid-column:1/-1}}';
+ noteStyle.textContent+='\n.huwabc-score-reader .huwabc-notation-badges{display:inline-flex!important;align-items:center;gap:4px;min-width:0;max-width:180px;overflow:hidden;white-space:nowrap;margin:0;padding:0;border:0;background:transparent}.huwabc-score-reader .huwabc-notation-badges[hidden]{display:none!important}.huwabc-score-reader .huwabc-notation-badge{display:inline-block;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 5px;font:500 10px/1.3 system-ui,sans-serif;border:1px solid #c7d7ce;border-radius:4px;background:transparent;color:#36564b}.huwabc-score-reader .huwabc-single-notation-button[hidden]{display:none!important}';
  var choices=el('div','',ui.options);choices.className='bb-tools';var partSelect=ui.choice('Stemme eller gruppe',[],choices),rhythm=ui.choice('Rytmegruppe',[['off','Fra'],['on','Til — vis og afspil']],choices);rhythm.value=saved&&saved.rhythm==='on'?'on':'off';
  var pitch=ui.choice('Tonehøjde',[['concert','C-partitur'],['written','Skrevne stemmer']],choices);pitch.value=mode;
  var custom=el('details','',ui.options);el('summary','Frit stemmevalg',custom);var pickList=el('div','',custom);pickList.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:5px';
@@ -81,7 +82,10 @@ exports.mount=function(widget,host,ABC,tiddler,source){
   noteButton.setAttribute('aria-expanded',String(!!ui.options.open&&ui.options.classList.contains('huwabc-single-notation-only')));
  });
  var notationBadges=el('div','',ui.controls);notationBadges.className='huwabc-notation-badges';notationBadges.hidden=true;notationBadges.setAttribute('aria-label','Viste stemmers nodeindstillinger');
- var notes=el('div','',host);notes.className='huwabc-generic-notes';var status=el('p','',host);status.style.cssText='font-size:12px;margin:6px 12px';status.setAttribute('role','status');ui.finish();var unbind=Controls.bind(host,ui.controls,ui.options,ui.optionsButton,widget._bookNavigation);
+ var notes=el('div','',host);notes.className='huwabc-generic-notes';var status=el('p','',host);status.style.cssText='font-size:12px;margin:6px 12px';status.setAttribute('role','status');ui.finish();
+  // The only-visible-staff notation button must never vanish in the scrolling quick tools.
+  ui.controls.insertBefore(noteButton,ui.optionsButton);
+  var unbind=Controls.bind(host,ui.controls,ui.options,ui.optionsButton,widget._bookNavigation);
  function remember(){widget._scoreReaderState={title:title,chosen:Array.from(chosen),selection:selection,viewModes:Object.assign({},viewState.modes),lines:lines,bars:bars,mode:mode,view:view,zoom:zoom};}
  function saveSelection(){
   if(!audible||!shown)return;
@@ -167,7 +171,7 @@ exports.mount=function(widget,host,ABC,tiddler,source){
  function syncNotationBadges(){
   var indicators=shown&&PartNotation.indicators?PartNotation.indicators(shown.parts,partNotation):[];
   notationBadges.textContent='';
-  indicators.forEach(function(info){var badge=el('span',info.label,notationBadges);badge.className='huwabc-notation-badge';badge.dataset.part=info.key;});
+  indicators.forEach(function(info){var capo=/\bCapo\s+(\d+)/.exec(info.label),short=String(info.name||'').trim()+(capo?' · Capo '+capo[1]:' · ♯');var badge=el('span',short,notationBadges);badge.className='huwabc-notation-badge';badge.dataset.part=info.key;badge.title=info.label;badge.setAttribute('aria-label',info.label);});
   notationBadges.hidden=!indicators.length;
  }
  function syncSelection(){
