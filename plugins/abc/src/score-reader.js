@@ -84,7 +84,7 @@ exports.mount=function(widget,host,ABC,tiddler,source){
  var notationBadges=el('div','',ui.controls);notationBadges.className='huwabc-notation-badges';notationBadges.hidden=true;notationBadges.setAttribute('aria-label','Viste stemmers nodeindstillinger');
  var notes=el('div','',host);notes.className='huwabc-generic-notes';var status=el('p','',host);status.style.cssText='font-size:12px;margin:6px 12px';status.setAttribute('role','status');ui.finish();
   // The only-visible-staff notation button must never vanish in the scrolling quick tools.
-  ui.controls.insertBefore(noteButton,ui.optionsButton);
+  ui.controls.appendChild(noteButton);
   var unbind=Controls.bind(host,ui.controls,ui.options,ui.optionsButton,widget._bookNavigation);
  function remember(){widget._scoreReaderState={title:title,chosen:Array.from(chosen),selection:selection,viewModes:Object.assign({},viewState.modes),lines:lines,bars:bars,mode:mode,view:view,zoom:zoom};}
  function saveSelection(){
