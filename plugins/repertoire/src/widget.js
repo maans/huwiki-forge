@@ -97,7 +97,7 @@ Repertoire.prototype.addScorePicker=function(panel,orch,setTitle){
  status.setAttribute("role","status");
  var catalogues=Banks.list(wiki),indexes=null,loading=null;
  var songs=model.songs(wiki).filter(function(song){
-  var n=model.notation(wiki,song);return (n.abc||!!n.pdf)&&model.matches(wiki,song,{category:self.categoryFilter,format:self.formatFilter});
+  var n=model.notation(wiki,song);return (n.abc||!!n.pdf||!!n.recording)&&model.matches(wiki,song,{category:self.categoryFilter,format:self.formatFilter});
  });
  function renderQueue(){
   chosen.textContent="";
@@ -154,7 +154,7 @@ Repertoire.prototype.addScorePicker=function(panel,orch,setTitle){
    }));
   });
   var count=matches.length;
-  if(self.formatFilter==="pdf"||self.categoryFilter==="leadsheet"){if(!count)results.appendChild(el(doc,"span","huwrep-muted","Ingen forslag i den valgte visning"));return;}
+  if(self.formatFilter==="pdf"||self.formatFilter==="recording"||self.categoryFilter==="leadsheet"){if(!count)results.appendChild(el(doc,"span","huwrep-muted","Ingen forslag i den valgte visning"));return;}
   (indexes||[]).forEach(function(index,i){
    if(index.status!=="fulfilled")return;
    Banks.filter(index.value,query).forEach(function(group){
@@ -226,8 +226,8 @@ Repertoire.prototype.draw=function(){
  var filters=el(doc,"div","huwrep-inline huwrep-library-filters");importPanel.appendChild(filters);
  var categoryFilter=el(doc,"select","huwrep-input");categoryFilter.setAttribute("aria-label","Nodekategori");
  [["all","Alle kategorier"],["leadsheet","Leadsheets"]].forEach(function(p){option(doc,categoryFilter,p[0],p[1]);});categoryFilter.value=this.categoryFilter||"all";
- var formatFilter=el(doc,"select","huwrep-input");formatFilter.setAttribute("aria-label","Nodeformat");
- [["all","PDF og ABC"],["pdf","PDF-noder"],["abc","ABC-noder"]].forEach(function(p){option(doc,formatFilter,p[0],p[1]);});formatFilter.value=this.formatFilter||"all";
+ var formatFilter=el(doc,"select","huwrep-input");formatFilter.setAttribute("aria-label","Visning");
+ [["all","Alle visninger"],["recording","Optagelser"],["pdf","PDF-noder"],["abc","ABC-noder"]].forEach(function(p){option(doc,formatFilter,p[0],p[1]);});formatFilter.value=this.formatFilter||"all";
  filters.append(categoryFilter,formatFilter);
  categoryFilter.addEventListener("change",function(){self.categoryFilter=this.value;self.draw();});formatFilter.addEventListener("change",function(){self.formatFilter=this.value;self.draw();});
  var songList=model.songs(wiki),known=model.items(wiki,orch),
@@ -269,13 +269,13 @@ Repertoire.prototype.draw=function(){
  if(this.setlistTitle){
   var viewSetTitle=this.setlistTitle,viewSet=wiki.getTiddler(viewSetTitle),viewItems=model.entries(wiki,viewSetTitle);
   if(!viewItems.length)viewItems=known.map(function(item){return item.fields.title;});
-  var folderViews=Object.create(null),viewOrder=["leadsheet","guitar","chord-stabs","score","abc","pdf","youtube"];
+  var folderViews=Object.create(null),viewOrder=["leadsheet","guitar","chord-stabs","score","abc","pdf","recording","youtube"];
   viewItems.forEach(function(id){model.availableViews(wiki,id).forEach(function(view){folderViews[view.role]=view;});});
   var defaultViewRole=viewSet&&viewSet.fields["repertoire-source-role"]||"";
   if(!defaultViewRole)defaultViewRole=wiki.getTiddlerText("$:/config/maans/repertoire/default-source-role","")||"";
   var folderView=labelled(doc,"Foretrukken visning for nodemappen",defaultViewRole,"select");
   folderView.input.classList.add("huwrep-setlist-view");folderView.input.setAttribute("aria-label","Visning for hele nodemappen");
-  if(!defaultViewRole){var automatic=el(doc,"option","","Automatisk efter nummerets noder");automatic.value="";automatic.disabled=true;folderView.input.appendChild(automatic);}
+  if(!defaultViewRole){var automatic=el(doc,"option","","Automatisk efter nummerets indhold");automatic.value="";automatic.disabled=true;folderView.input.appendChild(automatic);}
   Object.keys(folderViews).sort(function(a,b){return viewOrder.indexOf(a)-viewOrder.indexOf(b);}).forEach(function(role){option(doc,folderView.input,role,folderViews[role].label);});
   if(defaultViewRole&&!folderViews[defaultViewRole]){
    var unavailable=el(doc,"option","",(model.viewLabels&&model.viewLabels[defaultViewRole]||defaultViewRole)+" · mangler i denne mappe");unavailable.value=defaultViewRole;unavailable.disabled=true;folderView.input.appendChild(unavailable);
@@ -287,7 +287,7 @@ Repertoire.prototype.draw=function(){
    catch(error){self.alert(error.message);}
   });
   setPanel.appendChild(folderView.wrap);
-  setPanel.appendChild(el(doc,"p","huwrep-muted","Visningen følger den samme nummerliste. Et særskilt nodevalg pr. nummer bevares."));
+  setPanel.appendChild(el(doc,"p","huwrep-muted","Visningen følger den samme nummerliste. Et særskilt valg pr. nummer bevares."));
   var publishInstrument=el(doc,"select","huwrep-input");publishInstrument.setAttribute("aria-label","Instrument til udgivelse");
   [["c","C"],["bb","B♭"],["eb","E♭ sopranino"],["ebalto","E♭ altsaxofon"]].forEach(function(x){option(doc,publishInstrument,x[0],x[1]);});
   setPanel.appendChild(publishInstrument);
@@ -336,7 +336,7 @@ Repertoire.prototype.draw=function(){
   tile.setAttribute("aria-pressed",String(selected));
   tile.setAttribute("aria-label",(selected?"Fjern ":"Tilføj ")+title+(selected?" fra sætlisten":" til sætlisten"));
   tile.appendChild(el(doc,"span","huwrep-song-title",title));
-  var notation=model.notation(wiki,item.fields["music-title"]),badges=[notation.category==="leadsheet"?"Leadsheet":"",notation.pdf?"PDF":"",notation.abc?"ABC":""].filter(Boolean);
+  var notation=model.notation(wiki,item.fields["music-title"]),badges=[notation.category==="leadsheet"?"Leadsheet":"",notation.pdf?"PDF":"",notation.abc?"ABC":"",notation.recording?"Optagelse":""].filter(Boolean);
   if(badges.length)tile.appendChild(el(doc,"span","huwrep-song-formats",badges.join(" · ")));
   var details=[item.fields["repertoire-key"],item.fields["repertoire-tempo"]].filter(Boolean).join(" · ");
   if(details)tile.appendChild(el(doc,"span","huwrep-song-detail",details));
@@ -368,9 +368,9 @@ Repertoire.prototype.draw=function(){
  var editorPanel=el(doc,"section","huwrep-editor-panel");workspace.appendChild(editorPanel);
  editorPanel.appendChild(el(doc,"div","huwrep-editor-position","NUMMER "+(activeIndex+1)+" AF "+list.length));
  editorPanel.appendChild(el(doc,"h4","huwrep-editor-title",shortSheetName(wiki,this.activeItem)));
- var itemViews=model.availableViews(wiki,this.activeItem),itemView=labelled(doc,"Noder til dette nummer","","select"),itemRole="";
+ var itemViews=model.availableViews(wiki,this.activeItem),itemView=labelled(doc,"Visning til dette nummer","","select"),itemRole="";
  try{var savedViews=JSON.parse(wiki.getTiddler(setTitle).fields["repertoire-overrides"]||"{}");itemRole=savedViews[this.activeItem]&&savedViews[this.activeItem].sourceRole||"";}catch(_invalidViews){}
- itemView.input.classList.add("huwrep-item-view");itemView.input.setAttribute("aria-label","Noder til dette nummer i den aktuelle mappe");
+ itemView.input.classList.add("huwrep-item-view");itemView.input.setAttribute("aria-label","Visning til dette nummer i den aktuelle mappe");
  option(doc,itemView.input,"","Følg mappens visning");
  itemViews.forEach(function(view){option(doc,itemView.input,view.role,view.label);});
  if(itemRole&&!itemViews.some(function(view){return view.role===itemRole;})){
@@ -393,7 +393,7 @@ Repertoire.prototype.draw=function(){
  }));editorPanel.appendChild(sourceOptions);
  var effective=model.effective(wiki,setTitle,this.activeItem),original=model.sourceAgreement(wiki,this.activeItem,setTitle);
  var originalLabel=[original.writtenKey?"Skrevet "+original.writtenKey+" · Klang C "+original.key:original.key?"ABC K:"+original.key:"Ingen ABC-toneart",original.tempo?"Q:"+original.tempo:"Intet ABC-tempo"].join(" · ");
- editorPanel.appendChild(el(doc,"p","huwrep-source-hint","Oprindelige noder: "+originalLabel));
+ sourceOptions.appendChild(el(doc,"p","huwrep-source-hint","Oprindelige noder: "+originalLabel));
  var tempoCurrent=tempoParts(effective.tempo),tempoOriginal=tempoParts(original.tempo);
  var beat=tempoCurrent.unit||tempoOriginal.unit;
  var beatName={"1/4":"♩ (fjerdedelsnode)","1/2":"𝅗𝅥 (halvnode)","1/8":"♪ (ottendedelsnode)","3/8":"♩. (punkteret fjerdedel)"}[beat]||beat||"slag";
@@ -413,6 +413,7 @@ Repertoire.prototype.draw=function(){
  function agreementValues(){return {key:key.input.value,
   tempo:tempoForSave(tempo.input.value,beat,effective.tempo),
   form:arrangement.input.value,instrumentation:instrumentation.input.value,notationAgreement:notationAgreement.input.value,cues:cues.input.value};}
+ editorPanel.appendChild(el(doc,"h5","huwrep-agreements-heading","Det har vi aftalt"));
  editorPanel.appendChild(form);
  var actions=el(doc,"div","huwrep-inline huwrep-editor-actions");editorPanel.appendChild(actions);
  actions.appendChild(button(doc,"Gem kun i denne sætliste",function(){
@@ -427,7 +428,7 @@ Repertoire.prototype.draw=function(){
    self.alert("Orkestrets standard er opdateret. Særskilte sætlisteaftaler bevares.");}
   catch(e){self.alert(e.message);}
  }));
- actions.appendChild(button(doc,"Åbn originalnode / billede",function(){
+ actions.appendChild(button(doc,"Åbn nummerets original",function(){
   self.navigate(sheetName(wiki,self.activeItem));
  }));
  var order=el(doc,"ol","huwrep-order-list tc-links-draggable-list");orderPanel.appendChild(order);
