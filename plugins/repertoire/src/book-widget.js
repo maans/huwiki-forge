@@ -38,7 +38,21 @@ function singlePartNotation(notation,fields){
 }
 var printerIcon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9M18 18v3H6v-7h12z"/><path d="M17 11h1"/></svg>';
 
-function notationSignature(views){return JSON.stringify(views.map(function(v){return [v.role,v.label,v.sourceTitle,v.pdf,v.video||null];}));}
+function notationSignature(views){return JSON.stringify(views.map(function(v){return [v.role,v.label,v.sourceTitle,v.pdf,v.video||null,v.recording||null];}));}
+function materialLabel(wiki,view,views){
+ function group(v){
+  if(v.role==='recording')return 'Optagelse';
+  if(v.role==='youtube')return 'YouTube';
+  var source=wiki.getTiddler(v.sourceTitle),fields=source&&source.fields||{};
+  return v.role==='chord-stabs'||v.abc&&fields['repertoire-sheet-format']==='chords'?'Akkorder':'Noder';
+ }
+ var label=group(view);
+ if(views.filter(function(v){return group(v)===label;}).length>1){
+  var detail={leadsheet:'leadsheet',guitar:'guitar',score:'partitur (PDF)',abc:view.label==='Partitur (ABC)'?'partitur (ABC)':'ABC',pdf:'PDF','chord-stabs':'guitar'}[view.role];
+  if(detail)label+=' · '+detail;
+ }
+ return label;
+}
 function printDisplayedScore(book,context){
  if(book._score&&book._score.openPrintPreview&&book._score.openPrintPreview(context))return;
  if(book._win&&book._win.alert)book._win.alert('Noderne er ikke klar til udskrift endnu. Prøv igen, når noderne er indlæst.');
@@ -68,6 +82,7 @@ Book.prototype.disposeScore=function(){
  if(this._notationControls){this._notationControls.destroy();this._notationControls=null;}
  if(this._videoMixer){this._videoMixer.destroy();this._videoMixer=null;}
  if(this._video){this._video.destroy();this._video=null;}
+ if(this._recording){this._recording.destroy();this._recording=null;}
  if(this._pdfPager){this._pdfPager.destroy();this._pdfPager=null;}
  this._practiceBaseline=null;this._practiceAppliedKey=null;
  this._practiceWasEnabled=false;
@@ -391,7 +406,7 @@ Book.prototype.updateNavigation=function(){
  this.updatePageChoice(info);
  this._previousPage.disabled=!ready||index<=0&&(!info||info.page<=1);
  this._nextPage.disabled=!ready||index>=all.length-1&&(!info||info.page+info.shown-1>=info.count);
- if(!pager&&this._selectedNotation&&this._selectedNotation.role==="youtube"&&this._pageStatus)this._pageStatus.textContent="YouTube · "+(index+1)+" / "+all.length;
+ if(!pager&&this._pageStatus)this._pageStatus.textContent=(index+1)+" / "+all.length;
  if(info&&info.count&&this._pageStatus){var text="Side "+info.page+(info.shown>1?"–"+Math.min(info.count,info.page+info.shown-1):"")+" / "+info.count;if(this._pageStatus.textContent!==text)this._pageStatus.textContent=text;}
 };
 Book.prototype.updatePDFStatus=function(){
@@ -563,6 +578,39 @@ Book.prototype.updateSingleNotationMarker=function(){
  badge.hidden=!parts.length;
  if(parts.length)badge.appendChild(el(this.document,'span','huwabc-notation-badge','Melodistemme · '+parts.join(' · ')+' · '+(shift?'Noder ≠ klang · lyd uændret':'Lyd uændret')));
 };
+Book.prototype.renderPracticeNotes=function(){
+ var self=this,doc=this.document,wiki=this.wiki,item=wiki.getTiddler(this.activeItem);
+ if(!item)return;
+ var title=item.fields.title,source=wiki.getTiddler(name(wiki,title)),field='repertoire-practice-notes';
+ var value=String(item.fields[field]!==undefined?item.fields[field]:source&&source.fields[field]||'');
+ var drafts=this._practiceNoteDrafts||(this._practiceNoteDrafts=Object.create(null));
+ var hasDraft=Object.prototype.hasOwnProperty.call(drafts,title),draft=hasDraft?drafts[title]:value;
+ var panel=el(doc,'section','huwrep-practice-notes');
+ panel.appendChild(el(doc,'h3','','Det skal vi arbejde med'));
+ var preview=el(doc,'p','huwrep-practice-notes-text',value||'Ingen noter til næste prøve endnu.');panel.appendChild(preview);
+ var edit=el(doc,'details','huwrep-practice-notes-edit');edit.appendChild(el(doc,'summary','','Skriv noter'));
+ var input=el(doc,'textarea','huwrep-input');input.rows=3;input.value=draft;input.placeholder='Noter, spørgsmål og steder til næste prøve';input.setAttribute('aria-label','Noter til næste prøve');edit.appendChild(input);
+ var actions=el(doc,'div','huwrep-inline'),status=el(doc,'span','huwrep-muted huwrep-note-save-status');status.setAttribute('role','status');
+ if(hasDraft&&draft.trim()!==value){edit.open=true;status.textContent='Ikke gemt';}
+ input.addEventListener('input',function(){drafts[title]=input.value;status.textContent=input.value.trim()===value?'':'Ikke gemt';});
+ actions.appendChild(btn(doc,'Gem noter',function(){
+  var current=wiki.getTiddler(title);if(!current)return;
+  value=input.value.trim();
+  var saved=new $tw.Tiddler(current,{[field]:value});
+  self._practiceNoteSave={title:title,fields:JSON.stringify(saved.fields)};
+  wiki.addTiddler(saved);delete drafts[title];preview.textContent=value||'Ingen noter til næste prøve endnu.';status.textContent='Gemt';edit.open=false;
+ }));actions.appendChild(status);edit.appendChild(actions);panel.appendChild(edit);this.host.appendChild(panel);
+};
+Book.prototype.renderMaterialTabs=function(variants,notation,stage){
+ var self=this,doc=this.document,host=this.host,old=host.querySelector('.huwrep-material-tabs');if(old)old.remove();
+ if(!variants.length)return;
+ var tabs=el(doc,'nav','huwrep-material-tabs');tabs.setAttribute('aria-label','Optagelse, akkorder og noder');
+ var ordered=variants.slice().sort(function(a,b){return (a.role==='recording'?-1:0)-(b.role==='recording'?-1:0);});
+ ordered.forEach(function(view){
+  var tab=btn(doc,materialLabel(self.wiki,view,variants),function(){if(view.role!==notation.role)self.changeItemView(view.role);},'huwrep-material-tab');
+  tab.setAttribute('aria-pressed',String(view.role===notation.role&&!notation.missing));tab.setAttribute('data-source-role',view.role);tabs.appendChild(tab);
+ });host.insertBefore(tabs,stage);
+};
 Book.prototype.draw=function(){
  var self=this,doc=this.document,wiki=this.wiki,host=this.host;
  if(!host||this._editReturn)return;
@@ -653,7 +701,7 @@ Book.prototype.draw=function(){
  var folderRoles=new Map();all.forEach(function(id){model.availableViews(wiki,id).forEach(function(v){if(!folderRoles.has(v.role))folderRoles.set(v.role,v.label);});});
  var currentRole=this._youtubeView?"youtube":set&&set.fields["repertoire-source-role"]||wiki.getTiddlerText("$:/config/maans/repertoire/default-source-role","");
  if(!currentRole){var automatic=choice(doc,"","Foretrukken visning · efter nummerets noder");automatic.disabled=true;folderView.appendChild(automatic);}
- ["leadsheet","guitar","chord-stabs","score","abc","pdf","youtube"].forEach(function(role){if(folderRoles.has(role))folderView.appendChild(choice(doc,role,"Foretrukken visning · "+folderRoles.get(role)));});
+ ["leadsheet","guitar","chord-stabs","score","abc","pdf","recording","youtube"].forEach(function(role){if(folderRoles.has(role))folderView.appendChild(choice(doc,role,"Foretrukken visning · "+folderRoles.get(role)));});
  if(currentRole&&!folderRoles.has(currentRole)){var unavailable=choice(doc,currentRole,"Visning · "+(model.viewLabels[currentRole]||currentRole)+" (ikke tilgængelig)");unavailable.disabled=true;folderView.appendChild(unavailable);}
  folderView.value=currentRole;folderView.addEventListener("change",function(){self.changeFolderView(folderView.value);});if(!this.pieceTitle)settingsBody.appendChild(folderView);
  var mode=el(doc,"select","huwrep-input huwrep-book-view");
@@ -733,7 +781,7 @@ Book.prototype.draw=function(){
  if(agreement.instrumentation)row.appendChild(el(doc,"span","huwrep-book-form","Instrumentering: "+agreement.instrumentation));
  if(agreement.notationAgreement)row.appendChild(el(doc,"span","huwrep-book-form huwrep-book-notation-agreement","Nodeaftale: "+agreement.notationAgreement));
  if(agreement.cues)row.appendChild(el(doc,"span","huwrep-book-form","Tegn: "+agreement.cues));
- if(row.childNodes.length)host.appendChild(row);
+ if(row.childNodes.length){row.insertBefore(el(doc,'h3','huwrep-agreement-heading','Det har vi aftalt'),row.firstChild);host.appendChild(row);}
  var stage=el(doc,"main","huwrep-book-stage");host.appendChild(stage);
  var source=wiki.getTiddler(name(wiki,this.activeItem)),f=source&&source.fields;
  var notation=source?model.presentation(wiki,this.setlistTitle,this.activeItem):{abc:false,pdf:"",role:"",format:""};
@@ -746,13 +794,24 @@ Book.prototype.draw=function(){
   var linkedScore=wanted==="score"&&f["repertoire-score-source"]&&variants.find(function(v){return v.role==="abc"&&v.sourceTitle===f["repertoire-score-source"];});
   notation=variants.find(function(v){return v.role===wanted;})||linkedScore||variants.find(function(v){return v.role==="leadsheet";})||variants[0]||{abc:false,pdf:"",role:"",format:"",missing:true};
  }
- if(notation.label&&!notation.missing){row.appendChild(el(doc,"span","huwrep-book-source-caption",(notation.role==="youtube"?"Visning: ":"Noder: ")+notation.label));if(!row.isConnected)host.insertBefore(row,stage);}
+ if(notation.label&&!notation.missing)settingsBody.appendChild(el(doc,"span","huwrep-book-source-caption","Visning: "+notation.label));
+ this.renderMaterialTabs(variants,notation,stage);
+ this.renderPracticeNotes();
+ if(notation.role==='recording'){
+  if(!row.childNodes.length){row.appendChild(el(doc,'h3','huwrep-agreement-heading','Det har vi aftalt'));row.appendChild(el(doc,'span','huwrep-muted','Ingen aftaler endnu.'));}
+  host.insertBefore(row,host.querySelector('.huwrep-practice-notes'));
+ }
+ var hasNotation=!!(notation.abc||notation.pdf);
+ printButton.hidden=!hasNotation;mode.hidden=!hasNotation;this._displayMode.hidden=!hasNotation;
+ var savePdf=settingsBody.querySelector('.huwrep-save-pdf');if(savePdf)savePdf.hidden=!hasNotation;
+ host.classList.toggle('huwrep-recording-active',notation.role==='recording');
+ host.classList.toggle('huwrep-video-active',notation.role==='youtube');
  var overrides={};try{overrides=JSON.parse(set&&set.fields["repertoire-overrides"]||"{}");}catch(ignore){}
  var itemRole=this.pieceTitle?notation.role:this._youtubeView?"youtube":overrides[this.activeItem]&&overrides[this.activeItem].sourceRole||"";
  if(variants.length||notation.role){
   var sourceSelect=el(doc,"select","huwrep-input huwrep-book-source");sourceSelect.setAttribute("aria-label","Visning for dette nummer");
   if(!this.pieceTitle)sourceSelect.appendChild(choice(doc,"","Følg mappens foretrukne visning"));
-  variants.forEach(function(v){sourceSelect.appendChild(choice(doc,v.role,(v.role==="youtube"?"":"Noder · ")+v.label));});
+  variants.forEach(function(v){sourceSelect.appendChild(choice(doc,v.role,materialLabel(wiki,v,variants)));});
   if(itemRole&&!variants.some(function(v){return v.role===itemRole;})){var unavailable=choice(doc,itemRole,"Dette nummer · "+(model.viewLabels[itemRole]||itemRole)+" (ikke tilgængelig)");unavailable.disabled=true;sourceSelect.appendChild(unavailable);}
   sourceSelect.value=itemRole;sourceSelect.addEventListener("change",function(){self.changeItemView(sourceSelect.value);});settingsBody.insertBefore(sourceSelect,settingsBody.firstChild);
  }
@@ -806,12 +865,12 @@ Book.prototype.draw=function(){
   this.updateMode();
   return;
  }
- var audioView=notation.role==="youtube"?null:notation.abc?notation:variants.find(function(v){return notation.role==="guitar"&&v.role==="chord-stabs"||notation.role==="score"&&v.role==="abc";})||variants.find(function(v){return v.role==="leadsheet";})||variants.find(function(v){return v.abc;});
+ var audioView=notation.role==="youtube"||notation.role==="recording"?null:notation.abc?notation:variants.find(function(v){return notation.role==="guitar"&&v.role==="chord-stabs"||notation.role==="score"&&v.role==="abc";})||variants.find(function(v){return v.role==="leadsheet";})||variants.find(function(v){return v.abc;});
  this._selectedNotation=notation;
  if(notation.abc)toolbar.insertBefore(icon(doc,"Redigér ABC-noder","✎",function(){self.openScoreEditor();},"huwrep-edit-score"),settings);
  this._performance=Performance.create(this,notation,audioView);host.insertBefore(this._performance.element,stage);
  // Playback opens the mixer; no separate toolbar button is needed.
- if(!audioView){
+ if(!audioView&&notation.role!=="recording"&&model.video(wiki,source).id){
   var videoPlay=icon(doc,"Afspil · YouTube","▶",function(){self.openMiniMixer(videoPlay);if(self._videoMixer){self._videoMixer.selectTab("youtube");self._videoMixer.togglePlayback();}},"huwrep-video-play");
   toolbar.insertBefore(videoPlay,settings);
  }
@@ -856,14 +915,17 @@ Book.prototype.draw=function(){
   var videoError=el(doc,'p','huwrep-error');videoError.setAttribute('role','alert');videoEdit.appendChild(videoError);
   videoEdit.appendChild(btn(doc,'Gem videolink',function(){try{model.setVideo(wiki,source.fields.title,videoInput.value);self.draw();}catch(error){videoError.textContent=error.message;}}));settingsBody.appendChild(videoEdit);
  }
- host.classList.toggle('huwrep-video-active',selected==='youtube');
- if(selected==='youtube'&&!notation.missing){
+ if(selected==='recording'&&!notation.missing){
+  this._performance.element.remove();
+  this._recording=require('$:/plugins/huwiki/repertoire/recording-player.js').mount(stage,{recording:notation.recording,title:shortName(wiki,this.activeItem)});
+ }else if(selected==='youtube'&&!notation.missing){
   this._performance.element.hidden=true;
   this._video=require('$:/plugins/huwiki/repertoire/youtube-video.js').mount(stage,{video:notation.video,title:shortName(wiki,this.activeItem)});
  }else if(notation.missing&&notation.role){
   stage.appendChild(el(doc,"p","huwrep-muted huwrep-book-source-unavailable",(model.viewLabels[notation.role]||"Denne nodevisning")+" findes endnu ikke til dette nummer. Vælg en af nummerets tilgængelige visninger ovenfor."));
  }else if(!notation.abc&&!notation.pdf&&selected!=="youtube"){
-  stage.appendChild(el(doc,"p","huwrep-muted huwrep-book-source-unavailable","Der er endnu ikke et færdigt nodeark til dette nummer."));
+  this._performance.element.remove();
+  stage.appendChild(el(doc,"p","huwrep-muted huwrep-book-source-unavailable","Her kan I samle optagelser, akkorder og noder til nummeret."));
   // Lyric-only repertoire items must remain readable in their nodebook.
   var draftLink=btn(doc,"Åbn sangens tekst og arbejdsudgave",function(){
    self.leave(source&&source.fields&&source.fields.title||name(wiki,self.activeItem));
@@ -919,6 +981,11 @@ Book.prototype.draw=function(){
 };
 Book.prototype.refresh=function(changed){
  changed=changed||{};
+ if(this._practiceNoteSave&&changed[this._practiceNoteSave.title]){
+  var noteSave=this._practiceNoteSave,noteItem=this.wiki.getTiddler(noteSave.title);
+  if(noteItem&&JSON.stringify(noteItem.fields)===noteSave.fields){changed=Object.assign({},changed);delete changed[noteSave.title];}
+  this._practiceNoteSave=null;
+ }
  if(changed[this.setlistTitle]&&this._notationSavedSet){
   var saved=this.wiki.getTiddler(this.setlistTitle);
   if(saved&&JSON.stringify(saved.fields)===this._notationSavedSet){changed=Object.assign({},changed);delete changed[this.setlistTitle];}
@@ -945,13 +1012,15 @@ Book.prototype.refresh=function(changed){
    var selectedRole=sourceChoice.value;
    sourceChoice.textContent='';
    if(!this.pieceTitle)sourceChoice.appendChild(choice(this.document,'','Følg mappens foretrukne visning'));
-   currentViews.forEach(function(v){sourceChoice.appendChild(choice(sourceChoice.ownerDocument,v.role,(v.role==='youtube'?'':'Noder · ')+v.label));});
+   currentViews.forEach(function(v){sourceChoice.appendChild(choice(sourceChoice.ownerDocument,v.role,materialLabel(this.wiki,v,currentViews)));},this);
    sourceChoice.value=selectedRole;this._notationSignature=notationSignature(currentViews);
+   this.renderMaterialTabs(currentViews,this._selectedNotation,this.host.querySelector('.huwrep-book-stage'));
   }
  }
  if(changed[canonicalTitle]&&this._notationSignature!==notationSignature(model.availableViews(this.wiki,canonicalTitle))){this.draw();return true;}
  if(this._score&&this._score.title!==canonicalTitle&&changed[canonicalTitle]){this.draw();return true;}
  if(this._video&&changed[canonicalTitle]){this.draw();return true;}
+ if(this._recording&&titles.some(function(title){return changed[title]&&(title===canonicalTitle||this._selectedNotation&&this._selectedNotation.recording&&title===this._selectedNotation.recording.sourceTitle);},this)){this.draw();return true;}
  if(this._pdfPager){
   var sourceTitle=name(this.wiki,this.activeItem),source=this.wiki.getTiddler(sourceTitle),asset=source&&source.fields["repertoire-pdf"];
   if(changed[sourceTitle]||asset&&changed[asset]){this.draw();return true;}

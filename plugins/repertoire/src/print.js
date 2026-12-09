@@ -14,8 +14,8 @@ function wikiLink(number,name,title){return "[["+number+". "+clean(name).replace
 function printSource(wiki,setlistTitle,id){
  var item=wiki.getTiddler(id),title=item&&item.fields["music-title"]||id,t=wiki.getTiddler(title),f=t&&t.fields||{};
  var chosen=model.presentation(wiki,setlistTitle,id);
- // Video is a reading mode; a printed set uses the song's actual notation.
- if(chosen.role==="youtube"||chosen.missing){
+ // Recordings and video are listening modes; a printed set uses the song's actual notation.
+ if(chosen.role==="youtube"||chosen.role==="recording"||chosen.missing){
   var views=model.availableViews(wiki,id).filter(function(v){return v.abc||v.pdf;});
   chosen=views.find(function(v){return v.role==="leadsheet";})||views[0]||{};
  }
@@ -27,6 +27,14 @@ function printSource(wiki,setlistTitle,id){
   return {format:"image",sourceTitle:title,image:image,label:"Nodebillede"};
  }
  var text=String(f.text||"").replace(/<\$huwiki-repertoire-(?:piece|book)[\s\S]*?\/>/g,"").trim();
+ if(model.notation(wiki,title).recording){
+  // An embedded player alone is not printable material. Keep genuine prose
+  // and lyrics eligible without changing the original song or its player.
+  text=/^audio\//.test(f.type||"")?"":text
+   .replace(/<(iframe|audio|video)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,"")
+   .replace(/<!--[^]*?-->/g,"").replace(/<[^>]*>/g,"")
+   .replace(/&(?:nbsp|#160);/gi," ").trim();
+ }
  return {format:"tiddler",sourceTitle:title,label:"Tekst og aftaler",missing:!text};
 }
 function open(wiki,setlistTitle,widget,options){

@@ -41,7 +41,90 @@ function work(wiki,value){
 function abcAvailable(t){var f=t&&t.fields||{};return typeof f["abc-source"]==="string"&&!!f["abc-source"].trim()||f.type==="text/vnd.abc"&&!!String(f.text||"").trim();}
 function pdfReference(wiki,value){var ref=String(value||""),asset=ref&&wiki.getTiddler(ref);return asset?String(asset.fields._canonical_uri||""):ref;}
 function configuredRole(wiki){return wiki.getTiddlerText?String(wiki.getTiddlerText("$:/config/maans/repertoire/default-source-role","")||""):"";}
-var viewLabels={leadsheet:"Leadsheet (ABC)",guitar:"Guitar (PDF)","chord-stabs":"Guitar · chord stabs (ABC)",score:"Partitur (PDF)",abc:"ABC",pdf:"PDF",youtube:"YouTube"};
+var viewLabels={leadsheet:"Leadsheet (ABC)",guitar:"Guitar (PDF)","chord-stabs":"Guitar · chord stabs (ABC)",score:"Partitur (PDF)",abc:"ABC",pdf:"PDF",recording:"Optagelse",youtube:"YouTube"};
+// Reuse existing media references. A Drive preview is constructed from its ID;
+// the saved iframe markup is never inserted into the musician's reader.
+function driveRecording(value){
+ var text=String(value||'').trim().replace(/&amp;/gi,'&'),match,id='',resourceKey='';
+ if(!/^https:\/\/drive\.google\.com\//i.test(text))return null;
+ if((match=/^https:\/\/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,200})(?:\/(?:view|preview))?\/?(?:[?#]|$)/i.exec(text)))id=match[1];
+ else if(/^https:\/\/drive\.google\.com\/(?:open|uc)\?/i.test(text)&&(match=/[?&]id=([A-Za-z0-9_-]{10,200})(?:[&#]|$)/.exec(text)))id=match[1];
+ if(!id)return null;
+ if((match=/[?&]resourcekey=([A-Za-z0-9_-]{1,200})(?:[&#]|$)/i.exec(text)))resourceKey=match[1];
+ return {id:id,resourceKey:resourceKey};
+}
+function audioSource(value){
+ var src=String(value||'').trim();
+ if(/[\u0000-\u001f\u007f\\]/.test(src))return '';
+ if(/^https:\/\/[^\s\/?#@]+(?:[\/?#]|$)/i.test(src)||/^\.\//.test(src)||/^\/(?!\/)/.test(src))return src;
+ if(/^data:audio\/[a-z0-9.+-]+;base64,[a-z0-9+/=\s]+$/i.test(src))return src;
+ return '';
+}
+function recordingVersions(text,currentId,raw){
+ text=String(text||'');
+ var section=/<section\b[^>]*\bclass\s*=\s*(?:"[^"]*\bolav-drive-versions\b[^"]*"|'[^']*\bolav-drive-versions\b[^']*')[^>]*>([\s\S]*?)<\/section>/i.exec(text),out=[],seen=Object.create(null),match,regions=section?section[1]:'';
+ function add(title,url){
+  var ref=driveRecording(url);if(!ref||ref.id===currentId||seen[ref.id])return;seen[ref.id]=true;
+  out.push({title:String(title||'Anden optagelse'),url:'https://drive.google.com/file/d/'+ref.id+'/view'+(ref.resourceKey?'?resourcekey='+ref.resourceKey:'')});
+ }
+ var entries;try{entries=typeof raw==='string'?JSON.parse(raw):raw;}catch(ignore){}
+ if(Array.isArray(entries))entries.forEach(function(entry){if(entry&&typeof entry==='object')add(entry.title,entry.url);});
+ var originals=/<p\b[^>]*\bclass\s*=\s*(?:"[^"]*\bolav-drive-alt\b[^"]*"|'[^']*\bolav-drive-alt\b[^']*')[^>]*>([\s\S]*?)<\/p>/gi;
+ while((match=originals.exec(text)))regions+='\n'+match[1];
+ if(!regions)return out;
+ var links=/<a\b[^>]*\bhref\s*=\s*(?:"([^"]+)"|'([^']+)')[^>]*>([\s\S]*?)<\/a>/gi;
+ while((match=links.exec(regions))){
+  var title=match[3].replace(/<[^>]*>/g,'').replace(/&(?:amp|lt|gt|quot|apos);/gi,function(entity){return {'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'"}[entity.toLowerCase()];}).trim();
+  add(title,match[1]||match[2]);
+ }
+ return out;
+}
+function recording(wiki,value,seen){
+ var t=work(wiki,value),f=t&&t.fields||{},title=String(f['repertoire-audio-title']||f.caption||f.title||''),sourceTitle=f.title||'';
+ seen=seen||Object.create(null);if(!t||seen[sourceTitle])return null;seen[sourceTitle]=true;
+ var explicit=String(f['repertoire-audio']||'').trim(),local=audioSource(f['repertoire-audio-local']);
+ if(local&&!/^\.\//.test(local))local='';
+ function versions(currentId,inherited){
+  var list=recordingVersions(f.text,currentId,f['repertoire-audio-versions']);
+  return inherited&&inherited.length?recordingVersions('',currentId,list.concat(inherited)):list;
+ }
+ function nativeVersions(inherited){
+  var list=versions('',inherited),id=String(f['repertoire-drive-id']||'').trim();
+  if(explicit&&f['repertoire-drive-filename']&&/^[A-Za-z0-9_-]{10,200}$/.test(id)&&!list.some(function(v){return driveRecording(v.url).id===id;})){
+   var match=/<iframe\b[^>]*\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(String(f.text||'')),ref=match&&driveRecording(match[1]||match[2]);
+   list.push({title:'Optagelse på Google Drev',url:'https://drive.google.com/file/d/'+id+'/view'+(ref&&ref.id===id&&ref.resourceKey?'?resourcekey='+ref.resourceKey:'')});
+  }
+  return list;
+ }
+ function drive(ref){
+  if(!ref)return null;
+  var base='https://drive.google.com/file/d/'+ref.id,query=ref.resourceKey?'?resourcekey='+ref.resourceKey:'';
+  return {kind:'drive',id:ref.id,resourceKey:ref.resourceKey||'',src:base+'/preview'+query,title:title,openUrl:base+'/view'+query,sourceTitle:sourceTitle,versions:versions(ref.id)};
+ }
+ function audio(src){return src?{kind:'audio',src:src,localSrc:local,title:title,openUrl:src,sourceTitle:sourceTitle,versions:nativeVersions()}:null;}
+ if(explicit){
+  var explicitDrive=driveRecording(explicit);if(explicitDrive)return drive(explicitDrive);var direct=audioSource(explicit);if(direct)return audio(direct);
+  var asset=wiki.getTiddler(explicit),linked=asset&&recording(wiki,asset,seen);
+  if(linked)return Object.assign({},linked,{title:String(f['repertoire-audio-title']||linked.title||title),localSrc:local||linked.localSrc||'',versions:linked.kind==='audio'?nativeVersions(linked.versions):versions(linked.id,linked.versions)});
+ }
+ var mime=String(f['av-mime']||f['attachment-mime']||f.type||'').toLowerCase();
+ var filename=String(f['repertoire-drive-filename']||f['attachment-name']||f.caption||f.title||'');
+ var isAudio=/^audio\//.test(mime)||f['attachment-kind']==='audio'||/\.(?:mp3|m4a|m4b|aac|wav|wave|ogg|oga|opus|flac|aiff?|wma)$/i.test(filename)||/<section\b[^>]*\bclass\s*=\s*(?:"[^"]*\bolav-drive-audio\b[^"]*"|'[^']*\bolav-drive-audio\b[^']*')/i.test(String(f.text||''));
+ if(isAudio){
+  var embedded=/<iframe\b[^>]*\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(String(f.text||''));
+  var ref=driveRecording(f['av-url']||f['attachment-url']||f._canonical_uri)||embedded&&driveRecording(embedded[1]||embedded[2]),id=String(f['repertoire-drive-id']||f['av-file-id']||f['attachment-id']||'').trim();
+  if(/^[A-Za-z0-9_-]{10,200}$/.test(id))return drive({id:id,resourceKey:ref&&ref.id===id?ref.resourceKey:''});
+  if(ref)return drive(ref);
+  var src=audioSource(f._canonical_uri||f['av-url']||f['attachment-url']);
+  if(src)return audio(src);
+  if(/^audio\//.test(f.type||'')){
+   var data=String(f.text||'').trim();
+   if(/^data:audio\//i.test(data))return audio(audioSource(data));
+   if(data&&/^[A-Za-z0-9+/=\s]+$/.test(data))return audio('data:'+f.type+';base64,'+data.replace(/\s/g,''));
+  }
+ }
+ return local?audio(local):null;
+}
 // Accept only a single YouTube video, never arbitrary iframe HTML or hosts.
 function youtubeId(value){
  var text=String(value||'').trim(),match;
@@ -79,12 +162,13 @@ function availableViews(wiki,value){
  }else if(f["abc-ensemble-data"]&&abcAvailable(t)&&!out.some(function(v){return v.role==="abc";}))add("abc",t);
  if(score)add("score",t,score);
  if(generic&&!guitar&&!score)add("pdf",t,generic);
+ var take=recording(wiki,t);if(take)out.push({role:"recording",label:"Optagelse",format:"recording",abc:false,pdf:"",sourceTitle:f.title||"",recording:take});
  var clip=video(wiki,t);if(clip.id)out.push({role:"youtube",label:"YouTube",format:"youtube",abc:false,pdf:"",sourceTitle:f.title||"",video:clip});
  return out;
 }
 function notation(wiki,value){
- var t=work(wiki,value),f=t&&t.fields||{},views=availableViews(wiki,t),pdf=views.find(function(v){return !!v.pdf;});
- return {abc:views.some(function(v){return v.abc;}),pdf:pdf&&pdf.pdf||"",category:category(t),abcLabel:String(f["repertoire-abc-label"]||"ABC")};
+ var t=work(wiki,value),f=t&&t.fields||{},views=availableViews(wiki,t),pdf=views.find(function(v){return !!v.pdf;}),take=views.find(function(v){return v.role==='recording';});
+ return {abc:views.some(function(v){return v.abc;}),pdf:pdf&&pdf.pdf||"",recording:take&&take.recording||null,category:category(t),abcLabel:String(f["repertoire-abc-label"]||"ABC")};
 }
 function presentation(wiki,setlistTitle,itemTitle){
  var item=wiki.getTiddler(itemTitle),t=work(wiki,item),f=t&&t.fields||{},itemFields=item&&item.fields||{},set=wiki.getTiddler(setlistTitle),setFields=set&&set.fields||{},override=overrides(set)[itemTitle]||{};
@@ -95,20 +179,20 @@ function presentation(wiki,setlistTitle,itemTitle){
  // A folder preference must not hide music that exists in another edition.
  // Keep the saved preference so the next song can use its requested source.
  var requestedRole=role,preferredFormat=format||(/^(guitar|score|pdf)$/.test(role)?"pdf":/^(leadsheet|chord-stabs|abc)$/.test(role)?"abc":"");
- if(!selected&&role!=='youtube'&&format!=='youtube'){
-  var notationViews=views.filter(function(v){return v.role!=='youtube';});
+ if(!selected&&!/^(youtube|recording)$/.test(role)&&!/^(youtube|recording)$/.test(format)){
+  var notationViews=views.filter(function(v){return v.abc||v.pdf;});
   var counterpart=role==='guitar'?'chord-stabs':role==='score'?'abc':'';
   selected=notationViews.find(function(v){return counterpart&&v.role===counterpart;})||
    notationViews.find(function(v){return preferredFormat&&v.format===preferredFormat;})||
-   notationViews.find(function(v){return v.role==='leadsheet';})||notationViews[0]||null;
+   notationViews.find(function(v){return v.role==='leadsheet';})||notationViews[0]||views.find(function(v){return v.role==='recording';})||null;
  }
 
- return Object.assign({abc:false,pdf:"",sourceTitle:"",role:role,format:format||(role==="youtube"?"youtube":/^(guitar|score|pdf)$/.test(role)?"pdf":"abc"),label:viewLabels[role]||"Noder",category:category(t),missing:!selected,fallbackFrom:selected&&requestedRole&&selected.role!==requestedRole?requestedRole:""},selected||{});
+ return Object.assign({abc:false,pdf:"",sourceTitle:"",role:role,format:format||(/^(youtube|recording)$/.test(role)?role:/^(guitar|score|pdf)$/.test(role)?"pdf":"abc"),label:viewLabels[role]||"Noder",category:category(t),missing:!selected,fallbackFrom:selected&&requestedRole&&selected.role!==requestedRole?requestedRole:""},selected||{});
 }
 function setPresentation(wiki,setlistTitle,itemTitle,role){
  if(role&&!Object.prototype.hasOwnProperty.call(viewLabels,role))throw Error("Ukendt nodevisning.");
  var set=wiki.getTiddler(setlistTitle);if(!set)throw Error("Vælg en nodemappe eller sætliste.");
- var format=role==="youtube"?"youtube":/^(guitar|score|pdf)$/.test(role)?"pdf":"abc";
+ var format=/^(youtube|recording)$/.test(role)?role:/^(guitar|score|pdf)$/.test(role)?"pdf":"abc";
  if(!itemTitle){update(wiki,set,{"repertoire-source-role":role,"repertoire-sheet-format":role?format:""});return;}
  if(entries(wiki,setlistTitle).indexOf(itemTitle)<0)throw Error("Nummeret findes ikke i denne nodemappe.");
  var changes=overrides(set),next=Object.assign({},changes[itemTitle]||{});
@@ -119,7 +203,7 @@ function setPresentation(wiki,setlistTitle,itemTitle,role){
 function matches(wiki,value,filters){
  var n=notation(wiki,value);filters=filters||{};
  return (!filters.category||filters.category==="all"||n.category===filters.category)&&
-  (!filters.format||filters.format==="all"||filters.format==="abc"&&n.abc||filters.format==="pdf"&&!!n.pdf);
+  (!filters.format||filters.format==="all"||filters.format==="abc"&&n.abc||filters.format==="pdf"&&!!n.pdf||filters.format==="recording"&&!!n.recording);
 }
 function setCategory(wiki,title,value){
  var t=wiki.getTiddler(title);if(!t)throw Error("Melodien findes ikke.");
@@ -128,7 +212,7 @@ function setCategory(wiki,title,value){
 }
 function songs(wiki){
  return all(wiki).filter(function(t){
-  var f=t.fields;if(f["repertoire-work-title"]||/^(orchestra|orchestra-item|setlist)$/.test(f[KIND]||""))return false;var n=notation(wiki,t);return f[KIND]==="piece"||n.abc||!!n.pdf||f.type==="application/pdf"||
+  var f=t.fields;if(f["repertoire-work-title"]||/^(orchestra|orchestra-item|setlist)$/.test(f[KIND]||""))return false;var n=notation(wiki,t);return f[KIND]==="piece"||n.abc||!!n.pdf||n.recording||f.type==="application/pdf"||
    typeof f["repertoire-image"]==="string"||(f.tags||[]).indexOf("RepertoireMelodi")>=0;
  }).sort(function(a,b){return a.fields.title.localeCompare(b.fields.title);});
 }
@@ -285,7 +369,7 @@ function saveArrangement(wiki,itemTitle,setlistTitle,values,scope){
 }
 exports.orchestras=orchestras;
 exports.orchestra=orchestra;
-exports.youtubeId=youtubeId;exports.video=video;exports.setVideo=setVideo;exports.presentation=presentation;exports.availableViews=availableViews;exports.setPresentation=setPresentation;exports.viewLabels=viewLabels;exports.songs=songs;exports.category=category;exports.notation=notation;exports.matches=matches;exports.setCategory=setCategory;
+exports.recording=recording;exports.youtubeId=youtubeId;exports.video=video;exports.setVideo=setVideo;exports.presentation=presentation;exports.availableViews=availableViews;exports.setPresentation=setPresentation;exports.viewLabels=viewLabels;exports.songs=songs;exports.category=category;exports.notation=notation;exports.matches=matches;exports.setCategory=setCategory;
 exports.parseTitles=parseTitles;
 exports.addPiece=addPiece;
 exports.items=items;

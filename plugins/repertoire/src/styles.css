@@ -344,6 +344,33 @@
 .huwrep-video-edit label {display:block;}
 .huwrep-video-edit input {width:100%;box-sizing:border-box;margin:.4rem 0;}
 
+/* Everyday rehearsal material stays visible beside the compact score tools. */
+.huwrep-material-tabs{display:flex;flex:0 0 auto;flex-wrap:wrap;gap:6px;padding:8px 12px;border-bottom:1px solid #d6e0da;background:#fff}
+.huwrep-material-tab{min-height:40px;padding:7px 15px;border-radius:20px;background:#fff;color:#254d3f}
+.huwrep-material-tab[aria-pressed="true"]{background:#254d3f;color:#fff;border-color:#254d3f;font-weight:650}
+.huwrep-material-tab:focus-visible{outline:3px solid #6aa68c;outline-offset:2px}
+.huwrep-book-agreement .huwrep-agreement-heading{flex-basis:100%;margin:2px 0 4px;font-size:.95em}
+.huwrep-recording-active .huwrep-book-stage{min-height:0;background:#fff}
+.huwrep-recording-active .huwrep-performance{display:none!important}
+.huwrep-recording{box-sizing:border-box;width:100%;padding:20px clamp(12px,3vw,32px);background:#fff;color:#263a31;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.huwrep-recording .huwrep-recording-heading{margin:0;font-size:1.2em}
+.huwrep-recording .huwrep-recording-title{margin:0;color:#586b61}
+.huwrep-recording-frame{display:block;width:100%;height:255px;min-height:200px;border:0;border-radius:8px;background:#f4f6f5}
+.huwrep-recording-audio{width:100%;max-width:680px;min-height:54px}
+.huwrep-recording-link{font-size:.9em;text-decoration:none}
+.huwrep-recording-versions{width:100%;font-size:.95em}
+.huwrep-recording-versions summary{cursor:pointer;padding:6px 0}
+.huwrep-recording-versions a{overflow-wrap:anywhere}
+.huwrep-practice-notes{flex:0 0 auto;padding:16px 12px;background:#fff;border-top:1px solid #d6e0da;color:#263a31}
+.huwrep-practice-notes h3{margin:0 0 8px;font-size:1em}
+.huwrep-practice-notes-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px}
+.huwrep-practice-notes-edit summary{cursor:pointer;font-size:.9em;color:#3c6552}
+.huwrep-practice-notes-edit textarea{display:block;box-sizing:border-box;width:100%;margin:10px 0;resize:vertical}
+.huwrep-note-save-status{font-size:.85em}
+.huwrep-book-fullscreen .huwrep-practice-notes{display:none}
+.huwrep-book-fullscreen .huwrep-material-tabs{display:none}
+@media print{.huwrep-material-tabs,.huwrep-recording,.huwrep-practice-notes-edit{display:none!important}}
+
 
 /* Notation choices stay behind one symbol beside the existing menu. */
 .huwrep-compact-header > .huwrep-note-settings{order:6;position:relative;flex:none;margin:0}
