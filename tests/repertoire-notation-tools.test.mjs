@@ -36,7 +36,7 @@ test('the rendered toolbar follows the visible source and both print entries ope
  for(const [format,source,hasTools] of [['pdf','K:C\nCDEF|',false],['abc','K:C\nCDEF|',true]]){
   const doc=svgDocument(),host=doc.createElement('section');doc.body.appendChild(host);
   const fields={title:'Tune','abc-source':source},notation={abc:format==='abc',format,role:format,sourceTitle:'Tune',label:format,pdf:format==='pdf'?'chart.pdf':''};
-  const model={presentation:()=>notation,collections:()=>[],availableViews:()=>[notation],effective:()=>({}),video:()=>({id:''}),orchestras:()=>[]};
+  const model={presentation:()=>notation,collections:()=>[],availableViews:()=>[notation],effective:()=>({}),video:()=>({id:''}),orchestras:()=>[],readingPreferences:()=>({items:{}}),readingPreferenceTitle:()=>'$:/temp/huwiki/repertoire/presentation/'};
   let mounted=0,printed=0,edited=0;
   const view={mount:()=>{mounted++;return {destroy(){}};},create(){return this;}};
   const wiki={getTiddler:title=>title==='Tune'?{fields}:null,getTiddlerText:(_title,fallback)=>fallback};
@@ -66,7 +66,7 @@ test('Repertoire ABC ⋯ menu offers three presentation modes for a recorded son
   'abc-chords-overview':'yes','repertoire-sheet-format':'lyrics',
   'repertoire-audio-lyrics':'[{"start":0,"end":2,"text":"Ring them bells"}]'};
  const notation={abc:true,format:'abc',role:'abc',sourceTitle:'Ring Them Bells',label:'ABC'};
- const model={presentation:()=>notation,collections:()=>[],availableViews:()=>[notation],effective:()=>({}),video:()=>({id:''}),orchestras:()=>[]};
+ const model={presentation:()=>notation,collections:()=>[],availableViews:()=>[notation],effective:()=>({}),video:()=>({id:''}),orchestras:()=>[],readingPreferences:()=>({items:{}}),readingPreferenceTitle:()=>'$:/temp/huwiki/repertoire/presentation/'};
  const stored=new Map(),wiki={getTiddler:title=>title==='Ring Them Bells'?{fields}:stored.get(title),
   getTiddlerText:(_title,fallback)=>fallback,addTiddler(t){stored.set(t.fields.title,t);}};
  const module={};

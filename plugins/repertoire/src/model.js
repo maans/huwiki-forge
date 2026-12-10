@@ -170,8 +170,48 @@ function notation(wiki,value){
  var t=work(wiki,value),f=t&&t.fields||{},views=availableViews(wiki,t),pdf=views.find(function(v){return !!v.pdf;}),take=views.find(function(v){return v.role==='recording';});
  return {abc:views.some(function(v){return v.abc;}),pdf:pdf&&pdf.pdf||"",recording:take&&take.recording||null,category:category(t),abcLabel:String(f["repertoire-abc-label"]||"ABC")};
 }
+function sourceFormat(role){return !role?'':/^(youtube|recording)$/.test(role)?role:/^(guitar|score|pdf)$/.test(role)?'pdf':'abc';}
+function readingPreferenceTitle(setlistTitle){return '$:/temp/huwiki/repertoire/presentation/'+encodeURIComponent(setlistTitle||'');}
+// Reading choices are native temporary state: they neither dirty the wiki nor
+// become shared defaults when a musician later saves actual musical changes.
+function readingPreferences(wiki,setlistTitle){
+ var result={items:Object.create(null)},t=setlistTitle&&wiki.getTiddler(readingPreferenceTitle(setlistTitle)),data;
+ try{data=JSON.parse(t&&t.fields.text||'{}');}catch(ignore){return result;}
+ if(!data||typeof data!=='object'||Array.isArray(data))return result;
+ if(data.role&&Object.prototype.hasOwnProperty.call(viewLabels,data.role))result.role=data.role;
+ if(data.items&&typeof data.items==='object'&&!Array.isArray(data.items))Object.keys(data.items).forEach(function(title){
+  var role=data.items[title];if(role===''||Object.prototype.hasOwnProperty.call(viewLabels,role))result.items[title]=role;
+ });
+ return result;
+}
+function writeReadingPreferences(wiki,setlistTitle,value){
+ var title=readingPreferenceTitle(setlistTitle),text=JSON.stringify(value),old=wiki.getTiddler(title);
+ if(old&&old.fields.text===text)return;
+ wiki.addTiddler(new $tw.Tiddler({title:title,type:'application/json',text:text}));
+}
+function setReadingPresentation(wiki,setlistTitle,itemTitle,role){
+ if(role&&!Object.prototype.hasOwnProperty.call(viewLabels,role))throw Error('Ukendt nodevisning.');
+ if(!wiki.getTiddler(setlistTitle))throw Error('Vælg en nodemappe eller sætliste.');
+ var preference=readingPreferences(wiki,setlistTitle);
+ if(itemTitle){
+  if(entries(wiki,setlistTitle).indexOf(itemTitle)<0)throw Error('Nummeret findes ikke i denne nodemappe.');
+  // An empty local choice follows the folder without deleting a saved exception.
+  preference.items[itemTitle]=role||'';
+ }else if(role)preference.role=role;
+ else delete preference.role;
+ writeReadingPreferences(wiki,setlistTitle,preference);
+}
+function clearReadingPreference(wiki,setlistTitle,itemTitle){
+ if(!wiki.getTiddler(readingPreferenceTitle(setlistTitle)))return;
+ var preference=readingPreferences(wiki,setlistTitle);
+ if(itemTitle)delete preference.items[itemTitle];else delete preference.role;
+ writeReadingPreferences(wiki,setlistTitle,preference);
+}
 function presentation(wiki,setlistTitle,itemTitle){
  var item=wiki.getTiddler(itemTitle),t=work(wiki,item),f=t&&t.fields||{},itemFields=item&&item.fields||{},set=wiki.getTiddler(setlistTitle),setFields=set&&set.fields||{},override=overrides(set)[itemTitle]||{};
+ var reading=readingPreferences(wiki,setlistTitle);
+ if(reading.role)setFields=Object.assign({},setFields,{'repertoire-source-role':reading.role,'repertoire-sheet-format':sourceFormat(reading.role)});
+ if(Object.prototype.hasOwnProperty.call(reading.items,itemTitle))override=Object.assign({},override,{sourceRole:reading.items[itemTitle],sheetFormat:sourceFormat(reading.items[itemTitle])});
  var role=override.sourceRole||setFields["repertoire-source-role"]||itemFields["repertoire-source-role"]||f["repertoire-source-role"]||configuredRole(wiki);
  var format=override.sheetFormat||setFields["repertoire-sheet-format"]||itemFields["repertoire-sheet-format"]||f["repertoire-sheet-format"]||"";if(format==="chords")format="abc";
  var views=availableViews(wiki,t),selected=role?views.find(function(v){return v.role===role;}):null;
@@ -193,12 +233,13 @@ function setPresentation(wiki,setlistTitle,itemTitle,role){
  if(role&&!Object.prototype.hasOwnProperty.call(viewLabels,role))throw Error("Ukendt nodevisning.");
  var set=wiki.getTiddler(setlistTitle);if(!set)throw Error("Vælg en nodemappe eller sætliste.");
  var format=/^(youtube|recording)$/.test(role)?role:/^(guitar|score|pdf)$/.test(role)?"pdf":"abc";
- if(!itemTitle){update(wiki,set,{"repertoire-source-role":role,"repertoire-sheet-format":role?format:""});return;}
+ if(!itemTitle){update(wiki,set,{"repertoire-source-role":role,"repertoire-sheet-format":role?format:""});clearReadingPreference(wiki,setlistTitle,null);return;}
  if(entries(wiki,setlistTitle).indexOf(itemTitle)<0)throw Error("Nummeret findes ikke i denne nodemappe.");
  var changes=overrides(set),next=Object.assign({},changes[itemTitle]||{});
  if(role){next.sourceRole=role;next.sheetFormat=format;}else{delete next.sourceRole;delete next.sheetFormat;}
  if(Object.keys(next).length)changes[itemTitle]=next;else delete changes[itemTitle];
  update(wiki,set,{"repertoire-overrides":JSON.stringify(changes)});
+ clearReadingPreference(wiki,setlistTitle,itemTitle);
 }
 function matches(wiki,value,filters){
  var n=notation(wiki,value);filters=filters||{};
@@ -369,6 +410,7 @@ function saveArrangement(wiki,itemTitle,setlistTitle,values,scope){
 }
 exports.orchestras=orchestras;
 exports.orchestra=orchestra;
+exports.readingPreferences=readingPreferences;exports.readingPreferenceTitle=readingPreferenceTitle;exports.setReadingPresentation=setReadingPresentation;
 exports.recording=recording;exports.youtubeId=youtubeId;exports.video=video;exports.setVideo=setVideo;exports.presentation=presentation;exports.availableViews=availableViews;exports.setPresentation=setPresentation;exports.viewLabels=viewLabels;exports.songs=songs;exports.category=category;exports.notation=notation;exports.matches=matches;exports.setCategory=setCategory;
 exports.parseTitles=parseTitles;
 exports.addPiece=addPiece;
