@@ -5,7 +5,7 @@ export async function buildDriveWiki(config,{baseUrl=import.meta.url,fetcher=fet
  const [choices,core]=await Promise.all([loadChoices(baseUrl,fetcher),loadOfficialCore(baseUrl,fetcher)]);
  const result=await composeWiki({choices,editionId:config.editionId,language:config.language},fetcher);
  const html=assembleHtml(core.html,result.tiddlers);
- if(new TextEncoder().encode(html).length>9500000)throw Error('Den valgte wiki er større end TiddlyDocks grænse på 9,5 MB.');
+ if(new TextEncoder().encode(html).length>25000000)throw Error('Den valgte wiki er større end TiddlyDocks grænse på 25 MB.');
  return {html,name:result.tiddlers.find(t=>t.title==='$:/SiteTitle')?.text||result.manifest.name||config.editionId};
 }
 export function attachDriveBridge(win,build=buildDriveWiki) {
