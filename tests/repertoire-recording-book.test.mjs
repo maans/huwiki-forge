@@ -158,3 +158,59 @@ test('unfinished notes survive listening, changing material and visiting another
  f.book.selectItem(f.items[1]);assert.equal(f.host.querySelector('textarea').value,'Andet nummer: prøv en roligere slutning.','saving one song does not clear another song’s unfinished notes');
  assert.equal(JSON.stringify(f.wiki.getTiddler(first.title).fields),original);f.book.onDestroy();
 });
+
+test('reader source and folder switches use temporary state without dirtying saved music or setlists',async()=>{
+ const first={...recordingFields,'abc-source':'X:1\nK:C\nC4|','repertoire-category':'leadsheet','repertoire-pdf':'pdf/cliffs.pdf'};
+ const second={...recordingFields,title:'Another recording','repertoire-drive-id':'anotherDriveRecording123456789',text:''};
+ const f=await fixture([first,second]);
+ f.model.setPresentation(f.wiki,f.set,null,'leadsheet');
+ const persistent=()=>JSON.stringify([...f.rows.values()].filter(t=>!/^\$:\/(?:state|temp)\//.test(t.fields.title)).map(t=>t.fields));
+ const before=persistent(),writes=[],add=f.wiki.addTiddler;f.wiki.addTiddler=t=>{writes.push(t.fields.title);add(t);};
+ f.book.draw();f.book.setFullscreen(true);f.book.setFullscreen(false);
+ pressMaterial(f.host,'Optagelse');const frame=f.host.querySelector('iframe');
+ const stateTitle=f.model.readingPreferenceTitle(f.set);
+ assert.match(stateTitle,/^\$:\/temp\/huwiki\/repertoire\//);
+ assert.equal(f.book.refresh({[stateTitle]:{modified:true}}),false,'its own state notification does not mount a second player');
+ assert.equal(f.host.querySelector('iframe'),frame);
+ f.book.selectItem(f.items[1]);f.book.selectItem(f.items[0]);
+ assert.equal(f.book._selectedNotation.role,'recording','temporary per-number choices survive navigation');
+ f.book.changeItemView('');f.book.changeFolderView('pdf');
+ assert.equal(f.book._selectedNotation.role,'pdf');
+ assert.equal(f.host.querySelector('.huwrep-book-folder-view').value,'pdf');
+ assert.equal(f.host.querySelector('.huwrep-book-source').value,'','following the folder remains visible in the selector');
+ f.book.selectItem(f.items[1]);assert.equal(f.book._selectedNotation.role,'recording','a missing folder PDF still falls back to existing audio');
+ f.book.selectItem(f.items[0]);assert.equal(f.book._selectedNotation.role,'pdf');
+ assert.ok(writes.length>0);assert.ok(writes.every(title=>title.startsWith('$:/temp/')),'browsing creates no saved-content or config writes');
+ assert.equal(persistent(),before,'reading never rewrites sources, agreements or saved folder preferences');
+ assert.equal(f.wiki.getTiddler(f.set).fields['repertoire-source-role'],'leadsheet');
+ f.rows.delete(stateTitle);f.book.refresh({[stateTitle]:{deleted:true}});
+ assert.equal(f.book._selectedNotation.role,'leadsheet','a fresh session restores the saved workshop default');f.book.onDestroy();
+});
+
+test('explicit workshop preferences and rehearsal notes remain persistent after temporary reading choices',async()=>{
+ const f=await fixture([{...recordingFields,'abc-source':'X:1\nK:C\nC4|','repertoire-category':'leadsheet','repertoire-pdf':'pdf/cliffs.pdf'}]);
+ f.book.draw();f.book.changeItemView('recording');f.book.changeFolderView('pdf');
+ const writes=[],add=f.wiki.addTiddler;f.wiki.addTiddler=t=>{writes.push(t.fields.title);add(t);};
+ f.model.setPresentation(f.wiki,f.set,f.items[0],'leadsheet');
+ assert.deepEqual(writes.filter(title=>!title.startsWith('$:/temp/')),[f.set]);
+ f.book.refresh({[f.set]:{modified:true}});
+ assert.equal(f.book._selectedNotation.role,'leadsheet','an explicit workshop edit replaces that item’s temporary preference');
+ assert.equal(f.host.querySelector('.huwrep-book-source').value,'leadsheet');
+ const saved=JSON.parse(f.wiki.getTiddler(f.set).fields['repertoire-overrides']);assert.equal(saved[f.items[0]].sourceRole,'leadsheet');
+ writes.length=0;const notes=f.host.querySelector('textarea');notes.value='Aftal tempo ved næste prøve.';notes.dispatch('input');
+ assert.equal(writes.length,0,'typing notes is still a draft');
+ f.host.querySelectorAll('button').find(button=>button.textContent==='Gem noter').click();
+ assert.deepEqual(writes,[f.items[0]]);assert.equal(f.wiki.getTiddler(f.items[0]).fields['repertoire-practice-notes'],notes.value);
+ f.book.onDestroy();
+});
+
+test('set printing follows temporary displayed notation and uses real scores while listening to a recording',async()=>{
+ const f=await fixture([{...recordingFields,'abc-source':'X:1\nK:C\nC4|','repertoire-category':'leadsheet','repertoire-pdf':'pdf/cliffs.pdf'}]);
+ const printing={};runInNewContext(await read('print.js'),{exports:printing,$tw,require:name=>name.endsWith('/model.js')?f.model:{}});
+ const original=JSON.stringify(f.wiki.getTiddler(f.set).fields);f.book.draw();
+ f.book.changeItemView('pdf');assert.equal(printing.printSource(f.wiki,f.set,f.items[0]).pdf,'pdf/cliffs.pdf');
+ f.book.changeItemView('leadsheet');assert.equal(printing.printSource(f.wiki,f.set,f.items[0]).format,'abc');
+ f.book.changeItemView('recording');const printed=printing.printSource(f.wiki,f.set,f.items[0]);
+ assert.equal(printed.format,'abc');assert.equal(printed.sourceTitle,recordingFields.title);
+ assert.equal(JSON.stringify(f.wiki.getTiddler(f.set).fields),original);f.book.onDestroy();
+});

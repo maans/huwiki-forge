@@ -441,7 +441,7 @@
         "name": "Repertoire",
         "description": "Repertoire, optagelser, nodebog, stiknoder, stemmer og PDF / Repertoire, recordings, tune book, cue sheets, parts and PDF",
         "author": "HUWiki",
-        "version": "0.3.33",
+        "version": "0.3.34",
         "plugin-type": "plugin",
         "dependents": "$:/plugins/huwiki/abc",
         "stability": "experimental",
