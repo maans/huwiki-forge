@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths:
+      - assembler/drive-link.mjs
       - catalog/editions.json
       - editions/forge/manifest.json
       - editions/forge/tiddlers/seed.json
@@ -19,21 +20,23 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: forge-home-publish-main
+  group: forge-home-publish-${{ github.ref_name }}
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref_name }}
           persist-credentials: true
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Test Forge to Drive bridge
+        run: node --test tests/drive-bridge.test.mjs
       - name: Rebuild native plugin registry from reviewed packages
         run: node scripts/build-forge-plugin-library.mjs
       - name: Build the deterministic editable Forge landing wiki
@@ -53,5 +56,6 @@ jobs:
           git add -- index.html instantwiki/index.html library/plugins/registry.json editions/forge/tiddlers/edition-index.json editions/forge/tiddlers/featured-plugins.json
           if ! git diff --cached --quiet; then
             git commit -m 'build(forge): publish generated landing wiki and plugin registry'
-            git push origin HEAD:main
+            git push origin HEAD:"${{ github.ref_name }}"
           fi
+

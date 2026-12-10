@@ -10,6 +10,8 @@ import path from "node:path";
 import {pathToFileURL} from "node:url";
 import {assembleHtml,loadEdition} from "../assembler/assemble.mjs";
 
+import {editionDriveUrl} from "../assembler/drive-link.mjs";
+
 const root=path.resolve(import.meta.dirname,"..");
 export async function editionIndex(){
  const catalog=JSON.parse(await readFile(path.join(root,"catalog/editions.json"),"utf8"));
@@ -23,6 +25,8 @@ export async function editionIndex(){
   "build-url":"https://forge.måns.dk/assembler/?edition="+encodeURIComponent(e.id),
   "build-url-da":"https://forge.måns.dk/assembler/?edition="+encodeURIComponent(e.id)+"&lang=da",
   "build-url-en":"https://forge.måns.dk/assembler/?edition="+encodeURIComponent(e.id)+"&lang=en",
+  "drive-url-da":editionDriveUrl(e.id,"da"),
+  "drive-url-en":editionDriveUrl(e.id,"en"),
   "demo-url-da":"https://forge.måns.dk/demo/?edition="+encodeURIComponent(e.id)+"&lang=da",
   "demo-url-en":"https://forge.måns.dk/demo/?edition="+encodeURIComponent(e.id)+"&lang=en",
   "heading-da":e.home?.headingDa||e.name,"heading-en":e.home?.headingEn||e.name,
@@ -83,3 +87,4 @@ async function main(){
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
  await main();
 }
+

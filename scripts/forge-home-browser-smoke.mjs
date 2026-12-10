@@ -26,10 +26,19 @@ try {
  }
  for(const [locale,expected]of [['da-DK','da-DK'],['da','da-DK'],['en-US','en-GB'],['de-DE','en-GB']]){const languageContext=await browser.newContext({locale});const probe=await languageContext.newPage();await probe.goto(base);await probe.locator('.forge-home').waitFor();assert.equal(await probe.evaluate(()=>$tw.wiki.getTiddlerText('$:/language')),'$:/languages/'+expected);assert.equal(await probe.evaluate(()=>$tw.wiki.getTiddlerText('$:/language/SideBar/Open/Caption')),expected==='da-DK'?'Åbne':'Open');assert.equal(await probe.evaluate(()=>$tw.wiki.getTiddlerText('$:/language/Buttons/ControlPanel/Caption')),expected==='da-DK'?'Kontrolpanel':'control panel');await languageContext.close();}
  console.log('PASS browser-language startup before the native language switcher starts, Danish variants and English fallback');
+ const drivePreview=await browser.newContext({locale:'en-US'});
+ const drivePage=await drivePreview.newPage();const driveUrl=new URL(base);driveUrl.searchParams.set('docktest','1');
+ await drivePage.goto(driveUrl.href);await drivePage.locator('.forge-card').first().waitFor();
+ assert.equal(await drivePage.locator('.forge-card-drive').count(),await drivePage.locator('.forge-card[data-edition]').count());
+ const musicUrl=new URL(await drivePage.locator('[data-edition="music"] .forge-card-drive').getAttribute('href'));
+ assert.equal(musicUrl.searchParams.get('edition'),'music');assert.equal(musicUrl.searchParams.get('create'),'forge');
+ assert.equal(musicUrl.searchParams.get('lang'),'en');await drivePreview.close();
+ console.log('PASS explicit Drive preview carries the already selected Edition');
  const context=await browser.newContext({locale:'en-US',acceptDownloads:true,viewport:{width:1440,height:1000}});
  const page=await context.newPage();page.setDefaultTimeout(15000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const response=await page.goto(base);assert.equal(response.status(),200);
  await page.waitForSelector('.forge-card');
+ assert.equal(await page.locator('.forge-card-drive').count(),0,'Acceptance links stay out of public cards until production is ready');
 
  await page.locator('[data-plugin="forgeshare"]').getByRole('heading',{name:'Open and share your wikis'}).waitFor();
  const shareCard=page.locator('[data-plugin="forgeshare"]');
