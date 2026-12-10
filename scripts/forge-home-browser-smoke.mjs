@@ -26,19 +26,11 @@ try {
  }
  for(const [locale,expected]of [['da-DK','da-DK'],['da','da-DK'],['en-US','en-GB'],['de-DE','en-GB']]){const languageContext=await browser.newContext({locale});const probe=await languageContext.newPage();await probe.goto(base);await probe.locator('.forge-home').waitFor();assert.equal(await probe.evaluate(()=>$tw.wiki.getTiddlerText('$:/language')),'$:/languages/'+expected);assert.equal(await probe.evaluate(()=>$tw.wiki.getTiddlerText('$:/language/SideBar/Open/Caption')),expected==='da-DK'?'Åbne':'Open');assert.equal(await probe.evaluate(()=>$tw.wiki.getTiddlerText('$:/language/Buttons/ControlPanel/Caption')),expected==='da-DK'?'Kontrolpanel':'control panel');await languageContext.close();}
  console.log('PASS browser-language startup before the native language switcher starts, Danish variants and English fallback');
- const drivePreview=await browser.newContext({locale:'en-US'});
- const drivePage=await drivePreview.newPage();const driveUrl=new URL(base);driveUrl.searchParams.set('docktest','1');
- await drivePage.goto(driveUrl.href);await drivePage.locator('.forge-card').first().waitFor();
- assert.equal(await drivePage.locator('.forge-card-drive').count(),await drivePage.locator('.forge-card[data-edition]').count());
- const musicUrl=new URL(await drivePage.locator('[data-edition="music"] .forge-card-drive').getAttribute('href'));
- assert.equal(musicUrl.searchParams.get('edition'),'music');assert.equal(musicUrl.searchParams.get('create'),'forge');
- assert.equal(musicUrl.searchParams.get('lang'),'en');await drivePreview.close();
- console.log('PASS explicit Drive preview carries the already selected Edition');
  const context=await browser.newContext({locale:'en-US',acceptDownloads:true,viewport:{width:1440,height:1000}});
  const page=await context.newPage();page.setDefaultTimeout(15000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const response=await page.goto(base);assert.equal(response.status(),200);
  await page.waitForSelector('.forge-card');
- assert.equal(await page.locator('.forge-card-drive').count(),0,'Acceptance links stay out of public cards until production is ready');
+ assert.equal(await page.locator('.forge-card-drive').count(),await page.locator('.forge-card[data-edition]').count(),'Every public Edition has a direct Drive action');
 
  await page.locator('[data-plugin="forgeshare"]').getByRole('heading',{name:'Open and share your wikis'}).waitFor();
  const shareCard=page.locator('[data-plugin="forgeshare"]');
@@ -94,7 +86,13 @@ try {
   const card=page.locator(`[data-edition="${edition.id}"]`);
   assert.equal(await card.locator('.forge-card-action').getAttribute('href'),'https://forge.måns.dk/assembler/?edition='+edition.id+'&lang=en');
   assert.equal(await card.locator('.forge-card-demo').getAttribute('href'),'https://forge.måns.dk/demo/?edition='+edition.id+'&lang=en');
-  assert.ok((await card.locator('.forge-card-demo').innerText()).startsWith('Open demo'));
+  assert.ok((await card.locator('.forge-card-demo').innerText()).startsWith('Try demo'));
+  const driveUrl=new URL(await card.locator('.forge-card-drive').getAttribute('href'));
+  assert.equal(driveUrl.searchParams.get('create'),'forge');
+  assert.equal(driveUrl.searchParams.get('edition'),edition.id);
+  assert.equal(driveUrl.searchParams.get('lang'),'en');
+  assert.equal(driveUrl.searchParams.has('choose'),false);
+
  }
  assert.ok((await page.locator('.forge-home').innerText()).includes('does not change the public website'));
  if(process.env.FORGE_SCREENSHOTS){await mkdir(process.env.FORGE_SCREENSHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.FORGE_SCREENSHOTS,'forge-home-en.png'),fullPage:true});}
@@ -105,6 +103,7 @@ try {
  await languages.selectOption('$:/languages/da-DK');
  await page.getByRole('heading',{name:'Form din næste wiki.',exact:true}).waitFor();
  assert.equal((await page.locator('.forge-card-action').first().innerText()).replace(/\s+/g,' '),'Tilpas og hent ↗');
+ for(const edition of visibleEditions){const url=new URL(await page.locator('[data-edition="'+edition.id+'"] .forge-card-drive').getAttribute('href'));assert.equal(url.searchParams.get('lang'),'da');assert.equal(url.searchParams.get('edition'),edition.id);}
  await checkCardPresentation(page);
  await page.locator('[data-edition="demo"]').getByRole('heading',{name:'Standard-TiddlyWiki med Forge Plugin Library'}).waitFor();
  assert.ok((await page.locator('.tc-site-subtitle').innerText()).includes('Skab din egen'));
