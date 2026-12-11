@@ -111,7 +111,7 @@ function mount(root,opts){
  // In test.1 navigation persisted pageFollow=false, even BEFORE Play. Do not
  // carry that ambiguous legacy value forward as an explicit opt-out.
  var followEnabled=true,followSuspended=false;
- function isFollowing(){return true;}
+ function isFollowing(){return followEnabled&&!followSuspended;}
  if(['single','spread','three','four','stack','flow'].indexOf(mode)<0)mode='single';
  if(['width','page','125','150','200'].indexOf(zoom)<0)zoom='width';
  var initialAnchor=state?state.get('pageAnchor',null):null,initialPage=state?state.get('pageIndex',0):0,layoutSerial=0;
@@ -158,7 +158,7 @@ function mount(root,opts){
   if(starting){followSuspended=false;manualScrollUntil=0;}
   paintFollow();previewKey='';previewAhead();
  }
- followButton.hidden=true;
+ followButton.hidden=true;bar.appendChild(followButton);
  var deskButton=B('huwabc-page-desk','Nodepult','Music stand',function(){setDesk(!desk);});deskButton.hidden=!!opts.editor;deskButton.setAttribute('aria-keyshortcuts','Shift+N');deskButton.title=tr('Nodepult · Shift+N','Music stand · Shift+N');bar.appendChild(deskButton);
  var mixerButton=B('huwabc-page-mixer','☷','☷',function(){if(typeof opts.onMixer==='function')opts.onMixer(mixerButton);});
  mixerButton.hidden=true;mixerButton.setAttribute('aria-label',tr('Vis minimixer','Show mini mixer'));
@@ -215,7 +215,7 @@ function mount(root,opts){
   dots.hidden=pages.length<=1||pages.length>9;jump.hidden=pages.length<=9;nav.hidden=pages.length<=1;
   viewLabel.hidden=pages.length<=1&&!opts.editor;
   transportSlot.hidden=desk&&pages.length<=1&&!transport;
-  followButton.hidden=!!opts.editor||opts.audio===false||pages.length<=1;
+  followButton.hidden=!!opts.editor||opts.audio===false||!records.length;
   resize();previewAhead();if(edgeTurns)edgeTurns.refresh();
  }
  // Update only the indicator during playback; never resize/rebuild the page for a moving dot.
@@ -337,7 +337,7 @@ function mount(root,opts){
   // Width zoom can intentionally make a whole page taller than the viewport.
   if(isPaged()){var r=b.node.getBoundingClientRect(),vr=viewport.getBoundingClientRect();if(viewport.scrollHeight>viewport.clientHeight+1&&(r.top<vr.top||r.bottom>vr.bottom))autoRevealScroll(viewport.scrollTop+r.top-vr.top);}
  }
- function onEvent(ev){if(!ev||closed)return;lastEvent=ev;var block=eventBlock(ev);if(block)activatePage(block.page);if(isFollowing())revealEvent(ev);previewAhead();}
+ function onEvent(ev){if(!ev||closed)return;lastEvent=ev;var block=eventBlock(ev);if(block&&isFollowing())activatePage(block.page);if(isFollowing())revealEvent(ev);previewAhead();}
  var previewKey='';
  function previewAhead(){
   if(!desk||!blocks.length||ahead.hidden)return;
@@ -488,7 +488,10 @@ function mount(root,opts){
  }
  var api={layout:layout,onEvent:onEvent,setPlaying:setPlaying,select:function(n){var b=blockOf(n);if(b){var r=records.find(function(r){return r.node===n||r.node.contains(n)||n.contains(r.node);});if(r)selectedOrdinal=r.ordinal;activatePage(b.page);}},
   navigate:navigate,anchor:anchor,revealNode:revealNode,revealOrdinal:revealOrdinal,next:function(){return turn(1,true);},previous:function(){return turn(-1,true);},first:function(){return go(0,false);},go:go,selectPage:selectPage,
-  setView:function(value){views.value=value;views.dispatchEvent(new win.Event('change'));},setZoom:function(value){zooms.value=value;zooms.dispatchEvent(new win.Event('change'));},isDesk:function(){return desk;},setDesk:setDesk,isFollowing:isFollowing,destroy:destroy,printTo:printTo,openPrintPreview:openPrintPreview,printLabel:printLabel,viewport:viewport,element:shell,
+  setView:function(value){views.value=value;views.dispatchEvent(new win.Event('change'));},setZoom:function(value){zooms.value=value;zooms.dispatchEvent(new win.Event('change'));},isDesk:function(){return desk;},setDesk:setDesk,isFollowing:isFollowing,
+  setFollowEnabled:function(value){followEnabled=!!value;followSuspended=false;if(isFollowing()&&lastEvent)revealEvent(lastEvent);paintFollow();return isFollowing();},
+  resumeFollowing:function(){followEnabled=true;followSuspended=false;if(lastEvent)revealEvent(lastEvent);paintFollow();return true;},
+  destroy:destroy,printTo:printTo,openPrintPreview:openPrintPreview,printLabel:printLabel,viewport:viewport,element:shell,
   info:function(){return {page:pageIndex+1,activePage:activePage+1,count:pages.length,mode:mode,shown:countShown(),requested:requestedCount(),follow:isFollowing(),followEnabled:followEnabled,followSuspended:followSuspended,playing:playing,desk:desk,anchor:anchor(),pages:pages.map(function(p){return {height:p.height,scale:p.scale,systems:p.systems};})};}};
  if(!opts.editor&&(opts.interactive||opts.audio!==false)){
   edgeTurns=PageTurn.mount(shell,viewport,{language:I18n.language(opts.wiki),book:opts.bookNavigation,ready:function(){return pages.length>0;},canStep:canTurn,step:function(delta){return turn(delta,true);},swipe:function(){return !rollingScore()&&viewport.scrollWidth<=viewport.clientWidth+2;}});
