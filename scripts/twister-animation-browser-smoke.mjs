@@ -32,14 +32,25 @@ try {
       // Exercise the page-wide fallback even when the browser provides native fullscreen.
       await context.addInitScript(()=>{Element.prototype.requestFullscreen=undefined;});
       const page=await context.newPage();
+      page.setDefaultTimeout(12000);
+      page.on('pageerror',error=>console.error('Reader error:',error.message));
       await page.goto('http://127.0.0.1:'+server.address().port+'/demo/?edition=twister&lang='+language);
       const wiki=page.frameLocator('#wiki');
       await wiki.getByRole('button',{name:labels[0],exact:true}).click();
+      const storyTitle=language==='da'?'Nøglen til fyrtårnet':'The key to the lighthouse';
+      await wiki.locator('.fs-story-select select, select.fs-story-select').selectOption({label:storyTitle});
       await wiki.getByRole('button',{name:language==='da'?'Prøv':'Try',exact:true}).click();
       const previewSelector=language==='da'?'.fs-player-frame':'.fs-reader-preview-frame';
       if(language==='en') await wiki.getByRole('button',{name:'View reader edition',exact:true}).click();
       const reader=wiki.frameLocator(previewSelector);
-      for(const label of labels.slice(1)) await reader.getByRole('button',{name:label,exact:true}).click();
+      try {
+        for(const label of labels.slice(1)) await reader.getByRole('button',{name:label,exact:true}).click();
+      } catch(error) {
+        const studioText=await wiki.locator('.forge-story-studio').innerText();
+        const readerText=await reader.locator('body').allTextContents();
+        console.error(studioText.slice(-2500),readerText.map(value=>value.slice(0,600)));
+        throw error;
+      }
       const animation=reader.frameLocator('.scene-media');
       const player=animation.locator('.huw-site-animus[data-animus-ready]');
       await animation.locator('.huw-site-animus[data-playing="true"]').waitFor();
