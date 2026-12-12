@@ -267,6 +267,7 @@ StoryStudio.prototype.destroyGraph = function() {
 StoryStudio.prototype.renderUi = function() {
   if(!this.root) return;
   this.closeReaderPreview();
+  if(this._playFullscreenCleanup) { this._playFullscreenCleanup(); this._playFullscreenCleanup = null; }
   this.destroyGraph();
   if(this._libraryCleanup) { this._libraryCleanup(); this._libraryCleanup = null; }
   this._status = null;
@@ -857,6 +858,26 @@ StoryStudio.prototype.validation = function(parent) {
   });
   return issues;
 };
+StoryStudio.prototype.bindAnimationFullscreen = function(frame) {
+  var view = this.document.defaultView;
+  var expanded = false;
+  function setFullscreen(active) {
+    if (expanded === active) return;
+    expanded = active;
+    frame.classList.toggle('fs-animation-expanded', active);
+    if (view.parent !== view) view.parent.postMessage({type:'forge-animus-fullscreen', active:active}, '*');
+  }
+  function onMessage(event) {
+    if (event.source !== frame.contentWindow) return;
+    var data = event.data;
+    if (data && data.type === 'forge-animus-fullscreen' && typeof data.active === 'boolean') setFullscreen(data.active);
+  }
+  view.addEventListener('message', onMessage);
+  return function() {
+    view.removeEventListener('message', onMessage);
+    setFullscreen(false);
+  };
+};
 StoryStudio.prototype.renderPlay = function(parent) {
   var self = this;
   var heading = this.el("div", "fs-play-heading", null, parent);
@@ -870,7 +891,9 @@ StoryStudio.prototype.renderPlay = function(parent) {
     var frame = this.el("iframe", "fs-player-frame", null, parent);
     frame.title = this.tr("Prøv historien", "Play story") + ": " + this.project.title;
     frame.setAttribute("sandbox", "allow-scripts");
-    frame.setAttribute("allow", "autoplay; fullscreen");
+    frame.setAttribute("allow", "autoplay; fullscreen *");
+    frame.allowFullscreen = true;
+    if(this.project.mode !== "twine") this._playFullscreenCleanup = this.bindAnimationFullscreen(frame);
     frame.srcdoc = preview.prepare(html);
     this.el("p", "fs-muted", this.tr("En gemt læseposition i prøven gælder, så længe prøven er åben. Hent læserudgaven for at læse videre senere.", "A reading position saved in this preview lasts while the preview is open. Download the reader edition to resume later."), parent);
   } catch(error) { this.el("div", "fs-message fs-error", String(error.message || error), parent); }
@@ -936,6 +959,7 @@ StoryStudio.prototype.closeReaderPreview = function() {
   var dialog = this._readerPreview;
   if(!dialog) return;
   this._readerPreview = null;
+  if(dialog._animationFullscreenCleanup) dialog._animationFullscreenCleanup();
   this.document.removeEventListener("fullscreenchange", dialog._onFullscreenChange);
   if(dialog._ownsFullscreen && this.document.fullscreenElement === this.document.documentElement && this.document.exitFullscreen) {
     try { Promise.resolve(this.document.exitFullscreen()).catch(function() {}); } catch(_) {}
@@ -989,7 +1013,9 @@ StoryStudio.prototype.openReaderPreview = function(options) {
     var frame = this.el("iframe", "fs-reader-preview-frame", null, dialog);
     frame.title = this.tr("Prøv historien", "Play story") + ": " + project.title;
     frame.setAttribute("sandbox", "allow-scripts");
-    frame.setAttribute("allow", "autoplay; fullscreen");
+    frame.setAttribute("allow", "autoplay; fullscreen *");
+    frame.allowFullscreen = true;
+    if(project.mode !== "twine") dialog._animationFullscreenCleanup = this.bindAnimationFullscreen(frame);
     frame.srcdoc = preview.prepare(html);
     dialog.addEventListener("close", function() { if(self._readerPreview === dialog) self.closeReaderPreview(); });
     if(typeof dialog.showModal === "function") dialog.showModal();
@@ -1185,6 +1211,7 @@ StoryStudio.prototype.refresh = function(changedTiddlers) {
 };
 StoryStudio.prototype.destroy = function(options) {
   this.closeReaderPreview();
+  if(this._playFullscreenCleanup) { this._playFullscreenCleanup(); this._playFullscreenCleanup = null; }
   this.destroyGraph();
   this._importSerial++;
   if(this._importAbort) { this._importAbort.abort(); this._importAbort = null; }

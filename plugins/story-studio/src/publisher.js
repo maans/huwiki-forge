@@ -25,6 +25,32 @@ exports.listSources = function (wiki) {
   });
   return rows.sort(function (a,b) { return a.label.localeCompare(b.label); });
 };
+function mountEmbeddedAnimation(autoplay) {
+  var player = document.querySelector('.huw-site-animus[data-animus-ready]');
+  if (!player) return;
+  var expanded = false;
+  function syncFullscreen() {
+    var active = document.fullscreenElement === player || player.classList.contains('huw-animus-focus');
+    if (active === expanded) return;
+    expanded = active;
+    window.parent.postMessage({type:'forge-animus-fullscreen', active:active}, '*');
+  }
+  new MutationObserver(syncFullscreen).observe(player, {attributes:true, attributeFilter:['class']});
+  document.addEventListener('fullscreenchange', syncFullscreen);
+  if (autoplay && player.getAttribute('data-playing') !== 'true') {
+    var play = player.querySelector('.huw-animus-play');
+    if (play) play.click();
+  }
+}
+var embeddedAnimationCss = [
+  'html,body{height:100%;margin:0;overflow:hidden;background:#080a10}',
+  'body>.top,body>#focus-exit,.layout>#chapters{display:none!important}',
+  'body>.layout,.layout>main,#article-view.husp-performance,#article-view.husp-performance>.prose{height:100%;width:100%;min-height:0;max-width:none;margin:0;padding:0;overflow:hidden}',
+  '#article-view .huw-site-animus{display:flex;flex-direction:column;width:100%;height:100%;margin:0;border:0;border-radius:0}',
+  '#article-view .huw-animus-stage{display:block;flex:1 1 0;min-height:0;aspect-ratio:auto}',
+  '#article-view .huw-animus-stage>svg{width:100%;height:100%}',
+  '#article-view .huw-animus-controls,#article-view .huw-animus-status{flex:none}'
+].join('\n');
 function mediaHtml(source, wiki, language) {
   var t=wiki.getTiddler(source.title);
   if (!sourceAllowed(t)) throw new Error('Indholdet mangler eller er markeret privat / source is missing or private: '+source.title);
@@ -39,7 +65,11 @@ function mediaHtml(source, wiki, language) {
   var publisher;
   try { publisher=require('$:/plugins/huwiki/story-studio/site-adapter.js'); } catch (_) {}
   if (!publisher || typeof publisher.buildSite !== 'function') throw new Error('Twisters udgivelsesadapter mangler / Twister publication adapter is missing.');
-  return publisher.buildSite([{title:source.title}],{title:source.title,lang:language,showTitle:false,startView:'performance',layout:'default'},wiki);
+  var html = publisher.buildSite([{title:source.title}],{title:source.title,lang:language,showTitle:false,startView:'performance',layout:'default'},wiki);
+  if (source.type !== 'animus') return html;
+  var autoplay = t.fields['twister-autoplay'] === 'yes';
+  return html.replace('</head>', '<style>'+embeddedAnimationCss+'</style></head>')
+    .replace('</body>', '<script>('+mountEmbeddedAnimation.toString()+')('+autoplay+');</script></body>');
 }
 exports.prepareProject = function (project, wiki) {
   var prepared = model.normalize(project), cache=Object.create(null);

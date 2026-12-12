@@ -255,3 +255,16 @@
 
 .forge-story-studio .fs-library-more > summary { cursor: pointer; font-size: 14px; padding: 8px; }
 .forge-story-studio .fs-library-extra-actions { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px 0; }
+
+.forge-story-studio iframe.fs-animation-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #080a10;
+}

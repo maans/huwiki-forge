@@ -37,8 +37,9 @@ const fetchFreshEditionManifest=(resource,options)=>{
  const isCutoutEditorPlugin=/\/plugins\/cutout\/dist\/plugin\.json$/.test(url.pathname);
  // The registry and the two Twister packages are fetched from the same release.
  const isTwisterPlugin=/\/plugins\/(?:story-studio|story-formats)\/dist\/plugin\.json$/.test(url.pathname);
+ const isTwisterSeed=/\/editions\/twister\/tiddlers\/seed\.json$/.test(url.pathname);
  const isSitePublisherPlugin=/\/plugins\/site-publisher\/dist\/plugin\.json$/.test(url.pathname);
- if(url.origin===location.origin&&(isEditionManifest||isPluginRegistry||isEditionCatalog||isAssemblerLocale||isAniMusVideoExportPlugin||isTurnAroundVideoExport||isAniMusAudioPlugin||isMuseScoreImporter||isDuoHome||isAbcAudioPlugin||isRepertoirePlugin||isSitePublisherPlugin||isAniMusScriptExample||isCutoutEditorPlugin||isTurnAroundLayoutFix||isAniMusCaptionPlugin||isTurnAroundCaptions||isGraphEditionTiddlers||isGraphStudioPlugin||isTwisterPlugin)){
+ if(url.origin===location.origin&&(isEditionManifest||isPluginRegistry||isEditionCatalog||isAssemblerLocale||isAniMusVideoExportPlugin||isTurnAroundVideoExport||isAniMusAudioPlugin||isMuseScoreImporter||isDuoHome||isAbcAudioPlugin||isRepertoirePlugin||isSitePublisherPlugin||isAniMusScriptExample||isCutoutEditorPlugin||isTurnAroundLayoutFix||isAniMusCaptionPlugin||isTurnAroundCaptions||isGraphEditionTiddlers||isGraphStudioPlugin||isTwisterPlugin||isTwisterSeed)){
   url.searchParams.set('_forge_demo',String(Date.now()));
   return fetch(url.href,{...options,cache:'no-store'});
  }
@@ -46,7 +47,13 @@ const fetchFreshEditionManifest=(resource,options)=>{
 };
 
 let blobUrl;
+window.addEventListener('message',event=>{
+ if(event.source!==iframe.contentWindow||event.origin!==location.origin)return;
+ const data=event.data;
+ if(data?.type==='forge-animus-fullscreen'&&typeof data.active==='boolean')iframe.classList.toggle('forge-animation-expanded',data.active);
+});
 function onWikiLoad(){
+ iframe.classList.remove('forge-animation-expanded');
  banner.setState('ready');
  iframe.style.display='block';
  // This frame is our own same-origin assembled wiki. If a reader navigates it
