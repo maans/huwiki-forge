@@ -33,14 +33,28 @@ De interne udvekslingsfiler er fortsat til rådighed for værktøjer; redigering
 
 De rene, redigerbare fortællingskilder ligger i `source/` og `source/en/`; byggescriptet tilføjer illustration og farvetema. Lærervejledninger ligger i `guides/` og `guides/en/`. De to udgaver deler illustrationer. Kildeangivelser og rettigheder findes i vejledningerne og `LICENSE.txt`. Originalartiklen er ikke oversat eller genudgivet; oversættelserne omfatter de nye Twister-fortællinger og deres vejledninger. Billedprompter og fremstillingsoplysninger ligger i `assets/README.md`.
 
+## Billedudgaver
+
+Den aktuelle mellemstil bruger mørkegrøn pennestreg på lys baggrund, genkendelige personer, få ansigtstræk og et sparsomt antydet miljø. Alle 15 illustrationer i dilemma- og filosofihistorierne deler stilen. Billederne vises helt i det todelte layout på tablet, og dansk og engelsk bruger samme motiver.
+
+| Udgave | Dilemmaer | Filosofi |
+| --- | --- | --- |
+| Aktuel mellemstil | [Billeder og dokumentation](assets/) | [Billeder og dokumentation](../filosofi/assets/) |
+| Abstrakt/stiliseret | [10 bevarede billeder](assets/archive/2026-12-12-abstract/) | [5 bevarede billeder](../filosofi/assets/archive/2026-12-12-abstract/) |
+| Malet | [10 bevarede billeder](assets/archive/2026-12-12-painted/) | [5 bevarede billeder](../filosofi/assets/archive/2026-12-12-painted/) |
+
+Begge tidligere billedsæt er bevaret uændret med hver sin arkivmappe. Se billeddokumentationen for at skifte tilbage til en tidligere stil. Illustrationerne er AI-genererede; fortællingernes tekst, valg og udfald er bevaret gennem stilskiftene.
+
 ## Byg og kontroller
 
 Kør fra repository-roden:
 
 ```sh
 node scripts/build-story-dilemmas.mjs
+node scripts/sync-philosophy-illustrations.mjs
 node scripts/build-story-studio.mjs
 node scripts/build-forge-plugin-library.mjs
+node scripts/build-forge-home.mjs
 ```
 
 `build-story-dilemmas.mjs --check` kontrollerer de genererede projektfiler, tiddlers, læsere, forsider og lærervejledninger på begge sprog mod de indtjekkede kilder. Det deler model, publiceringskode og læser med Twisters forhåndsvisning og HTML-eksport. Det henter ingen eksterne ressourcer.
