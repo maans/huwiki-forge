@@ -16,7 +16,7 @@
 .classroom-reader .classroom-scene{max-width:1600px;margin:0 auto;padding:clamp(20px,2.4vw,36px) clamp(18px,3vw,48px) 28px;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.5fr);gap:clamp(28px,3.8vw,60px);align-items:start}
 .classroom-reader .scene-visual{margin:0;position:sticky;top:88px;overflow:hidden;border-radius:6px 6px 72px 6px;background:var(--deep);min-height:clamp(490px,43vw,640px);isolation:isolate;box-shadow:0 12px 30px #152f2610}
 .classroom-reader .scene-visual:after{content:'';position:absolute;z-index:-1;width:90%;aspect-ratio:1;border:1px solid #e8ca9550;border-radius:50%;right:-30%;bottom:-10%;box-shadow:0 0 0 32px #e8ca9510,0 0 0 64px #e8ca9508}
-.classroom-reader .scene-artwork{display:block;width:100%;aspect-ratio:1672/941;object-fit:cover;transform-origin:center;animation:story-drift 24s ease-in-out infinite alternate}
+.classroom-reader .scene-artwork{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;animation:none}
 .classroom-reader .scene-light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 0%,#ffe4a526,transparent 58%);animation:story-light 9s ease-in-out infinite alternate}
 .classroom-reader figcaption{position:relative;max-width:390px;padding:clamp(28px,3vw,48px);color:#f4ead4;font:clamp(34px,3.4vw,58px)/1.14 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
 .classroom-reader .scene-content{min-width:0;padding:4px 0 0}
@@ -55,3 +55,14 @@
   .classroom-reader .scene-content { min-width:0; }
   .classroom-reader .choice { touch-action:manipulation; }
 }
+
+/* Sparse ink illustrations need their full composition and a quiet paper field. */
+.classroom-reader .scene-visual{min-height:0;background:#fbfaf7;border:1px solid var(--line);border-radius:8px;box-shadow:none}
+.classroom-reader .scene-visual:after,.classroom-reader .scene-light{display:none}
+.classroom-reader figcaption{max-width:none;padding:22px 26px;color:#0c5543;font-size:clamp(25px,2.4vw,38px)}
+@media(max-width:700px){
+  .classroom-reader .scene-visual{display:block;max-height:none}
+  .classroom-reader .scene-artwork{width:100%;height:auto;min-height:0;aspect-ratio:3/2;object-fit:contain}
+  .classroom-reader figcaption{display:none}
+}
+

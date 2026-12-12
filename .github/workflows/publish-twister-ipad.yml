@@ -1,4 +1,4 @@
-name: Publish Twister iPad layout
+name: Publish Twister stories and illustrations
 on:
   push:
     branches: [main]
@@ -7,6 +7,12 @@ on:
       - 'plugins/story-studio/src/library.css'
       - 'plugins/story-studio/src/editor.js'
       - 'plugins/story-studio/src/model.js'
+      - 'stories/dilemmas/assets/**'
+      - 'stories/filosofi/**'
+      - 'scripts/build-story-dilemmas.mjs'
+      - 'scripts/build-story-studio.mjs'
+      - 'scripts/sync-philosophy-illustrations.mjs'
+      - 'scripts/twister-artwork-browser-smoke.mjs'
       - '.github/workflows/publish-twister-ipad.yml'
 permissions:
   contents: write
@@ -28,28 +34,10 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Regenerate classroom dilemma pages
         run: node scripts/build-story-dilemmas.mjs
-      - name: Synchronize philosophy reader styles
+      - name: Synchronize philosophy illustrations and reader styles
         run: |
-          node --input-type=module <<'JS'
-          import {readFile,writeFile,readdir} from 'node:fs/promises';
-          import path from 'node:path';
-          const css=await readFile('plugins/story-studio/src/reader.css','utf8');
-          async function visit(dir){
-            for(const item of await readdir(dir,{withFileTypes:true})){
-              const filepath=path.join(dir,item.name);
-              if(item.isDirectory())await visit(filepath);
-              else if(item.name==='index.html'){
-                const source=await readFile(filepath,'utf8');
-                if(!source.includes('classroom-reader') || !source.includes('forge-story-data'))continue;
-              const style=/(<style(?:\s[^>]*)?>)[\s\S]*?(<\/style>)/i;
-              if(!style.test(source))throw Error('Reader style not found in '+filepath);
-              const updated=source.replace(style,(_,open,close)=>open+css+close);
-              if(updated!==source)await writeFile(filepath,updated);
-              }
-            }
-          }
-          await visit('stories/filosofi');
-          JS
+          node scripts/sync-philosophy-illustrations.mjs
+          node scripts/sync-philosophy-illustrations.mjs --check
       - name: Rebuild Twister plugin and Forge catalog
         run: |
           node scripts/build-story-studio.mjs
@@ -58,13 +46,20 @@ jobs:
           node scripts/build-story-studio.mjs --check
           node scripts/build-story-dilemmas.mjs --check
           git diff --check
+      - name: Check tablet scrolling, complete illustrations and embedded library
+        env:
+          FORGE_STORY_BROWSER_MODULE: ${{ runner.temp }}/twister-browser/node_modules/playwright-core/index.mjs
+          CHROME_BIN: /usr/bin/google-chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/twister-browser" --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
+          node scripts/twister-artwork-browser-smoke.mjs
       - name: Publish generated output to Pages branch
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- plugins/story-studio/dist/plugin.json stories/dilemmas stories/filosofi library/plugins/registry.json index.html editions/forge/tiddlers/edition-index.json editions/forge/tiddlers/featured-plugins.json
           if ! git diff --cached --quiet; then
-            git commit -m 'build(twister): publish iPad reader and library improvements'
+            git commit -m 'build(twister): publish classroom illustrations and offline library'
             git pull --rebase origin main
             git push origin HEAD:main
           fi
