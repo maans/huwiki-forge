@@ -198,8 +198,9 @@
   display: block;
   width: calc(100% + 40px);
   max-width: none;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  background: #fbfaf7;
   margin: -18px -20px 20px;
   border-radius: 8px 8px 0 0;
 }
