@@ -44,7 +44,7 @@ try {
       if(language==='en') await wiki.getByRole('button',{name:'View reader edition',exact:true}).click();
       const reader=wiki.frameLocator(previewSelector);
       try {
-        for(const label of labels.slice(1)) await reader.getByRole('button',{name:label,exact:true}).click();
+        for(const label of labels.slice(1)) await reader.locator('button.choice').filter({hasText:label}).click();
       } catch(error) {
         const studioText=await wiki.locator('.forge-story-studio').innerText();
         const readerText=await reader.locator('body').allTextContents();
