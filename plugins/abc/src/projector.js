@@ -172,7 +172,7 @@ function buildDeck(options){
  if(!resolved['repertoire-lyrics-draft']&&draftRef)resolved['repertoire-lyrics-draft']=readText(options.wiki,draftRef);
  var model;
  try{model=ChordOverview.describe(options.ABC,String(options.source||''),4,resolved);}catch(ignore){
-  deck.warnings.push(isEnglish?'The chord sheet text could not be read. Choose your own slide source.':'Akkordarkets tekst kunne ikke læses. Vælg en kilde med egne slides.');return deck;
+  model={rows:[]};
  }
  var section=-1,lastLabel=null;
  var rows=(model.rows||[]).map(function(row,index){
@@ -264,6 +264,12 @@ function buildDeck(options){
    deck.sourceLabel=[isEnglish?'Existing lyric draft':'Eksisterende tekstkladde',draftRef].filter(Boolean).join(' · ');
    for(var i=0;i<lines.length;i+=4)deck.slides.push(emptySlide('text-'+i,(isEnglish?'Text ':'Tekst ')+(Math.floor(i/4)+1),lines.slice(i,i+4)));
   }
+ }
+ if(!deck.slides.length){
+  var abcLines=String(options.source||fields['abc-source']||'').split(/\r?\n/).filter(function(line){return /^\s*[wW]:/.test(line);}).map(function(line){
+   return line.replace(/^\s*[wW]:\s*/,'').replace(/\s*%.*/,'').replace(/[*_|]/g,' ').replace(/~+/g,' ').replace(/([^\s])-+\s+(?=\S)/g,'$1').replace(/\s+/g,' ').trim();
+  }).filter(Boolean);
+  for(var j=0;j<abcLines.length;j+=4)deck.slides.push(emptySlide('verse-'+j,(isEnglish?'Lyrics ':'Sangtekst ')+(1+j/4),abcLines.slice(j,j+4)));
  }
  if(!deck.slides.length)deck.warnings.push(isEnglish?'No projector text in this source. Add your own slides or select a lyric source.':'Ingen projektortekst i denne kilde. Tilføj egne slides eller vælg en tekstkilde.');
  else if(!deck.followable)deck.warnings.push(isEnglish?'Manual slides: this text has no reliable anchors in the prepared music timeline.':'Manuelle slides: teksten har ingen sikre ankre i musikkens klargjorte tidslinje.');
@@ -470,6 +476,10 @@ function mount(host,options){
    if(options.getSource)sourceValue=String(options.getSource()||'');
   }catch(e){error=isEnglish?'The song source could not be refreshed.':'Sangkilden kunne ikke opdateres.';paint();return;}
   choices=Sources.listSources(wiki,fields,options.title||fields.title,options.language);
+  var lyricsDeck=buildDeck({wiki:wiki,ABC:options.ABC,title:options.title||fields.title,source:sourceValue,fields:fields,timeline:timeline,language:options.language,sourceId:'text'});
+  if(!lyricsDeck.slides.length)choices=choices.filter(function(item){return item.id!=='text';});
+  var driveId=String(fields['repertoire-drive-id']||'').trim();
+  if(/^[A-Za-z0-9_-]{10,200}$/.test(driveId))choices.splice(1,0,{id:'drive:'+driveId,kind:'drive',group:isEnglish?'Song':'Nummeret',label:(isEnglish?'Recording · ':'Optagelse · ')+(fields['repertoire-drive-filename']||fields.title)});
   var programs=programChoices(wiki,options.title||fields.title,isEnglish);
   var clip=options.getVideo&&options.getVideo();
   if(clip&&clip.id)choices.splice(1,0,{id:'youtube:'+clip.id,kind:'youtube',group:isEnglish?'Song':'Nummeret',label:clip.title+' · YouTube'});
@@ -487,6 +497,7 @@ function mount(host,options){
     }
    }
   }
+  if(sourceId==='text'&&!lyricsDeck.slides.length&&choices.length)sourceId=(choices.find(function(item){return item.kind==='pdf'||item.kind==='program';})||choices[0]).id;
   var selected=choices.find(function(choice){return choice.id===sourceId;});
   pauseCard=pauseSlide(fields,options.title||fields.title,isEnglish);
   watchedTitles=Object.create(null);
@@ -507,7 +518,7 @@ function mount(host,options){
   if(!deck||sourceKey!==lastSourceKey||timeline!==lastTimeline){
    if(changed&&owns()){release();changedSource=true;}
    var old=deck,oldId=old&&old.slides[index]&&old.slides[index].id;
-   var nextDeck=selected&&selected.kind==='youtube'?{title:clip.title,sourceKind:'youtube',sourceLabel:'YouTube',warnings:[],followable:false,slides:[{id:selected.id,label:clip.title,lines:[clip.title,'YouTube'],youtubeId:clip.id,start:clip.start}]}:buildDeck({wiki:wiki,ABC:options.ABC,title:options.title||fields.title,source:sourceValue,fields:fields,timeline:timeline,language:options.language,sourceId:sourceId});
+   var nextDeck=sourceId==='text'?lyricsDeck:selected&&selected.kind==='drive'?{title:fields.title,sourceKind:'drive',sourceLabel:selected.label,warnings:[],followable:false,slides:[{id:selected.id,label:selected.label,lines:[fields.title,selected.label],driveId:driveId}]}:selected&&selected.kind==='youtube'?{title:clip.title,sourceKind:'youtube',sourceLabel:'YouTube',warnings:[],followable:false,slides:[{id:selected.id,label:clip.title,lines:[clip.title,'YouTube'],youtubeId:clip.id,start:clip.start}]}:buildDeck({wiki:wiki,ABC:options.ABC,title:options.title||fields.title,source:sourceValue,fields:fields,timeline:timeline,language:options.language,sourceId:sourceId});
    // An unavailable clock freezes the existing performed deck. It must not
    // replace a repeated verse with a guessed written-order slide mid-song.
    if(old&&!changed&&old.followable&&!timelineValid(timeline))nextDeck=Object.assign({},old,{followable:false,warnings:nextDeck.warnings});
@@ -542,7 +553,10 @@ function mount(host,options){
    var win=$tw.windows&&$tw.windows[WINDOW_ID];
    if(!win||win.closed)throw new Error(isEnglish?'The projector window was blocked. Allow pop-up windows and try Show again.':'Projektorvinduet blev blokeret. Tillad popupvinduer og prøv Vis igen.');
    var previousOwner=shared.owner;shared.owner=owner;
-   if(publish())changedSource=false;else shared.owner=previousOwner;
+   if(publish()){
+    changedSource=false;
+    if((deck.sourceKind==='youtube'||deck.sourceKind==='drive')&&options.stopLocal)options.stopLocal();
+   }else shared.owner=previousOwner;
   }catch(e){error=e.message||String(e);}
   paint();
  }
@@ -553,7 +567,15 @@ function mount(host,options){
  }
  function toggleBlack(){blank=!blank;error='';publish();paint();}
  function togglePause(){paused=!paused;blank=false;error='';publish();paint();}
- function changeSource(){sourceId=sourceSelect.value;error='';refresh();}
+ function changeSource(){
+  var requested=sourceSelect.value,clip=options.getVideo&&options.getVideo(),live=owns()&&windowOpen();
+  if(clip&&clip.id&&requested==='youtube:'+clip.id){
+   var pos=options.videoPosition&&options.videoPosition();
+   openYoutube(clip,pos?pos.time:clip.start);return;
+  }
+  sourceId=requested;error='';refresh();
+  if(requested.indexOf('drive:')===0||live){blank=false;paused=false;open();}
+ }
  function keydown(event){
   if(event.altKey||event.ctrlKey||event.metaKey||!event.target)return;
   var tag=String(event.target.tagName||'').toLowerCase();
@@ -580,12 +602,13 @@ function mount(host,options){
  if(wiki&&typeof wiki.addEventListener==='function')wiki.addEventListener('change',onChange);
  if(eventBus&&typeof eventBus.on==='function'){eventBus.on('window:opened',onWindow);eventBus.on('window:closed',onWindow);}
  refresh();
- return {element:panel,refresh:refresh,openYoutube:function(clip,time){
+ function openYoutube(clip,time){
   sourceId='youtube:'+clip.id;refresh();
   if(!deck||!deck.slides[0]||deck.slides[0].youtubeId!==clip.id)return false;
   deck.slides[0].start=Math.max(0,Math.floor(time)||0);blank=false;paused=false;open();
   return error||owns()&&windowOpen();
- },updateTransport:function(state){
+ }
+ return {element:panel,refresh:refresh,openYoutube:openYoutube,updateTransport:function(state){
   if(destroyed)return;
   var wasReady=followReady();
   if(getTimeline()!==lastTimeline)refresh();

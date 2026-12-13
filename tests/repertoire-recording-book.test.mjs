@@ -59,8 +59,11 @@ function visibleText(node){
  if(node.tagName==='DETAILS'&&!node.open)return visibleText(node.querySelector('summary'));
  return node._text+node.children.map(visibleText).join(' ');
 }
-function materialButton(host,text){return host.querySelectorAll('.huwrep-material-tab').find(button=>button.textContent===text);}
-function pressMaterial(host,text){const button=materialButton(host,text);assert.ok(button,'available material button: '+text);button.click();}
+function materialOption(host,text){return host.querySelector('.huwrep-book-source').children.find(option=>option.textContent===text);}
+function selectMaterial(host,text){
+ const option=materialOption(host,text);assert.ok(option,'available source: '+text);
+ const menu=host.querySelector('.huwrep-book-source');menu.value=option.value;menu.dispatch('change');
+}
 
 test('an existing Drive recording opens in the book without a missing-score or unrelated YouTube prompt',async()=>{
  const f=await fixture(),original=JSON.stringify(f.wiki.getTiddler(recordingFields.title).fields);
@@ -70,7 +73,7 @@ test('an existing Drive recording opens in the book without a missing-score or u
  assert.equal(f.host.querySelector('.huwrep-book-source-unavailable'),null);
  assert.equal(f.host.querySelector('.huwrep-video-play'),null);
  assert.doesNotMatch(visibleText(f.host),/færdigt nodeark|ABC-kilde|ingen afspillelig ABC|Afspil · YouTube/);
- assert.equal(materialButton(f.host,'Optagelse').getAttribute('aria-pressed'),'true');
+ assert.equal(f.book._selectedNotation.role,materialOption(f.host,'Optagelse').value);
  assert.equal(f.scores.length,0,'opening a recording does not create an ABC synthesizer');
  assert.equal(JSON.stringify(f.wiki.getTiddler(recordingFields.title).fields),original,'viewing imported audio never rewrites its saved fields or iframe');
  f.book.onDestroy();assert.equal(frame.src,'about:blank');assert.equal(f.host.querySelector('iframe'),null);
@@ -81,12 +84,12 @@ test('musicians can switch from notation to their recording and back with one ac
  const f=await fixture([record]),original=JSON.stringify(f.wiki.getTiddler(record.title).fields),order=JSON.stringify(f.model.entries(f.wiki,f.set));
  f.book.draw();assert.equal(f.book._selectedNotation.role,'leadsheet','notation remains the initial view when it is available');
  const score=f.book._score;assert.ok(score);assert.equal(f.host.querySelector('iframe'),null);
- assert.equal(materialButton(f.host,'Noder').getAttribute('aria-pressed'),'true');
- pressMaterial(f.host,'Optagelse');
+ assert.equal(f.book._selectedNotation.role,materialOption(f.host,'Noder').value);
+ selectMaterial(f.host,'Optagelse');
  assert.equal(score.destroyed,true);assert.equal(f.book._score,null);assert.equal(f.host.querySelector('.test-abc-score'),null);
- const frame=f.host.querySelector('iframe');assert.ok(frame);assert.equal(materialButton(f.host,'Optagelse').getAttribute('aria-pressed'),'true');
- assert.equal(f.host.querySelectorAll('.huwrep-material-tab').filter(button=>button.getAttribute('aria-pressed')==='true').length,1);
- pressMaterial(f.host,'Noder');
+ const frame=f.host.querySelector('iframe');assert.ok(frame);assert.equal(f.book._selectedNotation.role,materialOption(f.host,'Optagelse').value);
+ assert.equal(f.host.querySelectorAll('.huwrep-material-tab').length,0);
+ selectMaterial(f.host,'Noder');
  assert.equal(frame.src,'about:blank');assert.equal(f.host.querySelector('iframe'),null);assert.ok(f.book._score);assert.equal(f.scores.filter(item=>!item.destroyed).length,1);
  assert.equal(JSON.stringify(f.wiki.getTiddler(record.title).fields),original);assert.equal(JSON.stringify(f.model.entries(f.wiki,f.set)),order);
  f.book.onDestroy();
@@ -97,10 +100,10 @@ test('a chord sheet, original PDF and recording stay independently selectable',a
  const f=await fixture([record]);f.book.draw();
  const roles=f.host.querySelector('.huwrep-book-source').children.map(option=>option.value);
  assert.ok(roles.includes('chord-stabs'));assert.ok(roles.includes('guitar'));assert.ok(roles.includes('recording'));
- assert.ok(materialButton(f.host,'Akkorder'));
- pressMaterial(f.host,'Optagelse');const frame=f.host.querySelector('iframe');assert.ok(frame);
+ assert.ok(materialOption(f.host,'Akkorder'));
+ selectMaterial(f.host,'Optagelse');const frame=f.host.querySelector('iframe');assert.ok(frame);
  f.book.changeItemView('guitar');assert.equal(frame.src,'about:blank');assert.equal(f.book._selectedNotation.role,'guitar');assert.ok(f.host.querySelector('.test-pdf-score'));
- const pager=f.book._pdfPager;pressMaterial(f.host,'Akkorder');assert.equal(pager.destroyed,true);assert.equal(f.book._selectedNotation.role,'chord-stabs');assert.ok(f.host.querySelector('.test-abc-score'));
+ const pager=f.book._pdfPager;selectMaterial(f.host,'Akkorder');assert.equal(pager.destroyed,true);assert.equal(f.book._selectedNotation.role,'chord-stabs');assert.ok(f.host.querySelector('.test-abc-score'));
  f.book.onDestroy();
 });
 
@@ -145,12 +148,12 @@ test('unfinished notes survive listening, changing material and visiting another
  const second={...recordingFields,title:'Another recording','repertoire-drive-id':'anotherDriveRecording123456789',text:''};
  const f=await fixture([first,second]),original=JSON.stringify(f.wiki.getTiddler(first.title).fields);f.book.draw();
  let notes=f.host.querySelector('textarea');notes.value='Lyt til overgangen før sidste vers.';notes.dispatch('input');
- pressMaterial(f.host,'Optagelse');
+ selectMaterial(f.host,'Optagelse');
  assert.equal(f.host.querySelector('textarea').value,'Lyt til overgangen før sidste vers.','changing to the recording keeps the pending note');
  assert.equal(f.host.querySelector('.huwrep-practice-notes-edit').open,true);assert.match(visibleText(f.host.querySelector('.huwrep-practice-notes')),/Ikke gemt/);
  f.book.selectItem(f.items[1]);notes=f.host.querySelector('textarea');assert.equal(notes.value,'');notes.value='Andet nummer: prøv en roligere slutning.';notes.dispatch('input');
  f.book.selectItem(f.items[0]);assert.equal(f.host.querySelector('textarea').value,'Lyt til overgangen før sidste vers.','each song retains its own draft');
- pressMaterial(f.host,'Noder');assert.equal(f.host.querySelector('textarea').value,'Lyt til overgangen før sidste vers.');
+ selectMaterial(f.host,'Noder');assert.equal(f.host.querySelector('textarea').value,'Lyt til overgangen før sidste vers.');
  f.host.querySelectorAll('button').find(button=>button.textContent==='Gem noter').click();
  assert.equal(f.wiki.getTiddler(f.items[0]).fields['repertoire-practice-notes'],'Lyt til overgangen før sidste vers.');
  f.patch(f.items[0],{'repertoire-practice-notes':'Ajourført aftale efter prøven.'});f.book.draw();
@@ -167,7 +170,7 @@ test('reader source and folder switches use temporary state without dirtying sav
  const persistent=()=>JSON.stringify([...f.rows.values()].filter(t=>!/^\$:\/(?:state|temp)\//.test(t.fields.title)).map(t=>t.fields));
  const before=persistent(),writes=[],add=f.wiki.addTiddler;f.wiki.addTiddler=t=>{writes.push(t.fields.title);add(t);};
  f.book.draw();f.book.setFullscreen(true);f.book.setFullscreen(false);
- pressMaterial(f.host,'Optagelse');const frame=f.host.querySelector('iframe');
+ selectMaterial(f.host,'Optagelse');const frame=f.host.querySelector('iframe');
  const stateTitle=f.model.readingPreferenceTitle(f.set);
  assert.match(stateTitle,/^\$:\/temp\/huwiki\/repertoire\//);
  assert.equal(f.book.refresh({[stateTitle]:{modified:true}}),false,'its own state notification does not mount a second player');

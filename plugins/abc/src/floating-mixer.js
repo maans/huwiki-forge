@@ -243,6 +243,11 @@ module-type: library
     var projector=Projector.mount(projectorList,{
       wiki:wiki,ABC:options.ABC,title:options.title||musicTitle,source:options.source,language:isDanish?'da':'en',
       getVideo:function(){return MiniYoutube.video(wiki,musicTitle);},
+      videoPosition:function(){return !hasRecording&&youtube&&youtube.checkpoint?youtube.checkpoint():null;},
+      stopLocal:function(){
+        if((currentlyPlaying||currentlyPreparing)&&options.onStopPlayback)options.onStopPlayback();
+        if(youtube&&youtube.isPlaying()){youtube.stop();if(youtubeVisible)youtube.show();}
+      },
       getSource:function(){return options.getProjectorSource?options.getProjectorSource():(lastSource===undefined?options.source:lastSource);},
       getFields:function(){return options.getProjectorFields?options.getProjectorFields():(wiki&&wiki.getTiddler&&wiki.getTiddler(musicTitle)||{}).fields||{};},
       getPerformanceTimeline:options.getPerformanceTimeline,getTransportState:options.getTransportState

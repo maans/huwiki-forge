@@ -14,7 +14,12 @@ ProjectorView.prototype.render=function(parent,nextSibling){
  var host=this.document.createElement('div');host.className='huwabc-projector-output';
  var state=Projector.readState(this.wiki,this.stateTitle);
  var slide=state&&state.slides&&state.slides[state.index];
- if(slide&&/^[A-Za-z0-9_-]{11}$/.test(slide.youtubeId||'')&&!state.blank&&!state.pause){
+ if(slide&&/^[A-Za-z0-9_-]{10,200}$/.test(slide.driveId||'')&&!state.blank&&!state.pause){
+  var audio=this.document.createElement('iframe');
+  audio.src='https://drive.google.com/file/d/'+slide.driveId+'/preview';
+  audio.title=slide.label;audio.allow='encrypted-media; fullscreen';audio.referrerPolicy='strict-origin-when-cross-origin';
+  audio.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#111';host.appendChild(audio);
+ }else if(slide&&/^[A-Za-z0-9_-]{11}$/.test(slide.youtubeId||'')&&!state.blank&&!state.pause){
   var frame=this.document.createElement('iframe'),start=Math.max(0,Math.floor(slide.start)||0);
   frame.src='https://www.youtube-nocookie.com/embed/'+slide.youtubeId+'?autoplay=1&playsinline=1&rel=0&start='+start;
   frame.title=slide.label;frame.allow='autoplay; encrypted-media; fullscreen';frame.allowFullscreen=true;
