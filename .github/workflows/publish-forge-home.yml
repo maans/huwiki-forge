@@ -12,6 +12,7 @@ on:
       - 'plugins/**/dist/plugin.json'
       - 'themes/**/dist/theme.json'
       - editions/shared/libraries.json
+      - editions/shared/jingle.json
       - library/plugins/index.html
       - scripts/build-forge-plugin-library.mjs
       - scripts/build-forge-home.mjs
