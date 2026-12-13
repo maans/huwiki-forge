@@ -342,7 +342,7 @@ function mountAutoScroll(paper,singer,options){
   if(destroyed)return;pause();releaseDock();destroyed=true;
   doc.removeEventListener('wheel',manual,true);doc.removeEventListener('touchstart',manual,true);
   doc.removeEventListener('keydown',key,true);doc.removeEventListener('scroll',scrolled,true);
-  doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('resize',resize);
+  doc.removeEventListener('visibilitychange',visibility);if(win&&typeof win.removeEventListener==='function')win.removeEventListener('resize',resize);
   if(observer)observer.disconnect();
   if(bar.parentNode)bar.parentNode.removeChild(bar);if(space.parentNode)space.parentNode.removeChild(space);
  }
@@ -353,7 +353,7 @@ function mountAutoScroll(paper,singer,options){
  top.addEventListener('click',toStart);
  doc.addEventListener('wheel',manual,{capture:true,passive:true});doc.addEventListener('touchstart',manual,{capture:true,passive:true});
  doc.addEventListener('keydown',key,true);doc.addEventListener('scroll',scrolled,{capture:true,passive:true});
- doc.addEventListener('visibilitychange',visibility);win.addEventListener('resize',resize);
+ doc.addEventListener('visibilitychange',visibility);if(win&&typeof win.addEventListener==='function')win.addEventListener('resize',resize);
  if(win.MutationObserver&&doc.documentElement){
   observer=new win.MutationObserver(function(){
    if(connectedOnce&&(!connected(paper)||!connected(singer)||!connected(bar))){destroy();return;}

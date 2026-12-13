@@ -21,7 +21,7 @@ test("Music and Repertoire share projector, transport and lyric modules",()=>{
  assert.equal(all[prefix+"projector-view.js"]["module-type"],"widget");
  for(const name of ["projector.css","song-and-transport.css"])assert.equal(all[prefix+name].tags,"$:/tags/Stylesheet");
  assert.doesNotMatch(all[prefix+"song-and-transport.css"].text,/\.sanghu-reader/);
- assert.match(all[prefix+"projector-window"].text,/<\\$huwabc-projector-view/);
+ assert.match(all[prefix+"projector-window"].text,/<\$huwabc-projector-view/);
 });
 test("Projector can show manual slides and a pause without Repertoire installed",()=>{
  const projector=load("projector.js");
