@@ -75,7 +75,7 @@ exports.install=function(controller,ABC,options){
    buffer=controller.midiBuffer;
    if(!buffer){
     buffer=Reserve.createMixer(ABC,options.getConfig,{wiki:options.wiki,
-     engineMode:function(){return selectedEngine;},isCancelled:function(){return controller._disposed||controller.midiBuffer!==buffer||(options.isCurrent&&!options.isCurrent());},
+     engineMode:function(){return selectedEngine==='auto'&&options.sessionEngine?options.sessionEngine()||'auto':selectedEngine;},isCancelled:function(){return controller._disposed||controller.midiBuffer!==buffer||(options.isCurrent&&!options.isCurrent());},
      onStatus:function(state){if(controller.midiBuffer===buffer&&(!options.isCurrent||options.isCurrent())&&options.onStatus)options.onStatus(state);},runtime:options.runtime});
     controller.midiBuffer=buffer;
    }
