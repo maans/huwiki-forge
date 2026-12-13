@@ -10,7 +10,7 @@
     "huwiki-import-format": "mscx",
     "huwiki-import-range": "1-21",
     "huwiki-import-original-instruments": "Piano / Violins 2 / Trombone / Guitar / Acoustic Bass",
-    "modified": "20261115013000000",
+    "modified": "20261213091200000",
     "abc-key": "C",
     "abc-meter": "4/4",
     "abc-rhythm": "",
@@ -18,7 +18,11 @@
     "abc-accompaniment": "{\"droneEnabled\":false,\"droneVolume\":42,\"droneMode\":\"sa-pa\",\"droneTimbre\":\"shruti\",\"droneSa\":\"auto\",\"enabled\":true,\"metronome\":false,\"metronomeVolume\":60,\"metronomeSound\":\"wood\",\"metronomeAccent\":true,\"style\":\"swing\",\"bass\":\"walking\",\"chords\":\"jazzcomp\",\"drums\":\"swing\",\"melodyInstrument\":\"source\",\"bassInstrument\":32,\"chordInstrument\":0,\"melodyVolume\":100,\"bassVolume\":49,\"chordVolume\":48,\"drumVolume\":48,\"variation\":35,\"seed\":1,\"form\":\"auto\",\"feel\":\"form\",\"bassSource\":\"voice:5\",\"voiceSettings\":{\"0\":{\"instrument\":11,\"volume\":80,\"muted\":false},\"1\":{\"instrument\":57,\"volume\":65,\"muted\":false},\"2\":{\"instrument\":57,\"volume\":65,\"muted\":false},\"3\":{\"instrument\":26,\"volume\":23,\"muted\":false},\"4\":{\"instrument\":\"inherit\",\"volume\":12,\"muted\":false}},\"repeatCounts\":{}}",
     "tags": "ABC Jingle ForgeDemo",
     "abc-swing": "66",
-    "abc-font": "petaluma"
+    "abc-font": "petaluma",
+    "repertoire-youtube": "https://www.youtube.com/watch?v=1eMim5JGqpo",
+    "repertoire-youtube-title": "TiddlyWiki Jingle – akustisk guitar (2015)",
+    "repertoire-youtube-match": "original",
+    "repertoire-youtube-note": "Akustisk guitar · ét take, uden overdubs eller sang (2015)"
   },
   {
     "title": "TiddlyWiki Jingle – Følgeafspiller",
