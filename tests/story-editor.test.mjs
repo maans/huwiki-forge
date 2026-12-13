@@ -210,7 +210,7 @@ test('reader preview flushes the draft and uses the exported reader without chan
   f.editor.openReaderPreview();
   const dialog=f.document.querySelector('dialog[open]'),frame=dialog.querySelector('iframe');
   assert.ok(dialog);assert.equal(frame.getAttribute('sandbox'),'allow-scripts');
-  assert.equal(frame.getAttribute('allow'),'autoplay; fullscreen');
+  assert.equal(frame.getAttribute('allow'),'autoplay; fullscreen *');
   assert.equal(f.stored().passages[0].text,'The latest scene, before blur.');
   const before=JSON.stringify(f.stored());let download;
   f.editor.download=(...args)=>{download=args;};f.editor.exportStory('html');
