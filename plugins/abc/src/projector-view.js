@@ -21,7 +21,7 @@ ProjectorView.prototype.render=function(parent,nextSibling){
   audio.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#111';host.appendChild(audio);
  }else if(slide&&/^[A-Za-z0-9_-]{11}$/.test(slide.youtubeId||'')&&!state.blank&&!state.pause){
   var frame=this.document.createElement('iframe'),start=Math.max(0,Math.floor(slide.start)||0);
-  frame.src='https://www.youtube-nocookie.com/embed/'+slide.youtubeId+'?autoplay=1&playsinline=1&rel=0&start='+start;
+  frame.src=(slide.signedPlayer===true?'https://www.youtube.com/embed/':'https://www.youtube-nocookie.com/embed/')+slide.youtubeId+'?autoplay=1&playsinline=1&rel=0&start='+start;
   frame.title=slide.label;frame.allow='autoplay; encrypted-media; fullscreen';frame.allowFullscreen=true;
   frame.referrerPolicy='strict-origin-when-cross-origin';frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#000';host.appendChild(frame);
  }else Projector.renderSlide(host,state&&state.slides[state.index],{wiki:this.wiki,blank:!!(state&&state.blank),pause:!!(state&&state.pause),pauseSlide:state&&state.pauseSlide,title:state&&state.title,activeLine:state&&state.activeLine,language:state&&state.language||'da'});

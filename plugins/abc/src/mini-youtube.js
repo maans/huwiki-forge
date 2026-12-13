@@ -35,6 +35,11 @@ function work(wiki,title){
  return t;
 }
 exports.video=function(wiki,title){var t=work(wiki,title),f=t&&t.fields||{};return {note:f["repertoire-youtube-note"]||"",id:id(f["repertoire-youtube"]),title:f["repertoire-youtube-title"]||f.caption||f.title||title,start:Math.max(0,parseInt(f["repertoire-youtube-start"],10)||0),workTitle:f.title||title};};
+var loginKey='huwabc.youtubeLogin',sessionLogin;
+exports.loginEnabled=function(doc){
+ if(sessionLogin!==undefined)return sessionLogin;
+ try{return doc.defaultView.localStorage.getItem(loginKey)!=='off';}catch(ignore){return true;}
+};
 exports.mount=function(host,options){
  var doc=host.ownerDocument,wiki=options.wiki,frame=null,player=null,ready=false,pendingPlay=false,playing=false,failed=false,generation=0,closed=false,visible=false;
  function el(tag,text){var n=doc.createElement(tag);if(text)n.textContent=text;return n;}
@@ -45,7 +50,8 @@ exports.mount=function(host,options){
   var clip=exports.video(wiki,options.title);
   if(clip.id&&visible){
    frame=el("iframe");frame.className="huwabc-mini-youtube-frame";frame.title=clip.title+" · YouTube";
-   frame.src="https://www.youtube-nocookie.com/embed/"+clip.id+"?enablejsapi=1&autoplay=0&playsinline=1&rel=0"+(/^https?:$/.test(doc.defaultView.location.protocol)?"&origin="+encodeURIComponent(doc.defaultView.location.origin):"")+"&start="+Math.floor(resume?resume.time:clip.start);
+   var signedPlayer=exports.loginEnabled(doc);
+   frame.src=(signedPlayer?"https://www.youtube.com/embed/":"https://www.youtube-nocookie.com/embed/")+clip.id+"?enablejsapi=1&autoplay=0&playsinline=1&rel=0"+(/^https?:$/.test(doc.defaultView.location.protocol)?"&origin="+encodeURIComponent(doc.defaultView.location.origin):"")+"&start="+Math.floor(resume?resume.time:clip.start);
    frame.style.cssText="width:100%;aspect-ratio:16/9;min-height:200px;border:0";
    frame.setAttribute("allow","autoplay; encrypted-media; picture-in-picture; fullscreen");frame.setAttribute("allowfullscreen","");frame.setAttribute("referrerpolicy","strict-origin-when-cross-origin");host.appendChild(frame);
    var token=generation,target=frame;
@@ -54,6 +60,14 @@ exports.mount=function(host,options){
     player=new YT.Player(target,{events:{onReady:function(){if(token!==generation)return;ready=true;if(resume&&resume.time>0&&player.seekTo)player.seekTo(resume.time,true);if(pendingPlay){pendingPlay=false;player.playVideo();}},onStateChange:function(event){if(token!==generation)return;if(event.data===1&&options.onPlay)options.onPlay();state(event.data===1||event.data===3);},onError:function(event){if(token!==generation)return;failed=true;pendingPlay=false;state(false);host.appendChild(el("p",event&&event.data===153?"YouTube kræver en webadresse. Åbn wikiens webudgave eller brug Åbn på YouTube.":"Videoen kan ikke afspilles her. Brug Åbn på YouTube eller vælg en anden video."));}}});
    }).catch(function(error){if(!closed&&token===generation)host.appendChild(el("p",error.message));});
    var link=el("a","Åbn på YouTube ↗");link.href="https://www.youtube.com/watch?v="+clip.id;link.target="_blank";link.rel="noopener noreferrer";host.appendChild(link);
+   var label=el('label'),account=el('input');account.type='checkbox';account.checked=signedPlayer;
+   label.style.cssText='display:block;margin:6px 0;font-size:13px';
+   label.appendChild(account);label.appendChild(el('span',/^en/i.test(doc.documentElement&&doc.documentElement.lang||'')?' Use YouTube login (cookies)':' Brug YouTube-login (cookies)'));
+   account.onchange=function(){
+    sessionLogin=account.checked;
+    try{doc.defaultView.localStorage.setItem(loginKey,sessionLogin?'on':'off');}catch(ignore){}
+    draw(checkpoint());
+   };host.appendChild(label);
    if(options.onProject){
     var project=el("button","Afspil på projektoren");project.type="button";host.appendChild(project);
     project.onclick=function(){

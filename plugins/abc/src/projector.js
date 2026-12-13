@@ -286,6 +286,12 @@ function renderSlide(host,slide,options){
  host.appendChild(frame);
  if(options.blank)return frame;
  if(!slide){var empty=doc.createElement('div');empty.className='huwabc-projector-empty';empty.textContent=isEnglish?'No slide selected':'Intet slide valgt';frame.appendChild(empty);return frame;}
+ if(typeof slide.scoreImage==='string'&&slide.scoreImage.indexOf('data:image/svg+xml;charset=utf-8,')===0){
+  var score=doc.createElement('img');score.src=slide.scoreImage;score.alt=slide.label;
+  frame.style.background='#fff';frame.style.padding='0';frame.style.position='relative';
+  score.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:white';
+  frame.appendChild(score);return frame;
+ }
  var label=doc.createElement('div');label.className='huwabc-projector-slide-label';label.textContent=text(slide.label);frame.appendChild(label);
  var content=doc.createElement('div');content.className='huwabc-projector-slide-content';frame.appendChild(content);
  var safeImage=slide.imageTitle?Sources.imageSource(options.wiki,slide.imageTitle,slide.assetVersion):imageUrl(slide.image);
@@ -368,6 +374,35 @@ function lineAt(slide,position){
  var index=-1;slide.lineCues.forEach(function(cue){if(cue.startMilliseconds<=position&&position<cue.endMilliseconds)index=cue.line;});return index;
 }
 var sourceFields=['title','abc-chord-lyrics','repertoire-projector-slides','repertoire-projector-slides-source','repertoire-projector-slide-sources','repertoire-projector-label','repertoire-audio-lyrics','repertoire-lyrics-draft','repertoire-lyrics-draft-source','repertoire-pdf','repertoire-guitar-pdf','repertoire-score-pdf','repertoire-work-title','repertoire-projector-pause-title','repertoire-projector-pause-text'];
+// Capture the rendered notation only. SVG stays in an image context, never live HTML.
+function scorePages(root){
+ if(!root||!root.querySelectorAll)return [];
+ var pages=Array.from(root.querySelectorAll('.huwabc-pages-track > .huwabc-page'));
+ function systems(page,selector){
+  return Array.from(page.querySelectorAll(selector)).filter(function(svg){
+   var box=svg.viewBox&&svg.viewBox.baseVal;
+   return !svg.ownerSVGElement&&box&&box.width>0&&box.height>0;
+  });
+ }
+ if(pages.length)return pages.map(function(page){return systems(page,'.huwabc-system-block > svg');}).filter(function(row){return row.length;});
+ var all=systems(root,'.huwabc-paper svg,svg.abcjs-svg');
+ return all.length?[all]:[];
+}
+function scoreSlides(pages,en){
+ return pages.map(function(systems,i){
+  var doc=systems[0].ownerDocument,svg=doc.createElementNS('http://www.w3.org/2000/svg','svg'),y=12;
+  svg.setAttribute('color','#111');
+  systems.forEach(function(system){
+   var box=system.viewBox.baseVal,height=1000*box.height/box.width,copy=system.cloneNode(true);
+   copy.removeAttribute('style');copy.setAttribute('width','1000');copy.setAttribute('height',String(height));
+   copy.setAttribute('x','12');copy.setAttribute('y',String(y));copy.setAttribute('overflow','visible');
+   svg.appendChild(copy);y+=height;
+  });
+  svg.setAttribute('viewBox','0 0 1024 '+(y+12));
+  return {id:'score-'+i,label:(en?'Score · Page ':'Noder · Side ')+(i+1),lines:[],
+   scoreImage:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))};
+ });
+}
 function mount(host,options){
  options=options||{};
  var wiki=options.wiki||(typeof $tw!=='undefined'?$tw.wiki:null),doc=host.ownerDocument,isEnglish=english(options.language);
@@ -483,6 +518,8 @@ function mount(host,options){
   var programs=programChoices(wiki,options.title||fields.title,isEnglish);
   var clip=options.getVideo&&options.getVideo();
   if(clip&&clip.id)choices.splice(1,0,{id:'youtube:'+clip.id,kind:'youtube',group:isEnglish?'Song':'Nummeret',label:clip.title+' · YouTube'});
+  var pages=scorePages(options.scoreHost);
+  if(pages.length)choices.unshift({id:'score',kind:'score',group:isEnglish?'Song':'Nummeret',label:isEnglish?'Sheet music':'Noder'});
   choices.splice(1,0,...programs);contentOptions();
   // Pick a useful first preview. Many imported chord-only songs have NO
   // lyric annotations, but do have their own printable score PDF.
@@ -497,7 +534,7 @@ function mount(host,options){
     }
    }
   }
-  if(sourceId==='text'&&!lyricsDeck.slides.length&&choices.length)sourceId=(choices.find(function(item){return item.kind==='pdf'||item.kind==='program';})||choices[0]).id;
+  if(sourceId==='text'&&!lyricsDeck.slides.length&&choices.length)sourceId=(choices.find(function(item){return item.kind==='score'||item.kind==='pdf'||item.kind==='program';})||choices[0]).id;
   var selected=choices.find(function(choice){return choice.id===sourceId;});
   pauseCard=pauseSlide(fields,options.title||fields.title,isEnglish);
   watchedTitles=Object.create(null);
@@ -518,7 +555,7 @@ function mount(host,options){
   if(!deck||sourceKey!==lastSourceKey||timeline!==lastTimeline){
    if(changed&&owns()){release();changedSource=true;}
    var old=deck,oldId=old&&old.slides[index]&&old.slides[index].id;
-   var nextDeck=sourceId==='text'?lyricsDeck:selected&&selected.kind==='drive'?{title:fields.title,sourceKind:'drive',sourceLabel:selected.label,warnings:[],followable:false,slides:[{id:selected.id,label:selected.label,lines:[fields.title,selected.label],driveId:driveId}]}:selected&&selected.kind==='youtube'?{title:clip.title,sourceKind:'youtube',sourceLabel:'YouTube',warnings:[],followable:false,slides:[{id:selected.id,label:clip.title,lines:[clip.title,'YouTube'],youtubeId:clip.id,start:clip.start}]}:buildDeck({wiki:wiki,ABC:options.ABC,title:options.title||fields.title,source:sourceValue,fields:fields,timeline:timeline,language:options.language,sourceId:sourceId});
+   var nextDeck=sourceId==='score'?{title:options.title||fields.title,sourceKind:'score',sourceLabel:selected.label,warnings:[],followable:false,slides:scoreSlides(pages,isEnglish)}:sourceId==='text'?lyricsDeck:selected&&selected.kind==='drive'?{title:fields.title,sourceKind:'drive',sourceLabel:selected.label,warnings:[],followable:false,slides:[{id:selected.id,label:selected.label,lines:[fields.title,selected.label],driveId:driveId}]}:selected&&selected.kind==='youtube'?{title:clip.title,sourceKind:'youtube',sourceLabel:'YouTube',warnings:[],followable:false,slides:[{id:selected.id,label:clip.title,lines:[clip.title,'YouTube'],youtubeId:clip.id,start:clip.start}]}:buildDeck({wiki:wiki,ABC:options.ABC,title:options.title||fields.title,source:sourceValue,fields:fields,timeline:timeline,language:options.language,sourceId:sourceId});
    // An unavailable clock freezes the existing performed deck. It must not
    // replace a repeated verse with a guessed written-order slide mid-song.
    if(old&&!changed&&old.followable&&!timelineValid(timeline))nextDeck=Object.assign({},old,{followable:false,warnings:nextDeck.warnings});
@@ -605,7 +642,7 @@ function mount(host,options){
  function openYoutube(clip,time){
   sourceId='youtube:'+clip.id;refresh();
   if(!deck||!deck.slides[0]||deck.slides[0].youtubeId!==clip.id)return false;
-  deck.slides[0].start=Math.max(0,Math.floor(time)||0);blank=false;paused=false;open();
+  deck.slides[0].signedPlayer=!options.youtubeLogin||options.youtubeLogin();deck.slides[0].start=Math.max(0,Math.floor(time)||0);blank=false;paused=false;open();
   return error||owns()&&windowOpen();
  }
  return {element:panel,refresh:refresh,openYoutube:openYoutube,updateTransport:function(state){

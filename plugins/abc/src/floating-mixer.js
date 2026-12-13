@@ -241,7 +241,9 @@ module-type: library
       section.id=tabs[index].id+'-panel';section.setAttribute('aria-labelledby',tabs[index].id);
     });
     var projector=Projector.mount(projectorList,{
+      scoreHost:options.host,
       wiki:wiki,ABC:options.ABC,title:options.title||musicTitle,source:options.source,language:isDanish?'da':'en',
+      youtubeLogin:function(){return MiniYoutube.loginEnabled?MiniYoutube.loginEnabled(options.host.ownerDocument):true;},
       getVideo:function(){return MiniYoutube.video(wiki,musicTitle);},
       videoPosition:function(){return !hasRecording&&youtube&&youtube.checkpoint?youtube.checkpoint():null;},
       stopLocal:function(){
