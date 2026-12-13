@@ -32,3 +32,19 @@ test('Projector source discovery includes plain song text and a deliberate pause
  assert.equal(choices[0].id,'text');assert.equal(choices.at(-1).id,'pause');
  assert.ok(!choices.some(v=>v.kind==='pdf'));
 });
+
+test('The original acoustic 2015 jingle is offered as YouTube in the shared Forge mixer',async()=>{
+ const jingle=JSON.parse(await readFile(new URL('../editions/shared/jingle.json',import.meta.url),'utf8')).find(t=>t.title==='TiddlyWiki Jingle');
+ assert.ok(jingle,'The public Forge and Music Edition must have a common jingle');
+ assert.equal(jingle['repertoire-youtube'],'https://www.youtube.com/watch?v=1eMim5JGqpo');
+ const player={};
+ runInNewContext(await readFile(new URL('src/mini-youtube.js',base),'utf8'),{exports:player});
+ const wiki={getTiddler:title=>title===jingle.title?{fields:jingle}:null};
+ const video=player.video(wiki,jingle.title);
+ assert.equal(video.id,'1eMim5JGqpo');
+ assert.match(video.title,/akustisk guitar/);
+ for(const edition of ['forge','music']){
+  const manifest=JSON.parse(await readFile(new URL('../editions/'+edition+'/manifest.json',import.meta.url),'utf8'));
+  assert.ok(manifest.tiddlers.includes('../shared/jingle.json'),edition+' does not share the jingle');
+ }
+});
