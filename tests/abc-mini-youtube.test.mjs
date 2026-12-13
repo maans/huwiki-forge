@@ -21,7 +21,7 @@ async function setup({ready=true}={}){
  const wiki={getTiddler(title){return {fields:{title,'repertoire-youtube':'https://youtu.be/abcdefghijk'}};},getTiddlerText(){return 'da';}};
  const youtube={};runInNewContext(await readFile(new URL('../plugins/abc/src/mini-youtube.js',import.meta.url),'utf8'),{exports:youtube});
  const instrumentView={};runInNewContext(await readFile(new URL('../plugins/abc/src/instrument-view.js',import.meta.url),'utf8'),{exports:instrumentView,require:()=>({language:()=> 'da'})});
- const mixer={};runInNewContext(await readFile(new URL('../plugins/abc/src/floating-mixer.js',import.meta.url),'utf8'),{exports:mixer,require(name){if(name.endsWith('/instrument-view.js'))return instrumentView;if(name.endsWith('/popup-behavior.js'))return popupBehavior;if(name.endsWith('/mini-youtube.js'))return youtube;if(name.endsWith('/accompaniment.js'))return {clean:()=>({reverb:0,voiceSettings:{},backingModes:{},bassSource:'auto'}),activeSolo:()=>false};if(name.endsWith('/voice-routing.js'))return {clean:()=>({}),describe:()=>[]};if(name.endsWith('/chord-chart.js'))return {extract:()=>({chords:[],measures:[],noteTimes:{}})};if(name.endsWith('/playback-feedback.js'))return {update(){}};return {};}});
+ const mixer={};runInNewContext(await readFile(new URL('../plugins/abc/src/floating-mixer.js',import.meta.url),'utf8'),{exports:mixer,require(name){if(name.endsWith('/projector.js'))return {mount:()=>({refresh(){},updateTransport(){},destroy(){}})};if(name.endsWith('/instrument-view.js'))return instrumentView;if(name.endsWith('/popup-behavior.js'))return popupBehavior;if(name.endsWith('/mini-youtube.js'))return youtube;if(name.endsWith('/accompaniment.js'))return {resolve:v=>v,styles:{},compatibleStyles:()=>[],clean:()=>({reverb:0,voiceSettings:{},backingModes:{},bassSource:'auto'}),activeSolo:()=>false};if(name.endsWith('/voice-routing.js'))return {clean:()=>({}),describe:()=>[]};if(name.endsWith('/chord-chart.js'))return {extract:()=>({chords:[],measures:[],noteTimes:{}})};if(name.endsWith('/playback-feedback.js'))return {update(){}};return {};}});
  const host=doc.createElement('div');doc.body.appendChild(host);
  return {doc,players,host,wiki,youtube,mixer,settle:async()=>{await Promise.resolve();await Promise.resolve();}};
 }
@@ -67,7 +67,7 @@ test('One YouTube tab click stops ABC and opens the video despite synchronous St
     playing=false;panel.updatePlayback(false);
    }});
   panel.show();
-  panel.element.querySelectorAll('[role=tab]')[3].click();await env.settle();
+  panel.element.querySelectorAll('[role=tab]').find(tab=>tab.getAttribute('aria-label')==='YouTube').click();await env.settle();
   const selected=panel.element.querySelectorAll('[role=tab]').filter(tab=>tab.getAttribute('aria-selected')==='true');
   assert.deepEqual(selected.map(tab=>tab.getAttribute('aria-label')),['YouTube'],active);
   assert.equal(env.players.length,1,active);assert.equal(stops,1,active);
@@ -88,16 +88,16 @@ test('Displayed key changes preserve concert audio and do not alter the ABC sour
  assert.equal(view.setTranspose(12),false);
 });
 
-test('A PDF-only mixer keeps all four tabs and opening or switching them never starts audio',async()=>{
+test('A PDF-only mixer keeps all five tabs and opening or switching them never starts audio',async()=>{
  const env=await setup();let plays=0,stops=0;
  const panel=env.mixer.mount({host:env.host,wiki:env.wiki,title:'PDF tune',videoOnly:true,initiallyVisible:false,onTogglePlayback(){plays++;},onStopPlayback(){stops++;}});
- const tabs=panel.element.querySelectorAll('[role=tab]');assert.equal(tabs.length,4);
- assert.deepEqual(tabs.map(tab=>tab.getAttribute('aria-label')),['Stemmer','Akkompagnement','C7 · Akkorder','YouTube']);
+ const tabs=panel.element.querySelectorAll('[role=tab]');assert.equal(tabs.length,5);
+ assert.deepEqual(tabs.map(tab=>tab.getAttribute('aria-label')),['Stemmer','Akkompagnement','C7 · Akkorder','Projektor','YouTube']);
  assert.ok(tabs.every(tab=>!tab.hidden&&tab.textContent===''&&tab.querySelector('svg')&&tab.title));
- tabs[3].dispatch('keydown',{key:'ArrowRight'});
+ tabs[4].dispatch('keydown',{key:'ArrowRight'});
  assert.equal(env.doc.activeElement,tabs[0]);assert.equal(tabs[0].getAttribute('aria-selected'),'true');
  tabs[0].dispatch('keydown',{key:'End'});
- assert.equal(env.doc.activeElement,tabs[3]);assert.equal(tabs[3].getAttribute('aria-selected'),'true');
+ assert.equal(env.doc.activeElement,tabs[4]);assert.equal(tabs[4].getAttribute('aria-selected'),'true');
  panel.show();await env.settle();assert.equal(env.players[0].plays,0);
  for(const tab of ['voices','accompaniment','chords','youtube']){
   panel.selectTab(tab);await env.settle();assert.equal(plays,0);assert.equal(stops,0);
@@ -109,21 +109,21 @@ test('A PDF-only mixer keeps all four tabs and opening or switching them never s
  panel.destroy();
 });
 
-test('Instrument notation uses a fifth icon tab and edits only the chosen instrument without starting audio',async()=>{
+test('Instrument notation uses a dedicated icon tab and edits only the chosen instrument without starting audio',async()=>{
  const env=await setup(),changes=[],values={};let plays=0,edits=0;
  const panel=env.mixer.mount({host:env.host,ABC:{},wiki:env.wiki,title:'Duet',initiallyVisible:false,
   getInstrumentViews:()=>['Guitar','Fløjte'].map(label=>({key:'part:'+label,label,value:values[label]||{id:'source',capo:0,transpose:0}})),
   onInstrumentViewChange(key,value){changes.push(key);values[key.slice(5)]=value;},onEditScore(){edits++;},onTogglePlayback(){plays++;}});
- const tabs=panel.element.querySelectorAll('[role=tab]');assert.equal(tabs.length,5);
- assert.deepEqual(tabs.map(tab=>tab.getAttribute('aria-label')),['Stemmer','Akkompagnement','C7 · Akkorder','Instrumentvisning','YouTube']);
+ const tabs=panel.element.querySelectorAll('[role=tab]');assert.equal(tabs.length,6);
+ assert.deepEqual(tabs.map(tab=>tab.getAttribute('aria-label')),['Stemmer','Akkompagnement','C7 · Akkorder','Instrumentvisning','Projektor','YouTube']);
  assert.ok(tabs.every(tab=>tab.textContent===''&&tab.querySelector('svg')&&tab.title));
  tabs[3].click();assert.equal(tabs[3].getAttribute('aria-selected'),'true');
  const capo=panel.element.querySelectorAll('.huwabc-mini-notation-capo')[0];capo.value='2';capo.dispatch('change');
  assert.deepEqual(changes,['part:Guitar']);assert.equal(values.Guitar.capo,2);assert.equal(values.Fløjte,undefined);
  assert.equal(panel.element.querySelectorAll('.huwabc-mini-notation-capo')[1].value,'0');
  panel.element.querySelector('.huwabc-mini-notation-edit').click();assert.equal(edits,1);assert.equal(plays,0);
- tabs[3].dispatch('keydown',{key:'End'});assert.equal(env.doc.activeElement,tabs[4]);
- tabs[4].dispatch('keydown',{key:'ArrowRight'});assert.equal(env.doc.activeElement,tabs[0]);
+ tabs[3].dispatch('keydown',{key:'End'});assert.equal(env.doc.activeElement,tabs[5]);
+ tabs[5].dispatch('keydown',{key:'ArrowRight'});assert.equal(env.doc.activeElement,tabs[0]);
  panel.destroy();
 });
 

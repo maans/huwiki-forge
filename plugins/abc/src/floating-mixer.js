@@ -473,7 +473,10 @@ module-type: library
     function hide() { if (closed) return;closeSoundPicker(false);visibleRequested = false;syncVisibility(); }
     function toggle(opts) {if (isVisible()) hide();else show(opts);}
     toggleDock.addEventListener('click',function(){
-      if (!floating) positionFromSidebar();
+      if (!floating) {
+        positionFromSidebar();
+        y=12;
+      }
       manuallyDetached=!floating;
       layout(!floating);
     });

@@ -157,6 +157,14 @@ Book.prototype.render=function(parent,nextSibling){
  }
  this.draw();
  if(startFullscreen)this.setFullscreen(true);
+ else if(!this.pieceTitle&&this._score&&this._win&&this._win.requestAnimationFrame){
+  var initialScore=this._score;
+  this._win.requestAnimationFrame(function(){
+   if(self.host===host&&host.isConnected&&self._score===initialScore&&initialScore.openMiniMixer&&!host.classList.contains('huwrep-book-fullscreen')){
+    initialScore.openMiniMixer(self._toolbar);
+   }
+  });
+ }
 };
 Book.prototype.handleEditTiddler=function(event){
  var title=event.param||event.tiddlerTitle,score=this._score;
@@ -601,16 +609,6 @@ Book.prototype.renderPracticeNotes=function(){
   wiki.addTiddler(saved);delete drafts[title];preview.textContent=value||'Ingen noter til næste prøve endnu.';status.textContent='Gemt';edit.open=false;
  }));actions.appendChild(status);edit.appendChild(actions);panel.appendChild(edit);this.host.appendChild(panel);
 };
-Book.prototype.renderMaterialTabs=function(variants,notation,stage){
- var self=this,doc=this.document,host=this.host,old=host.querySelector('.huwrep-material-tabs');if(old)old.remove();
- if(!variants.length)return;
- var tabs=el(doc,'nav','huwrep-material-tabs');tabs.setAttribute('aria-label','Optagelse, akkorder og noder');
- var ordered=variants.slice().sort(function(a,b){return (a.role==='recording'?-1:0)-(b.role==='recording'?-1:0);});
- ordered.forEach(function(view){
-  var tab=btn(doc,materialLabel(self.wiki,view,variants),function(){if(view.role!==notation.role)self.changeItemView(view.role);},'huwrep-material-tab');
-  tab.setAttribute('aria-pressed',String(view.role===notation.role&&!notation.missing));tab.setAttribute('data-source-role',view.role);tabs.appendChild(tab);
- });host.insertBefore(tabs,stage);
-};
 Book.prototype.draw=function(){
  var self=this,doc=this.document,wiki=this.wiki,host=this.host;
  if(!host||this._editReturn)return;
@@ -797,7 +795,7 @@ Book.prototype.draw=function(){
   notation=variants.find(function(v){return v.role===wanted;})||linkedScore||variants.find(function(v){return v.role==="leadsheet";})||variants[0]||{abc:false,pdf:"",role:"",format:"",missing:true};
  }
  if(notation.label&&!notation.missing)settingsBody.appendChild(el(doc,"span","huwrep-book-source-caption","Visning: "+notation.label));
- this.renderMaterialTabs(variants,notation,stage);
+
  this.renderPracticeNotes();
  if(notation.role==='recording'){
   if(!row.childNodes.length){row.appendChild(el(doc,'h3','huwrep-agreement-heading','Det har vi aftalt'));row.appendChild(el(doc,'span','huwrep-muted','Ingen aftaler endnu.'));}
@@ -1017,7 +1015,7 @@ Book.prototype.refresh=function(changed){
    if(!this.pieceTitle)sourceChoice.appendChild(choice(this.document,'','Følg mappens foretrukne visning'));
    currentViews.forEach(function(v){sourceChoice.appendChild(choice(sourceChoice.ownerDocument,v.role,materialLabel(this.wiki,v,currentViews)));},this);
    sourceChoice.value=selectedRole;this._notationSignature=notationSignature(currentViews);
-   this.renderMaterialTabs(currentViews,this._selectedNotation,this.host.querySelector('.huwrep-book-stage'));
+
   }
  }
  if(changed[canonicalTitle]&&this._notationSignature!==notationSignature(model.availableViews(this.wiki,canonicalTitle))){this.draw();return true;}

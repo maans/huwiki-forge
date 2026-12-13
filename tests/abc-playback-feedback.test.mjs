@@ -13,11 +13,14 @@ function shared(){
  Object.assign(win,{innerWidth:1280,innerHeight:900,sessionStorage:{getItem:()=>null,setItem(){}},addEventListener(){},removeEventListener(){},requestAnimationFrame(fn){fn();},getComputedStyle:()=>({display:'block',visibility:'visible'})});
  const feedback={};runInNewContext(code.feedback,{exports:feedback});
  const config={enabled:false,voiceSettings:{},backingModes:{},bassSource:'style',reverb:0,bassVolume:60,chordVolume:60,drumVolume:60,metronomeVolume:60,droneVolume:60};
- const accompaniment={clean:v=>({...config,...v}),read:()=>({...config}),activeSolo:()=>false,createDrone:()=>({stop(){},start(){},configure(){}}),prepare:(_A,t)=>({tune:t}),liveConfigChange:()=>false};
+ const accompaniment={resolve:v=>v,styles:{},compatibleStyles:()=>[],clean:v=>({...config,...v}),read:()=>({...config}),activeSolo:()=>false,createDrone:()=>({stop(){},start(){},configure(){}}),prepare:(_A,t)=>({tune:t}),liveConfigChange:()=>false};
  const youtube={};runInNewContext(code.youtube,{exports:youtube});
  const tap={};runInNewContext(code.tap,{exports:tap});
  const recording={};runInNewContext(code.recording,{exports:recording,require:id=>id.endsWith('/recording-tap.js')?tap:null});
  const modules={
+  '$:/plugins/huwiki/abc/transport-controls.js':{mount:()=>({update(){},setMediaActive(){},destroy(){}})},
+  '$:/plugins/huwiki/abc/performance-timeline.js':{build:()=>({ok:false})},
+  '$:/plugins/huwiki/abc/projector.js':{mount:()=>({refresh(){},updateTransport(){},destroy(){}})},
   '$:/plugins/huwiki/abc/popup-behavior.js':popupBehavior,
   '$:/plugins/huwiki/abc/mini-youtube.js':youtube,
   '$:/plugins/huwiki/abc/mini-recording.js':recording,
@@ -136,13 +139,17 @@ function minimalHarness({language='da',failure=false}={}){
  const h=shared(),{doc,modules}=h,host=doc.createElement('section');doc.body.appendChild(host);
  let release,reject,controls,controllerOptions,starts=0;
  const gate=new Promise((resolve,no)=>{release=resolve;reject=no;});
- const visual={formatting:{},lines:[],getKeySignature:()=>({root:'C'}),setUpAudio:()=>({tracks:[]})};
+ const visual={setTiming:()=>[],millisecondsPerMeasure:()=>2000,getBeatsPerMeasure:()=>4,getBpm:()=>120,formatting:{},lines:[],getKeySignature:()=>({root:'C'}),setUpAudio:()=>({tracks:[]})};
  class Controller{
+  engineMode(){return 'abc';}
   load(parent,cursor){controls=parent;this.cursor=cursor;const inline=doc.createElement('div');inline.className='abcjs-inline-audio';const button=doc.createElement('button');button.className='abcjs-midi-start';inline.appendChild(button);parent.appendChild(inline);this.control={pushPlay:value=>button.classList.toggle('abcjs-pushed',value)};button.addEventListener('click',()=>this.play().catch(()=>{}));}
   setTune(tune){this.visualObj=tune;return Promise.resolve();}
   setProgress(){}destroy(){}disable(){}
  }
  Object.assign(modules,{
+  '$:/plugins/huwiki/abc/transport-follow.js':{mount:()=>({setPlaying(){},setEnabled(){},isEnabled:()=>false,follow(){},destroy(){}})},
+  '$:/plugins/huwiki/abc/metronome.js':{configuration:c=>c,build:()=>null,atTime:()=>null},
+  '$:/plugins/huwiki/abc/song-views.js':{choices:()=>[],resolve:(_w,fields,choice,source)=>({fields,choice,source}),soundingConfig:c=>c,soundingAudio:v=>v},
   '$:/plugins/huwiki/abc/i18n.js':{language:()=>language,translate:v=>v,observe:()=>({destroy(){}})},
   '$:/plugins/huwiki/abc/audio-controller.js':{install(controller,_ABC,options){controllerOptions=options;let pending,cancelled=false;
    controller.play=()=>{if(pending)return pending;cancelled=false;options.onPreparing(true);controller.isPreparing=true;pending=gate.then(()=>{if(cancelled)return;if(failure)throw Error('No samples');controller.isStarted=true;controller.isPreparing=false;options.onPreparing(false);controller.control.pushPlay(true);controller.cursor.onStart();starts++;}).catch(error=>{controller.isPreparing=false;options.onPreparing(false);options.onError(error);}).finally(()=>{pending=null;});return pending;};
