@@ -28,15 +28,26 @@ exports.listSources = function (wiki) {
 function mountEmbeddedAnimation(autoplay) {
   var player = document.querySelector('.huw-site-animus[data-animus-ready]');
   if (!player) return;
-  var expanded = false;
-  function syncFullscreen() {
-    var active = document.fullscreenElement === player || player.classList.contains('huw-animus-focus');
-    if (active === expanded) return;
-    expanded = active;
+  var full = player.querySelector('.huw-animus-fullscreen');
+  var enterLabel = full.textContent;
+  var exitLabel = /^da/i.test(document.documentElement.lang) ? '✕ Luk fuld skærm' : '✕ Exit full screen';
+  function setExpanded(active) {
+    full.setAttribute('aria-pressed', String(active));
+    full.textContent = active ? exitLabel : enterLabel;
     window.parent.postMessage({type:'forge-animus-fullscreen', active:active}, '*');
   }
-  new MutationObserver(syncFullscreen).observe(player, {attributes:true, attributeFilter:['class']});
-  document.addEventListener('fullscreenchange', syncFullscreen);
+  // The reader expands its own frames. Native fullscreen in a nested sandbox
+  // can fail or exit again as the enclosing frames resize.
+  full.addEventListener('click', function(event) {
+    event.stopImmediatePropagation();
+    setExpanded(full.getAttribute('aria-pressed') !== 'true');
+  }, true);
+  player.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && full.getAttribute('aria-pressed') === 'true') {
+      event.preventDefault();
+      setExpanded(false);
+    }
+  });
   if (autoplay && player.getAttribute('data-playing') !== 'true') {
     var play = player.querySelector('.huw-animus-play');
     if (play) play.click();
@@ -46,10 +57,10 @@ var embeddedAnimationCss = [
   'html,body{height:100%;margin:0;overflow:hidden;background:#080a10}',
   'body>.top,body>#focus-exit,.layout>#chapters{display:none!important}',
   'body>.layout,.layout>main,#article-view.husp-performance,#article-view.husp-performance>.prose{height:100%;width:100%;min-height:0;max-width:none;margin:0;padding:0;overflow:hidden}',
-  '#article-view .huw-site-animus{display:flex;flex-direction:column;width:100%;height:100%;margin:0;border:0;border-radius:0}',
-  '#article-view .huw-animus-stage{display:block;flex:1 1 0;min-height:0;aspect-ratio:auto}',
+  '#article-view .huw-site-animus{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;width:100%;height:100%;margin:0;border:0;border-radius:0}',
+  '#article-view .huw-animus-stage{display:block;height:100%;min-height:0;aspect-ratio:auto}',
   '#article-view .huw-animus-stage>svg{width:100%;height:100%}',
-  '#article-view .huw-animus-controls,#article-view .huw-animus-status{flex:none}'
+  '#article-view .huw-animus-status{line-height:1.35}'
 ].join('\n');
 function mediaHtml(source, wiki, language) {
   var t=wiki.getTiddler(source.title);
@@ -68,7 +79,7 @@ function mediaHtml(source, wiki, language) {
   var html = publisher.buildSite([{title:source.title}],{title:source.title,lang:language,showTitle:false,startView:'performance',layout:'default'},wiki);
   if (source.type !== 'animus') return html;
   var autoplay = t.fields['twister-autoplay'] === 'yes';
-  return html.replace('</head>', '<style>'+embeddedAnimationCss+'</style></head>')
+  return html.replace('</head>', '<style data-twister-animation>'+embeddedAnimationCss+'</style></head>')
     .replace('</body>', '<script>('+mountEmbeddedAnimation.toString()+')('+autoplay+');</script></body>');
 }
 exports.prepareProject = function (project, wiki) {

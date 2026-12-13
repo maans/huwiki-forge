@@ -130,7 +130,14 @@ function runtime(project, api) {
     if(classroom) { var step=document.createElement('span'); step.className='decision-step'; step.textContent=scene.ending?word('Efterspil','Afterwards'):word('Valg ','Choice ')+session.state().visited.length; overline.appendChild(step); }
     var heading=document.createElement('h1'); heading.textContent=scene.name; heading.tabIndex=-1; content.appendChild(heading);
     if (scene.image && !classroom) { var img=document.createElement('img'); img.src=scene.image; img.alt=scene.name; img.className='scene-image'; content.appendChild(img); }
-    if (scene.mediaHtml) { var frame=document.createElement('iframe'); frame.title=scene.name; frame.className='scene-media'; frame.setAttribute('sandbox','allow-scripts allow-downloads'); frame.setAttribute('allow','autoplay; fullscreen *'); frame.allowFullscreen=true; mediaFrame=frame; frame.srcdoc=scene.mediaHtml; content.appendChild(frame); }
+    if (scene.mediaHtml) {
+      if (scene.mediaHtml.includes('<style data-twister-animation>')) content.classList.add('scene-with-animation');
+      var frame=document.createElement('iframe');
+      frame.title=scene.name; frame.className='scene-media';
+      frame.setAttribute('sandbox','allow-scripts allow-downloads');
+      frame.setAttribute('allow','autoplay; fullscreen *'); frame.allowFullscreen=true;
+      mediaFrame=frame; frame.srcdoc=scene.mediaHtml; content.appendChild(frame);
+    }
     var prose=document.createElement('div'); prose.className='prose'; prose.innerHTML=api.renderProse(scene.text); content.appendChild(prose);
     if(classroom) Array.prototype.forEach.call(prose.querySelectorAll('p'),function(p) { if(/^(Tal sammen|Sammenlign|Drøft|Eftertanke|Talk together|Compare|Discuss|Reflect):/.test(p.textContent)) p.classList.add('discussion'); });
     var choices=document.createElement('nav'); choices.className='choices'; choices.setAttribute('aria-label',word('Dine valg','Your choices')); content.appendChild(choices);

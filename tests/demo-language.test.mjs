@@ -62,7 +62,7 @@ test('the actual demo follows native wiki language changes without rebuilding or
  const ui=page(),window=events(),wiki=nativeWiki(),builds=[],urls=[];
  let frameSrc='',assignments=0,assigned;
  const hasFrame=new Promise(resolve=>{assigned=resolve;});
- const frame=events({style:{},contentWindow:{$tw:{wiki}}});
+ const frame=events({style:{},classList:{remove(){}},contentWindow:{$tw:{wiki}}});
  Object.defineProperty(frame,'src',{get:()=>frameSrc,set:value=>{frameSrc=value;assignments++;assigned();}});
  ui.elements.wiki=frame;
  class DemoURL extends URL{

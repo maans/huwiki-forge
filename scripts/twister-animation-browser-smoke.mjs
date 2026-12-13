@@ -26,11 +26,9 @@ try {
     ['da',['Fortsæt historien','Undersøg skuret','Tag nøglen og gå til tårnet','Lås op med messingnøglen','Træk i håndtaget']],
     ['en',['Continue story','Explore the shed','Take the key and go to the tower','Unlock the door with the brass key','Pull the lever']]
   ]){
-    const viewport={width:1024,height:700};
+    const viewport=language==='da'?{width:1376,height:828}:{width:1024,height:700};
     const context=await browser.newContext({viewport,hasTouch:true});
     try {
-      // Exercise the page-wide fallback even when the browser provides native fullscreen.
-      await context.addInitScript(()=>{Element.prototype.requestFullscreen=undefined;});
       const page=await context.newPage();
       page.setDefaultTimeout(12000);
       page.on('pageerror',error=>console.error('Reader error:',error.message));
@@ -54,14 +52,28 @@ try {
       const animation=reader.frameLocator('.scene-media');
       const player=animation.locator('.huw-site-animus[data-animus-ready]');
       await animation.locator('.huw-site-animus[data-playing="true"]').waitFor();
+      assert.equal(await reader.locator('.ending').evaluate(ending=>{
+        const bounds=ending.getBoundingClientRect();
+        return bounds.top>=document.querySelector('.reader-toolbar').getBoundingClientRect().bottom&&bounds.bottom<=innerHeight;
+      }),true,language+' ending fits inside the reader without scrolling');
       const fits=()=>player.evaluate(host=>{
         const controls=host.querySelector('.huw-animus-controls').getBoundingClientRect();
         const stage=host.querySelector('.huw-animus-stage').getBoundingClientRect();
-        return controls.top>=stage.bottom-1&&controls.bottom<=innerHeight+1&&stage.height>0;
+        const status=host.querySelector('.huw-animus-status').getBoundingClientRect();
+        return controls.top>=stage.bottom-1&&status.top>=controls.bottom-1&&status.bottom<=innerHeight+1&&stage.height>0;
       });
       assert.equal(await fits(),true,language+' inline controls');
+      const range=animation.locator('.huw-animus-range');
+      await range.evaluate(slider=>{
+        slider.value=slider.max;
+        slider.dispatchEvent(new Event('input',{bubbles:true}));
+      });
+      await animation.locator('.huw-site-animus[data-playing="false"]').waitFor();
+      await animation.locator('.huw-animus-play').tap();
+      await animation.locator('.huw-site-animus[data-playing="true"]').waitFor();
+      assert.ok(await player.evaluate(host=>Number(host.dataset.time)<2),language+' replay starts at the beginning');
       const full=animation.locator('.huw-animus-fullscreen');
-      await full.click();
+      await full.tap();
       await page.locator('#wiki.forge-animation-expanded').waitFor();
       await wiki.locator(previewSelector+'.fs-animation-expanded').waitFor();
       await reader.locator('.scene-media-expanded').waitFor();
@@ -70,13 +82,13 @@ try {
       assert.equal(Math.round(box.height),viewport.height);
       assert.ok(Math.abs(box.x)<1&&Math.abs(box.y)<1);
       assert.equal(await fits(),true,language+' expanded controls');
-      await full.click();
+      await full.tap();
       await page.locator('#wiki.forge-animation-expanded').waitFor({state:'detached'});
       await reader.locator('.scene-media-expanded').waitFor({state:'detached'});
       assert.equal(await fits(),true,language+' inline controls after exit');
     } finally {await context.close();}
   }
-  console.log('Twister lighthouse: inline controls, autoplay and page-wide fullscreen fallback pass in both languages.');
+  console.log('Twister lighthouse: autoplay, tap to replay, complete scene and page-wide fullscreen pass in both languages.');
 } finally {
   if(browser) await browser.close();
   server.close();
