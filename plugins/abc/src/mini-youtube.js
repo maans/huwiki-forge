@@ -54,6 +54,14 @@ exports.mount=function(host,options){
     player=new YT.Player(target,{events:{onReady:function(){if(token!==generation)return;ready=true;if(resume&&resume.time>0&&player.seekTo)player.seekTo(resume.time,true);if(pendingPlay){pendingPlay=false;player.playVideo();}},onStateChange:function(event){if(token!==generation)return;if(event.data===1&&options.onPlay)options.onPlay();state(event.data===1||event.data===3);},onError:function(event){if(token!==generation)return;failed=true;pendingPlay=false;state(false);host.appendChild(el("p",event&&event.data===153?"YouTube kræver en webadresse. Åbn wikiens webudgave eller brug Åbn på YouTube.":"Videoen kan ikke afspilles her. Brug Åbn på YouTube eller vælg en anden video."));}}});
    }).catch(function(error){if(!closed&&token===generation)host.appendChild(el("p",error.message));});
    var link=el("a","Åbn på YouTube ↗");link.href="https://www.youtube.com/watch?v="+clip.id;link.target="_blank";link.rel="noopener noreferrer";host.appendChild(link);
+   if(options.onProject){
+    var project=el("button","Afspil på projektoren");project.type="button";host.appendChild(project);
+    project.onclick=function(){
+     var pos=checkpoint(),result=options.onProject(clip,pos?pos.time:clip.start);
+     if(result===true)draw();
+     else message.textContent=result||"Projektorvinduet kunne ikke åbnes.";
+    };
+   }
   }else if(!clip.id)host.appendChild(el("p","Der er endnu ikke knyttet en YouTube-video til dette nummer."));
   if(resume&&resume.playing){pendingPlay=true;state(true);}
 
