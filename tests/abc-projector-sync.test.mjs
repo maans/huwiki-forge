@@ -16,7 +16,8 @@ test('Projector, transport and mixer updates are shipped by the shared ABC plugi
  assert.equal(packageTiddlers['$:/plugins/huwiki/abc/projector.css'].type,'text/css');
  assert.ok(String(packageTiddlers['$:/plugins/huwiki/abc/projector.css'].tags).includes('$:/tags/Stylesheet'));
  assert.match(packageTiddlers['$:/plugins/huwiki/abc/projector-window'].text,/huwabc-projector-view/);
- assert.equal(dist.version,'0.3.120');
+ const info=JSON.parse(await readFile(new URL('plugin-info.json',base),'utf8'));
+ assert.equal(dist.version,info.version);
 });
 test('Music and Repertoire editions both install the same shared ABC release',async()=>{
  for(const edition of ['music','repertoire']){
@@ -47,4 +48,27 @@ test('The original acoustic 2015 jingle is offered as YouTube in the shared Forg
   const manifest=JSON.parse(await readFile(new URL('../editions/'+edition+'/manifest.json',import.meta.url),'utf8'));
   assert.ok(manifest.tiddlers.includes('../shared/jingle.json'),edition+' does not share the jingle');
  }
+});
+
+test('chord-sheet lyrics follow exact authored note anchors across two repeat visits',async()=>{
+ const code=await readFile(new URL('src/projector.js',base),'utf8'),P={};
+ runInNewContext(code,{exports:P,require:id=>id.endsWith('projector-sources.js')?
+  {listSources:()=>[]}:{describe:()=>({rows:[]})}});
+ const source='X:1\nK:C\n|: C D :|';
+ const fields={'repertoire-projector-slides':JSON.stringify({
+  schema:'projector-note-anchors-v1',sourceAbc:source,slides:[1,2].map(occurrence=>({
+   id:'verse-'+occurrence,bar:1,occurrence,sourceChar:13,lines:['Line '+occurrence],
+   lineAnchors:[{line:0,bar:1,occurrence,sourceChar:13}]
+  }))
+ })};
+ const timeline={ok:true,duration:4000,entries:[1,2].map((occurrence,i)=>({
+  bar:1,occurrence,milliseconds:i*2000,timingEvents:[{startChar:13,milliseconds:i*2000+300}]
+ }))};
+ const deck=P.buildDeck({title:'Synthetic song',fields,source,timeline,sourceId:'text'});
+ assert.equal(deck.followable,true);
+ assert.deepEqual(Array.from(deck.slides,s=>s.lineCues[0].startMilliseconds),[300,2300]);
+ assert.match(deck.sourceLabel,/følger ABC/);
+ const stale=P.buildDeck({title:'Synthetic song',fields,source:source+'E',timeline,sourceId:'text'});
+ assert.equal(stale.followable,false);
+ assert.equal(stale.sourceKind,'chord-sheet','stale authored cues cannot displace the ordinary song text');
 });

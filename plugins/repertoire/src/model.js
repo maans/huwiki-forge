@@ -421,6 +421,20 @@ exports.setlists=setlists;
 exports.createSetlist=createSetlist;
 exports.entries=entries;
 exports.collection=collection;exports.collections=collections;
+function readSetOrder(wiki,title){
+ var set=wiki.getTiddler(title);
+ if(!set||set.fields["repertoire-kind"]!=="setlist")return null;
+ return {items:entries(wiki,title),fields:Object.fromEntries(Object.entries(set.fields).filter(function(pair){return !["list","modified","modifier"].includes(pair[0]);}).map(function(pair){return [pair[0],JSON.stringify(pair[1])];}))}
+}
+function isSetReorder(previous,next){
+ if(!previous||!next||previous.items.length!==next.items.length||
+    !next.items.some(function(item,i){return item!==previous.items[i];}))return false;
+ var members=new Set(previous.items);
+ if(members.size!==next.items.length||!next.items.every(function(item){return members.delete(item);}))return false;
+ var keys=Object.keys(previous.fields);
+ return keys.length===Object.keys(next.fields).length&&keys.every(function(key){return previous.fields[key]===next.fields[key];});
+}
+exports.readSetOrder=readSetOrder;exports.isSetReorder=isSetReorder;
 exports.setEntries=setEntries;
 exports.addEntry=addEntry;
 exports.sourceAgreement=sourceAgreement;

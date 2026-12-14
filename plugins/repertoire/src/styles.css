@@ -414,3 +414,66 @@ body:has(.huwrep-note-settings[open]) .huwabc-mini-mixer{visibility:hidden}
  .huwrep-book:has(.huwrep-book-score .huwabc-turn-surface) .huwrep-compact-header .huwrep-book-footer > .huwrep-book-page-turn {display:none!important}
 }
 @media print {.huwrep-song-nav {display:none!important}}
+
+/* Shared playlist and live mixer. */
+.huwrep-playlist-row{
+  color:#244b40;
+  background:#f7fbf8;
+  border:1px solid #bed2c7;
+  border-radius:8px;
+}
+.huwrep-playlist-row + .huwrep-playlist-row{margin-top:7px;}
+.huwrep-playlist-row:has(> .huwrep-playlist-mixer[data-active="yes"]){border-color:#559484;}
+.huwrep-playlist-head,.huwrep-playlist-mixer > .huwabc-mini-mixer > .huwabc-mini-mixer-header{
+  min-height:42px;
+  border:0;
+  border-radius:7px;
+  box-sizing:border-box;
+}
+.huwrep-playlist-row .huwabc-mini-mixer-title{font:650 13px/1.2 system-ui,sans-serif;}
+.huwrep-playlist-row .huwabc-mini-mixer-title::before{content:"▸";margin-inline-end:6px;color:#527569;}
+.huwrep-playlist-row .huwabc-mini-mixer-title[aria-expanded="true"]::before{content:"▾";}
+.huwrep-playlist-row .huwabc-mini-mixer-play{flex:none;width:30px;min-width:30px;height:30px;}
+.huwrep-playlist-grip{
+  flex:none;
+  width:29px;
+  height:30px;
+  padding:0;
+  color:#245f4e;
+  background:#f7fbf8;
+  border:1px solid #c4d7ca;
+  border-radius:5px;
+  font:700 15px/1 system-ui,sans-serif;
+  cursor:grab;
+}
+.huwrep-playlist-grip:active{cursor:grabbing;}
+.huwrep-playlist-row:has(> .huwrep-playlist-mixer > .huwabc-mini-mixer:not([hidden])) > .huwrep-playlist-head{display:none;}
+.huwrep-playlist-mixer > .huwabc-mini-mixer{width:100%;margin:0;border:0;box-shadow:none;background:transparent;}
+.huwrep-playlist-mixer > .huwabc-mini-mixer > .huwabc-mini-mixer-header > .huwabc-mini-mixer-count{display:none;}
+.huwrep-playlist-row .huwabc-mini-mixer-detach.huwrep-playlist-detach{
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  padding:0;
+  touch-action:manipulation;
+  -webkit-user-select:none;
+  user-select:none;
+}
+.huwrep-playlist-detach svg{
+  pointer-events:none;
+  width:16px;
+  height:16px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.75;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.huwrep-playlist-view{padding:4px 7px 7px;font-size:12px;}
+.huwrep-playlist select{max-width:100%;}
+
+
+
+.huwrep-playlist-return-target{outline:3px dashed #176b60;outline-offset:-3px}
+.huwrep-playlist .huwrep-playlist-grip{touch-action:none}
