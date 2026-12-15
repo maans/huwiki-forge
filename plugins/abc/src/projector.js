@@ -145,6 +145,17 @@ function programDeck(deck,item){
  }
  return deck;
 }
+function timedLyrics(deck){
+ return !!(deck.followable&&deck.slides.length&&deck.slides.every(function(slide){
+  return !slide.image&&!slide.pdfTitle&&!slide.pdfUrl&&slide.lines.length>0&&
+   (slide.lines.length===1||(slide.lineCues||[]).length===slide.lines.length);
+ }));
+}
+function textOnly(deck){
+ return deck.slides.length>0&&deck.slides.every(function(slide){
+  return !slide.image&&slide.lines.length>0;
+ });
+}
 function buildDeck(options){
  options=options||{};
  var fields=options.fields||{},isEnglish=english(options.language),timeline=options.timeline;
@@ -157,17 +168,13 @@ function buildDeck(options){
  if(choice&&choice.kind==='pdf')return Sources.pdfDeck(options.wiki,choice,deck.title,options.language);
  if(choice&&choice.kind==='pause')return Object.assign(deck,{sourceKind:'pause',sourceLabel:isEnglish?'Pause screen':'Pauseskærm',slides:[pauseSlide(fields,deck.title,isEnglish)]});
  if(choice&&choice.kind==='custom-reference')fields=Object.assign({},fields,{'repertoire-projector-slides':'','repertoire-projector-slides-source':choice.ref,'repertoire-projector-label':choice.label});
- // An ABC-backed lyric deck uses authored line and occurrence anchors.
- // Reuse it for the chord-sheet text only when source and timing still match.
- if(options.sourceId==='text'&&fields['repertoire-projector-slides']){
-  var sheet;
-  try{sheet=JSON.parse(fields['repertoire-projector-slides']);}catch(ignore){}
-  if(sheet&&/^(?:sanghu-)?projector-note-anchors-v1$/.test(sheet.schema||'')){
-   var sung=buildDeck(Object.assign({},options,{sourceId:'custom'}));
-   if(sung.slides.length&&sung.followable&&!sung.anchorSourceMismatch){
-    sung.sourceLabel=isEnglish?'ABC lyrics':'Tekst fra akkordarket · følger ABC';
-    return sung;
-   }
+ // Preserve either storage format. Older authored decks carry bar/occurrence
+ // anchors without a schema; accept them only if every sung line can follow.
+ if(options.sourceId==='text'&&(fields['repertoire-projector-slides']||fields['repertoire-projector-slides-source'])){
+  var sung=buildDeck(Object.assign({},options,{sourceId:'custom'}));
+  if(timedLyrics(sung)){
+   sung.sourceLabel=isEnglish?'ABC lyrics':'Tekst fra akkordarket · følger ABC';
+   return sung;
   }
  }
  if(options.sourceId==='text')fields=Object.assign({},fields,{'repertoire-projector-slides':'','repertoire-projector-slides-source':''});
@@ -283,6 +290,11 @@ function buildDeck(options){
    return line.replace(/^\s*[wW]:\s*/,'').replace(/\s*%.*/,'').replace(/[*_|]/g,' ').replace(/~+/g,' ').replace(/([^\s])-+\s+(?=\S)/g,'$1').replace(/\s+/g,' ').trim();
   }).filter(Boolean);
   for(var j=0;j<abcLines.length;j+=4)deck.slides.push(emptySlide('verse-'+j,(isEnglish?'Lyrics ':'Sangtekst ')+(1+j/4),abcLines.slice(j,j+4)));
+ }
+ if(options.sourceId==='text'&&!timedLyrics(deck)){
+  deck.slides=[];deck.followable=false;
+  deck.warnings.push(isEnglish?'No song text is synced to this performance.':'Ingen sangtekst er synkroniseret med denne afspilning.');
+  return deck;
  }
  if(!deck.slides.length)deck.warnings.push(isEnglish?'No projector text in this source. Add your own slides or select a lyric source.':'Ingen projektortekst i denne kilde. Tilføj egne slides eller vælg en tekstkilde.');
  else if(!deck.followable)deck.warnings.push(isEnglish?'Manual slides: this text has no reliable anchors in the prepared music timeline.':'Manuelle slides: teksten har ingen sikre ankre i musikkens klargjorte tidslinje.');
@@ -589,7 +601,12 @@ function mount(host,options){
   }catch(e){error=isEnglish?'The song source could not be refreshed.':'Sangkilden kunne ikke opdateres.';paint();return;}
   choices=Sources.listSources(wiki,fields,options.title||fields.title,options.language);
   var lyricsDeck=buildDeck({wiki:wiki,ABC:options.ABC,title:options.title||fields.title,source:sourceValue,fields:fields,timeline:timeline,language:options.language,sourceId:'text'});
-  if(!lyricsDeck.slides.length)choices=choices.filter(function(item){return item.id!=='text';});
+  choices=choices.filter(function(item){
+   if(item.id==='text')return timedLyrics(lyricsDeck);
+   if(item.kind!=='custom'&&item.kind!=='custom-reference')return true;
+   var custom=buildDeck({wiki:wiki,ABC:options.ABC,title:options.title||fields.title,source:sourceValue,fields:fields,timeline:timeline,language:options.language,sourceId:item.id});
+   return custom.slides.length>0&&(!textOnly(custom)||timedLyrics(custom));
+  });
   var driveId=String(fields['repertoire-drive-id']||'').trim();
   if(/^[A-Za-z0-9_-]{10,200}$/.test(driveId))choices.splice(1,0,{id:'drive:'+driveId,kind:'drive',group:isEnglish?'Song':'Nummeret',label:(isEnglish?'Recording · ':'Optagelse · ')+(fields['repertoire-drive-filename']||fields.title)});
   var programs=programChoices(wiki,options.title||fields.title,isEnglish);
@@ -602,16 +619,13 @@ function mount(host,options){
   // lyric annotations, but do have their own printable score PDF.
   // Never default to an unrelated PDF from another repertoire song.
   if(!sourceId||!choices.some(function(choice){return choice.id===sourceId;})){
-   sourceId=choices.some(function(choice){return choice.id==='custom';})?'custom':'text';
-   if(sourceId==='text'){
-    var textDeck=buildDeck({wiki:wiki,ABC:options.ABC,title:options.title||fields.title,source:sourceValue,fields:fields,timeline:timeline,language:options.language,sourceId:'text'});
-    if(!textDeck.slides.length){
-     var ownPdf=choices.find(function(choice){return choice.kind==='pdf'&&choice.ref===text(fields['repertoire-pdf']);});
-     if(ownPdf&&Sources.pdfDeck(wiki,ownPdf,options.title||fields.title,options.language).slides.length)sourceId=ownPdf.id;
-    }
-   }
+   var ownPdf=choices.find(function(choice){return choice.kind==='pdf'&&choice.ref===text(fields['repertoire-pdf']);});
+   var fallback=choices.find(function(choice){return choice.id==='text';})||
+    choices.find(function(choice){return choice.id==='custom';})||ownPdf||
+    choices.find(function(choice){return choice.kind==='score'||choice.kind==='pdf'||choice.kind==='program';})||
+    choices.find(function(choice){return choice.id==='pause';})||choices[0];
+   sourceId=fallback?fallback.id:'text';
   }
-  if(sourceId==='text'&&!lyricsDeck.slides.length&&choices.length)sourceId=(choices.find(function(item){return item.kind==='score'||item.kind==='pdf'||item.kind==='program';})||choices[0]).id;
   var selected=choices.find(function(choice){return choice.id===sourceId;});
   pauseCard=pauseSlide(fields,options.title||fields.title,isEnglish);
   watchedTitles=Object.create(null);
@@ -747,5 +761,5 @@ function mount(host,options){
  }};
 }
 exports.STATE_TITLE=STATE_TITLE;exports.WINDOW_ID=WINDOW_ID;exports.WINDOW_TEMPLATE=WINDOW_TEMPLATE;
-exports.buildDeck=buildDeck;exports.renderSlide=renderSlide;exports.readState=readState;exports.mount=mount;exports.lineAt=lineAt;
+exports.buildDeck=buildDeck;exports.timedLyrics=timedLyrics;exports.renderSlide=renderSlide;exports.readState=readState;exports.mount=mount;exports.lineAt=lineAt;
 })();
