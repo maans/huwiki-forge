@@ -157,6 +157,19 @@ function buildDeck(options){
  if(choice&&choice.kind==='pdf')return Sources.pdfDeck(options.wiki,choice,deck.title,options.language);
  if(choice&&choice.kind==='pause')return Object.assign(deck,{sourceKind:'pause',sourceLabel:isEnglish?'Pause screen':'Pauseskærm',slides:[pauseSlide(fields,deck.title,isEnglish)]});
  if(choice&&choice.kind==='custom-reference')fields=Object.assign({},fields,{'repertoire-projector-slides':'','repertoire-projector-slides-source':choice.ref,'repertoire-projector-label':choice.label});
+ // An ABC-backed lyric deck uses authored line and occurrence anchors.
+ // Reuse it for the chord-sheet text only when source and timing still match.
+ if(options.sourceId==='text'&&fields['repertoire-projector-slides']){
+  var sheet;
+  try{sheet=JSON.parse(fields['repertoire-projector-slides']);}catch(ignore){}
+  if(sheet&&/^(?:sanghu-)?projector-note-anchors-v1$/.test(sheet.schema||'')){
+   var sung=buildDeck(Object.assign({},options,{sourceId:'custom'}));
+   if(sung.slides.length&&sung.followable&&!sung.anchorSourceMismatch){
+    sung.sourceLabel=isEnglish?'ABC lyrics':'Tekst fra akkordarket · følger ABC';
+    return sung;
+   }
+  }
+ }
  if(options.sourceId==='text')fields=Object.assign({},fields,{'repertoire-projector-slides':'','repertoire-projector-slides-source':''});
  var inline=text(fields['repertoire-projector-slides']).trim(),reference=text(fields['repertoire-projector-slides-source']).trim();
  if(inline||reference){

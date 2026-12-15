@@ -27,6 +27,7 @@ module-type: library
     projector:'M3 3h18v13H3z M12 16v5 M7 21h10 M6 7h12 M6 11h9',
     youtube:'M6 5h12q4 0 4 4v6q0 4-4 4H6q-4 0-4-4V9q0-4 4-4z M10 9l5 3-5 3z',
     recording:'M5 8v8 M9 4v16 M13 9v6 M17 6v12 M21 10v4',
+    detach:'M13 4h7v7 M20 4l-9 9 M10 5H5v14h14v-5',
     normal:eyePath,
     solo:'M2 7V3h4 M18 3h4v4 M22 17v4h-4 M6 21H2v-4 M4 12s3-4.5 8-4.5 8 4.5 8 4.5-3 4.5-8 4.5S4 12 4 12z M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0z',
     hidden:'M3 3l18 18 M9.5 6.4A11 11 0 0 1 12 6c6 0 10 6 10 6a22 22 0 0 1-3.2 3.6 M6 7.8A22 22 0 0 0 2 12s4 6 10 6a13 13 0 0 0 4.3-.8'
@@ -123,7 +124,7 @@ module-type: library
     var dock = dockHeader ? wrapper : sidebar;
     var canDock = !!dock;
     if (!canDock) floating = true; // Published static pages have no TiddlyWiki sidebar.
-    var selectedTab = 'voices',projectorMediaMode=false;
+    var selectedTab = 'voices',projectorMediaMode=false,inlineHost=null;
     var recordingInfo=typeof MiniRecording.recording==='function'?MiniRecording.recording(wiki,musicTitle):null;
     if(options.recordingScope==='source'&&recordingInfo&&recordingInfo.workTitle!==musicTitle)recordingInfo=null;
     var hasRecording=!!(recordingInfo&&recordingInfo.src),mediaTab=hasRecording?'recording':'youtube';
@@ -205,8 +206,9 @@ module-type: library
     var toggleDock = node('button','huwabc-mini-mixer-detach');toggleDock.type = 'button';
     var close = node('button','huwabc-mini-mixer-close','×');close.type = 'button';
     close.title = word('Skjul mixeren','Close mixer');close.setAttribute('aria-label',close.title);
-    header.appendChild(title);header.appendChild(count);header.appendChild(syncBadge);header.appendChild(tools);
-    tools.appendChild(play);tools.appendChild(toggleDock);tools.appendChild(close);panel.appendChild(header);
+    var reorderGrip=node("button","huwrep-playlist-grip","↕");reorderGrip.type="button";reorderGrip.hidden=true;
+    header.appendChild(reorderGrip);header.appendChild(title);header.appendChild(count);header.appendChild(syncBadge);header.appendChild(tools);
+    tools.appendChild(toggleDock);tools.appendChild(close);tools.appendChild(play);panel.appendChild(header);
     // Transport remains outside the independently scrolling mixer tabs and
     // keeps its position when the song sheet underneath is scrolled.
     var transport=typeof options.getTransportState==='function'?TransportControls.mount(panel,{
@@ -333,6 +335,7 @@ module-type: library
       play.setAttribute('aria-pressed',String(shown));
       if(options.onTransportState)options.onTransportState(shown,mediaSelected()||hasRecording&&youtube.isPlaying());
       PlaybackFeedback.update(play,!mediaSelected()&&currentlyPreparing,{language:isDanish?'da':'en',caption:caption});
+      if(inlineHost&&inlineHost.showPlaybackState)inlineHost.showPlaybackState(shown,!mediaSelected()&&currentlyPreparing);
       if(transport)transport.setMediaActive(mediaSelected()||hasRecording&&(selectedTab==='chords'||youtube.isPlaying()));
     }
     function updatePreparing(value){
@@ -370,13 +373,14 @@ module-type: library
     }
     title.addEventListener('click',function(e){
       if(skipTitleClick){skipTitleClick=false;e.preventDefault();return;}
+      if(inlineHost&&inlineHost.requestMixerToggle){inlineHost.requestMixerToggle(collapsed);return;}
       setCollapsed(!collapsed);
     });
 
     function sidebarVisible(){return canDock&&sidebarAvailable(doc,wiki);}
 
     var lastReportedVisible;
-    function isVisible() { return !closed && visibleRequested && (floating || sidebarVisible()); }
+    function isVisible() { return !closed && visibleRequested && (inlineHost&&inlineHost.isConnected || floating || sidebarVisible()); }
     function syncVisibility() {
       panel.hidden = !isVisible();
       syncYoutube();updateSyncBadge();
@@ -418,20 +422,37 @@ module-type: library
       placeFloating();clamp();
     }
     function layout(nextFloating) {
+      if(inlineHost&&inlineHost.isConnected&&!nextFloating){
+        floating=false;
+        panel.classList.remove('huwabc-mini-mixer--floating');
+        ['position','left','top','maxHeight','overflow','zIndex'].forEach(function(prop){panel.style[prop]='';});
+        movePanel(inlineHost,null);
+        toggleDock.hidden=false;
+        toggleDock.classList.add('huwrep-playlist-detach');
+        if(!toggleDock.firstElementChild)toggleDock.replaceChildren(icon(doc,'detach'));
+        toggleDock.title=word('Frigør mixeren, så den kan flyttes','Detach and move mixer');
+        toggleDock.setAttribute('aria-label',toggleDock.title);
+        header.title='';
+        close.hidden=true;
+        syncVisibility();return;
+      }
+      toggleDock.classList.remove('huwrep-playlist-detach');
+      close.hidden=false;
       floating = !canDock || !!nextFloating || !sidebarVisible();
       panel.classList.toggle('huwabc-mini-mixer--floating',floating);
       if (floating) {
+        panel.style.position = 'fixed';panel.style.maxHeight='';panel.style.overflow='';panel.style.zIndex='10100';
         placeFloating();
-        panel.style.position = 'fixed';panel.style.maxHeight='';panel.style.overflow='';
         clamp();
       } else {
-        panel.style.position = '';panel.style.left = '';panel.style.top = '';var dockTop=(dockHeader||sidebar).getBoundingClientRect().bottom;panel.style.maxHeight=Math.max(160,win.innerHeight-dockTop-24)+'px';panel.style.overflow='auto';
+        panel.style.position = '';panel.style.left = '';panel.style.top = '';panel.style.zIndex='';var dockTop=(dockHeader||sidebar).getBoundingClientRect().bottom;panel.style.maxHeight=Math.max(160,win.innerHeight-dockTop-24)+'px';panel.style.overflow='auto';
         if (dockHeader && dockHeader.parentNode === dock) movePanel(dock,dockHeader.nextSibling);
         else movePanel(dock,null);
       }
-      toggleDock.hidden = !canDock;
+      toggleDock.hidden = !canDock && !(inlineHost&&inlineHost.isConnected);
       toggleDock.textContent = floating ? word('I sidepanel','Dock') : word('Frigør','Detach');
       toggleDock.title = floating ? word('Sæt mixeren tilbage i sidepanelet','Return mixer to sidebar') : word('Frigør mixeren, så den kan flyttes','Detach and move mixer');
+      toggleDock.setAttribute('aria-label',toggleDock.title);
       header.title = floating ? word('Træk her for at flytte mixeren','Drag to move mixer') : '';
       syncVisibility();saveState();
     }
@@ -447,7 +468,7 @@ module-type: library
       y = Math.max(4,Math.min(win.innerHeight-330,r.bottom+7));
     }
     function revealDocked(anchor) {
-      if(closed||!visibleRequested||floating)return;
+      if(closed||!visibleRequested||floating||inlineHost&&inlineHost.isConnected)return;
       // A tall mixer may extend past the viewport *inside* the sidebar;
       // the dock is scrollable and must not undock over the notation.
       // Only a genuinely hidden/sidebar-offscreen state requires fallback.
@@ -462,6 +483,7 @@ module-type: library
       if(opts.anchor)floatingAnchor=opts.anchor;
       if (opts.anchor && !visibleRequested && !options.sidebarMixer) positionFromAnchor(opts.anchor);
       visibleRequested = true;
+      if(inlineHost&&inlineHost.isConnected){layout(manuallyDetached);return;}
       var immersive=options.host.closest&&options.host.closest('.huwabc-fullscreen-surface');
       if(opts.floating){
         manuallyDetached=true;
@@ -475,23 +497,38 @@ module-type: library
       // panel itself, both now and after that layout, rather than its container.
       revealDocked(opts.anchor);
       win.requestAnimationFrame(function(){revealDocked(opts.anchor);});
-      if (floating) {placeFloating();clamp();panel.style.zIndex = '10100';}
+      if (floating) {placeFloating();clamp();}
     }
     function hide() { if (closed) return;closeSoundPicker(false);visibleRequested = false;syncVisibility(); }
     function toggle(opts) {if (isVisible()) hide();else show(opts);}
-    toggleDock.addEventListener('click',function(){
-      if (!floating) {
+    function setDetached(value){
+      manuallyDetached=value;
+      if(inlineHost&&inlineHost.mixerState)inlineHost.mixerState.mixerDetached=value;
+    }
+    function detach(){
+      if(closed)return;
+      if(!floating){
+        var box=panel.getBoundingClientRect();
         positionFromSidebar();
-        y=12;
+        if(inlineHost&&inlineHost.isConnected){x=box.left-box.width-12;y=box.top;}
+        else y=12;
       }
-      manuallyDetached=!floating;
-      layout(!floating);
+      setDetached(true);
+      visibleRequested=true;
+      layout(true);
+    }
+    toggleDock.addEventListener('click',function(event){
+      event.stopPropagation();
+      if(!floating){detach();return;}
+      setDetached(false);
+      layout(false);
     });
-    close.addEventListener('click',hide);
+    close.addEventListener('click',function(){setDetached(false);hide();});
     function endDrag(e) {
       if (!dragging || e && e.pointerId !== dragging.id) return;
       var moved=dragging.moved;dragging=null;
       panel.classList.remove('huwabc-mini-mixer--dragging');
+      doc.removeEventListener('selectstart',preventDragSelection,true);
       doc.removeEventListener('pointermove',dragMove,true);
       doc.removeEventListener('pointerup',endDrag,true);
       doc.removeEventListener('pointercancel',endDrag,true);
@@ -504,9 +541,10 @@ module-type: library
       if(!dragging.moved){
         if(Math.hypot(dx,dy)<(e.pointerType==='touch'?9:5))return;
         dragging.moved=true;
+        var selection=doc.getSelection&&doc.getSelection();if(selection)selection.removeAllRanges();
         if(!floating){
           // An explicit drag detaches the mixer until the musician docks it.
-          manuallyDetached=true;
+          setDetached(true);
           x=dragging.left;y=dragging.top;layout(true);
         }
         panel.classList.add('huwabc-mini-mixer--dragging');
@@ -514,13 +552,19 @@ module-type: library
       x=dragging.left+dx;y=dragging.top+dy;
       clamp();e.preventDefault();
     }
+    header.addEventListener('selectstart',function(e){e.preventDefault();});
+    function preventDragSelection(e){e.preventDefault();}
+    header.style.touchAction='none';
+    header.style.userSelect='none';header.style.webkitUserSelect='none';
+    title.style.userSelect='none';title.style.webkitUserSelect='none';
     header.addEventListener('pointerdown',function(e){
       if(e.button!==0)return;
       var clicked=e.target.closest&&e.target.closest('button');
-      if(clicked&&clicked!==title)return;
+      if(e.target!==header&&clicked!==title)return;
       var rect=panel.getBoundingClientRect();
       dragging={id:e.pointerId,left:floating?x:rect.left,top:floating?y:rect.top,
         clientX:e.clientX,clientY:e.clientY,moved:false};
+      doc.addEventListener('selectstart',preventDragSelection,true);
       doc.addEventListener('pointermove',dragMove,true);
       doc.addEventListener('pointerup',endDrag,true);
       doc.addEventListener('pointercancel',endDrag,true);
@@ -1055,6 +1099,7 @@ module-type: library
       if(nextTab===mediaTab&&(currentlyPlaying||currentlyPreparing||options.getPlaying&&options.getPlaying()||options.getPreparing&&options.getPreparing())){if(options.onStopPlayback)options.onStopPlayback();}
       if(nextTab==='projector'&&selectedTab!=='projector')projectorMediaMode=selectedTab===mediaTab||hasRecording&&(selectedTab==='chords'||youtube.isPlaying());
       selectedTab=nextTab;
+      if(inlineHost&&inlineHost.mixerState)inlineHost.mixerState.mixerTab=selectedTab;
       var backing=selectedTab==='accompaniment',chords=selectedTab==='chords',video=selectedTab===mediaTab,notation=selectedTab==='notation',projection=selectedTab==='projector';
       panel.classList.toggle('huwabc-mini-mixer--projector',projection);
       list.hidden=backing||chords||video||notation||projection;backingList.hidden=!backing;chordList.hidden=!chords;youtubeList.hidden=!video;projectorList.hidden=!projection;
@@ -1181,7 +1226,9 @@ module-type: library
     doc.addEventListener('fullscreenchange',onFullscreenChange);
     doc.addEventListener('webkitfullscreenchange',onFullscreenChange);
     if (wiki && wiki.addEventListener) wiki.addEventListener('change',onWikiChange);
-    return {element:panel,showEngine:showEngine,update:update,refreshScoreView:refreshScoreView,refreshInstrumentViews:refreshInstrumentViews,destroy:destroy,redock:function(){layout(false);},
+    return {element:panel,showEngine:showEngine,update:update,refreshScoreView:refreshScoreView,refreshInstrumentViews:refreshInstrumentViews,destroy:destroy,redock:function(){setDetached(false);layout(false);},detach:detach,
+      setInlineHost:function(host,keepDetached){inlineHost=host;setDetached(!!keepDetached);layout(manuallyDetached);reorderGrip.hidden=!host||!host.bindMixerGrip;if(!reorderGrip.hidden)host.bindMixerGrip(reorderGrip);},
+      refreshPlayback:function(){updatePlayback(currentlyPlaying,true);},
       show:show,hide:hide,toggle:toggle,isVisible:isVisible,isFloating:function(){return floating;},updateTransport:updateTransport,refreshPerformance:refreshPerformance,
       tapRecordingWord:function(line,word){return !!(hasRecording&&youtube&&youtube.tapWord&&youtube.tapWord(line,word));},
       isVideoPlaying:function(){return (mediaSelected()||hasRecording)&&youtube.isPlaying();},stopVideo:function(){youtube.stop();if(mediaSelected())youtube.refresh();},togglePlayback:togglePlayback,isPlaying:function(){return mediaSelected()||hasRecording&&youtube.isPlaying()?youtube.isPlaying():currentlyPlaying;},selectTab:chooseTab,updateEvent:updateEvent,updatePlayback:updatePlayback,updatePreparing:updatePreparing,collapse:setCollapsed};
@@ -1189,6 +1236,7 @@ module-type: library
   exports.sidebarAvailable=sidebarAvailable;
   exports.displayMusicTitle=displayMusicTitle;
   exports.mount=mount;
+  exports.detachIcon=function(doc){return icon(doc,'detach');};
 })();
 
 

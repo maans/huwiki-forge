@@ -816,7 +816,7 @@ exports.mount=function(host,options){
  setSongView:applySongView,getSongView:selectedSongView,songViews:function(){return viewChoices.slice();},getPager:function(){return condensed||(pdfSelected()?pdfView:pager);},getArrangement:function(){return Object.assign({},arrangement,{fields:fields,source:source});},refreshArrangement:refreshArrangement,
  setScoreView:function(projection){
   scoreProjection=projection;if(!renderPending)projectScore();
- },refreshScoreView:function(){if(miniMixer&&miniMixer.refreshScoreView)miniMixer.refreshScoreView();},openMixer:function(anchor){if(options.audio===false||closed)return false;ensureMiniMixer().show({anchor:anchor,floating:!!(options.floatingMixer&&options.floatingMixer())});return true;},updateConfig:function(next){
+ },refreshScoreView:function(){if(miniMixer&&miniMixer.refreshScoreView)miniMixer.refreshScoreView();},getMiniMixer:function(){return options.audio===false||closed?null:ensureMiniMixer();},openMixer:function(anchor){if(options.audio===false||closed)return false;ensureMiniMixer().show({anchor:anchor,floating:!!(options.floatingMixer&&options.floatingMixer())});return true;},updateConfig:function(next){
   var previous=Accompaniment.read(fields),fresh=Accompaniment.clean(next),live=Accompaniment.liveConfigChange(previous,fresh);config=fresh;
   fields=Object.assign({},fields,{'abc-accompaniment':JSON.stringify(config)});
   arrangementMixes[arrangement.sourceTitle]=config;

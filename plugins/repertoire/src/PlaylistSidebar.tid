@@ -1,0 +1,6 @@
+title: $:/plugins/huwiki/repertoire/PlaylistSidebar
+type: text/vnd.tiddlywiki
+tags: $:/tags/SideBar
+caption: Playliste / Playlist
+
+<$huwiki-repertoire-playlist/>

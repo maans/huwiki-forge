@@ -122,6 +122,10 @@ ABCWidget.prototype.openPrintPreview=function(context){
  var pager=this._minimalPlayer&&this._minimalPlayer.pager||this._pager;
  return pager?pager.openPrintPreview(jazzFont.css(),null,context):false;
 };
+ABCWidget.prototype.getMiniMixer=function(){
+ if(this._minimalPlayer&&this._minimalPlayer.getMiniMixer)return this._minimalPlayer.getMiniMixer();
+ return this._getMiniMixer?this._getMiniMixer():null;
+};
 ABCWidget.prototype.openMiniMixer=function(anchor){
  if(this._minimalPlayer&&this._minimalPlayer.openMixer)return this._minimalPlayer.openMixer(anchor);
  return this._showMiniMixer?this._showMiniMixer(anchor):false;
@@ -191,6 +195,7 @@ ABCWidget.prototype.draw=function(){
   if(this._reader){this._readerState=this._reader.snapshot();this._reader.destroy();this._reader=null;}
   if(this._pianoFollow){this._pianoFollow.destroy();this._pianoFollow=null;}if(this._pager){this._pager.destroy();this._pager=null;}
   var renderToken=++this._renderToken,tuneRevision=0;
+  this._playlistMixerPending=false;
   if(this._unbindScoreClick){this._unbindScoreClick();this._unbindScoreClick=null;}
   if(this._minimalPlayer){this._minimalPlayer.destroy();this._minimalPlayer=null;}
   if(this._instrumentViewControls){this._instrumentViewControls.destroy();this._instrumentViewControls=null;}
@@ -358,6 +363,7 @@ ABCWidget.prototype.draw=function(){
       onChange:function(next){accompControls.setConfig(next,true);} });
     self._floatingMixer=fullMiniMixer;return fullMiniMixer;
   }
+  self._getMiniMixer=ensureFullMiniMixer;
   self._showMiniMixer=function(anchor){var mixer=ensureFullMiniMixer();if(!mixer)return false;
     var desk=!!(self._pager&&self._pager.info().desk);
     // Ordinary scores dock in a visible sidebar; desk/fullscreen retains a floating mixer.
@@ -772,6 +778,7 @@ ABCWidget.prototype.draw=function(){
     editor.appendChild(foot);host.appendChild(editor);
   }
   showStatus("Indlæser nodebibliotek …");
+  this._playlistMixerPending=true;
   tools.load().then(function(lib){return jazzFont.ready(document).then(function(){return lib;});}).then(function(lib){
     if(!host.isConnected || renderToken!==self._renderToken)return;
     ABC=lib;
@@ -826,7 +833,8 @@ ABCWidget.prototype.draw=function(){
       if(audioTune)attachTune(audioTune);
       if(self._standaloneView)ensureFullMiniMixer();
     }catch(e){audioControls.textContent="Afspilleren kunne ikke startes.";showStatus("Afspillerfejl: "+e.message,true);}
-  }).catch(function(e){if(host.isConnected&&renderToken===self._renderToken){audioControls.textContent="Nodebiblioteket kunne ikke indlæses.";showStatus(e.message,true);}});
+  }).catch(function(e){if(host.isConnected&&renderToken===self._renderToken){audioControls.textContent="Nodebiblioteket kunne ikke indlæses.";showStatus(e.message,true);}})
+   .finally(function(){self.playlistMixerSettled(host,renderToken);});
 };
 // Keep the compact view reversible from the same place in the score frame.
 ABCWidget.prototype.drawViewToggle=function(){
@@ -859,6 +867,7 @@ ABCWidget.prototype.drawMinimal=function(tiddler,source,renderToken){
  if(!tiddler||!source){host.appendChild(el('p','huwabc-error','Ingen ABC-kilde fundet.'));return;}
  var body=el('div','huwabc-minimal-content');host.appendChild(body);
  var wait=el('span','huwabc-minimal-loading','Indlæser noder …');body.appendChild(wait);
+ self._playlistMixerPending=true;
  tools.load().then(function(ABC){return (tiddler.fields['abc-font']==='petaluma'?jazzFont.ready(document):Promise.resolve()).then(function(){return ABC;});}).then(function(ABC){
   if(!host.isConnected||renderToken!==self._renderToken)return;
   var current=self.wiki.getTiddler(self.title)||tiddler;
@@ -912,7 +921,13 @@ ABCWidget.prototype.drawMinimal=function(tiddler,source,renderToken){
     }else if(plan.live){self._minimalPlayer.updateConfig(accompaniment.read(current.fields));}
   };
   if(prepared.excerpt){host.setAttribute('data-huwabc-from',prepared.excerpt.start);host.setAttribute('data-huwabc-count',prepared.excerpt.count);}
- }).catch(function(error){if(host.isConnected&&renderToken===self._renderToken){body.textContent='';body.appendChild(el('p','huwabc-error',error.message));}});
+ }).catch(function(error){if(host.isConnected&&renderToken===self._renderToken){body.textContent='';body.appendChild(el('p','huwabc-error',error.message));}})
+  .finally(function(){self.playlistMixerSettled(host,renderToken);});
+};
+ABCWidget.prototype.playlistMixerSettled=function(host,renderToken){
+ if(!host.isConnected||this._renderToken!==renderToken)return;
+ this._playlistMixerPending=false;
+ if(this._onPlaylistMixerReady)this._onPlaylistMixerReady();
 };
 ABCWidget.prototype.refresh=function(changes){
   var attrs=this.computeAttributes(),attributeChanged=Object.keys(attrs).length>0;

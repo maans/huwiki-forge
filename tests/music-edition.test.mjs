@@ -19,13 +19,14 @@ test("Music Edition bundles the importer and all six lessons with ABC in one dep
  assert.equal(manifest.id,"music");
  assert.equal(manifest.coreVersion,"5.4.1");
  assert.equal(manifest.version,"0.1.3-test.1");
- assert.equal(tiddlers.length,29); // 16 originals, 11 shared Forge tiddlers and the two Jingle tiddlers
+ assert.equal(tiddlers.length,30); // 16 originals, 11 shared Forge tiddlers and the two Jingle tiddlers
  const byTitle=new Map(tiddlers.map(t=>[t.title,t]));
   for(const title of ["$:/config/HUWikiPluginLibrary","$:/config/HUWikiCommunity","HUWiki Community","$:/huwiki/forge/page-control"])assert.ok(byTitle.has(title),title+" missing from Edition");
  assert.equal(byTitle.size,tiddlers.length);
  for(const title of [
  "$:/plugins/huwiki/abc",
  "$:/plugins/huwiki/music",
+ "$:/plugins/huwiki/repertoire",
  "$:/plugins/huwiki/musescore-import",
  "$:/plugins/huwiki/lessons-basic",
  "$:/plugins/huwiki/lessons-jazz",
@@ -108,6 +109,7 @@ test("Music Edition can be assembled into one HTML wiki with its importer",async
  for(const title of [
  "$:/plugins/huwiki/abc",
  "$:/plugins/huwiki/music",
+ "$:/plugins/huwiki/repertoire",
  "$:/plugins/huwiki/musescore-import",
  "$:/plugins/huwiki/lessons-balkan",
  "$:/plugins/huwiki/site-publisher"

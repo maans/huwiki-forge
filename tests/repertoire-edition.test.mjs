@@ -529,3 +529,14 @@ test('arranged key sequences preserve modulation and transpose by one interval',
  assert.throws(()=>live.apply(ABC,source,{key:'G + C'}),/forskellige skift/);
  assert.throws(()=>live.apply(ABC,source.replace('[K:Bb]',''),{key:'G + Bb'}),/findes ikke/);
 });
+
+test('playlist sidebar and its reorder widget ship without private defaults',()=>{
+ const sidebar=tiddlers['$:/plugins/huwiki/repertoire/PlaylistSidebar'];
+ const widget=tiddlers['$:/plugins/huwiki/repertoire/playlist-widget.js'];
+ assert.match(sidebar.tags,/\$:\/tags\/SideBar/);
+ assert.match(sidebar.text,/<\$huwiki-repertoire-playlist\/>/);
+ assert.match(widget.text,/pointermove/);
+ assert.match(widget.text,/dropEffect='move'/);
+ assert.match(widget.text,/Alt\+ArrowUp Alt\+ArrowDown/);
+ assert.doesNotMatch(widget.text,/George Work|Julesange|sangteam|george-work|drive\.google\.com|script\.google\.com/);
+});

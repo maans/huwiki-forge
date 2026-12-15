@@ -132,7 +132,7 @@ Book.prototype.render=function(parent,nextSibling){
  this.setlistTitle=this.getAttribute("setlist","")||this.wiki.getTiddlerText(TEMP)||"";
  this.pieceTitle=this.getAttribute("piece","");this.singleRole=this.getAttribute("role","");
  this.activeItem="";this._notationChoice=Object.create(null);
- this._songViews=Object.create(null);
+ this.applyPlaylistSelection();this._songViews=Object.create(null);
  this.practiceEnabled=false;this.practiceMetronome=false;
  this.practiceMuteByItem=Object.create(null);this.practiceOpen=false;
  this._resize=this.updateMode.bind(this);
@@ -161,7 +161,7 @@ Book.prototype.render=function(parent,nextSibling){
   var initialScore=this._score;
   this._win.requestAnimationFrame(function(){
    if(self.host===host&&host.isConnected&&self._score===initialScore&&initialScore.openMiniMixer&&!host.classList.contains('huwrep-book-fullscreen')){
-    initialScore.openMiniMixer(self._toolbar);
+    if(!self.syncPlaylistMixer())initialScore.openMiniMixer(self._toolbar);
    }
   });
  }
@@ -240,6 +240,12 @@ Book.prototype.checkEditorReturn=function(){
  this.host.hidden=false;
  this.draw();
  this.setFullscreen(state.fullscreen);
+};
+Book.prototype.applyPlaylistSelection=function(){
+ if(this.pieceTitle||this.getVariable("currentTiddler")!=="Repertoire – Nodebog")return false;
+ var choice=this.wiki.getTiddlerData("$:/temp/huwiki/repertoire/playlist-item",{}),set=this.wiki.getTiddlerText(TEMP);
+ if(!set||choice.set!==set||model.entries(this.wiki,set).indexOf(choice.item)<0)return false;
+ this.setlistTitle=set;this.activeItem=choice.item;this._youtubeView=false;return true;
 };
 Book.prototype.navigate=function(title){
  this.dispatchEvent({type:"tm-navigate",navigateTo:title,
@@ -548,6 +554,7 @@ Book.prototype.mountScore=function(scoreHost,sourceTitle,agreement,row,audioOnly
    try{var prepared=LiveScore.apply(ABC,abcSource,agreement);if(self._scoreError){self._scoreError.remove();self._scoreError=null;}return prepared.source;}
    catch(error){if(!self._scoreError){self._scoreError=el(doc,"span","huwrep-book-transform-error");self._scoreError.setAttribute("role","alert");row.appendChild(self._scoreError);}self._scoreError.textContent="Spilleaftalen kunne ikke anvendes: "+error.message;return abcSource;}
   };
+  this._score._onPlaylistMixerReady=function(){self.syncPlaylistMixer();};
   this.children=[this._score];this._score.render(scoreHost,null);
   // The book owns reading/fullscreen. Never enter a second fullscreen layer
   // whose Vis/Øv mode would hide the shared player and the book's controls.
@@ -560,7 +567,7 @@ Book.prototype.mountScore=function(scoreHost,sourceTitle,agreement,row,audioOnly
    var sync=function(){
     var moved=self._performance&&self._performance.attach(self._score,scoreHost);
     if(moved){self._practiceScoreHost=moved;if(self._soundObserver){self._soundObserver.disconnect();self._soundObserver.observe(moved,{childList:true,subtree:true});}}
-    self.updateMode();self.syncPracticeVoices();self.applyPractice();
+    self.syncPlaylistMixer();self.updateMode();self.syncPracticeVoices();self.applyPractice();
    };
    this._observer=new win.MutationObserver(sync);this._observer.observe(scoreHost,{childList:true,subtree:true});
    if(audio){this._soundObserver=new win.MutationObserver(sync);this._soundObserver.observe(audio,{childList:true,subtree:true});}
@@ -622,6 +629,7 @@ Book.prototype.draw=function(){
  var reading=model.readingPreferences(wiki,this.setlistTitle);
  this._readingPreferenceText=wiki.getTiddlerText(model.readingPreferenceTitle(this.setlistTitle),'');
  this._entries=all;this._previousPage=null;this._nextPage=null;
+ this._setOrder=model.readSetOrder?model.readSetOrder(wiki,this.setlistTitle):null;this._reorderNavigation=null;
  if(all.indexOf(this.activeItem)<0)this.activeItem=all.length?all[0]:"";
  this._instrumentView=null;
  try{
@@ -723,7 +731,7 @@ Book.prototype.draw=function(){
   return;
  }
  header.appendChild(el(doc,"h2","",shortName(wiki,this.activeItem)));
- header.appendChild(el(doc,"span","huwrep-muted",(index+1)+" / "+all.length+" numre"));
+ var songPosition=el(doc,"span","huwrep-muted",(index+1)+" / "+all.length+" numre");header.appendChild(songPosition);
  if(all.length>1){
   var songNav=el(doc,"nav","huwrep-song-nav");songNav.setAttribute("aria-label","Numre i sættet");
   [-1,1].forEach(function(delta){
@@ -768,8 +776,24 @@ Book.prototype.draw=function(){
    listBox.hidden=true;self.selectItem(id,false);
   },id===self.activeItem?"huwrep-primary":"");
   b.setAttribute("aria-current",id===self.activeItem?"true":"false");
+  b.dataset.item=id;
   list.appendChild(b);
  });
+ this._reorderNavigation=function(items){
+  var buttons=new Map(Array.from(list.children).map(function(button){return [button.dataset.item,button];}));
+  items.forEach(function(id,i){
+   var button=buttons.get(id);if(!button)return;
+   button.textContent=(i+1)+". "+shortName(wiki,id);
+   list.appendChild(button);
+  });
+  songPosition.textContent=(items.indexOf(self.activeItem)+1)+" / "+items.length+" numre";
+  [[-1,"prev","Forrige nummer"],[1,"next","Næste nummer"]].forEach(function(spec){
+   var button=toolbar.querySelector(".huwrep-song-"+spec[1]);if(!button)return;
+   var item=self.adjacentItem(spec[0]),label=spec[2]+(item?" · "+shortName(wiki,item):"");
+   button.disabled=!item;button.title=label;button.setAttribute("aria-label",label);
+  });
+  self.updateNavigation();
+ };
  search.addEventListener("input",function(){
   var q=search.value.trim().toLocaleLowerCase();
   Array.from(list.children).forEach(function(b){b.hidden=!b.textContent.toLocaleLowerCase().includes(q);});
@@ -861,6 +885,7 @@ Book.prototype.draw=function(){
   var scoreHost=el(doc,"div","huwrep-book-score");stage.appendChild(scoreHost);
   this._score=new Score({type:"huwiki-abc",attributes:{tiddler:{type:"string",value:ensemble.fields.title},view:{type:"string",value:"minimal"}}},{wiki:wiki,parentWidget:this,document:doc});
   this.connectReadingPages(this._score);
+  this._score._onPlaylistMixerReady=function(){self.syncPlaylistMixer();};
   this._score._printContext=printContext('piece');this.children=[this._score];this._score.render(scoreHost,null);this._scoreHost=scoreHost;
   this.updateMode();
   return;
@@ -981,6 +1006,7 @@ Book.prototype.draw=function(){
 };
 Book.prototype.refresh=function(changed){
  changed=changed||{};
+ if(changed["$:/temp/huwiki/repertoire/playlist-item"] ){var before=this.activeItem,oldSet=this.setlistTitle;if(this.applyPlaylistSelection()&&(before!==this.activeItem||oldSet!==this.setlistTitle)){this.draw();return true;}}
  if(this._practiceNoteSave&&changed[this._practiceNoteSave.title]){
   var noteSave=this._practiceNoteSave,noteItem=this.wiki.getTiddler(noteSave.title);
   if(noteItem&&JSON.stringify(noteItem.fields)===noteSave.fields){changed=Object.assign({},changed);delete changed[noteSave.title];}
@@ -996,6 +1022,15 @@ Book.prototype.refresh=function(changed){
   if(state.pendingNavigation)return false;
   if(!state.draft||changed[state.draft]||changed[state.source]||changed[state.story])this.queueEditorCheck();
   return false;
+ }
+ var orderChanged=false;
+ if(!this.pieceTitle&&changed[this.setlistTitle]&&this._reorderNavigation&&model.isSetReorder){
+  var order=model.readSetOrder(this.wiki,this.setlistTitle);
+  if(model.isSetReorder(this._setOrder,order)){
+   this._setOrder=order;this._entries=order.items;this._reorderNavigation(order.items);
+   changed=Object.assign({},changed);delete changed[this.setlistTitle];
+   orderChanged=true;
+  }
  }
  var titles=Object.keys(changed||{});
  if(!this.pieceTitle&&changed[model.readingPreferenceTitle(this.setlistTitle)]&&this._readingPreferenceText!==this.wiki.getTiddlerText(model.readingPreferenceTitle(this.setlistTitle),'')){this.draw();return true;}
@@ -1046,6 +1081,57 @@ Book.prototype._onKeyDown=function(event){
  if(event.key==="Escape"&&this.host&&this.host.classList.contains("huwrep-book-fullscreen")){
   this.setFullscreen(false);return;
  }
+};
+var drawBook=Book.prototype.draw;
+Book.prototype.draw=function(){
+ var result=drawBook.call(this);
+ this._canonicalSong=this.wiki.getTiddler(name(this.wiki,this.activeItem));
+ if(this.host)this.host.playlistMixer=this.mountPlaylistMixer.bind(this);
+ this.syncPlaylistMixer();
+ return result;
+};
+Book.prototype.syncPlaylistMixer=function(){
+ if(!this.host||!this.document.querySelectorAll)return false;
+ var self=this;
+ return Array.from(this.document.querySelectorAll('.huwrep-playlist-mixer[data-active="yes"]')).some(function(slot){
+  if(slot.dataset.set!==self.setlistTitle||slot.dataset.item!==self.activeItem)return false;
+  self.mountPlaylistMixer(slot);return true;
+ });
+};
+Book.prototype.mountPlaylistMixer=function(slot){
+ if(this.pieceTitle||slot.dataset.set!==this.setlistTitle||slot.dataset.item!==this.activeItem)return null;
+ var mixer=this._score&&this._score.getMiniMixer&&this._score.getMiniMixer();
+ // A temporary media mixer is destroyed as soon as the score's mixer arrives.
+ // Keep the queued click on the playlist until the final mixer can consume it.
+ if(!mixer&&this._score&&this._score._playlistMixerPending)return null;
+ if(mixer&&this._videoMixer&&mixer!==this._videoMixer){this._videoMixer.destroy();this._videoMixer=null;}
+ if(!mixer){
+  this._videoMixer=this._videoMixer||require("$:/plugins/huwiki/abc/floating-mixer.js").mount({
+   host:this.host,wiki:this.wiki,title:name(this.wiki,this.activeItem),videoOnly:true,initiallyVisible:false
+  });
+  mixer=this._videoMixer;
+ }
+ var state=slot.mixerState;
+ // The same mixer may be outside its slot because the musician detached it.
+ function applyTransportRequests(){
+  if(state.detachRequested){state.detachRequested=false;mixer.detach();}
+  if(state.playRequested){state.playRequested=false;mixer.togglePlayback();}
+  mixer.refreshPlayback();
+ }
+ if(slot.contains(mixer.element)||(slot.mixer===mixer&&mixer.isFloating())){
+  applyTransportRequests();
+  return mixer;
+ }
+ slot.mixer=mixer;
+ mixer.setInlineHost(slot,state.mixerDetached);
+ var role=this._selectedNotation&&this._selectedNotation.role;
+ if(state.mixerTab)mixer.selectTab(state.mixerTab);
+ else if(role==="recording"||role==="youtube")mixer.selectTab(role);
+ else if(this._score)mixer.selectTab("voices");
+ mixer.collapse(!state.expanded);
+ if(!state.detachRequested)mixer.show();
+ applyTransportRequests();
+ return mixer;
 };
 exports.singlePartNotation=singlePartNotation;
 exports["huwiki-repertoire-book"]=Book;
