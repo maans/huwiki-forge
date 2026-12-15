@@ -72,3 +72,37 @@ test('chord-sheet lyrics follow exact authored note anchors across two repeat vi
  assert.equal(stale.followable,false);
  assert.equal(stale.sourceKind,'chord-sheet','stale authored cues cannot displace the ordinary song text');
 });
+
+test('linked note anchors and legacy bar anchors are valid chord-sheet lyric sources',async()=>{
+ const code=await readFile(new URL('src/projector.js',base),'utf8'),P={};
+ runInNewContext(code,{exports:P,require:id=>id.endsWith('projector-sources.js')?
+  {listSources:()=>[]}:{describe:()=>({rows:[]})}});
+ const source='X:1\nK:C\n|: C D :|\nw: Unanchored words';
+ const timeline={ok:true,duration:4000,entries:[1,2].map((occurrence,i)=>({
+  bar:1,occurrence,milliseconds:i*2000,timingEvents:[{startChar:13,milliseconds:i*2000+300}]
+ }))};
+ const slides=[1,2].map(occurrence=>({bar:1,occurrence,sourceChar:13,lines:['Line '+occurrence],
+  lineAnchors:[{line:0,bar:1,occurrence,sourceChar:13}]}));
+ const wiki={getTiddlerText:title=>title==='Sync cues'?JSON.stringify({
+  schema:'projector-note-anchors-v1',sourceAbc:source,slides
+ }):''};
+ const args={title:'Synthetic song',source,timeline,sourceId:'text',wiki};
+ const linked=P.buildDeck({...args,fields:{'repertoire-projector-slides-source':'Sync cues'}});
+ assert.ok(P.timedLyrics(linked));
+ assert.deepEqual(Array.from(linked.slides,s=>s.lineCues[0].startMilliseconds),[300,2300]);
+ assert.equal(P.lineAt(linked.slides[1],2400),0);
+ assert.equal(P.lineAt(linked.slides[0],250),-1);
+ const legacy=P.buildDeck({...args,fields:{'repertoire-projector-slides':JSON.stringify({
+  slides:[1,2].map(occurrence=>({bar:1,occurrence,lines:['Line '+occurrence],
+   lineAnchors:[{line:0,bar:1,occurrence}]}))
+ })}});
+ assert.ok(P.timedLyrics(legacy));
+ assert.deepEqual(Array.from(legacy.slides,s=>s.lineCues[0].startMilliseconds),[0,2000]);
+ const unclocked=P.buildDeck({...args,timeline:null,fields:{'repertoire-projector-slides-source':'Sync cues'}});
+ const stale=P.buildDeck({...args,source:source+' changed',fields:{'repertoire-projector-slides-source':'Sync cues'}});
+ const raw=P.buildDeck({...args,fields:{}});
+ for(const deck of [unclocked,stale,raw]){
+  assert.equal(deck.followable,false);
+  assert.equal(deck.slides.length,0);
+ }
+});
