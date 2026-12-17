@@ -34,3 +34,18 @@ test('both Forge homepage links and the Drive bridge point to the same new Editi
  assert.match(html,/"title":"\$:\/language","text":"\$:\/languages\/fr-FR"/);
  assert.doesNotMatch(html,/1r6FPgXM1dEgSZr0imSWVgl6Bb1ec-NEB|Démo privée/);
 });
+
+test('the localized new-tune button uses one global procedure and an ordinary ABC title',async()=>{
+ const choices=await loadChoices(base,fetchLocal);
+ const {tiddlers}=await composeWiki({choices,editionId:'abcmusicstudio'},fetchLocal);
+ const root='$:/plugins/maans/abc-music-studio';
+ const content=JSON.parse(tiddlers.find(t=>t.title===root).text).tiddlers;
+ for(const [lang,label] of [['fr','Nouvelle mélodie'],['en','New tune'],['da','Ny melodi']]){
+  const welcome=content[root+'/Welcome/'+lang].text;
+  assert.ok(welcome.includes('<<new-tune "'+label+'">>'));
+  assert.doesNotMatch(welcome,/\\procedure|\$action-createtiddler/);
+ }
+ const procedure=content[root+'/macros'].text.split('\\procedure new-tune(label)')[1];
+ assert.match(procedure,/\$basetitle=<<label>>[^>]*type="text\/vnd\.abc"/);
+ assert.doesNotMatch(procedure,/\$template=|\$overwrite=/);
+});
