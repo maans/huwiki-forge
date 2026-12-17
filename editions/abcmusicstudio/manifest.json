@@ -4,7 +4,6 @@
   "name": "Forge · AbcMusicStudio",
   "version": "0.2.3",
   "coreVersion": "5.4.1",
-  "defaultLanguage": "fr-FR",
   "tiddlers": [
     "tiddlers/seed.json",
     "../shared/libraries.json"
@@ -12,6 +11,6 @@
   "plugins": [
     "../../languages/fr-FR/plugin.json",
     "../../languages/da-DK/plugin.json",
-    "tiddlers/plugin.json?v=0.2.9"
+    "tiddlers/plugin.json?v=0.2.10"
   ]
 }

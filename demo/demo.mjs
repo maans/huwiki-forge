@@ -3,8 +3,8 @@
  * The generated TiddlyWiki remains editable and can be saved with its native saver.
  */
 import {assembleHtml,loadOfficialCore} from '../assembler/assemble.mjs';
-import {loadChoices,composeWiki,resolveEditionId} from '../assembler/compose.mjs?v=repertoire-016';
-import {initialDemoLanguage,createDemoBanner} from './i18n.mjs?v=20261202';
+import {loadChoices,composeWiki,resolveEditionId} from '../assembler/compose.mjs?v=repertoire-016-abcms-backing';
+import {initialDemoLanguage,createDemoBanner} from './i18n.mjs?v=20261217-abcms';
 
 const params=new URL(location.href).searchParams;
 const $=id=>document.getElementById(id);
@@ -72,7 +72,7 @@ async function start(){
  banner.setEdition(edition);
  const [core,assembled]=await Promise.all([
   loadOfficialCore(location.href),
-  composeWiki({choices,editionId,language:banner.language==='da'?'da-DK':'en-GB'},fetchFreshEditionManifest)
+  composeWiki({choices,editionId,language:({da:'da-DK',en:'en-GB',fr:'fr-FR'})[banner.language]},fetchFreshEditionManifest)
  ]);
  if(assembled.manifest.id!==editionId)throw Error('Unexpected Edition build');
  const html=assembleHtml(core.html,assembled.tiddlers);

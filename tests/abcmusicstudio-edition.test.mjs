@@ -11,11 +11,13 @@ const fetchLocal=async url=>{
  return {ok:true,status:200,json:async()=>JSON.parse(data),text:async()=>data};
 };
 
-test('AbcMusicStudio is a standalone Forge Edition with French default and no extra music packages',async()=>{
+test('AbcMusicStudio is a standalone Forge Edition with Forge-selected startup language and no extra music packages',async()=>{
  const choices=await loadChoices(base,fetchLocal);
  const {tiddlers}=await composeWiki({choices,editionId:'abcmusicstudio',language:'da-DK'},fetchLocal);
  const byTitle=new Map(tiddlers.map(t=>[t.title,t]));
- assert.equal(byTitle.get('$:/language').text,'$:/languages/fr-FR');
+ assert.equal(byTitle.get('$:/language').text,'$:/languages/da-DK');
+ const french=await composeWiki({choices,editionId:'abcmusicstudio',language:'fr-FR'},fetchLocal);
+ assert.equal(french.tiddlers.find(t=>t.title==='$:/language').text,'$:/languages/fr-FR');
  assert.equal(byTitle.get('$:/languages/fr-FR').version,'5.4.1');
  assert.equal(byTitle.get('$:/languages/da-DK').version,'5.4.1');
  assert.equal(byTitle.get('$:/DefaultTiddlers').text,'[[Tune book]]');
@@ -31,7 +33,7 @@ test('both Forge homepage links and the Drive bridge point to the same new Editi
   assert.equal(new URL(card[key]).searchParams.get('edition'),'abcmusicstudio');
  const {name,html}=await buildDriveWiki({editionId:'abcmusicstudio',language:'en-GB'},{baseUrl:base,fetcher:fetchLocal});
  assert.equal(name,'Forge · AbcMusicStudio');
- assert.match(html,/"title":"\$:\/language","text":"\$:\/languages\/fr-FR"/);
+ assert.match(html,/"title":"\$:\/language","text":"\$:\/languages\/en-GB"/);
  assert.doesNotMatch(html,/1r6FPgXM1dEgSZr0imSWVgl6Bb1ec-NEB|Démo privée/);
 });
 
@@ -157,4 +159,14 @@ test('notation-only macro is local, with an optional heading and the licensed ab
  module['abcms-insert-score']({paramObject:{mode:'notation',button:'no'}},op);
  assert.equal(op.replacement,'<<abc-notation "Prøvepolka">>');
  for(const lang of ['fr','en','da'])assert.ok(content[root+'/Guide/'+lang].text.includes('heading:"no"'));
+});
+
+test('the Studio player hands the displayed tune to the beta Backing Machine',async()=>{
+ const choices=await loadChoices(base,fetchLocal);
+ const {tiddlers}=await composeWiki({choices,editionId:'abcmusicstudio'},fetchLocal);
+ const root='$:/plugins/maans/abc-music-studio';
+ const content=JSON.parse(tiddlers.find(t=>t.title===root).text).tiddlers;
+ assert.match(content[root+'/score.js'].text,/input=\{abc:shownAbc,backing:true\}/);
+ assert.doesNotMatch(content[root+'/score.js'].text,/link\.href=.*backing-machine/);
+ for(const lang of ['en','da','fr'])assert.doesNotMatch(content[root+'/Welcome/'+lang].text,/Paste ABC|Coller une partition ABC/);
 });

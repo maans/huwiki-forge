@@ -41,6 +41,21 @@ test('demo startup chooses an explicit supported language before the browser pre
  assert.equal(initialDemoLanguage(href,{language:'fr-FR'}),'en');
 });
 
+test('AbcMusicStudio follows normal Forge defaults but preserves an explicit French link',async()=>{
+ const href='https://forge.test/demo/?edition=abcmusicstudio';
+ assert.equal(initialDemoLanguage(href,{languages:['fr-FR']}),'en');
+ assert.equal(initialDemoLanguage(href,{languages:['da-DK']}),'da');
+ assert.equal(initialDemoLanguage(href+'&lang=en',{languages:['da-DK']}),'en');
+ assert.equal(initialDemoLanguage(href+'&lang=fr',{languages:['da-DK']}),'fr');
+ const ui=page(href+'&lang=da'),banner=createDemoBanner({...ui,language:'da'}),wiki=nativeWiki();
+ banner.setEdition({id:'abcmusicstudio',name:'AbcMusicStudio'});banner.attachWiki(wiki);
+ wiki.addTiddler({title:'$:/language',text:'$:/languages/fr-FR'});await nextChange();
+ assert.equal(ui.document.documentElement.lang,'fr');
+ assert.equal(new URL(ui.location.href).searchParams.get('lang'),'fr');
+ assert.equal(new URL(ui.elements.customize.href).searchParams.get('lang'),'en');
+ banner.detachWiki();
+});
+
 test('demo banner localizes building, ready and error states together with the edition and destination',async()=>{
  const ui=page(),banner=createDemoBanner({...ui,language:'da'}),wiki=nativeWiki();
  banner.setEdition(edition);banner.attachWiki(wiki);
