@@ -255,8 +255,8 @@
         "labelEn": "AbcMusicStudio",
         "headingDa": "Øv melodier med AbcMusicStudio",
         "headingEn": "Practise tunes with AbcMusicStudio",
-        "descriptionDa": "Redigér ABC i din egen wiki, og prøv noder og afspilning i Jean-Yves Mengants indlejrede øveafspiller. Demoen åbner på fransk.",
-        "descriptionEn": "Edit ABC in your own wiki and try scores and playback with Jean-Yves Mengant’s embedded practice player. The demo opens in French.",
+        "descriptionDa": "Redigér ABC i din egen wiki, og prøv noder og afspilning i Jean-Yves Mengants indlejrede øveafspiller. Vælg engelsk, dansk eller fransk i wikien.",
+        "descriptionEn": "Edit ABC in your own wiki and try scores and playback with Jean-Yves Mengant’s embedded practice player. Switch between English, Danish and French in the wiki.",
         "order": "02.1"
       }
     },
