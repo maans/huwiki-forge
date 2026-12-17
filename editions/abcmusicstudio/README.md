@@ -13,7 +13,11 @@ opens the displayed tune in a new tab without copying and pasting. **Copy ABC**
 remains available separately.
 
 Open from the Forge catalogue, build a local HTML copy in Forge Assembler, or
-choose **Save to Drive** on the Forge homepage for your own Drive copy. Do not
+choose **Create on Drive** on the Forge homepage for your own Drive copy.
+This uses the TiddlyDock web app with Google sign-in and the appropriate Drive
+permissions, without requiring a Marketplace install. Use its **Open** document
+to reopen the same file. Marketplace installation adds **Open with → TiddlyDock**
+in Drive. Do not
 store personal accounts, links to private demos, or user content in this Edition.
 
 ## Local, notation-only scores

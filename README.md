@@ -14,6 +14,8 @@
 
 You do **not** need a GitHub or Google account to try Forge. Forge does **not** automatically store or synchronize your wiki online. Keep backups of your HTML file. Some downloads, AI connections and publishing features need an internet connection or another service.
 
+To start with a Drive copy instead, choose **Create on Drive** on a Forge Edition card. It opens the TiddlyDock web app without a Marketplace installation. Sign in to Google and choose a folder you can write to. Use the companion **Open** document to reopen the wiki. Install TiddlyDock from Marketplace only if you want **Open with → TiddlyDock** in Drive.
+
 ## What can I try?
 
 All Editions are **test versions**; a working automated test does not mean every feature has been tested on Mac, Windows, iPad and all browsers.
@@ -59,7 +61,9 @@ The new Forge code does **not** yet have a repository-wide license decision. Ind
 2. Vælg **Tilpas og hent**, hvis du vil bestemme, hvilke værktøjer og eksempler der følger med. Klik **Byg og hent din wiki**.
 3. Åbn HTML-filen, redigér i TiddlyWiki, og brug **Gem**. Behold en sikkerhedskopi.
 
-Du behøver ingen konto. Forge gemmer eller synkroniserer **ikke** automatisk din wiki på nettet. Alle Editions er testudgaver med forskellige begrænsninger.
+Du behøver ingen konto for at prøve Forge eller hente en lokal HTML-fil. Forge synkroniserer **ikke** din lokale wiki med Drev. Alle Editions er testudgaver med forskellige begrænsninger.
+
+Vil du i stedet begynde med en kopi på Drev, så vælg **Opret på Drev** på kortet for din Edition. Det åbner TiddlyDocks webapp uden installation fra Marketplace. Log ind med Google, og vælg en mappe, du må skrive til. Brug det tilhørende **Åbn**-dokument til at genåbne wikien. Installation fra Marketplace tilføjer **Åbn med → TiddlyDock** i Drev.
 
 Se [dokumentationsoversigten](docs/README.md), [vejledningen til Assembler](assembler/README.md), [AI-forbindelser](docs/ai-connections.md) og [ForgeShare til Mac, Windows og Linux](downloads/forgeshare/README.md).
 
