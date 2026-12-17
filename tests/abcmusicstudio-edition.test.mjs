@@ -116,3 +116,21 @@ test('editor operation preserves surrounding text, quotes titles and inserts bot
  assert.ok(multi.replacement.startsWith('\n\n'));
  for(const lang of ['fr','en','da'])assert.ok(content[root+'/Guide/'+lang].text.includes('AbcMusicStudio · Editor practice'));
 });
+
+test('score resolves a unique displayed tune name, including French smart apostrophes',async()=>{
+ const choices=await loadChoices(base,fetchLocal);
+ const {tiddlers}=await composeWiki({choices,editionId:'abcmusicstudio'},fetchLocal);
+ const root='$:/plugins/maans/abc-music-studio';
+ const content=JSON.parse(tiddlers.find(t=>t.title===root).text).tiddlers;
+ const module={};
+ (await import('node:vm')).runInNewContext(content[root+'/resolve-tune.js'].text,{exports:module});
+ const records=new Map(tiddlers.map(t=>[t.title,t]));
+ const wiki={getTiddler:title=>records.has(title)?{fields:records.get(title)}:undefined,
+  filterTiddlers:()=>[...records.values()].filter(t=>t.type==='text/vnd.abc').map(t=>t.title)};
+ for(const name of ["Prøvepolka","Polka d'essai","Polka d’essai","Practice polka"])
+  assert.equal(module.resolve(wiki,name).title,'Prøvepolka');
+ assert.equal(module.resolve(wiki,'No match').reason,'missing');
+ records.set('Another tune',{title:'Another tune',type:'text/vnd.abc','caption-fr':"Polka d’essai"});
+ assert.equal(module.resolve(wiki,"Polka d'essai").reason,'ambiguous');
+ assert.equal(module.resolve(wiki,'Prøvepolka').title,'Prøvepolka');
+});
