@@ -22,7 +22,8 @@ try {
  async function checkCardPresentation(page){
   const home=page.locator('.forge-home'),cards=home.locator('.forge-card');
   assert.doesNotMatch(await home.innerText(),/\bbeta\b|testudgave|test release|test editions|known limitations|kendte begrænsninger/i);
-  assert.equal(await cards.count(),await cards.locator('.forge-card-icon[aria-hidden="true"] svg path[d]').count());
+  const withIcon=cards.filter({has:page.locator('.forge-card-icon[aria-hidden="true"] svg path[d]')});
+  assert.equal(await withIcon.count(),await cards.count(),'Each card has a decorative vector icon');
  }
  for(const [locale,expected]of [['da-DK','da-DK'],['da','da-DK'],['en-US','en-GB'],['de-DE','en-GB']]){const languageContext=await browser.newContext({locale});const probe=await languageContext.newPage();await probe.goto(base);await probe.locator('.forge-home').waitFor();assert.equal(await probe.evaluate(()=>$tw.wiki.getTiddlerText('$:/language')),'$:/languages/'+expected);assert.equal(await probe.evaluate(()=>$tw.wiki.getTiddlerText('$:/language/SideBar/Open/Caption')),expected==='da-DK'?'Åbne':'Open');assert.equal(await probe.evaluate(()=>$tw.wiki.getTiddlerText('$:/language/Buttons/ControlPanel/Caption')),expected==='da-DK'?'Kontrolpanel':'control panel');await languageContext.close();}
  console.log('PASS browser-language startup before the native language switcher starts, Danish variants and English fallback');

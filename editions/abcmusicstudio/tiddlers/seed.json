@@ -1,0 +1,53 @@
+[
+  {
+    "title": "$:/SiteTitle",
+    "text": "Forge · AbcMusicStudio"
+  },
+  {
+    "title": "$:/SiteSubtitle",
+    "text": "<<studio-ui \"Démo indépendante · intégration bêta\" \"Independent demo · beta integration\" \"Uafhængig demo · betaintegration\">>"
+  },
+  {
+    "title": "$:/DefaultTiddlers",
+    "text": "[[Tune book]]"
+  },
+  {
+    "title": "$:/language",
+    "text": "$:/languages/fr-FR"
+  },
+  {
+    "title": "Tune book",
+    "text": "<$transclude $tiddler={{{ [<studio-language>addprefix[$:/plugins/maans/abc-music-studio/Welcome/]] }}} $mode=\"block\"/>",
+    "caption-fr": "Carnet de mélodies",
+    "caption-da": "Melodibog",
+    "caption-en": "Tune book"
+  },
+  {
+    "title": "Prøvepolka",
+    "tags": "Melodi Øvestykke",
+    "type": "text/vnd.abc",
+    "text": "X:1\nT:Polka d'essai\nM:2/4\nL:1/8\nK:D\n\"D\"DE FG|\"G\"AF ED|\"A7\"EF GA|\"D\"d2 d2|]",
+    "caption-fr": "Polka d'essai",
+    "caption-en": "Practice polka",
+    "caption-da": "Prøvepolka",
+    "abc-demo-title-original": "Polka d'essai"
+  },
+  {
+    "title": "Øvevals",
+    "tags": "Melodi Øvestykke",
+    "type": "text/vnd.abc",
+    "text": "X:1\nT:Valse d'essai\nM:3/4\nL:1/4\nK:G\n\"G\"G B d|\"C\"e d c|\"D7\"A F D|\"G\"G3|]",
+    "caption-fr": "Valse d'essai",
+    "caption-en": "Practice waltz",
+    "caption-da": "Øvevals",
+    "abc-demo-title-original": "Valse d'essai"
+  },
+  {
+    "title": "$:/palette",
+    "text": "$:/palettes/ForgeStudio"
+  },
+  {
+    "title": "$:/config/PageControlButtons/Visibility/$:/core/ui/Buttons/language",
+    "text": "show"
+  }
+]

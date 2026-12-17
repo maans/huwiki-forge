@@ -211,7 +211,11 @@ export async function composeWiki({choices,editionId='',packageTitles=[],exclude
  if(!editionId){mergeTiddlers(tiddlers,[starter]);set('$:/DefaultTiddlers','[[Min wiki / My wiki]]');set('$:/SiteSubtitle','TiddlyWiki · TiddlyWiki Forge');}
  if(theme){const p=choices.packages.find(p=>p.title===theme);if(!p||p['plugin-type']!=='theme')throw Error('Invalid theme');set('$:/theme',theme);}
  if(name.trim())set('$:/SiteTitle',name.trim());else if(!editionId)set('$:/SiteTitle',language==='da-DK'?'Min wiki':'My wiki');
- set('$:/language','$:/languages/'+language);
+ // An Edition may start in its own language independently of the Forge UI.
+ const initialLanguage=manifest.defaultLanguage||language;
+ if(initialLanguage!=='en-GB'&&!tiddlers.some(t=>t.title==='$:/languages/'+initialLanguage&&t['plugin-type']==='language'))
+  throw Error('Edition default language is not bundled: '+initialLanguage);
+ set('$:/language','$:/languages/'+initialLanguage);
  const active=tiddlers.find(t=>t.title==='$:/theme')?.text;
  checkShadowConflicts(tiddlers,active);
  return {manifest,tiddlers,added,materials:chosenContent};
