@@ -134,3 +134,27 @@ test('score resolves a unique displayed tune name, including French smart apostr
  assert.equal(module.resolve(wiki,"Polka d'essai").reason,'ambiguous');
  assert.equal(module.resolve(wiki,'Prøvepolka').title,'Prøvepolka');
 });
+
+test('notation-only macro is local, with an optional heading and the licensed abc2svg renderer',async()=>{
+ const choices=await loadChoices(base,fetchLocal);
+ const {tiddlers}=await composeWiki({choices,editionId:'abcmusicstudio'},fetchLocal);
+ const root='$:/plugins/maans/abc-music-studio';
+ const content=JSON.parse(tiddlers.find(t=>t.title===root).text).tiddlers;
+ assert.ok(content[root+'/macros'].text.includes('abc-notation(title,heading:"yes"'));
+ const widget=content[root+'/notation.js'].text;
+ assert.match(widget,/this\.getAttribute\("heading","yes"\)==="no"/);
+ assert.match(widget,/setAttribute\("sandbox","allow-scripts"\)/);
+ assert.match(widget,/default-src.*none.*script-src/);
+ assert.doesNotMatch(widget,/abcmusicstudio\.org|allow-same-origin/);
+ const hash=(await import('node:crypto')).createHash;
+ assert.equal(hash('sha256').update(Buffer.from(content[root+'/vendor/notation-data'].text,'base64')).digest('hex'),
+  'f2be35c13279fef44cf199fa79e16b5f3a6160a8b48b14163cb8d2af74bef5c6');
+ assert.equal(hash('sha256').update(await readFile(new URL('../editions/abcmusicstudio/vendor/abc2svg-1.22.1-source.tar.gz',import.meta.url))).digest('hex'),
+  'e16fd326576e1ab913239bbc6b464f6f9c5ed4f0d2c5de8dd58f094ee94121cb');
+ const module={};
+ (await import('node:vm')).runInNewContext(content[root+'/editor/insert-score.js'].text,{exports:module});
+ const op={selection:'Prøvepolka',selStart:0,selEnd:10};
+ module['abcms-insert-score']({paramObject:{mode:'notation',button:'no'}},op);
+ assert.equal(op.replacement,'<<abc-notation "Prøvepolka">>');
+ for(const lang of ['fr','en','da'])assert.ok(content[root+'/Guide/'+lang].text.includes('heading:"no"'));
+});
