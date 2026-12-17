@@ -46,6 +46,36 @@ test('the localized new-tune button uses one global procedure and an ordinary AB
   assert.doesNotMatch(welcome,/\\procedure|\$action-createtiddler/);
  }
  const procedure=content[root+'/macros'].text.split('\\procedure new-tune(label)')[1];
- assert.match(procedure,/\$basetitle=<<label>>[^>]*type="text\/vnd\.abc"/);
+ assert.match(procedure,/\$basetitle=<<label>>[^\n]*type="text\/vnd\.abc"/);
  assert.doesNotMatch(procedure,/\$template=|\$overwrite=/);
+});
+
+test('plugin help is discoverable in all languages and includes a portable live score example',async()=>{
+ const choices=await loadChoices(base,fetchLocal);
+ const {tiddlers}=await composeWiki({choices,editionId:'abcmusicstudio'},fetchLocal);
+ const root='$:/plugins/maans/abc-music-studio';
+ const plugin=tiddlers.find(t=>t.title===root);
+ assert.ok(plugin.list.split(' ').includes('readme'));
+ const ts=JSON.parse(plugin.text).tiddlers;
+ assert.equal(ts['AbcMusicStudio · Example tune'].type,'text/vnd.abc');
+ assert.match(ts['AbcMusicStudio · Example note'].text,/<<abc-score "AbcMusicStudio · Example tune" "mandolin">>/);
+ for(const lang of ['fr','en','da']){
+  const help=ts[root+'/Guide/'+lang].text;
+  assert.ok(ts[root+'/Welcome/'+lang].text.includes('|AbcMusicStudio Help]]'));
+  assert.ok(help.includes('<<abc-score "AbcMusicStudio · Example tune">>'));
+  assert.ok(help.includes('<<abc-list>>'));
+  assert.ok(help.includes('AbcMusicStudio · Example note'));
+ }
+});
+
+test('all supported tune tags are accepted by the list and the tune view',async()=>{
+ const choices=await loadChoices(base,fetchLocal);
+ const {tiddlers}=await composeWiki({choices,editionId:'abcmusicstudio'},fetchLocal);
+ const root='$:/plugins/maans/abc-music-studio';
+ const content=JSON.parse(tiddlers.find(t=>t.title===root).text).tiddlers;
+ for(const tag of ['Melodi','Tune','Mélodie']){
+  assert.ok(content[root+'/macros'].text.includes('tag['+tag+']'));
+  assert.ok(content[root+'/templates/Tune'].text.includes('tag['+tag+']'));
+ }
+ assert.ok(content[root+'/macros'].text.includes('tags=<<studio-tune-tag>>'));
 });
