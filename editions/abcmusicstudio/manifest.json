@@ -12,6 +12,6 @@
   "plugins": [
     "../../languages/fr-FR/plugin.json",
     "../../languages/da-DK/plugin.json",
-    "tiddlers/plugin.json?v=0.2.6"
+    "tiddlers/plugin.json?v=0.2.7"
   ]
 }

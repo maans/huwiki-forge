@@ -49,5 +49,13 @@
   {
     "title": "$:/config/PageControlButtons/Visibility/$:/core/ui/Buttons/language",
     "text": "show"
+  },
+  {
+    "title": "AbcMusicStudio · Editor practice",
+    "type": "text/vnd.tiddlywiki",
+    "text": "<<studio-ui \"Passez en mode édition. Sélectionnez exactement la ligne ci-dessous, puis cliquez sur la note de musique dans la barre d’édition.\" \"Switch to edit mode. Select the whole line below, then click the music note in the editor toolbar.\" \"Gå i redigering. Markér hele linjen nedenfor, og klik så på musiknoden i tekstværktøjerne.\">>\n\nAbcMusicStudio · Example tune\n\n<<studio-ui \"Enregistrez le tiddler pour voir le résultat ; enregistrez ensuite le wiki pour conserver votre copie.\" \"Save the tiddler to see the result, then save the wiki to keep your copy.\" \"Gem tiddleren for at se resultatet, og gem derefter wikien for at beholde din kopi.\">>",
+    "caption-fr": "Essayer dans l’éditeur",
+    "caption-en": "Try it in the editor",
+    "caption-da": "Prøv det i editoren"
   }
 ]

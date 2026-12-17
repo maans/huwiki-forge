@@ -93,3 +93,26 @@ test('inline display is an explicit choice documented in every language',async()
   assert.ok(guide.includes('AbcMusicStudio · Example note'));
  }
 });
+
+test('editor operation preserves surrounding text, quotes titles and inserts both score modes',async()=>{
+ const choices=await loadChoices(base,fetchLocal);
+ const {tiddlers}=await composeWiki({choices,editionId:'abcmusicstudio'},fetchLocal);
+ const root='$:/plugins/maans/abc-music-studio';
+ const content=JSON.parse(tiddlers.find(t=>t.title===root).text).tiddlers;
+ const module={};
+ (await import('node:vm')).runInNewContext(content[root+'/editor/insert-score.js'].text,{exports:module});
+ const insert=(selection,button)=>{
+  const op={selection,selStart:10,selEnd:10+selection.length};
+  module['abcms-insert-score']({paramObject:{button,placeholder:'Tune title'}},op);
+  return op;
+ };
+ const normal=insert(' Prøvepolka ','yes');
+ assert.equal(normal.replacement,'<<abc-score "Prøvepolka">>');
+ assert.equal(normal.cutStart,11);assert.equal(normal.cutEnd,21);
+ assert.equal(insert('Polka "B"','no').replacement,`<<abc-score 'Polka "B"' button:"no">>`);
+ const blank=insert('','no');assert.equal(blank.replacement,'<<abc-score "Tune title" button:"no">>');
+ assert.equal(blank.replacement.slice(blank.newSelStart-blank.cutStart,blank.newSelEnd-blank.cutStart),'Tune title');
+ const multi=insert('A\nB','no');assert.equal(multi.cutStart,13);assert.equal(multi.cutEnd,13);
+ assert.ok(multi.replacement.startsWith('\n\n'));
+ for(const lang of ['fr','en','da'])assert.ok(content[root+'/Guide/'+lang].text.includes('AbcMusicStudio · Editor practice'));
+});
