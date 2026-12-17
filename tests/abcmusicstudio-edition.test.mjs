@@ -58,7 +58,7 @@ test('plugin help is discoverable in all languages and includes a portable live 
  assert.ok(plugin.list.split(' ').includes('readme'));
  const ts=JSON.parse(plugin.text).tiddlers;
  assert.equal(ts['AbcMusicStudio · Example tune'].type,'text/vnd.abc');
- assert.match(ts['AbcMusicStudio · Example note'].text,/<<abc-score "AbcMusicStudio · Example tune" "mandolin" display:"inline">>/);
+ assert.match(ts['AbcMusicStudio · Example note'].text,/<<abc-score "AbcMusicStudio · Example tune" "mandolin" button:"no">>/);
  for(const lang of ['fr','en','da']){
   const help=ts[root+'/Guide/'+lang].text;
   assert.ok(ts[root+'/Welcome/'+lang].text.includes('|AbcMusicStudio Help]]'));
@@ -85,11 +85,11 @@ test('inline display is an explicit choice documented in every language',async()
  const {tiddlers}=await composeWiki({choices,editionId:'abcmusicstudio'},fetchLocal);
  const root='$:/plugins/maans/abc-music-studio';
  const content=JSON.parse(tiddlers.find(t=>t.title===root).text).tiddlers;
- assert.ok(content[root+'/macros'].text.includes('tune:"0",display:"fold"'));
+ assert.ok(content[root+'/macros'].text.includes('tune:"0",button:"yes"'));
  assert.ok(content[root+'/score.js'].text.includes('if(inline && $tw.browser && w)activate();'));
  for(const lang of ['fr','en','da']){
   const guide=content[root+'/Guide/'+lang].text;
-  assert.ok(guide.includes('display:"inline"'));
+  assert.ok(guide.includes('button:"no"'));
   assert.ok(guide.includes('AbcMusicStudio · Example note'));
  }
 });
