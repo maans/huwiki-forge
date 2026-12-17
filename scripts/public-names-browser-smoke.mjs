@@ -15,17 +15,22 @@ try{
  for(const edition of choices.editions)for(const language of ['da-DK','en-GB']){
   console.log('Checking',edition.id,language);
   const result=await composeWiki({choices,editionId:edition.id,language},fetcher);
+  const expectedLanguage=result.manifest.defaultLanguage||language;
+  const [openCaption,controlCaption]={
+   'da-DK':['Åbne','Kontrolpanel'],'en-GB':['Open','control panel'],'fr-FR':['Ouverts','panneau de contrôle']
+  }[expectedLanguage];
   const file=path.join(dir,edition.id+'-'+language+'.html');await writeFile(file,assembleHtml(core,result.tiddlers));
   const context=await browser.newContext({locale:language==='da-DK'?'en-US':'da-DK'});await context.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());
   const page=await context.newPage();page.setDefaultTimeout(20000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(pathToFileURL(file).href);await page.locator('.tc-tiddler-frame').first().waitFor();
-  assert.equal(await page.evaluate(()=>$tw.wiki.getTiddlerText('$:/language/SideBar/Open/Caption')),language==='da-DK'?'Åbne':'Open',edition.id+' native language');
-  assert.equal(await page.evaluate(()=>$tw.wiki.getTiddlerText('$:/language/Buttons/ControlPanel/Caption')),language==='da-DK'?'Kontrolpanel':'control panel');
+  assert.equal(await page.evaluate(()=>$tw.wiki.getTiddlerText('$:/language')),'$:/languages/'+expectedLanguage);
+  assert.equal(await page.evaluate(()=>$tw.wiki.getTiddlerText('$:/language/SideBar/Open/Caption')),openCaption,edition.id+' native language');
+  assert.equal(await page.evaluate(()=>$tw.wiki.getTiddlerText('$:/language/Buttons/ControlPanel/Caption')),controlCaption);
   assert.doesNotMatch(await page.evaluate(()=>$tw.wiki.getTiddlerText('$:/SiteTitle')),/^HUWiki\b/i);
   if(edition.id==='forge')assert.equal(await page.evaluate(()=>$tw.wiki.getTiddlerText('$:/SiteTitle')),'TiddlyWiki Forge');
   await page.evaluate(()=>$tw.wiki.addTiddler({title:'$:/state/sidebar',text:'yes'}));
-  assert.equal((await page.locator('.tc-sidebar-header [data-tab-title="$:/core/ui/SideBar/Open"]').innerText()).trim(),language==='da-DK'?'Åbne':'Open');
-  await page.getByRole('button',{name:language==='da-DK'?'Kontrolpanel':'control panel',exact:true}).first().waitFor();
+  assert.equal((await page.locator('.tc-sidebar-header [data-tab-title="$:/core/ui/SideBar/Open"]').innerText()).trim(),openCaption);
+  await page.getByRole('button',{name:controlCaption,exact:true}).first().waitFor();
   assert.equal(await page.locator('.huw-forge-home').getAttribute('aria-label'),'TiddlyWiki Forge');
   const selected=await page.evaluate(()=>$tw.wiki.getTiddlerList('$:/StoryList'));
   for(const title of selected.filter(t=>t.startsWith('HUWiki '))){const heading=await page.locator('[data-tiddler-title='+JSON.stringify(title)+'] .tc-titlebar').innerText();assert.doesNotMatch(heading,/HUWiki/i,edition.id+' visible title '+title);assert.ok(await page.evaluate(t=>!!$tw.wiki.getTiddler(t),title));}
