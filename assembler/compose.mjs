@@ -140,8 +140,8 @@ Use the plus button to add a tiddler. Use TiddlyWiki’s Save button to save you
 Find plugins and their guides in the [[Control Panel|$:/ControlPanel]]. F takes you back to Forge. Plugin Library is available in the Control Panel.
 </$list>`};
 export async function composeWiki({choices,editionId='',packageTitles=[],excludedPackageTitles=[],contentIds=[],excludedContentIds=[],theme='',name='',language='en-GB'},fetcher=fetch){
- if(!['en-GB','da-DK'].includes(language))throw Error('Unsupported language');
  editionId=resolveEditionId(choices,editionId);
+ if(!['en-GB','da-DK'].includes(language)&&!(editionId==='abcmusicstudio'&&language==='fr-FR'))throw Error('Unsupported language');
  const chosenContent=contentIds.map(id=>{const c=choices.content.find(m=>m.id===id);if(!c)throw Error('Unknown material: '+id);return c;});
  let manifest={id:'custom',plugins:[]},tiddlers=[];
  if(editionId){
