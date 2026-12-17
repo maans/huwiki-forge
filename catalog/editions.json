@@ -244,6 +244,23 @@
       }
     },
     {
+      "id": "abcmusicstudio",
+      "name": "Forge · AbcMusicStudio",
+      "version": "0.2.3",
+      "status": "test",
+      "manifest": "../editions/abcmusicstudio/manifest.json",
+      "description": "Independent TiddlyWiki beta demo with the AbcMusicStudio score and practice player. French, English and Danish.",
+      "home": {
+        "labelDa": "AbcMusicStudio",
+        "labelEn": "AbcMusicStudio",
+        "headingDa": "Øv melodier med AbcMusicStudio",
+        "headingEn": "Practise tunes with AbcMusicStudio",
+        "descriptionDa": "Redigér ABC i din egen wiki, og prøv noder og afspilning i Jean-Yves Mengants indlejrede øveafspiller. Demoen åbner på fransk.",
+        "descriptionEn": "Edit ABC in your own wiki and try scores and playback with Jean-Yves Mengant’s embedded practice player. The demo opens in French.",
+        "order": "02.1"
+      }
+    },
+    {
       "id": "repertoire",
       "name": "Repertoire Edition",
       "description": "Start an orchestra wiki with a customizable front page, score import and set lists.",
