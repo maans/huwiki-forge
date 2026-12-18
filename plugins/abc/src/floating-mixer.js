@@ -100,8 +100,9 @@ module-type: library
     // Persist layout by the complete source ID, independently of its caption.
     var storeKey='huwabc-mini-mixer-layout-v3-'+musicTitle;
     function safeState() { try { return JSON.parse(win.sessionStorage.getItem(storeKey) || 'null'); } catch (_) { return null; } }
-    function saveState() { try { win.sessionStorage.setItem(storeKey, JSON.stringify({floating:floating,x:x,y:y,collapsed:collapsed})); } catch (_) {} }
+    function saveState() { try { win.sessionStorage.setItem(storeKey, JSON.stringify({floating:floating,x:x,y:y,collapsed:collapsed,height:manualHeight})); } catch (_) {} }
     var initial = safeState() || positions.get(doc) || {};
+    var manualHeight=Number.isFinite(initial.height)?initial.height:null,resizeDrag=null;
     // Opening a new score prefers the visible sidebar, even if a different
     // tiddler was detached earlier. Retain its last floating coordinates,
     // but do not remember the detached state across tiddler openings.
@@ -215,6 +216,58 @@ module-type: library
       language:isDanish?'da':'en',getState:options.getTransportState,onSeek:options.onSeek,onTempo:options.onTempo,onMute:options.onMute,onAudioMode:options.onAudioMode,onFollow:options.onFollow
     }):null;
     var content=node('div','huwabc-mini-mixer-content');panel.appendChild(content);
+    // Touch-sized bottom grip; native CSS resize is not reliable on iPad.
+    var resizeGrip=node('div','huwabc-mini-mixer-resize');
+    resizeGrip.setAttribute('role','separator');resizeGrip.setAttribute('aria-orientation','horizontal');resizeGrip.tabIndex=0;
+    resizeGrip.setAttribute('aria-label',word('Træk for at ændre mixerens højde','Drag to resize mixer height'));
+    resizeGrip.title=word('Træk op eller ned','Drag up or down');
+    resizeGrip.style.cssText='flex:0 0 18px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none;border-top:1px solid #d6e5dc';
+    var resizeMark=node('span');resizeMark.style.cssText='width:36px;height:4px;border-radius:4px;background:#769a8a;pointer-events:none';resizeGrip.appendChild(resizeMark);
+    panel.appendChild(resizeGrip);
+    function heightLimit(){
+      var rect=panel.getBoundingClientRect(),bottom=win.visualViewport?win.visualViewport.height+win.visualViewport.offsetTop:win.innerHeight;
+      // A docked panel can extend within its scrollable sidebar. Detached
+      // windows remain wholly on screen.
+      var top=floating?Math.max(0,rect.top):0;
+      return Math.max(100,Math.floor(bottom-top-8));
+    }
+    function applyHeight(){
+      resizeGrip.hidden=collapsed;
+      resizeGrip.style.display=collapsed?'none':'flex';
+      if(collapsed){panel.style.height='';return;}
+      if(manualHeight!==null){
+        var limit=heightLimit(),minimum=Math.min(240,limit);
+        panel.style.maxHeight=limit+'px';
+        var value=Math.max(minimum,Math.min(limit,manualHeight));
+        panel.style.height=value+'px';
+        resizeGrip.setAttribute('aria-valuemin',String(minimum));resizeGrip.setAttribute('aria-valuemax',String(limit));resizeGrip.setAttribute('aria-valuenow',String(Math.round(value)));
+      }else panel.style.height='';
+    }
+    function resizeMove(e){
+      if(!resizeDrag||e.pointerId!==resizeDrag.id)return;
+      e.preventDefault();e.stopPropagation();
+      manualHeight=Math.max(100,Math.min(heightLimit(),resizeDrag.height+e.clientY-resizeDrag.y));
+      applyHeight();
+      if(!floating&&sidebar&&e.clientY>win.innerHeight-35)sidebar.scrollTop+=32;
+    }
+    function endResize(e){
+      if(!resizeDrag||e&&e.pointerId!==resizeDrag.id)return;
+      resizeDrag=null;doc.removeEventListener('pointermove',resizeMove,true);doc.removeEventListener('pointerup',endResize,true);doc.removeEventListener('pointercancel',endResize,true);
+      saveState();
+    }
+    resizeGrip.addEventListener('pointerdown',function(e){
+      if(collapsed||e.button!==0&&e.pointerType==='mouse')return;
+      e.preventDefault();e.stopPropagation();
+      resizeDrag={id:e.pointerId,y:e.clientY,height:panel.getBoundingClientRect().height};
+      try{resizeGrip.setPointerCapture(e.pointerId);}catch(ignore){}
+      doc.addEventListener('pointermove',resizeMove,true);doc.addEventListener('pointerup',endResize,true);doc.addEventListener('pointercancel',endResize,true);
+    });
+    resizeGrip.addEventListener('keydown',function(e){
+      if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;e.preventDefault();e.stopPropagation();
+      manualHeight=e.key==='Home'?null:e.key==='End'?heightLimit():Math.max(100,Math.min(heightLimit(),panel.getBoundingClientRect().height+(e.key==='ArrowDown'?32:-32)));
+      if(manualHeight===null)panel.style.maxHeight='';
+      applyHeight();saveState();
+    });
     var tabbar = node('div','huwabc-mini-mixer-tabs');tabbar.setAttribute('role','tablist');
     var hasNotation=typeof options.getInstrumentViews==='function'&&typeof options.onInstrumentViewChange==='function';
     var tabNames=['voices','accompaniment','chords'].concat(hasNotation?['notation']:[]).concat(['projector',mediaTab]),tabId='huwabc-mini-'+(++mixerSerial)+'-';
@@ -368,6 +421,7 @@ module-type: library
       panel.classList.toggle('huwabc-mini-mixer--collapsed',collapsed);
       title.setAttribute('aria-expanded',String(!collapsed));
       title.title=word(collapsed?'Fold mixer ud':'Fold mixer sammen',collapsed?'Expand mixer':'Collapse mixer');
+      applyHeight();
       syncYoutube();updateSyncBadge();
       if(floating)clamp();saveState();
     }
@@ -434,7 +488,7 @@ module-type: library
         toggleDock.setAttribute('aria-label',toggleDock.title);
         header.title='';
         close.hidden=true;
-        syncVisibility();return;
+        applyHeight();syncVisibility();return;
       }
       toggleDock.classList.remove('huwrep-playlist-detach');
       close.hidden=false;
@@ -454,7 +508,7 @@ module-type: library
       toggleDock.title = floating ? word('Sæt mixeren tilbage i sidepanelet','Return mixer to sidebar') : word('Frigør mixeren, så den kan flyttes','Detach and move mixer');
       toggleDock.setAttribute('aria-label',toggleDock.title);
       header.title = floating ? word('Træk her for at flytte mixeren','Drag to move mixer') : '';
-      syncVisibility();saveState();
+      applyHeight();syncVisibility();saveState();
     }
     function positionFromSidebar() {
       var box = panel.getBoundingClientRect();
@@ -661,56 +715,42 @@ module-type: library
     function openPicker(opener,choices,value,onSelect,styleTitle){
       if(soundPicker&&soundPicker.opener===opener){closeSoundPicker(true);return;}
       closeSoundPicker(false);
-      var select=node('select','huwabc-mini-sound-picker');select.size=Math.min(8,choices.length);
-      if(styleTitle){
-        select.style.width=Math.min(410,Math.max(300,opener.parentNode.offsetWidth),win.innerWidth-12)+'px';
-        select.style.fontSize='14px';select.style.borderRadius='8px';
-      }
-      select.setAttribute('aria-label',styleTitle||word('Instrumentlyd','Instrument sound')+' · '+opener.textContent);
-      choices.forEach(function(entry){var option=node('option','',entry[1]);option.value=String(entry[0]);
-        if(styleTitle){
-          option.style.padding='8px 10px';
-          if(entry[0]===value){option.textContent='✓  '+entry[1];option.style.fontWeight='700';}
-        }
-        select.appendChild(option);});
-      select.value=String(value);
-      var initial=select.value;
-      function commit(){
-        if(!soundPicker||soundPicker.select!==select)return;
-        var selected=choices[select.selectedIndex];
-        closeSoundPicker(true);
-        if(selected&&initial!==String(selected[0]))onSelect(selected[0]);
-      }
-      function outside(event){if(!select.contains(event.target)&&!opener.contains(event.target))closeSoundPicker(false);}
-      soundPicker={select:select,opener:opener,outside:outside,releaseScroll:require('$:/plugins/huwiki/abc/popup-behavior.js').bind(select,{containScroll:true})};
-      opener.setAttribute('aria-expanded','true');
-      select.addEventListener('keydown',function(event){
-        if(event.key==='Escape'||event.key==='Enter'){
-          event.preventDefault();event.stopPropagation();
-          if(event.key==='Enter')commit();else closeSoundPicker(true);
-        }
+      var menu=node('div','huwabc-mini-sound-picker huwabc-style-menu');
+      menu.setAttribute('role','listbox');
+      menu.setAttribute('aria-label',styleTitle||word('Instrumentlyd','Instrument sound')+' · '+opener.textContent);
+      menu.style.overflowY='auto';
+      menu.style.width=Math.min(410,Math.max(235,opener.offsetWidth),win.innerWidth-12)+'px';
+      var buttons=choices.map(function(entry){
+        var active=String(entry[0])===String(value),button=node('button','',entry[1]);
+        button.type='button';button.tabIndex=active?0:-1;button.setAttribute('role','option');
+        button.setAttribute('aria-selected',String(active));button.dataset.value=String(entry[0]);
+        button.style.cssText='display:block;width:100%;min-height:36px;border:0;border-radius:4px;padding:8px 10px;color:inherit;text-align:left;cursor:pointer;font:inherit;background:'+(active?'#e7f1ea;font-weight:700':'transparent');
+        button.addEventListener('click',function(){
+          if(!soundPicker||soundPicker.select!==menu)return;
+          closeSoundPicker(true);
+          if(!active)onSelect(entry[0]);
+        });
+        menu.appendChild(button);return button;
       });
-      select.addEventListener('click',function(event){if(event.target.tagName==='OPTION')commit();});
-      // Browsers with native touch selection can send change without an option click.
-      var pointerChoice=false;
-      select.addEventListener('pointerdown',function(){pointerChoice=true;});
-      select.addEventListener('keydown',function(){pointerChoice=false;});
-      select.addEventListener('change',function(){if(pointerChoice)commit();});
-      select.addEventListener('blur',function(){if(styleTitle&&soundPicker&&soundPicker.select===select&&select.value!==initial&&pointerChoice){commit();return;}if(soundPicker&&soundPicker.select===select)closeSoundPicker(false);});
-      (doc.fullscreenElement||doc.webkitFullscreenElement||doc.body).appendChild(select);
-      var rect=opener.getBoundingClientRect(),height=select.offsetHeight;
-      if(styleTitle){
-        select.style.maxHeight=Math.min(win.innerHeight*.46,Math.max(rect.top,win.innerHeight-rect.bottom)-8)+'px';
-        height=select.offsetHeight;
-      }
-      select.style.left=Math.max(4,Math.min(rect.left,win.innerWidth-select.offsetWidth-4))+'px';
-      select.style.top=Math.max(4,rect.bottom+height+4<=win.innerHeight?rect.bottom+2:rect.top-height-2)+'px';
-      select.focus({preventScroll:true});
-      var selectedOption=select.options[select.selectedIndex];
-      var offset=selectedOption.getBoundingClientRect().top-select.getBoundingClientRect().top;
-      select.scrollTop+=offset-(select.clientHeight-selectedOption.offsetHeight)/2;
+      function outside(event){if(!menu.contains(event.target)&&!opener.contains(event.target))closeSoundPicker(false);}
+      soundPicker={select:menu,opener:opener,outside:outside,releaseScroll:require('$:/plugins/huwiki/abc/popup-behavior.js').bind(menu,{containScroll:true})};
+      opener.setAttribute('aria-expanded','true');
+      (doc.fullscreenElement||doc.webkitFullscreenElement||doc.body).appendChild(menu);
+      var rect=opener.getBoundingClientRect();
+      menu.style.maxHeight=Math.max(80,Math.min(win.innerHeight*.46,Math.max(rect.top,win.innerHeight-rect.bottom)-8))+'px';
+      menu.style.left=Math.max(4,Math.min(rect.left,win.innerWidth-menu.offsetWidth-4))+'px';
+      menu.style.top=Math.max(4,rect.bottom+menu.offsetHeight+4<=win.innerHeight?rect.bottom+2:rect.top-menu.offsetHeight-2)+'px';
+      function focus(i){buttons.forEach(function(b,j){b.tabIndex=i===j?0:-1;});buttons[i].focus({preventScroll:true});buttons[i].scrollIntoView({block:'nearest'});}
+      menu.addEventListener('keydown',function(event){
+        if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeSoundPicker(true);return;}
+        var currentIndex=buttons.indexOf(doc.activeElement);
+        var index={ArrowUp:(currentIndex+buttons.length-1)%buttons.length,ArrowDown:(currentIndex+1)%buttons.length,Home:0,End:buttons.length-1}[event.key];
+        if(!Number.isInteger(index))return;
+        event.preventDefault();event.stopPropagation();focus(index);
+      });
+      menu.addEventListener('focusout',function(event){if(event.relatedTarget&&!menu.contains(event.relatedTarget))closeSoundPicker(false);});
       doc.addEventListener('pointerdown',outside,true);
-
+      focus(Math.max(0,choices.findIndex(function(entry){return String(entry[0])===String(value);})));
     }
     var viewGroups=node('div','huwabc-mini-mixer-view-groups');
     viewGroups.setAttribute('role','group');viewGroups.setAttribute('aria-label',word('Partiturgrupper','Score groups'));
@@ -833,13 +873,18 @@ module-type: library
       refreshScoreView();
       refreshControls();
     }
-    var styleButton,styleLabel,styleCache,mixActions,engineLabel;
+    var styleButton,styleLabel,styleCache,mixActions,engineLabel,engineState;
     function showEngine(state){
-      if(!engineLabel||!state)return;
+      if(!state)return;engineState=state;if(!engineLabel)return;
       var names={original:word('Originallyd · samples','Original samples'),fluid:'FluidSynth · SF3',tiny:'TinySynth'};
       var name=names[state.engine]||'';
       engineLabel.textContent=state.phase==='idle'&&state.mode==='auto'?word('Lyd · Automatisk','Sound · Auto'):
        (state.phase==='error'?word('Lydfejl · ','Audio error · '):state.phase==='loading'?word('Henter · ','Loading · '):'')+name;
+      if(options.onEngineChange){engineLabel.textContent+=' ▾';engineLabel.title=state.phase==='error'&&state.details?state.details:word('Vælg lydmotor','Choose audio engine');}
+    }
+    function openEnginePicker(){
+      var choices=[['auto',word('Automatisk · bedste tilgængelige lyd','Automatic · best available sound')],['original',word('Originallyd · samplebank','Original samples')],['fluid','FluidSynth · SF3'],['tiny',word('TinySynth · indbygget/offline','TinySynth · built-in/offline')]];
+      openPicker(engineLabel,choices,options.getEngineMode?options.getEngineMode():engineState&&engineState.mode||'auto',options.onEngineChange,word('Lydmotor','Audio engine'));
     }
     function styleInfo(){
       var source=lastSource||options.source||'',key=current.style;
@@ -884,16 +929,24 @@ module-type: library
       var masterSwitch=node('button','huwabc-mini-mixer-switch');masterSwitch.type='button';
       masterSwitch.addEventListener('click',function(){changeBacking('enabled',!current.enabled,true);});
       master.appendChild(masterText);master.appendChild(masterSwitch);backingList.appendChild(master);
-      if(options.onStyle){
+      if(options.onStyle||options.onEngineChange){
         var line=node('div');line.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:3px 6px;font-size:12px;color:#245447';
-        engineLabel=node('span');engineLabel.style.flex='1';line.appendChild(engineLabel);
-        mixActions=node('span');line.appendChild(mixActions);
+        engineLabel=node(options.onEngineChange?'button':'span');engineLabel.style.flex='1';line.appendChild(engineLabel);
+        if(options.onEngineChange){
+          engineLabel.type='button';engineLabel.style.cssText='flex:1;min-width:0;background:transparent;color:inherit;border:0;text-align:left;padding:6px 0;font:inherit;cursor:pointer';
+          engineLabel.title=word('Vælg lydmotor','Choose audio engine');
+          engineLabel.setAttribute('aria-haspopup','listbox');engineLabel.setAttribute('aria-expanded','false');
+          engineLabel.addEventListener('click',openEnginePicker);
+          engineLabel.addEventListener('keydown',function(e){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();openEnginePicker();}});
+        }
+        if(engineState)showEngine(engineState);
+        if(options.onStyle){mixActions=node('span');line.appendChild(mixActions);
         [false,true].forEach(function(save){
           var action=node('button','',save?word('Gem mix','Save mix'):word('Fortryd','Revert'));
           action.type='button';action.style.cssText='border:1px solid #649788;border-radius:6px;padding:6px 9px;margin-left:4px;cursor:pointer;font-size:13px;'+(save?'background:#206f58;color:white':'background:white;color:#245447');
           action.addEventListener('click',function(){options.finishMix(save);});
           mixActions.appendChild(action);
-        });
+        });}
         backingList.appendChild(line);
       }
       [['bassVolume','bass','Bas','Bass'],['chordVolume','chords','Akkorder','Chords'],
@@ -1180,6 +1233,7 @@ module-type: library
       else if(floating)clamp();
       else if(visibleRequested&&!sidebarVisible())layout(true);
       else syncVisibility();
+      applyHeight();
     }
     // The mixer is a persistent transport, not a dismiss-on-outside dialog.
     var dismissPopups=require('$:/plugins/huwiki/abc/popup-behavior.js').bind(panel,{containScroll:true,keepOpen:function(menu,target){
@@ -1201,7 +1255,7 @@ module-type: library
     function destroy() {
       if (closed) return;
       if(hasRecording)doc.removeEventListener('click',tapScoreBar,true);
-      endDrag();positions.set(doc,{floating:floating,x:x,y:y});
+      endResize();endDrag();positions.set(doc,{floating:floating,x:x,y:y});
       if(transport)transport.destroy();
       if(projector)projector.destroy();
       closed=true;closeSoundPicker(false);dismissPopups();youtube.destroy();if (panel.parentNode) panel.parentNode.removeChild(panel);
@@ -1238,5 +1292,6 @@ module-type: library
   exports.mount=mount;
   exports.detachIcon=function(doc){return icon(doc,'detach');};
 })();
+
 
 

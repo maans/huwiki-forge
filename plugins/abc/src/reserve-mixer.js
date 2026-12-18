@@ -8,6 +8,7 @@ module-type: library
 var Accompaniment = require('$:/plugins/huwiki/abc/accompaniment.js');
 var Sequence = require('$:/plugins/huwiki/abc/audio-sequence.js');
 var Runtime = require('$:/plugins/huwiki/abc/reserve-runtime.js');
+var LiveSampleMixer = require('$:/plugins/huwiki/abc/live-sample-mixer.js');
 var LargeScoreSynth = require('$:/plugins/huwiki/abc/large-score-synth.js');
 var TinyRenderer = require('$:/plugins/huwiki/abc/tinysynth-renderer.js');
 var originalLibraries = new WeakMap(), previews = new Set();
@@ -227,12 +228,17 @@ function createMixer(ABC, getConfig, options) {
     meta=capture(params);current.meta=meta;current.params=params;
     var requested=current.mode;
     status({engine:requested==='auto'?'original':requested,mode:requested,phase:'loading',reason:requested==='auto'?null:'manual',details:null,stats:null,resourceInfo:null,pcmBytes:null,progress:0});
-    // The buffered engines prepare the whole tune once for every mixer part.
-    // Route large automatic scores to the local live synth before allocating PCM.
-    if ((requested === 'auto' || requested === 'tiny') &&
-        exceedsBufferBudget(meta, mainContext(ABC).sampleRate, pcmBudget)) {
-      current.live = true;
-      return selectTiny(current, 'large-score');
+    // Large scores use the same samplebank in real time, not full-song stems.
+    if (exceedsBufferBudget(meta, mainContext(ABC).sampleRate, pcmBudget)) {
+      if (requested==='tiny' || requested==='auto' && current.offline) {
+        current.live = true;
+        return selectTiny(current,'large-score');
+      }
+      if (requested==='auto'||requested==='original') {
+        current.liveSamples=true;
+        status({engine:'original',phase:'loading',reason:'live-samples'});
+        return {cached:[],loaded:[],error:[],reason:'live-samples'};
+      }
     }
     if (requested==='fluid') return selectFluid(current,'manual');
     if (requested==='tiny') return selectTiny(current,'manual');
@@ -260,13 +266,19 @@ function createMixer(ABC, getConfig, options) {
     var currentMeta = current.meta;
     var ctx = mainContext(ABC), notes = groupedNotes(currentMeta), duration = currentMeta.sequence.totalDuration * currentMeta.secondsPerWhole + 2;
     var parts = new Set(notes.map(function (n) { return n.part; }));
-    var estimate = Math.ceil(duration * ctx.sampleRate) * 2 * 4 * Math.max(1, parts.size);
+    var renderRate=Math.min(ctx.sampleRate,Math.floor(pcmBudget/(duration*8*Math.max(1,parts.size))));
+    renderRate=renderRate>=ctx.sampleRate?ctx.sampleRate:renderRate>=32000?32000:renderRate>=24000?24000:renderRate>=22050?22050:renderRate>=16000?16000:0;
+    var estimate = Math.ceil(duration * (renderRate||ctx.sampleRate)) * 2 * 4 * Math.max(1, parts.size);
     if (estimate > pcmBudget) { var tooLarge = new Error('Reservelyden kræver for meget hukommelse i denne testversion (' + Math.ceil(estimate / 1048576) + ' MiB lyddata). Brug et kortere nodeark eller et højere øvetempo.'); tooLarge.code = 'reserve-memory-limit'; throw tooLarge; }
+    // AudioBuffers can be created at a different rate from the playback
+    // AudioContext. Keep the renderer's strict rate check aligned with the
+    // requested render rate, while using the real context as allocator.
+    var renderContext=renderRate===ctx.sampleRate?ctx:{sampleRate:renderRate,createBuffer:ctx.createBuffer.bind(ctx)};
     var buffers, renderer, bound = 0;
     if (notes.length) {
-      renderer = await waitFor(runtime.getRenderer(ctx, Object.assign({}, options, { cancelled: current.cancelled })), current.cancelled, timeout(options.reserveTimeoutMs, 60000), function () { var e = new Error('Reservelyden kunne ikke indlæses i tide.'); e.code = 'reserve-timeout'; return e; });
+      renderer = await waitFor(runtime.getRenderer(renderContext, Object.assign({}, options, { cancelled: current.cancelled })), current.cancelled, timeout(options.reserveTimeoutMs, 60000), function () { var e = new Error('Reservelyden kunne ikke indlæses i tide.'); e.code = 'reserve-timeout'; return e; });
       rejectIfCancelled(current.cancelled);
-      buffers = await renderer.render(notes, duration, ctx, { cancelled: current.cancelled, onProgress: function (value) { if (!current.cancelled()) status({ progress: value.fraction }); } });
+      buffers = await renderer.render(notes, duration, renderContext, { cancelled: current.cancelled, onProgress: function (value) { if (!current.cancelled()) status({ progress: value.fraction }); } });
       (renderer.stats.parts || []).forEach(function (p) { bound += p.peak; });
     } else { buffers = { melodyVolume: ctx.createBuffer(2, Math.max(1, Math.ceil(duration * ctx.sampleRate)), ctx.sampleRate) }; }
     rejectIfCancelled(current.cancelled);
@@ -313,6 +325,26 @@ function createMixer(ABC, getConfig, options) {
     var current=job;
     try {
       await initPromise;rejectIfCancelled(current.cancelled);
+      if(current.liveSamples){
+        try {
+          var live=await waitFor(LiveSampleMixer.create(ABC,getConfig,current.meta,groupedNotes(current.meta),{
+            soundFontUrl:options.wiki&&options.wiki.getTiddlerText?options.wiki.getTiddlerText('$:/config/huwiki/abc/soundfont',DEFAULT_FONT).trim():DEFAULT_FONT,
+            cancelled:function(){return current.cancelled()||current.sampleCancelled;},
+            onProgress:function(progress){if(!current.cancelled())status({progress:progress});}
+          }),current.cancelled,timeout(options.liveSampleTimeoutMs,120000),function(){current.sampleCancelled=true;return new Error('Samplebiblioteket kunne ikke klargøres i tide.');});
+          rejectIfCancelled(current.cancelled);
+          inner=live;
+          inner.onEnded=current.params.options&&current.params.options.onEnded;
+          inner.callbackContext=current.params.options&&current.params.options.callbackContext;
+          status({engine:'original',phase:'ready',reason:'live-samples',progress:1,local:false,pcmBytes:live.stats.pcmBytes,stats:live.stats});
+          return {status:mainContext(ABC).state,duration:inner.duration};
+        }catch(e){
+          current.sampleCancelled=true;
+          if(e.name==='AbortError'||current.cancelled()||current.mode==='original')throw e;
+          current.error=e;
+          await selectFluid(current,'sample-error');
+        }
+      }
       if(!current.selectedFluid&&!current.selectedTiny){
         var candidate=inner,usedABC=originalABC;
         try {
@@ -407,3 +439,5 @@ exports.audition = audition;
 exports.stopAuditions = stopAuditions;
 exports.DEFAULT_FONT = DEFAULT_FONT;
 })();
+
+

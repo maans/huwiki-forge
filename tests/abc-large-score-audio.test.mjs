@@ -8,7 +8,7 @@ const distribution = JSON.parse(readFileSync(new URL('dist/plugin.json', abc), '
 const bundled = JSON.parse(distribution.text).tiddlers;
 const prefix = '$:/plugins/huwiki/abc/';
 
-function fixture(captureLiveNotes) {
+function fixture(captureLiveNotes, {offline=true, engineMode='auto'}={}) {
   const ticks = new Set();
   const attacks = [];
   let originalStarts = 0;
@@ -36,6 +36,7 @@ function fixture(captureLiveNotes) {
   }
   const levels = {'voice:0': 1, 'voice:1': .25};
   const replacements = {
+    'live-sample-mixer.js': {async create(abc,config,meta,notes){return {duration:meta.sequence.totalDuration*meta.secondsPerWhole,stats:{pcmBytes:4096,sampleCount:notes.length,scheduled:true},audioBuffers:[],stop(){}}}},
     'tinysynth-core.js': Instrument,
     'tinysynth-renderer.js': {info: () => ({local: true})},
     'reserve-runtime.js': {},
@@ -54,14 +55,14 @@ function fixture(captureLiveNotes) {
     const module = {exports: {}};
     const code = name === 'audio-sequence.js' ? bundled[title].text : readFileSync(new URL('src/' + name, abc), 'utf8');
     runInNewContext(code, {
-      module, exports: module.exports, require: load, setTimeout, clearTimeout,
+      module, exports: module.exports, require: load, setTimeout, clearTimeout, navigator:{onLine:!offline},
       setInterval(fn) { ticks.add(fn); return fn; },
       clearInterval(fn) { ticks.delete(fn); }
     }, {filename: name});
     return module.exports;
   }
   const ABC = {synth: {activeAudioContext: () => ctx, registerAudioContext() {}}};
-  const mixer = load(prefix + 'reserve-mixer.js').createMixer(ABC, () => levels);
+  const mixer = load(prefix + 'reserve-mixer.js').createMixer(ABC, () => levels, {engineMode});
   async function init(duration) {
     // Both written voices use the same saxophone, with overlapping notes.
     const tracks = [60, 64].map((pitch, index) => {
@@ -79,7 +80,7 @@ function fixture(captureLiveNotes) {
 }
 
 test('small automatic scores still initialize the original sample engine', async () => {
-  const f = fixture();
+  const f = fixture(undefined, {offline:false});
   await f.init(4);
   assert.equal(f.originalStarts(), 1);
   assert.equal(f.mixer.getState().engine, 'original');
@@ -160,3 +161,20 @@ test('reserve swing uses the native ABCJS attacks and releases once, including p
    if(den===4&&pickup===0&&swing===66)assert.deepEqual(got[1],[61,.165,.25]);
  }
 });
+
+test('oversized automatic online scores stream the original sample bank', async () => {
+  const f=fixture(undefined,{offline:false});
+  await f.init(400); await f.mixer.prime();
+  assert.equal(f.mixer.getState().engine,'original');
+  assert.equal(f.mixer.getState().reason,'live-samples');
+  assert.equal(f.mixer.getState().pcmBytes,4096);
+  assert.equal(f.mixer.audioBuffers.length,0);
+  f.mixer.release();
+});
+test('TinySynth remains a manual choice online for large scores', async () => {
+  const f=fixture(undefined,{offline:false,engineMode:'tiny'});
+  await f.init(400); await f.mixer.prime();
+  assert.equal(f.mixer.getState().engine,'tiny');
+  f.mixer.release();
+});
+
