@@ -228,11 +228,18 @@ function createMixer(ABC, getConfig, options) {
     var requested=current.mode;
     status({engine:requested==='auto'?'original':requested,mode:requested,phase:'loading',reason:requested==='auto'?null:'manual',details:null,stats:null,resourceInfo:null,pcmBytes:null,progress:0});
     // The buffered engines prepare the whole tune once for every mixer part.
-    // Route large automatic scores to the local live synth before allocating PCM.
-    if ((requested === 'auto' || requested === 'tiny') &&
-        exceedsBufferBudget(meta, mainContext(ABC).sampleRate, pcmBudget)) {
-      current.live = true;
-      return selectTiny(current, 'large-score');
+    // Never silently downgrade online sound. Keep the memory-safe live
+    // TinySynth path available offline or by explicit choice.
+    if (exceedsBufferBudget(meta, mainContext(ABC).sampleRate, pcmBudget)) {
+      if (requested === 'tiny' || requested === 'auto' && current.offline) {
+        current.live = true;
+        return selectTiny(current, 'large-score');
+      }
+      if (requested === 'auto') {
+        var sizeError = new Error('Partituret er for stort til automatisk sampleafspilning. Vælg lydmotor i minimixeren; TinySynth kan afspille store partiturer uden fulde lydbuffere.');
+        sizeError.code = 'sample-memory-limit';
+        throw sizeError;
+      }
     }
     if (requested==='fluid') return selectFluid(current,'manual');
     if (requested==='tiny') return selectTiny(current,'manual');
