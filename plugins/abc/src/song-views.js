@@ -6,6 +6,7 @@ module-type: library
 (function(){
 'use strict';
 var Assets=require('$:/plugins/huwiki/abc/projector-sources.js');
+var Media=require('$:/plugins/huwiki/abc/media-cache.js');
 function value(text){return typeof text==='string'?text.trim():'';}
 function readList(text){try{var list=JSON.parse(text||'[]');return Array.isArray(list)?list:[];}catch(ignore){return [];}}
 function playbackShift(fields){var shift=Number(fields&&fields['abc-playback-transpose']);return Number.isInteger(shift)&&shift>=-24&&shift<=24?shift:0;}
@@ -91,6 +92,7 @@ function installStyle(host){
 function pdf(host,options){
  options=options||{};var doc=host.ownerDocument,win=doc.defaultView,wiki=options.wiki,choice=options.choice||{},closed=false,page=1,spread=options.spread||'auto',url='',blobUrl='',figures=[],resize=null;
  var title=choice.source||'',field=Assets.fields(wiki,title),remote=Assets.https(title),pages=remote?[]:Assets.pageTitles(wiki,title);
+ var driveRef=Media.driveReference(field),mediaStatus=null,retry=null,authorize=null,link=null,object=null;
  var valid=pages.length>0&&pages.every(function(name){return !!Assets.imageSource(wiki,name);});
  var count=valid?pages.length:(Number(field['repertoire-pdf-page-count'])||0),root=doc.createElement('section');root.className='huwabc-song-pdf';root.setAttribute('aria-label',choice.label||'PDF');host.appendChild(root);
  function node(tag,cls,text){var n=doc.createElement(tag);n.className=cls||'';if(text!==undefined)n.textContent=text;return n;}
@@ -120,15 +122,44 @@ function pdf(host,options){
   root.appendChild(toolbar);root.appendChild(paper);
   pages.forEach(function(name,index){var figure=node('figure','huwabc-song-pdf-page'),img=node('img');img.src=Assets.imageSource(wiki,name);img.alt=(choice.label||'PDF')+' · side '+(index+1);img.loading=index<2?'eager':'lazy';figure.appendChild(img);figure.appendChild(node('figcaption','',String(index+1)));paper.appendChild(figure);figures.push(figure);});
  }else if(url){
-  var object=node('object','huwabc-song-pdf-object');object.type='application/pdf';object.data=url;object.setAttribute('aria-label',choice.label||'PDF');root.appendChild(object);
- }else root.appendChild(node('p','huwabc-song-pdf-error','PDF-kilden er ikke tilgængelig. Vælg en anden visning.'));
- if(url){var source=node('p','huwabc-song-pdf-source'),link=node('a','','Åbn PDF');link.href=url;link.target='_blank';link.rel='noopener';source.appendChild(link);root.appendChild(source);}
+  object=node('object','huwabc-song-pdf-object');object.type='application/pdf';object.data=url;object.setAttribute('aria-label',choice.label||'PDF');root.appendChild(object);
+ }else if(!driveRef)root.appendChild(node('p','huwabc-song-pdf-error','PDF-kilden er ikke tilgængelig. Vælg en anden visning.'));
+ if(url||driveRef){
+  var source=node('p','huwabc-song-pdf-source');link=node('a','','Åbn PDF');link.href=url||'#';link.hidden=!url;link.target='_blank';link.rel='noopener';source.appendChild(link);root.appendChild(source);
+  if(driveRef&&!url){
+   mediaStatus=node('span','','Henter PDF …');mediaStatus.setAttribute('role','status');source.appendChild(mediaStatus);
+   retry=button('Prøv igen','Hent PDF igen',loadMedia);retry.hidden=true;source.appendChild(retry);
+   authorize=button('Vælg PDF på Drev','Giv TiddlyDock adgang til den registrerede PDF',async function(){
+    if(!win.tiddlyDockMedia||!win.tiddlyDockMedia.authorize)return;
+    authorize.disabled=true;
+    try{await win.tiddlyDockMedia.authorize(driveRef);if(!closed)loadMedia();}
+    catch(error){if(!closed)mediaStatus.textContent='PDF-valget blev ikke gennemført. Vælg den registrerede fil.';}
+    finally{authorize.disabled=false;}
+   });authorize.hidden=true;source.appendChild(authorize);
+  }
+ }
+ async function loadMedia(){
+  if(closed||!driveRef||url)return;
+  retry.hidden=true;authorize.hidden=true;mediaStatus.textContent='Henter PDF …';
+  // If TiddlyDock is absent, do not attempt a public URL or picker silently.
+  var cache=Media.forDock(win);
+  if(!cache){mediaStatus.textContent='Åbn wikien i TiddlyDock for at hente PDF-filen.';retry.hidden=false;return;}
+  try{
+   var result=await cache.read(driveRef);if(closed)return;
+   blobUrl=win.URL.createObjectURL(result.blob);url=blobUrl;link.href=url;link.hidden=false;
+   mediaStatus.textContent=result.persisted?' · PDF klar offline':' · PDF klar (ikke gemt offline)';
+   if(!valid&&!object){object=node('object','huwabc-song-pdf-object');object.type='application/pdf';object.data=url;object.setAttribute('aria-label',choice.label||'PDF');root.insertBefore(object,source);}
+   notify();
+  }catch(error){if(!closed){mediaStatus.textContent='PDF kunne ikke hentes. Kontrollér Drev-adgang og prøv igen.';retry.hidden=false;authorize.hidden=!(win.tiddlyDockMedia&&win.tiddlyDockMedia.authorize);}}
+ }
+
  var api={element:root,info:function(){return {page:page,count:count,shown:valid?Math.min(shown(),Math.max(1,count-page+1)):1,mode:valid&&shown()===2?'spread':'single',ready:valid||!!url};},go:go,
   next:function(){return go(page+shown()-1);},previous:function(){return go(page-shown()-1);},setSpread:function(value){spread=Number(value)===2?2:Number(value)===1?1:'auto';layout.value=String(spread);paint();},setFullscreen:function(){},
   openPrintPreview:function(){if(!url||closed)return false;link.click();return true;},
   destroy:function(){if(closed)return;closed=true;if(resize)resize.disconnect();if(win)win.removeEventListener('resize',paint);if(blobUrl)win.URL.revokeObjectURL(blobUrl);root.remove();}
  };
  if(valid){page=Math.max(1,Math.min(count,Number(options.page)||1));if(win.ResizeObserver){resize=new win.ResizeObserver(paint);resize.observe(host);}else win.addEventListener('resize',paint);paint();}
+ if(driveRef&&!url)loadMedia();
  return api;
 }
 function condensedParts(src,all){
