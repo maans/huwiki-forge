@@ -67,7 +67,7 @@ exports.mount=function(host,options){
   if(save)options.onMixerChange(mix);
  }
  function reportEngine(value){
-  if(value.phase==='ready'&&controller.engineMode()==='auto'&&value.reason!=='large-score')session.engine=value.engine;
+  // Never retain an automatic fallback as the next preferred engine.
   if(value.phase==='error')delete session.engine;
   if(miniMixer&&miniMixer.showEngine)miniMixer.showEngine(value);
  }
@@ -530,6 +530,8 @@ exports.mount=function(host,options){
     require('$:/plugins/huwiki/abc/chord-navigation.js').jump(chord,audioVisual,controller,pager,function(ms){pendingStart=ms;},visual===audioVisual?null:visibleEvent);
    },anchor:mixerButton,initialFloating:!!(options.floatingMixer&&options.floatingMixer()),initiallyVisible:false,
    getConfig:function(){return config;},onVisibilityChange:mixerVisibility,
+    getEngineMode:function(){return controller?controller.engineMode():session.engineMode||'auto';},
+    onEngineChange:function(mode){if(controller){session.engineMode=controller.setEngineMode(mode);}},
    onRecordingSyncChanged:function(marks){if(chordOverview&&chordOverview.refreshWords)chordOverview.refreshWords(marks);},
    onTogglePlayback:function(){if(controller)controller.play().catch(failure);},
    onTransportState:function(value,video){if(playButton){playButton.classList.toggle('abcjs-pushed',value);playButton.setAttribute('aria-pressed',String(value));playButton.title=(value?'Pause':'Afspil')+(video?' · YouTube':'');}},getPlaying:function(){return !!(controller&&controller.isStarted);},
@@ -854,7 +856,7 @@ exports.mount=function(host,options){
     if(arranged.message)show(arranged.message,true);}
    controller=AudioController.install(new ABC.synth.SynthController(),ABC,{
     wiki:options.wiki,getConfig:audioConfig,isCurrent:alive,beforePlay:useCue,onPreparing:preparation,
-    sessionEngine:function(){return session.engine;},
+    engineMode:session.engineMode,
     onStatus:function(value){
      if(!alive()||!value)return;
      reportEngine(value);
