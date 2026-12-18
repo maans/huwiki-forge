@@ -1,0 +1,69 @@
+[
+  {
+    "title": "$:/SiteTitle",
+    "text": "Encyclopedia · Forge-demo"
+  },
+  {
+    "title": "$:/SiteSubtitle",
+    "text": "En lille TiddlyWiki med Encyclopedia som aktivt tema"
+  },
+  {
+    "title": "$:/DefaultTiddlers",
+    "text": "[[Velkommen]]"
+  },
+  {
+    "title": "$:/theme",
+    "text": "$:/themes/theophile.dev/encyclopedia"
+  },
+  {
+    "title": "$:/palette",
+    "text": "$:/themes/theophile.dev/encyclopedia/palettes/light"
+  },
+  {
+    "title": "$:/view",
+    "text": "zoomin"
+  },
+  {
+    "title": "$:/state/sidebar",
+    "text": "no"
+  },
+  {
+    "title": "$:/themes/theophile.dev/encyclopedia/config/logo-text",
+    "text": "Encyclopedia · Forge"
+  },
+  {
+    "title": "Velkommen",
+    "text": "En lille wiki til at prøve Encyclopedia. Åbn ''☰''-menuen, hvis menuen er foldet sammen. Søg efter ''nattehimlen'', eller åbn [[Stjernehimlen]] for at se, hvordan temaet viser artikler under et emne. Prøv også måneikonet øverst, eller se [[Menu og redigering]].\n\n!! Ophav\n\n[[Télumire|https://encyclopedia-theme.tiddlyhost.com/]] har lavet Encyclopedia-temaet med udgangspunkt i designet til [[Forberedt af Niels Rasmussen|https://forberedt-dk.tiddlyhost.com/#Forside]].\n\nTemaet deles til ikke-kommerciel brug. Se [[temaets kreditering og licens|Encyclopedia · ophav]].\n\n[[Byg din egen wiki i Forge Assembler|https://forge.xn--mns-ula.dk/assembler/]]"
+  },
+  {
+    "title": "Encyclopedia · ophav",
+    "text": "{{$:/themes/theophile.dev/encyclopedia/credits}}"
+  },
+  {
+    "title": "Stjernehimlen",
+    "tags": "Topic",
+    "text": "To korte eksempelartikler om at finde vej på nattehimlen.\n\n<<topic-index>>"
+  },
+  {
+    "title": "Find Karlsvognen",
+    "topic": "Stjernehimlen",
+    "subtopic": "Find vej",
+    "order": "1",
+    "keywords": "nattehimlen stjerner",
+    "summary": "Find de syv stjerner i Karlsvognen.",
+    "text": "Karlsvognen består af syv tydelige stjerner i Store Bjørn. Fire danner vognens kasse, og tre danner stangen.\n\nFortsæt til [[Find Nordstjernen]]."
+  },
+  {
+    "title": "Find Nordstjernen",
+    "topic": "Stjernehimlen",
+    "subtopic": "Find vej",
+    "order": "2",
+    "keywords": "nattehimlen stjerner",
+    "summary": "Brug Karlsvognens yderste stjerner til at finde nord.",
+    "text": "Følg linjen fra den nederste til den øverste af de to stjerner yderst i Karlsvognens kasse. Forlæng linjen omtrent fem gange afstanden mellem de to stjerner, så rammer du tæt på Nordstjernen."
+  },
+  {
+    "title": "Menu og redigering",
+    "text": "!! På iPad\n\n* ''☰'' åbner venstremenuen på en smal skærm. Her kan du søge og finde emner.\n* ''Tandhjulet'' øverst til højre viser eller skjuler TiddlyWikis højre sidepanel.\n* ''Blyanten'' på en artikel åbner redigering.\n\n!! Genveje og ophav\n\nNiels Rasmussens [[Forberedt|https://forberedt-dk.tiddlyhost.com/#Forside]] har sin egen opsætning af sidepanel og redigeringsværktøjer. Her kan du prøve de tilsvarende funktioner med Encyclopedia-temaets knapper. Har du et tastatur tilsluttet, finder du wikiens genveje i ''Kontrolpanel → Tastaturgenveje''.\n\n[[Til forsiden|Velkommen]]"
+  }
+]

@@ -418,6 +418,19 @@
       "version": "0.0.2"
     },
     {
+      "id": "encyclopedia",
+      "name": "Encyclopedia · Forge-demo",
+      "description": "Try Télumire’s Encyclopedia theme in a small standalone wiki. Demo content is in Danish.",
+      "status": "test",
+      "manifest": "../editions/encyclopedia/manifest.json",
+      "home": {
+        "hidden": true,
+        "labelDa": "Encyclopedia-demo",
+        "labelEn": "Encyclopedia demo"
+      },
+      "version": "0.1.0"
+    },
+    {
       "id": "cutout",
       "name": "CutOut Edition",
       "version": "0.6.2-test.4",

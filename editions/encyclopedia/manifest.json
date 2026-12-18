@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "encyclopedia",
+  "name": "Encyclopedia · Forge-demo",
+  "version": "0.1.0",
+  "coreVersion": "5.4.1",
+  "tiddlers": [
+    "tiddlers/demo.json",
+    "../shared/libraries.json"
+  ],
+  "plugins": [
+    "../../themes/encyclopedia/dist/theme.json"
+  ]
+}
