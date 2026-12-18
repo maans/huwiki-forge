@@ -833,13 +833,18 @@ module-type: library
       refreshScoreView();
       refreshControls();
     }
-    var styleButton,styleLabel,styleCache,mixActions,engineLabel;
+    var styleButton,styleLabel,styleCache,mixActions,engineLabel,engineState;
     function showEngine(state){
-      if(!engineLabel||!state)return;
+      if(!state)return;engineState=state;if(!engineLabel)return;
       var names={original:word('Originallyd · samples','Original samples'),fluid:'FluidSynth · SF3',tiny:'TinySynth'};
       var name=names[state.engine]||'';
       engineLabel.textContent=state.phase==='idle'&&state.mode==='auto'?word('Lyd · Automatisk','Sound · Auto'):
        (state.phase==='error'?word('Lydfejl · ','Audio error · '):state.phase==='loading'?word('Henter · ','Loading · '):'')+name;
+      if(options.onEngineChange)engineLabel.textContent+=' ▾';
+    }
+    function openEnginePicker(){
+      var choices=[['auto',word('Automatisk · bedste tilgængelige lyd','Automatic · best available sound')],['original',word('Originallyd · samplebank','Original samples')],['fluid','FluidSynth · SF3'],['tiny',word('TinySynth · indbygget/offline','TinySynth · built-in/offline')]];
+      openPicker(engineLabel,choices,options.getEngineMode?options.getEngineMode():engineState&&engineState.mode||'auto',options.onEngineChange,word('Lydmotor','Audio engine'));
     }
     function styleInfo(){
       var source=lastSource||options.source||'',key=current.style;
@@ -884,16 +889,24 @@ module-type: library
       var masterSwitch=node('button','huwabc-mini-mixer-switch');masterSwitch.type='button';
       masterSwitch.addEventListener('click',function(){changeBacking('enabled',!current.enabled,true);});
       master.appendChild(masterText);master.appendChild(masterSwitch);backingList.appendChild(master);
-      if(options.onStyle){
+      if(options.onStyle||options.onEngineChange){
         var line=node('div');line.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:3px 6px;font-size:12px;color:#245447';
-        engineLabel=node('span');engineLabel.style.flex='1';line.appendChild(engineLabel);
-        mixActions=node('span');line.appendChild(mixActions);
+        engineLabel=node(options.onEngineChange?'button':'span');engineLabel.style.flex='1';line.appendChild(engineLabel);
+        if(options.onEngineChange){
+          engineLabel.type='button';engineLabel.style.cssText='flex:1;min-width:0;background:transparent;color:inherit;border:0;text-align:left;padding:6px 0;font:inherit;cursor:pointer';
+          engineLabel.title=word('Vælg lydmotor','Choose audio engine');
+          engineLabel.setAttribute('aria-haspopup','listbox');engineLabel.setAttribute('aria-expanded','false');
+          engineLabel.addEventListener('click',openEnginePicker);
+          engineLabel.addEventListener('keydown',function(e){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();openEnginePicker();}});
+        }
+        if(engineState)showEngine(engineState);
+        if(options.onStyle){mixActions=node('span');line.appendChild(mixActions);
         [false,true].forEach(function(save){
           var action=node('button','',save?word('Gem mix','Save mix'):word('Fortryd','Revert'));
           action.type='button';action.style.cssText='border:1px solid #649788;border-radius:6px;padding:6px 9px;margin-left:4px;cursor:pointer;font-size:13px;'+(save?'background:#206f58;color:white':'background:white;color:#245447');
           action.addEventListener('click',function(){options.finishMix(save);});
           mixActions.appendChild(action);
-        });
+        });}
         backingList.appendChild(line);
       }
       [['bassVolume','bass','Bas','Bass'],['chordVolume','chords','Akkorder','Chords'],
