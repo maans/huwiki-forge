@@ -50,10 +50,11 @@ function create(options){
   var request=(async function(){
    var cached=await operation('readonly',function(store){return store.get(k);});
    if(cached){
-    try{return {blob:await validate(cached,ref),source:'cache',persisted:true};}catch(error){await operation('readwrite',function(store){return store.delete(k);});}
+    try{return {blob:await validate(new win.Blob([cached.bytes],{type:cached.mime}),ref),source:'cache',persisted:true};}catch(error){await operation('readwrite',function(store){return store.delete(k);});}
    }
    var blob=await validate(await fetchBlob(ref),ref);
-   var stored=await operation('readwrite',function(store){return store.put(blob,k);});
+   var bytes=await blob.arrayBuffer();
+   var stored=await operation('readwrite',function(store){return store.put({bytes:bytes,mime:blob.type},k);});
    return {blob:blob,source:'network',persisted:stored===true};
   })().finally(function(){requests.delete(k);});
   requests.set(k,request);
