@@ -202,7 +202,21 @@ var renderProse=function renderProse(text) {
     if(classroom) {
       if(cover || scene.image) {
         var visual=document.createElement('figure'); visual.className='scene-visual'; article.appendChild(visual);
-        var artwork=document.createElement('img'); artwork.src=scene.image || cover.image; artwork.alt=project.title; artwork.className='scene-artwork'; visual.appendChild(artwork);
+        var artwork=document.createElement('img'); 
+        var fallback=scene.image || cover.image;
+        var selected=(function applyStyle(getStyle,base,slug){
+ const style=getStyle();
+ const home=document.querySelector('.collection-home');
+ if(home && location.search.includes('art='))home.href+='?art='+style;
+ return style==='pen'?'':base+'assets/archive/2026-12-12-'+style+'/'+slug+'.webp';
+})(function illustrationStyle() {
+ const key='twister.dilemmas.art';
+ let style=new URLSearchParams(location.search).get('art');
+ try { style=style || localStorage.getItem(key); } catch {}
+ return ['painted','abstract'].includes(style) ? style : 'pen';
+},'../','redningsbaaden');
+        if(selected)artwork.onerror=function(){artwork.onerror=null;artwork.src=fallback;};
+        artwork.src=selected || fallback; artwork.alt=project.title; artwork.className='scene-artwork'; visual.appendChild(artwork);
         var glow=document.createElement('span'); glow.className='scene-light'; glow.setAttribute('aria-hidden','true'); visual.appendChild(glow);
         var caption=document.createElement('figcaption'); caption.textContent=word('Én situation. Flere veje.','One situation. Several paths.'); visual.appendChild(caption);
       }

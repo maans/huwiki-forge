@@ -4,6 +4,64 @@ import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 
+// The classroom collection owns the style preference. Authoring data stays unchanged.
+function illustrationStyle() {
+ const key='twister.dilemmas.art';
+ let style=new URLSearchParams(location.search).get('art');
+ try { style=style || localStorage.getItem(key); } catch {}
+ return ['painted','abstract'].includes(style) ? style : 'pen';
+}
+function setupGallery(getStyle) {
+ const select=document.getElementById('dilemma-art');
+ function refresh(style){
+  select.value=style;
+  document.querySelectorAll('.story-card').forEach(card=>{
+   const image=card.querySelector('img');
+   const original=image.dataset.original || image.getAttribute('src');
+   image.dataset.original=original;
+   image.onerror=()=>{image.onerror=null;image.src=original;};
+   image.src=style==='pen'?original:original.replace('assets/','assets/archive/2026-12-12-'+style+'/');
+   const link=new URL(card.href);
+   link.searchParams.set('art',style);
+   card.href=link.href;
+  });
+ }
+ select.onchange=()=>{
+  const style=select.value;
+  try {localStorage.setItem('twister.dilemmas.art',style);} catch {}
+  const url=new URL(location.href);
+  url.searchParams.set('art',style);
+  try {history.replaceState(history.state,'',url);} catch {}
+  refresh(style);
+ };
+ refresh(getStyle());
+}
+function artControl(lang) {
+ const da=lang==='da';
+ return '<label style="display:inline-flex;align-items:center;gap:.65em;flex-wrap:wrap;margin:0 0 1.25rem;font-weight:600">'+
+  (da?'Billedstil for alle 10 dilemmaer':'Illustrations for all 10 dilemmas')+
+  '<select id="dilemma-art" style="font:inherit;font-size:16px;min-height:44px;background:white;color:#203d3d;border:1px solid #64736c;border-radius:8px;padding:0 .7em">'+
+  '<option value="pen">'+(da?'Pennetegninger':'Pen drawings')+'</option>'+
+  '<option value="painted">'+(da?'Malede billeder':'Paintings')+'</option>'+
+  '<option value="abstract">'+(da?'Abstrakte billeder':'Abstract illustrations')+'</option></select></label>';
+}
+function applyStyle(getStyle,base,slug){
+ const style=getStyle();
+ const home=document.querySelector('.collection-home');
+ if(home && location.search.includes('art='))home.href+='?art='+style;
+ return style==='pen'?'':base+'assets/archive/2026-12-12-'+style+'/'+slug+'.webp';
+}
+function styleReader(html,lang,slug){
+ const marker='artwork.src=scene.image || cover.image;';
+ if(!html.includes(marker))throw Error('Missing classroom image hook');
+ const prefix=lang==='en'?'../../':'../';
+ return html.replace(marker,()=>`
+        var fallback=scene.image || cover.image;
+        var selected=(${applyStyle})(${illustrationStyle},'${prefix}','${slug}');
+        if(selected)artwork.onerror=function(){artwork.onerror=null;artwork.src=fallback;};
+        artwork.src=selected || fallback;`);
+}
+
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const base=path.join(root,'stories/dilemmas');
 const check=process.argv.includes('--check');
@@ -129,9 +187,8 @@ for(const [lang,c] of Object.entries(locales)){
   localized.push(s);
   await output(c.folder+entry.slug+'/project.json',json(project));
   await output(c.folder+entry.slug+'/story.json',json(model.toTiddlers(project)));
-  // Public pages only add navigation. The shared publisher/runtime remains the
-  // same reader used by Twister's preview and offline HTML download.
-  const html=publisher.publish(project,wiki)
+  // Apply collection artwork only to the public classroom readers.
+  const html=styleReader(publisher.publish(project,wiki),lang,entry.slug)
    .replace('<header class="reader-toolbar">','<header class="reader-toolbar"><a class="collection-home" href="'+collectionRoot+c.folder+'">'+c.collection+'</a>')
    .replace('</head>','<meta name="description" content="'+escape(s.description)+'">'+alternateLinks(storyUrl(entry.slug,'da'),storyUrl(entry.slug,'en'))+'</head>')
    .replace('<footer class="reader-credit">','<footer class="reader-credit"><a href="'+escape(editUrl(entry.slug,lang))+'">'+c.edit+'</a> · <a href="'+guideUrl(lang)+'#'+entry.slug+'">'+c.readerGuide+'</a> · ');
@@ -141,7 +198,7 @@ for(const [lang,c] of Object.entries(locales)){
  const cards=localized.map((s,i)=>'<a class="story-card" href="'+s.slug+'/" aria-label="'+c.openLabel+escape(s.title)+'"><figure class="cover"><img src="'+assetsPrefix+'assets/'+s.slug+'.webp" alt="'+escape(s.alt)+'" width="1200" height="800"></figure><div class="card-copy"><p class="story-kicker"><span>0'+(i+1)+'</span>'+s.topic+'</p><h3>'+escape(s.title)+'</h3><p class="story-description">'+escape(s.description)+'</p><p class="story-meta">'+s.decisions+' '+c.decisions+' · '+c.duration(s)+'</p><div class="story-action">'+c.open+'<span aria-hidden="true">→</span></div></div></a>').join('\n');
  const steps=c.steps.map((step,i)=>'<li><span class="step-number">'+(i+1)+'</span><h3>'+step[0]+'</h3><p>'+step[1]+'</p></li>').join('');
  await output(c.folder+'index.html',page(lang,c.collection+' · Twister',c.hubDescription,
-  '<main><section class="hero"><div><p class="eyebrow">'+c.eyebrow+'</p><h1>'+c.hero+'</h1></div><div class="hero-intro"><p>'+c.intro+'</p><span class="pill">'+c.pill+'</span></div></section><section aria-labelledby="story-heading"><div class="section-heading"><h2 id="story-heading">'+c.choose+'</h2><p>'+c.play+'</p></div><div class="stories">'+cards+'</div></section><section class="how" aria-labelledby="how-heading"><div class="how-intro"><h2 id="how-heading">'+c.howTitle+'</h2><p>'+c.howIntro+'</p></div><ol class="steps">'+steps+'</ol></section></main>'));
+  '<main><section class="hero"><div><p class="eyebrow">'+c.eyebrow+'</p><h1>'+c.hero+'</h1></div><div class="hero-intro"><p>'+c.intro+'</p><span class="pill">'+c.pill+'</span></div></section><section aria-labelledby="story-heading"><div class="section-heading"><h2 id="story-heading">'+c.choose+'</h2><p>'+c.play+'</p></div>'+artControl(lang)+'<div class="stories">'+cards+'</div><script>('+setupGallery+')('+illustrationStyle+');</script></section><section class="how" aria-labelledby="how-heading"><div class="how-intro"><h2 id="how-heading">'+c.howTitle+'</h2><p>'+c.howIntro+'</p></div><ol class="steps">'+steps+'</ol></section></main>'));
  const guides=[];
  for(const s of localized){
   const text=await readFile(path.join(base,'guides',c.folder,s.slug+'-guide.md'),'utf8');
