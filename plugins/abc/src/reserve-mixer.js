@@ -270,11 +270,15 @@ function createMixer(ABC, getConfig, options) {
     renderRate=renderRate>=ctx.sampleRate?ctx.sampleRate:renderRate>=32000?32000:renderRate>=24000?24000:renderRate>=22050?22050:renderRate>=16000?16000:0;
     var estimate = Math.ceil(duration * (renderRate||ctx.sampleRate)) * 2 * 4 * Math.max(1, parts.size);
     if (estimate > pcmBudget) { var tooLarge = new Error('Reservelyden kræver for meget hukommelse i denne testversion (' + Math.ceil(estimate / 1048576) + ' MiB lyddata). Brug et kortere nodeark eller et højere øvetempo.'); tooLarge.code = 'reserve-memory-limit'; throw tooLarge; }
+    // AudioBuffers can be created at a different rate from the playback
+    // AudioContext. Keep the renderer's strict rate check aligned with the
+    // requested render rate, while using the real context as allocator.
+    var renderContext=renderRate===ctx.sampleRate?ctx:{sampleRate:renderRate,createBuffer:ctx.createBuffer.bind(ctx)};
     var buffers, renderer, bound = 0;
     if (notes.length) {
-      renderer = await waitFor(runtime.getRenderer(renderRate===ctx.sampleRate?ctx:{sampleRate:renderRate}, Object.assign({}, options, { cancelled: current.cancelled })), current.cancelled, timeout(options.reserveTimeoutMs, 60000), function () { var e = new Error('Reservelyden kunne ikke indlæses i tide.'); e.code = 'reserve-timeout'; return e; });
+      renderer = await waitFor(runtime.getRenderer(renderContext, Object.assign({}, options, { cancelled: current.cancelled })), current.cancelled, timeout(options.reserveTimeoutMs, 60000), function () { var e = new Error('Reservelyden kunne ikke indlæses i tide.'); e.code = 'reserve-timeout'; return e; });
       rejectIfCancelled(current.cancelled);
-      buffers = await renderer.render(notes, duration, ctx, { cancelled: current.cancelled, onProgress: function (value) { if (!current.cancelled()) status({ progress: value.fraction }); } });
+      buffers = await renderer.render(notes, duration, renderContext, { cancelled: current.cancelled, onProgress: function (value) { if (!current.cancelled()) status({ progress: value.fraction }); } });
       (renderer.stats.parts || []).forEach(function (p) { bound += p.peak; });
     } else { buffers = { melodyVolume: ctx.createBuffer(2, Math.max(1, Math.ceil(duration * ctx.sampleRate)), ctx.sampleRate) }; }
     rejectIfCancelled(current.cancelled);
@@ -435,4 +439,5 @@ exports.audition = audition;
 exports.stopAuditions = stopAuditions;
 exports.DEFAULT_FONT = DEFAULT_FONT;
 })();
+
 
