@@ -65,11 +65,5 @@
   {
     "title": "Menu og redigering",
     "text": "!! På iPad\n\n* ''☰'' åbner venstremenuen på en smal skærm. Her kan du søge og finde emner.\n* ''Tandhjulet'' øverst til højre viser eller skjuler TiddlyWikis højre sidepanel.\n* ''Blyanten'' på en artikel åbner redigering.\n\n!! Genveje og ophav\n\nNiels Rasmussens [[Forberedt|https://forberedt-dk.tiddlyhost.com/#Forside]] har sin egen opsætning af sidepanel og redigeringsværktøjer. Her kan du prøve de tilsvarende funktioner med Encyclopedia-temaets knapper. Har du et tastatur tilsluttet, finder du wikiens genveje i ''Kontrolpanel → Tastaturgenveje''.\n\n[[Til forsiden|Velkommen]]"
-  },
-  {
-    "title": "$:/themes/theophile.dev/encyclopedia/menu/recent",
-    "tags": "$:/tags/EncyclopediaMenu",
-    "caption": "Recently changed",
-    "text": "<$list filter=\"[!is[system]!has[draft.of]!sort[modified]limit[5]]\" variable=\"entry\"><$transclude $variable=\"menu-link\" to=<<entry>> label={{{ [<entry>get[caption]else<entry>] }}}/></$list>"
   }
 ]

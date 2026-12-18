@@ -621,7 +621,7 @@
         "name": "Encyclopedia",
         "description": "Wikipedia-like layout with a fixed top bar, a left menu with search, and helpers for notes and articles",
         "author": "Télumire",
-        "version": "1.0.3",
+        "version": "1.0.3+forge.1",
         "plugin-type": "theme",
         "dependents": "$:/themes/tiddlywiki/snowwhite $:/themes/tiddlywiki/vanilla",
         "stability": "STABILITY_1_EXPERIMENTAL",
