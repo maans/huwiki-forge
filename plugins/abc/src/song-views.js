@@ -92,7 +92,7 @@ function installStyle(host){
 function pdf(host,options){
  options=options||{};var doc=host.ownerDocument,win=doc.defaultView,wiki=options.wiki,choice=options.choice||{},closed=false,page=1,spread=options.spread||'auto',url='',blobUrl='',figures=[],resize=null;
  var title=choice.source||'',field=Assets.fields(wiki,title),remote=Assets.https(title),pages=remote?[]:Assets.pageTitles(wiki,title);
- var driveRef=Media.driveReference(field),mediaStatus=null,retry=null,authorize=null,link=null,object=null;
+ var driveRef=Media.driveReference(field),mediaStatus=null,retry=null,authorize=null,localButton=null,localInput=null,link=null,object=null;
  var valid=pages.length>0&&pages.every(function(name){return !!Assets.imageSource(wiki,name);});
  var count=valid?pages.length:(Number(field['repertoire-pdf-page-count'])||0),root=doc.createElement('section');root.className='huwabc-song-pdf';root.setAttribute('aria-label',choice.label||'PDF');host.appendChild(root);
  function node(tag,cls,text){var n=doc.createElement(tag);n.className=cls||'';if(text!==undefined)n.textContent=text;return n;}
@@ -136,21 +136,36 @@ function pdf(host,options){
     catch(error){if(!closed)mediaStatus.textContent='PDF-valget blev ikke gennemført. Vælg den registrerede fil.';}
     finally{authorize.disabled=false;}
    });authorize.hidden=true;source.appendChild(authorize);
+   localInput=node('input');localInput.type='file';localInput.accept='application/pdf,.pdf';localInput.hidden=true;source.appendChild(localInput);
+   localButton=button('Vælg hentet PDF','Vælg den registrerede PDF fra Filer',function(){localInput.click();});localButton.hidden=true;source.appendChild(localButton);
+   localInput.addEventListener('change',async function(){
+    var file=localInput.files&&localInput.files[0],cache=Media.forDock(win);if(!file||!cache||closed)return;
+    try{var result=await cache.importFile(driveRef,file);if(!closed)showMedia(result);}
+    catch(error){if(!closed)mediaStatus.textContent='PDF matcher ikke den registrerede fil eller kunne ikke verificeres.';}
+    finally{localInput.value='';}
+   });
   }
+ }
+ function showMedia(result){
+  if(closed)return;
+  if(blobUrl)win.URL.revokeObjectURL(blobUrl);
+  blobUrl=win.URL.createObjectURL(result.blob);url=blobUrl;link.href=url;link.hidden=false;
+  mediaStatus.textContent=result.persisted?' · PDF klar offline ('+(result.source==='cache'?'fra cache':result.source==='local'?'fra Filer':'fra Drev')+')':' · PDF klar (ikke gemt offline)';
+  retry.hidden=true;authorize.hidden=true;localButton.hidden=true;
+  if(!valid&&!object){object=node('object','huwabc-song-pdf-object');object.type='application/pdf';object.data=url;object.setAttribute('aria-label',choice.label||'PDF');root.insertBefore(object,source);}
+  notify();
  }
  async function loadMedia(){
   if(closed||!driveRef||url)return;
-  retry.hidden=true;authorize.hidden=true;mediaStatus.textContent='Henter PDF …';
-  // If TiddlyDock is absent, do not attempt a public URL or picker silently.
+  retry.hidden=true;authorize.hidden=true;localButton.hidden=true;mediaStatus.textContent='Henter PDF …';
   var cache=Media.forDock(win);
   if(!cache){mediaStatus.textContent='Åbn wikien i TiddlyDock for at hente PDF-filen.';retry.hidden=false;return;}
-  try{
-   var result=await cache.read(driveRef);if(closed)return;
-   blobUrl=win.URL.createObjectURL(result.blob);url=blobUrl;link.href=url;link.hidden=false;
-   mediaStatus.textContent=result.persisted?' · PDF klar offline':' · PDF klar (ikke gemt offline)';
-   if(!valid&&!object){object=node('object','huwabc-song-pdf-object');object.type='application/pdf';object.data=url;object.setAttribute('aria-label',choice.label||'PDF');root.insertBefore(object,source);}
-   notify();
-  }catch(error){if(!closed){mediaStatus.textContent='PDF kunne ikke hentes. Kontrollér Drev-adgang og prøv igen.';retry.hidden=false;authorize.hidden=!(win.tiddlyDockMedia&&win.tiddlyDockMedia.authorize);}}
+  try{var result=await cache.read(driveRef);if(!closed)showMedia(result);}
+  catch(error){if(!closed){
+   var detail=String(error&&error.message||error||''),http=/HTTP (\d{3})/.exec(detail);
+   mediaStatus.textContent='PDF kunne ikke hentes'+(http?' (Drev HTTP '+http[1]+')':/checksum|mismatch|invalid|ugyldig|matcher/i.test(detail)?' (filkontrol mislykkedes)':' (ingen bekræftet overførsel)')+'.';
+   retry.hidden=false;authorize.hidden=!(win.tiddlyDockMedia&&win.tiddlyDockMedia.authorize);localButton.hidden=false;
+  }}
  }
 
  var api={element:root,info:function(){return {page:page,count:count,shown:valid?Math.min(shown(),Math.max(1,count-page+1)):1,mode:valid&&shown()===2?'spread':'single',ready:valid||!!url};},go:go,
