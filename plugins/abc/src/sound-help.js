@@ -20,7 +20,7 @@ exports.mount=function(parent,options){
  var initial=validMode(options.getEngineMode?options.getEngineMode():options.engineMode);
  selection.value=initial;
  engineRow.appendChild(selection);details.appendChild(engineRow);
- details.appendChild(node('p','huwabc-muted huwabc-engine-explanation','Automatisk foretrækker samples online. TinySynth vælges automatisk kun offline og kan altid vælges manuelt. Store partiturer kan kræve TinySynth for at undgå store lydbuffere.'));
+ details.appendChild(node('p','huwabc-muted huwabc-engine-explanation','Automatisk foretrækker samples online, også ved store partiturer. TinySynth vælges kun automatisk offline; den kan altid vælges manuelt.'));
  var state=node('p','huwabc-muted huwabc-sound-state','Klar til afspilning.');state.setAttribute('role','status');details.appendChild(state);
  var diagnostic=node('details','huwabc-sound-diagnostic');diagnostic.appendChild(node('summary','','Tekniske oplysninger'));
  var report=node('pre','huwabc-sound-report');report.style.whiteSpace='pre-wrap';report.style.overflowWrap='anywhere';diagnostic.appendChild(report);details.appendChild(diagnostic);
@@ -60,3 +60,4 @@ exports.mount=function(parent,options){
   destroy:function(){host.remove();}};
 };
 })();
+
