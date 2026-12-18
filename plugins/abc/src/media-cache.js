@@ -73,7 +73,15 @@ function create(options){
   }
   return result;
  }
- return {read:read,preload:preload,remove:function(ref){return operation('readwrite',function(store){return store.delete(key(ref));});}};
+ async function importFile(ref,file){
+  var k=key(ref);
+  if(!win.crypto||!win.crypto.subtle||!/^[a-f0-9]{64}$/.test(ref.revision))throw Error('Kan ikke verificere PDF-filen i denne browser.');
+  var blob=await validate(new win.Blob([await file.arrayBuffer()],{type:ref.mime}),ref);
+  var bytes=await blob.arrayBuffer();
+  var stored=await operation('readwrite',function(store){return store.put({bytes:bytes,mime:blob.type},k);});
+  return {blob:blob,source:'local',persisted:stored===true};
+ }
+ return {read:read,preload:preload,importFile:importFile,remove:function(ref){return operation('readwrite',function(store){return store.delete(key(ref));});}};
 }
 var dockCaches=new WeakMap();
 function driveReference(fields){
