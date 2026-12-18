@@ -36,6 +36,7 @@ function fixture(captureLiveNotes, {offline=true, engineMode='auto'}={}) {
   }
   const levels = {'voice:0': 1, 'voice:1': .25};
   const replacements = {
+    'live-sample-mixer.js': {async create(abc,config,meta,notes){return {duration:meta.sequence.totalDuration*meta.secondsPerWhole,stats:{pcmBytes:4096,sampleCount:notes.length,scheduled:true},audioBuffers:[],stop(){}}}},
     'tinysynth-core.js': Instrument,
     'tinysynth-renderer.js': {info: () => ({local: true})},
     'reserve-runtime.js': {},
@@ -161,10 +162,13 @@ test('reserve swing uses the native ABCJS attacks and releases once, including p
  }
 });
 
-test('oversized automatic online scores do not silently use TinySynth', async () => {
+test('oversized automatic online scores stream the original sample bank', async () => {
   const f=fixture(undefined,{offline:false});
-  await assert.rejects(f.init(400), {code:'sample-memory-limit'});
-  assert.notEqual(f.mixer.getState().engine,'tiny');
+  await f.init(400); await f.mixer.prime();
+  assert.equal(f.mixer.getState().engine,'original');
+  assert.equal(f.mixer.getState().reason,'live-samples');
+  assert.equal(f.mixer.getState().pcmBytes,4096);
+  assert.equal(f.mixer.audioBuffers.length,0);
   f.mixer.release();
 });
 test('TinySynth remains a manual choice online for large scores', async () => {
@@ -173,3 +177,4 @@ test('TinySynth remains a manual choice online for large scores', async () => {
   assert.equal(f.mixer.getState().engine,'tiny');
   f.mixer.release();
 });
+
