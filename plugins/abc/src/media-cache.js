@@ -42,6 +42,11 @@ function create(options){
  async function validate(blob,ref){
   if(!blob||blob.type!==ref.mime||!blob.size||ref.size&&blob.size!==Number(ref.size))throw Error('Media type or size mismatch');
   if(ref.mime==='application/pdf'&&(await blob.slice(0,5).text())!=='%PDF-')throw Error('Invalid PDF');
+  if(/^[a-f0-9]{64}$/.test(ref.revision)&&win.crypto&&win.crypto.subtle){
+   var hash=await win.crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+   var hex=Array.from(new Uint8Array(hash),function(b){return b.toString(16).padStart(2,'0');}).join('');
+   if(hex!==ref.revision)throw Error('Media checksum mismatch');
+  }
   return blob;
  }
  function read(ref){
@@ -70,5 +75,26 @@ function create(options){
  }
  return {read:read,preload:preload,remove:function(ref){return operation('readwrite',function(store){return store.delete(key(ref));});}};
 }
+var dockCaches=new WeakMap();
+function driveReference(fields){
+ fields=fields||{};
+ var id=fields['repertoire-media-id'],revision=fields['repertoire-media-revision'],mime=fields.type,size=Number(fields['repertoire-media-size']);
+ if(!/^[A-Za-z0-9_-]{10,200}$/.test(id||'')||!/^([a-f0-9]{64})$/.test(revision||'')||
+    !(mime==='application/pdf'||/^audio\/[a-z0-9.+-]+$/i.test(mime||''))||
+    !Number.isSafeInteger(size)||size<=0||size>20000000)return null;
+ return {id:id,revision:revision,mime:mime,size:size};
+}
+function forDock(win){
+ var api=win&&win.tiddlyDockMedia;
+ if(!api||!api.scope||typeof api.read!=='function')return null;
+ var current=dockCaches.get(win);
+ if(!current||current.api!==api){
+  current={api:api,cache:create({window:win,scope:api.scope,fetchBlob:function(ref){return api.read(ref);}})};
+  dockCaches.set(win,current);
+ }
+ return current.cache;
+}
 exports.create=create;
+exports.driveReference=driveReference;
+exports.forDock=forDock;
 })();
