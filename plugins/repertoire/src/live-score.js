@@ -75,7 +75,11 @@ function apply(ABC,source,agreement){
  var original=String(source||""),requested=agreement||{},keyName=header(original,"K").split(/\s+/)[0];
  if(!keyName)return {source:original,transposed:false,tempoChanged:false};
  var offset=soundingOffset(original),concertKey=shiftKey(keyName,offset);
- var target=sequenceTarget(original,requested.key||concertKey,offset);
+ // Slash-separated descriptions (e.g. Dm / iberisk A) describe the existing score.
+ // Do not guess a transposition or change its written key; explicit key sequences use + or arrows.
+ var keyLabel=String(requested.key||concertKey).trim();
+ var descriptive=keyLabel.includes('/')&&!/(?:\+|→|->)/.test(keyLabel);
+ var target=descriptive?concertKey:sequenceTarget(original,keyLabel,offset);
  var wanted=target===concertKey?keyName:shiftKey(target,-offset);
  var semitones=wanted===keyName?0:stepsBetween(keyName,wanted);
  var out=semitones?(Transpose||(Transpose=require("$:/plugins/huwiki/abc/transpose.js"))).apply(ABC,original,semitones):original;
