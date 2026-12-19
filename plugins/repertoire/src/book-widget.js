@@ -357,7 +357,7 @@ Book.prototype.updatePageChoice=function(info){
  var select=this._pageSelect;if(!select)return;
  var count=Math.max(0,Number(info&&info.count)||0);
  select.hidden=!count;select.disabled=!count;
- if(this._pageStatus)this._pageStatus.hidden=!!count;
+ if(this._pageStatus)this._pageStatus.hidden=!!count||!!(info&&info.external);
  if(select._pageCount!==count){
   select.textContent="";select._pageCount=count;
   for(var i=0;i<count;i++)select.appendChild(choice(this.document,String(i),"Side "+(i+1)+" / "+count));
@@ -418,6 +418,7 @@ Book.prototype.updateNavigation=function(){
  if(!this._previousPage||!this._nextPage)return;
  var all=this._entries||[],index=all.indexOf(this.activeItem),pager=this.pager(),info=pager&&pager.info(),ready=!pager||!!info.count;
  this.updatePageChoice(info);
+ this._previousPage.hidden=this._nextPage.hidden=!!(info&&info.external);
  this._previousPage.disabled=!ready||index<=0&&(!info||info.page<=1);
  this._nextPage.disabled=!ready||index>=all.length-1&&(!info||info.page+info.shown-1>=info.count);
  if(!pager&&this._pageStatus)this._pageStatus.textContent=(index+1)+" / "+all.length;
@@ -426,6 +427,7 @@ Book.prototype.updateNavigation=function(){
 Book.prototype.updatePDFStatus=function(){
  var pager=this._pdfPager;if(!pager||!this.host)return;
  var info=pager.info();this.host.classList.toggle('huwrep-book-one-page',info.count===1);
+ if(this._displayMode)this._displayMode.hidden=!!info.external;
  if(this._displayMode)this._displayMode.textContent=info.mode==="spread"?"To sider":"Én side";
  if(this._pageStatus)this._pageStatus.textContent=info.count?"Side "+info.page+(info.shown>1?"–"+Math.min(info.count,info.page+info.shown-1):"")+" / "+info.count:"PDF-noderne indlæses …";
  this.applyEntry(pager);
@@ -438,7 +440,8 @@ Book.prototype.turn=function(delta){
   if(this._score&&this._selectedNotation&&this._selectedNotation.abc)return false;
   return this.changeSong(delta,delta<0);
  }
- var info=pager.info(),target=Layout.direction(info.page,info.count,info.shown,delta,i,all.length);
+ var info=pager.info();if(info.external)return false;
+ var target=Layout.direction(info.page,info.count,info.shown,delta,i,all.length);
  if(target.kind==="page"){
   if(delta>0)pager.next();else pager.previous();
   this.updateNavigation();return true;
