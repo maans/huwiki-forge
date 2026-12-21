@@ -1,0 +1,18 @@
+# Acoustic tanpura loops
+
+Four recordings of real instruments, prepared for circular Web Audio playback in ABC Musik. These are **not** recordings taken from commercial drone apps, nor are they included in the MIT license for the plugin. The samples are fetched on demand from the public repository so a single-file wiki stays small.
+
+| Derived file | Original recording and creator | License |
+| --- | --- | --- |
+| `tanpura-pa-cs.flac` | [Acoustic Tanpura 4](https://freesound.org/people/sankalp/sounds/153263/) by sankalp; large acoustic tanpura, Pa–Sa–Sa–sa, thread inserted | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `tanpura-ma-cs.flac` | [Acoustic Tanpura 5](https://freesound.org/people/sankalp/sounds/153265/) by sankalp; large acoustic tanpura, Ma–Sa–Sa–sa, thread inserted | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `tanpura-pa-e.flac` | [Tanpura in E](https://freesound.org/people/iluppai/sounds/148850/) by iluppai; Indian flat tanpura, fifth and octave | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `tanpura-pa-b.flac` | [Tanbura_96Khz24bit.wav](https://freesound.org/people/psuess/sounds/194435/) by psuess; four-string tanpura, tonic near B measured from audio (tonic not supplied by creator) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+**Changes:** The publicly available high-quality MP3 previews of the above recordings were decoded, resampled to 32 kHz stereo, gently high-pass filtered (30 Hz), trimmed to stable cycles, phase-aligned using normalized cross-correlation, smoothly crossfaded across a 650 ms overlap, and normalized to a consistent RMS with peak headroom. The derived 16-bit FLACs are lossless *relative to the processed preview PCM*, not lossless copies of the original source recordings. Derivatives retain their respective licenses. The nominal Sa frequencies in the player are measured approximations; playback rate corrects the pitch to A=440 equal temperament without replacing the instrument's natural overtones.
+
+`loop-analysis.json` records the duration, seam step versus ordinary adjacent-sample steps, and other measurements for each exported loop. `scripts/prepare-tanpura-loops.py` reproduces the FLACs from the publicly available HQ previews (named by Freesound ID). It also verifies that decoding the exported file reproduces the loop PCM exactly.
+
+The **Sample blend** option uses the existing ABCJS sample bank at [paulrosen/midi-js-soundfonts](https://github.com/paulrosen/midi-js-soundfonts), principally sitar with a softer steel-string guitar layer, fetched on demand rather than redistributed in this repository. It creates a circular, four-string pattern with staggered plucks and overlapping tails, in Sa, Sa–Pa or Sa–Ma. The previous synthesized tanpura and shruti box remain available. On a network/audio decode error the sample-based mode falls back to the synthesized tanpura; the selected preference is not changed.
+
+The minimixer's Drone channel offers acoustic Pa and Ma, the three sample-blend modes and both legacy sounds. The existing volume, N/M/S channel control, saved mix, transposition and Sa setting apply. Changing Drone from muted to normal also starts a drone on its own (without starting the ABC score), useful for live playing. Stop the drone by muting the channel; normal transport stop and score changes also stop it. Playback rate keeps a fixed Sa over chord changes, and chooses the nearby native Pa recording automatically. There is no authentic Sa-only acoustic recording in this set; that variation is provided by the sample blend.
