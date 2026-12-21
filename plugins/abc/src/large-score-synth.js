@@ -7,10 +7,12 @@ module-type: library
 
 const TinySynth = require('$:/plugins/huwiki/abc/tinysynth-core.js');
 const Accompaniment = require('$:/plugins/huwiki/abc/accompaniment.js');
+const Slides = require('$:/plugins/huwiki/abc/audio-sequence.js');
 
 // Long scores use the bundled instruments in real time, without allocating a
 // full-length stereo buffer per voice. Keep an independent gain for each part.
 exports.create = function (ABC, getConfig, meta, notes, cancelled) {
+  notes=Slides.collapseGlides(notes);
   const ctx = ABC.synth.activeAudioContext();
   const routes = new Map();
   const parts = [...new Set(notes.map(note => note.part))];
@@ -125,6 +127,16 @@ exports.create = function (ABC, getConfig, meta, notes, cancelled) {
     const end = api.startTimeSec + note.end;
     if (end <= onset) return;
     synth.noteOn(route.channel, note.pitch, note.velocity, onset);
+    if(note.glideDuration>0&&note.glideCents&&!note.percussion){
+      const held=Math.max(0,offset-note.start),remain=Math.max(0,note.glideDuration-held);
+      const bend=note.glideCents*remain/note.glideDuration;
+      const voice=[...(synth.notetab||[])].reverse().find(n=>n.ch===route.channel&&n.n===note.pitch&&Math.abs(n.t-onset)<.005);
+      if(voice)for(const oscillator of voice.o||[]){
+        if(!oscillator.detune)continue;
+        oscillator.detune.setValueAtTime(bend,onset);
+        if(remain>0)oscillator.detune.linearRampToValueAtTime(0,onset+remain);
+      }
+    }
     // Pair each release with its own attack before scheduling the next
     // occurrence of the same pitch.
     if (!note.percussion) synth.noteOff(route.channel, note.pitch, end);

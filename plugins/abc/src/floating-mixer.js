@@ -14,6 +14,7 @@ module-type: library
   var MiniRecording = require('$:/plugins/huwiki/abc/mini-recording.js');
   var TransportControls = require('$:/plugins/huwiki/abc/transport-controls.js');
   var PerformanceTimeline = require('$:/plugins/huwiki/abc/performance-timeline.js');
+  var Metronome = require('$:/plugins/huwiki/abc/metronome.js');
   var Projector = require('$:/plugins/huwiki/abc/projector.js');
   var positions = new WeakMap();
   var mixerSerial = 0;
@@ -140,9 +141,22 @@ module-type: library
     function activeMedia(){return separateYoutube&&mediaChoice()==='youtube'?videoPlayer:youtube;}
     function mediaSelected(){return /^(recording|youtube)$/.test(mediaChoice());}
     function canPlayMedia(){return mediaChoice()==='recording'?!!(hasRecording||driveRecording):!!MiniYoutube.video(wiki,musicTitle).id;}
+    var recordingBeatTimeline=null,recordingBeatModel=null;
     var lastRecordingScoreBar=null,latestRecordingSync=recordingInfo?recordingInfo.sync.slice():[];
+    function recordingBeat(cursor){
+      if(!cursor||!Number.isFinite(cursor.progress)||!Number.isInteger(cursor.visit)||!options.getPerformanceTimeline||!options.ABC)return null;
+      var model=options.getPerformanceTimeline();
+      if(model!==recordingBeatTimeline){
+        recordingBeatTimeline=model;
+        recordingBeatModel=Metronome.build(options.ABC,String(options.getChordSource?options.getChordSource():options.source||''),model);
+      }
+      var entry=model&&model.entries&&model.entries[cursor.visit],beatEntry=recordingBeatModel&&recordingBeatModel.entries[cursor.visit];
+      if(!entry||entry.bar!==cursor.measure||!beatEntry||!beatEntry.available||beatEntry.pickup||Math.abs(beatEntry.musicalDuration-beatEntry.nominalDuration)>0.00001)return null;
+      return Metronome.atTime(recordingBeatModel,entry.milliseconds+Math.min(.999999,cursor.progress)*entry.duration,!!(youtube&&youtube.isPlaying()));
+    }
     function recordingTime(seconds,measure,cursor){
       if(!hasRecording)return;
+      if(transport)transport.setMediaBeat(mediaChoice()==='recording'?recordingBeat(cursor):null);
       var scoreRoot=options.host.closest&&options.host.closest('.huwabc-score,.huwrep-book')||options.host;
       // Display the estimated current spoken/sung word on its own lyric line.
       // Saved downbeat-word corrections take priority exactly at their cue.
@@ -517,7 +531,7 @@ module-type: library
       var busy=media?!!(media.isPreparing&&media.isPreparing()):currentlyPreparing;
       PlaybackFeedback.update(play,busy,{language:isDanish?'da':'en',caption:caption});
       if(inlineHost&&inlineHost.showPlaybackState)inlineHost.showPlaybackState(shown,busy);
-      if(transport)transport.setMediaActive(mediaSelected()||hasRecording&&(selectedTab==='chords'||youtube.isPlaying()));
+      if(transport){if(mediaChoice()!=='recording')transport.setMediaBeat(null);transport.setMediaActive(mediaSelected()||hasRecording&&(options.videoOnly&&selectedTab==='chords'||youtube.isPlaying()));}
     }
     function updatePreparing(value){
       currentlyPreparing=!!value;
@@ -526,7 +540,7 @@ module-type: library
     function togglePlayback(){
       Array.prototype.forEach.call(doc.querySelectorAll('.huwrep-note-settings[open]'),function(menu){menu.open=false;});
       if(mediaSelected())return activeMedia().toggle();
-      if(hasRecording&&selectedTab==='chords')return youtube.toggle();
+      if(options.videoOnly&&hasRecording&&selectedTab==='chords')return youtube.toggle();
       if(hasRecording&&youtube.isPlaying())youtube.stop();
       if(options.videoOnly)return false;
       if(typeof options.onTogglePlayback==='function')options.onTogglePlayback();
@@ -1340,9 +1354,9 @@ module-type: library
       var nextTab=tabNames.indexOf(tab)>=0?tab:'voices';
       // Stop ABC while its tab is still selected: cancelling preparation can
       // synchronously report the previous playing state before Stop completes.
-      if(mediaSelected()&&/^(youtube|recording)$/.test(nextTab)&&nextTab!==mediaChoice())activeMedia().stop();
+      if(mediaSelected()&&nextTab!=='projector'&&nextTab!==mediaChoice())activeMedia().stop();
       if(/^(youtube|recording)$/.test(nextTab)&&(currentlyPlaying||currentlyPreparing||options.getPlaying&&options.getPlaying()||options.getPreparing&&options.getPreparing())){if(options.onStopPlayback)options.onStopPlayback();}
-      if(nextTab==='projector'&&selectedTab!=='projector')projectorMediaMode=mediaSelected()?mediaChoice():hasRecording&&(selectedTab==='chords'||youtube.isPlaying())?'recording':'';
+      if(nextTab==='projector'&&selectedTab!=='projector')projectorMediaMode=mediaSelected()?mediaChoice():hasRecording&&(options.videoOnly&&selectedTab==='chords'||youtube.isPlaying())?'recording':'';
       selectedTab=nextTab;
       if(inlineHost&&inlineHost.mixerState)inlineHost.mixerState.mixerTab=selectedTab;
       var backing=selectedTab==='accompaniment',chords=selectedTab==='chords',video=/^(youtube|recording)$/.test(selectedTab),notation=selectedTab==='notation',projection=selectedTab==='projector';
@@ -1464,7 +1478,7 @@ module-type: library
       backingList.appendChild(node('p','huwabc-mini-mixer-empty',word('Akkompagnement kræver en ABC-udgave af nummeret.','Accompaniment requires an ABC version of this tune.')));
       chordList.appendChild(node('p','huwabc-mini-mixer-empty',word('Akkordvisningen kræver becifringer i en ABC-udgave.','The chord view requires chord symbols in an ABC version.')));
     }
-    chooseTab(options.videoOnly||separateYoutube?mediaTab:options.initialTab||'voices');setCollapsed(collapsed);
+    chooseTab(options.videoOnly?mediaTab:options.initialTab||'voices');setCollapsed(collapsed);
     if (options.initialFloating && options.anchor && !Number.isFinite(initial.x)) positionFromAnchor(options.anchor);
     layout(floating);
     win.addEventListener('resize',onResize);

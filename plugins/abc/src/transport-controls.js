@@ -8,7 +8,7 @@ module-type: library
 // Presentation only: the player's existing clock owns progress and tempo.
 exports.mount=function(host,options){
  options=options||{};
- var doc=host.ownerDocument,win=doc.defaultView,closed=false,dragging=false,tempoTimer=null,pendingTempo=null,taps=[],media=false;
+ var doc=host.ownerDocument,win=doc.defaultView,closed=false,dragging=false,tempoTimer=null,pendingTempo=null,taps=[],media=false,mediaBeat=null;
  var state={},en=options.language==='en',beatKey='',beatCells=[];
  function word(da,english){return en?english:da;}
  function node(tag,cls,value){var n=doc.createElement(tag);n.className=cls||'';if(value!==undefined)n.textContent=value;return n;}
@@ -16,17 +16,17 @@ exports.mount=function(host,options){
  function clock(ms){var sec=Math.max(0,Math.floor((Number(ms)||0)/1000));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
  function clampTempo(value){return Math.max(20,Math.min(400,Math.round(Number(value)||state.bpm||120)));}
  var root=node('div','huwabc-transport');root.setAttribute('role','group');root.setAttribute('aria-label',word('Afspilning','Playback'));host.appendChild(root);
- var style=node('style');style.textContent='.huwabc-transport-sound{position:relative;min-height:44px;display:flex!important;flex-direction:column;justify-content:center;align-items:stretch;gap:5px;overflow:hidden}.huwabc-transport-sound-label{position:relative;z-index:1;line-height:1.2}.huwabc-transport-sound[data-audio-mode="metronome"]{background:#876009!important;color:#fff!important}.huwabc-transport-sound[data-audio-mode="silent"]{background:#58645f!important;color:#fff!important}.huwabc-transport-beats{position:relative;display:flex;height:9px;min-height:9px;gap:2px;isolation:isolate}.huwabc-transport-beats[hidden]{display:none}.huwabc-transport-beat-cell{flex:1;min-width:0;background:#ffffff40;border-radius:1px}.huwabc-transport-beat-cell.is-main{border-left:2px solid #fff9}.huwabc-transport-beat-cell.is-past{background:#ffffff80}.huwabc-transport-beat-cell.is-active{background:#ffe5a0}.huwabc-transport-beat-cursor{position:absolute;z-index:1;left:0;top:-2px;bottom:-2px;width:2px;min-width:2px;background:#fff;box-shadow:0 0 0 1px #172f27;pointer-events:none}.huwabc-transport-sound:focus-visible{outline:2px solid currentColor;outline-offset:2px}@media(prefers-reduced-motion:reduce){.huwabc-transport-beat-cursor{display:none}}';style.textContent+=' .huwabc-transport-seek-row{display:flex;align-items:center;gap:4px;min-width:0}.huwabc-transport-seek-row .huwabc-transport-start{flex:0 0 auto;min-width:30px;padding:3px 6px}.huwabc-transport-seek-row .huwabc-transport-seek{flex:1 1 0;min-width:0;width:0!important}.huwabc-transport-seek-row .huwabc-transport-follow{flex:0 0 auto;font-size:10px;padding:3px 5px}.huwabc-transport-actions>.huwabc-transport-sound{flex:1 1 100%;width:100%;min-width:0}.huwabc-transport-tempo{display:flex;flex-wrap:nowrap;justify-content:space-between}.huwabc-transport-tempo-label{flex:1 1 auto;min-width:0}.huwabc-transport-tempo button{flex:0 0 auto}.huwabc-transport-bpm{max-width:56px}.huwabc-transport [hidden]{display:none!important}';style.textContent+=".huwabc-transport-unit.is-half-note{display:inline-block;position:relative;flex:0 0 11px;width:11px;height:17px}.huwabc-transport-unit.is-half-note:before{content:'';position:absolute;box-sizing:border-box;left:1px;bottom:2px;width:7px;height:5px;border:1.4px solid currentColor;border-radius:50%;transform:rotate(-25deg)}.huwabc-transport-unit.is-half-note:after{content:'';position:absolute;right:3px;top:1px;height:12px;width:1.4px;background:currentColor}";root.appendChild(style);
+ var style=node('style');style.textContent='.huwabc-transport-beats{position:relative;display:flex;height:9px;min-height:9px;gap:2px;isolation:isolate;margin:4px 0;background:#255b4c;border-radius:3px;padding:2px}.huwabc-transport-beats[hidden]{display:none}.huwabc-transport-beat-cell{flex:1;min-width:0;background:#ffffff40;border-radius:1px}.huwabc-transport-beat-cell.is-main{border-left:2px solid #fff9}.huwabc-transport-beat-cell.is-past{background:#ffffff80}.huwabc-transport-beat-cell.is-active{background:#ffe5a0}.huwabc-transport-beat-cursor{position:absolute;z-index:1;left:0;top:0;bottom:0;width:2px;min-width:2px;background:#fff;box-shadow:0 0 0 1px #172f27;pointer-events:none}@media(prefers-reduced-motion:reduce){.huwabc-transport-beat-cursor{display:none}}';style.textContent+=' .huwabc-transport-seek-row{display:flex;align-items:center;gap:4px;min-width:0}.huwabc-transport-seek-row .huwabc-transport-start{flex:0 0 auto;min-width:30px;padding:3px 6px}.huwabc-transport-seek-row .huwabc-transport-seek{flex:1 1 0;min-width:0;width:0!important}.huwabc-transport-seek-row .huwabc-transport-follow{flex:0 0 auto;font-size:10px;padding:3px 5px}.huwabc-transport-tempo{display:flex;flex-wrap:nowrap;justify-content:space-between}.huwabc-transport-tempo-label{flex:1 1 auto;min-width:0}.huwabc-transport-tempo button{flex:0 0 auto}.huwabc-transport-bpm{max-width:56px}.huwabc-transport [hidden]{display:none!important}';style.textContent+=".huwabc-transport-unit.is-half-note{display:inline-block;position:relative;flex:0 0 11px;width:11px;height:17px}.huwabc-transport-unit.is-half-note:before{content:'';position:absolute;box-sizing:border-box;left:1px;bottom:2px;width:7px;height:5px;border:1.4px solid currentColor;border-radius:50%;transform:rotate(-25deg)}.huwabc-transport-unit.is-half-note:after{content:'';position:absolute;right:3px;top:1px;height:12px;width:1.4px;background:currentColor}";root.appendChild(style);
  var label=node('div','huwabc-transport-position'),section=node('span','huwabc-transport-section'),time=node('output','huwabc-transport-time');label.appendChild(section);label.appendChild(time);root.appendChild(label);
  var seek=node('input','huwabc-transport-seek');seek.type='range';seek.min='0';seek.max='10000';seek.step='1';seek.value='0';seek.setAttribute('aria-label',word('Position i sangen','Song position'));
  var details=node('div','huwabc-transport-details');root.appendChild(details);
- var row=node('div','huwabc-transport-actions'),restart=button('huwabc-transport-start','↤',word('Til sangens start','Go to song start'));
- var follow=button('huwabc-transport-follow',word('Find aktiv takt','Find current bar')),sound=button('huwabc-transport-sound',word('Lyd til','Sound on'));
- sound.textContent='';var soundLabel=node('span','huwabc-transport-sound-label'),beats=node('span','huwabc-transport-beats'),beatCursor=node('span','huwabc-transport-beat-cursor');
- beats.setAttribute('aria-hidden','true');beats.hidden=true;sound.appendChild(soundLabel);sound.appendChild(beats);
+ var restart=button('huwabc-transport-start','↤',word('Til sangens start','Go to song start'));
+ var follow=button('huwabc-transport-follow',word('Find aktiv takt','Find current bar'));
+ var beats=node('div','huwabc-transport-beats'),beatCursor=node('span','huwabc-transport-beat-cursor');
+ beats.setAttribute('role','img');beats.setAttribute('aria-label',word('Taktens slag','Beats in the bar'));beats.hidden=true;
  var seekRow=node('div','huwabc-transport-seek-row');
  seekRow.appendChild(restart);seekRow.appendChild(seek);seekRow.appendChild(follow);root.insertBefore(seekRow,details);
- row.appendChild(sound);details.appendChild(row);
+ details.appendChild(beats);
  var tempoRow=node('div','huwabc-transport-tempo'),tempoLabel=node('label','huwabc-transport-tempo-label',word('Tempo','Tempo'));
  var unit=node('span','huwabc-transport-unit'),tempo=node('input','huwabc-transport-bpm');tempo.type='number';tempo.inputMode='numeric';tempo.min='20';tempo.max='400';tempo.step='1';tempo.setAttribute('aria-label',word('Tempo i slag pr. minut','Tempo in beats per minute'));
  tempoLabel.appendChild(unit);tempoLabel.appendChild(tempo);
@@ -44,13 +44,6 @@ exports.mount=function(host,options){
  seek.addEventListener('pointercancel',function(){dragging=false;update();});
  restart.addEventListener('click',function(){seekTo(0);});
  follow.addEventListener('click',function(){if(options.onFollow)options.onFollow(!state.following);update();});
- function audioMode(){return state.audioMode==='metronome'?'metronome':state.audioMode==='silent'||!state.audioMode&&state.muted?'silent':'sound';}
- sound.addEventListener('click',function(){
-  if(media)return;
-  if(options.onAudioMode){var order=['sound','silent','metronome'];options.onAudioMode(order[(order.indexOf(audioMode())+1)%order.length]);}
-  else if(options.onMute)options.onMute(!state.muted);
-  update();
- });
  function updateBeat(value){
   var valid=!!(value&&value.available&&Array.isArray(value.cells)&&value.cells.length);
   beats.hidden=!valid;if(!valid)return;
@@ -99,11 +92,8 @@ exports.mount=function(host,options){
   seek.disabled=!available||!(state.duration>0);
   restart.disabled=!available;follow.hidden=!state.canFollow||!!state.following;follow.disabled=!available;
   follow.textContent=word('Find aktiv takt','Find current bar');follow.setAttribute('aria-pressed',String(!!state.following));
-  var mode=audioMode(),labels={sound:word('Lyd til','Sound on'),silent:word('Lyd fra','Sound off'),metronome:word('Metronom','Metronome')};
-  sound.disabled=!available;soundLabel.textContent=labels[mode];sound.dataset.audioMode=mode;sound.setAttribute('aria-pressed',String(mode!=='silent'));
-  var next=options.onAudioMode?{sound:'silent',silent:'metronome',metronome:'sound'}[mode]:(mode==='silent'?'sound':'silent');
-  sound.title=labels[mode]+' · '+word('Næste: ','Next: ')+labels[next];sound.setAttribute('aria-label',sound.title);
-  updateBeat(media?null:state.beat);
+  updateBeat(media?mediaBeat:state.beat);
+  beats.title=media?word('Slag estimeret ud fra optagelsens synkpunkter','Beats estimated from recording sync cues'):word('Taktens slag i ABC-afspilningen','Beats in ABC playback');
   [tempo,tempoWheel,slower,faster,tap].forEach(function(n){n.disabled=!available;});
   if(pendingTempo===null&&doc.activeElement!==tempo){tempo.value=String(Math.round(state.bpm||120));tempoWheel.value=tempo.value;}
   var pulse=state.pulse||'♩',half=pulse==='𝅗𝅥',pulseName=half?word('halvnode','half note'):pulse==='♪'?word('ottendedel','eighth note'):pulse==='♩.'?word('punkteret fjerdedel','dotted quarter note'):word('fjerdedel','quarter note');
@@ -113,6 +103,6 @@ exports.mount=function(host,options){
   message.textContent=media?word('Brug medieafspillerens betjening','Use the media player controls'):(state.message||'');message.hidden=!message.textContent;
  }
  update();
- return {element:root,update:update,setMediaActive:function(value){media=!!value;if(media){if(tempoTimer!==null)win.clearTimeout(tempoTimer);tempoTimer=null;pendingTempo=null;}update();},destroy:function(){closed=true;if(tempoTimer!==null)win.clearTimeout(tempoTimer);root.remove();}};
+ return {element:root,update:update,setMediaBeat:function(value){mediaBeat=value||null;if(media)updateBeat(mediaBeat);},setMediaActive:function(value){media=!!value;if(!media)mediaBeat=null;if(media){if(tempoTimer!==null)win.clearTimeout(tempoTimer);tempoTimer=null;pendingTempo=null;}update();},destroy:function(){closed=true;if(tempoTimer!==null)win.clearTimeout(tempoTimer);root.remove();}};
 };
 })();
