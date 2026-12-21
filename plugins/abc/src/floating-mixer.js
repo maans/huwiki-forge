@@ -14,7 +14,6 @@ module-type: library
   var MiniRecording = require('$:/plugins/huwiki/abc/mini-recording.js');
   var TransportControls = require('$:/plugins/huwiki/abc/transport-controls.js');
   var PerformanceTimeline = require('$:/plugins/huwiki/abc/performance-timeline.js');
-  var Metronome = require('$:/plugins/huwiki/abc/metronome.js');
   var Projector = require('$:/plugins/huwiki/abc/projector.js');
   var positions = new WeakMap();
   var mixerSerial = 0;
@@ -145,6 +144,7 @@ module-type: library
     var lastRecordingScoreBar=null,latestRecordingSync=recordingInfo?recordingInfo.sync.slice():[];
     function recordingBeat(cursor){
       if(!cursor||!Number.isFinite(cursor.progress)||!Number.isInteger(cursor.visit)||!options.getPerformanceTimeline||!options.ABC)return null;
+      var Metronome=require('$:/plugins/huwiki/abc/metronome.js');
       var model=options.getPerformanceTimeline();
       if(model!==recordingBeatTimeline){
         recordingBeatTimeline=model;
@@ -156,7 +156,7 @@ module-type: library
     }
     function recordingTime(seconds,measure,cursor){
       if(!hasRecording)return;
-      if(transport)transport.setMediaBeat(mediaChoice()==='recording'?recordingBeat(cursor):null);
+      if(transport&&transport.setMediaBeat)transport.setMediaBeat(mediaChoice()==='recording'?recordingBeat(cursor):null);
       var scoreRoot=options.host.closest&&options.host.closest('.huwabc-score,.huwrep-book')||options.host;
       // Display the estimated current spoken/sung word on its own lyric line.
       // Saved downbeat-word corrections take priority exactly at their cue.
@@ -531,7 +531,7 @@ module-type: library
       var busy=media?!!(media.isPreparing&&media.isPreparing()):currentlyPreparing;
       PlaybackFeedback.update(play,busy,{language:isDanish?'da':'en',caption:caption});
       if(inlineHost&&inlineHost.showPlaybackState)inlineHost.showPlaybackState(shown,busy);
-      if(transport){if(mediaChoice()!=='recording')transport.setMediaBeat(null);transport.setMediaActive(mediaSelected()||hasRecording&&(options.videoOnly&&selectedTab==='chords'||youtube.isPlaying()));}
+      if(transport){if(mediaChoice()!=='recording'&&transport.setMediaBeat)transport.setMediaBeat(null);transport.setMediaActive(mediaSelected()||hasRecording&&(options.videoOnly&&selectedTab==='chords'||youtube.isPlaying()));}
     }
     function updatePreparing(value){
       currentlyPreparing=!!value;
