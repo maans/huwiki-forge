@@ -1,6 +1,6 @@
 # Shared music plugins: local configuration
 
-ABC 0.3.129, Repertoire 0.3.38, Music 0.3.18 and PDF Publisher 0.2.22
+ABC 0.3.129, Repertoire 0.3.39, Music 0.3.18 and PDF Publisher 0.2.22
 consolidate local music-reader changes without requiring the same song data,
 setlists, or preferences in every wiki.
 
