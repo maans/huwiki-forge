@@ -14,7 +14,8 @@ DST = Path(__file__).resolve().parents[1] / 'assets/music/drones'
 # Recorded Sa (Hz), preferred central cut start, target duration, source ID.
 RECIPES = [
     ('tanpura-pa-cs', 138.5, 3.2, 27, '153263'),
-    ('tanpura-ma-cs', 138.5, 5.2, 34, '153265'),
+    # Spoken introduction near 6–11 s: take the stable instrumental passage after it.
+    ('tanpura-ma-cs', 138.5, 15.2, 34, '153265'),
     ('tanpura-pa-e', 162.1, 2.2, 17, '148850'),
     ('tanpura-pa-b', 121.0, 21.0, 29, '194435'),
 ]
