@@ -1087,7 +1087,7 @@ Book.prototype.draw=function(){
   });
  }
  this._dismissPopups=require("$:/plugins/huwiki/abc/popup-behavior.js").bind(host,{
-  detailsSelector:".huwrep-session-settings[open],.huwrep-note-settings[open]",
+  detailsSelector:".huwrep-session-settings[open],.huwrep-note-settings[open],.huwrep-song-views-menu[open]",
   onPointer:function(target){if(!listBox.contains(target)&&(!listToggle||!listToggle.contains(target)))closeTitleList(false);}
  });
 
@@ -1203,15 +1203,16 @@ Book.prototype.draw=function(){
     function syncViewOptions(){
      viewPanel.textContent='';
      Array.from(sourceSelect.options||sourceSelect.children).forEach(function(option){
-      var selected=option.value===sourceSelect.value,button=btn(doc,'',function(){
-       viewMenu.open=false;viewToggle.focus();
+      var selected=option.value===sourceSelect.value,button=btn(doc,'',function(event){
+       viewMenu.open=false;
        if(sourceSelect.value!==option.value){
         sourceSelect.value=option.value;
         sourceSelect.dispatchEvent(new doc.defaultView.Event('change',{bubbles:true}));
        }
+       if(event.detail===0&&viewToggle.isConnected)viewToggle.focus({preventScroll:true});
       },'huwrep-direct-view-option');
       button.dataset.view=option.value;button.disabled=option.disabled;
-      button.style.cssText='display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:8px 10px;text-align:left;white-space:normal;line-height:1.3;border-radius:5px;border:1px solid transparent;background:'+(selected?'#e4f0e9':'transparent')+';color:#23483d;font-weight:'+(selected?'600':'400');
+      button.style.cssText='display:flex;align-items:center;gap:10px;width:100%;min-height:42px;touch-action:manipulation;padding:8px 10px;text-align:left;white-space:normal;line-height:1.3;border-radius:5px;border:1px solid transparent;background:'+(selected?'#e4f0e9':'transparent')+';color:#23483d;font-weight:'+(selected?'600':'400');
       if(selected)button.setAttribute('aria-current','true');
       var mark=el(doc,'span','huwrep-view-check',selected?'✓':'');mark.style.cssText='flex:0 0 16px;text-align:center';mark.setAttribute('aria-hidden','true');
       button.appendChild(mark);button.appendChild(el(doc,'span','',option.textContent));viewPanel.appendChild(button);
@@ -1227,7 +1228,9 @@ Book.prototype.draw=function(){
       }
      }
     }
-    viewMenu.syncOptions=syncViewOptions;syncViewOptions();
+    syncViewOptions();
+    // Build the choices before opening so a delayed toggle cannot replace a pressed button.
+    viewToggle.addEventListener('click',function(){if(!viewMenu.open)syncViewOptions();});
     function placeViews(){
      if(!viewMenu.open||!viewMenu.isConnected)return;
      var r=viewMenu.getBoundingClientRect(),h=host.getBoundingClientRect(),w=doc.defaultView;
@@ -1241,10 +1244,10 @@ Book.prototype.draw=function(){
     }
     viewMenu.reposition=placeViews;
     viewMenu.addEventListener('toggle',function(){
-     if(viewMenu.open){settings.open=false;host.classList.remove('huwrep-show-reading-controls');syncViewOptions();placeViews();}
+     if(viewMenu.open){settings.open=false;host.classList.remove('huwrep-show-reading-controls');placeViews();}
     });
     settings.addEventListener('toggle',function(){if(settings.open)viewMenu.open=false;});
-    viewMenu.addEventListener('focusout',function(e){if(e.relatedTarget&&!viewMenu.contains(e.relatedTarget))viewMenu.open=false;});
+    // Outside pointer presses already close the menu. A focus change can precede a touch click.
     viewMenu.addEventListener('keydown',function(e){
      if(!viewMenu.open||!['ArrowDown','ArrowUp'].includes(e.key))return;
      var buttons=Array.from(viewPanel.querySelectorAll('button:not(:disabled)')),index=buttons.indexOf(doc.activeElement);
@@ -1546,7 +1549,7 @@ Book.prototype.refresh=function(changed){
    sourceChoice.textContent='';
    if(!this.pieceTitle)sourceChoice.appendChild(choice(this.document,'','Følg mappens foretrukne visning'));
    currentViews.forEach(function(v){sourceChoice.appendChild(choice(sourceChoice.ownerDocument,v.role,this.wiki.getTiddlerText("$:/config/huwiki/repertoire/ViewMenu","")==="direct"?v.label:materialLabel(this.wiki,v,currentViews)));},this);
-   if(plainSong(this.wiki,song&&song.fields).length)sourceChoice.appendChild(choice(this.document,'plain-text','Sangtekst'));sourceChoice.value=selectedRole;this._notationSignature=notationSignature(currentViews);if(this._songViewMenu&&this._songViewMenu.open&&this._songViewMenu.syncOptions)this._songViewMenu.syncOptions();
+   if(plainSong(this.wiki,song&&song.fields).length)sourceChoice.appendChild(choice(this.document,'plain-text','Sangtekst'));sourceChoice.value=selectedRole;this._notationSignature=notationSignature(currentViews);
 
   }
  }
