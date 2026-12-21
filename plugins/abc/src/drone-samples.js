@@ -13,7 +13,7 @@ var recordings=[
  {mode:'sa-pa',root:1,saHz:138.5,file:'tanpura-pa-cs.flac'},
  {mode:'sa-pa',root:4,saHz:162.1,file:'tanpura-pa-e.flac'},
  {mode:'sa-pa',root:11,saHz:121.0,file:'tanpura-pa-b.flac'},
- {mode:'sa-ma',root:1,saHz:138.5,file:'tanpura-ma-cs.flac'}
+ {mode:'sa-ma',root:1,saHz:138.5,file:'tanpura-ma-cs.flac',revision:'speech-free-2'}
 ];
 var notes=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 function hz(midi){return 440*Math.pow(2,(midi-69)/12);}
@@ -23,7 +23,7 @@ function recordingFor(root,mode){
  if(!matches.length)return null;
  var r=matches.reduce(function(a,b){return Math.abs(nearestShift(root,b.root))<Math.abs(nearestShift(root,a.root))?b:a;});
  var origMidi=Math.round(69+12*Math.log2(r.saHz/440));
- return {url:ROOT+r.file,rate:hz(origMidi+nearestShift(root,r.root))/r.saHz,recording:r};
+ return {url:ROOT+r.file+(r.revision?'?v='+encodeURIComponent(r.revision):''),rate:hz(origMidi+nearestShift(root,r.root))/r.saHz,recording:r};
 }
 function pitches(root,mode){
  var sa=48+root;
