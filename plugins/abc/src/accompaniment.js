@@ -35,9 +35,9 @@ var styles={
 };
 Object.keys(balkan7.styles).forEach(function(key){var b=balkan7.styles[key];styles[key]={label:b.label,bass:key==='in-misrachapu'?'off':'balkan',chords:key==='in-misrachapu'?'off':'balkan',drums:key==='in-misrachapu'?'mridangam':'balkan',bassInstrument:b.bassInstrument,chordInstrument:b.chordInstrument};});
 Object.assign(styles,meterArranger.styles);
-var basses=[['balladroot','Ballade · lange bastoner ved akkordskift'],['tango332','Tango · 3+3+2 / marcato'],['written','Følg becifringernes bas · vekselbas'],['off','Ingen bas'],['root','Grundtone ved taktstart'],['alternate','Vekselbas · to anslag'],['pulse','Vekselbas · puls'],['walking','Walking bass · næste akkord'],['bossa','Bossa · synkoperet bas'],['balkan','Balkan · asymmetrisk bas'],['nordic','Nordisk · vekselbas / gangrytme']];
-var chords=[['slowballadcomp','Langsom ballade · hvilende akkorder'],['tango332','Tango · korte 3+3+2-anslag'],['off','Ingen akkorder'],['beats','På slagene'],['offbeat','Efterslag'],['afterbeat','Efter basslaget'],['arpeggio','Brudte akkorder'],['jazzcomp','Jazz · comp på/efter slag'],['bossacomp','Bossa · synkoper'],['balladcomp','Ballad · luftige voicings'],['balkan','Balkan · gruppestyret akkompagnement'],['nordic','Nordisk · efterslag efter stilen']];
-var drums=[['balladpulse','Langsom ballade · diskret hi-hat'],['tapan','Kopanitsa · tapan (GM: dyb tromme og pind)'],['off','Intet slagtøj'],['pop','Let pop · stortromme, lilletromme og hi-hat'],['waltz','Vals · stortromme og hi-hat'],['shaker','Shaker'],['percussion','Congas og shaker'],['tabla','Tabla · GM-tilnærmelse'],['mridangam','Mridangam · GM-tilnærmelse'],['swing','Swing · ride og hi-hat'],['bossa','Bossa · surdo, rim og shaker'],['samba','Samba · surdo, tamborim, pandeiro, agogô'],['brush','Jazzballad · børster (MIDI)'],['jazzwaltz','Jazzvals · ride'],['balkan','Balkan · tapan / daouli / darbuka'],['nordic','Nordisk · let cajón (GM-tilnærmelse)']];
+var basses=[['india-root','Kontrabas · grundtoner og akkordskift'],['balladroot','Ballade · lange bastoner ved akkordskift'],['tango332','Tango · 3+3+2 / marcato'],['written','Følg becifringernes bas · vekselbas'],['off','Ingen bas'],['root','Grundtone ved taktstart'],['alternate','Vekselbas · to anslag'],['pulse','Vekselbas · puls'],['walking','Walking bass · næste akkord'],['bossa','Bossa · synkoperet bas'],['balkan','Balkan · asymmetrisk bas'],['nordic','Nordisk · vekselbas / gangrytme']];
+var chords=[['india-harp','Harpe · diskrete brudte akkorder'],['slowballadcomp','Langsom ballade · hvilende akkorder'],['tango332','Tango · korte 3+3+2-anslag'],['off','Ingen akkorder'],['beats','På slagene'],['offbeat','Efterslag'],['afterbeat','Efter basslaget'],['arpeggio','Brudte akkorder'],['jazzcomp','Jazz · comp på/efter slag'],['bossacomp','Bossa · synkoper'],['balladcomp','Ballad · luftige voicings'],['balkan','Balkan · gruppestyret akkompagnement'],['nordic','Nordisk · efterslag efter stilen']];
+var drums=[['balladpulse','Langsom ballade · diskret hi-hat'],['tapan','Kopanitsa · tapan (GM: dyb tromme og pind)'],['off','Intet slagtøj'],['pop','Let pop · stortromme, lilletromme og hi-hat'],['waltz','Vals · stortromme og hi-hat'],['shaker','Shaker'],['percussion','Congas og shaker'],['tabla-theka','Tabla · Keharwa/Dadra (GM-tilnærmelse)'],['tabla','Tabla · GM-tilnærmelse'],['mridangam','Mridangam · GM-tilnærmelse'],['swing','Swing · ride og hi-hat'],['bossa','Bossa · surdo, rim og shaker'],['samba','Samba · surdo, tamborim, pandeiro, agogô'],['brush','Jazzballad · børster (MIDI)'],['jazzwaltz','Jazzvals · ride'],['balkan','Balkan · tapan / daouli / darbuka'],['nordic','Nordisk · let cajón (GM-tilnærmelse)']];
 var melodyInstruments=[['source','Som noteret i ABC'],[0,'Klaver'],[4,'Elklaver'],[21,'Harmonika'],[24,'Lut · nylon-guitar (GM)'],[25,'Mandolin · stål-guitar (GM)'],[46,'Harpe · orkesterharpe (GM)'],[105,'Banjo'],[64,'Sopransaxofon'],[66,'Tenorsaxofon'],[72,'Sopranino · piccolo-tilnærmelse (GM)'],[26,'Jazzguitar'],[56,'Trompet'],[65,'Altsaxofon'],[66,'Tenorsaxofon'],[71,'Klarinet'],[73,'Fløjte'],[40,'Violin'],[104,'Sitar · GM']];
 var bassInstruments=[[32,'Kontrabas'],[33,'Elbas · finger'],[34,'Elbas · plekter'],[35,'Båndløs bas'],[38,'Synthbas'],[0,'Klaver']];
 var chordInstruments=[[0,'Klaver'],[4,'Elklaver'],[24,'Guitar · nylon'],[25,'Mandolin · stål-guitar (GM)'],[105,'Banjo'],[46,'Harpe (GM)'],[26,'Jazzguitar'],[21,'Harmonika'],[48,'Strygere']];
@@ -116,6 +116,19 @@ function withBackingSound(c,key,value){
  if(next.style==='auto'&&(key==='bassInstrument'||key==='chordInstrument'))next.autoInstruments[key]=value;
  return clean(next);
 }
+function selectStyle(config,key){
+ var next=clean(config),preset=styles[key];
+ if(preset){
+  var oldModes=next.backingModes;
+  Object.assign(next,preset);
+  if(meterArranger.indianStyleName(key)){
+   next.backingModes=Object.assign({},oldModes,preset.backingModes);
+   ['droneVolume','drumVolume'].forEach(function(k){if(next[k]===0)next[k]=42;});
+   if(key==='india-fusion'){if(next.bassVolume===0)next.bassVolume=55;if(next.chordVolume===0)next.chordVolume=35;}
+  }
+ }
+ next.style=key;return clean(next);
+}
 function clean(c){c=c||{};if(styles[c.style])c=Object.assign({},styles[c.style],c);return {reverb:volume(c.reverb,0),backingModes:backingModes(c),droneEnabled:c.droneEnabled===true,droneVolume:volume(c.droneVolume,42),droneMode:choice(c.droneMode,['sa','sa-pa','sa-ma'],'sa-pa'),droneTimbre:choice(c.droneTimbre,['tanpura','shruti','tanpura-recorded','tanpura-samples'],'shruti'),droneSa:choice(String(c.droneSa===undefined?'auto':c.droneSa),['auto','0','1','2','3','4','5','6','7','8','9','10','11'],'auto'),enabled:c.enabled===true,metronome:c.metronome===true,metronomeVolume:volume(c.metronomeVolume,60),metronomeSound:metronomeSounds[c.metronomeSound]?c.metronomeSound:'wood',metronomeAccent:c.metronomeAccent!==false,style:(styles[c.style]||c.style==='custom'||c.style==='auto')?c.style:'auto',bass:member(c.bass,basses,'alternate'),chords:member(c.chords,chords,'offbeat'),drums:member(c.drums,drums,'pop'),melodyInstrument:member(c.melodyInstrument,melodyInstruments,'source'),bassInstrument:soundNumber(c.bassInstrument,0,127,33),chordInstrument:soundNumber(c.chordInstrument,0,127,24),drumSound:soundNumber(c.drumSound,35,81,'kit'),autoInstruments:autoInstruments(c),melodyVolume:volume(c.melodyVolume,100),bassVolume:volume(c.bassVolume,72),chordVolume:volume(c.chordVolume,48),drumVolume:volume(c.drumVolume,48),variation:volume(c.variation,35),seed:Number.isFinite(Number(c.seed))?Math.floor(Number(c.seed)):1,form:choice(c.form,['auto','AABA','ABAC','AAB','AB','BLUES','FREE','none'],'auto'),feel:choice(c.feel,['form','two','four'],'form'),bassSource:voiceRouting.bassSource(c.bassSource),voiceSettings:voiceRouting.clean(c.voiceSettings),repeatCounts:repeatPlanModule.clean(c.repeatCounts)};}
 function choice(v,choices,fallback){return choices.includes(v)?v:fallback;}
 function volume(n,d){return Number.isFinite(Number(n))?Math.max(0,Math.min(100,Math.round(Number(n)))):d;}
@@ -162,7 +175,7 @@ function isNordicSource(source,fields){
  var metadata=(String(source||'').match(/^(?:T|R):[^\r\n]*/gmi)||[]).join(' ')+' '+String(fields&&fields['abc-genre']||'');
  return /\b(?:polka|polkett|brudmarch|brudmarsch|bruremarsj|brudemarsj|nordisk|svensk|swedish|danse)\b/i.test(metadata);
 }
-function isTraditionalIndian(style){return style==='india-adi'||style==='india-rupaka'||style==='in-misrachapu';}
+function isTraditionalIndian(style){return style==='india-adi'||style==='india-rupaka'||style==='in-misrachapu'||meterArranger.indianStyleName(style)&&style!=='india-fusion';}
 function resolve(config,source,fields){var c=clean(config),initialMeter=meterProfile(source).first;
  if(c.style==='swing'&&initialMeter&&initialMeter.num===3&&initialMeter.den===4){c.style='jazzwaltz';if(c.drums==='swing')c.drums='jazzwaltz';}
  if(meterArranger.styles[c.style]){var preset=meterArranger.styles[c.style];['bass','chords','drums','bassInstrument','chordInstrument'].forEach(function(k){if(!config||config[k]===undefined)c[k]=preset[k];});}if(c.style==='auto'){
@@ -201,7 +214,7 @@ function patterns(meta,c){var n=meta.n,compound=meta.meter.den===8,step=compound
  function layer(pitch,when,vel){var hits=[],vols=[],str='';for(var j=0;j<n;j++){if(when(j)){str+='d';hits.push(pitch);vols.push(Math.round(c.drumVolume*(vel?vel(j):1)));}else str+='z';}if(hits.length)layers.push(str+' '+hits.join(' ')+' '+vols.join(' '));}
  if(c.drums==='pop'||c.drums==='waltz'){layer(36,function(i){return i===0||(c.drums==='pop'&&i===second);});if(c.drums==='pop')layer(38,function(i){return i%4===2;});layer(42,function(i){return c.drums==='pop'||i%step===0;},function(i){return i%step===0?.7:.45;});}
  if(c.drums==='shaker'||c.drums==='percussion')layer(70,function(){return true;},function(i){return i%step===0?.85:.5;});
- if(c.drums==='tabla'){
+ if(c.drums==='tabla'||c.drums==='tabla-theka'){
   // General MIDI hand-drum approximation to tabla bols (not acoustic tabla).
   layer(64,function(i){return i===0||i===second;},function(i){return i===0?.95:.72;});
   layer(60,function(i){return i>0&&i%step===0;},function(){return .60;});
@@ -360,7 +373,7 @@ function prepare(ABC,tune,source,config,live,fields){
   swingPlan.shifts=swingTiming[Math.max(0,harmonyVoice)]||[];
   if(writtenSwing)writtenHits=swingTiming.map(function(timing){return timing.filter(function(hit){return hit.rhythm;});});
  }
- var useTimeline=meta.profile.changes||!!meterArranger.styles[styleName]||meta.profile.first&&meta.profile.first.explicit&&!(meta.meter.num===7&&meta.meter.den===8);
+ var useTimeline=meta.profile.changes||meta.profile.parsed.every(meterArranger.indianMeter)&&(c.bass==='india-root'||c.chords==='india-harp'||c.drums==='tabla-theka')||!!meterArranger.styles[styleName]||meta.profile.first&&meta.profile.first.explicit&&!(meta.meter.num===7&&meta.meter.den===8);
  var timeline=null,arrangedBars=[];
  if(meta.supported&&useTimeline){
   try{timeline=meterMap.build(ABC,raw,source,rawBase);}
@@ -669,7 +682,7 @@ function mount(parent,fields,onChange,opened,viewState,onLive){
  var metroAccentLabel=E('label');metroAccentLabel.className='huwabc-tabs-toggle huwabc-metro-accent';var metroAccent=E('input');metroAccent.type='checkbox';metroAccentLabel.appendChild(metroAccent);metroAccentLabel.appendChild(E('span','Beton første slag'));channelWraps.metronomeVolume.appendChild(metroAccentLabel);
  metroAccent.addEventListener('change',function(){c.metronomeAccent=metroAccent.checked;sync();emit();});
  var details=E('details');details.setAttribute('data-huwabc-panel','accompaniment');details.open=!!opened;details.appendChild(E('summary','Akkompagnement · konfigurator'));box.appendChild(details);var grid=E('div');grid.className='huwabc-form-grid';details.appendChild(grid);
- function field(label,key,list){var wrap=E('label');wrap.className='huwabc-field';wrap.appendChild(E('span',label));var s=E('select');s.className='huwabc-select';list.forEach(function(p){var o=E('option',p[1]);o.value=p[0];s.appendChild(o);});s.value=c[key];wrap.appendChild(s);grid.appendChild(wrap);controls[key]=s;s.addEventListener('change',function(){if(key==='bass'||key==='chords')editableConfig();c[key]=s.value;if(key==='style'&&styles[s.value]){Object.assign(c,styles[s.value]);delete c.label;}c=clean(c);sync();emit();});}
+ function field(label,key,list){var wrap=E('label');wrap.className='huwabc-field';wrap.appendChild(E('span',label));var s=E('select');s.className='huwabc-select';list.forEach(function(p){var o=E('option',p[1]);o.value=p[0];s.appendChild(o);});s.value=c[key];wrap.appendChild(s);grid.appendChild(wrap);controls[key]=s;s.addEventListener('change',function(){if(key==='bass'||key==='chords')editableConfig();if(key==='style')c=selectStyle(c,s.value);else{c[key]=s.value;c=clean(c);}drone.configure();sync();emit();});}
  var allowedStyles=compatibleStyles(fields['abc-source']||'');if(styles[c.style]&&allowedStyles.indexOf(c.style)<0)allowedStyles.push(c.style);
  field('Stil','style',[['auto','Automatisk efter ABC-kildens R: / genre']].concat(allowedStyles.map(function(k){return [k,styles[k].label];})).concat([['custom','Egen blanding · eksperimentel']]));
  if(!allowedStyles.length){var meterNotice=E('p','Denne taktart eller et taktartsskift kræver en senere version af akkompagnementsmotoren. Vi undgår at tilbyde inkompatible stilarter.');meterNotice.className='huwabc-muted';grid.appendChild(meterNotice);}
@@ -873,5 +886,5 @@ function createMixer(ABC,getConfig){
 function mountVoices(parent,ABC,source,getConfig,onChange,options){return require('$:/plugins/huwiki/abc/voice-controls.js').mount(parent,ABC,source,getConfig,onChange,options);}
 function mountRepeats(parent,ABC,source,getConfig,onChange){return require('$:/plugins/huwiki/abc/repeat-controls.js').mount(parent,ABC,source,getConfig,onChange);}
 exports.rhythmAudition=rhythmAudition;exports.mountRepeats=mountRepeats;exports.repeatPlan=repeatPlanModule;exports.mountVoices=mountVoices;exports.voiceRouting=voiceRouting;exports.basses=basses;exports.chords=chords;exports.drums=drums;
-exports.withBackingSound=withBackingSound;exports.channelGain=channelGain;exports.activeSolo=activeSolo;exports.backingModes=backingModes;exports.liveConfigChange=liveConfigChange;exports.createDrone=createDrone;exports.droneModes=droneModes;exports.droneTimbres=droneTimbres;exports.droneRoots=droneRoots;exports.createMixer=createMixer;exports.onlyVolumes=onlyVolumes;exports.clean=clean;exports.resolve=resolve;exports.read=read;exports.styles=styles;exports.metronomeSounds=metronomeSounds;exports.metronomePattern=metronomePattern;exports.prepare=prepare;exports.mount=mount;exports.patterns=patterns;exports.info=info;exports.meterProfile=meterProfile;exports.compatibleStyles=compatibleStyles;
+exports.selectStyle=selectStyle;exports.withBackingSound=withBackingSound;exports.channelGain=channelGain;exports.activeSolo=activeSolo;exports.backingModes=backingModes;exports.liveConfigChange=liveConfigChange;exports.createDrone=createDrone;exports.droneModes=droneModes;exports.droneTimbres=droneTimbres;exports.droneRoots=droneRoots;exports.createMixer=createMixer;exports.onlyVolumes=onlyVolumes;exports.clean=clean;exports.resolve=resolve;exports.read=read;exports.styles=styles;exports.metronomeSounds=metronomeSounds;exports.metronomePattern=metronomePattern;exports.prepare=prepare;exports.mount=mount;exports.patterns=patterns;exports.info=info;exports.meterProfile=meterProfile;exports.compatibleStyles=compatibleStyles;
 })();

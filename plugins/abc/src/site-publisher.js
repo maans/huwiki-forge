@@ -275,7 +275,7 @@ body.embedded{background:#fff}body.embedded main{padding:clamp(8px,2vw,20px)}
  optionList($('feel'),[['form','A=2 / B=4'],['two','2-feel'],['four','4-feel']]);
  [['form','form'],['feel','feel']].forEach(pair=>{const el=$(pair[0]),key=pair[1];el.value=cfg[key]||'auto';el.addEventListener('change',()=>{cfg[key]=el.value;stopAndRender();});});
  $('style').value=cfg.style;
- $('style').addEventListener('change',()=>{const val=$('style').value;cfg=C.clean(Object.assign({},cfg,styles[val]||{},{style:val}));updateMix();stopAndRender();});
+ $('style').addEventListener('change',()=>{const val=$('style').value;cfg=C.selectStyle(cfg,val);$('accomp').checked=cfg.enabled;updateMix();stopAndRender();});
  $('variation').value=cfg.variation;$('variationLabel').textContent=cfg.variation+' %';
  $('variation').addEventListener('input',()=>{$('variationLabel').textContent=$('variation').value+' %';});
  $('variation').addEventListener('change',()=>{cfg.variation=Number($('variation').value);stopAndRender();});
@@ -291,7 +291,7 @@ body.embedded{background:#fff}body.embedded main{padding:clamp(8px,2vw,20px)}
  const opts={
   melodyInstrument:[['source','Som noteret'],[0,'Klaver'],[4,'Elklaver'],[24,'Nylonguitar'],[26,'Jazzguitar'],[56,'Trompet'],[65,'Altsaxofon'],[66,'Tenorsaxofon'],[71,'Klarinet'],[73,'Fløjte'],[40,'Violin'],[104,'Sitar · GM']],
   bassInstrument:[[32,'Kontrabas'],[33,'Elbas'],[34,'Elbas · plekter'],[35,'Fretless'],[38,'Synthbas'],[0,'Klaver']],
-  chordInstrument:[[0,'Klaver'],[4,'Elklaver'],[24,'Nylonguitar'],[25,'Stålguitar'],[26,'Jazzguitar'],[21,'Harmonika'],[48,'Strygere']],
+  chordInstrument:[[0,'Klaver'],[4,'Elklaver'],[24,'Nylonguitar'],[25,'Stålguitar'],[26,'Jazzguitar'],[21,'Harmonika'],[46,'Harpe (GM)'],[48,'Strygere']],
   drums:C.drums,
   metronomeSound:Object.keys(C.metronomeSounds).map(k=>[k,C.metronomeSounds[k].label])
  };
