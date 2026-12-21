@@ -47,6 +47,7 @@ function renderer(){
 }
 exports.render=function(options){
  options=options||{};
+ if(String(options.source||"").indexOf("data:application/pdf;base64,")===0&&String(options.source).indexOf("#huwiki-embedded-pdf=")>=0)return require("$:/plugins/huwiki/abc/embedded-pdf.js").render(options);
  var doc=options.document||document,win=doc.defaultView,origin=win.location.origin;
  var source=new URL(String(options.source||""),win.location.href);
  var viewer=options.wiki.getTiddlerText("$:/config/maans/repertoire/pdf-viewer","");

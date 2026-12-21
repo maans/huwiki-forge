@@ -78,9 +78,8 @@ function scanWrittenStructure(source){
 // This MusicWiki-only option keeps a chord sheet's text in the ABC itself.
 // Positioned annotations are prose, not chord names or an invented melody.
 // Count written bars exactly as chord-chart.js does, including silent bars.
-function writtenLyrics(ABC,source,verseWords){
- var tune,tracks={};
- try{tune=ABC.parseOnly(String(source||''))[0];}catch(ignore){return {byMeasure:{},segments:{},pulses:{}};}
+function writtenLyrics(tune,verseWords,verseIndex){
+ var tracks={};
  function pulseCount(meter){
   if(!meter)return 0;
   if(meter.type==='common_time')return 4;
@@ -124,7 +123,7 @@ function writtenLyrics(ABC,source,verseWords){
       .push({before:before.join(' '),text:words.join(' '),names:names,startChar:event.startChar});
      if(verseWords){
       if(names.length)track.wordGroup=track.segments[track.measure].slice(-1)[0];
-      var syl=event.lyric&&event.lyric[0];
+      var syl=event.lyric&&event.lyric[verseIndex];
       if(syl&&syl.syllable){
        var dest=track.joinWord?track.previousGroup:track.wordGroup;
        if(!dest){
@@ -147,12 +146,44 @@ function writtenLyrics(ABC,source,verseWords){
  var selected=voices[0];
  return selected?{byMeasure:selected.byMeasure,segments:selected.segments,pulses:selected.pulses}:{byMeasure:{},segments:{},pulses:{}};
 }
-function describe(ABC,source,barsPerLine,fields){
- var chart=ChordChart.extract(ABC,source),perLine=Math.max(1,Math.min(8,Number(barsPerLine)||4));
- var lyrics=transcription(fields,chart.measures||[]),structure=scanWrittenStructure(source);
- var mode=fields&&fields['abc-chord-lyrics'];
- var annotations=mode==='above'||mode==='chords-above'?writtenLyrics(ABC,source,fields['abc-verse-words']==='yes'):null;
+function describe(ABC,source,barsPerLine,fields,visualTranspose,bassOnly){
+ var chart=ChordChart.extract(ABC,source,visualTranspose),perLine=Math.max(1,Math.min(8,Number(barsPerLine)||4));
+ var lyrics=bassOnly?{lines:[],byMeasure:{}}:transcription(fields,chart.measures||[]),structure=scanWrittenStructure(source);
+ var mode=!bassOnly&&fields&&fields['abc-chord-lyrics'];
+ var annotations=null,alternatives=[];
+ if(mode==='above'||mode==='chords-above'){
+  var tune;
+  try{tune=ABC.parseOnly(String(source||''))[0];}catch(ignore){}
+  var verseWords=fields['abc-verse-words']==='yes';
+  annotations=writtenLyrics(tune,verseWords,0);
+  // By default show every verse present in the parsed score, not just verse 1.
+  var available=1;
+  if(verseWords&&mode==='chords-above'){
+    (tune&&tune.lines||[]).forEach(function(line){
+      (line.staff||[]).forEach(function(staff){
+        (staff.voices||[]).forEach(function(events){
+          (events||[]).forEach(function(event){
+            if(event.el_type==='note'&&Array.isArray(event.lyric))available=Math.max(available,event.lyric.length);
+          });
+        });
+      });
+    });
+  }
+  var requested=Number(fields['abc-show-lyric-verses']);
+  var count=verseWords&&mode==='chords-above'?(requested>0?Math.min(available,Math.floor(requested)):available):1;
+  for(var verse=1;verse<count;verse++)alternatives.push(writtenLyrics(tune,true,verse).segments);
+ }
  var rows=[],measures=chart.measures||[],parts=structure.parts;
+ if(bassOnly&&chart.measureCount){
+  var byNumber=new Map(measures.map(function(measure){return [measure.number,measure];}));
+  measures=Array.from({length:chart.measureCount},function(_,i){return byNumber.get(i+1)||{number:i+1,chords:[]};});
+ }
+ // The chord chart skips a pickup without chords. Keep its sung words.
+ if(annotations&&fields['abc-verse-words']==='yes'&&measures.length){
+  var firstBar=measures[0].number,lead=[];
+  for(var pre=1;pre<firstBar;pre++)lead=lead.concat(annotations.segments[pre]||[]);
+  if(lead.length)annotations.segments[firstBar]=lead.concat(annotations.segments[firstBar]||[]);
+ }
  for(var i=0;i<measures.length;){
   var first=measures[i].number,part=null,nextPart=Infinity;
   for(var k=0;k<parts.length;k++){
@@ -166,7 +197,12 @@ function describe(ABC,source,barsPerLine,fields){
     startRepeat:!!bar.startRepeat,endRepeat:!!bar.endRepeat,
     lyrics:(lyrics.byMeasure[m.number]||[]).slice(0,4),
     chords:(m.chords||[]).map(function(c){
-     return {name:c.name,index:c.index,startChar:c.startChar};
+     var chord={name:c.name,index:c.index,startChar:c.startChar};
+     if(bassOnly){
+      var start=chart.barStarts[m.number-1],end=chart.barStarts[m.number]??chart.duration;
+      chord.position=end>start?(c.time-start)/(end-start):0;
+     }
+     return chord;
     })});
    if(annotations){
     rowBars[rowBars.length-1].annotations=(annotations.byMeasure[m.number]||[]).slice();
@@ -175,13 +211,13 @@ function describe(ABC,source,barsPerLine,fields){
    }
   }
   if(!rowBars.length){i++;continue;}
-  var name=part&&part.name||String(rows.length+1),last=rowBars[rowBars.length-1];
+  var name=part&&part.name||(bassOnly?'':String(rows.length+1)),last=rowBars[rowBars.length-1];
   rows.push({name:name,startRepeat:!!rowBars[0].startRepeat,endRepeat:!!last.endRepeat,
    doubleTime:!!(fields&&fields['abc-double-time-section']===name),
    bars:rowBars});
   i+=rowBars.length;
  }
- var model={chart:chart,rows:rows,transcription:lyrics,structure:structure};
+ var model={chart:chart,rows:rows,transcription:lyrics,structure:structure,verseSegments:alternatives};
  if(annotations){model.annotationMode=mode;model.lyricsAbove=mode==='above';model.chordsAbove=mode==='chords-above';}
  return model;
 }
@@ -342,7 +378,7 @@ function mountAutoScroll(paper,singer,options){
   if(destroyed)return;pause();releaseDock();destroyed=true;
   doc.removeEventListener('wheel',manual,true);doc.removeEventListener('touchstart',manual,true);
   doc.removeEventListener('keydown',key,true);doc.removeEventListener('scroll',scrolled,true);
-  doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('resize',resize);
+  doc.removeEventListener('visibilitychange',visibility);if(win.removeEventListener)win.removeEventListener('resize',resize);
   if(observer)observer.disconnect();
   if(bar.parentNode)bar.parentNode.removeChild(bar);if(space.parentNode)space.parentNode.removeChild(space);
  }
@@ -353,7 +389,7 @@ function mountAutoScroll(paper,singer,options){
  top.addEventListener('click',toStart);
  doc.addEventListener('wheel',manual,{capture:true,passive:true});doc.addEventListener('touchstart',manual,{capture:true,passive:true});
  doc.addEventListener('keydown',key,true);doc.addEventListener('scroll',scrolled,{capture:true,passive:true});
- doc.addEventListener('visibilitychange',visibility);win.addEventListener('resize',resize);
+ doc.addEventListener('visibilitychange',visibility);if(win.addEventListener)win.addEventListener('resize',resize);
  if(win.MutationObserver&&doc.documentElement){
   observer=new win.MutationObserver(function(){
    if(connectedOnce&&(!connected(paper)||!connected(singer)||!connected(bar))){destroy();return;}
@@ -365,9 +401,16 @@ function mountAutoScroll(paper,singer,options){
 }
 function mount(paper,opts){
  opts=opts||{};var doc=paper.ownerDocument||document;
- var model=describe(opts.ABC,opts.source,opts.barsPerLine,opts.fields),active=null,buttons=[],annotationButtons=[];
+ var bassOnly=!!opts.bassOnly,model=describe(opts.ABC,opts.source,opts.barsPerLine,opts.fields,opts.visualTranspose,bassOnly),active=null,buttons=[],annotationButtons=[];
  function node(tag,cls,value){var result=doc.createElement(tag);result.className=cls;if(value!==undefined)result.textContent=value;return result;}
  var root=node('div','huwabc-chord-overview');root.setAttribute('role','group');root.setAttribute('aria-label','Hele becifringsarket');
+ if(bassOnly){
+  root.classList.add('huwabc-bass-chart');
+  root.setAttribute('aria-label','Akkordark til bas');
+  var key=/^K:\s*([^\s]+)/m.exec(opts.source||'');
+  var keyLabel=opts.keyLabel??(key?key[1]:'');
+  if(keyLabel)root.appendChild(node('p','huwabc-bass-key',keyLabel));
+ }
  if(model.annotationMode)root.classList.add('huwabc-chord-overview--annotated');
  if(model.lyricsAbove)root.classList.add('huwabc-chord-overview--lyrics-above');
  // A singer-songwriter sheet is the default when lyric lines exist.
@@ -396,7 +439,7 @@ function mount(paper,opts){
    if(bar.chords&&bar.chords.length)chordByBar[bar.number]=bar.chords[0].name;
   });
   repaintWords=function(nextAnchors){
-   lyricList.textContent='';wordAnchors=nextAnchors||[];
+   lyricList.textContent='';wordAnchors=nextAnchors||[];model.transcription.wordAnchors=wordAnchors;
    lyricRows.forEach(function(line,lineIndex){
    var p=node('p','huwabc-chord-overview-text-line huwabc-song-lyrics-line');
    p.setAttribute('data-lyric-line',String(lineIndex));
@@ -440,15 +483,19 @@ function mount(paper,opts){
    group.setAttribute('data-part',row.name);
    if(rowIndex===0||model.rows[rowIndex-1].name!==row.name)
     group.appendChild(node('h3','huwabc-annotation-song-part',row.name));
-   var textLine=node('div','huwabc-annotation-song-line');
-   row.bars.forEach(function(bar){
-    bar.segments.forEach(function(segment){
+   function renderWords(verse,segmentsByBar){
+    var textLine=node('div','huwabc-annotation-song-line');
+    var chordName=verse?'':lastChord,chordButton=verse?null:lastChordButton;
+    if(verse)textLine.appendChild(node('span','huwabc-annotation-prefix','Vers '+(verse+1)+' · '));
+    row.bars.forEach(function(bar){
+     var segments=segmentsByBar?segmentsByBar[bar.number]||[]:bar.segments;
+     segments.forEach(function(segment){
      var hits=bar.chords.filter(function(chord){return chord.startChar===segment.startChar;});
-     var changed=hits.some(function(chord){return chord.name!==lastChord;});
+     var changed=hits.some(function(chord){return chord.name!==chordName;});
      // Reprinting the held chord in every silent bar obscures the words.
      // Any actual harmonic change remains visible, including a textless tail.
      if(!segment.before&&!segment.text&&!changed){
-      hits.forEach(function(chord){annotationButtons[chord.index]=lastChordButton;});
+      if(!verse)hits.forEach(function(chord){annotationButtons[chord.index]=chordButton;});
       return;
      }
      if(segment.before)textLine.appendChild(node('span','huwabc-annotation-prefix',segment.before));
@@ -462,7 +509,8 @@ function mount(paper,opts){
        b.setAttribute('data-chord-index',String(chord.index));
        if(Number.isFinite(chord.startChar))b.setAttribute('data-huwabc-source-char',String(chord.startChar));
        b.setAttribute('aria-label',row.name+', takt '+bar.number+', '+chord.name);
-       annotationButtons[chord.index]=b;lastChordButton=b;lastChord=chord.name;
+       if(!verse)annotationButtons[chord.index]=b;
+       chordButton=b;chordName=chord.name;
        chordLine.appendChild(b);
       });
       token.appendChild(chordLine);
@@ -471,7 +519,22 @@ function mount(paper,opts){
      }
     });
    });
-   group.appendChild(textLine);singer.appendChild(group);
+    if(!verse){lastChord=chordName;lastChordButton=chordButton;}
+    group.appendChild(textLine);
+   }
+   renderWords(0,null);
+   function rowWords(segmentsByBar){
+    return row.bars.map(function(bar){
+     var segments=segmentsByBar?segmentsByBar[bar.number]||[]:bar.segments;
+     return segments.map(function(segment){return segment.text;}).join(' ').trim();
+    }).join(' ').trim();
+   }
+   var seen=[rowWords(null)];
+   model.verseSegments.forEach(function(segments,index){
+    var words=rowWords(segments);
+    if(words&&seen.indexOf(words)<0){seen.push(words);renderWords(index+1,segments);}
+   });
+   singer.appendChild(group);
   });
   root.appendChild(singer);
  }
@@ -488,7 +551,7 @@ function mount(paper,opts){
   var title=node('div','huwabc-chord-overview-part');
   title.appendChild(node('strong','huwabc-chord-overview-part-label',row.name));
   if(row.doubleTime)title.appendChild(node('span','huwabc-chord-overview-feel','Dobbelt tempo'));
-  section.appendChild(title);
+  if(!bassOnly||row.name&&(i===0||model.rows[i-1].name!==row.name))section.appendChild(title);
   if(model.lyricsAbove&&row.bars.some(function(bar){return bar.annotations.length;})){
    section.classList.add('huwabc-chord-overview-row--has-lyrics');
    var lyricLane=node('div','huwabc-lyrics-above-lane');
@@ -510,6 +573,7 @@ function mount(paper,opts){
   bars.style.setProperty('--huwabc-bar-count',String(row.bars.length));
   row.bars.forEach(function(bar){
    var cell=node('div','huwabc-chord-overview-bar');cell.setAttribute('data-bar',String(bar.number));
+   if(bassOnly)cell.appendChild(node('span','huwabc-bass-bar-number',String(bar.number)));
    if(bar.ending)cell.appendChild(node('span','huwabc-chord-overview-volta',bar.ending+'.'));
    var chords=node('div','huwabc-chord-overview-chords');
    chords.style.setProperty('--huwabc-chord-count',String(Math.max(1,bar.chords.length)));
@@ -526,7 +590,7 @@ function mount(paper,opts){
    var pulseCount=model.annotationMode?bar.pulses:4;
    if(model.annotationMode)pulse.style.setProperty('--huwabc-pulse-count',String(pulseCount));
    for(var beat=1;beat<=pulseCount;beat++)pulse.appendChild(node('span','huwabc-chord-overview-slash','/'));
-   cell.appendChild(pulse);
+   if(!bassOnly)cell.appendChild(pulse);
    if(bar.double)cell.appendChild(node('span','huwabc-chord-overview-internal-bar','‖'));
    if(bar.endRepeat&&bar!==row.bars[row.bars.length-1])cell.appendChild(node('span','huwabc-chord-overview-internal-bar',':|'));
    if(bar.startRepeat&&bar!==row.bars[0])cell.appendChild(node('span','huwabc-chord-overview-internal-bar','|:'));

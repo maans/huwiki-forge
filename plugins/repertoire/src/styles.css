@@ -477,3 +477,104 @@ body:has(.huwrep-note-settings[open]) .huwabc-mini-mixer{visibility:hidden}
 
 .huwrep-playlist-return-target{outline:3px dashed #176b60;outline-offset:-3px}
 .huwrep-playlist .huwrep-playlist-grip{touch-action:none}
+
+/* Shared compact Drive toolbar refinements. */
+
+/* Compact score header adapts to actual available width, including split view. */
+.huwrep-session > .huwrep-compact-header {
+ flex-wrap:wrap!important;gap:6px;min-width:0;flex:0 0 auto;overflow:visible;
+}
+.huwrep-session > .huwrep-compact-header > .sanghu-back {flex:0 0 36px!important;position:static!important}
+.huwrep-session > .huwrep-compact-header > .huwrep-book-heading {flex:1 1 10rem;min-width:0}
+.huwrep-session > .huwrep-compact-header > .huwabc-minimal-controls {
+ position:static!important;inset:auto!important;flex:0 0 auto!important;width:auto!important;
+ min-width:0!important;margin:0!important;order:2;max-width:100%;
+}
+.huwrep-session > .huwrep-compact-header > .huwrep-book-footer {flex:0 1 auto;max-width:100%;flex-wrap:wrap!important}
+.huwrep-session > .huwrep-compact-header > .huwrep-book-fullscreen-button {position:static!important;flex-shrink:0}
+.huwrep-session.huwrep-book-fullscreen > .huwrep-compact-header {padding-top:max(6px,env(safe-area-inset-top));z-index:150!important}
+.huwrep-session.huwrep-book-fullscreen > .huwrep-compact-header > .sanghu-back {display:inline-flex!important;visibility:visible!important}
+.huwrep-session > .huwrep-compact-header .huwrep-book-mode[hidden] {display:none!important}
+
+@media screen {
+ .huwrep-session.huwrep-book-fullscreen > .huwrep-compact-header {
+  position:relative!important;top:auto!important;box-sizing:border-box!important;
+  padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right));
+ }
+ .huwrep-session.huwrep-book-fullscreen > .huwrep-compact-header > .sanghu-back {order:-1!important;z-index:1}
+}
+
+/* A compact header must not fit text into icon-width buttons or wrap its page controls. */
+@media screen {
+ .huwrep-session > .huwrep-compact-header > .huwrep-open-projector {
+  flex:0 0 auto!important;width:auto!important;min-width:36px!important;
+  padding:4px 9px!important;font-size:12px!important;white-space:nowrap!important;
+ }
+ .huwrep-session > .huwrep-compact-header > .huwrep-book-footer {
+  flex:0 0 auto!important;width:auto!important;flex-wrap:nowrap!important;
+ }
+ .huwrep-session > .huwrep-compact-header > .huwrep-book-footer > .huwrep-book-page-turn {
+  flex:0 0 36px!important;width:36px!important;min-width:36px!important;
+ }
+ .huwrep-session > .huwrep-compact-header > .huwrep-book-footer > .huwrep-book-page-select {
+  flex:0 0 auto!important;width:auto!important;min-width:0!important;
+ }
+ .huwrep-session > .huwrep-compact-header > .huwrep-book-heading {
+  flex:1 1 0!important;min-width:38px!important;overflow:hidden;
+ }
+ .huwrep-session > .huwrep-compact-header > .huwrep-book-heading h2 {
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ }
+}
+
+@media screen {
+ .huwrep-session > .huwrep-compact-header {gap:4px!important;align-items:center!important}
+ .huwrep-session > .huwrep-compact-header > .huwrep-book-footer {gap:4px!important}
+ .huwrep-session > .huwrep-compact-header .huwrep-book-page-select {width:86px!important;font-size:12px!important}
+ .huwrep-session > .huwrep-compact-header > .huwrep-open-projector {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px;
+  height:36px!important;box-sizing:border-box!important;white-space:nowrap!important
+ }
+ .huwrep-projector-glyph {display:none;line-height:0}
+ .huwrep-session > .huwrep-compact-header .huwrep-song-views-toggle {
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  height:36px!important;min-height:36px!important;box-sizing:border-box!important;
+  white-space:nowrap;font-size:13px!important;padding:4px 10px!important;
+ }
+ .huwrep-session > .huwrep-compact-header > .huwabc-minimal-controls button {
+  height:36px!important;min-height:36px!important;box-sizing:border-box!important;
+  padding:4px 9px!important;white-space:nowrap!important;
+ }
+ .huwrep-session > .huwrep-compact-header > .huwrep-book-heading {padding:0 2px}
+ .huwrep-session > .huwrep-compact-header > .huwrep-book-footer > .huwrep-book-page-status {display:none!important}
+ .huw-music-view > .huw-music-practice {margin-top:16px}
+}
+@container book-header (max-width:740px) {
+ .huwrep-session > .huwrep-compact-header > .huwrep-open-projector {width:36px!important;flex:0 0 36px!important;padding:4px!important}
+ .huwrep-projector-glyph {display:inline-flex!important}
+ .huwrep-projector-label {display:none!important}
+}
+@container book-header (max-width:590px) {
+ .huwrep-session > .huwrep-compact-header > .huwrep-book-heading {display:none!important}
+ .huwrep-session > .huwrep-compact-header .huwrep-book-page-select {width:77px!important}
+}
+
+@media screen {
+ .huwrep-session > .huwrep-compact-header > .huwrep-book-footer[hidden] {display:none!important}
+ .huwrep-book-agreement {align-items:center;gap:6px 12px;padding:6px 10px}
+ .huwrep-book-agreement .huwrep-agreement-heading {flex:0 0 auto;margin:0;font-size:.95em;line-height:1.35}
+ .huwrep-book-agreement > span {line-height:1.35}
+}
+
+/* The current song title is now the set's only title picker. Keep it usable on narrow iPad/split views. */
+.huwrep-book-heading-picker h2 {min-width:0;overflow:visible!important}
+.huwrep-song-title-toggle {font:inherit;font-weight:650;line-height:1.25;color:inherit;display:flex;align-items:center;gap:4px;width:100%;min-width:0;min-height:36px;padding:4px 5px;text-align:left;background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer;box-sizing:border-box}
+.huwrep-song-title-toggle:hover,.huwrep-song-title-toggle[aria-expanded=true]{background:#e2eee7;border-color:#a2bdb1}
+.huwrep-song-title-toggle:focus-visible {outline:2px solid #28644f;outline-offset:-2px}
+.huwrep-song-title-text {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+.huwrep-song-title-caret {flex:0 0 auto;font-size:.82em;opacity:.8}
+.huwrep-session > .huwrep-compact-header > .huwrep-book-heading-picker {display:block!important;min-width:128px!important;flex:1 1 128px!important}
+@container book-header (max-width:590px) {
+ .huwrep-session > .huwrep-compact-header > .huwrep-book-heading-picker {display:block!important;min-width:120px!important;flex:1 1 120px!important}
+}
+.huwrep-book-list {overscroll-behavior:contain}

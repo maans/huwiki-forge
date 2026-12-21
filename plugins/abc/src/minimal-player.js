@@ -84,7 +84,7 @@ exports.mount=function(host,options){
  // Visual choices within one arrangement keep its clock. A different
  // arrangement is a different performance and starts paused at its beginning.
  var songViewTitle='$:/state/huwabc/song-view/'+(options.mixerTitle||canonicalFields.title||'');
- var viewChoices=SongViews.choices(options.wiki,canonicalFields),unifiedViews=!!canonicalFields['repertoire-song-views']||viewChoices.some(function(v){return v.kind==='pdf';});
+ var viewChoices=SongViews.choices(options.wiki,canonicalFields),unifiedViews=!!canonicalFields['repertoire-song-views']||viewChoices.some(function(v){return v.kind==='pdf'||v.kind==='bass';});
  var localSongView=null,lastTextView='',overviewKind='',pdfView=null,pdfChoice='',pdfStates=Object.create(null),viewToolbar=null,viewSelect=null,pdfHost=null,keyStatus=null;
  var arrangement=null,arrangementMixes=Object.create(null),arrangementWarps=Object.create(null),pendingArrangementWarp=null,arrangementNotice='';
  function selectedSongView(){
@@ -108,7 +108,7 @@ exports.mount=function(host,options){
  }
  function hasOverview(){
   if(!unifiedViews)return !!(options.followChordsOnly&&fields['abc-chords-overview']==='yes');
-  return viewChoices.some(function(choice){return (choice.kind==='lyrics'||choice.kind==='chords')&&(choice.abcSource||canonicalFields.title||'')===arrangement.sourceTitle;});
+  return viewChoices.some(function(choice){return (choice.kind==='lyrics'||choice.kind==='chords'||choice.kind==='bass')&&(choice.abcSource||canonicalFields.title||'')===arrangement.sourceTitle;});
  }
  function pdfSelected(){return unifiedViews&&selectedView().kind==='pdf';}
  function songViewChanged(changes){
@@ -426,12 +426,22 @@ exports.mount=function(host,options){
   // whichever widget happens to exist in memory.
   var activeKind=unifiedViews?selectedView().kind:(chordOverview?'lyrics':'notation');
   if(activeKind==='pdf'){refreshTransport(false);return;}
+  if(activeKind==='notation'&&fields['abc-active-verse']==='yes'&&!renderPending){
+   var model=performanceModel(),at=model&&model.ok?PerformanceTimeline.atTime(model,transportPosition):null;
+   var verse=Math.max(0,(at&&at.occurrence||1)-1);
+   if(activeVerse!==verse){
+    activeVerse=verse;
+    projectScore();
+    if(event.seek&&lastSoundEvent&&!controller.isStarted)follow(lastSoundEvent);
+    return;
+   }
+  }
   if(condensed){
    var targetNote=condensed.locate(event,!followEnabled&&!event.seek);
    if(!targetNote){refreshTransport(false);return;}
    event=Object.assign({},event,{elements:[[targetNote]]});
   }else if(pager&&activeKind==='notation')pager.onEvent(event);
-  if(chordOverview&&(activeKind==='lyrics'||activeKind==='chords')){
+  if(chordOverview&&(activeKind==='lyrics'||activeKind==='chords'||activeKind==='bass')){
    var target=chordOverview.follow(event);
    if(textFollower)textFollower.follow(target,event);
    refreshTransport(false);return;
@@ -510,7 +520,12 @@ exports.mount=function(host,options){
   }
   miniMixer=FloatingMixer.mount({ABC:ABC,source:source,host:box,wiki:options.wiki,title:options.mixerTitle,
    stateTitle:arrangement.external?arrangement.sourceTitle:undefined,recordingScope:arrangement.external?'source':'work',
-   getProjectorSource:function(){return source;},getProjectorFields:function(){return fields;},
+   getProjectorSource:function(){return audioVisual&&audioVisual._huwabcPerformedSource||source;},getProjectorFields:function(){
+    var root=options.wiki&&options.wiki.getTiddler(options.mixerTitle||canonicalFields.title);
+    var rootFields=root&&root.fields||canonicalFields,out=Object.assign({},fields);
+    ['repertoire-projector-slides-source','repertoire-projector-slide-sources','repertoire-projector-label'].forEach(function(k){if(rootFields[k]&&!out[k])out[k]=rootFields[k];});
+    return out;
+   },
    initialTab:chordOverview?'chords':'voices',
    getTransportState:transportState,getPerformanceTimeline:performanceModel,onSeek:seekTransport,onTempo:setTransportTempo,onMute:setTransportMute,onAudioMode:setTransportAudioMode,
    onFollow:function(value){
@@ -577,7 +592,7 @@ exports.mount=function(host,options){
   if(textFollower){followEnabled=textFollower.isEnabled();textFollower.destroy();textFollower=null;}
   if(chordOverview){chordOverview.destroy();chordOverview=null;}
   var kind=selectedView().kind;
-  overviewKind=kind==='lyrics'||kind==='chords'?kind:lastTextView||(viewChoices.find(function(v){return v.kind==='lyrics'||v.kind==='chords';})||{}).kind||'chords';
+  overviewKind=kind==='lyrics'||kind==='chords'||kind==='bass'?kind:lastTextView||(viewChoices.find(function(v){return v.kind==='lyrics'||v.kind==='chords';})||{}).kind||'chords';
    // The T/Y editor saves corrected words in a sidecar to avoid resetting
    // audio. Reopening the tiddler must use those saved marks, not the older
    // song-source snapshot.
@@ -598,7 +613,7 @@ exports.mount=function(host,options){
     if(draftText)overviewFields['repertoire-lyrics-draft']=JSON.stringify(draftText.split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean));
    }
    if(unifiedViews&&(overviewFields['abc-chord-lyrics']==='above'||overviewFields['abc-chord-lyrics']==='chords-above'))overviewFields['abc-chord-lyrics']=overviewKind==='chords'?'above':'chords-above';
-   chordOverview=ChordOverview.mount(paper,{ABC:ABC,source:displayed,fields:overviewFields,barsPerLine:fields['abc-bars-per-line'],viewMode:unifiedViews?'lyrics':selectedSongView(),sharedTransport:options.audio!==false,
+   chordOverview=ChordOverview.mount(paper,{ABC:ABC,source:displayed,fields:overviewFields,visualTranspose:chartShift(),barsPerLine:fields['abc-bars-per-line'],viewMode:unifiedViews?'lyrics':selectedSongView(),bassOnly:overviewKind==='bass',keyLabel:chartKey(displayed),sharedTransport:options.audio!==false,
     onWordTap:function(line,word){
      var mixer=ensureMiniMixer();if(!mixer)return false;
      if(!mixer.isVisible())mixer.show();
@@ -620,7 +635,10 @@ exports.mount=function(host,options){
   arrangement=next;fields=next.fields;source=next.source;showOverview=hasOverview();
   box.classList.toggle('huwabc-chord-overview-player',showOverview);
   var nextMix=Accompaniment.clean(arrangementMixes[next.sourceTitle]||Accompaniment.read(fields));
-  commonMixKeys.forEach(function(key){nextMix[key]=previous[key];});
+  commonMixKeys.forEach(function(key){
+   if(key==='enabled'&&(fields['abc-default-accompaniment']==='yes'||old&&old.fields['abc-default-accompaniment']==='yes'))return;
+   nextMix[key]=previous[key];
+  });
   fields=Object.assign({},fields,{'abc-source':source,'abc-accompaniment':JSON.stringify(nextMix)});config=nextMix;
   pendingArrangementWarp=arrangementWarps[next.sourceTitle]||100;
   arrangementNotice=next.error?'':'Versionen er skiftet. Afspil starter fra begyndelsen.';
@@ -651,20 +669,63 @@ exports.mount=function(host,options){
   return paintSongView(choice);
  }
  var condensed=null;
+ var activeVerse=0;
+ function printAllVerses(context){
+  var printFields=Object.assign({},fields,SheetLayout.printFields(fields),{fitCompactPrint:fields['abc-print-fit-one-page']});
+  var staging=make('div',''),target=make('div','huwabc-score');
+  staging.style.cssText='position:fixed;left:-10000px;top:0;width:800px;visibility:hidden;pointer-events:none';
+  staging.setAttribute('aria-hidden','true');
+  staging.appendChild(target);doc.body.appendChild(staging);
+  var printPager;
+  try{
+   var score=engrave(target,printFields,source,true).tune;
+   printPager=PageView.mount(target,{wiki:options.wiki,title:fields.title,instrumentView:instrumentView,audio:false});
+   printPager.layout(score,printFields);
+   return printPager.openPrintPreview(JazzFont.css(),null,context);
+  }finally{
+   if(printPager)printPager.destroy();
+   staging.remove();
+  }
+ }
+ function chartShift(){
+  var v=instrumentView.current();
+  return selectedView().id==='bass-concert' ? (Number(v.transpose)||0)+(Number(fields['abc-playback-transpose'])||0) : v.semitones;
+ }
+ function chartKey(displayed){
+  var tune=ABC.parseOnly(displayed,{visualTranspose:chartShift()})[0];
+  var key=tune&&tune.getKeySignature();
+  return key&&key.root?key.root+(key.acc||'')+(key.mode||''):'';
+ }
+ function printActiveChart(context){
+  if(renderPending){
+   show('Visningen klargøres stadig. Prøv Udskriv igen om et øjeblik.');
+   return true;
+  }
+  var kind=selectedView().kind,displayed=Display.presentation(source),key=chartKey(displayed);
+  var opened=chordOverview&&require('$:/plugins/huwiki/abc/sheet-print.js').open(doc,{
+   kind:kind,model:chordOverview.model,title:options.mixerTitle||canonicalFields.title||fields.title,
+   key:key,language:I18n.language(options.wiki),context:context
+  });
+  if(!opened)show('Der er ingen akkorder at udskrive i denne visning.',true);
+  return true;
+ }
  function paintSongView(choice){
   if(condensed){condensed.destroy();condensed=null;}
   var shell=paper.closest('.huwabc-page-shell');
   if(shell&&shell.dataset.condensedSource){shell.style.cssText=shell.dataset.condensedSource.slice(1);delete shell.dataset.condensedSource;}
-  if(fields['abc-condense-verses']==='yes'&&(choice.id==='leadsheet'||choice.id==='verse-pages'||choice.id==='verse-spread')&&visual){
-   condensed=SongViews.makeCondensed(box,ABC,Display.presentation(source),choice.id!=='leadsheet',instrumentView,options.wiki,fields.title,options.onPageState,choice.id==='verse-spread',function(){
+  var strophicPeriod=choice.id==='strophic-form'?Number(fields['abc-strophic-systems'])||0:0;
+  var formGroups=choice.id==='form-pages'?(fields['abc-form-groups']||'').split(',').map(Number):null;
+  var mappedSpec=null;if(choice.id==='mapped-form'){try{mappedSpec=JSON.parse(fields['abc-compact-mapped']||'null');}catch(e){}}
+  if((mappedSpec||formGroups||strophicPeriod||fields['abc-condense-verses']==='yes'&&(choice.id==='leadsheet'||choice.id==='verse-pages'||choice.id==='verse-spread'))&&visual){
+   condensed=SongViews.makeCondensed(box,ABC,Display.presentation(source),!mappedSpec&&!formGroups&&!strophicPeriod&&choice.id!=='leadsheet',instrumentView,options.wiki,fields.title,options.onPageState,choice.id==='verse-spread',function(){
     if(controller&&controller.isStarted&&followEnabled){followEnabled=false;refreshTransport(false);}
-   });
+   },strophicPeriod,formGroups,mappedSpec);
    if(condensed&&shell){
     shell.dataset.condensedSource='1'+shell.style.cssText;
     shell.style.cssText+=';position:absolute!important;left:-100000px!important;width:800px!important;visibility:hidden!important;pointer-events:none!important;';
    }
   }
-  if(showOverview&&!renderPending&&!arrangement.error&&choice.kind!=='pdf'&&choice.kind!=='notation'&&overviewKind!==choice.kind)mountOverview(fields,Display.presentation(source));
+  if(showOverview&&!renderPending&&!arrangement.error&&choice.kind!=='pdf'&&choice.kind!=='notation'&&(!chordOverview||overviewKind!==choice.kind))mountOverview(fields,Display.presentation(source));
   if(chordOverview)chordOverview.root.hidden=choice.kind==='notation';
   Array.prototype.forEach.call(paper.children,function(child){if(!chordOverview||child!==chordOverview.root){var hidden=showOverview&&choice.kind!=='notation';child.classList.toggle('huwabc-chord-overview-source',hidden);if(hidden)child.setAttribute('aria-hidden','true');else child.removeAttribute('aria-hidden');}});
   var asPdf=choice.kind==='pdf';paper.classList.toggle('huwabc-song-paper--background',asPdf);paper.setAttribute('aria-hidden',String(asPdf));paper.inert=asPdf;
@@ -678,49 +739,82 @@ exports.mount=function(host,options){
   }
   if(viewSelect)viewSelect.value=choice.id;
   if(keyStatus){keyStatus.textContent=(fields['abc-condense-verses']==='yes'&&visual&&choice.kind==='notation'&&instrumentView.notationStatus(options.wiki,visual._huwabcConcertKey,visual.getKeySignature()))||SongViews.keyStatus(source,fields,choice);keyStatus.hidden=!keyStatus.textContent;}
-  if(api&&condensed){api.pager=condensed;api.openPrintPreview=condensed.openPrintPreview;}else if(api){api.pager=asPdf?pdfView:pager;if(asPdf&&pdfView)api.openPrintPreview=pdfView.openPrintPreview;else delete api.openPrintPreview;}
+  if(api&&condensed){api.pager=condensed;api.openPrintPreview=condensed.openPrintPreview;}else if(api){api.pager=asPdf?pdfView:pager;if(asPdf&&pdfView)api.openPrintPreview=pdfView.openPrintPreview;else if(choice.kind==='bass'||choice.kind==='lyrics'||choice.kind==='chords')api.openPrintPreview=printActiveChart;
+   else if(fields['abc-active-verse']==='yes'&&choice.kind==='notation')api.openPrintPreview=printAllVerses;else delete api.openPrintPreview;}
   if(textFollower)textFollower.setPlaying(!asPdf&&!!(controller&&controller.isStarted));
   if(!asPdf&&lastSoundEvent&&controller&&controller.isStarted)follow(lastSoundEvent);else if(condensed&&lastSoundEvent)condensed.locate(lastSoundEvent);
   refreshTransport(false);return true;
  }
- function render(fields,source){
-  var started=Date.now();
-  if(textFollower){followEnabled=textFollower.isEnabled();textFollower.destroy();textFollower=null;}
-  if(chordOverview){chordOverview.destroy();chordOverview=null;}
+ function engrave(target,fields,source,printing){
   var tabView=Tabs.view(fields,instrumentView),tabConfig=tabView.config,tabEnabled=tabView.enabled,displayed=Display.presentation(source);
   var tabOptions=Tabs.options(ABC,displayed,tabEnabled,tabConfig),layout=fields['abc-layout']||'standard';
   var chordStyle=fields['abc-chords-style']||(options.wiki&&options.wiki.getTiddlerText?options.wiki.getTiddlerText('$:/config/huwiki/abc/chords-style','jazz'):'jazz');
   var jazzChords=chordStyle!=='standard',useJazz=fields['abc-font']==='petaluma';
-   box.classList.toggle('huwabc-jazz-font',useJazz);
+  if(!printing)box.classList.toggle('huwabc-jazz-font',useJazz);
   // Respect explicit bars-per-line in chord charts as well as ordinary notation.
-  var results=JazzFont.render(ABC,useJazz,function(){return ABC.renderAbc(paper,displayed,TransposedLayout.options(ABC,box,displayed,Object.assign({
-   visualTranspose:instrumentView.current().semitones,tablature:tabOptions.options,responsive:'resize',staffwidth:720,scale:layout==='kompakt'?.88:1,jazzchords:jazzChords,
+  var results=JazzFont.render(ABC,useJazz,function(){return ABC.renderAbc(target,displayed,TransposedLayout.options(ABC,printing?target:box,displayed,Object.assign({
+   visualTranspose:instrumentView.current().semitones,tablature:tabOptions.options,responsive:'resize',staffwidth:printing?720/SheetLayout.noteScale(fields):720,scale:printing?SheetLayout.noteScale(fields):layout==='kompakt'?.88:1,jazzchords:jazzChords,
    format:JazzFont.formatFonts(useJazz,{stretchlast:true,gchordfont:useJazz?'PetalumaScript 20':jazzChords?'Helvetica 18 bold':'Helvetica 16'}),
-   oneSvgPerLine:!!pager||!!viewport||showOverview,expandToWidest:true,add_classes:true,selectTypes:options.audio===false?false:undefined,selectionColor:'currentColor',clickListener:options.audio===false||seekOnClick?undefined:noteClicked,
+   oneSvgPerLine:printing||!!pager||!!viewport||showOverview,expandToWidest:true,add_classes:true,selectTypes:options.audio===false?false:undefined,selectionColor:'currentColor',clickListener:printing||options.audio===false||seekOnClick?undefined:noteClicked,
    wrap:{minSpacing:1.5,maxSpacing:2.8,preferredMeasuresPerLine:viewport?Math.max(2,Math.min(4,Number(options.followMeasures)||3)):layout==='jazz'?4:3},
    afterParsing:function(tune){
     SheetLayout.prepare(tune,fields,displayed);
-    tune.formatting=tune.formatting||{};tune.formatting.staffsep=tabConfig.rhythm?145:90;if(tabConfig.rhythm)tune.formatting.sysstaffsep=120;
+    if(printing&&fields['abc-print-fit-one-page']==='yes'){
+     (tune.lines||[]).forEach(function(line){
+      if(!line.staff||line.staff.length<2)return;
+      // Hide a staff only when it contains exclusively layout spacers.
+      var sounded=line.staff.filter(function(staff){
+       return staff.voices.some(function(voice){return voice.some(function(event){
+        return event.el_type==='note'&&(!event.rest||!['invisible','spacer'].includes(event.rest.type));
+       });});
+      });
+      if(sounded.length===1){
+       line.staff=[Object.assign({},sounded[0])];
+       ['brace','bracket','connectBarLines'].forEach(function(key){delete line.staff[0][key];});
+      }
+     });
+    }
+    if(!printing&&fields['abc-active-verse']==='yes'){
+     (tune.lines||[]).forEach(function(line){
+      (line.staff||[]).forEach(function(staff){
+       staff.voices.forEach(function(voice){
+        voice.forEach(function(note){
+         if(note.lyric&&note.lyric.length>1)note.lyric=[note.lyric[activeVerse]||note.lyric[0]];
+        });
+       });
+      });
+     });
+    }
+    tune.formatting=tune.formatting||{};tune.formatting.staffsep=tabConfig.rhythm?145:printing?fields.fitCompactPrint==='yes'?12:24:90;if(printing&&!tabConfig.rhythm)tune.formatting.sysstaffsep=fields.fitCompactPrint==='yes'?12:24;if(tabConfig.rhythm)tune.formatting.sysstaffsep=120;
     Tabs.notation.project(ABC,tune,tabConfig,tabEnabled);
     if(tabOptions.options.length)tune.tablatures=ABC.parseOnly(displayed,{visualTranspose:instrumentView.current().semitones,tablature:tabOptions.options})[0].tablatures;
-    if(options.showTitle!==true){
+    if(!printing&&options.showTitle!==true){
      // Header/footer prose is presentation. Keep tempo, in-staff lyrics,
      // voice labels and every musical event unchanged.
      ['title','subtitle','composer','author','origin','rhythm','book','source','notes','history','transcription','unalignedWords','discography','url'].forEach(function(key){if(tune.metaText)delete tune.metaText[key];});
      (tune.lines||[]).forEach(function(line){if(line.subtitle!==undefined)delete line.subtitle;});
     }
    }
-  },viewport&&!(options.followChordsOnly&&fields["abc-bars-per-line"])?{}:SheetLayout.options(ABC,displayed,fields))));});
+  },printing&&fields.fitCompactPrint==='yes'?{paddingtop:6,paddingbottom:4,minPadding:fields['abc-print-bars-per-line']==='source'?0:4}:{},!printing&&viewport&&!(options.followChordsOnly&&fields["abc-bars-per-line"])?{}:SheetLayout.options(ABC,displayed,fields))));});
   if(!results||!results[0])throw new Error('Kunne ikke danne noder. Kontrollér ABC-teksten.');
-  visual=results[0];
-  visual._huwabcPerformedSource=displayed;
-  visual._huwabcConcertKey=ABC.parseOnly(source)[0].getKeySignature();
-  var warning=tabOptions.options.length?Tabs.finish(visual,tabConfig):'';
-  if(tabOptions.options.length&&fields['abc-show-notes']==='no')Tabs.only(paper,visual);
-  if(tabOptions.options.length)Tabs.rhythm(paper,visual,tabConfig);
+  var tune=results[0];
+  tune._huwabcPerformedSource=displayed;
+  tune._huwabcConcertKey=ABC.parseOnly(source)[0].getKeySignature();
+  var warning=tabOptions.options.length?Tabs.finish(tune,tabConfig):'';
+  if(!printing&&tabOptions.options.length&&fields['abc-show-notes']==='no')Tabs.only(target,tune);
+  if(tabOptions.options.length)Tabs.rhythm(target,tune,tabConfig);
+  return {tune:tune,displayed:displayed,warning:warning||tabOptions.message};
+ }
+ function render(fields,source){
+  var started=Date.now();
+  if(textFollower){followEnabled=textFollower.isEnabled();textFollower.destroy();textFollower=null;}
+  if(chordOverview){chordOverview.destroy();chordOverview=null;}
+  var engraving=engrave(paper,fields,source,false);
+  visual=engraving.tune;
+  var displayed=engraving.displayed,warning=engraving.warning;
   if(pager)pager.layout(visual,fields);
   if(viewport)viewport.layout();
-  if(showOverview){
+  if(showOverview&&(!unifiedViews||selectedView().kind!=='notation'&&selectedView().kind!=='pdf')){
    // ABCJS may put its score SVGs inside positioned wrapper DIVs. Hiding only
    // paper > svg leaves those wrappers' full page height in the document flow.
    // Retain the original elements for timing/audio while removing *all* their
@@ -733,7 +827,7 @@ exports.mount=function(host,options){
   }
   if(unifiedViews)applySongView(selectedSongView());
   if(visual.warnings&&visual.warnings.length)show('ABCJS: '+visual.warnings.slice(0,2).join(' · '),true);
-  else if(warning||tabOptions.message)show(warning||tabOptions.message,true);
+  else if(warning)show(warning,true);
   longestRenderMs=Math.max(longestRenderMs,Date.now()-started);
  }
  function visibleEvent(milliseconds){
@@ -786,7 +880,7 @@ exports.mount=function(host,options){
   if(miniMixer)miniMixer.update(config,plan.score?undefined:source);
   if(plan.score){
    scoreProjection=plan.projection||null;
-   var revision=++updateRevision;stopAndReset();renderPending=true;if(playButton)playButton.disabled=true;refreshTransport(false);
+   var revision=++updateRevision;stopAndReset();activeVerse=0;renderPending=true;if(playButton)playButton.disabled=true;refreshTransport(false);
    var ready=fields['abc-font']==='petaluma'?JazzFont.ready(doc):Promise.resolve();
    ready.then(function(){
     if(!alive()||revision!==updateRevision)return;
@@ -816,7 +910,7 @@ exports.mount=function(host,options){
   if(alive())updateActive(fields,source,{score:true,projection:scoreProjection});
  });
  var api={element:box,pager:pager,controller:null,visual:null,destroy:destroy,update:update,cue:cueHit,cuePage:cuePage,
- setSongView:applySongView,getSongView:selectedSongView,songViews:function(){return viewChoices.slice();},getPager:function(){return condensed||(pdfSelected()?pdfView:pager);},getArrangement:function(){return Object.assign({},arrangement,{fields:fields,source:source});},refreshArrangement:refreshArrangement,
+ setSongView:function(mode){return applySongView(mode);},getSongView:selectedSongView,songViews:function(){return viewChoices.slice();},getPager:function(){return condensed||(pdfSelected()?pdfView:pager);},getArrangement:function(){return Object.assign({},arrangement,{fields:fields,source:source});},refreshArrangement:refreshArrangement,
  setScoreView:function(projection){
   scoreProjection=projection;if(!renderPending)projectScore();
  },refreshScoreView:function(){if(miniMixer&&miniMixer.refreshScoreView)miniMixer.refreshScoreView();},getMiniMixer:function(){return options.audio===false||closed?null:ensureMiniMixer();},openMixer:function(anchor){if(options.audio===false||closed)return false;ensureMiniMixer().show({anchor:anchor,floating:!!(options.floatingMixer&&options.floatingMixer())});return true;},updateConfig:function(next){
@@ -915,5 +1009,3 @@ exports.mount=function(host,options){
  return api;
 };
 })();
-
-

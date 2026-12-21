@@ -171,7 +171,13 @@ function generate(style,timeline,form,c,source,fields,rootSeeds,chordSeeds,live,
    bassTicks=m.den===4?[0,2]:m.num===6?[0,3]:[0];roles=bassTicks.map(function(){return 0;});
   }else if(c.bass==='root'){bassTicks=[0];roles=[0];}
   else if(c.bass==='alternate'){bassTicks=[0,accents[Math.max(1,Math.floor(accents.length/2))]||0].filter(function(v,i,a){return a.indexOf(v)===i;});roles=[0,7];}
-  else if(c.bass==='pulse'||c.bass==='walking'){bassTicks=accents.slice();roles=bassTicks.map(function(_,i){return i%2?7:0;});}
+  else if(c.bass==='pulse'){
+   bassTicks=accents.slice();
+   // Root-led pop pulse. Variation selects an occasional alternating bar,
+   // never three consecutive fifths. The same written bar repeats reliably.
+   var vary=randomFor(String(c.seed||1)+'|pulse|'+bar.sourceBar)()*100<variation*.55;
+   roles=bassTicks.map(function(_,i){return vary&&i%2?7:0;});
+  }else if(c.bass==='walking'){bassTicks=accents.slice();roles=bassTicks.map(function(_,i){return i%2?7:0;});}
   // Written harmonic/bass pulses REPLACE the automatic grid in this mode.
   // Adding them to that grid made five bass attacks in the Bulgarian first bar.
   var forcedRoots={},writtenGrid=false;
@@ -200,7 +206,7 @@ function generate(style,timeline,form,c,source,fields,rootSeeds,chordSeeds,live,
   }else if(c.bass==='balkan'||c.bass==='pulse'||c.bass==='alternate'||c.bass==='written'){
    var prior=harmonyAt(harmony,bar.start-EPS*2);
    barHarmony.forEach(function(h){
-    if(prior&&prior.name!==h.name&&(/\/[A-Ha-h][#b]?/.test(prior.name)||/\/[A-Ha-h][#b]?/.test(h.name))){
+    if(prior&&prior.name!==h.name&&(c.bass==='pulse'||/\/[A-Ha-h][#b]?/.test(prior.name)||/\/[A-Ha-h][#b]?/.test(h.name))){
      var tick=(h.start-bar.start+offset)/unit;
      forcedRoots[tick.toFixed(7)]=true;
      if(!bassTicks.some(function(t){return Math.abs(t-tick)<EPS;})){bassTicks.push(tick);roles.push(0);}

@@ -8,6 +8,8 @@ module-type: library
 // A piece is stored only once. An orchestra item points at that piece; a
 // setlist points at orchestra items. Neither copies the original score.
 var KIND="repertoire-kind", ROOT="Repertoire";
+var SongViews={choices:function(){return [];}};
+try{if(typeof require==="function"){var views=require("$:/plugins/huwiki/abc/song-views.js");if(views&&views.choices)SongViews=views;}}catch(ignore){}
 function normalized(s) {return String(s||"").trim().replace(/\s+/g," ");}
 function all(wiki) {return wiki.allTitles().map(function(title){return wiki.getTiddler(title);}).filter(Boolean);}
 function byKind(wiki,kind) {return all(wiki).filter(function(t){return t.fields[KIND]===kind;});}
@@ -39,9 +41,9 @@ function work(wiki,value){
  return t;
 }
 function abcAvailable(t){var f=t&&t.fields||{};return typeof f["abc-source"]==="string"&&!!f["abc-source"].trim()||f.type==="text/vnd.abc"&&!!String(f.text||"").trim();}
-function pdfReference(wiki,value){var ref=String(value||""),asset=ref&&wiki.getTiddler(ref);return asset?String(asset.fields._canonical_uri||""):ref;}
+function pdfReference(wiki,value){var ref=String(value||""),asset=ref&&wiki.getTiddler(ref);if(asset&&asset.fields.type==="application/pdf"&&!asset.fields._canonical_uri&&String(asset.fields.text||"").trim())return require("$:/plugins/huwiki/abc/embedded-pdf.js").reference(wiki,ref);return asset?String(asset.fields._canonical_uri||""):ref;}
 function configuredRole(wiki){return wiki.getTiddlerText?String(wiki.getTiddlerText("$:/config/maans/repertoire/default-source-role","")||""):"";}
-var viewLabels={leadsheet:"Leadsheet (ABC)",guitar:"Guitar (PDF)","chord-stabs":"Guitar · chord stabs (ABC)",score:"Partitur (PDF)",abc:"ABC",pdf:"PDF",recording:"Optagelse",youtube:"YouTube"};
+var viewLabels={lyrics:"Tekst med akkorder",chords:"Akkordskema",notation:"Noder (ABC)",leadsheet:"Leadsheet (ABC)",guitar:"Guitar (PDF)","chord-stabs":"Guitar · chord stabs (ABC)",score:"Partitur (PDF)",abc:"ABC",pdf:"PDF",recording:"Optagelse",youtube:"YouTube"};
 // Reuse existing media references. A Drive preview is constructed from its ID;
 // the saved iframe markup is never inserted into the musician's reader.
 function driveRecording(value){
@@ -145,13 +147,29 @@ function setVideo(wiki,title,url){
 }
 function availableViews(wiki,value){
  var t=work(wiki,value),f=t&&t.fields||{},out=[],defaultRole=configuredRole(wiki),generic=pdfReference(wiki,f["repertoire-pdf"]||(f.type==="application/pdf"?f._canonical_uri:""));
+ // Several visual forms can share one canonical ABC and one song identity.
+ // The view id is a presentation preference, never a new repertoire entry.
+ if(f["repertoire-song-views"]){
+  var selected=SongViews.choices(wiki,f);
+  selected.forEach(function(view){
+   var arrangement=SongViews.resolve(wiki,f,view);
+   var pdf=view.kind==="pdf"?pdfReference(wiki,view.source):"";
+   if(view.kind==="pdf"&&!pdf)return;
+   out.push({role:view.id,label:view.label,format:view.kind==="pdf"?"pdf":"abc",abc:view.kind!=="pdf",pdf:pdf,
+    sourceTitle:arrangement.sourceTitle,workTitle:f.title||"",abcSourceTitle:arrangement.sourceTitle,
+    songSourceError:arrangement.error,playable:!arrangement.error,abcLabel:view.label,songView:view.id,songKind:view.kind});
+  });
+  var take=recording(wiki,t);if(take)out.push({role:"recording",label:"Optagelse",format:"recording",abc:false,pdf:"",sourceTitle:f.title||"",recording:take});
+  var videoChoice=video(wiki,t);if(videoChoice.id)out.push({role:"youtube",label:"YouTube",format:"youtube",abc:false,pdf:"",sourceTitle:f.title||"",video:videoChoice});
+  if(out.length)return out;
+ }
  var guitar=pdfReference(wiki,f["repertoire-guitar-pdf"])||(defaultRole!=="score"&&defaultRole!==""?generic:""),score=pdfReference(wiki,f["repertoire-score-pdf"])||(defaultRole==="score"?generic:"");
  var leadRef=String(f["repertoire-leadsheet-source"]||""),lead=leadRef&&wiki.getTiddler(leadRef),stabsRef=String(f["repertoire-chord-stabs-source"]||""),stabs=stabsRef&&wiki.getTiddler(stabsRef);
  var scoreRef=String(f["repertoire-score-source"]||""),scoreAbc=scoreRef&&wiki.getTiddler(scoreRef);
  var canonicalLead=abcAvailable(t)&&!leadRef&&category(t)==="leadsheet"&&f["repertoire-sheet-format"]!=="chords"&&!/guitar|chord.?stab/i.test(f["repertoire-abc-label"]||"");
  function add(role,record,pdf,scoreAbcView){
-  var label=role==="leadsheet"?String(record&&record.fields["repertoire-abc-label"]||f["repertoire-abc-label"]||viewLabels[role]):viewLabels[role];
-  out.push({role:role,label:role==="abc"&&(scoreAbcView||f["abc-ensemble-data"])?"Partitur (ABC)":label,format:pdf?"pdf":"abc",abc:!pdf,pdf:pdf||"",sourceTitle:record&&record.fields.title||f.title||"",abcLabel:role==="leadsheet"?label:role==="chord-stabs"?viewLabels[role]:String(f["repertoire-abc-label"]||"ABC")});
+  var label=role==="leadsheet"||role==="chord-stabs"?String(record&&record.fields["repertoire-abc-label"]||f["repertoire-abc-label"]||viewLabels[role]):role==="pdf"?String(record&&record.fields["repertoire-pdf-label"]||f["repertoire-pdf-label"]||viewLabels[role]):viewLabels[role];
+  out.push({role:role,label:role==="abc"&&(scoreAbcView||f["abc-ensemble-data"])?"Partitur (ABC)":label,format:pdf?"pdf":"abc",abc:!pdf,pdf:pdf||"",sourceTitle:record&&record.fields.title||f.title||"",abcLabel:role==="leadsheet"||role==="chord-stabs"?label:String(f["repertoire-abc-label"]||"ABC")});
  }
  if(abcAvailable(lead))add("leadsheet",lead);else if(canonicalLead)add("leadsheet",t);
  if(guitar)add("guitar",t,guitar);
@@ -160,6 +178,8 @@ function availableViews(wiki,value){
   out=out.filter(function(v){return v.role!=="abc";});
   add("abc",scoreAbc,"",true);
  }else if(f["abc-ensemble-data"]&&abcAvailable(t)&&!out.some(function(v){return v.role==="abc";}))add("abc",t);
+ var bass=SongViews.choices(wiki,f).find(function(view){return view.kind==='bass';});
+ if(bass)out.push({role:bass.id,label:bass.label,format:'abc',abc:true,pdf:'',sourceTitle:f.title||'',abcSourceTitle:f.title||'',songView:bass.id,songKind:'bass',playable:true});
  if(score)add("score",t,score);
  if(generic&&!guitar&&!score)add("pdf",t,generic);
  var take=recording(wiki,t);if(take)out.push({role:"recording",label:"Optagelse",format:"recording",abc:false,pdf:"",sourceTitle:f.title||"",recording:take});
@@ -174,13 +194,16 @@ function sourceFormat(role){return !role?'':/^(youtube|recording)$/.test(role)?r
 function readingPreferenceTitle(setlistTitle){return '$:/temp/huwiki/repertoire/presentation/'+encodeURIComponent(setlistTitle||'');}
 // Reading choices are native temporary state: they neither dirty the wiki nor
 // become shared defaults when a musician later saves actual musical changes.
+function knownView(wiki,set,title,role){
+ return Object.prototype.hasOwnProperty.call(viewLabels,role)||(title?[title]:entries(wiki,set)).some(function(id){return availableViews(wiki,id).some(function(v){return v.role===role;});});
+}
 function readingPreferences(wiki,setlistTitle){
  var result={items:Object.create(null)},t=setlistTitle&&wiki.getTiddler(readingPreferenceTitle(setlistTitle)),data;
  try{data=JSON.parse(t&&t.fields.text||'{}');}catch(ignore){return result;}
  if(!data||typeof data!=='object'||Array.isArray(data))return result;
- if(data.role&&Object.prototype.hasOwnProperty.call(viewLabels,data.role))result.role=data.role;
+ if(data.role&&knownView(wiki,setlistTitle,null,data.role))result.role=data.role;
  if(data.items&&typeof data.items==='object'&&!Array.isArray(data.items))Object.keys(data.items).forEach(function(title){
-  var role=data.items[title];if(role===''||Object.prototype.hasOwnProperty.call(viewLabels,role))result.items[title]=role;
+  var role=data.items[title];if(role===''||knownView(wiki,setlistTitle,title,role))result.items[title]=role;
  });
  return result;
 }
@@ -190,7 +213,7 @@ function writeReadingPreferences(wiki,setlistTitle,value){
  wiki.addTiddler(new $tw.Tiddler({title:title,type:'application/json',text:text}));
 }
 function setReadingPresentation(wiki,setlistTitle,itemTitle,role){
- if(role&&!Object.prototype.hasOwnProperty.call(viewLabels,role))throw Error('Ukendt nodevisning.');
+ if(role&&!knownView(wiki,setlistTitle,itemTitle,role))throw Error('Ukendt nodevisning.');
  if(!wiki.getTiddler(setlistTitle))throw Error('Vælg en nodemappe eller sætliste.');
  var preference=readingPreferences(wiki,setlistTitle);
  if(itemTitle){
@@ -212,13 +235,13 @@ function presentation(wiki,setlistTitle,itemTitle){
  var reading=readingPreferences(wiki,setlistTitle);
  if(reading.role)setFields=Object.assign({},setFields,{'repertoire-source-role':reading.role,'repertoire-sheet-format':sourceFormat(reading.role)});
  if(Object.prototype.hasOwnProperty.call(reading.items,itemTitle))override=Object.assign({},override,{sourceRole:reading.items[itemTitle],sheetFormat:sourceFormat(reading.items[itemTitle])});
- var role=override.sourceRole||setFields["repertoire-source-role"]||itemFields["repertoire-source-role"]||f["repertoire-source-role"]||configuredRole(wiki);
+ var role=override.sourceRole||setFields["repertoire-source-role"]||itemFields["repertoire-source-role"]||f["repertoire-source-role"]||f["repertoire-song-default-view"]||configuredRole(wiki);
  var format=override.sheetFormat||setFields["repertoire-sheet-format"]||itemFields["repertoire-sheet-format"]||f["repertoire-sheet-format"]||"";if(format==="chords")format="abc";
  var views=availableViews(wiki,t),selected=role?views.find(function(v){return v.role===role;}):null;
  if(!role){selected=views.find(function(v){return format?v.format===format:v.abc;})||(!format?views[0]:null);role=selected&&selected.role||"";}
  // A folder preference must not hide music that exists in another edition.
  // Keep the saved preference so the next song can use its requested source.
- var requestedRole=role,preferredFormat=format||(/^(guitar|score|pdf)$/.test(role)?"pdf":/^(leadsheet|chord-stabs|abc)$/.test(role)?"abc":"");
+ var requestedRole=role,preferredFormat=format||(/^(guitar|score|pdf)$/.test(role)?"pdf":/^(lyrics|chords|notation|leadsheet|chord-stabs|abc)$/.test(role)?"abc":"");
  if(!selected&&!/^(youtube|recording)$/.test(role)&&!/^(youtube|recording)$/.test(format)){
   var notationViews=views.filter(function(v){return v.abc||v.pdf;});
   var counterpart=role==='guitar'?'chord-stabs':role==='score'?'abc':'';
@@ -230,9 +253,11 @@ function presentation(wiki,setlistTitle,itemTitle){
  return Object.assign({abc:false,pdf:"",sourceTitle:"",role:role,format:format||(/^(youtube|recording)$/.test(role)?role:/^(guitar|score|pdf)$/.test(role)?"pdf":"abc"),label:viewLabels[role]||"Noder",category:category(t),missing:!selected,fallbackFrom:selected&&requestedRole&&selected.role!==requestedRole?requestedRole:""},selected||{});
 }
 function setPresentation(wiki,setlistTitle,itemTitle,role){
- if(role&&!Object.prototype.hasOwnProperty.call(viewLabels,role))throw Error("Ukendt nodevisning.");
  var set=wiki.getTiddler(setlistTitle);if(!set)throw Error("Vælg en nodemappe eller sætliste.");
- var format=/^(youtube|recording)$/.test(role)?role:/^(guitar|score|pdf)$/.test(role)?"pdf":"abc";
+ var candidates=itemTitle?availableViews(wiki,itemTitle):entries(wiki,setlistTitle).reduce(function(list,title){return list.concat(availableViews(wiki,title));},[]);
+ var selected=candidates.find(function(view){return view.role===role;});
+ if(role&&!Object.prototype.hasOwnProperty.call(viewLabels,role)&&!selected)throw Error("Ukendt nodevisning.");
+ var format=selected?selected.format:role==="youtube"?"youtube":/^(guitar|score|pdf)$/.test(role)?"pdf":"abc";
  if(!itemTitle){update(wiki,set,{"repertoire-source-role":role,"repertoire-sheet-format":role?format:""});clearReadingPreference(wiki,setlistTitle,null);return;}
  if(entries(wiki,setlistTitle).indexOf(itemTitle)<0)throw Error("Nummeret findes ikke i denne nodemappe.");
  var changes=overrides(set),next=Object.assign({},changes[itemTitle]||{});
@@ -330,27 +355,53 @@ function overrides(setlist){
  }catch(_e){return {};}
 }
 // Written notation belongs to this entry, independently of concert agreements.
+function notationPreferenceTitle(wiki,itemTitle){
+ var song=work(wiki,itemTitle);
+ return '$:/config/huwiki/repertoire/notation/'+encodeURIComponent(song?song.fields.title:itemTitle);
+}
+function songNotationSettings(wiki,title){
+ var saved=wiki.getTiddler(title);
+ try{
+  var value=JSON.parse(saved&&saved.fields.text||'{}');
+  return value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+ }catch(ignore){return {};}
+}
+function sharedCapo(wiki){return wiki.getTiddlerText&&wiki.getTiddlerText('$:/config/huwiki/repertoire/CapoScope','set')==='song';}
 function notationSettings(wiki,setlistTitle,itemTitle){
- var set=wiki.getTiddler(setlistTitle||''),record=set?overrides(set)[itemTitle]:null;
- if(!set){var t=wiki.getTiddler('$:/config/huwiki/repertoire/notation/'+encodeURIComponent(itemTitle));try{record={notation:JSON.parse(t&&t.fields.text||'{}')};}catch(ignore){}}
- var value=record&&record.notation;
- return value&&typeof value==='object'&&!Array.isArray(value)?Object.assign({},value):{};
+ var song=songNotationSettings(wiki,notationPreferenceTitle(wiki,itemTitle));
+ var set=wiki.getTiddler(setlistTitle||'');
+ if(!set)return song;
+ var record=overrides(set)[itemTitle],value=record&&record.notation;
+ var notation=value&&typeof value==='object'&&!Array.isArray(value)?Object.assign({},value):{};
+ // Only capo follows the song across sets. Legacy per-set values remain
+ // available until a shared capo is saved.
+ if(sharedCapo(wiki)&&Number.isInteger(song.capo))notation.capo=song.capo;
+ return notation;
 }
 function setNotationSettings(wiki,setlistTitle,itemTitle,value){
- var set=wiki.getTiddler(setlistTitle||'');
- if(!set){wiki.addTiddler(new $tw.Tiddler({title:'$:/config/huwiki/repertoire/notation/'+encodeURIComponent(itemTitle),type:'application/json',text:JSON.stringify(value)}));return;}
- if(entries(wiki,setlistTitle).indexOf(itemTitle)<0)throw Error('Nummeret findes ikke i denne nodemappe.');
- var changes=overrides(set),next=Object.assign({},changes[itemTitle]||{});
- next.notation=Object.assign({},value);changes[itemTitle]=next;
- update(wiki,set,{'repertoire-overrides':JSON.stringify(changes)});
+ var title=notationPreferenceTitle(wiki,itemTitle),previous=wiki.getTiddler(title);
+ var set=wiki.getTiddler(setlistTitle||''),shared=value;
+ if(set){
+  if(entries(wiki,setlistTitle).indexOf(itemTitle)<0)throw Error('Nummeret findes ikke i denne nodemappe.');
+  var changes=overrides(set),next=Object.assign({},changes[itemTitle]||{});
+  var local=Object.assign({},value);
+  if(sharedCapo(wiki))delete local.capo;
+  next.notation=local;changes[itemTitle]=next;
+  update(wiki,set,{'repertoire-overrides':JSON.stringify(changes)});
+  if(!sharedCapo(wiki))return;
+  shared=Object.assign(songNotationSettings(wiki,title),{capo:value.capo});
+ }
+ wiki.addTiddler(new $tw.Tiddler(previous,{title:title,type:'application/json',text:JSON.stringify(shared)}));
 }
 exports.notationSettings=notationSettings;exports.setNotationSettings=setNotationSettings;
 // Read the score header without modifying the original music tiddler.
 // A K: field describes the notated key signature; do not guess a concert key from the title.
-function sourceAgreement(wiki,itemTitle,setlistTitle){
- var item=wiki.getTiddler(itemTitle),canonical=work(wiki,item),fields=canonical&&canonical.fields||{},chosen=presentation(wiki,setlistTitle,itemTitle);
- var source=abcAvailable(canonical)?canonical:wiki.getTiddler(chosen.sourceTitle);
- if(!abcAvailable(source)){var first=availableViews(wiki,canonical).find(function(v){return v.abc;});source=first&&wiki.getTiddler(first.sourceTitle);}
+function sourceAgreement(wiki,itemTitle,setlistTitle,selected){
+ var item=wiki.getTiddler(itemTitle),canonical=work(wiki,item),chosen=selected||presentation(wiki,setlistTitle,itemTitle);
+ var source=chosen.abcSourceTitle?wiki.getTiddler(chosen.abcSourceTitle):abcAvailable(canonical)?canonical:wiki.getTiddler(chosen.sourceTitle);
+ if(!chosen.abcSourceTitle&&!abcAvailable(source)){var first=availableViews(wiki,canonical).find(function(v){return v.abc;});source=first&&wiki.getTiddler(first.sourceTitle);}
+ var fields=chosen.abcSourceTitle?source&&source.fields||{}:canonical&&canonical.fields||{};
+ var sourceTitle=source&&source.fields.title||chosen.abcSourceTitle||canonical&&canonical.fields.title||'',external=!!(chosen.abcSourceTitle&&canonical&&sourceTitle!==canonical.fields.title);
  var abc=source&&(source.fields["abc-source"]||"");
  if(!abc&&source&&source.fields.type==="text/vnd.abc")abc=source.fields.text||"";
  var key="",tempo="",lines=String(abc||"").split(/\r?\n/);
@@ -362,17 +413,20 @@ function sourceAgreement(wiki,itemTitle,setlistTitle){
  key=fields["repertoire-key"]||fields["abc-key"]||key;tempo=fields["repertoire-tempo"]||fields["abc-tempo"]||tempo;
  if(!fields["repertoire-key"]&&/^%%MIDI\s+transpose\s/m.test(abc)){
   var live=require("$:/plugins/huwiki/repertoire/live-score.js"),offset=live.soundingOffset(abc);
-  if(offset)return {key:live.shiftKey(key,offset),writtenKey:key,tempo:tempo};
+  if(offset)return Object.assign({key:live.shiftKey(key,offset),writtenKey:key,tempo:tempo},external?{sourceTitle:sourceTitle,external:true}:{});
  }
- return {key:key,tempo:tempo};
+ return Object.assign({key:key,tempo:tempo},external?{sourceTitle:sourceTitle,external:true}:{});
 }
-function baseline(wiki,itemTitle,setlistTitle){
- var item=wiki.getTiddler(itemTitle),f=item&&item.fields||{},source=sourceAgreement(wiki,itemTitle,setlistTitle);
- return {key:f["repertoire-key"]||source.key,tempo:f["repertoire-tempo"]||source.tempo,
+function baseline(wiki,itemTitle,setlistTitle,selected){
+ var item=wiki.getTiddler(itemTitle),f=item&&item.fields||{},source=sourceAgreement(wiki,itemTitle,setlistTitle,selected);
+ // A piece's own defaults describe its original arrangement. Explicit
+ // orchestra/set agreements remain intentional choices for the performance.
+ var scoped=f[KIND]==='orchestra-item'||!source.external;
+ return {key:scoped&&f["repertoire-key"]||source.key,tempo:scoped&&f["repertoire-tempo"]||source.tempo,
   form:f["repertoire-form"]||"",instrumentation:f["repertoire-instrumentation"]||"",notationAgreement:f["repertoire-notation-agreement"]||"",cues:f["repertoire-cues"]||""};
 }
-function effective(wiki,setlistTitle,itemTitle){
- var details=baseline(wiki,itemTitle,setlistTitle),setlist=wiki.getTiddler(setlistTitle);
+function effective(wiki,setlistTitle,itemTitle,selected){
+ var details=baseline(wiki,itemTitle,setlistTitle,selected),setlist=wiki.getTiddler(setlistTitle);
  var override=setlist&&overrides(setlist)[itemTitle]||{};
  Object.keys(override).forEach(function(k){
   if(!Object.prototype.hasOwnProperty.call(details,k))return;
@@ -442,5 +496,3 @@ exports.baseline=baseline;
 exports.effective=effective;
 exports.saveArrangement=saveArrangement;
 })();
-
-

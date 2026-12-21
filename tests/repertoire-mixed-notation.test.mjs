@@ -469,3 +469,18 @@ test('structured ABC separates page boundaries from direct song jumps and preser
  book.applyEntry(incoming);
  assert.equal(moves.at(-1),0,'forward entry overrides a previously remembered page');
 });
+
+test('song-level capo is opt-in and does not change set-specific transposition',async()=>{
+ const {model}=await libraries(),wiki=wikiFixture([{title:'Tune','abc-source':'X:1\nK:C\nC4|'}]);
+ const band=model.orchestra(wiki,'Test'),item=model.addItem(wiki,band,'Tune').title;
+ const a=model.createSetlist(wiki,band,'Set A'),b=model.createSetlist(wiki,band,'Set B');
+ model.setEntries(wiki,a,[item]);model.setEntries(wiki,b,[item]);
+ model.setNotationSettings(wiki,a,item,{capo:1,transpose:2});
+ assert.equal(model.notationSettings(wiki,b,item).capo,undefined);
+ wiki.addTiddler(new Tiddler({title:'$:/config/huwiki/repertoire/CapoScope',text:'song'}));
+ model.setNotationSettings(wiki,a,item,{capo:3,transpose:2});
+ model.setNotationSettings(wiki,b,item,{capo:3,transpose:-1});
+ assert.deepEqual(json(model.notationSettings(wiki,a,item)),{transpose:2,capo:3});
+ assert.deepEqual(json(model.notationSettings(wiki,b,item)),{transpose:-1,capo:3});
+ assert.equal(model.notationSettings(wiki,'',item).capo,3);
+});

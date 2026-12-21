@@ -6,6 +6,7 @@ module-type: widget
 (function(){
 'use strict';
 var Widget=require('$:/core/modules/widgets/widget.js').widget;
+var Youtube=require('$:/plugins/huwiki/abc/mini-youtube.js');
 var Projector=require('$:/plugins/huwiki/abc/projector.js');
 var ProjectorView=function(parseTreeNode,options){this.initialise(parseTreeNode,options);};
 ProjectorView.prototype=new Widget();
@@ -19,19 +20,40 @@ ProjectorView.prototype.render=function(parent,nextSibling){
   audio.src='https://drive.google.com/file/d/'+slide.driveId+'/preview';
   audio.title=slide.label;audio.allow='encrypted-media; fullscreen';audio.referrerPolicy='strict-origin-when-cross-origin';
   audio.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#111';host.appendChild(audio);
- }else if(slide&&/^[A-Za-z0-9_-]{11}$/.test(slide.youtubeId||'')&&!state.blank&&!state.pause){
-  var frame=this.document.createElement('iframe'),start=Math.max(0,Math.floor(slide.start)||0);
-  frame.src=(slide.signedPlayer===true?'https://www.youtube.com/embed/':'https://www.youtube-nocookie.com/embed/')+slide.youtubeId+'?autoplay=1&playsinline=1&rel=0&start='+start;
-  frame.title=slide.label;frame.allow='autoplay; encrypted-media; fullscreen';frame.allowFullscreen=true;
-  frame.referrerPolicy='strict-origin-when-cross-origin';frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#000';host.appendChild(frame);
+ }else if(slide&&/^[A-Za-z0-9_-]{11}$/.test(slide.youtubeId||'')){
+  // The projector gets the one real iframe; local views become remotes.
+  this.videoId=slide.youtubeId;
+  parent.insertBefore(host,nextSibling);this.domNodes.push(host);
+  this.video=Youtube.attach(host,{wiki:this.wiki,priority:3,clip:{id:slide.youtubeId,start:slide.start,title:slide.label},
+   frameStyle:'display:block;width:100%;height:100vh;border:0;background:#000'});
+  this.videoCover=this.document.createElement('div');
+  this.videoCover.style.cssText='position:fixed;inset:0;z-index:2;background:#000';
+  host.appendChild(this.videoCover);
+  this.updateVideoCover(state,slide);
+  return;
  }else Projector.renderSlide(host,state&&state.slides[state.index],{wiki:this.wiki,blank:!!(state&&state.blank),pause:!!(state&&state.pause),pauseSlide:state&&state.pauseSlide,title:state&&state.title,activeLine:state&&state.activeLine,language:state&&state.language||'da'});
  parent.insertBefore(host,nextSibling);this.domNodes.push(host);
 };
 ProjectorView.prototype.execute=function(){this.stateTitle=this.getAttribute('state',Projector.STATE_TITLE);};
 ProjectorView.prototype.refresh=function(changedTiddlers){
  var changedAttributes=this.computeAttributes();
- if(changedAttributes.state||changedTiddlers[this.stateTitle]){this.refreshSelf();return true;}
+ if(changedAttributes.state||changedTiddlers[this.stateTitle]){
+  var state=Projector.readState(this.wiki,this.stateTitle);
+  var slide=state&&state.slides&&state.slides[state.index];
+  if(this.video&&slide&&slide.youtubeId===this.videoId){this.updateVideoCover(state,slide);return true;}
+  this.refreshSelf();return true;
+ }
  return false;
+};
+ProjectorView.prototype.updateVideoCover=function(state,slide){
+ var cover=this.videoCover,wasPaused=this.videoPaused;
+ this.videoPaused=!!state.pause;
+ if(this.videoPaused&&!wasPaused&&this.video)this.video.pause();
+ cover.hidden=!state.blank&&!state.pause;
+ if(!cover.hidden)Projector.renderSlide(cover,slide,{wiki:this.wiki,blank:!!state.blank,pause:!!state.pause,pauseSlide:state.pauseSlide,title:state.title,language:state.language||'da'});
+};
+ProjectorView.prototype.onDestroy=function(){
+ if(this.video){this.video.destroy();this.video=null;this.videoId=null;this.videoCover=null;this.videoPaused=false;}
 };
 exports['huwabc-projector-view']=ProjectorView;
 })();

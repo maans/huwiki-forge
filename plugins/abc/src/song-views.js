@@ -49,7 +49,7 @@ function soundingAudio(tune,fields){
  decorated._huwabcSongPitchBase=base;tune.setUpAudio=decorated;
 }
 function choices(wiki,fields){
- fields=fields||{};var result=[],seen=Object.create(null),labels={lyrics:'Sangark · akkorder over teksten',chords:'Akkordskema · tekst over takterne',notation:'Noder (ABC)',pdf:'PDF'};
+ fields=fields||{};var result=[],seen=Object.create(null),labels={lyrics:'Sangark · akkorder over teksten',chords:'Akkordskema · tekst over takterne',notation:'Noder (ABC)',bass:'Akkordark til bas',pdf:'PDF'};
  readList(fields['repertoire-song-views']).forEach(function(item){
   if(!item||typeof item!=='object'||!Object.prototype.hasOwnProperty.call(labels,item.kind))return;
   var id=value(item.id)||item.kind;if(seen[id]||id.length>120)return;seen[id]=true;
@@ -64,6 +64,20 @@ function choices(wiki,fields){
    var f=Assets.fields(wiki,ref);result.push({id:result.length===1?'pdf':key,kind:'pdf',source:ref,label:value(fields[key+'-label'])||value(f.caption)||'PDF'});
   });
  }
+ if(!fields['abc-ensemble-data']&&!result.some(function(view){return view.kind==='bass';})&&
+    /"[A-G][#b♯♭]?(?:[^"\r\n]*)"/.test(abcSource(fields))){
+  var bassId='bass-chart';
+  while(seen[bassId])bassId+='-abc';
+  result.push({id:bassId,kind:'bass',label:labels.bass,source:''});
+ }
+ if(!fields['abc-ensemble-data']&&!result.some(function(view){return view.kind==='bass';})&&
+    /"[A-G][#b♯♭]?(?:[^"\r\n]*)"/.test(abcSource(fields))){
+  var bassId='bass-chart';
+  while(seen[bassId])bassId+='-abc';
+  result.push({id:bassId,kind:'bass',label:labels.bass,source:''});
+ }
+ var esbNr=value(fields['esb-nr']),dgiNr=value(fields['dgi-nr']),nr=esbNr||dgiNr,ids=value(fields['esb-filer']).split(/\s+/).filter(function(id){return /^[a-zA-Z0-9_-]+$/.test(id);});
+ if(nr&&!seen['esb-image'])result.push({id:'esb-image',kind:'pdf',label:ids.length?'Billede':'Billede · opslag mangler',source:ids.length?'https://drive.google.com/file/d/'+ids[0]+'/preview':'',esbNr:nr,esbIds:ids,songBook:esbNr?'Efterskolesangbogen':'DGI-sangbogen'});
  return result;
 }
 function abcSource(fields){
@@ -88,7 +102,38 @@ function installStyle(host){
  '.huwabc-song-view-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 14px;padding:8px 10px;border:1px solid #d5e0dc;border-radius:7px;background:#f5faf7;color:#203e34}.huwabc-song-view-toolbar label{font-size:13px;font-weight:600}.huwabc-song-view-toolbar select{max-width:100%;min-width:180px;flex:1;padding:8px 10px;border:1px solid #aebfb7;border-radius:5px;background:#fff;color:#203e34;font:inherit}.huwabc-song-view-toolbar[hidden],.huwabc-song-pdf[hidden]{display:none!important}.huwabc-song-views-player{position:relative}.huwabc-song-views-player .huwabc-minimal-paper.huwabc-song-paper--background{position:absolute!important;left:-100000px!important;top:0!important;width:760px!important;visibility:hidden!important;pointer-events:none!important}.huwabc-song-views-player .huwabc-chord-overview-source{position:absolute!important;left:-100000px!important;top:0!important;width:760px!important;display:block!important;visibility:hidden!important;pointer-events:none!important}.huwabc-song-pdf{width:100%;min-width:0}.huwabc-song-pdf-tools{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:6px 0 12px;font:inherit}.huwabc-song-pdf-tools button,.huwabc-song-pdf-tools select{font:inherit;padding:7px 10px;background:#fff;color:#214b3d;border:1px solid #b5c9bf;border-radius:5px}.huwabc-song-pdf-pages{display:grid;grid-template-columns:repeat(var(--huwabc-pdf-shown,1),minmax(0,1fr));gap:10px;align-items:start}.huwabc-song-pdf-page{margin:0;min-width:0;background:#fff;border:1px solid #d2d8d5;box-shadow:0 2px 6px #0001}.huwabc-song-pdf-page img{display:block;width:100%;height:auto}.huwabc-song-pdf-page figcaption{font-size:12px;padding:4px 8px;text-align:right;color:#46554f}.huwabc-song-pdf-object{width:100%;height:75vh;min-height:440px;border:1px solid #cbd9d1;background:white}.huwabc-song-pdf-source{font-size:13px;margin:8px 0}.huwabc-song-pdf-source a{color:inherit}.huwabc-song-pdf-error{color:#942f26}.huwabc-song-pdf-tools button:focus-visible,.huwabc-song-pdf-tools select:focus-visible,.huwabc-song-view-toolbar select:focus-visible{outline:3px solid #2a765b;outline-offset:2px}';
  host.appendChild(style);return style;
 }
+function esbView(host,options){
+ var doc=host.ownerDocument,c=options.choice,ids=c.esbIds,count=ids.length,page=Math.max(1,Math.min(count,Number(options.page)||1)),buttons=[],fitCleanup=null;
+ function add(parent,tag,text){var el=doc.createElement(tag);el.textContent=text||'';parent.appendChild(el);return el;}
+ var root=add(host,'div'),bar=add(root,'div',(c.songBook||'Efterskolesangbogen')+' · '+c.esbNr);
+ root.className='esb-image-view';root.style.cssText='width:100%;min-width:0';
+ bar.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px';
+ if(count>1)ids.forEach(function(id,i){
+  var b=add(bar,'button','Opslag '+(i+1));b.type='button';b.className='huwrep-button';b.onclick=function(){go(i);};buttons.push(b);
+ });
+ var link=add(bar,'a','Åbn i Drev'),body=add(root,'div');
+ link.target='_blank';link.rel='noopener';link.hidden=!count;
+ function paint(){
+  if(fitCleanup){fitCleanup();fitCleanup=null;}body.textContent='';
+  if(!count){body.textContent='Billedet mangler til dette nummer.';return;}
+  buttons.forEach(function(b,i){b.setAttribute('aria-pressed',String(i===page-1));b.style.fontWeight=i===page-1?'bold':'normal';});
+  var id=ids[page-1],url='https://drive.google.com/file/d/'+id,cut=c.songBook==='DGI-sangbogen'?null:options.wiki.getTiddler('$:/musik/esb-side/'+c.esbNr+'/'+id);
+  link.href=url+'/view';
+  if(cut){
+   var img=add(body,'img');img.alt=options.title;img.src='data:'+cut.fields.type+';base64,'+cut.fields.text;
+   img.style.cssText='display:block;width:100%;height:auto;max-width:740px;margin:auto';
+  }else{
+   var frame=add(body,'iframe');frame.title=options.title+' · '+page;frame.src=url+'/preview';frame.allow='fullscreen';frame.className='st-preview';
+   frame.style.cssText='display:block;width:100%;height:auto;aspect-ratio:1.35;min-height:320px;border:0';if(c.songBook==='DGI-sangbogen'){try{fitCleanup=require('$:/plugins/huwiki/abc/drive-fit.js').fit(frame,url+'/preview');}catch(ignore){frame.style.aspectRatio='0.707';}}
+  }
+  if(options.onState)options.onState(api.info());
+ }
+ function go(i){if(i<0||i>=count||page===i+1)return false;page=i+1;paint();return true;}
+ var api={element:root,info:function(){return {page:page,count:count||1,shown:1,mode:'single',external:true,ready:!!count};},go:go,next:function(){return go(page);},previous:function(){return go(page-2);},setSpread:function(){},setFullscreen:function(){},openPrintPreview:function(){if(count)link.click();return !!count;},destroy:function(){if(fitCleanup)fitCleanup();root.remove();}};
+ paint();return api;
+}
 function pdf(host,options){
+ if(options.choice&&options.choice.esbIds)return esbView(host,options);
  options=options||{};var doc=host.ownerDocument,win=doc.defaultView,wiki=options.wiki,choice=options.choice||{},closed=false,page=1,spread=options.spread||'auto',url='',blobUrl='',figures=[],resize=null;
  var title=choice.source||'',field=Assets.fields(wiki,title),remote=Assets.https(title),pages=remote?[]:Assets.pageTitles(wiki,title);
  var valid=pages.length>0&&pages.every(function(name){return !!Assets.imageSource(wiki,name);});
@@ -96,6 +141,8 @@ function pdf(host,options){
  function node(tag,cls,text){var n=doc.createElement(tag);n.className=cls||'';if(text!==undefined)n.textContent=text;return n;}
  function button(text,label,action){var n=node('button','',text);n.type='button';n.title=label;n.setAttribute('aria-label',label);n.addEventListener('click',action);return n;}
  url=Assets.pdfSource(wiki,remote?'':title,remote);
+ var drive=/^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/preview$/.test(url);
+ if(drive){valid=false;count=0;}
  if(url.indexOf('data:application/pdf;base64,')===0&&win.URL&&win.URL.createObjectURL&&win.Blob){
   try{var binary=win.atob(url.slice(url.indexOf(',')+1)),bytes=new Uint8Array(binary.length);for(var n=0;n<binary.length;n++)bytes[n]=binary.charCodeAt(n);blobUrl=win.URL.createObjectURL(new win.Blob([bytes],{type:'application/pdf'}));url=blobUrl;}catch(ignore){}
  }
@@ -119,14 +166,16 @@ function pdf(host,options){
  if(valid){
   root.appendChild(toolbar);root.appendChild(paper);
   pages.forEach(function(name,index){var figure=node('figure','huwabc-song-pdf-page'),img=node('img');img.src=Assets.imageSource(wiki,name);img.alt=(choice.label||'PDF')+' · side '+(index+1);img.loading=index<2?'eager':'lazy';figure.appendChild(img);figure.appendChild(node('figcaption','',String(index+1)));paper.appendChild(figure);figures.push(figure);});
+ }else if(drive){
+  var frame=node('iframe','huwabc-song-pdf-object');frame.src=url;frame.title=choice.label||'PDF';frame.allowFullscreen=true;root.appendChild(frame);var stopFit=require('$:/plugins/huwiki/abc/drive-fit.js').fit(frame,url);
  }else if(url){
   var object=node('object','huwabc-song-pdf-object');object.type='application/pdf';object.data=url;object.setAttribute('aria-label',choice.label||'PDF');root.appendChild(object);
  }else root.appendChild(node('p','huwabc-song-pdf-error','PDF-kilden er ikke tilgængelig. Vælg en anden visning.'));
- if(url){var source=node('p','huwabc-song-pdf-source'),link=node('a','','Åbn PDF');link.href=url;link.target='_blank';link.rel='noopener';source.appendChild(link);root.appendChild(source);}
- var api={element:root,info:function(){return {page:page,count:count,shown:valid?Math.min(shown(),Math.max(1,count-page+1)):1,mode:valid&&shown()===2?'spread':'single',ready:valid||!!url};},go:go,
+ if(url){var source=node('p','huwabc-song-pdf-source'),link=node('a','','Åbn PDF');link.href=drive?url.slice(0,-7)+'view':url;link.target='_blank';link.rel='noopener';source.appendChild(link);root.appendChild(source);}
+ var api={element:root,info:function(){return {page:page,count:count,shown:valid?Math.min(shown(),Math.max(1,count-page+1)):1,mode:valid&&shown()===2?'spread':'single',external:drive,ready:valid||!!url};},go:go,
   next:function(){return go(page+shown()-1);},previous:function(){return go(page-shown()-1);},setSpread:function(value){spread=Number(value)===2?2:Number(value)===1?1:'auto';layout.value=String(spread);paint();},setFullscreen:function(){},
   openPrintPreview:function(){if(!url||closed)return false;link.click();return true;},
-  destroy:function(){if(closed)return;closed=true;if(resize)resize.disconnect();if(win)win.removeEventListener('resize',paint);if(blobUrl)win.URL.revokeObjectURL(blobUrl);root.remove();}
+  destroy:function(){if(closed)return;closed=true;if(stopFit)stopFit();if(resize)resize.disconnect();if(win)win.removeEventListener('resize',paint);if(blobUrl)win.URL.revokeObjectURL(blobUrl);root.remove();}
  };
  if(valid){page=Math.max(1,Math.min(count,Number(options.page)||1));if(win.ResizeObserver){resize=new win.ResizeObserver(paint);resize.observe(host);}else win.addEventListener('resize',paint);paint();}
  return api;
@@ -150,8 +199,60 @@ function notesOf(t){
  var notes=[];
  (t.lines||[]).forEach(function(l){if(l.staff)l.staff[0].voices[0].forEach(function(e){if(e.el_type==='note')notes.push(e);});});return notes;
 }
-function makeCondensed(host,ABC,src,all,instrument,wiki,title,onChange,spread,onManual){
- var doc=host.ownerDocument,root=doc.createElement('div'),page=0,arrays=[],pages=[],variants=[],active=0,events=[],indices={},parts=condensedParts(src,all);
+// Exact strophic sources: keep the full written-out performance for transport,
+// while showing only one verse's notation. Refuse any non-identical music.
+function strophicParts(src,period){
+ var lines=src.replace(/\r/g,'').split('\n'),header=[],groups=[],body=false;
+ for(var i=0;i<lines.length;i++){
+  var l=lines[i].trim();if(!l)continue;
+  if(!body&&/^(?:[A-Za-z]:|%)/.test(l)){header.push(l);continue;}
+  body=true;
+  if(/^w:/.test(l)){if(!groups.length||groups[groups.length-1].length!==1)return null;groups[groups.length-1].push(l);}
+  else if(/^[A-Za-z]:|^%/.test(l))return null;
+  else groups.push([l]);
+ }
+ if(!period||groups.length<period*2||groups.length%period||groups.some(function(g){return g.length!==2;}))return null;
+ function music(g){return g[0].replace(/\|\]$/,'|');}
+ if(groups.some(function(g,i){return music(g)!==music(groups[i%period]);}))return null;
+ var result=[];for(var off=0;off<groups.length;off+=period){
+  var blocks=groups.slice(off,off+period).map(function(g,i){var line=music(g);if(i===period-1)line=line.replace(/\|$/,'|]');return line+'\n'+g[1];});
+  result.push(header.join('\n')+'\n'+blocks.join('\n')+'\n');
+ }
+ return result;
+}
+exports.strophicParts=strophicParts;
+// Consecutive, explicitly specified P: sections, retaining all written events.
+// Rebuild only the header state (key, meter, tempo) at a page start.
+function formParts(src,groups){
+ var chunks=src.replace(/\r/g,'').split(/^(P:[^\n]+)\s*$/m),header=chunks.shift().trim(),sections=[];
+ if(!Array.isArray(groups)||!groups.length||groups.some(function(n){return !Number.isInteger(n)||n<1;})||chunks.length!==2*groups.reduce(function(a,b){return a+b;},0))return null;
+ for(var i=0;i<chunks.length;i+=2)sections.push(chunks[i]+'\n'+chunks[i+1].trim());
+ var out=[],off=0,h=header;
+ groups.forEach(function(n){
+  var block=sections.slice(off,off+n).join('\n');out.push(h+'\n'+block+'\n');off+=n;
+  // Source state changes across a group boundary, e.g. Malaga's modulation.
+  var state=/^(K|M|L|Q):[^\n]*$|\[(K|M|L|Q):([^\]]+)\]/gm,hit;
+  while((hit=state.exec(block))){
+   var key=hit[1]||hit[2],line=hit[1]?hit[0]:key+':'+hit[3];
+   var pattern=new RegExp('^'+key+':[^\n]*$','m');
+   if(pattern.test(h))h=h.replace(pattern,line);else h+='\n'+line;
+  }
+ });
+ return out;
+}
+function eventSignature(e){
+ return JSON.stringify([e.duration,e.rest&&e.rest.type,(e.pitches||[]).map(function(p){return [p.pitch,p.accidental||'',!!p.startTie,!!p.endTie];}),(e.chord||[]).map(function(c){return [c.name,c.position];})]);
+}
+function verifiedFormParts(ABC,src,groups){
+ var parts=formParts(src,groups);
+ if(!parts)return null;
+ var canonical=notesOf(ABC.parseOnly(src)[0]).map(eventSignature),variant=[];
+ parts.forEach(function(p){variant=variant.concat(notesOf(ABC.parseOnly(p)[0]).map(eventSignature));});
+ return canonical.length===variant.length&&canonical.every(function(e,i){return e===variant[i];})?parts:null;
+}
+exports.formParts=formParts;exports.verifiedFormParts=verifiedFormParts;
+function makeCondensed(host,ABC,src,all,instrument,wiki,title,onChange,spread,onManual,strophicPeriod,formGroups,mappedSpec){
+ var doc=host.ownerDocument,root=doc.createElement('div'),page=0,arrays=[],pages=[],variants=[],active=0,events=[],indices={},parts=mappedSpec?mappedSpec.sources:formGroups?verifiedFormParts(ABC,src,formGroups):strophicPeriod?strophicParts(src,strophicPeriod):condensedParts(src,all),formActiveOnly=!!(formGroups&&wiki.getTiddler(title).fields["abc-form-active-only"]==="yes");
  if(!parts)return null;
  root.className='sanghu-scroll';root.tabIndex=0;root.setAttribute('aria-label','Noder · '+title);root.style.cssText='background:white;color:#192637;overflow:auto;max-height:72vh;min-height:0;min-width:0;width:100%;position:relative;overscroll-behavior:auto;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch;padding:8px;box-sizing:border-box';
  if(spread)root.style.cssText+=';display:flex;gap:12px;align-items:flex-start;justify-content:center;';host.appendChild(root);
@@ -159,10 +260,20 @@ function makeCondensed(host,ABC,src,all,instrument,wiki,title,onChange,spread,on
  notesOf(original).forEach(function(e,i){indices[e.startChar]=i;});
  try{
  parts.forEach(function(text,index){
-  var div=doc.createElement('div');root.appendChild(div);variants.push(div);if(all||index===0)pages.push(div);
+  var div=doc.createElement('div');root.appendChild(div);variants.push(div);if(mappedSpec||formGroups&&!formActiveOnly||all||index===0)pages.push(div);
   var inner=doc.createElement('div');div.appendChild(inner);div.style.lineHeight='0';
-  var tune=ABC.renderAbc(inner,text,{staffwidth:880,visualTranspose:instrument.current().semitones,add_classes:true,responsive:'resize',paddingtop:10,paddingbottom:10,format:{stretchlast:true,staffsep:62,gchordfont:'Helvetica 17 bold',vocalfont:'Times 16'}})[0];
+  var Tabs=require('$:/plugins/huwiki/abc/tabs.js');
+  var tv=Tabs.view(wiki.getTiddler(title).fields,instrument),tc=tv.config;
+  var tab=Tabs.options(ABC,text,tv.enabled,tc);
+  var tune=ABC.renderAbc(inner,text,{tablature:tab.options,afterParsing:function(t){
+   if((mappedSpec||formGroups||strophicPeriod)&&t.metaText){['title','subtitle','composer','author','notes','transcription','unalignedWords'].forEach(function(k){delete t.metaText[k];});}
+
+   if(!tab.options.length)return;
+   Tabs.notation.project(ABC,t,tc,true);
+   t.tablatures=ABC.parseOnly(text,{visualTranspose:instrument.current().semitones,tablature:tab.options})[0].tablatures;
+  },staffwidth:880,visualTranspose:instrument.current().semitones,add_classes:true,responsive:'resize',paddingtop:10,paddingbottom:10,format:{stretchlast:true,staffsep:62,gchordfont:'Helvetica 17 bold',vocalfont:'Times 16'}})[0];
   if(!tune||!div.querySelector('svg'))throw Error('ABC');
+  if(tab.options.length){Tabs.finish(tune,tc);if(tc.rhythm)Tabs.rhythm(inner,tune,tc);}
   arrays.push(tune);
   var dom=div.querySelectorAll('.abcjs-note,.abcjs-rest');
   notesOf(tune).forEach(function(n,i){
@@ -173,7 +284,7 @@ function makeCondensed(host,ABC,src,all,instrument,wiki,title,onChange,spread,on
   if(spread)div.style.cssText='line-height:0;min-width:0;flex:none;width:48%';
   else if(all&&index)div.style.borderTop='4px solid #e7ece8';
  });
- if(!events.length||events.length*(all?3:1)!==notesOf(original).length)throw Error('form');
+ if(!events.length|| (mappedSpec?(!Array.isArray(mappedSpec.eventMap)||mappedSpec.eventMap.length!==notesOf(original).length||mappedSpec.eventMap.some(function(i){return !Number.isInteger(i)||i<0||i>=events.length;})):events.length*(all?3:1)!==notesOf(original).length))throw Error('form');
  }catch(e){root.remove();return null;}
  var win=doc.defaultView,frame=0,observer,closed=false;
  function layout(){
@@ -210,6 +321,9 @@ function makeCondensed(host,ABC,src,all,instrument,wiki,title,onChange,spread,on
   root.remove();
  }
  function go(i,automatic){
+  if(mappedSpec||formGroups&&!formActiveOnly){
+   i=Math.max(0,Math.min(pages.length-1,i));if(i===active)return false;if(!automatic)manual();variants[active].hidden=true;active=page=i;variants[active].hidden=false;root.scrollTop=0;if(onChange)onChange();return true;
+  }
   if(!all||spread)return false;
   i=Math.max(0,Math.min(pages.length-1,i));
   if(!automatic){manual();root.scrollTop=i?pages[i].offsetTop:0;}
@@ -220,9 +334,9 @@ function makeCondensed(host,ABC,src,all,instrument,wiki,title,onChange,spread,on
   var chars=[e.startChar].concat(e.startCharArray||[]),pos;
   for(var i=0;i<chars.length;i++)if(indices[chars[i]]!==undefined){pos=indices[chars[i]];break;}
   if(pos===undefined)return null;
-  var hit=events[pos%events.length];if(all){if(!hold)go(hit.page,true);}
+  var hit=events[mappedSpec?mappedSpec.eventMap[pos]:pos%events.length];if(all){if(!hold)go(hit.page,true);}
   else if(!hold&&active!==hit.page){
-   variants[active].hidden=true;active=hit.page;variants[active].hidden=false;root.scrollTop=0;
+   if(mappedSpec||formGroups&&!formActiveOnly)go(hit.page,true);else{variants[active].hidden=true;active=hit.page;variants[active].hidden=false;root.scrollTop=0;}
   }
   var n=hit.node;if(!n)return null;
   if(hold||spread)return n;var r=n.getBoundingClientRect(),box=root.getBoundingClientRect();
@@ -231,7 +345,7 @@ function makeCondensed(host,ABC,src,all,instrument,wiki,title,onChange,spread,on
  }
  function print(context){
   var label=instrument.printDescription(wiki,key,arrays[0].getKeySignature());
-  var sheets=pages.map(function(p){
+  var sheets=((formActiveOnly||strophicPeriod)&&!all?[variants[active]]:pages).map(function(p){
    var sheet=doc.createElement('section'),body=doc.createElement('div'),block=doc.createElement('div'),svg=p.querySelector('.abcjs-note').ownerSVGElement.cloneNode(true);
    svg.querySelectorAll('.huwabc-minimal-cursor').forEach(function(n){n.remove();});
    svg.querySelectorAll('.huwabc-playing-note').forEach(function(n){n.classList.remove('huwabc-playing-note');});
