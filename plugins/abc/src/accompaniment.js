@@ -15,6 +15,7 @@ var meterArranger=require('$:/plugins/huwiki/abc/meter-arranger.js');
 var voiceRouting=require('$:/plugins/huwiki/abc/voice-routing.js');
 var repeatPlanModule=require('$:/plugins/huwiki/abc/repeat-plan.js');
 var repeatPlayback=require('$:/plugins/huwiki/abc/repeat-playback.js');
+var DroneSamples=require('$:/plugins/huwiki/abc/drone-samples.js');
 var styles={
  pop:{label:'Pop',bass:'pulse',chords:'offbeat',drums:'pop',bassInstrument:33,chordInstrument:24},
  calm:{label:'Rolig',bass:'root',chords:'arpeggio',drums:'shaker',bassInstrument:32,chordInstrument:0},
@@ -115,7 +116,7 @@ function withBackingSound(c,key,value){
  if(next.style==='auto'&&(key==='bassInstrument'||key==='chordInstrument'))next.autoInstruments[key]=value;
  return clean(next);
 }
-function clean(c){c=c||{};if(styles[c.style])c=Object.assign({},styles[c.style],c);return {reverb:volume(c.reverb,0),backingModes:backingModes(c),droneEnabled:c.droneEnabled===true,droneVolume:volume(c.droneVolume,42),droneMode:choice(c.droneMode,['sa','sa-pa','sa-ma'],'sa-pa'),droneTimbre:choice(c.droneTimbre,['tanpura','shruti'],'shruti'),droneSa:choice(String(c.droneSa===undefined?'auto':c.droneSa),['auto','0','1','2','3','4','5','6','7','8','9','10','11'],'auto'),enabled:c.enabled===true,metronome:c.metronome===true,metronomeVolume:volume(c.metronomeVolume,60),metronomeSound:metronomeSounds[c.metronomeSound]?c.metronomeSound:'wood',metronomeAccent:c.metronomeAccent!==false,style:(styles[c.style]||c.style==='custom'||c.style==='auto')?c.style:'auto',bass:member(c.bass,basses,'alternate'),chords:member(c.chords,chords,'offbeat'),drums:member(c.drums,drums,'pop'),melodyInstrument:member(c.melodyInstrument,melodyInstruments,'source'),bassInstrument:soundNumber(c.bassInstrument,0,127,33),chordInstrument:soundNumber(c.chordInstrument,0,127,24),drumSound:soundNumber(c.drumSound,35,81,'kit'),autoInstruments:autoInstruments(c),melodyVolume:volume(c.melodyVolume,100),bassVolume:volume(c.bassVolume,72),chordVolume:volume(c.chordVolume,48),drumVolume:volume(c.drumVolume,48),variation:volume(c.variation,35),seed:Number.isFinite(Number(c.seed))?Math.floor(Number(c.seed)):1,form:choice(c.form,['auto','AABA','ABAC','AAB','AB','BLUES','FREE','none'],'auto'),feel:choice(c.feel,['form','two','four'],'form'),bassSource:voiceRouting.bassSource(c.bassSource),voiceSettings:voiceRouting.clean(c.voiceSettings),repeatCounts:repeatPlanModule.clean(c.repeatCounts)};}
+function clean(c){c=c||{};if(styles[c.style])c=Object.assign({},styles[c.style],c);return {reverb:volume(c.reverb,0),backingModes:backingModes(c),droneEnabled:c.droneEnabled===true,droneVolume:volume(c.droneVolume,42),droneMode:choice(c.droneMode,['sa','sa-pa','sa-ma'],'sa-pa'),droneTimbre:choice(c.droneTimbre,['tanpura','shruti','tanpura-recorded','tanpura-samples'],'shruti'),droneSa:choice(String(c.droneSa===undefined?'auto':c.droneSa),['auto','0','1','2','3','4','5','6','7','8','9','10','11'],'auto'),enabled:c.enabled===true,metronome:c.metronome===true,metronomeVolume:volume(c.metronomeVolume,60),metronomeSound:metronomeSounds[c.metronomeSound]?c.metronomeSound:'wood',metronomeAccent:c.metronomeAccent!==false,style:(styles[c.style]||c.style==='custom'||c.style==='auto')?c.style:'auto',bass:member(c.bass,basses,'alternate'),chords:member(c.chords,chords,'offbeat'),drums:member(c.drums,drums,'pop'),melodyInstrument:member(c.melodyInstrument,melodyInstruments,'source'),bassInstrument:soundNumber(c.bassInstrument,0,127,33),chordInstrument:soundNumber(c.chordInstrument,0,127,24),drumSound:soundNumber(c.drumSound,35,81,'kit'),autoInstruments:autoInstruments(c),melodyVolume:volume(c.melodyVolume,100),bassVolume:volume(c.bassVolume,72),chordVolume:volume(c.chordVolume,48),drumVolume:volume(c.drumVolume,48),variation:volume(c.variation,35),seed:Number.isFinite(Number(c.seed))?Math.floor(Number(c.seed)):1,form:choice(c.form,['auto','AABA','ABAC','AAB','AB','BLUES','FREE','none'],'auto'),feel:choice(c.feel,['form','two','four'],'form'),bassSource:voiceRouting.bassSource(c.bassSource),voiceSettings:voiceRouting.clean(c.voiceSettings),repeatCounts:repeatPlanModule.clean(c.repeatCounts)};}
 function choice(v,choices,fallback){return choices.includes(v)?v:fallback;}
 function volume(n,d){return Number.isFinite(Number(n))?Math.max(0,Math.min(100,Math.round(Number(n)))):d;}
 // A guitar rhythm voice has a real mixer level, separate from note velocity.
@@ -510,11 +511,12 @@ function prepare(ABC,tune,source,config,live,fields){
  return {tune:tune,message:[missingBass?'Den valgte basstemme findes ikke længere. Vælg bassens kilde igen.':'',c.enabled&&styleName==='ungrouped-11'?'Vælg en 11/8-stil eller angiv grupperingen i M:-feltet.':(c.enabled||c.metronome)?meta.message:''].filter(Boolean).join(' '),parts:backings,form:analysis,detectedStyle:styleName,timeline:timeline,bars:arrangedBars,warnings:(timeline?timeline.warnings:[]).concat(repeatPlan.warnings),repeatPlan:repeatPlan};
 }
 // Independent WebAudio drone. It never reads chord symbols and therefore holds Sa
-// through chord and form changes. This is a synthesized timbre, not a tanpura sample.
+// through chord and form changes. Recorded loops, sample-built loops and legacy synths
+// use the same gain/solo/reverb and transport lifecycle.
 var currentDrone=null;
 var saNames=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 var droneModes=[['sa','Sa'],['sa-pa','Sa – Pa'],['sa-ma','Sa – Ma']];
-var droneTimbres=[['tanpura','Tanpura · plukkede strenge (syntetisk)'],['shruti','Shruti box · bælginstrument (syntetisk)']];
+var droneTimbres=[['tanpura-recorded','Akustisk tanpura · optagelse (Sa–Pa / Sa–Ma)'],['tanpura-samples','Tanpura · samplemix'],['tanpura','Tanpura · plukkede strenge (syntetisk)'],['shruti','Shruti box · bælginstrument (syntetisk)']];
 var droneRoots=[['auto','Følg K: (ABC-toneart)']].concat(saNames.map(function(x,i){return [String(i),x];}));
 function droneTonic(source,setting){
  if(setting!=='auto'&&/^(?:[0-9]|1[01])$/.test(String(setting)))return Number(setting);
@@ -524,12 +526,14 @@ function droneTonic(source,setting){
  return (value+(key[2]==='#'?1:key[2]==='b'?-1:0)+12)%12;
 }
 function createDrone(getConfig,getSource){
- var audio=null,master=null,droneRoom=null,interval=null,playing=false,signature='',pluckIndex=0,activeOscillators=[];
+ var audio=null,master=null,droneRoom=null,interval=null,playing=false,signature='',pluckIndex=0,activeOscillators=[],sampleRequest=null,sampleStatus='idle';
  function config(){return clean(getConfig());}
  function tuning(c){
   var tonic=48+droneTonic(getSource(),c.droneSa),pitches=c.droneMode==='sa-pa'?[tonic+7,tonic,tonic,tonic-12]:c.droneMode==='sa-ma'?[tonic+5,tonic,tonic,tonic-12]:[tonic,tonic,tonic-12,tonic];
   return {tonic:tonic,pitches:pitches};
  }
+ function isSample(c){return c.droneTimbre==='tanpura-recorded'||c.droneTimbre==='tanpura-samples';}
+ function scale(c){return isSample(c)&&sampleStatus!=='fallback'?.8:.34;}
  function freq(midi){return 440*Math.pow(2,(midi-69)/12);}
  function signatureFor(c){return [droneTonic(getSource(),c.droneSa),c.droneMode,c.droneTimbre].join('|');}
  function schedulePluck(){
@@ -562,6 +566,7 @@ function createDrone(getConfig,getSource){
   });
  }
  function stop(){
+  if(sampleRequest){if(sampleRequest.abort)sampleRequest.abort();sampleRequest=null;}sampleStatus='idle';
   if(interval!==null){clearInterval(interval);interval=null;}
   playing=false;signature='';if(droneRoom){droneRoom.dispose();droneRoom=null;}
   var old=audio,g=master;audio=null;master=null;
@@ -580,10 +585,23 @@ function createDrone(getConfig,getSource){
   if(playing){configure();return true;}
   if(currentDrone&&currentDrone!==api)currentDrone.stop();
   try{
-   audio=new Audio();master=audio.createGain();master.gain.value=Math.max(0,channelGain('droneVolume',c))*.34;
+   audio=new Audio();master=audio.createGain();master.gain.value=Math.max(0,channelGain('droneVolume',c))*scale(c);
    master.connect(audio.destination);droneRoom=createRoom(audio);droneRoom.update([master],c.reverb/100);playing=true;signature=signatureFor(c);pluckIndex=0;currentDrone=api;
-   if(c.droneTimbre==='shruti')makeShruti(c);else{schedulePluck();interval=setInterval(schedulePluck,1050);}
+   // Resume inside the user gesture, before asynchronous asset decoding (iPad).
    if(audio.resume)audio.resume().catch(function(){});
+   if(isSample(c)){
+    var ctx=audio,request=typeof AbortController==='function'?new AbortController():{},sig=signature;
+    sampleRequest=request;sampleStatus='loading';
+    DroneSamples.prepare(ctx,droneTonic(getSource(),c.droneSa),c.droneMode,c.droneTimbre,request.signal).then(function(data){
+     if(!playing||audio!==ctx||sampleRequest!==request||signature!==sig)return;
+     activeOscillators.push(DroneSamples.play(ctx,data,master));sampleStatus=data.kind;
+    }).catch(function(error){
+     if(!playing||audio!==ctx||sampleRequest!==request||signature!==sig)return;
+     sampleStatus='fallback';master.gain.setTargetAtTime(channelGain('droneVolume',config())*.34,ctx.currentTime,.02);
+     if(typeof console!=='undefined')console.warn('ABC drone: sample could not be loaded; using synthesized tanpura.',error);
+     schedulePluck();interval=setInterval(schedulePluck,1050);
+    });
+   }else if(c.droneTimbre==='shruti')makeShruti(c);else{schedulePluck();interval=setInterval(schedulePluck,1050);}
    return true;
   }catch(_error){stop();return false;}
  }
@@ -592,9 +610,9 @@ function createDrone(getConfig,getSource){
   var c=config();
   if(!c.droneEnabled){stop();return;}
   if(signature!==signatureFor(c)){stop();start();return;}
-  if(master&&audio){droneRoom.update([master],c.reverb/100);try{master.gain.setTargetAtTime(channelGain('droneVolume',c)*.34,audio.currentTime,.02);}catch(_ignore){}}
+  if(master&&audio){droneRoom.update([master],c.reverb/100);try{master.gain.setTargetAtTime(channelGain('droneVolume',c)*scale(c),audio.currentTime,.02);}catch(_ignore){}}
  }
- var api={start:start,stop:stop,configure:configure,isPlaying:function(){return playing;},destroy:stop};
+ var api={start:start,stop:stop,configure:configure,isPlaying:function(){return playing;},status:function(){return sampleStatus;},destroy:stop};
  return api;
 }
 

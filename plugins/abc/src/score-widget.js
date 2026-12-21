@@ -359,7 +359,7 @@ ABCWidget.prototype.draw=function(){
       onTogglePlayback:function(){if(controller)controller.play().catch(function(error){showStatus(error.message,true);});},
       onTransportState:function(playing,video){var btn=audioControls.querySelector('.abcjs-midi-start');if(btn){btn.classList.toggle('abcjs-pushed',playing);btn.setAttribute('aria-pressed',String(playing));btn.title=(playing?'Pause':'Afspil')+(video?' · YouTube':'');}},
       onStopPlayback:function(){if(controller)playback.stopOne(controller);},
-      onPreview:function(next){accompControls.setConfig(next,false);if(controller&&controller.midiBuffer)controller.midiBuffer.setVolumes();},
+      onPreview:function(next){var wasDroneEnabled=accompControls.config().droneEnabled;accompControls.setConfig(next,false);if(next.droneEnabled&&(!wasDroneEnabled||controller&&controller.isStarted))accompControls.startDrone();if(controller&&controller.midiBuffer)controller.midiBuffer.setVolumes();},
       onChange:function(next){accompControls.setConfig(next,true);} });
     self._floatingMixer=fullMiniMixer;return fullMiniMixer;
   }

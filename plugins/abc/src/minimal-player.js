@@ -487,10 +487,11 @@ exports.mount=function(host,options){
   if(typeof options.onMixerVisibilityChange==='function')options.onMixerVisibilityChange(open);
  }
  function syncMixerPreview(next){
+  var wasDroneEnabled=config.droneEnabled;
   config=Accompaniment.clean(next);
   if(controller&&controller.midiBuffer&&controller.midiBuffer.setVolumes)controller.midiBuffer.setVolumes();
   if(drone){
-   if(controller&&controller.isStarted&&config.droneEnabled)drone.start();
+   if(config.droneEnabled&&(controller&&controller.isStarted||!wasDroneEnabled))drone.start();
    else if(!config.droneEnabled)drone.stop();
    else drone.configure();
   }

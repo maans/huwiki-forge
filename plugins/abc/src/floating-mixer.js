@@ -700,7 +700,15 @@ module-type: library
         config=Accompaniment.resolve(current,lastSource,t&&t.fields||{});
       }
       var choices;
-      if(key==='droneTimbre')choices=[['shruti','Shruti box'],['tanpura','Tanpura']];
+      if(key==='droneTimbre'){
+        choices=[['tanpura-recorded|sa-pa',word('Akustisk tanpura · Sa–Pa','Acoustic tanpura · Sa–Pa')],['tanpura-recorded|sa-ma',word('Akustisk tanpura · Sa–Ma','Acoustic tanpura · Sa–Ma')],['tanpura-samples|sa',word('Samplemix · Sa','Sample blend · Sa')],['tanpura-samples|sa-pa',word('Samplemix · Sa–Pa','Sample blend · Sa–Pa')],['tanpura-samples|sa-ma',word('Samplemix · Sa–Ma','Sample blend · Sa–Ma')],['shruti',word('Shruti box (syntetisk)','Shruti box (synth)')],['tanpura',word('Tanpura (syntetisk)','Tanpura (synth)')]];
+        var selected=config.droneTimbre==='tanpura-recorded'||config.droneTimbre==='tanpura-samples'?config.droneTimbre+'|'+config.droneMode:config.droneTimbre;
+        openPicker(opener,choices,selected,function(value){
+          var parts=String(value).split('|'),next=Accompaniment.clean(current);
+          next.droneTimbre=parts[0];if(parts[1])next.droneMode=parts[1];
+          notify(next,true);
+        });return;
+      }
       else if(key==='metronomeSound'){
         var english={wood:'Wood block',click:'Dry click',hihat:'Hi-hat',bell:'Bell',shaker:'Shaker'};
         choices=Object.entries(Accompaniment.metronomeSounds).map(function(entry){return [entry[0],word(entry[1].label,english[entry[0]])];});
