@@ -400,6 +400,15 @@ body:has(.huwrep-note-settings[open]) .huwabc-mini-mixer{visibility:hidden}
   display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0;
  }
  .huwrep-book-fullscreen .huwabc-score-reader > .huwabc-generic-notes > .huwabc-minimal-player {margin:0}
+ /* A song with distinct ABC arrangements mounts the minimal player directly
+    in the book score host (not inside a score-reader). Give its size-contained
+    viewport the same definite fullscreen height. */
+ .huwrep-book-fullscreen .huwrep-book-song > .huwabc-minimal-player {
+  display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;margin:0;
+ }
+ .huwrep-session.huwrep-book-fullscreen .huwrep-book-song > .huwabc-minimal-player > .huwabc-page-shell {
+  height:auto;flex:1 1 0;min-height:0;
+ }
  .huwrep-session.huwrep-book-fullscreen .huwabc-score-reader .huwabc-page-shell {height:auto}
  .huwrep-book-fullscreen .huwabc-score-reader > .huwabc-ensemble-toolbar,
  .huwrep-book-fullscreen .huwabc-score-reader > [role="status"] {flex:0 0 auto}
@@ -507,8 +516,8 @@ body:has(.huwrep-note-settings[open]) .huwabc-mini-mixer{visibility:hidden}
 /* A compact header must not fit text into icon-width buttons or wrap its page controls. */
 @media screen {
  .huwrep-session > .huwrep-compact-header > .huwrep-open-projector {
-  flex:0 0 auto!important;width:auto!important;min-width:36px!important;
-  padding:4px 9px!important;font-size:12px!important;white-space:nowrap!important;
+  flex:0 0 36px!important;width:36px!important;min-width:36px!important;
+  padding:4px!important;
  }
  .huwrep-session > .huwrep-compact-header > .huwrep-book-footer {
   flex:0 0 auto!important;width:auto!important;flex-wrap:nowrap!important;
@@ -535,7 +544,7 @@ body:has(.huwrep-note-settings[open]) .huwabc-mini-mixer{visibility:hidden}
   display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px;
   height:36px!important;box-sizing:border-box!important;white-space:nowrap!important
  }
- .huwrep-projector-glyph {display:none;line-height:0}
+ .huwrep-projector-glyph {display:inline-flex;line-height:0}
  .huwrep-session > .huwrep-compact-header .huwrep-song-views-toggle {
   display:flex!important;align-items:center!important;justify-content:center!important;
   height:36px!important;min-height:36px!important;box-sizing:border-box!important;
@@ -548,11 +557,6 @@ body:has(.huwrep-note-settings[open]) .huwabc-mini-mixer{visibility:hidden}
  .huwrep-session > .huwrep-compact-header > .huwrep-book-heading {padding:0 2px}
  .huwrep-session > .huwrep-compact-header > .huwrep-book-footer > .huwrep-book-page-status {display:none!important}
  .huw-music-view > .huw-music-practice {margin-top:16px}
-}
-@container book-header (max-width:740px) {
- .huwrep-session > .huwrep-compact-header > .huwrep-open-projector {width:36px!important;flex:0 0 36px!important;padding:4px!important}
- .huwrep-projector-glyph {display:inline-flex!important}
- .huwrep-projector-label {display:none!important}
 }
 @container book-header (max-width:590px) {
  .huwrep-session > .huwrep-compact-header > .huwrep-book-heading {display:none!important}

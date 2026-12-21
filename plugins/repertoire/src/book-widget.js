@@ -1342,7 +1342,6 @@ Book.prototype.draw=function(){
    var projectorGlyph=el(doc,'span','huwrep-projector-glyph');
    projectorGlyph.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="13" rx="1"/><path d="M12 16v5m-4 0h8M3 19h18"/></svg>';
    projectorButton.appendChild(projectorGlyph);
-   projectorButton.appendChild(el(doc,'span','huwrep-projector-label','Vis projektor'));
    toolbar.insertBefore(projectorButton,settings);
    var projectorText=f['repertoire-projector-slides-source'];
    var lyricsTiddler=projectorText&&wiki.getTiddler(projectorText);
