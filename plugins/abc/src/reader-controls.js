@@ -70,10 +70,13 @@ function create(host){
 .huwabc-score-reader.huwabc-ensemble-desk .huwabc-ensemble-toolbar{position:sticky;top:-8px;height:0}
 .huwabc-score-reader.huwabc-ensemble-desk .huwrep-book-agreement{display:none}
 @media screen{
-.huwabc-score-reader .music-click-controls .huwabc-ensemble-controls{top:auto;bottom:100%;border-radius:7px;box-shadow:0 2px 6px #17382c22}
-.huwabc-score-reader .music-click-controls.music-fit-below .huwabc-ensemble-controls{top:var(--view-bottom,76px);bottom:auto}
-.huwabc-score-reader .music-click-controls .bb-reveal-controls{right:0;top:-30px;opacity:1}
-.huwabc-score-reader .music-click-controls .bb-controls-hidden{visibility:hidden;transition:none}
+/* Standalone scores have no agreement row to dock into. Reserve the toolbar's
+   own height inside the score so overflow-clipping ancestors cannot crop it. */
+.huwabc-score-reader .huwabc-ensemble-toolbar.music-click-controls{height:auto;min-height:34px}
+.huwabc-score-reader .music-click-controls .huwabc-ensemble-controls{position:relative;inset:auto;min-height:34px;border-radius:7px}
+.huwabc-score-reader .music-click-controls .bb-reveal-controls{right:4px;top:2px;opacity:1}
+.huwabc-score-reader .music-click-controls .bb-controls-hidden{visibility:hidden;transition:none;transform:none}
+.huwabc-score-reader .music-click-controls .huwabc-ensemble-options[open]{position:relative;inset:auto;max-width:100%;box-sizing:border-box}
 }
 @media print{.huwabc-score-reader .huwabc-toolbar-docked{position:static;display:block!important;height:auto}}
 `;
@@ -116,12 +119,7 @@ function bind(host,controls,options,optionsButton,bookNavigation){const d=host.o
  var dismiss=require('$:/plugins/huwiki/abc/popup-behavior.js').bind(host,{keepOpen:function(menu,target){return menu===options&&optionsButton.contains(target);},onClose:function(menu){if(menu===options)closeOptions(false);}});
  function escape(e){if(e.key==='Escape'&&options.open){e.preventDefault();e.stopImmediatePropagation();closeOptions(true);}}
  reveal.onclick=()=>{
- if(explicit){
-  var rect=toolbar.getBoundingClientRect(),view=host.querySelector('.huwabc-song-view-toolbar');
-  toolbar.style.setProperty('--view-bottom',(view?Math.max(0,view.getBoundingClientRect().bottom-rect.top+4):0)+'px');
-  toolbar.classList.toggle('music-fit-below',rect.top<controls.offsetHeight+6);
- }
- show();controls.querySelector('button').focus({preventScroll:true});};
+ show();controls.querySelector('button')?.focus({preventScroll:true});};
  function nearTop(e){if(explicit)return;if(e.target===reveal||!host.contains(e.target))return;const r=toolbar.getBoundingClientRect();if(e.clientY>=r.top&&e.clientY<r.top+Math.max(r.height,48))show();}
  function key(e){if(!explicit&&e.key==='Tab'){keyboard=true;show();}}
  function pointer(e){keyboard=false;if(controls.contains(e.target)){selecting=e.target.tagName==='SELECT';show();}}
