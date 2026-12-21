@@ -13,7 +13,9 @@
     "type": "text/vnd.tiddlywiki",
     "url": "https://tiddlywiki.com/#Community",
     "text": "<$list filter=\"[{$:/language}else[$:/languages/en-GB]prefix[$:/languages/da]]\" variable=\"forgeLocale\">\n[[Besøg TiddlyWikis fællesskab|https://tiddlywiki.com/#Community]]\n</$list>\n<$list filter=\"[{$:/language}else[$:/languages/en-GB]!prefix[$:/languages/da]]\" variable=\"forgeLocale\">\n[[Visit the TiddlyWiki community|https://tiddlywiki.com/#Community]]\n</$list>",
-    "tags": ""
+    "tags": "",
+    "huwiki-title-da": "TiddlyWiki-fællesskabet",
+    "huwiki-title-en": "TiddlyWiki Community"
   },
   {
     "title": "HUWiki Community",
@@ -21,7 +23,9 @@
     "tags": "",
     "type": "text/vnd.tiddlywiki",
     "text": "<$list filter=\"[{$:/language}else[$:/languages/en-GB]prefix[$:/languages/da]]\" variable=\"forgeLocale\">\n[[Besøg TiddlyWikis fællesskab|https://tiddlywiki.com/#Community]]\n</$list>\n<$list filter=\"[{$:/language}else[$:/languages/en-GB]!prefix[$:/languages/da]]\" variable=\"forgeLocale\">\n[[Visit the TiddlyWiki community|https://tiddlywiki.com/#Community]]\n</$list>",
-    "forge-display-name": "TiddlyWiki Community"
+    "forge-display-name": "TiddlyWiki Community",
+    "huwiki-title-da": "TiddlyWiki-fællesskabet",
+    "huwiki-title-en": "TiddlyWiki Community"
   },
   {
     "title": "$:/huwiki/forge/page-control",
