@@ -11,7 +11,13 @@ var EPS = 0.00002;
 // informed by Erik Goldov's Gankino accordion tutorial and Milen Slavov's
 // Kopanitsa 2 score (see the plugin's MeterArrangementNotes). It is an
 // accompaniment model, not a claim that one bass pattern fits every ensemble.
+var indianDrone={enabled:true,droneEnabled:true,droneTimbre:'tanpura-recorded',droneMode:'sa-pa',droneSa:'auto',drumSound:'kit',bassSource:'style',drums:'tabla-theka',bassInstrument:32,chordInstrument:46};
+function indianStyle(label,fusion){return Object.assign({},indianDrone,{label:label,bass:fusion?'india-root':'off',chords:fusion?'india-harp':'off',backingModes:{bass:fusion?'normal':'mute',chords:fusion?'normal':'mute',drums:'normal',drone:'normal'}});}
 var styles = {
+ 'india-keherwa': indianStyle('Indien · Keharwa 4/4 · tabla + drone',false),
+ 'india-triple': indianStyle('Indien · 3/4 · tabla + drone',false),
+ 'india-dadra': indianStyle('Indien · Dadra 3/8–6/8 · tabla + drone',false),
+ 'india-fusion': indianStyle('Indien · Fusion · tabla, drone, kontrabas og harpe',true),
  'bg-kopanitsa': {label:'Bulgarien · Kopanitsa / Gankino (2+2+3+2+2)',bass:'written',chords:'balkan',drums:'tapan',bassInstrument:32,chordInstrument:21},
  'balkan9-2223': {label:'Balkan · 9/8 (2+2+2+3)',bass:'balkan',chords:'balkan',drums:'balkan',bassInstrument:32,chordInstrument:21},
  'balkan97': {label:'Ćuprija · 9/8 ↔ 7/8 (2+2+2+3 ↔ 2+2+3)',bass:'balkan',chords:'balkan',drums:'balkan',bassInstrument:32,chordInstrument:21},
@@ -47,10 +53,16 @@ function profile(source) {
 }
 function supported(m){return !!m&&Number.isInteger(m.num)&&m.num>0&&m.num<=32&&[2,4,8].indexOf(m.den)>=0;}
 function groupMatches(m,groups){return !m.groups||m.groups.join('+')===groups.join('+');}
+function indianMeter(m){return !!m&&((m.den===4&&(m.num===3||m.num===4))||(m.den===8&&(m.num===3||m.num===6)));}
+function indianStyleName(name){return ['india-keherwa','india-triple','india-dadra','india-fusion'].indexOf(name)>=0;}
 function compatible(p) {
  p=typeof p==='string'?profile(p):p;
  if(!p||!p.parsed.every(supported))return [];
  var result=['meter-follow'];
+ if(p.parsed.every(indianMeter))result.unshift('india-fusion');
+ if(p.parsed.every(function(m){return m.num===4&&m.den===4;}))result.unshift('india-keherwa');
+ if(p.parsed.every(function(m){return m.num===3&&m.den===4;}))result.unshift('india-triple');
+ if(p.parsed.every(function(m){return m.den===8&&(m.num===3||m.num===6);} ))result.unshift('india-dadra');
  if(p.parsed.every(function(m){return m.num===4&&m.den===4;}))result.unshift('balkan-44');
  if(p.parsed.every(function(m){return m.num===2&&m.den===4;}))result.unshift('se-brudmarsch-24','se-polka-24');
  if(p.parsed.every(function(m){return m.num===2&&m.den===2;}))result.unshift('se-dance-22');
@@ -84,6 +96,9 @@ function autoStyle(source,fields) {
  }
  return 'meter-follow';
 }
+// The rhythmic cycle adapts per performed measure when the fusion style
+// combines straight, triple and compound meters.
+function indianCycle(m){return m.den===4&&m.num===4?'keherwa':m.den===4&&m.num===3?'triple':'dadra';}
 function specific(style,bar,form) {
  var section=form&&form.sections&&form.sections.find(function(s){return bar.index>=s.start&&bar.index<s.end;});
  var composite=Balkan.styles[style];
@@ -151,7 +166,10 @@ function generate(style,timeline,form,c,source,fields,rootSeeds,chordSeeds,live,
   else if(name==='balkan9-2223'){bassTicks=[0,4,6];roles=[0,7,0];compTicks=[2,5,8];}
   else if(Balkan.patterns[name]){var fig=Balkan.patterns[name][0];bassTicks=fig.bass[phase].slice();roles=bassTicks.map(function(_,i){return i%2?7:0;});compTicks=fig.comp[phase].slice();}
   else {bassTicks=accents.slice();roles=bassTicks.map(function(_,i){return i%2?7:0;});compTicks=accents.map(function(t,i){return t+groups[i]-1;});}
-  if(c.bass==='root'){bassTicks=[0];roles=[0];}
+  if(c.bass==='india-root'){
+   // Restrained, chord-root-driven upright bass; no repeated fifths.
+   bassTicks=m.den===4?[0,2]:m.num===6?[0,3]:[0];roles=bassTicks.map(function(){return 0;});
+  }else if(c.bass==='root'){bassTicks=[0];roles=[0];}
   else if(c.bass==='alternate'){bassTicks=[0,accents[Math.max(1,Math.floor(accents.length/2))]||0].filter(function(v,i,a){return a.indexOf(v)===i;});roles=[0,7];}
   else if(c.bass==='pulse'||c.bass==='walking'){bassTicks=accents.slice();roles=bassTicks.map(function(_,i){return i%2?7:0;});}
   // Written harmonic/bass pulses REPLACE the automatic grid in this mode.
@@ -159,7 +177,12 @@ function generate(style,timeline,form,c,source,fields,rootSeeds,chordSeeds,live,
   var forcedRoots={},writtenGrid=false;
   var barHarmony=harmony.filter(function(h){return h.start>=bar.start-EPS&&h.start<bar.end-EPS;});
   var useWritten=c.bass==='written'||name==='bg-kopanitsa'&&c.bass==='balkan'&&barHarmony.some(function(h){return /\/[A-Ha-h][#b]?/.test(h.name);});
-  if(useWritten&&barHarmony.length>=2){
+  if(c.bass==='india-root'){
+   // Every real chord change (including a slash bass) gets its own root.
+   // Do not insert before a short pickup's actual start.
+   barHarmony.forEach(function(h){var tick=(h.start-bar.start+offset)/unit;if(!bassTicks.some(function(t){return Math.abs(t-tick)<EPS;}))bassTicks.push(tick);});
+   bassTicks.sort(function(a,b){return a-b;});roles=bassTicks.map(function(){return 0;});
+  }else if(useWritten&&barHarmony.length>=2){
    bassTicks=[];roles=[];writtenGrid=true;
    barHarmony.forEach(function(h){
     var tick=(h.start-bar.start+offset)/unit;
@@ -187,7 +210,8 @@ function generate(style,timeline,form,c,source,fields,rootSeeds,chordSeeds,live,
    var strokes=bassTicks.map(function(t,i){return {tick:t,role:roles[i]||0};}).sort(function(a,b){return a.tick-b.tick;});
    bassTicks=strokes.map(function(s){return s.tick;});roles=strokes.map(function(s){return s.role;});
   }
-  if(c.chords==='beats')compTicks=accents.slice();
+  if(c.chords==='india-harp')compTicks=m.den===4?Array.from({length:m.num},function(_,i){return i+.5;}):m.num===6?[1,2,4,5]:[1,2];
+  else if(c.chords==='beats')compTicks=accents.slice();
   else if(c.chords==='offbeat')compTicks=accents.map(function(t,i){return t+groups[i]-1;});
   else if(c.chords==='afterbeat')compTicks=accents.slice(1);
   else if(c.chords==='arpeggio')compTicks=Array.from({length:m.num},function(_,i){return i;});
@@ -206,17 +230,27 @@ function generate(style,timeline,form,c,source,fields,rootSeeds,chordSeeds,live,
    var match=h&&h.name.match(/^([A-Ha-h])([#b]?)[^/]*\/([A-Ha-h])([#b]?)/);
    if(match)interval=(pitchClass(match[3],match[4])-pitchClass(match[1],match[2])+12)%12;
    var nextHarmony=harmony.find(function(next){return next.start>time+EPS&&next.name!==(h&&h.name);});
-   var duration=Math.min(unit*.85,.15,nextHarmony?nextHarmony.start-time:Infinity);
+   var nextAttack=i+1<bassTicks.length?when(bassTicks[i+1]):null;
+   var duration=c.bass==='india-root'?Math.min(.43,(Math.min(nextAttack===null?bar.end:nextAttack,nextHarmony?nextHarmony.start:bar.end)-time)*.92):Math.min(unit*.85,.15,nextHarmony?nextHarmony.start-time:Infinity);
    put(out.bass,tick,register(seed.pitch+interval),c.bassVolume*(i===0?.96:.82),duration,seed);
   });
   if(c.enabled&&c.chords!=='off'&&c.chordVolume>0)compTicks.forEach(function(tick,i){
    var time=when(tick);if(time===null||isSilent(harmonyAt(harmony,time)))return;
-   var notes=chordAt(chordSeeds,time);if(c.chords==='arpeggio'&&notes.length)notes=[notes[i%notes.length]];
-   notes.forEach(function(n){put(out.chords,tick,n.pitch,c.chordVolume*.76,Math.min(unit*((/^se-|^no-bruremarsj/.test(name))?.38:name==='bg-kopanitsa'?.55:.85),.15),n);});
+   var notes=chordAt(chordSeeds,time);if((c.chords==='arpeggio'||c.chords==='india-harp')&&notes.length){notes=notes.slice().sort(function(a,b){return a.pitch-b.pitch;});notes=[notes[i%notes.length]];}
+   notes.forEach(function(n){put(out.chords,tick,n.pitch,c.chordVolume*(c.chords==='india-harp'?.68:.76),c.chords==='india-harp'?Math.min(unit*1.35,.2):Math.min(unit*((/^se-|^no-bruremarsj/.test(name))?.38:name==='bg-kopanitsa'?.55:.85),.15),n);});
   });
   function drum(tick,pitch,velocity,length){put(out.drums,tick,pitch,c.drumVolume*velocity/100,Math.min(unit*(length||.42),.09),{instrument:128});}
   if(c.enabled&&c.drums!=='off'&&c.drumVolume>0){
-   if(name==='balkan-44'&&c.drums==='balkan'){
+   if(c.drums==='tabla-theka'&&indianMeter(m)){
+    // Tabla theka-inspired GM hand-drum strokes. These are deliberately
+    // labelled as approximations: no claim of sampled tabla instruments.
+    // Keharwa 4+4; Dadra 3+3 (two written 3/8 bars); a separate 3/4 pulse.
+    var cycle=indianCycle(m),bols=cycle==='keherwa'?['dha','ge','na','tin','na','ka','dhin','na']:cycle==='triple'?['dha','na','dhin','na','tin','na']:['dha','dhin','na','na','tin','na'];
+    if(m.den===8&&m.num===3){var first=timeline.bars[0],pickup=first.duration<first.meter.num/first.meter.den-EPS?1:0;var half=(bar.index-pickup+2)%2;bols=bols.slice(half*3,half*3+3);}
+    var ticks=m.den===4?.5:1;
+    var stroke={dha:[[64,93],[63,75]],dhin:[[64,57],[60,66]],ge:[[64,65]],na:[[62,66]],tin:[[60,55]],ka:[[61,43]]};
+    bols.forEach(function(bol,i){var accent=i===0?1:cycle==='triple'&&i%2===0?.85:.78;stroke[bol].forEach(function(hit){drum(i*ticks,hit[0],hit[1]*accent,.55);});});
+   }else if(name==='balkan-44'&&c.drums==='balkan'){
     // Tapan-like low drum and sticks; double-time makes eight attacks
     // rather than four, but each physical 4/4 bar keeps its duration.
     if(doubleTime){
@@ -265,5 +299,5 @@ function generate(style,timeline,form,c,source,fields,rootSeeds,chordSeeds,live,
  });
  return out;
 }
-exports.styles=styles;exports.profile=profile;exports.parseMeter=parseMeter;exports.compatible=compatible;exports.supported=supported;exports.autoStyle=autoStyle;exports.groupsFor=groupsFor;exports.generate=generate;
+exports.indianStyleName=indianStyleName;exports.indianMeter=indianMeter;exports.styles=styles;exports.profile=profile;exports.parseMeter=parseMeter;exports.compatible=compatible;exports.supported=supported;exports.autoStyle=autoStyle;exports.groupsFor=groupsFor;exports.generate=generate;
 })();

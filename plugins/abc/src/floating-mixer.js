@@ -916,8 +916,7 @@ module-type: library
           var t=wiki&&wiki.getTiddler&&wiki.getTiddler(musicTitle);
           next=Accompaniment.resolve(next,lastSource,t&&t.fields||{});
         }
-        if(Accompaniment.styles[key])Object.assign(next,Accompaniment.styles[key]);
-        next.style=key;
+        next=Accompaniment.selectStyle(next,key);
         if(options.onStyle)options.onStyle(next);else notify(next,true);
       },word('Akkompagnementsstil','Accompaniment style'));
     }
