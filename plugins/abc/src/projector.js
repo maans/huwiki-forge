@@ -447,9 +447,14 @@ function renderSlide(host,slide,options){
  else if(slide.pdfTitle||slide.pdfUrl){
   var pdf=Sources.pdfSource(options.wiki,slide.pdfTitle,slide.pdfUrl,slide.assetVersion);
   if(pdf){
-   var object=doc.createElement('object');object.type='application/pdf';object.className='huwabc-projector-pdf';object.data=pdf+'#page='+Math.max(1,Number(slide.pdfPage)||1)+'&view=Fit&toolbar=0&navpanes=0';
-   object.setAttribute('aria-label',slide.label||'PDF');object.tabIndex=-1;
-   var fallback=doc.createElement('div');fallback.className='huwabc-projector-empty';fallback.textContent=isEnglish?'This browser cannot display this PDF inline. Select a PDF with page images.':'Browseren kan ikke vise denne PDF indlejret. Vælg en PDF med sidebilleder.';object.appendChild(fallback);content.appendChild(object);
+   var drive=Sources.drivePreview(pdf);
+   if(drive){
+    var viewer=doc.createElement('iframe');viewer.src=drive;viewer.className='huwabc-projector-pdf huwabc-projector-drive';viewer.title=slide.label||'PDF';viewer.allowFullscreen=true;content.appendChild(viewer);
+   }else{
+    var object=doc.createElement('object');object.type='application/pdf';object.className='huwabc-projector-pdf';object.data=pdf+'#page='+Math.max(1,Number(slide.pdfPage)||1)+'&view=Fit&toolbar=0&navpanes=0';
+    object.setAttribute('aria-label',slide.label||'PDF');object.tabIndex=-1;
+    var fallback=doc.createElement('div');fallback.className='huwabc-projector-empty';fallback.textContent=isEnglish?'This browser cannot display this PDF inline. Select a PDF with page images.':'Browseren kan ikke vise denne PDF indlejret. Vælg en PDF med sidebilleder.';object.appendChild(fallback);content.appendChild(object);
+   }
   }
  }
  else{
@@ -716,7 +721,8 @@ function mount(host,options){
   nextLabel.hidden=nextPreview.hidden=paused||deck.manualDocument||index+1>=deck.slides.length;
   var page=deck.manualDocument&&deck.slides[0]?deck.slides[0].pdfPage:0;
   previous.disabled=deck.manualDocument?page<=1:index<=0;next.disabled=deck.manualDocument?!!deck.pageCount&&page>=deck.pageCount:index>=deck.slides.length-1;
-  select.hidden=!!deck.manualDocument;pageInput.hidden=!deck.manualDocument;
+  previous.hidden=next.hidden=!!deck.externalViewer;
+  select.hidden=!!deck.manualDocument;pageInput.hidden=!deck.manualDocument||!!deck.externalViewer;
   if(deck.manualDocument){pageInput.value=String(page);if(deck.pageCount)pageInput.max=String(deck.pageCount);else pageInput.removeAttribute('max');}
   select.disabled=!deck.slides.length;show.disabled=!deck.slides.length&&!paused&&!blank;
   var synced=deck.followable&&!scoreMode()&&typeof options.seekABC==='function';
@@ -745,7 +751,8 @@ function mount(host,options){
   if(following&&!scoreMode()&&activeLine>=0)detail+=' · '+(isEnglish?'Line ':'Linje ')+(activeLine+1);
   if(blank)detail+=' · '+(isEnglish?'Black screen':'Sort skærm');
   else if(paused)detail+=' · '+(isEnglish?'Pause screen':'Pauseskærm');
-  if(deck.manualDocument)detail+=' · '+(isEnglish?'Page ':'Side ')+page+(deck.pageCount?' / '+deck.pageCount:'');
+  if(deck.externalViewer)detail+=' · '+(isEnglish?'Google Drive viewer':'Google Drev-viser');
+  else if(deck.manualDocument)detail+=' · '+(isEnglish?'Page ':'Side ')+page+(deck.pageCount?' / '+deck.pageCount:'');
   else if(deck.slides.length)detail+=' · '+(index+1)+' / '+deck.slides.length;
   if(output&&!open)detail+=' · '+(isEnglish?'Projector window closed':'Projektorvinduet er lukket');
   if(changedSource)detail+=' · '+(isEnglish?'Source changed. Choose Show to send it.':'Kilden er ændret. Vælg Vis for at sende den ud.');
@@ -847,7 +854,7 @@ function mount(host,options){
   index=target;mode='manual';activeLine=-1;error='';publish();paint();
  }
  function pageTo(value){
-  if(!deck||!deck.manualDocument||!deck.slides[0])return;
+  if(!deck||!deck.manualDocument||deck.externalViewer||!deck.slides[0])return;
   var page=Math.max(1,Math.floor(Number(value)||1));if(deck.pageCount)page=Math.min(deck.pageCount,page);
   deck.slides[0].pdfPage=page;deck.slides[0].label=(isEnglish?'Page ':'Side ')+page+(deck.pageCount?' / '+deck.pageCount:'');mode='manual';activeLine=-1;error='';publish();paint();
  }

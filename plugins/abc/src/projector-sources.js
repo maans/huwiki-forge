@@ -23,6 +23,7 @@ function titles(value){
 function https(value){
  try{var url=new URL(text(value));return url.protocol==='https:'&&!url.username&&!url.password?url.href:'';}catch(ignore){return '';}
 }
+function drivePreview(value){var url=https(value);return /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/preview$/.test(url)?url:'';}
 function rasterType(value){return /^image\/(?:png|jpeg|gif|webp|avif)$/.test(value);}
 function cleanBase64(value){var data=text(value).replace(/\s+/g,'');return data&&data.length%4===0&&/^[a-z0-9+/]*={0,2}$/i.test(data)?data:'';}
 function imageSource(wiki,title,version){
@@ -63,18 +64,18 @@ function listSources(wiki,current,title,language){
  return out;
 }
 function pdfDeck(wiki,choice,title,language){
- var en=/^en(?:-|$)/i.test(text(language)),f=fields(wiki,choice.ref),pages=pageTitles(wiki,choice.ref),valid=pages.length&&pages.every(function(page){return !!imageSource(wiki,page);});
+ var en=/^en(?:-|$)/i.test(text(language)),f=fields(wiki,choice.ref),pages=pageTitles(wiki,choice.ref),drive=drivePreview(pdfSource(wiki,choice.ref,choice.url)),valid=!drive&&pages.length&&pages.every(function(page){return !!imageSource(wiki,page);});
  var deck={title:title,sourceKind:'pdf',sourceLabel:'PDF · '+choice.label,sourceRef:choice.ref||'',slides:[],warnings:[],followable:false,manualDocument:false,pageCount:0};
  if(valid){
   deck.pageCount=pages.length;
   deck.slides=pages.map(function(page,index){return {id:'pdf-'+choice.id+'-'+(index+1),label:(en?'Page ':'Side ')+(index+1)+' / '+pages.length,lines:[],imageTitle:page,assetVersion:snapshot(wiki,page),alt:choice.label+' · '+(en?'page ':'side ')+(index+1),bar:null,occurrence:null,startMilliseconds:null,endMilliseconds:null};});
  }else if(pdfSource(wiki,choice.ref,choice.url)){
-  var count=Number(f['repertoire-pdf-page-count']);deck.pageCount=Number.isInteger(count)&&count>0?count:0;deck.manualDocument=true;
+  var count=Number(f['repertoire-pdf-page-count']);deck.pageCount=Number.isInteger(count)&&count>0?count:0;deck.manualDocument=true;deck.externalViewer=!!drive;
   deck.slides=[{id:'pdf-'+choice.id,label:en?'Page 1':'Side 1',lines:[],pdfTitle:choice.ref||'',pdfUrl:choice.url||'',assetVersion:snapshot(wiki,choice.ref),pdfPage:1,bar:null,occurrence:null,startMilliseconds:null,endMilliseconds:null}];
-  deck.warnings.push(en?'Manual PDF: choose the page number.':'Manuel PDF: vælg sidetal.');
+  deck.warnings.push(drive?(en?'Use the Google Drive viewer’s page controls.':'Brug Google Drev-viserens sidekontroller.'):(en?'Manual PDF: choose the page number.':'Manuel PDF: vælg sidetal.'));
  }else deck.warnings.push(en?'This PDF source is unavailable. Choose another source.':'PDF-kilden er ikke tilgængelig. Vælg en anden kilde.');
  return deck;
 }
 exports.fields=fields;exports.titles=titles;exports.https=https;exports.imageSource=imageSource;exports.pdfSource=pdfSource;
-exports.pageTitles=pageTitles;exports.listSources=listSources;exports.pdfDeck=pdfDeck;
+exports.drivePreview=drivePreview;exports.pageTitles=pageTitles;exports.listSources=listSources;exports.pdfDeck=pdfDeck;
 })();

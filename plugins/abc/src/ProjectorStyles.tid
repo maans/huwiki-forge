@@ -24,6 +24,7 @@ tags: $:/tags/Stylesheet
 .huwabc-projector-line.is-past{color:#fff}
 .huwabc-projector-image{display:block;width:100%;height:100%;object-fit:contain;min-height:0}
 .huwabc-projector-pdf{display:block;width:100%;height:100%;border:0;background:#fff;pointer-events:none}
+.huwabc-projector-pdf.huwabc-projector-drive{pointer-events:auto}
 .huwabc-projector-slide.is-pause{background:#152e28}
 .huwabc-projector-slide.is-pause .huwabc-projector-line:first-child{font-size:1.4em;margin-bottom:.3em}
 .huwabc-projector-empty{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:#c6c7d2}

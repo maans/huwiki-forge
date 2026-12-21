@@ -118,13 +118,14 @@ function esbView(host,options){
   if(!count){body.textContent='Billedet mangler til dette nummer.';return;}
   buttons.forEach(function(b,i){b.setAttribute('aria-pressed',String(i===page-1));b.style.fontWeight=i===page-1?'bold':'normal';});
   var id=ids[page-1],url='https://drive.google.com/file/d/'+id,cut=c.songBook==='DGI-sangbogen'?null:options.wiki.getTiddler('$:/musik/esb-side/'+c.esbNr+'/'+id);
-  link.href=url+'/view';
-  if(cut){
+  var externalCut=cut&&Assets.drivePreview(cut.fields._canonical_uri);
+  link.href=externalCut?externalCut.slice(0,-7)+'view':url+'/view';
+  if(cut&&cut.fields.text&&!externalCut){
    var img=add(body,'img');img.alt=options.title;img.src='data:'+cut.fields.type+';base64,'+cut.fields.text;
    img.style.cssText='display:block;width:100%;height:auto;max-width:740px;margin:auto';
   }else{
-   var frame=add(body,'iframe');frame.title=options.title+' · '+page;frame.src=url+'/preview';frame.allow='fullscreen';frame.className='st-preview';
-   frame.style.cssText='display:block;width:100%;height:auto;aspect-ratio:1.35;min-height:320px;border:0';if(c.songBook==='DGI-sangbogen'){try{fitCleanup=require('$:/plugins/huwiki/abc/drive-fit.js').fit(frame,url+'/preview');}catch(ignore){frame.style.aspectRatio='0.707';}}
+   var frame=add(body,'iframe');frame.title=options.title+' · '+page;frame.src=externalCut||url+'/preview';frame.allow='fullscreen';frame.className='st-preview';
+   frame.style.cssText='display:block;width:100%;height:auto;aspect-ratio:1.35;min-height:320px;border:0';if(externalCut||c.songBook==='DGI-sangbogen'){try{fitCleanup=require('$:/plugins/huwiki/abc/drive-fit.js').fit(frame,frame.src);}catch(ignore){frame.style.aspectRatio='0.707';}}
   }
   if(options.onState)options.onState(api.info());
  }
