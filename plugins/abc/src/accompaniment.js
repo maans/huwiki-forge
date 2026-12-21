@@ -687,15 +687,15 @@ function droneTonic(source,setting){
  var value={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[key[1].toUpperCase()];
  return (value+(key[2]==='#'?1:key[2]==='b'?-1:0)+12)%12;
 }
-function createDrone(getConfig,getSource){
- var audio=null,master=null,droneRoom=null,interval=null,playing=false,signature='',pluckIndex=0,activeOscillators=[],sampleRequest=null,sampleStatus='idle';
+function createDrone(getConfig,getSource,getAudioContext){
+ var audio=null,ownsAudio=false,master=null,droneRoom=null,interval=null,playing=false,signature='',pluckIndex=0,activeOscillators=[],sampleRequest=null,sampleStatus='idle';
  function config(){return clean(getConfig());}
  function tuning(c){
   var tonic=48+droneTonic(getSource(),c.droneSa),pitches=c.droneMode==='sa-pa'?[tonic+7,tonic,tonic,tonic-12]:c.droneMode==='sa-ma'?[tonic+5,tonic,tonic,tonic-12]:[tonic,tonic,tonic-12,tonic];
   return {tonic:tonic,pitches:pitches};
  }
  function isSample(c){return c.droneTimbre==='tanpura-recorded'||c.droneTimbre==='tanpura-samples';}
- function scale(c){return isSample(c)&&sampleStatus!=='fallback'?.8:.34;}
+ function scale(){return .8;}
  function freq(midi){return 440*Math.pow(2,(midi-69)/12);}
  function signatureFor(c){return [droneTonic(getSource(),c.droneSa),c.droneMode,c.droneTimbre].join('|');}
  function schedulePluck(){
@@ -707,9 +707,12 @@ function createDrone(getConfig,getSource){
   envelope.gain.exponentialRampToValueAtTime(.0001,at+3.9);
   filter.connect(envelope);envelope.connect(master);
   // Plucked-string harmonics and a softly buzzing jawari-like attack; synthetic approximation.
+  var voices=activeOscillators,remaining=5;
   [[1,'sawtooth',.36,-1.4],[1,'triangle',.56,1.4],[2,'sine',.30,-1.0],[3,'sine',.20,.8],[5,'sine',.11,0]].forEach(function(part){
    var osc=audio.createOscillator(),g=audio.createGain();osc.type=part[1];osc.frequency.value=freq(pitch)*part[0];osc.detune.value=part[3];g.gain.value=part[2];
-   osc.connect(g);g.connect(filter);osc.start(at);osc.stop(at+3.92);
+   osc.connect(g);g.connect(filter);voices.push(osc);
+   osc.onended=function(){var i=voices.indexOf(osc);if(i>=0)voices.splice(i,1);osc.disconnect();g.disconnect();if(--remaining===0){filter.disconnect();envelope.disconnect();}};
+   osc.start(at);osc.stop(at+3.92);
   });
  }
  function makeShruti(c){
@@ -727,30 +730,35 @@ function createDrone(getConfig,getSource){
    pump.connect(amount);amount.connect(g.gain);pump.start();activeOscillators.push(pump);
   });
  }
- function stop(){
+ function stop(keepContext){
   if(sampleRequest){if(sampleRequest.abort)sampleRequest.abort();sampleRequest=null;}sampleStatus='idle';
   if(interval!==null){clearInterval(interval);interval=null;}
   playing=false;signature='';if(droneRoom){droneRoom.dispose();droneRoom=null;}
-  var old=audio,g=master;audio=null;master=null;
+  var old=audio,g=master,close=ownsAudio&&!keepContext;audio=null;ownsAudio=false;master=null;
   if(currentDrone===api)currentDrone=null;
   if(old){
    var when=old.currentTime;
    try{if(g){g.gain.cancelScheduledValues(when);g.gain.setTargetAtTime(0,when,.025);}}catch(_ignore){}
    activeOscillators.forEach(function(osc){try{osc.stop(when+.12);}catch(_ignore){}});
-   setTimeout(function(){try{old.close().catch(function(){});}catch(_ignore){}},200);
+   setTimeout(function(){try{if(g)g.disconnect();if(close)old.close().catch(function(){});}catch(_ignore){}},200);
   }
   activeOscillators=[];
  }
- function start(){
+ function start(reuse){
   var c=config(),Audio=typeof window!=='undefined'&&(window.AudioContext||window.webkitAudioContext);
-  if(!Audio)return false;
+  if(!c.droneEnabled)return false;
   if(playing){configure();return true;}
   if(currentDrone&&currentDrone!==api)currentDrone.stop();
   try{
-   audio=new Audio();master=audio.createGain();master.gain.value=Math.max(0,channelGain('droneVolume',c))*scale(c);
+   // Reuse the running transport context. Opening another context from an
+   // asynchronous playback callback can leave it suspended (notably Safari).
+   var shared=reuse&&reuse.ctx||getAudioContext&&getAudioContext();
+   if(shared&&shared.state!=='closed'){audio=shared;ownsAudio=!!(reuse&&reuse.owned);}
+   else{if(!Audio)return false;audio=new Audio();ownsAudio=true;}
+   master=audio.createGain();master.gain.value=Math.max(0,channelGain('droneVolume',c))*scale(c);
    master.connect(audio.destination);droneRoom=createRoom(audio);droneRoom.update([master],c.reverb/100);playing=true;signature=signatureFor(c);pluckIndex=0;currentDrone=api;
    // Resume inside the user gesture, before asynchronous asset decoding (iPad).
-   if(audio.resume)audio.resume().catch(function(){});
+   if(audio.resume&&audio.state!=='running')audio.resume().catch(function(error){if(typeof console!=='undefined')console.warn('ABC drone: audio could not resume.',error);});
    if(isSample(c)){
     var ctx=audio,request=typeof AbortController==='function'?new AbortController():{},sig=signature;
     sampleRequest=request;sampleStatus='loading';
@@ -759,19 +767,19 @@ function createDrone(getConfig,getSource){
      activeOscillators.push(DroneSamples.play(ctx,data,master));sampleStatus=data.kind;
     }).catch(function(error){
      if(!playing||audio!==ctx||sampleRequest!==request||signature!==sig)return;
-     sampleStatus='fallback';master.gain.setTargetAtTime(channelGain('droneVolume',config())*.34,ctx.currentTime,.02);
+     sampleStatus='fallback';master.gain.setTargetAtTime(channelGain('droneVolume',config())*scale(config()),ctx.currentTime,.02);
      if(typeof console!=='undefined')console.warn('ABC drone: sample could not be loaded; using synthesized tanpura.',error);
      schedulePluck();interval=setInterval(schedulePluck,1050);
     });
    }else if(c.droneTimbre==='shruti')makeShruti(c);else{schedulePluck();interval=setInterval(schedulePluck,1050);}
    return true;
-  }catch(_error){stop();return false;}
+  }catch(error){if(typeof console!=='undefined')console.warn('ABC drone: audio could not start.',error);stop();return false;}
  }
  function configure(){
   if(!playing)return;
   var c=config();
   if(!c.droneEnabled){stop();return;}
-  if(signature!==signatureFor(c)){stop();start();return;}
+  if(signature!==signatureFor(c)){var reuse={ctx:audio,owned:ownsAudio};stop(true);start(reuse);return;}
   if(master&&audio){droneRoom.update([master],c.reverb/100);try{master.gain.setTargetAtTime(channelGain('droneVolume',c)*scale(c),audio.currentTime,.02);}catch(_ignore){}}
  }
  var api={start:start,stop:stop,configure:configure,isPlaying:function(){return playing;},status:function(){return sampleStatus;},destroy:stop};
@@ -938,7 +946,7 @@ function channelGain(key,config){
 // stems, then route each through its own GainNode on one shared playback clock.
 // Dry stems stay reusable. All sends in a mixer share one stereo room.
 var impulses = new Map();
-var roomSeconds = 1.4;
+var roomSeconds = 1.9;
 function roomImpulse(ctx) {
  var rate = ctx.sampleRate;
  if (impulses.has(rate)) return impulses.get(rate);
@@ -947,11 +955,14 @@ function roomImpulse(ctx) {
   var data = buffer.getChannelData(channel), seed = 3197 + channel;
   for (var i = Math.round(rate * .023); i < data.length; i++) {
    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-   data[i] = (seed / 2147483648 - 1) * .24 * Math.exp(-6.2 * i / rate);
+   data[i] = (seed / 2147483648 - 1) * .24 * Math.exp(-4.6 * i / rate);
   }
   [.029,.047,.071,.103].forEach(function(delay, index) {
    data[Math.round(rate * (delay + channel * .003))] += .9 / (index + 1);
   });
+  // Unit-energy IR: 100% produces a clearly audible room at any sample rate.
+  var energy=0;for(var j=0;j<data.length;j++)energy+=data[j]*data[j];
+  var gain=.9/Math.sqrt(energy||1);for(var k=0;k<data.length;k++)data[k]*=gain;
  }
  impulses.set(rate, buffer);
  return buffer;
@@ -960,7 +971,7 @@ function createRoom(ctx, destination) {
  var convolver, wet, connected = new Set();
  function input() {
   if (!convolver && ctx && ctx.createConvolver) {
-   convolver = ctx.createConvolver(); convolver.buffer = roomImpulse(ctx);
+   convolver = ctx.createConvolver(); convolver.normalize=false; convolver.buffer = roomImpulse(ctx);
    wet = ctx.createGain(); wet.gain.value = 1;
    convolver.connect(wet); wet.connect(destination || ctx.destination);
   }
@@ -980,7 +991,7 @@ function createRoom(ctx, destination) {
    wet.gain.setTargetAtTime(amount, ctx.currentTime, .018);
   },
   dispose: function() {
-   if (convolver) {convolver.disconnect(); wet.disconnect();}
+   if (convolver) {connected.forEach(function(source){try{source.disconnect(convolver);}catch(_ignore){}});convolver.disconnect(); wet.disconnect();}
    connected.clear(); convolver = wet = null;
   }
  };

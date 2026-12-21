@@ -127,7 +127,12 @@ exports.mount=function(host,options){
  function audioConfig(){
   return SongViews.soundingConfig(Metronome.configuration(config,transportAudioMode),fields,source);
  }
- var drone=options.audio===false?null:Accompaniment.createDrone(audioConfig,function(){return source;});
+ var drone=options.audio===false?null:Accompaniment.createDrone(audioConfig,function(){return source;},function(){
+  if(!ABC.synth||!ABC.synth.activeAudioContext)return null;
+  var ctx=ABC.synth.activeAudioContext();
+  if(!ctx&&ABC.synth.registerAudioContext){var Audio=window.AudioContext||window.webkitAudioContext;if(Audio){ctx=new Audio();ABC.synth.registerAudioContext(ctx);}}
+  return ctx;
+ });
  function make(tag,cls,text){var node=doc.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
  function alive(){return !closed&&host.isConnected!==false&&(!options.isCurrent||options.isCurrent());}
  function text(value){return I18n.translate(value,I18n.language(options.wiki));}
