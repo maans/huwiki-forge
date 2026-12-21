@@ -14,7 +14,7 @@ var EPS = 0.00002;
 var indianDrone={enabled:true,droneEnabled:true,droneTimbre:'tanpura-recorded',droneMode:'sa-pa',droneSa:'auto',drumSound:'kit',bassSource:'style',drums:'tabla-theka',bassInstrument:32,chordInstrument:46};
 function indianStyle(label,fusion){return Object.assign({},indianDrone,{label:label,bass:fusion?'india-root':'off',chords:fusion?'india-harp':'off',backingModes:{bass:fusion?'normal':'mute',chords:fusion?'normal':'mute',drums:'normal',drone:'normal'}});}
 var styles = {
- 'india-keherwa': indianStyle('Indien · Keharwa 4/4 · tabla + drone',false),
+ 'india-keherwa': indianStyle('Indien · Keharwa 4/4 (og 2/4) · tabla + drone',false),
  'india-triple': indianStyle('Indien · 3/4 · tabla + drone',false),
  'india-dadra': indianStyle('Indien · Dadra 3/8–6/8 · tabla + drone',false),
  'india-fusion': indianStyle('Indien · Fusion · tabla, drone, kontrabas og harpe',true),
@@ -53,14 +53,14 @@ function profile(source) {
 }
 function supported(m){return !!m&&Number.isInteger(m.num)&&m.num>0&&m.num<=32&&[2,4,8].indexOf(m.den)>=0;}
 function groupMatches(m,groups){return !m.groups||m.groups.join('+')===groups.join('+');}
-function indianMeter(m){return !!m&&((m.den===4&&(m.num===3||m.num===4))||(m.den===8&&(m.num===3||m.num===6)));}
+function indianMeter(m){return !!m&&((m.den===4&&(m.num===2||m.num===3||m.num===4))||(m.den===8&&(m.num===3||m.num===6)));}
 function indianStyleName(name){return ['india-keherwa','india-triple','india-dadra','india-fusion'].indexOf(name)>=0;}
 function compatible(p) {
  p=typeof p==='string'?profile(p):p;
  if(!p||!p.parsed.every(supported))return [];
  var result=['meter-follow'];
  if(p.parsed.every(indianMeter))result.unshift('india-fusion');
- if(p.parsed.every(function(m){return m.num===4&&m.den===4;}))result.unshift('india-keherwa');
+ if(p.parsed.every(function(m){return (m.num===2||m.num===4)&&m.den===4;}))result.unshift('india-keherwa');
  if(p.parsed.every(function(m){return m.num===3&&m.den===4;}))result.unshift('india-triple');
  if(p.parsed.every(function(m){return m.den===8&&(m.num===3||m.num===6);} ))result.unshift('india-dadra');
  if(p.parsed.every(function(m){return m.num===4&&m.den===4;}))result.unshift('balkan-44');
@@ -98,7 +98,7 @@ function autoStyle(source,fields) {
 }
 // The rhythmic cycle adapts per performed measure when the fusion style
 // combines straight, triple and compound meters.
-function indianCycle(m){return m.den===4&&m.num===4?'keherwa':m.den===4&&m.num===3?'triple':'dadra';}
+function indianCycle(m){return m.den===4&&(m.num===4||m.num===2)?'keherwa':m.den===4&&m.num===3?'triple':'dadra';}
 function specific(style,bar,form) {
  var section=form&&form.sections&&form.sections.find(function(s){return bar.index>=s.start&&bar.index<s.end;});
  var composite=Balkan.styles[style];
@@ -168,7 +168,7 @@ function generate(style,timeline,form,c,source,fields,rootSeeds,chordSeeds,live,
   else {bassTicks=accents.slice();roles=bassTicks.map(function(_,i){return i%2?7:0;});compTicks=accents.map(function(t,i){return t+groups[i]-1;});}
   if(c.bass==='india-root'){
    // Restrained, chord-root-driven upright bass; no repeated fifths.
-   bassTicks=m.den===4?[0,2]:m.num===6?[0,3]:[0];roles=bassTicks.map(function(){return 0;});
+   bassTicks=m.den===4?(m.num===2?[0]:[0,2]):m.num===6?[0,3]:[0];roles=bassTicks.map(function(){return 0;});
   }else if(c.bass==='root'){bassTicks=[0];roles=[0];}
   else if(c.bass==='alternate'){bassTicks=[0,accents[Math.max(1,Math.floor(accents.length/2))]||0].filter(function(v,i,a){return a.indexOf(v)===i;});roles=[0,7];}
   else if(c.bass==='pulse'){
@@ -250,8 +250,10 @@ function generate(style,timeline,form,c,source,fields,rootSeeds,chordSeeds,live,
    if(c.drums==='tabla-theka'&&indianMeter(m)){
     // Tabla theka-inspired GM hand-drum strokes. These are deliberately
     // labelled as approximations: no claim of sampled tabla instruments.
-    // Keharwa 4+4; Dadra 3+3 (two written 3/8 bars); a separate 3/4 pulse.
+    // Keharwa 4+4; 2/4 insertions use the accented first half of the cycle.
+    // Dadra 3+3 (two written 3/8 bars); a separate 3/4 pulse.
     var cycle=indianCycle(m),bols=cycle==='keherwa'?['dha','ge','na','tin','na','ka','dhin','na']:cycle==='triple'?['dha','na','dhin','na','tin','na']:['dha','dhin','na','na','tin','na'];
+    if(m.den===4&&m.num===2)bols=bols.slice(0,4);
     if(m.den===8&&m.num===3){var first=timeline.bars[0],pickup=first.duration<first.meter.num/first.meter.den-EPS?1:0;var half=(bar.index-pickup+2)%2;bols=bols.slice(half*3,half*3+3);}
     var ticks=m.den===4?.5:1;
     var stroke={dha:[[64,93],[63,75]],dhin:[[64,57],[60,66]],ge:[[64,65]],na:[[62,66]],tin:[[60,55]],ka:[[61,43]]};
