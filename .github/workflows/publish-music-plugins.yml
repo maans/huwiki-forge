@@ -18,6 +18,7 @@ on:
       - 'plugins/abc/plugin-info.json'
       - 'plugins/repertoire/src/**'
       - 'plugins/repertoire/plugin-info.json'
+      - 'plugins/music/dist/plugin.json'
       - '.github/workflows/publish-music-plugins.yml'
   workflow_dispatch:
 permissions:
@@ -45,6 +46,7 @@ jobs:
         run: |
           node --test tests/repertoire-recording.test.mjs tests/repertoire-recording-book.test.mjs
           node --test tests/abc-score-parts.test.mjs tests/abc-staff-groups.test.mjs tests/abc-ensemble-groups.test.mjs tests/repertoire-notation-tools.test.mjs tests/abc-mixer-shortcuts.test.mjs tests/print-output-actions.test.mjs tests/abc-tab-collision.test.mjs tests/abc-rhythm-head-audio.test.mjs tests/abc-mini-youtube.test.mjs tests/abc-mini-recording.test.mjs tests/abc-recording-tap.test.mjs tests/abc-mini-mixer-title.test.mjs tests/abc-reader-mode.test.mjs tests/abc-playback-feedback.test.mjs tests/repertoire-mixed-notation.test.mjs tests/repertoire-youtube.test.mjs tests/repertoire-source-roles.test.mjs tests/repertoire-mixed-publication.test.mjs
+          node --test tests/abc-drone-samples.test.mjs tests/abc-drone-room.test.mjs tests/abc-indian-styles.test.mjs tests/abc-drive-node-viewers.test.mjs
           node scripts/build-abc-ui.mjs --check
           node scripts/build-repertoire-plugin.mjs --check
           node scripts/build-print-article.mjs --check
@@ -53,7 +55,7 @@ jobs:
           python3 - <<'PY'
           import pathlib, subprocess, sys
           files = [pathlib.Path('index.html'), *sorted(pathlib.Path('editions').rglob('index.html'))]
-          for name in ('abc', 'repertoire', 'print-article'):
+          for name in ('abc', 'repertoire', 'music', 'print-article'):
               subprocess.run([sys.executable, 'scripts/update_abc_plugin.py', '--title', f'$:/plugins/huwiki/{name}', '--plugin', f'plugins/{name}/dist/plugin.json', *map(str, files)], check=True)
           PY
           git diff --check
@@ -74,11 +76,11 @@ jobs:
             python3 - <<'PY'
           import pathlib, subprocess, sys
           files = [pathlib.Path('index.html'), *sorted(pathlib.Path('editions').rglob('index.html'))]
-          for name in ('abc', 'repertoire', 'print-article'):
+          for name in ('abc', 'repertoire', 'music', 'print-article'):
               subprocess.run([sys.executable, 'scripts/update_abc_plugin.py', '--title', f'$:/plugins/huwiki/{name}', '--plugin', f'plugins/{name}/dist/plugin.json', *map(str, files)], check=True)
           PY
             git diff --check
-            git add -- plugins/abc/dist/plugin.json plugins/repertoire/dist/plugin.json plugins/print-article/dist/plugin.json library/plugins/registry.json index.html 'editions/**/index.html'
+            git add -- plugins/abc/dist/plugin.json plugins/repertoire/dist/plugin.json plugins/music/dist/plugin.json plugins/print-article/dist/plugin.json library/plugins/registry.json index.html 'editions/**/index.html'
             if git diff --cached --quiet; then exit 0; fi
             git commit -m "build(music): publish shared ABC and Repertoire packages in all existing wikis"
             if git push origin HEAD:main; then exit 0; fi

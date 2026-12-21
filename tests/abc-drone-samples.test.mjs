@@ -35,3 +35,10 @@ test('recorded modes lazy-fetch only the chosen asset, and cancellation prevents
 test('minimixer presents the new sound choices, persists interval and keeps legacy presets',()=>{
  const mixer=readFileSync(new URL('floating-mixer.js',src),'utf8');for(const mode of ['tanpura-recorded|sa-pa','tanpura-recorded|sa-ma','tanpura-samples|sa','tanpura-samples|sa-pa','tanpura-samples|sa-ma'])assert.ok(mixer.includes(mode));assert.match(mixer,/next\.droneTimbre=parts\[0\];if\(parts\[1\]\)next\.droneMode=parts\[1\]/);assert.match(code,/\['tanpura','shruti','tanpura-recorded','tanpura-samples'\]/);
 });
+
+test('Sa–Ma starts after the spoken introduction and requests a fresh cache revision',()=>{
+ const rows=JSON.parse(readFileSync(new URL('loop-analysis.json',assets),'utf8'));
+ const ma=rows.find(row=>row.file==='tanpura-ma-cs.flac');
+ assert.ok(ma.cutStart>=15.2);assert.ok(ma.cutEnd<60);
+ assert.match(moduleFor().recordingFor(1,'sa-ma').url,/tanpura-ma-cs\.flac\?v=speech-free-2$/);
+});

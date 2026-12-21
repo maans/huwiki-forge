@@ -566,7 +566,7 @@ function mount(host,options){
   // This is an explicit reset-to-beginning action. Keep the previously
   // synchronized verses/ending; retap only the beats the user edits.
   controls.open=true;
-  if(!audio.paused)audio.pause();
+  if(!audio.paused&&typeof audio.pause==='function')audio.pause();
   audio.currentTime=0;
   // The user's uploaded intro was explicitly marked unreliable.
   // An intentional restart removes ONLY the first pre-verse bars. All
@@ -692,7 +692,7 @@ function mount(host,options){
   catch(e){status.textContent='Kunne ikke afspille MP3: '+e.message;return false;}
   return true;
  }
- function stop(){if(!audio.paused)audio.pause();}
+ function stop(){if(!audio.paused&&typeof audio.pause==='function')audio.pause();}
  function seekToMeasure(measure,play){
   var time=timeAtMeasure(markersForTake(selectedTake),measure,audio.currentTime||0,taps.getOrder());
   if(time===null)return false;

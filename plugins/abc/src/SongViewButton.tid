@@ -1,0 +1,26 @@
+title: $:/plugins/huwiki/abc/Buttons/song-view
+type: text/vnd.tiddlywiki
+tags: $:/tags/ViewToolbar
+caption: Sangark
+description: Vælg sangtekst eller akkordoverblik for denne ABC-tiddler
+
+\whitespace trim
+<$list filter="[<currentTiddler>!search:text:literal[huwiki-repertoire-piece]!field:abc-song-tools[no]has[repertoire-song-views]]" variable="abcSong">
+<details class="huwabc-toolbar-views-menu" style="position:relative;display:inline-block;vertical-align:middle;font-size:14px;line-height:1.3;">
+<summary title="Visninger og ABC-redigering" aria-label="Visninger og ABC-redigering" style="cursor:pointer;list-style:none;padding:2px 6px;font-size:19px;">⋯</summary>
+<div class="huwabc-toolbar-views-panel" style="position:absolute;right:0;top:100%;z-index:5000;min-width:290px;max-width:80vw;padding:9px;box-shadow:0 6px 25px #0003;border:1px solid #b4c6bf;border-radius:8px;background:#fff;color:#254437;display:flex;flex-direction:column;gap:6px;white-space:normal;text-align:left;">
+<strong style="padding:3px 6px;">Visning</strong>
+<$button class="tc-btn-invisible" tooltip="Vis ABC med noder og sangtekst" set={{{ [<currentTiddler>addprefix[$:/state/huwabc/song-view/]] }}} setTo="notation">ABC · noder</$button>
+<$button class="tc-btn-invisible" tooltip="Vis originalt node- eller akkordark" set={{{ [<currentTiddler>addprefix[$:/state/huwabc/song-view/]] }}} setTo="pdf"><$list filter="[<currentTiddler>has[esb-nr]]" emptyMessage="Original PDF">Original PDF · Efterskolesangbogen</$list></$button>
+<$button class="tc-btn-invisible" tooltip="Sangtekst med akkorder over" set={{{ [<currentTiddler>addprefix[$:/state/huwabc/song-view/]] }}} setTo="lyrics">ABC · tekst med akkorder over</$button>
+<$button class="tc-btn-invisible" tooltip="Akkordskema med tekst over" set={{{ [<currentTiddler>addprefix[$:/state/huwabc/song-view/]] }}} setTo="chords">ABC · akkorder med tekst over</$button>
+<$button class="tc-btn-invisible" message="tm-edit-tiddler" param=<<currentTiddler>> tooltip="Redigér den fælles ABC-kilde">✎ Redigér ABC · noder, akkorder og tekst</$button>
+</div>
+</details>
+</$list>
+<$list filter="[<currentTiddler>!search:text:literal[huwiki-repertoire-piece]!field:abc-song-tools[no]!has[repertoire-song-views]get[abc-chords-overview]match[yes]]" variable="abcSong">
+<details style="position:relative;display:inline-block;vertical-align:middle;"><summary style="cursor:pointer;list-style:none;padding:2px 6px;">⋯</summary><div style="position:absolute;right:0;top:100%;min-width:240px;z-index:5000;padding:10px;background:white;color:#243f36;border:1px solid #aebfb7;box-shadow:0 4px 20px #0002;">
+<$button class="tc-btn-invisible" set={{{ [<currentTiddler>addprefix[$:/state/huwabc/song-view/]] }}} setTo="lyrics">Sangtekst + akkorder</$button>
+<$button class="tc-btn-invisible" set={{{ [<currentTiddler>addprefix[$:/state/huwabc/song-view/]] }}} setTo="chords">Akkordoverblik</$button>
+</div></details>
+</$list>

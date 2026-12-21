@@ -40,3 +40,17 @@ test('custom mix keeps Indian rhythm, bass and harp patterns when the style pick
  const actual=tune.setUpAudio({});
  for(const bus of ['bassVolume','chordVolume','drumVolume'])assert.deepEqual(plain(part(actual,bus)),plain(part(audio,bus)));
 });
+
+test('Keharwa and fusion remain selectable for 4/4 with embedded shorter 2/4 bars',()=>{
+ const source=abc('4/4','"C"C8 | [M:2/4] "Dm/F"D4 | [M:4/4] "G"G8 | "C"C8 |');
+ const allowed=A.compatibleStyles(source);
+ assert.ok(allowed.includes('india-keherwa'));assert.ok(allowed.includes('india-fusion'));
+ for(const style of ['india-keherwa','india-fusion']){
+  const {audio,cfg}=render(source,style),drums=part(audio,'drumVolume');
+  assert.equal(cfg.droneEnabled,true);
+  assert.deepEqual(starts(drums).filter(t=>t>=1&&t<1.5),[1,1.125,1.25,1.375]);
+  assert.ok(drums.filter(e=>e.start>=1&&e.start<1.5).every(e=>e.start+e.duration<=1.50001));
+  assert.deepEqual(starts(drums).filter(t=>t>=1.5&&t<2.5),[1.5,1.625,1.75,1.875,2,2.125,2.25,2.375]);
+  if(style==='india-fusion'){assert.ok(part(audio,'bassVolume').some(e=>e.start===1));assert.ok(part(audio,'chordVolume').some(e=>e.start>=1&&e.start<1.5));}
+ }
+});

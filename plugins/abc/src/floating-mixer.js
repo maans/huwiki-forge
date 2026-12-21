@@ -113,7 +113,7 @@ module-type: library
     var overlap=doc.querySelectorAll('.huwabc-mini-mixer--floating').length;
     var x = Number.isFinite(initial.x) ? initial.x : 100+overlap*26;
     var y = Number.isFinite(initial.y) ? initial.y : 105+overlap*26;
-    var collapsed=!!initial.collapsed,skipTitleClick=false,currentlyPlaying=false,currentlyPreparing=false,activeChord=-1;
+    var collapsed=true,skipTitleClick=false,currentlyPlaying=false,currentlyPreparing=false,activeChord=-1;
     var visibleRequested = options.initiallyVisible !== false;
     var closed = false, dragging = null, voices = [], rows = [], backingRows = [],chordNodes=[];
     var chart={chords:[],measures:[],noteTimes:{}};
@@ -125,13 +125,21 @@ module-type: library
     var dock = dockHeader ? wrapper : sidebar;
     var canDock = !!dock;
     if (!canDock) floating = true; // Published static pages have no TiddlyWiki sidebar.
-    var selectedTab = 'voices',projectorMediaMode=false,inlineHost=null;
+    var selectedTab = 'voices',projectorMediaMode='',inlineHost=null;
     var recordingInfo=typeof MiniRecording.recording==='function'?MiniRecording.recording(wiki,musicTitle):null;
     if(options.recordingScope==='source'&&recordingInfo&&recordingInfo.workTitle!==musicTitle)recordingInfo=null;
-    var hasRecording=!!(recordingInfo&&recordingInfo.src),mediaTab=hasRecording?'recording':'youtube';
+    var recording=null;
+    try{var repertoire=require('$:/plugins/huwiki/repertoire/model.js');if(typeof repertoire.recording==='function')recording=repertoire.recording(wiki,musicTitle);}catch(ignore){/* Standalone ABC has no Repertoire plugin. */}
+    var hasRecording=!!(recordingInfo&&recordingInfo.src&&(!recording||recording.kind!=='drive'));
+    var driveRecording=recording&&recording.kind==='drive'?recording:null;
+    var mediaTab=hasRecording||driveRecording?'recording':'youtube';
+    var separateYoutube=mediaTab==='recording';
     // The projector tab is a view of the current output, not a change of
     // playback source. Retain the media transport when entering its preview.
-    function mediaSelected(){return selectedTab===mediaTab||selectedTab==='projector'&&projectorMediaMode;}
+    function mediaChoice(){return selectedTab==='projector'?projectorMediaMode:selectedTab;}
+    function activeMedia(){return separateYoutube&&mediaChoice()==='youtube'?videoPlayer:youtube;}
+    function mediaSelected(){return /^(recording|youtube)$/.test(mediaChoice());}
+    function canPlayMedia(){return mediaChoice()==='recording'?!!(hasRecording||driveRecording):!!MiniYoutube.video(wiki,musicTitle).id;}
     var lastRecordingScoreBar=null,latestRecordingSync=recordingInfo?recordingInfo.sync.slice():[];
     function recordingTime(seconds,measure,cursor){
       if(!hasRecording)return;
@@ -207,7 +215,7 @@ module-type: library
     var toggleDock = node('button','huwabc-mini-mixer-detach');toggleDock.type = 'button';
     var close = node('button','huwabc-mini-mixer-close','×');close.type = 'button';
     close.title = word('Skjul mixeren','Close mixer');close.setAttribute('aria-label',close.title);
-    var reorderGrip=node("button","huwrep-playlist-grip","↕");reorderGrip.type="button";reorderGrip.hidden=true;
+    var reorderGrip=node("button","gw-mixer-grip","↕");reorderGrip.type="button";reorderGrip.hidden=true;
     header.appendChild(reorderGrip);header.appendChild(title);header.appendChild(count);header.appendChild(syncBadge);header.appendChild(tools);
     tools.appendChild(toggleDock);tools.appendChild(close);tools.appendChild(play);panel.appendChild(header);
     // Transport remains outside the independently scrolling mixer tabs and
@@ -270,8 +278,8 @@ module-type: library
     });
     var tabbar = node('div','huwabc-mini-mixer-tabs');tabbar.setAttribute('role','tablist');
     var hasNotation=typeof options.getInstrumentViews==='function'&&typeof options.onInstrumentViewChange==='function';
-    var tabNames=['voices','accompaniment','chords'].concat(hasNotation?['notation']:[]).concat(['projector',mediaTab]),tabId='huwabc-mini-'+(++mixerSerial)+'-';
-    var tabLabels=[word('Stemmer','Voices'),word('Akkompagnement','Accompaniment'),word('C7 · Akkorder','C7 · Chords')].concat(hasNotation?[word('Instrumentvisning','Instrument notation')]:[]).concat([word('Projektor','Projector'),hasRecording?word('Optagelse','Recording'):'YouTube']);
+    var tabNames=['voices','accompaniment','chords'].concat(hasNotation?['notation']:[]).concat(['projector',mediaTab],separateYoutube?['youtube']:[]),tabId='huwabc-mini-'+(++mixerSerial)+'-';
+    var tabLabels=[word('Stemmer','Voices'),word('Akkompagnement','Accompaniment'),word('C7 · Akkorder','C7 · Chords')].concat(hasNotation?[word('Instrumentvisning','Instrument notation')]:[]).concat([word('Projektor','Projector'),separateYoutube?word('Lydoptagelser','Recordings'):'YouTube'],separateYoutube?['YouTube']:[]);
     var tabs=tabNames.map(function(name,index){
       var tab=node('button','huwabc-mini-mixer-tab');tab.type='button';tab.id=tabId+name;
       tab.title=tabLabels[index];tab.setAttribute('aria-label',tab.title);tab.setAttribute('role','tab');
@@ -292,22 +300,54 @@ module-type: library
     if(notationList){notationList.setAttribute('role','tabpanel');content.appendChild(notationList);}
     var projectorList=node('div','huwabc-mini-mixer-projector');projectorList.setAttribute('role','tabpanel');content.appendChild(projectorList);
     var youtubeList=node('div','huwabc-mini-mixer-youtube');youtubeList.setAttribute('role','tabpanel');youtubeList.style.cssText='padding:8px;max-width:100%;overflow:auto';content.appendChild(youtubeList);
-    [list,backingList,chordList].concat(notationList?[notationList]:[]).concat([projectorList,youtubeList]).forEach(function(section,index){
+    var videoList=separateYoutube?node('div','huwabc-mini-mixer-youtube'):null;
+    if(videoList){videoList.setAttribute('role','tabpanel');content.appendChild(videoList);}
+    [list,backingList,chordList].concat(notationList?[notationList]:[]).concat([projectorList,youtubeList],videoList?[videoList]:[]).forEach(function(section,index){
       section.id=tabs[index].id+'-panel';section.setAttribute('aria-labelledby',tabs[index].id);
     });
+    var videoClock=null,videoTimer=null;
+    function videoPosition(){
+      var player=separateYoutube?videoPlayer:youtube;var pos=player&&player.checkpoint&&player.checkpoint();
+      return {available:!!pos,position:pos?Math.round(pos.time*1000):0};
+    }
+    function syncVideoClock(){
+      if(videoTimer!==null){clearInterval(videoTimer);videoTimer=null;}
+      videoClock=null;
+      if(!closed&&mediaChoice()==='youtube'){
+        try{
+          var clip=MiniYoutube.video(wiki,musicTitle),fields=wiki.getTiddler(clip.workTitle).fields;
+          var cue=JSON.parse(fields['repertoire-youtube-slides']||'null');
+          if(cue&&cue.id===clip.id){
+            var slides=JSON.parse(fields['repertoire-projector-slides']||wiki.getTiddlerText(fields['repertoire-projector-slides-source'],'')).slides;
+            if(slides.length===cue.seconds.length)videoClock={ok:true,duration:cue.end*1000,entries:slides.map(function(sl,i){
+              return {bar:sl.bar,occurrence:sl.occurrence||1,milliseconds:cue.seconds[i]*1000};
+            })};
+          }
+        }catch(ignore){}
+      }
+      if(projector)projector.refresh();
+      if(videoClock&&activeMedia().isPlaying())videoTimer=setInterval(function(){
+        if(!closed&&videoClock)projector.updateTransport(videoPosition());
+      },200);
+    }
     var projector=Projector.mount(projectorList,{
       scoreHost:options.host,
       wiki:wiki,ABC:options.ABC,title:options.title||musicTitle,source:options.source,language:isDanish?'da':'en',
       youtubeLogin:function(){return MiniYoutube.loginEnabled?MiniYoutube.loginEnabled(options.host.ownerDocument):true;},
       getVideo:function(){return MiniYoutube.video(wiki,musicTitle);},
-      videoPosition:function(){return !hasRecording&&youtube&&youtube.checkpoint?youtube.checkpoint():null;},
+      videoPosition:function(){var player=separateYoutube?videoPlayer:youtube;return player&&player.checkpoint?player.checkpoint():null;},
+      onYoutubeSource:function(){
+        if(selectedTab==='projector'){projectorMediaMode='youtube';syncYoutube();updatePlayback(currentlyPlaying,true);}
+      },
       stopLocal:function(){
         if((currentlyPlaying||currentlyPreparing)&&options.onStopPlayback)options.onStopPlayback();
-        if(youtube&&youtube.isPlaying()){youtube.stop();if(youtubeVisible)youtube.show();}
+        if(separateYoutube&&youtube&&youtube.isPlaying()){youtube.stop();if(youtubeVisible)youtube.show();}
       },
       getSource:function(){return options.getProjectorSource?options.getProjectorSource():(lastSource===undefined?options.source:lastSource);},
       getFields:function(){return options.getProjectorFields?options.getProjectorFields():(wiki&&wiki.getTiddler&&wiki.getTiddler(musicTitle)||{}).fields||{};},
-      getPerformanceTimeline:options.getPerformanceTimeline,getTransportState:options.getTransportState
+      seekABC:function(ms){return !videoClock&&!mediaSelected()&&options.onSeek&&options.onSeek(ms);},
+      getPerformanceTimeline:function(){return videoClock||(options.getPerformanceTimeline&&options.getPerformanceTimeline());},
+      getTransportState:function(){return videoClock?videoPosition():(options.getTransportState?options.getTransportState():{});}
     });
     var youtube=(hasRecording?MiniRecording.mount(youtubeList,{wiki:wiki,title:musicTitle,
       getMeasureCount:function(){return chart.measures.length;},
@@ -335,20 +375,106 @@ module-type: library
       onSyncStart:function(){setCollapsed(true);},
       onState:function(playing){updatePlayback(playing,true);},
       onPlay:function(){if((currentlyPlaying||currentlyPreparing)&&options.onStopPlayback)options.onStopPlayback();}
-    }):MiniYoutube.mount(youtubeList,{wiki:wiki,title:musicTitle,
-      onProject:function(clip,time){
-       var result=projector.openYoutube(clip,time);
-       if(result===true&&(currentlyPlaying||currentlyPreparing)&&options.onStopPlayback)options.onStopPlayback();
-       return result;
-      },
-      onState:function(playing){if(mediaSelected())updatePlayback(playing,true);},
-      onPlay:function(){if((currentlyPlaying||currentlyPreparing)&&options.onStopPlayback)options.onStopPlayback();}
-    })),youtubeVisible=false;
+    }):driveRecording?mountDriveRecording():mountVideo(youtubeList)),youtubeVisible=false,videoVisible=false;
+    var videoPlayer=separateYoutube?mountVideo(videoList):null;
+    function mountDriveRecording(){
+      var player, url, pending, requested=false, generation=0, failed=false, playAttempt=0, starting=false;
+      var audio=elAudio();
+      var message=node('p','huwabc-mini-recording-status');
+      message.setAttribute('role','status');
+      function elAudio(){
+        var element=node('audio','huwabc-mini-recording-audio');
+        element.controls=true;element.preload='none';element.setAttribute('playsinline','');
+        return element;
+      }
+      function notify(){
+        if(mediaChoice()==='recording')updatePlayback(!audio.paused,true);
+      }
+      ['play','pause','ended'].forEach(function(event){audio.addEventListener(event,notify);});
+      audio.addEventListener('play',function(){
+        if((currentlyPlaying||currentlyPreparing)&&options.onStopPlayback)options.onStopPlayback();
+      });
+      function fallback(){
+        setCollapsed(false);
+        if(!player)player=require('$:/plugins/huwiki/repertoire/recording-player.js').mount(youtubeList,{recording:driveRecording,title:caption});
+      }
+      function reveal(){
+        if(typeof win.tiddlyDockReadAudio!=='function'||failed||audio.parentNode)return;
+        youtubeList.appendChild(audio);youtubeList.appendChild(message);
+      }
+      function start(){
+        var attempt=++playAttempt;
+        starting=true;
+        notify();
+        audio.play().then(function(){
+          if(attempt!==playAttempt)return;
+          starting=false;
+          notify();
+        },function(){
+          if(attempt!==playAttempt)return;
+          starting=false;
+          message.textContent=word('Tryk Afspil igen for at starte optagelsen.','Press Play again to start the recording.');
+          setCollapsed(false);
+          notify();
+        });
+      }
+      function toggle(){
+        var cached=win.tiddlyDockCachedAudio&&win.tiddlyDockCachedAudio(driveRecording.id);
+        if(cached&&failed){
+          failed=false;
+          if(player){player.destroy();player=null;}
+        }
+        if(typeof win.tiddlyDockReadAudio!=='function'||failed){fallback();return true;}
+        reveal();
+        if(starting){stop();return true;}
+        if(url){if(audio.paused)start();else audio.pause();return true;}
+        if(pending){requested=!requested;notify();return true;}
+        if(cached){
+          url=win.URL.createObjectURL(cached);audio.src=url;message.textContent='';
+          start();
+          return true;
+        }
+        requested=true;
+        message.textContent=word('Henter lyd fra Drev …','Loading audio from Drive …');
+        var token=generation;
+        pending=Promise.resolve().then(function(){return win.tiddlyDockReadAudio(driveRecording.id);}).then(function(blob){
+          if(token!==generation)return;
+          url=win.URL.createObjectURL(blob);audio.src=url;message.textContent='';
+          if(requested&&mediaChoice()==='recording')start();
+        }).catch(function(){
+          if(token!==generation)return;
+          failed=true;message.textContent=word('Direkte lyd er ikke tilgængelig. Brug Drev-afspilleren.','Direct audio is unavailable. Use the Drive player.');
+          if(requested&&mediaChoice()==='recording')fallback();
+        }).finally(function(){if(token===generation){pending=null;requested=false;notify();}});
+        notify();
+        return true;
+      }
+      function stop(){
+        requested=false;starting=false;playAttempt++;audio.pause();notify();
+        if(player){player.destroy();player=null;}
+      }
+      return {toggle:toggle,show:reveal,hide:stop,refresh:function(){},
+        isPreparing:function(){return starting||!!pending&&requested;},
+        isPlaying:function(){return !audio.paused&&!audio.ended;},stop:stop,destroy:function(){
+          generation++;stop();audio.removeAttribute('src');if(url)win.URL.revokeObjectURL(url);
+        }};
+    }
+    function mountVideo(host){
+      return MiniYoutube.mount(host,{wiki:wiki,title:musicTitle,
+        onProject:function(clip,time){
+          var result=projector.openYoutube(clip,time);
+          if(result===true&&(currentlyPlaying||currentlyPreparing)&&options.onStopPlayback)options.onStopPlayback();
+          return result;
+        },
+        onState:function(playing){if(mediaChoice()==='youtube')updatePlayback(playing,true);if(!closed)syncVideoClock();},
+        onPlay:function(){if((currentlyPlaying||currentlyPreparing)&&options.onStopPlayback)options.onStopPlayback();}
+      });
+    }
     function syncYoutube(){
-      // Local recordings can continue while the musician opens the chord tab.
-      var want=(hasRecording||mediaSelected())&&visibleRequested&&!closed;
-      if(want===youtubeVisible)return;
-      youtubeVisible=want;if(want)youtube.show();else youtube.hide();
+      var want=(hasRecording||mediaSelected()&&mediaChoice()===mediaTab)&&visibleRequested&&!closed;
+      if(want!==youtubeVisible){youtubeVisible=want;if(want)youtube.show();else youtube.hide();}
+      var wantVideo=videoPlayer&&mediaChoice()==='youtube'&&visibleRequested&&!closed;
+      if(videoPlayer&&wantVideo!==videoVisible){videoVisible=wantVideo;if(wantVideo)videoPlayer.show();else videoPlayer.hide();}
     }
     var roomRow=node('label','huwabc-mini-mixer-reverb');
     var roomLabel=word('Rumklang','Reverb');
@@ -382,27 +508,33 @@ module-type: library
     function updatePlayback(value,video){
       if(!video&&value&&mediaSelected())chooseTab('voices');
       if(!video)currentlyPlaying=!!value;
-      var shown=(mediaSelected()||hasRecording&&youtube.isPlaying())?youtube.isPlaying():currentlyPlaying;playSymbol.textContent=shown?'⏸':'▶';
-      play.title=word(shown?'Pause':'Afspil',shown?'Pause':'Play')+(mediaSelected()?' · '+(hasRecording?word('Optagelse','Recording'):'YouTube'):'');
+      var shown=mediaSelected()?activeMedia().isPlaying():hasRecording&&youtube.isPlaying()||currentlyPlaying;playSymbol.textContent=shown?'⏸':'▶';
+      play.title=word(shown?'Pause':'Afspil',shown?'Pause':'Play')+(mediaSelected()?' · '+(mediaChoice()==='recording'?word('Lydoptagelser','Recordings'):'YouTube'):'');
       play.setAttribute('aria-label',caption+' · '+play.title);
       play.setAttribute('aria-pressed',String(shown));
       if(options.onTransportState)options.onTransportState(shown,mediaSelected()||hasRecording&&youtube.isPlaying());
-      PlaybackFeedback.update(play,!mediaSelected()&&currentlyPreparing,{language:isDanish?'da':'en',caption:caption});
-      if(inlineHost&&inlineHost.showPlaybackState)inlineHost.showPlaybackState(shown,!mediaSelected()&&currentlyPreparing);
+      var media=mediaSelected()?activeMedia():null;
+      var busy=media?!!(media.isPreparing&&media.isPreparing()):currentlyPreparing;
+      PlaybackFeedback.update(play,busy,{language:isDanish?'da':'en',caption:caption});
+      if(inlineHost&&inlineHost.showPlaybackState)inlineHost.showPlaybackState(shown,busy);
       if(transport)transport.setMediaActive(mediaSelected()||hasRecording&&(selectedTab==='chords'||youtube.isPlaying()));
     }
     function updatePreparing(value){
       currentlyPreparing=!!value;
-      PlaybackFeedback.update(play,!mediaSelected()&&currentlyPreparing,{language:isDanish?'da':'en',caption:caption});
-      if(!currentlyPreparing)updatePlayback(currentlyPlaying);
+      updatePlayback(currentlyPlaying,true);
     }
     function togglePlayback(){
       Array.prototype.forEach.call(doc.querySelectorAll('.huwrep-note-settings[open]'),function(menu){menu.open=false;});
-      if(mediaSelected()||hasRecording&&selectedTab==='chords')return youtube.toggle();
+      if(mediaSelected())return activeMedia().toggle();
+      if(hasRecording&&selectedTab==='chords')return youtube.toggle();
       if(hasRecording&&youtube.isPlaying())youtube.stop();
       if(options.videoOnly)return false;
       if(typeof options.onTogglePlayback==='function')options.onTogglePlayback();
       return true;
+    }
+    function toggleNotation(){
+      if(mediaSelected()||selectedTab==='chords')chooseTab('voices');
+      return togglePlayback();
     }
     play.addEventListener('click',function(e){e.stopPropagation();togglePlayback();});
     updatePlayback(options.getPlaying&&options.getPlaying());
@@ -464,9 +596,9 @@ module-type: library
       if(panel.isConnected&&parent.isConnected&&typeof parent.moveBefore==='function'){
         try{parent.moveBefore(panel,before);return;}catch(ignore){}
       }
-      var resume=youtube&&youtube.checkpoint&&youtube.checkpoint();
+      var media=activeMedia();var resume=media&&media.checkpoint&&media.checkpoint();
       parent.insertBefore(panel,before);
-      if(resume&&youtube.restoreAfterMove)youtube.restoreAfterMove(resume);
+      if(resume&&media.restoreAfterMove)media.restoreAfterMove(resume);
     }
     function placeFloating() {
       movePanel(floatingParent(),null);
@@ -482,7 +614,7 @@ module-type: library
         ['position','left','top','maxHeight','overflow','zIndex'].forEach(function(prop){panel.style[prop]='';});
         movePanel(inlineHost,null);
         toggleDock.hidden=false;
-        toggleDock.classList.add('huwrep-playlist-detach');
+        toggleDock.classList.add('gw-playlist-detach');
         if(!toggleDock.firstElementChild)toggleDock.replaceChildren(icon(doc,'detach'));
         toggleDock.title=word('Frigør mixeren, så den kan flyttes','Detach and move mixer');
         toggleDock.setAttribute('aria-label',toggleDock.title);
@@ -490,7 +622,7 @@ module-type: library
         close.hidden=true;
         applyHeight();syncVisibility();return;
       }
-      toggleDock.classList.remove('huwrep-playlist-detach');
+      toggleDock.classList.remove('gw-playlist-detach');
       close.hidden=false;
       floating = !canDock || !!nextFloating || !sidebarVisible();
       panel.classList.toggle('huwabc-mini-mixer--floating',floating);
@@ -578,9 +710,20 @@ module-type: library
       layout(false);
     });
     close.addEventListener('click',function(){setDetached(false);hide();});
+    function dockArea(){
+      return inlineHost&&inlineHost.isConnected&&inlineHost.closest('.gw-playlist')||sidebar;
+    }
+    function onDock(e){
+      var area=dockArea();if(!area||!e)return false;
+      var b=area.getBoundingClientRect();
+      return b.width>0&&b.height>0&&e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom;
+    }
+    header.style.cursor='grab';title.style.cursor='grab';
     function endDrag(e) {
       if (!dragging || e && e.pointerId !== dragging.id) return;
       var moved=dragging.moved;dragging=null;
+      var area=dockArea();if(area)area.classList.remove('gw-return-target');
+      if(moved&&floating&&e&&e.type==='pointerup'&&onDock(e)){setDetached(false);layout(false);}
       panel.classList.remove('huwabc-mini-mixer--dragging');
       doc.removeEventListener('selectstart',preventDragSelection,true);
       doc.removeEventListener('pointermove',dragMove,true);
@@ -595,7 +738,7 @@ module-type: library
       if(!dragging.moved){
         if(Math.hypot(dx,dy)<(e.pointerType==='touch'?9:5))return;
         dragging.moved=true;
-        var selection=doc.getSelection&&doc.getSelection();if(selection)selection.removeAllRanges();
+        var selection=doc.getSelection();if(selection)selection.removeAllRanges();
         if(!floating){
           // An explicit drag detaches the mixer until the musician docks it.
           setDetached(true);
@@ -603,6 +746,7 @@ module-type: library
         }
         panel.classList.add('huwabc-mini-mixer--dragging');
       }
+      var area=dockArea();if(area)area.classList.toggle('gw-return-target',onDock(e));
       x=dragging.left+dx;y=dragging.top+dy;
       clamp();e.preventDefault();
     }
@@ -702,8 +846,12 @@ module-type: library
       var choices;
       if(key==='droneTimbre'){
         choices=[['tanpura-recorded|sa-pa',word('Akustisk tanpura · Sa–Pa','Acoustic tanpura · Sa–Pa')],['tanpura-recorded|sa-ma',word('Akustisk tanpura · Sa–Ma','Acoustic tanpura · Sa–Ma')],['tanpura-samples|sa',word('Samplemix · Sa','Sample blend · Sa')],['tanpura-samples|sa-pa',word('Samplemix · Sa–Pa','Sample blend · Sa–Pa')],['tanpura-samples|sa-ma',word('Samplemix · Sa–Ma','Sample blend · Sa–Ma')],['shruti',word('Shruti box (syntetisk)','Shruti box (synth)')],['tanpura',word('Tanpura (syntetisk)','Tanpura (synth)')]];
+        choices.unshift(['root-picker',word('Stemning · vælg Sa','Tuning · choose Sa')]);
         var selected=config.droneTimbre==='tanpura-recorded'||config.droneTimbre==='tanpura-samples'?config.droneTimbre+'|'+config.droneMode:config.droneTimbre;
         openPicker(opener,choices,selected,function(value){
+          if(value==='root-picker'){
+            openPicker(opener,Accompaniment.droneRoots,config.droneSa,function(sa){notify(Accompaniment.withBackingSound(current,'droneSa',sa),true);},word('Drone · grundtone','Drone · tonic'));return;
+          }
           var parts=String(value).split('|'),next=Accompaniment.clean(current);
           next.droneTimbre=parts[0];if(parts[1])next.droneMode=parts[1];
           notify(next,true);
@@ -891,17 +1039,21 @@ module-type: library
       if(options.onEngineChange){engineLabel.textContent+=' ▾';engineLabel.title=state.phase==='error'&&state.details?state.details:word('Vælg lydmotor','Choose audio engine');}
     }
     function openEnginePicker(){
-      var choices=[['auto',word('Automatisk · bedste tilgængelige lyd','Automatic · best available sound')],['original',word('Originallyd · samplebank','Original samples')],['fluid','FluidSynth · SF3'],['tiny',word('TinySynth · indbygget/offline','TinySynth · built-in/offline')]];
-      openPicker(engineLabel,choices,options.getEngineMode?options.getEngineMode():engineState&&engineState.mode||'auto',options.onEngineChange,word('Lydmotor','Audio engine'));
+      var choices=[['auto',word('Automatisk · samples online','Automatic · samples online')],['original',word('Originallyd · samples','Original samples')],['fluid','FluidSynth · SF3'],['tiny',word('TinySynth · indbygget/offline','TinySynth · built-in/offline')]];
+      openPicker(engineLabel,choices,options.getEngineMode?options.getEngineMode():engineState&&engineState.mode||'auto',options.onEngineChange);
     }
+    function styleChoiceKey(){return current.style==='swing'?'swing:'+current.feel:current.style;}
     function styleInfo(){
-      var source=lastSource||options.source||'',key=current.style;
+      var source=lastSource||options.source||'',baseKey=current.style,key=styleChoiceKey();
       var song=wiki&&wiki.getTiddler&&wiki.getTiddler(musicTitle);
       if(styleCache&&styleCache.key===key&&styleCache.source===source&&styleCache.song===song)return styleCache;
       var presets=Accompaniment.styles,auto=Accompaniment.resolve({style:'auto'},source,song&&song.fields||{}).detectedStyle;
       var ids=Accompaniment.compatibleStyles(source).filter(function(k,i,list){return presets[k]&&list.indexOf(k)===i;});
-      if(presets[key]&&ids.indexOf(key)<0)ids.push(key);
-      var choices=ids.map(function(id){return [id,presets[id].label];});
+      if(presets[baseKey]&&ids.indexOf(baseKey)<0)ids.push(baseKey);
+      var choices=ids.flatMap(function(id){
+        if(id!=='swing')return [[id,presets[id].label]];
+        return [['swing:form',word('Jazz · Swing · formstyret','Jazz · Swing · follow form')],['swing:four',word('Jazz · Swing · walkingbas hele vejen','Jazz · Swing · walking bass throughout')],['swing:two',word('Jazz · Swing · 2-feel hele vejen','Jazz · Swing · two-feel throughout')]];
+      });
       var automatic=word('Automatisk','Automatic')+(presets[auto]?' · '+presets[auto].label:'');
       choices.unshift(['auto',automatic]);
       choices.push(['custom',word('Egen blanding','Custom mix')]);
@@ -909,22 +1061,55 @@ module-type: library
       return styleCache={source:source,key:key,song:song,choices:choices,label:label[1]};
     }
     function openStylePicker(){
-      var info=styleInfo();
-      openPicker(styleButton,info.choices,current.style,function(key){
-        var next=Accompaniment.clean(current);
-        if(key==='custom'&&next.style==='auto'){
-          var t=wiki&&wiki.getTiddler&&wiki.getTiddler(musicTitle);
-          next=Accompaniment.resolve(next,lastSource,t&&t.fields||{});
-        }
-        next=Accompaniment.selectStyle(next,key);
+      if(soundPicker&&soundPicker.opener===styleButton){closeSoundPicker(true);return;}
+      closeSoundPicker(false);
+      var info=styleInfo(),menu=node('div','huwabc-mini-sound-picker huwabc-style-menu');
+      menu.setAttribute('role','menu');menu.setAttribute('aria-label',word('Akkompagnementsstil','Accompaniment style'));
+      menu.style.overflowY='auto';
+      menu.style.width=Math.min(410,Math.max(270,styleButton.parentNode.offsetWidth),win.innerWidth-12)+'px';
+      var buttons=info.choices.map(function(entry){
+        var active=entry[0]===styleChoiceKey(),button=node('button','',(active?'✓  ':'')+entry[1]);
+        button.type='button';button.tabIndex=active?0:-1;button.setAttribute('role','menuitemradio');
+        button.setAttribute('aria-checked',String(active));
+        button.style.cssText='display:block;width:100%;border:0;border-radius:4px;padding:8px 10px;color:inherit;text-align:left;cursor:pointer;background:'+(active?'#e7f1ea;font-weight:700':'transparent');
+        button.addEventListener('click',function(){
+          closeSoundPicker(true);
+          if(entry[0]!==styleChoiceKey())applyStyle(entry[0]);
+        });
+        menu.appendChild(button);return button;
+      });
+      function outside(event){if(!menu.contains(event.target)&&!styleButton.contains(event.target))closeSoundPicker(false);}
+      soundPicker={select:menu,opener:styleButton,outside:outside,releaseScroll:require('$:/plugins/huwiki/abc/popup-behavior.js').bind(menu,{containScroll:true})};
+      styleButton.setAttribute('aria-expanded','true');
+      (doc.fullscreenElement||doc.webkitFullscreenElement||doc.body).appendChild(menu);
+      var rect=styleButton.getBoundingClientRect();
+      menu.style.maxHeight=Math.min(win.innerHeight*.46,Math.max(rect.top,win.innerHeight-rect.bottom)-8)+'px';
+      menu.style.left=Math.max(4,Math.min(rect.left,win.innerWidth-menu.offsetWidth-4))+'px';
+      menu.style.top=Math.max(4,rect.bottom+menu.offsetHeight+4<=win.innerHeight?rect.bottom+2:rect.top-menu.offsetHeight-2)+'px';
+      function focus(index){buttons.forEach(function(button,i){button.tabIndex=i===index?0:-1;});buttons[index].focus();}
+      menu.addEventListener('keydown',function(event){
+        if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeSoundPicker(true);return;}
+        var currentIndex=buttons.indexOf(doc.activeElement);
+        var index={ArrowUp:(currentIndex+buttons.length-1)%buttons.length,ArrowDown:(currentIndex+1)%buttons.length,Home:0,End:buttons.length-1}[event.key];
+        if(!Number.isInteger(index))return;
+        event.preventDefault();event.stopPropagation();focus(index);
+      });
+      menu.addEventListener('focusout',function(event){if(event.relatedTarget&&!menu.contains(event.relatedTarget))closeSoundPicker(false);});
+      doc.addEventListener('pointerdown',outside,true);
+      focus(Math.max(0,info.choices.findIndex(function(entry){return entry[0]===styleChoiceKey();})));
+      function applyStyle(key){
+        var t=wiki&&wiki.getTiddler&&wiki.getTiddler(musicTitle);
+        var swingFeel=key.indexOf('swing:')===0?key.slice(6):null;
+        var next=swingFeel&&current.style==='swing'?Accompaniment.clean(current):Accompaniment.withStyle(current,swingFeel?'swing':key,lastSource||options.source,t&&t.fields);
+        if(swingFeel)next=Accompaniment.clean(Object.assign({},next,{feel:swingFeel}));
         if(options.onStyle)options.onStyle(next);else notify(next,true);
-      },word('Akkompagnementsstil','Accompaniment style'));
+      }
     }
     function createBacking() {
       var master=node('div','huwabc-mini-mixer-master');
       var masterText=styleButton=node('button','huwabc-style-button');
       masterText.type='button';
-      masterText.setAttribute('aria-haspopup','listbox');masterText.setAttribute('aria-expanded','false');
+      masterText.setAttribute('aria-haspopup','menu');masterText.setAttribute('aria-expanded','false');
       masterText.style.cssText='display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;background:transparent;color:inherit;border:0;text-align:left;padding:3px 1px;cursor:pointer;font:inherit;min-height:32px';
       var stack=node('span');stack.style.cssText='display:flex;flex-direction:column;align-items:stretch;min-width:0;flex:1;text-align:left;line-height:1.3';
       stack.appendChild(node('span','',word('Akkompagnement','Accompaniment')));
@@ -941,8 +1126,7 @@ module-type: library
         engineLabel=node(options.onEngineChange?'button':'span');engineLabel.style.flex='1';line.appendChild(engineLabel);
         if(options.onEngineChange){
           engineLabel.type='button';engineLabel.style.cssText='flex:1;min-width:0;background:transparent;color:inherit;border:0;text-align:left;padding:6px 0;font:inherit;cursor:pointer';
-          engineLabel.title=word('Vælg lydmotor','Choose audio engine');
-          engineLabel.setAttribute('aria-haspopup','listbox');engineLabel.setAttribute('aria-expanded','false');
+          engineLabel.title=word('Vælg lydmotor','Choose audio engine');engineLabel.setAttribute('aria-haspopup','listbox');engineLabel.setAttribute('aria-expanded','false');
           engineLabel.addEventListener('click',openEnginePicker);
           engineLabel.addEventListener('keydown',function(e){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();openEnginePicker();}});
         }
@@ -1071,7 +1255,7 @@ module-type: library
     function updateTransport(){
       if(typeof options.getTransportState!=='function')return;
       var state=options.getTransportState();if(transport)transport.update(state);if(performanceGrid)updatePerformance(state.position);
-      if(projector)projector.updateTransport(state);
+      if(projector&&!videoClock)projector.updateTransport(state);
     }
     function refreshPerformance(){if(closed)return;rebuildChords(lastSource);updateTransport();}
     function ensureChordVisible(item){
@@ -1156,20 +1340,21 @@ module-type: library
       var nextTab=tabNames.indexOf(tab)>=0?tab:'voices';
       // Stop ABC while its tab is still selected: cancelling preparation can
       // synchronously report the previous playing state before Stop completes.
-      if(nextTab===mediaTab&&(currentlyPlaying||currentlyPreparing||options.getPlaying&&options.getPlaying()||options.getPreparing&&options.getPreparing())){if(options.onStopPlayback)options.onStopPlayback();}
-      if(nextTab==='projector'&&selectedTab!=='projector')projectorMediaMode=selectedTab===mediaTab||hasRecording&&(selectedTab==='chords'||youtube.isPlaying());
+      if(mediaSelected()&&/^(youtube|recording)$/.test(nextTab)&&nextTab!==mediaChoice())activeMedia().stop();
+      if(/^(youtube|recording)$/.test(nextTab)&&(currentlyPlaying||currentlyPreparing||options.getPlaying&&options.getPlaying()||options.getPreparing&&options.getPreparing())){if(options.onStopPlayback)options.onStopPlayback();}
+      if(nextTab==='projector'&&selectedTab!=='projector')projectorMediaMode=mediaSelected()?mediaChoice():hasRecording&&(selectedTab==='chords'||youtube.isPlaying())?'recording':'';
       selectedTab=nextTab;
       if(inlineHost&&inlineHost.mixerState)inlineHost.mixerState.mixerTab=selectedTab;
-      var backing=selectedTab==='accompaniment',chords=selectedTab==='chords',video=selectedTab===mediaTab,notation=selectedTab==='notation',projection=selectedTab==='projector';
+      var backing=selectedTab==='accompaniment',chords=selectedTab==='chords',video=/^(youtube|recording)$/.test(selectedTab),notation=selectedTab==='notation',projection=selectedTab==='projector';
       panel.classList.toggle('huwabc-mini-mixer--projector',projection);
-      list.hidden=backing||chords||video||notation||projection;backingList.hidden=!backing;chordList.hidden=!chords;youtubeList.hidden=!video;projectorList.hidden=!projection;
+      list.hidden=backing||chords||video||notation||projection;backingList.hidden=!backing;chordList.hidden=!chords;youtubeList.hidden=selectedTab!==mediaTab;if(videoList)videoList.hidden=selectedTab!=='youtube';projectorList.hidden=!projection;
       if(notationList){notationList.hidden=!notation;if(notation)refreshInstrumentViews();}
-      roomRow.hidden=video||notation||projection||!!options.videoOnly;play.hidden=false;play.disabled=mediaSelected()?(hasRecording?false:!MiniYoutube.video(wiki,musicTitle).id):!!options.videoOnly;
+      roomRow.hidden=video||notation||projection||!!options.videoOnly;play.hidden=false;play.disabled=mediaSelected()?!canPlayMedia():!!options.videoOnly;
       tabs.forEach(function(tab,index){
         var active=selectedTab===tabNames[index];
         tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;
       });
-      syncYoutube();updatePlayback(currentlyPlaying,true);
+      syncYoutube();syncVideoClock();updatePlayback(currentlyPlaying,true);
       if(chords&&activeChord>=0)ensureChordVisible(chordNodes[activeChord]);
       if(chords&&performanceRows[activePerformance])ensureChordVisible(performanceRows[activePerformance].querySelector('button'));
       count.textContent=selectedTab==='voices'&&voices.length?'('+voices.length+')':'';
@@ -1232,7 +1417,7 @@ module-type: library
         if(!record||record.fields['abc-staff-groups']!==editorGrouping)mountGroupEditor(record);
       }
       if (changes && changes['$:/state/sidebar']) {onResize();win.requestAnimationFrame(onResize);}
-      if(changes&&(changes[musicTitle]||changes[(hasRecording?recordingInfo:MiniYoutube.video(wiki,musicTitle)).workTitle])){youtube.refresh();play.disabled=mediaSelected()?(hasRecording?false:!MiniYoutube.video(wiki,musicTitle).id):!!options.videoOnly;}
+      if(changes&&(changes[musicTitle]||changes[(hasRecording?recordingInfo:MiniYoutube.video(wiki,musicTitle)).workTitle])){youtube.refresh();if(videoPlayer)videoPlayer.refresh();play.disabled=mediaSelected()?!canPlayMedia():!!options.videoOnly;}
     }
     function onResize(){
       if(!manuallyDetached&&floating&&sidebarVisible()&&!doc.fullscreenElement&&
@@ -1264,8 +1449,8 @@ module-type: library
       if(hasRecording)doc.removeEventListener('click',tapScoreBar,true);
       endResize();endDrag();positions.set(doc,{floating:floating,x:x,y:y});
       if(transport)transport.destroy();
-      if(projector)projector.destroy();
-      closed=true;closeSoundPicker(false);dismissPopups();youtube.destroy();if (panel.parentNode) panel.parentNode.removeChild(panel);
+      if(videoTimer!==null)clearInterval(videoTimer);if(projector)projector.destroy();
+      closed=true;closeSoundPicker(false);dismissPopups();youtube.destroy();if(videoPlayer)videoPlayer.destroy();if (panel.parentNode) panel.parentNode.removeChild(panel);
       win.removeEventListener('resize',onResize);
       win.removeEventListener('scroll',onViewportScroll,true);
       doc.removeEventListener('fullscreenchange',onFullscreenChange);
@@ -1279,7 +1464,7 @@ module-type: library
       backingList.appendChild(node('p','huwabc-mini-mixer-empty',word('Akkompagnement kræver en ABC-udgave af nummeret.','Accompaniment requires an ABC version of this tune.')));
       chordList.appendChild(node('p','huwabc-mini-mixer-empty',word('Akkordvisningen kræver becifringer i en ABC-udgave.','The chord view requires chord symbols in an ABC version.')));
     }
-    chooseTab(options.videoOnly||hasRecording?mediaTab:options.initialTab||'voices');setCollapsed(collapsed);
+    chooseTab(options.videoOnly||separateYoutube?mediaTab:options.initialTab||'voices');setCollapsed(collapsed);
     if (options.initialFloating && options.anchor && !Number.isFinite(initial.x)) positionFromAnchor(options.anchor);
     layout(floating);
     win.addEventListener('resize',onResize);
@@ -1288,17 +1473,18 @@ module-type: library
     doc.addEventListener('webkitfullscreenchange',onFullscreenChange);
     if (wiki && wiki.addEventListener) wiki.addEventListener('change',onWikiChange);
     return {element:panel,showEngine:showEngine,update:update,refreshScoreView:refreshScoreView,refreshInstrumentViews:refreshInstrumentViews,destroy:destroy,redock:function(){setDetached(false);layout(false);},detach:detach,
-      setInlineHost:function(host,keepDetached){inlineHost=host;setDetached(!!keepDetached);layout(manuallyDetached);reorderGrip.hidden=!host||!host.bindMixerGrip;if(!reorderGrip.hidden)host.bindMixerGrip(reorderGrip);},
-      refreshPlayback:function(){updatePlayback(currentlyPlaying,true);},
       show:show,hide:hide,toggle:toggle,isVisible:isVisible,isFloating:function(){return floating;},updateTransport:updateTransport,refreshPerformance:refreshPerformance,
       tapRecordingWord:function(line,word){return !!(hasRecording&&youtube&&youtube.tapWord&&youtube.tapWord(line,word));},
-      isVideoPlaying:function(){return (mediaSelected()||hasRecording)&&youtube.isPlaying();},stopVideo:function(){youtube.stop();if(mediaSelected())youtube.refresh();},togglePlayback:togglePlayback,isPlaying:function(){return mediaSelected()||hasRecording&&youtube.isPlaying()?youtube.isPlaying():currentlyPlaying;},selectTab:chooseTab,updateEvent:updateEvent,updatePlayback:updatePlayback,updatePreparing:updatePreparing,collapse:setCollapsed};
+      isVideoPlaying:function(){return mediaSelected()?activeMedia().isPlaying():hasRecording&&youtube.isPlaying();},
+      stopVideo:function(){youtube.stop();if(videoPlayer)videoPlayer.stop();if(mediaSelected())activeMedia().refresh();},togglePlayback:togglePlayback,toggleNotation:toggleNotation,
+      isPlaying:function(){return mediaSelected()?activeMedia().isPlaying():hasRecording&&youtube.isPlaying()||currentlyPlaying;},
+      setInlineHost:function(host,keepDetached){inlineHost=host;setDetached(!!keepDetached);layout(manuallyDetached);
+        reorderGrip.hidden=!host||!host.bindMixerGrip;
+        if(!reorderGrip.hidden)host.bindMixerGrip(reorderGrip);
+      },refreshPlayback:function(){updatePlayback(currentlyPlaying,true);},selectTab:chooseTab,updateEvent:updateEvent,updatePlayback:updatePlayback,updatePreparing:updatePreparing,collapse:setCollapsed};
   }
   exports.sidebarAvailable=sidebarAvailable;
   exports.displayMusicTitle=displayMusicTitle;
   exports.mount=mount;
   exports.detachIcon=function(doc){return icon(doc,'detach');};
 })();
-
-
-

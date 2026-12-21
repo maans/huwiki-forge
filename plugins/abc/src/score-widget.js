@@ -332,7 +332,7 @@ ABCWidget.prototype.draw=function(){
     var mixer=ensureFullMiniMixer();if(!mixer)return;
     event.preventDefault();event.stopImmediatePropagation();
     if(self._pager&&self._pager.info().desk)mixer.show({anchor:target,floating:true});else if(!mixer.isVisible())mixer.show({anchor:target});mixer.collapse(false);
-    mixer.togglePlayback();
+    if(host.closest('.huwrep-book'))mixer.toggleNotation();else mixer.togglePlayback();
   },true);
   function preparation(value){
     preparing=!!value;
@@ -950,7 +950,7 @@ ABCWidget.prototype.refresh=function(changes){
   catch(error){this.refreshSelf();return true;}
   if(JSON.stringify(resolved)!==JSON.stringify(this._scoreView)){this.refreshSelf();return true;}
   var plan=RefreshPolicy.plan(before,current.fields);
-  if(soundfont)plan.audio=true;
+  if(soundfont)plan.audio=plan.forceAudio=true;
   if(chordDefault&&!current.fields['abc-chords-style'])plan.score=true;
   this._renderFields=current.fields;
   if(this._refreshMusic)this._refreshMusic(current,plan);
@@ -960,4 +960,3 @@ exports["huwiki-abc"]=ABCWidget;
 exports.prepareEditorHandoff=prepareEditorHandoff;
 exports.isPartitur=isPartitur;
 })();
-

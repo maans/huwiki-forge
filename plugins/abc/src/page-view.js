@@ -19,11 +19,17 @@ function geometry(fields){
  var letter=fields['abc-paper-size']==='Letter',w=letter?215.9:210,h=letter?279.4:297;
  var m=Number(fields['abc-page-margin']);if(!Number.isFinite(m)||m<5||m>30)m=8;
  var lines=Number(fields['abc-lines-per-page']);if(!Number.isInteger(lines)||lines<1||lines>20)lines=0;
- return {width:w,height:h,margin:m,capacity:(h-2*m)/(w-2*m),lines:lines,fixed:fields['abc-print-fixed-page']==='yes'&&lines>0,name:letter?'Letter':'A4'};
+ return {width:w,height:h,margin:m,capacity:(h-2*m)/(w-2*m),lines:lines,fixed:fields['abc-print-fixed-page']==='yes'&&lines>0,fitOnePage:fields.fitCompactPrint==='yes',name:letter?'Letter':'A4'};
 }
 // Heights are width-normalised SVG units, not CSS pixels. Zoom, hidden pages,
 // browser size and device orientation therefore cannot change the page plan.
 function pack(items,g){
+ // Fit a complete song only when the necessary reduction is modest.
+ var height=items.reduce(function(sum,item){return sum+item.height;},0);
+ if(g.fitOnePage&&height>0&&height<=g.capacity/.88&&!items.some(function(item){return item.breakBefore;})){
+  return [{items:items,groups:[],height:height,
+   systems:items.filter(function(item){return item.system;}).length,scale:Math.min(1,g.capacity/height)}];
+ }
  var groups=[],pending=[],pages=[],current=null;
  items.forEach(function(item){
   if(item.system){groups.push(pending.concat([item]));pending=[];}
@@ -500,4 +506,3 @@ function mount(root,opts){
 }
 exports.mount=mount;exports.pack=pack;exports.geometry=geometry;exports.safeClone=safeClone;exports.availablePageHeight=availablePageHeight;
 })();
-
