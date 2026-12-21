@@ -229,7 +229,7 @@ function createMixer(ABC, getConfig, options) {
     var requested=current.mode;
     status({engine:requested==='auto'?'original':requested,mode:requested,phase:'loading',reason:requested==='auto'?null:'manual',details:null,stats:null,resourceInfo:null,pcmBytes:null,progress:0});
     // Large scores use the same samplebank in real time, not full-song stems.
-    if (exceedsBufferBudget(meta, mainContext(ABC).sampleRate, pcmBudget)) {
+    if (meta.sequence.huwabcGlides||exceedsBufferBudget(meta, mainContext(ABC).sampleRate, pcmBudget)) {
       if (requested==='tiny' || requested==='auto' && current.offline) {
         current.live = true;
         return selectTiny(current,'large-score');

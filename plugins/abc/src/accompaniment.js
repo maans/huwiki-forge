@@ -649,6 +649,7 @@ function prepare(ABC,tune,source,config,live,fields){
   var routing=c;
   if(c.bassSource.indexOf('voice:')===0)routing=Object.assign({},c,{bassInstrument:'source'});
   var base=voiceRouting.apply(sequence,routing,live);
+  require('$:/plugins/huwiki/abc/audio-sequence.js').markGlides(base,source);
   if(expression){
    base.huwabcExpression={};
    base.tracks.forEach(function(track,i){

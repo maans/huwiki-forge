@@ -5,6 +5,7 @@ module-type: library
 \*/
 'use strict';
 const Accompaniment = require('$:/plugins/huwiki/abc/accompaniment.js');
+const Slides = require('$:/plugins/huwiki/abc/audio-sequence.js');
 const DEFAULT_FONT = 'https://paulrosen.github.io/midi-js-soundfonts/abcjs/';
 const offsets = {bright_acoustic_piano:20,honkytonk_piano:20,electric_piano_1:30,electric_piano_2:30,harpsichord:40,clavinet:20,celesta:20,glockenspiel:40,vibraphone:30,marimba:35,xylophone:30,tubular_bells:35,dulcimer:30,drawbar_organ:20,percussive_organ:25,rock_organ:20,church_organ:40,reed_organ:40,accordion:40,harmonica:40,acoustic_guitar_nylon:20,acoustic_guitar_steel:30,electric_guitar_jazz:25,electric_guitar_clean:15,electric_guitar_muted:35,overdriven_guitar:25,distortion_guitar:20,guitar_harmonics:30,electric_bass_finger:15,electric_bass_pick:30,fretless_bass:40,violin:105,viola:50,cello:40,contrabass:60,trumpet:10,trombone:90,alto_sax:20,tenor_sax:20,clarinet:20,flute:50,banjo:50,woodblock:20};
 function abortError(){const e=new Error('Afspilningen er annulleret.');e.name='AbortError';return e;}
@@ -12,6 +13,7 @@ function check(cancelled){if(cancelled&&cancelled())throw abortError();}
 function decode(ctx,bytes){return new Promise((resolve,reject)=>{const task=ctx.decodeAudioData(bytes,resolve,reject);if(task&&task.catch)task.catch(reject);});}
 exports.create = async function(ABC,getConfig,meta,notes,options){
  options=options||{};
+ notes=Slides.collapseGlides(notes);
  const ctx=ABC.synth.activeAudioContext(), cancelled=options.cancelled;
  const configOptions=meta.initParams.options||{};
  const font=String(configOptions.soundFontUrl||options.soundFontUrl||DEFAULT_FONT).replace(/\/?$/,'/');
@@ -90,19 +92,21 @@ exports.create = async function(ABC,getConfig,meta,notes,options){
   if(naturalEnd+fade<=position)return;
   const at=Math.max(ctx.currentTime,api.startTimeSec+note.start);
   const offset=Math.max(0,position-note.start);
-  const rate=Math.pow(2,(note.cents||0)/1200);
-  if(offset*rate>=buffer.duration)return;
+  const rate=Slides.glideRate(note.cents||0,note.glideCents||0,note.glideDuration||0,offset);
+  const sampleOffset=Slides.glideOffset(note.cents||0,note.glideCents||0,note.glideDuration||0,offset);
+  if(sampleOffset>=buffer.duration)return;
   const release=Math.max(at,api.startTimeSec+naturalEnd),finish=api.startTimeSec+naturalEnd+fade;
   if(finish<=at)return;
   const source=ctx.createBufferSource(),gain=ctx.createGain(),level=note.velocity/96*multiplier;
-  source.buffer=buffer;source.playbackRate.value=rate;
+  source.buffer=buffer;source.playbackRate.setValueAtTime(rate,at);
+  if(note.glideDuration>offset&&note.glideCents)source.playbackRate.exponentialRampToValueAtTime(Math.pow(2,(note.cents||0)/1200),at+note.glideDuration-offset);
   gain.gain.setValueAtTime(level*Math.min(1,Math.max(0,(finish-at)/fade)),at);
   if(release>at)gain.gain.setValueAtTime(level,release);
   gain.gain.linearRampToValueAtTime(0,finish);
   source.connect(gain);gain.connect(inputs.get(note.part));
   const item={source,gain};active.add(item);
   source.onended=()=>cleanup(item,false);
-  source.start(at,offset*rate);source.stop(finish);
+  source.start(at,sampleOffset);source.stop(finish);
  }
  function scheduleAhead(seconds){
   if(!api.isRunning)return;
