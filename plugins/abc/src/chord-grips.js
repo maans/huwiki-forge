@@ -45,9 +45,9 @@ var profiles={
  tenorCGDA:{da:'Tenorbanjo · CGDA',en:'Tenor banjo · CGDA',tuning:[48,55,62,69],labels:['C','G','D','A']},
  piano:{da:'Klaver',en:'Piano'}
 };
-function stringGrip(h,profile){
- if(!h||!profile||!profile.tuning)return null;
- var tune=profile.tuning,allowed=uniq(h.pcs.concat(h.bass)),best=null,bestCost=Infinity;
+function stringGrips(h,profile,limit){
+ if(!h||!profile||!profile.tuning)return [];
+ var tune=profile.tuning,allowed=uniq(h.pcs.concat(h.bass)),best=new Map();
  // Search four-fret windows. Open strings and the short fifth-string drone
  // can ring outside the window. An unplayable slash bass is never silently relabelled.
  for(var start=1;start<=12;start++){
@@ -68,12 +68,13 @@ function stringGrip(h,profile){
    var inner=0,first=frets.findIndex(function(f){return f>=0;}),last=frets.length-1;while(last>=0&&frets[last]<0)last--;
    for(var k=first;k<=last;k++)if(frets[k]<0)inner++;
    var cost=missing.length*26+(tune.length-pitches.length)*1.5+inner*3+lo*.65+(hi-lo)*.75+fingers*.3+pos.reduce(function(a,b){return a+b;},0)*.06+(!h.slash&&pc(Math.min.apply(null,pitches))!==h.root?2:0);
-   if(cost<bestCost){bestCost=cost;best={frets:frets,pitches:pitches,missing:missing,base:hi>4?Math.max(1,hi-3):1};}
+   var key=frets.join(",");if(!best.has(key)||cost<best.get(key).cost)best.set(key,{frets:frets,pitches:pitches,missing:missing,base:hi>4?Math.max(1,hi-3):1,cost:cost});
   }
   walk(0,[]);
  }
- return best;
+ return Array.from(best.values()).sort(function(a,b){return a.cost-b.cost;}).slice(0,limit||8);
 }
+function stringGrip(h,profile){return stringGrips(h,profile,1)[0]||null;}
 function pianoCandidates(h){
  if(!h)return [];
  // Right-hand triads and extended inversions within a comfortable range.
@@ -101,7 +102,7 @@ function distance(a,b){
  }
  return d[x.length][y.length]+Math.abs(a.bass-b.bass)*.3;
 }
-function pianoPlan(harmonies){
+function pianoPlan(harmonies,preferred){
  var output=[],group=[];
  function solve(){
   if(!group.length)return;
@@ -112,15 +113,14 @@ function pianoPlan(harmonies){
   var at=costs.indexOf(Math.min.apply(null,costs));
   for(var j=rows.length-1;j>=0;j--){output[group[j].i]=rows[j][at];if(j)at=links[j-1][at];}group=[];
  }
- harmonies.forEach(function(h,i){var c=pianoCandidates(h);if(!c.length){solve();output[i]=null;}else group.push({i:i,c:c});});solve();return output;
+ harmonies.forEach(function(h,i){var locked=preferred&&preferred[i],c=locked?[Object.assign({local:0},locked)]:pianoCandidates(h);if(!c.length){solve();output[i]=null;}else group.push({i:i,c:c});});solve();return output;
 }
-function mount(host,options){
- var d=host.ownerDocument,english=options.language==='en',tr=function(a,b){return english?b:a;};
- function el(tag,cls,label){var n=d.createElement(tag);if(cls)n.className=cls;if(label!==undefined)n.textContent=label;return n;}
+function drawGrip(d,g,p,english){
+ var tr=function(a,b){return english?b:a;};
  function svg(tag,attrs){var n=d.createElementNS('http://www.w3.org/2000/svg',tag);Object.keys(attrs||{}).forEach(function(k){n.setAttribute(k,attrs[k]);});return n;}
  function svgText(s,x,y,t,fs){var n=svg('text',{x:x,y:y,'font-size':fs||11,'text-anchor':'middle',fill:'currentColor'});n.textContent=t;s.appendChild(n);}
  function strings(g,p){var s=svg('svg',{viewBox:'0 0 160 152',width:'100%',role:'img','aria-label':g.frets.map(function(x){return x<0?'x':x;}).join(' ')}),x=function(i){return 27+i*(110/(p.tuning.length-1));};
-  for(var i=0;i<p.tuning.length;i++){s.appendChild(svg('line',{x1:x(i),x2:x(i),y1:25,y2:121,stroke:'currentColor','stroke-width':1}));svgText(s,x(i),143,p.labels[i],10);if(g.frets[i]<=0)svgText(s,x(i),17,g.frets[i]<0?'×':'○',17);else s.appendChild(svg('circle',{cx:x(i),cy:25+(g.frets[i]-g.base+.5)*24,r:6.5,fill:'#23746a'}));}
+  for(var i=0;i<p.tuning.length;i++){s.appendChild(svg('line',{x1:x(i),x2:x(i),y1:25,y2:121,stroke:'currentColor','stroke-width':1}));svgText(s,x(i),143,p.labels[i],10);if(g.frets[i]<=0)svgText(s,x(i),17,g.frets[i]<0?'×':'○',17);else {var y=25+(g.frets[i]-g.base+.5)*24;s.appendChild(svg('circle',{cx:x(i),cy:y,r:6.5,fill:'#23746a'}));if(g.fingers&&g.fingers[i]&&g.fingers[i]!=='0'){var n=svg('text',{x:x(i),y:y+3,'font-size':9,'text-anchor':'middle',fill:'white'});n.textContent=g.fingers[i];s.appendChild(n);}}}
   for(var f=0;f<=4;f++)s.appendChild(svg('line',{x1:27,x2:137,y1:25+24*f,y2:25+24*f,stroke:'currentColor','stroke-width':f===0&&g.base===1?4:1}));
   if(g.base>1)svgText(s,13,39,g.base,11);return s;
  }
@@ -128,6 +128,11 @@ function mount(host,options){
   for(var n=start;n<=end;n++){if(white.includes(pc(n))){s.appendChild(svg('rect',{x:pos*11,y:7,width:11,height:70,rx:1,stroke:'#777',fill:g.right.includes(n)?'#55a994':g.bass===n?'#dca650':'white'}));if(g.right.includes(n)||g.bass===n)svgText(s,pos*11+5.5,72,N[pc(n)],8);pos++;}else blacks.push({n:n,x:pos*11-3.5});}
   blacks.forEach(function(b){s.appendChild(svg('rect',{x:b.x,y:7,width:7,height:42,rx:1,fill:g.right.includes(b.n)?'#55a994':g.bass===b.n?'#dca650':'#282828'}));});svgText(s,159,93,tr('Bas: ','Bass: ')+N[pc(g.bass)]+(Math.floor(g.bass/12)-1),12);return s;
  }
+ return p.tuning?strings(g,p):piano(g);
+}
+function mount(host,options){
+ var d=host.ownerDocument,english=options.language==='en',tr=function(a,b){return english?b:a;};
+ function el(tag,cls,label){var n=d.createElement(tag);if(cls)n.className=cls;if(label!==undefined)n.textContent=label;return n;}
  var root=el('section','huwabc-grips'),style=el('style');style.textContent='.huwabc-grips{padding:10px;display:grid;gap:12px}.huwabc-grips-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.huwabc-grips-tools select{font:inherit;max-width:100%;padding:6px;border:1px solid #999;border-radius:5px;background:var(--background-color,#fff);color:inherit}.huwabc-grips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.huwabc-grip{border:1px solid #9998;border-radius:7px;padding:8px;text-align:center;min-width:0;break-inside:avoid}.huwabc-grip strong{display:block;font-size:1.15em}.huwabc-grip small{display:block}.huwabc-grip.is-active{outline:3px solid #23746a;background:#23746a1a}.huwabc-grip svg{display:block;max-height:160px;margin:auto}.huwabc-grips-current{font-size:1.1em;font-weight:600}.huwabc-grips-print{font:inherit;padding:5px 9px}';
  root.appendChild(style);var toolbar=el('div','huwabc-grips-tools'),select=el('select'),capo=el('select'),label=el('label','',tr('Instrument','Instrument'));
  select.setAttribute('aria-label',label.textContent);label.appendChild(select);toolbar.appendChild(label);
@@ -143,13 +148,13 @@ function mount(host,options){
  function render(){
   state.instrument=select.value;state.capo=Number(capo.value);capoLabel.hidden=select.value!=='guitar';var profile=profiles[select.value],isPiano=select.value==='piano',capoShift=select.value==='guitar'?state.capo:0;
   var harmonies=chart.chords.map(function(c){var h=parse(c.name);return h?shift(h,shiftSound-capoShift):null;}),sounds=chart.chords.map(function(c){var h=parse(c.name);return h?shift(h,shiftSound).name:c.name;});
-  var plan=isPiano?pianoPlan(harmonies):null,cache=new Map(),cards=new Map();grid.textContent='';buttons=[];eventNames=[];clear();
+  var library=options.library,preferred=harmonies.map(function(h){return library&&library.preferred(select.value,h);}),plan=isPiano?pianoPlan(harmonies,preferred):null,cache=new Map(),cards=new Map();grid.textContent='';buttons=[];eventNames=[];clear();
   harmonies.forEach(function(h,i){
    var original=chart.chords[i].name,shape=h?h.name:original,key=h?JSON.stringify([h.root,h.bass,h.slash,h.pcs]):'unknown:'+original,g;
-   if(isPiano)g=plan[i];else if(cache.has(key))g=cache.get(key);else{g=stringGrip(h,profile);cache.set(key,g);}
+   if(isPiano)g=plan[i];else if(cache.has(key))g=cache.get(key);else{g=preferred[i]||stringGrip(h,profile);cache.set(key,g);}
    var cardKey=shape+'|'+JSON.stringify(g),node=cards.get(cardKey);eventNames[i]=shape+(capoShift?' ('+tr('klinger ','sounds ')+sounds[i]+')':'');
    if(!node){node=el('article','huwabc-grip');node.appendChild(el('strong','',shape));if(capoShift)node.appendChild(el('small','',tr('Klinger ','Sounds ')+sounds[i]));
-    if(g){node.appendChild(isPiano?piano(g):strings(g,profile));if(g.missing.length)node.appendChild(el('small','',tr('Udeladt: ','Omitted: ')+g.missing.map(function(p){return N[p];}).join(', ')));}
+    if(g){node.appendChild(drawGrip(d,g,profile,english));if(g.label)node.appendChild(el('small','',g.label));if(g.missing.length)node.appendChild(el('small','',tr('Udeladt: ','Omitted: ')+g.missing.map(function(p){return N[p];}).join(', ')));}
     else node.appendChild(el('small','',h?tr('Intet sikkert greb fundet','No reliable grip found'):(/^N\.?C\.?$/i.test(original)?tr('Ingen akkord','No chord'):tr('Ikke understøttet akkord','Unsupported chord'))));
     grid.appendChild(node);cards.set(cardKey,node);}
    buttons.push(node);
@@ -159,7 +164,7 @@ function mount(host,options){
  }
  function openPrint(){var w=d.defaultView.open('','_blank');if(!w)return false;w.document.title=options.title||tr('Akkordgreb','Chord grips');var css=w.document.createElement('style');css.textContent=style.textContent+' .huwabc-grips-grid{grid-template-columns:repeat(4,1fr)} .huwabc-grip.is-active{outline:none;background:none}';w.document.head.appendChild(css);var h=w.document.createElement('h1');h.textContent=w.document.title;w.document.body.appendChild(h);var sub=w.document.createElement('p');sub.textContent=profiles[select.value][english?'en':'da']+(select.value==='guitar'&&Number(capo.value)?' · Capo '+capo.value:'');w.document.body.appendChild(sub);w.document.body.appendChild(w.document.importNode(grid,true));w.print();return true;}
  select.addEventListener('change',render);capo.addEventListener('change',render);print.addEventListener('click',openPrint);render();
- return {root:root,model:{chart:chart,annotationMode:true},follow:follow,clear:clear,openPrint:openPrint,destroy:function(){root.remove();}};
+ return {root:root,model:{chart:chart,annotationMode:true},follow:follow,clear:clear,refreshLibrary:render,openPrint:openPrint,destroy:function(){root.remove();}};
 }
-exports.parse=parse;exports.shift=shift;exports.profiles=profiles;exports.stringGrip=stringGrip;exports.pianoPlan=pianoPlan;exports.distance=distance;exports.mount=mount;
+exports.drawGrip=drawGrip;exports.stringGrips=stringGrips;exports.pianoCandidates=pianoCandidates;exports.parse=parse;exports.shift=shift;exports.profiles=profiles;exports.stringGrip=stringGrip;exports.pianoPlan=pianoPlan;exports.distance=distance;exports.mount=mount;
 })();

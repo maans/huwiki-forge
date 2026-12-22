@@ -27,6 +27,7 @@ var ChordKeys=require('$:/plugins/huwiki/abc/chord-keys.js');
 var FollowViewport=require('$:/plugins/huwiki/abc/follow-viewport.js');
 var ChordOverview=require('$:/plugins/huwiki/abc/chord-overview.js');
 var ChordGrips=require('$:/plugins/huwiki/abc/chord-grips.js');
+var GripLibrary=require('$:/plugins/huwiki/abc/grip-library.js');
 var RefreshPolicy=require('$:/plugins/huwiki/abc/refresh-policy.js');
 var FloatingMixer=require('$:/plugins/huwiki/abc/floating-mixer.js');
 var PerformanceTimeline=require('$:/plugins/huwiki/abc/performance-timeline.js');
@@ -115,6 +116,7 @@ exports.mount=function(host,options){
  function pdfSelected(){return unifiedViews&&selectedView().kind==='pdf';}
  function songViewChanged(changes){
   if(!changes)return;
+  if(changes[GripLibrary.title]&&chordOverview&&chordOverview.refreshLibrary)chordOverview.refreshLibrary();
   if(changes[songViewTitle]&&options.songViewControls!==false){
    localSongView=options.wiki.getTiddlerText(songViewTitle,'');
    if(unifiedViews)applySongView(localSongView);
@@ -602,7 +604,7 @@ exports.mount=function(host,options){
   if(kind==='grips'){
    overviewKind='grips';
    var iv=instrumentView.current(),storedCapo=Number(fields['repertoire-capo'])||0;
-   chordOverview=ChordGrips.mount(paper,{ABC:ABC,source:displayed,soundingShift:SongViews.playbackShift(fields),capo:iv.capo===null?storedCapo:iv.capo||storedCapo,state:gripState,language:I18n.language(options.wiki),title:options.mixerTitle||fields.title});
+   chordOverview=ChordGrips.mount(paper,{ABC:ABC,source:displayed,soundingShift:SongViews.playbackShift(fields),capo:iv.capo===null?storedCapo:iv.capo,library:options.wiki?GripLibrary.service(options.wiki):null,state:gripState,language:I18n.language(options.wiki),title:options.mixerTitle||fields.title});
    if(options.audio!==false)textFollower=TransportFollow.mount(chordOverview.root,{enabled:followEnabled,onChange:function(value){followEnabled=value;refreshTransport(false);}});
    if(textFollower&&controller&&controller.isStarted)textFollower.setPlaying(true);
    return;
