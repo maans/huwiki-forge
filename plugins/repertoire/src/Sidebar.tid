@@ -7,8 +7,12 @@ caption: Repertoire
 [[Nodemapper og numre|HUWiki Repertoire – Start]]
 
 [[Nodepult|Repertoire – Nodebog]] · [[Redigér sætlister|Repertoire – Sætlister]]
+
+[[Jukebox|Repertoire – Jukebox]] · [[Videoer|Repertoire – Videoer]]
 <%else%>
 [[Repertoire workshop|HUWiki Repertoire – Start]]
 
 [[Tune book|Repertoire – Nodebog]] · [[Cue sheets and parts|Repertoire – Cue sheets and parts]]
+
+[[Jukebox|Repertoire – Jukebox]] · [[Videos|Repertoire – Videoer]]
 <%endif%>

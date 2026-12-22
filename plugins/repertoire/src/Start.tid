@@ -7,8 +7,12 @@ huwiki-title-en: Repertoire
 
 <%if [{$:/language}prefix[$:/languages/da]] %>
 Vælg en nodemappe eller find et nummer. Noder, afspilning og lydvalg åbner på den samme nodepult.
+
+[[Jukebox|Repertoire – Jukebox]] · [[Videoer|Repertoire – Videoer]]
 <%else%>
 Choose a folder or find a tune. Notation, playback and sound controls open on the same music stand.
+
+[[Jukebox|Repertoire – Jukebox]] · [[Videos|Repertoire – Videoer]]
 <%endif%>
 
 <$huwiki-repertoire-library/>

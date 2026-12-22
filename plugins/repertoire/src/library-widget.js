@@ -18,7 +18,7 @@ Library.prototype.render=function(parent,next){
  var folders=node(doc,"section","huwrep-library-folders"),songs=node(doc,"section","huwrep-library-songs");songs.hidden=true;
  var folderButton=button("Nodemapper",function(){folders.hidden=false;songs.hidden=true;sync();}),songButton=button("Numre",function(){folders.hidden=true;songs.hidden=false;sync();});
  function sync(){folderButton.setAttribute("aria-pressed",String(!folders.hidden));songButton.setAttribute("aria-pressed",String(!songs.hidden));}
- actions.append(folderButton,songButton,button("Redigér sætlister",function(){self.navigate("Repertoire – Sætlister");}));sync();
+ actions.append(folderButton,songButton,button("Redigér sætlister",function(){self.navigate("Repertoire – Sætlister");}),button("Jukebox",function(){self.navigate("Repertoire – Jukebox");}),button("Videoer",function(){self.navigate("Repertoire – Videoer");}));sync();
  folders.appendChild(node(doc,"p","huwrep-muted","Vælg en nodemappe. Rækkefølgen er fælles; nodeudgaven kan vælges for hvert nummer."));
  model.orchestras(wiki).forEach(function(orch){
   folders.appendChild(node(doc,"h3","",orch.fields.name||orch.fields.title));
