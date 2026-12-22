@@ -147,9 +147,9 @@ I nummerets visningsindstillinger kan man tilføje flere videooptagelser via
 **Videoer på Google Drev**. Indsæt ét Drev-fillink pr. linje, evt. med et
 visningsnavn før `|`. Fjern en linje for at fjerne visningen. Videoerne
 vises under nummerets **Visning** i StoryView og nodebogen; de erstatter
-ikke YouTube, lydoptagelser eller ABC-noder. De åbnes i Drevets videoplayer
-med mulighed for fuldskærm og et direkte Drev-link. Drevets delingsregler
-gælder fortsat; pluginet downloader eller indlejrer ikke selve videofilen.
+ikke YouTube, lydoptagelser eller ABC-noder. De kan afspilles direkte i
+TiddlyDock eller via Drevets videoplayer som fallback. Drevets delingsregler
+gælder fortsat; private videofiler indlejres ikke i wikien.
 
 Datafeltet `repertoire-rehearsal-videos` er en JSON-liste med objekter
 `{id, label, resourceKey?}` og valgfrie metadata `date` og `location`.

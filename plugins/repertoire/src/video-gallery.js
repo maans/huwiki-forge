@@ -28,7 +28,7 @@ Gallery.prototype.render=function(parent,next){
  var switchbar=el("div","huwrep-media-tv-switchbar",undefined,root);Sound.control(d,switchbar);
  root.classList.add("huwrep-media-video-gallery");
  var grid=el("div","huwrep-media-video-tiles",undefined,root),active=null,win=d.defaultView||{};
- var cards=[],released=false,pickerOpen=false,offered=false,busy=0;
+ var cards=[],released=false,pickerOpen=false,offered=false,busy=0,generation=0;
  var cache={has:function(id){return Media.has(win,id);},get:function(id){return Media.get(win,id);}};
  var prep=el("div","huwrep-media-video-prep","",root);root.insertBefore(prep,grid);
  var prepText=el("p","","",prep);prepText.setAttribute("role","status");
@@ -80,7 +80,7 @@ Gallery.prototype.render=function(parent,next){
  var owner={huwikiStop:function(){closePlayer(false);}};Playback.register(owner);
  function closePlayer(focus){
   if(!active)return;
-  var old=active;active=null;
+  var old=active;active=null;generation++;
   if(old.observer){old.observer.disconnect();old.observer=null;}
   if(old.resize&&win.removeEventListener)win.removeEventListener("resize",old.resize);
   old.resize=null;old.iframe=null;
@@ -108,7 +108,7 @@ Gallery.prototype.render=function(parent,next){
   Sound.click(d,"start");closePlayer(false);Playback.start(owner);
   card.poster.hidden=true;card.slot.hidden=false;card.node.classList.add("huwrep-media-video-current");card.close.textContent="Sluk";card.close.setAttribute("aria-pressed","true");
   card.poster.setAttribute("aria-expanded","true");
-  active=card;card.expand.hidden=false;
+  active=card;card.expand.hidden=false;var run=++generation;
   if(card.entry.mp4&&available()&&card.state!=="external"){
    function createVideo(){
     var video=el("video","huwrep-media-video-native",undefined,card.slot);card.video=video;
@@ -116,13 +116,13 @@ Gallery.prototype.render=function(parent,next){
     return video;
    }
    function start(blob){
-    if(active!==card||released)return;
+    if(active!==card||released||run!==generation)return;
     var video=card.video||createVideo();
     if(card.wait){card.wait.remove();card.wait=null;}
     if(card.primed){video.pause();card.primed=false;video.loop=false;video.style.opacity="";}
     video.controls=true;
     card.url=win.URL.createObjectURL(blob);video.src=card.url;
-    video.addEventListener("error",function(){if(active===card){video.pause();win.URL.revokeObjectURL(card.url);card.url=null;card.video=null;card.slot.textContent="";fallback(card);}});
+    video.addEventListener("error",function(){if(active===card&&run===generation){video.pause();win.URL.revokeObjectURL(card.url);card.url=null;card.video=null;card.slot.textContent="";fallback(card);}});
     var play=video.play();if(play&&play.catch)play.catch(function(){/* Native controls remain usable if browser blocks delayed playback. */});
    }
    if(cache.has(card.entry.mp4)){start(cache.get(card.entry.mp4));return;}
@@ -132,7 +132,7 @@ Gallery.prototype.render=function(parent,next){
    primer.src=Media.primerSource;
    var unlocked=primer.play();if(unlocked&&unlocked.catch)unlocked.catch(function(){});
    card.wait=el("div","huwrep-media-video-wait","Henter video …",card.slot);
-   fetchClip(card).then(start).catch(function(){if(active===card){primer.pause();card.video=null;card.primed=false;card.wait=null;card.slot.textContent="";fallback(card);}});
+   fetchClip(card).then(start).catch(function(){if(active===card&&run===generation){primer.pause();card.video=null;card.primed=false;card.wait=null;card.slot.textContent="";fallback(card);}});
    return;
   }
   fallback(card);
