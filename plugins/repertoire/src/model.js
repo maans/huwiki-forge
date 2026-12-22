@@ -145,6 +145,37 @@ function setVideo(wiki,title,url){
  var id=youtubeId(url);if(String(url||'').trim()&&!id)throw Error('Indsæt et gyldigt link til én YouTube-video.');
  update(wiki,t,{'repertoire-youtube':id?'https://www.youtube.com/watch?v='+id:'','repertoire-youtube-match':id?'manual':'','repertoire-youtube-title':'','repertoire-youtube-note':'','repertoire-youtube-source':'','repertoire-youtube-start':''});
 }
+// A rehearsal video is a per-song presentation, not a replacement for audio or YouTube.
+function driveVideos(wiki,value){
+ var t=work(wiki,value),f=t&&t.fields||{},clips;try{clips=JSON.parse(f['repertoire-rehearsal-videos']||'[]');}catch(ignore){return [];}
+ if(!Array.isArray(clips))return [];
+ var seen=Object.create(null);
+ return clips.filter(function(clip){if(!clip||!(/^[A-Za-z0-9_-]{10,200}$/).test(String(clip.id||''))||seen[clip.id])return false;seen[clip.id]=true;return true;});
+}
+function driveVideoURL(clip,preview){
+ var key=/^[A-Za-z0-9_-]{1,200}$/.test(String(clip.resourceKey||''))?'?resourcekey='+clip.resourceKey:'';
+ return 'https://drive.google.com/file/d/'+clip.id+(preview?'/preview':'/view')+key;
+}
+function setDriveVideos(wiki,value,lines){
+ var t=work(wiki,value);if(!t)throw Error('Nummeret findes ikke.');
+ var previous=driveVideos(wiki,t),seen=Object.create(null),clips=[];
+ String(lines||'').split(/\r?\n/).forEach(function(line){
+  line=line.trim();if(!line)return;
+  var at=line.lastIndexOf('|'),label=at>=0?line.slice(0,at).trim():'',url=(at>=0?line.slice(at+1):line).trim(),ref=driveRecording(url);
+  if(!ref)throw Error('Indsæt et gyldigt Google Drev-fillink, ét pr. linje.');
+  if(seen[ref.id])throw Error('Samme videolink er allerede angivet.');
+  seen[ref.id]=true;
+  var old=previous.find(function(clip){return clip.id===ref.id;})||{};
+  clips.push(Object.assign({},old,{id:ref.id,resourceKey:ref.resourceKey,label:label||old.label||'Video på Drev'}));
+ });
+ update(wiki,t,{'repertoire-rehearsal-videos':JSON.stringify(clips)});
+}
+function rehearsalViews(wiki,t,f){
+ return driveVideos(wiki,t).map(function(clip){
+  var label=String(clip.label||'Video på Drev');
+  return {role:'rehearsal-video-'+clip.id,label:label,format:'recording',abc:false,pdf:'',sourceTitle:f.title||'',recording:{kind:'drive',mediaType:'video',id:clip.id,resourceKey:clip.resourceKey||'',src:driveVideoURL(clip,true),openUrl:driveVideoURL(clip,false),title:label,sourceTitle:f.title||'',note:[clip.date,clip.location].filter(Boolean).join(' · '),versions:[]}};
+ });
+}
 function availableViews(wiki,value){
  var t=work(wiki,value),f=t&&t.fields||{},out=[],defaultRole=configuredRole(wiki),generic=pdfReference(wiki,f["repertoire-pdf"]||(f.type==="application/pdf"?f._canonical_uri:""));
  // Several visual forms can share one canonical ABC and one song identity.
@@ -161,6 +192,7 @@ function availableViews(wiki,value){
   });
   var take=recording(wiki,t);if(take)out.push({role:"recording",label:"Optagelse",format:"recording",abc:false,pdf:"",sourceTitle:f.title||"",recording:take});
   var videoChoice=video(wiki,t);if(videoChoice.id)out.push({role:"youtube",label:"YouTube",format:"youtube",abc:false,pdf:"",sourceTitle:f.title||"",video:videoChoice});
+  out=out.concat(rehearsalViews(wiki,t,f));
   if(out.length)return out;
  }
  var guitar=pdfReference(wiki,f["repertoire-guitar-pdf"])||(defaultRole!=="score"&&defaultRole!==""?generic:""),score=pdfReference(wiki,f["repertoire-score-pdf"])||(defaultRole==="score"?generic:"");
@@ -186,13 +218,13 @@ function availableViews(wiki,value){
  if(generic&&!guitar&&!score)add("pdf",t,generic);
  var take=recording(wiki,t);if(take)out.push({role:"recording",label:"Optagelse",format:"recording",abc:false,pdf:"",sourceTitle:f.title||"",recording:take});
  var clip=video(wiki,t);if(clip.id)out.push({role:"youtube",label:"YouTube",format:"youtube",abc:false,pdf:"",sourceTitle:f.title||"",video:clip});
- return out;
+ return out.concat(rehearsalViews(wiki,t,f));
 }
 function notation(wiki,value){
  var t=work(wiki,value),f=t&&t.fields||{},views=availableViews(wiki,t),pdf=views.find(function(v){return !!v.pdf;}),take=views.find(function(v){return v.role==='recording';});
  return {abc:views.some(function(v){return v.abc;}),pdf:pdf&&pdf.pdf||"",recording:take&&take.recording||null,category:category(t),abcLabel:String(f["repertoire-abc-label"]||"ABC")};
 }
-function sourceFormat(role){return !role?'':/^(youtube|recording)$/.test(role)?role:/^(guitar|score|pdf)$/.test(role)?'pdf':'abc';}
+function sourceFormat(role){return !role?'':/^rehearsal-video-/.test(role)?'recording':/^(youtube|recording)$/.test(role)?role:/^(guitar|score|pdf)$/.test(role)?'pdf':'abc';}
 function readingPreferenceTitle(setlistTitle){return '$:/temp/huwiki/repertoire/presentation/'+encodeURIComponent(setlistTitle||'');}
 // Reading choices are native temporary state: they neither dirty the wiki nor
 // become shared defaults when a musician later saves actual musical changes.
@@ -467,7 +499,7 @@ function saveArrangement(wiki,itemTitle,setlistTitle,values,scope){
 exports.orchestras=orchestras;
 exports.orchestra=orchestra;
 exports.readingPreferences=readingPreferences;exports.readingPreferenceTitle=readingPreferenceTitle;exports.setReadingPresentation=setReadingPresentation;
-exports.recording=recording;exports.youtubeId=youtubeId;exports.video=video;exports.setVideo=setVideo;exports.presentation=presentation;exports.availableViews=availableViews;exports.setPresentation=setPresentation;exports.viewLabels=viewLabels;exports.songs=songs;exports.category=category;exports.notation=notation;exports.matches=matches;exports.setCategory=setCategory;
+exports.driveVideos=driveVideos;exports.driveVideoURL=driveVideoURL;exports.setDriveVideos=setDriveVideos;exports.recording=recording;exports.youtubeId=youtubeId;exports.video=video;exports.setVideo=setVideo;exports.presentation=presentation;exports.availableViews=availableViews;exports.setPresentation=setPresentation;exports.viewLabels=viewLabels;exports.songs=songs;exports.category=category;exports.notation=notation;exports.matches=matches;exports.setCategory=setCategory;
 exports.parseTitles=parseTitles;
 exports.addPiece=addPiece;
 exports.items=items;
