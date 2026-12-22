@@ -48,3 +48,20 @@ test('packaged plugin matches source modules and declared version',()=>{
  for(const name of ['model.js','book-widget.js','recording-player.js'])assert.equal(data.tiddlers['$:/plugins/huwiki/repertoire/'+name].text,read('src/'+name));
  assert.equal(p.version,JSON.parse(read('plugin-info.json')).version);
 });
+test('wrapped toolbar popups remain inside narrow visible panes',()=>{
+ const source=read('src/book-widget.js'),context={};
+ const start=source.indexOf('function popupPlacement('),end=source.indexOf('function bindBookPopup(',start);
+ vm.runInNewContext(source.slice(start,end),context);
+ const viewport={left:0,right:680,top:0,bottom:750},host={left:0,right:680,top:0,bottom:750};
+ for(const anchor of [{left:90,right:130,top:70,bottom:110},{left:630,right:668,top:60,bottom:98},{left:10,right:48,top:685,bottom:725}]){
+  const p=context.popupPlacement(anchor,host,viewport,370,'right',460);
+  assert(p.left+anchor.left>=6);assert(p.left+anchor.left+p.width<=674);
+  assert(p.maxHeight<=750);if(anchor.top===685)assert(p.up);
+ }
+ // Also clamp a squeezed/zoomed pane, including horizontal viewport offset.
+ const small={left:110,right:360,top:50,bottom:500};
+ const anchor={left:140,right:180,top:66,bottom:106};
+ const p=context.popupPlacement(anchor,host,small,388,'left',520);
+ assert(p.left+anchor.left>=116);assert(p.left+anchor.left+p.width<=354);
+ assert(p.maxHeight<=388);
+});

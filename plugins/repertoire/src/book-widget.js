@@ -96,6 +96,33 @@ function btn(doc,label,onClick,css){
  var b=el(doc,"button","huwrep-button "+(css||""),label);
  b.type="button";b.addEventListener("click",onClick);return b;
 }
+// Anchor a popup to its button but clamp both axes to the visible book and
+// visual viewport. The toolbar can wrap, so a right-aligned menu is not
+// necessarily near the right edge of the screen.
+function popupPlacement(anchor,host,viewport,preferred,align,contentHeight){
+ var gap=6,left=Math.max(viewport.left,host.left)+gap,right=Math.min(viewport.right,host.right)-gap;
+ var top=Math.max(viewport.top,host.top)+gap,bottom=Math.min(viewport.bottom,host.bottom)-gap;
+ var width=Math.max(1,Math.min(preferred,right-left));
+ var x=Math.max(left,Math.min(align==='right'?anchor.right-width:anchor.left,right-width));
+ var above=Math.max(0,anchor.top-top-gap),below=Math.max(0,bottom-anchor.bottom-gap);
+ var up=below<contentHeight&&above>below;
+ return {left:x-anchor.left,width:width,up:up,maxHeight:Math.max(1,up?above:below)};
+}
+function bindBookPopup(menu,panel,host,preferred,align){
+ function reposition(){
+  if(!menu.open||!menu.isConnected)return;
+  var w=host.ownerDocument.defaultView,v=w.visualViewport,r=menu.getBoundingClientRect(),h=host.getBoundingClientRect();
+  var viewport=v?{left:v.offsetLeft,top:v.offsetTop,right:v.offsetLeft+v.width,bottom:v.offsetTop+v.height}:{left:0,top:0,right:w.innerWidth,bottom:w.innerHeight};
+  var p=popupPlacement(r,h,viewport,preferred,align,panel.scrollHeight);
+  panel.style.boxSizing='border-box';panel.style.width=p.width+'px';panel.style.maxWidth=p.width+'px';
+  panel.style.left=p.left+'px';panel.style.right='auto';
+  panel.style.top=p.up?'auto':'calc(100% + 6px)';panel.style.bottom=p.up?'calc(100% + 6px)':'auto';
+  panel.style.maxHeight=p.maxHeight+'px';panel.style.overflowY='auto';panel.style.overscrollBehavior='contain';
+ }
+ menu.reposition=reposition;
+ menu.addEventListener('toggle',reposition);
+ return reposition;
+}
 function choice(doc,id,label){
  var o=el(doc,"option","",label);o.value=id;return o;
 }
@@ -519,6 +546,9 @@ Book.prototype.setFullscreen=function(active,requestNative){
   mark=Array.from(viewport.querySelectorAll('.huwabc-annotation-song-row,.huwabc-chord-overview-row')).find(function(n){return n.offsetHeight&&n.getBoundingClientRect().bottom>top+3;});
  }
  host.classList.toggle("huwrep-book-fullscreen",active);
+ var exitRow=host.querySelector('.huwrep-fullscreen-exit-row');
+ if(exitRow)exitRow.style.display=active?'flex':'none';
+
  if(mark){
   var delta=Math.min(0,mark.getBoundingClientRect().top-top),win=this._win;
   function restore(){
@@ -562,8 +592,8 @@ Book.prototype.placeSongSelector=function(){
  }
 };
 Book.prototype.updateMode=function(){
- if(this._songViewMenu&&this._songViewMenu.open&&this._songViewMenu.reposition)this._songViewMenu.reposition();
  if(!this.host||!this.host.isConnected||!this._win)return;
+ Array.from(this.host.querySelectorAll('details[open].huwrep-session-settings,details[open].huwrep-note-settings,details[open].huwrep-song-views-menu')).forEach(function(menu){if(menu.reposition)menu.reposition();});
  var width=this._win.innerWidth,height=this._win.innerHeight;
  var mode=Layout.mode(this.preference,width,height),selector;
  var pager=this.pager();
@@ -920,6 +950,11 @@ Book.prototype.draw=function(){
  var titleItems=externalSongs?externalSongs.items:repertoirePicker?Array.from(new Set(this.titleChoices(all).concat((wiki.filterTiddlers?wiki.filterTiddlers('[field:repertoire-kind[piece]] [tag[RepertoireMelodi]] [has[esb-filer]] [tag[Musik]has[abc-source]]'):[]).filter(function(id){var t=wiki.getTiddler(id);return id.indexOf('$:/')!==0&&t&&!t.fields['draft.of']&&!t.fields['repertoire-work-title'];})))).sort(function(a,b){return shortName(wiki,a).localeCompare(shortName(wiki,b),'da');}):all;
  var titleIndex=externalSongs?externalSongs.activeIndex:repertoirePicker?titleItems.indexOf(this.pieceTitle):index;
  var pickerLabel=repertoirePicker?'Vælg nummer i repertoiret':'Vælg nummer i sættet';
+ var exitRow=el(doc,'div','huwrep-fullscreen-exit-row');
+ exitRow.style.cssText='display:'+(host.classList.contains('huwrep-book-fullscreen')?'flex':'none')+';flex:0 0 auto;justify-content:flex-end;align-items:center;padding:4px 8px;box-sizing:border-box;min-height:44px;background:#edf5f0;z-index:151';
+ var exitButton=btn(doc,'✕ Luk fuldskærm',function(event){event.preventDefault();event.stopPropagation();self.setFullscreen(false);},'huwrep-fullscreen-exit');
+ exitButton.style.cssText='min-height:40px;padding:4px 12px;white-space:nowrap;touch-action:manipulation';
+ exitRow.appendChild(exitButton);host.appendChild(exitRow);
  var toolbar=this._toolbar=el(doc,"header","huwrep-book-header huwrep-compact-header");host.appendChild(toolbar);
  var home='MusikWiki – Start',current=this.getVariable?this.getVariable('currentTiddler'):this.activeItem;
  var history=wiki.getTiddlerData&&wiki.getTiddlerData('$:/HistoryList',[])||[];
@@ -937,14 +972,15 @@ Book.prototype.draw=function(){
  toolbar.appendChild(back);
  host.classList.remove("huwrep-show-reading-controls");
  var fullscreen=host.classList.contains("huwrep-book-fullscreen");
- var fullScreenButton=icon(doc,fullscreen?"Luk fuldskærm":"Fuldskærm","⛶",function(){
-  self.setFullscreen(!host.classList.contains("huwrep-book-fullscreen"),true);
+ var fullScreenButton=icon(doc,fullscreen?"Luk fuldskærm":"Fuldskærm",fullscreen?"✕":"⛶",function(){
+  var active=!host.classList.contains("huwrep-book-fullscreen");self.setFullscreen(active,active);
  },"huwrep-book-fullscreen-button");
  fullScreenButton.setAttribute("aria-pressed",String(fullscreen));
  toolbar.appendChild(fullScreenButton);
  var settings=el(doc,"details","huwrep-session-settings"),settingsSummary=el(doc,"summary","","⋯");
  settingsSummary.title="Visning og udskrift";settingsSummary.setAttribute("aria-label","Visning og udskrift");settings.appendChild(settingsSummary);
  var settingsBody=el(doc,"div","huwrep-session-settings-body");settings.appendChild(settingsBody);toolbar.appendChild(settings);
+ bindBookPopup(settings,settingsBody,host,370,'right');
  // One entry opens the active score immediately; publication scope belongs
  // inside the preview, never in an absolutely positioned submenu.
  function journalSheet(){
@@ -1232,18 +1268,7 @@ Book.prototype.draw=function(){
     syncViewOptions();
     // Build the choices before opening so a delayed toggle cannot replace a pressed button.
     viewToggle.addEventListener('click',function(){if(!viewMenu.open)syncViewOptions();});
-    function placeViews(){
-     if(!viewMenu.open||!viewMenu.isConnected)return;
-     var r=viewMenu.getBoundingClientRect(),h=host.getBoundingClientRect(),w=doc.defaultView;
-     var left=Math.max(0,h.left)+6,right=Math.min(w.innerWidth,h.right)-6;
-     var width=Math.max(1,Math.min(388,right-left));
-     viewPanel.style.width=width+'px';
-     viewPanel.style.left=(Math.max(left,Math.min(r.left,right-width))-r.left)+'px';
-     var above=r.top-12,below=w.innerHeight-r.bottom-12,up=below<viewPanel.scrollHeight+2&&above>below;
-     viewPanel.style.top=up?'auto':'100%';viewPanel.style.bottom=up?'calc(100% + 5px)':'auto';
-     viewPanel.style.maxHeight=Math.max(90,up?above:below)+'px';
-    }
-    viewMenu.reposition=placeViews;
+    var placeViews=bindBookPopup(viewMenu,viewPanel,host,388,'left');
     viewMenu.addEventListener('toggle',function(){
      if(viewMenu.open){settings.open=false;host.classList.remove('huwrep-show-reading-controls');placeViews();}
     });
@@ -1288,6 +1313,7 @@ Book.prototype.draw=function(){
  var noteMenu=el(doc,"details","huwrep-note-settings"),noteSummary=el(doc,"summary","","♯");
  noteSummary.title="Nodeindstillinger · toneart, capo og tabulatur";noteSummary.setAttribute("aria-label",noteSummary.title);noteMenu.appendChild(noteSummary);
  var noteBody=el(doc,"div","huwrep-note-settings-body");noteMenu.appendChild(noteBody);if(singlePart)toolbar.insertBefore(noteMenu,settings);
+ bindBookPopup(noteMenu,noteBody,host,340,'right');
  noteMenu.addEventListener("toggle",function(){if(noteMenu.open){settings.open=false;host.classList.remove("huwrep-show-reading-controls");}});
  settings.addEventListener("toggle",function(){if(settings.open)noteMenu.open=false;});
  noteMenu.addEventListener("keydown",function(event){if(event.key==="Escape"){noteMenu.open=false;noteSummary.focus();event.stopPropagation();}});
@@ -1406,6 +1432,7 @@ Book.prototype.draw=function(){
  var noteMenu=el(doc,"details","huwrep-note-settings"),noteSummary=el(doc,"summary","","♯");
  noteSummary.title="Nodeindstillinger · toneart, capo og tabulatur";noteSummary.setAttribute("aria-label",noteSummary.title);noteMenu.appendChild(noteSummary);
  var noteBody=el(doc,"div","huwrep-note-settings-body");noteMenu.appendChild(noteBody);if(singlePart)toolbar.insertBefore(noteMenu,settings);
+ bindBookPopup(noteMenu,noteBody,host,340,'right');
  noteMenu.addEventListener("toggle",function(){if(noteMenu.open){settings.open=false;host.classList.remove("huwrep-show-reading-controls");}});
  settings.addEventListener("toggle",function(){if(settings.open)noteMenu.open=false;});
  noteMenu.addEventListener("keydown",function(event){if(event.key==="Escape"){noteMenu.open=false;noteSummary.focus();event.stopPropagation();}});
@@ -1674,6 +1701,7 @@ Book.prototype.mountPlaylistMixer=function(slot){
  applyTransportRequests();
  return mixer;
 };
+exports.popupPlacement=popupPlacement;
 exports.singlePartNotation=singlePartNotation;
 exports["huwiki-repertoire-book"]=Book;
 })();
