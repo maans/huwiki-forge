@@ -582,3 +582,19 @@ body:has(.huwrep-note-settings[open]) .huwabc-mini-mixer{visibility:hidden}
  .huwrep-session > .huwrep-compact-header > .huwrep-book-heading-picker {display:block!important;min-width:120px!important;flex:1 1 120px!important}
 }
 .huwrep-book-list {overscroll-behavior:contain}
+
+/* Keep the wiki search in flow when the Vanilla sidebar moves above the story. */
+@media (max-width: 959px) {
+  .tc-sidebar-header .tc-block-dropdown.tc-search-drop-down {
+    position: static;
+    box-sizing: border-box;
+    width: min(100%, 28rem);
+    min-width: 0;
+    max-height: min(45vh, 24rem);
+    margin: 4px 0 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
