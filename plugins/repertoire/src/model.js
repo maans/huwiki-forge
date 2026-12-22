@@ -152,6 +152,8 @@ function driveVideos(wiki,value){
  var seen=Object.create(null);
  return clips.filter(function(clip){if(!clip||!(/^[A-Za-z0-9_-]{10,200}$/).test(String(clip.id||''))||seen[clip.id])return false;seen[clip.id]=true;return true;});
 }
+function validDriveId(id){return /^[A-Za-z0-9_-]{10,200}$/.test(String(id||''));}
+function videoAspect(aspect){return /^(?:[1-9]\d{0,2})\s*\/\s*(?:[1-9]\d{0,2})$/.test(String(aspect||''))?String(aspect):'16/9';}
 function driveVideoURL(clip,preview){
  var key=/^[A-Za-z0-9_-]{1,200}$/.test(String(clip.resourceKey||''))?'?resourcekey='+clip.resourceKey:'';
  return 'https://drive.google.com/file/d/'+clip.id+(preview?'/preview':'/view')+key;
@@ -161,19 +163,28 @@ function setDriveVideos(wiki,value,lines){
  var previous=driveVideos(wiki,t),seen=Object.create(null),clips=[];
  String(lines||'').split(/\r?\n/).forEach(function(line){
   line=line.trim();if(!line)return;
-  var at=line.lastIndexOf('|'),label=at>=0?line.slice(0,at).trim():'',url=(at>=0?line.slice(at+1):line).trim(),ref=driveRecording(url);
+  var parts=line.split('|').map(function(x){return x.trim();});
+  if(parts.length>5)throw Error('Brug navn | original | MP4 | format | sekunder.');
+  var label=parts.length>1?parts[0]:'',url=parts.length>1?parts[1]:parts[0],ref=driveRecording(url);
   if(!ref)throw Error('Indsæt et gyldigt Google Drev-fillink, ét pr. linje.');
   if(seen[ref.id])throw Error('Samme videolink er allerede angivet.');
   seen[ref.id]=true;
-  var old=previous.find(function(clip){return clip.id===ref.id;})||{};
-  clips.push(Object.assign({},old,{id:ref.id,resourceKey:ref.resourceKey,label:label||old.label||'Video på Drev'}));
+  var old=previous.find(function(clip){return clip.id===ref.id;})||{},next=Object.assign({},old,{id:ref.id,resourceKey:ref.resourceKey,label:label||old.label||'Video på Drev'});
+  if(parts.length>=3){
+   var optimized=parts[2]&&driveRecording(parts[2]);
+   if(parts[2]&&!optimized)throw Error('Indsæt et gyldigt link til den optimerede MP4-fil.');
+   if(optimized){next.mp4Id=optimized.id;next.mp4ResourceKey=optimized.resourceKey;}else{delete next.mp4Id;delete next.mp4ResourceKey;}
+  }
+  if(parts.length>=4){if(parts[3]&&!/^[1-9]\d{0,2}\s*\/\s*[1-9]\d{0,2}$/.test(parts[3]))throw Error('Format skal f.eks. være 9/16 eller 16/9.');if(parts[3])next.aspect=parts[3];else delete next.aspect;}
+  if(parts.length>=5){if(parts[4]&&(!isFinite(Number(parts[4]))||Number(parts[4])<=0))throw Error('Varighed skal angives i sekunder.');if(parts[4])next.durationSeconds=Number(parts[4]);else delete next.durationSeconds;}
+  clips.push(next);
  });
  update(wiki,t,{'repertoire-rehearsal-videos':JSON.stringify(clips)});
 }
 function rehearsalViews(wiki,t,f){
  return driveVideos(wiki,t).map(function(clip){
   var label=String(clip.label||'Video på Drev');
-  return {role:'rehearsal-video-'+clip.id,label:label,format:'recording',abc:false,pdf:'',sourceTitle:f.title||'',recording:{kind:'drive',mediaType:'video',id:clip.id,resourceKey:clip.resourceKey||'',src:driveVideoURL(clip,true),openUrl:driveVideoURL(clip,false),title:label,sourceTitle:f.title||'',note:[clip.date,clip.location].filter(Boolean).join(' · '),versions:[]}};
+  return {role:'rehearsal-video-'+clip.id,label:label,format:'recording',abc:false,pdf:'',sourceTitle:f.title||'',recording:{kind:'drive',mediaType:'video',mp4Id:validDriveId(clip.mp4Id)?clip.mp4Id:clip.id,mp4ResourceKey:validDriveId(clip.mp4Id)?clip.mp4ResourceKey||"":clip.resourceKey||"",aspect:videoAspect(clip.aspect),id:clip.id,resourceKey:clip.resourceKey||'',src:driveVideoURL(clip,true),openUrl:driveVideoURL(clip,false),title:label,sourceTitle:f.title||'',note:[clip.date,clip.location].filter(Boolean).join(' · '),versions:[]}};
  });
 }
 function availableViews(wiki,value){
@@ -499,7 +510,7 @@ function saveArrangement(wiki,itemTitle,setlistTitle,values,scope){
 exports.orchestras=orchestras;
 exports.orchestra=orchestra;
 exports.readingPreferences=readingPreferences;exports.readingPreferenceTitle=readingPreferenceTitle;exports.setReadingPresentation=setReadingPresentation;
-exports.driveVideos=driveVideos;exports.driveVideoURL=driveVideoURL;exports.setDriveVideos=setDriveVideos;exports.recording=recording;exports.youtubeId=youtubeId;exports.video=video;exports.setVideo=setVideo;exports.presentation=presentation;exports.availableViews=availableViews;exports.setPresentation=setPresentation;exports.viewLabels=viewLabels;exports.songs=songs;exports.category=category;exports.notation=notation;exports.matches=matches;exports.setCategory=setCategory;
+exports.videoAspect=videoAspect;exports.validDriveId=validDriveId;exports.driveVideos=driveVideos;exports.driveVideoURL=driveVideoURL;exports.setDriveVideos=setDriveVideos;exports.recording=recording;exports.youtubeId=youtubeId;exports.video=video;exports.setVideo=setVideo;exports.presentation=presentation;exports.availableViews=availableViews;exports.setPresentation=setPresentation;exports.viewLabels=viewLabels;exports.songs=songs;exports.category=category;exports.notation=notation;exports.matches=matches;exports.setCategory=setCategory;
 exports.parseTitles=parseTitles;
 exports.addPiece=addPiece;
 exports.items=items;

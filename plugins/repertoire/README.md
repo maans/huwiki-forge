@@ -147,10 +147,42 @@ I nummerets visningsindstillinger kan man tilføje flere videooptagelser via
 **Videoer på Google Drev**. Indsæt ét Drev-fillink pr. linje, evt. med et
 visningsnavn før `|`. Fjern en linje for at fjerne visningen. Videoerne
 vises under nummerets **Visning** i StoryView og nodebogen; de erstatter
-ikke YouTube, lydoptagelser eller ABC-noder. De åbnes i Drevets videoplayer
-med mulighed for fuldskærm og et direkte Drev-link. Drevets delingsregler
-gælder fortsat; pluginet downloader eller indlejrer ikke selve videofilen.
+ikke YouTube, lydoptagelser eller ABC-noder. De kan afspilles direkte i
+TiddlyDock eller via Drevets videoplayer som fallback. Drevets delingsregler
+gælder fortsat; private videofiler indlejres ikke i wikien.
 
 Datafeltet `repertoire-rehearsal-videos` er en JSON-liste med objekter
 `{id, label, resourceKey?}` og valgfrie metadata `date` og `location`.
 Visnings-id'et er stabilt og knyttet til fil-id'et.
+
+## Media galleries: Jukebox and video televisions (0.3.46)
+
+The Repertoire start page and sidebar include **Jukebox** and **Videos**.
+The jukebox finds existing recordings and alternate versions from the repertoire;
+the video gallery finds rehearsal videos. Both share the ABC playback coordinator,
+so starting a new recording stops the previous one. Optional synthesized click
+sounds default to off; animations respect reduced-motion preferences.
+
+The existing per-song video editor accepts
+`label | original Drive link | optimized MP4 link | aspect ratio | duration seconds`.
+The last three columns are optional; previous one- and two-column entries still
+work. With no optimized link, the original is used directly only if it is MP4
+and at most 64 MiB. The original remains linked as a fallback. For phone
+recordings use `9/16`, and for landscape `16/9`.
+The JSON field `repertoire-rehearsal-videos` accepts
+`mp4Id`, `mp4ResourceKey`, `aspect`, `durationSeconds`, and an optional JPEG
+`posterTiddler` in addition to the existing original file metadata.
+No score or recording is copied into the plugin and no conversion is automatic.
+
+Within TiddlyDock the video gallery checks file size/type, prepares videos in
+two background workers, reuses a session-only 128 MiB bounded LRU cache with
+a 64 MiB per-file limit, and offers only missing file IDs in Google Picker.
+The single-song video view uses the same cache. Private video bytes and tokens
+are not stored in persistent browser storage. The existing `drive.file` Picker
+configuration is reused with no additional OAuth scopes. Native playback starts
+on the user's click; a silent media primer helps when a fetch is still pending.
+Browser autoplay policies can still require the native play button. Without
+TiddlyDock, or for oversized/non-MP4 files, the existing Drive preview remains
+available. The jukebox uses TiddlyDock's existing audio prefetch/cache API with
+its existing audio size limit and Drive fallback; it offers only missing audio
+files. Neither gallery downloads recordings on wiki startup.

@@ -21,7 +21,35 @@ exports.mount=function(host,options){
  if(clip.note)wrapper.appendChild(el('p','huwrep-muted',clip.note));
  var status=el('p','huwrep-muted huwrep-recording-status'),openUrl='';
  status.setAttribute('role','status');status.hidden=true;
- if(clip.kind==='drive'&&/^[A-Za-z0-9_-]{10,200}$/.test(String(clip.id||''))){
+ var optimized=null;
+ if(clip.mediaType==='video'&&clip.mp4Id&&/^[A-Za-z0-9_-]{10,200}$/.test(String(clip.mp4Id))&&doc.defaultView&&doc.defaultView.google&&doc.defaultView.google.script){
+  var Media=require('$:/plugins/huwiki/repertoire/drive-media.js'),Playback=require('$:/plugins/huwiki/abc/playback.js'),win=doc.defaultView||{};
+  if(Media.available(win)){
+   var stage=el('div','huwrep-media-single-stage'),button=el('button','huwrep-button','▶ Afspil video'),grant=el('button','huwrep-button','Giv adgang til MP4'),fallback=el('button','huwrep-button','Åbn Drev-afspilleren');
+   button.type=grant.type=fallback.type='button';grant.hidden=true;wrapper.append(button,grant,fallback,stage);
+   var player=null,url=null,selection=0,request=null,disposed=false;
+   var owner={huwikiStop:stop};Playback.register(owner);
+   function stop(){selection++;if(player){if(player.pause)player.pause();player.removeAttribute('src');player=null;}if(url){win.URL.revokeObjectURL(url);url=null;}stage.textContent='';button.textContent='▶ Afspil video';}
+   function message(text){status.hidden=!text;status.textContent=text;}
+   function prepare(){if(request)return request;if(Media.has(win,clip.mp4Id)){message('Video klar');return Promise.resolve(Media.get(win,clip.mp4Id));}
+    message('Klargør video …');request=Media.fetchVideo(win,clip.mp4Id,clip.mp4ResourceKey).then(function(blob){if(!disposed){grant.hidden=true;message('Video klar');}return blob;},function(error){if(!disposed){grant.hidden=!error.grant;message(error.grant?'MP4-filen kræver adgang via Drev.':'Direkte video kunne ikke hentes. Brug Drev-afspilleren.');}throw error;}).finally(function(){request=null;});return request;
+   }
+   function play(){stop();Playback.start(owner);var run=selection;
+    player=el('video','huwrep-media-single-video');player.playsInline=true;player.setAttribute('playsinline','');player.preload='auto';if(clip.aspect)player.style.aspectRatio=clip.aspect;stage.appendChild(player);button.textContent='■ Stop video';
+    function start(blob){if(disposed||run!==selection||!player)return;var video=player;if(video.loop){video.pause();video.loop=false;video.style.opacity='';}video.controls=true;url=win.URL.createObjectURL(blob);video.src=url;video.addEventListener('play',function(){if(player===video)Playback.start(owner);});video.addEventListener('error',function(){if(player===video)message('Videoen kunne ikke afspilles. Brug Drev-afspilleren.');});var p=video.play();if(p&&p.catch)p.catch(function(){if(run===selection)message('Video klar · tryk på afspil');});}
+    var ready=Media.get(win,clip.mp4Id);if(ready){start(ready);return;}
+    player.loop=true;player.style.opacity='0';player.src=Media.primerSource;var p=player.play();if(p&&p.catch)p.catch(function(){});
+    prepare().then(start,function(){if(run===selection)stop();});
+   }
+   button.addEventListener('click',function(){if(player)stop();else play();});
+   grant.addEventListener('click',function(){grant.disabled=true;Media.pick(win,doc,[clip.mp4Id],'video/mp4','Vælg video').then(function(ids){if(ids.length&&!disposed)prepare().catch(function(){});}).catch(function(){message('Filvælgeren kunne ikke åbnes.');}).finally(function(){grant.disabled=false;});});
+   fallback.addEventListener('click',function(){stop();Playback.start(owner);var frame=el('iframe','huwrep-recording-frame');frame.src=clip.src;frame.title=title;frame.setAttribute('allowfullscreen','');frame.setAttribute('allow','autoplay; fullscreen');stage.appendChild(frame);});
+   prepare().catch(function(){});
+   optimized={destroy:function(){disposed=true;stop();Playback.unregister(owner);}};
+   openUrl=clip.openUrl||'https://drive.google.com/file/d/'+clip.id+'/view';
+  }
+ }
+ if(!optimized&&clip.kind==='drive'&&/^[A-Za-z0-9_-]{10,200}$/.test(String(clip.id||''))){
   var base='https://drive.google.com/file/d/'+clip.id,resourceKey=String(clip.resourceKey||''),query=/^[A-Za-z0-9_-]{1,200}$/.test(resourceKey)?'?resourcekey='+resourceKey:'';
   media=el('iframe','huwrep-recording-frame');
   media.src=base+'/preview'+query;media.title=title+' · Optagelse';
@@ -29,7 +57,7 @@ exports.mount=function(host,options){
   if(clip.mediaType==='video'){media.setAttribute('allowfullscreen','');media.style.height='auto';media.style.aspectRatio='16 / 9';media.style.minHeight='200px';}
   media.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
   openUrl=base+'/view'+query;
- }else if(clip.kind==='audio'){
+ }else if(!optimized&&clip.kind==='audio'){
   var src=audioSource(clip.src),local=audioSource(clip.localSrc),win=doc.defaultView||{};
   if(local&&!/^\.\//.test(local))local='';
   if(src||local){
@@ -46,7 +74,7 @@ exports.mount=function(host,options){
   }
  }
  if(media)wrapper.appendChild(media);
- else {status.textContent='Optagelsen kunne ikke åbnes.';status.hidden=false;}
+ else if(!optimized){status.textContent='Optagelsen kunne ikke åbnes.';status.hidden=false;}
  if(openUrl&&!/^data:/i.test(openUrl)){
   var link=el('a','huwrep-button huwrep-recording-link','Åbn optagelsen ↗');
   link.href=openUrl;link.target='_blank';link.rel='noopener noreferrer';wrapper.appendChild(link);
@@ -60,7 +88,7 @@ exports.mount=function(host,options){
  }
  wrapper.appendChild(status);host.appendChild(wrapper);
  return {element:wrapper,destroy:function(){
-  if(closed)return;closed=true;
+  if(closed)return;closed=true;if(optimized)optimized.destroy();
   if(media&&clip.kind==='drive')media.src='about:blank';
   if(media&&clip.kind==='audio'){
    if(failed)media.removeEventListener('error',failed);

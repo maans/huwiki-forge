@@ -1291,10 +1291,10 @@ Book.prototype.draw=function(){
  if(source){
   var driveEdit=el(doc,'details','huwrep-video-edit');
   driveEdit.appendChild(el(doc,'summary','','Videoer på Google Drev'));
-  var driveLabel=el(doc,'label','','Ét videolink pr. linje. Valgfrit navn før |');
+  var driveLabel=el(doc,'label','','Én video pr. linje: navn | original | optimeret MP4 | format | sekunder (sidste tre valgfri)');
   var driveInput=el(doc,'textarea','huwrep-input');driveInput.rows=4;
-  driveInput.placeholder='Øvevideo | https://drive.google.com/file/d/…/view';
-  driveInput.value=model.driveVideos(wiki,source).map(function(clip){return String(clip.label||'Video på Drev').replace(/[\r\n|]/g,' ')+' | '+model.driveVideoURL(clip,false);}).join('\n');
+  driveInput.placeholder='Øvevideo | originalt Drev-link | MP4-link';
+  driveInput.value=model.driveVideos(wiki,source).map(function(clip){return String(clip.label||'Video på Drev').replace(/[\r\n|]/g,' ')+' | '+model.driveVideoURL(clip,false)+(model.validDriveId(clip.mp4Id)?' | '+model.driveVideoURL({id:clip.mp4Id,resourceKey:clip.mp4ResourceKey},false):' | ')+' | '+(clip.aspect||'')+' | '+(clip.durationSeconds||'');}).join('\n');
   driveLabel.appendChild(driveInput);driveEdit.appendChild(driveLabel);
   var driveError=el(doc,'p','huwrep-error');driveError.setAttribute('role','alert');driveEdit.appendChild(driveError);
   driveEdit.appendChild(btn(doc,'Gem videovisninger',function(){try{model.setDriveVideos(wiki,source.fields.title,driveInput.value);self.draw();}catch(error){driveError.textContent=error.message;}}));
