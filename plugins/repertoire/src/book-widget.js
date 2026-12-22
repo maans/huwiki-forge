@@ -71,7 +71,7 @@ function songPrint(book,context,id){
 }
 function sheetReader(book){
  var host=book.host;
- if(!isSheet(book._songSession)||book._songSession.choices.some(function(v){return v.id===book._songSession.view&&v.kind==='pdf';}))return null;
+ if(!isSheet(book._songSession)||book._songSession.choices.some(function(v){return v.id===book._songSession.view&&(v.kind==='pdf'||v.kind==='grips');}))return null;
  return host.querySelector('.huwrep-book-song .huwabc-page-viewport');
 }
 function scrollPager(v){
@@ -395,6 +395,7 @@ Book.prototype.applySongPresentation=function(){
  var selected=songChoice(session.choices,notation);if(!selected)return false;
  session.view=selected.id;this._selectedNotation=notation;
  if(this._songPlayer&&!this._songPlayer.setSongView(selected.id))return false;
+ this.updateNavigation();
  this.updateSongAgreement(notation);
  var select=this.host.querySelector('.huwrep-book-source');
  if(select&&select.value!=='plain-text'){var set=this.wiki.getTiddler(this.setlistTitle),overrides={};try{overrides=JSON.parse(set&&set.fields['repertoire-overrides']||'{}');}catch(ignore){}
