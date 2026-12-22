@@ -49,7 +49,7 @@ function soundingAudio(tune,fields){
  decorated._huwabcSongPitchBase=base;tune.setUpAudio=decorated;
 }
 function choices(wiki,fields){
- fields=fields||{};var result=[],seen=Object.create(null),labels={lyrics:'Sangark · akkorder over teksten',chords:'Akkordskema · tekst over takterne',notation:'Noder (ABC)',bass:'Akkordark til bas',pdf:'PDF'};
+ fields=fields||{};var result=[],seen=Object.create(null),labels={lyrics:'Sangark · akkorder over teksten',chords:'Akkordskema · tekst over takterne',notation:'Noder (ABC)',bass:'Akkordark til bas',grips:'Akkordgreb',pdf:'PDF'};
  readList(fields['repertoire-song-views']).forEach(function(item){
   if(!item||typeof item!=='object'||!Object.prototype.hasOwnProperty.call(labels,item.kind))return;
   var id=value(item.id)||item.kind;if(seen[id]||id.length>120)return;seen[id]=true;
@@ -75,6 +75,18 @@ function choices(wiki,fields){
   var bassId='bass-chart';
   while(seen[bassId])bassId+='-abc';
   result.push({id:bassId,kind:'bass',label:labels.bass,source:''});
+ }
+ if(!fields['abc-ensemble-data']&&!result.some(function(view){return view.kind==='grips';})){
+  var chordSource=abcSource(fields),gripRef='';
+  var hasChord=function(source){return /"[A-H][#b♯♭]?(?:[^"\r\n]*)"/.test(source);};
+  if(!hasChord(chordSource)){
+   var alternate=result.find(function(v){return v.kind!=='pdf'&&v.abcSource&&hasChord(abcSource(Assets.fields(wiki,v.abcSource)));});
+   if(alternate){gripRef=alternate.abcSource;chordSource=abcSource(Assets.fields(wiki,gripRef));}
+  }
+  if(hasChord(chordSource)){
+   var gripId='grips';while(seen[gripId])gripId+='-abc';
+   result.push({id:gripId,kind:'grips',label:labels.grips,source:'',abcSource:gripRef});
+  }
  }
  var esbNr=value(fields['esb-nr']),dgiNr=value(fields['dgi-nr']),nr=esbNr||dgiNr,ids=value(fields['esb-filer']).split(/\s+/).filter(function(id){return /^[a-zA-Z0-9_-]+$/.test(id);});
  if(nr&&!seen['esb-image'])result.push({id:'esb-image',kind:'pdf',label:ids.length?'Billede':'Billede · opslag mangler',source:ids.length?'https://drive.google.com/file/d/'+ids[0]+'/preview':'',esbNr:nr,esbIds:ids,songBook:esbNr?'Efterskolesangbogen':'DGI-sangbogen'});

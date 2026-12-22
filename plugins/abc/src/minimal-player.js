@@ -26,6 +26,7 @@ var StartPosition=require('$:/plugins/huwiki/abc/start-position.js');
 var ChordKeys=require('$:/plugins/huwiki/abc/chord-keys.js');
 var FollowViewport=require('$:/plugins/huwiki/abc/follow-viewport.js');
 var ChordOverview=require('$:/plugins/huwiki/abc/chord-overview.js');
+var ChordGrips=require('$:/plugins/huwiki/abc/chord-grips.js');
 var RefreshPolicy=require('$:/plugins/huwiki/abc/refresh-policy.js');
 var FloatingMixer=require('$:/plugins/huwiki/abc/floating-mixer.js');
 var PerformanceTimeline=require('$:/plugins/huwiki/abc/performance-timeline.js');
@@ -84,7 +85,8 @@ exports.mount=function(host,options){
  // Visual choices within one arrangement keep its clock. A different
  // arrangement is a different performance and starts paused at its beginning.
  var songViewTitle='$:/state/huwabc/song-view/'+(options.mixerTitle||canonicalFields.title||'');
- var viewChoices=SongViews.choices(options.wiki,canonicalFields),unifiedViews=!!canonicalFields['repertoire-song-views']||viewChoices.some(function(v){return v.kind==='pdf'||v.kind==='bass';});
+ var viewChoices=SongViews.choices(options.wiki,canonicalFields),unifiedViews=!!canonicalFields['repertoire-song-views']||viewChoices.some(function(v){return v.kind==='pdf'||v.kind==='bass'||v.kind==='grips';});
+ var gripState=session.grips||(session.grips={});
  var localSongView=null,lastTextView='',overviewKind='',pdfView=null,pdfChoice='',pdfStates=Object.create(null),viewToolbar=null,viewSelect=null,pdfHost=null,keyStatus=null;
  var arrangement=null,arrangementMixes=Object.create(null),arrangementWarps=Object.create(null),pendingArrangementWarp=null,arrangementNotice='';
  function selectedSongView(){
@@ -108,7 +110,7 @@ exports.mount=function(host,options){
  }
  function hasOverview(){
   if(!unifiedViews)return !!(options.followChordsOnly&&fields['abc-chords-overview']==='yes');
-  return viewChoices.some(function(choice){return (choice.kind==='lyrics'||choice.kind==='chords'||choice.kind==='bass')&&(choice.abcSource||canonicalFields.title||'')===arrangement.sourceTitle;});
+  return viewChoices.some(function(choice){return (choice.kind==='lyrics'||choice.kind==='chords'||choice.kind==='bass'||choice.kind==='grips')&&(choice.abcSource||canonicalFields.title||'')===arrangement.sourceTitle;});
  }
  function pdfSelected(){return unifiedViews&&selectedView().kind==='pdf';}
  function songViewChanged(changes){
@@ -446,7 +448,7 @@ exports.mount=function(host,options){
    if(!targetNote){refreshTransport(false);return;}
    event=Object.assign({},event,{elements:[[targetNote]]});
   }else if(pager&&activeKind==='notation')pager.onEvent(event);
-  if(chordOverview&&(activeKind==='lyrics'||activeKind==='chords'||activeKind==='bass')){
+  if(chordOverview&&(activeKind==='lyrics'||activeKind==='chords'||activeKind==='bass'||activeKind==='grips')){
    var target=chordOverview.follow(event);
    if(textFollower)textFollower.follow(target,event);
    refreshTransport(false);return;
@@ -597,6 +599,14 @@ exports.mount=function(host,options){
   if(textFollower){followEnabled=textFollower.isEnabled();textFollower.destroy();textFollower=null;}
   if(chordOverview){chordOverview.destroy();chordOverview=null;}
   var kind=selectedView().kind;
+  if(kind==='grips'){
+   overviewKind='grips';
+   var iv=instrumentView.current(),storedCapo=Number(fields['repertoire-capo'])||0;
+   chordOverview=ChordGrips.mount(paper,{ABC:ABC,source:displayed,soundingShift:SongViews.playbackShift(fields),capo:iv.capo===null?storedCapo:iv.capo||storedCapo,state:gripState,language:I18n.language(options.wiki),title:options.mixerTitle||fields.title});
+   if(options.audio!==false)textFollower=TransportFollow.mount(chordOverview.root,{enabled:followEnabled,onChange:function(value){followEnabled=value;refreshTransport(false);}});
+   if(textFollower&&controller&&controller.isStarted)textFollower.setPlaying(true);
+   return;
+  }
   overviewKind=kind==='lyrics'||kind==='chords'||kind==='bass'?kind:lastTextView||(viewChoices.find(function(v){return v.kind==='lyrics'||v.kind==='chords';})||{}).kind||'chords';
    // The T/Y editor saves corrected words in a sidecar to avoid resetting
    // audio. Reopening the tiddler must use those saved marks, not the older
@@ -707,6 +717,7 @@ exports.mount=function(host,options){
    return true;
   }
   var kind=selectedView().kind,displayed=Display.presentation(source),key=chartKey(displayed);
+  if(kind==='grips')return !!(chordOverview&&chordOverview.openPrint&&chordOverview.openPrint());
   var opened=chordOverview&&require('$:/plugins/huwiki/abc/sheet-print.js').open(doc,{
    kind:kind,model:chordOverview.model,title:options.mixerTitle||canonicalFields.title||fields.title,
    key:key,language:I18n.language(options.wiki),context:context
@@ -744,7 +755,7 @@ exports.mount=function(host,options){
   }
   if(viewSelect)viewSelect.value=choice.id;
   if(keyStatus){keyStatus.textContent=(fields['abc-condense-verses']==='yes'&&visual&&choice.kind==='notation'&&instrumentView.notationStatus(options.wiki,visual._huwabcConcertKey,visual.getKeySignature()))||SongViews.keyStatus(source,fields,choice);keyStatus.hidden=!keyStatus.textContent;}
-  if(api&&condensed){api.pager=condensed;api.openPrintPreview=condensed.openPrintPreview;}else if(api){api.pager=asPdf?pdfView:pager;if(asPdf&&pdfView)api.openPrintPreview=pdfView.openPrintPreview;else if(choice.kind==='bass'||choice.kind==='lyrics'||choice.kind==='chords')api.openPrintPreview=printActiveChart;
+  if(api&&condensed){api.pager=condensed;api.openPrintPreview=condensed.openPrintPreview;}else if(api){api.pager=asPdf?pdfView:pager;if(asPdf&&pdfView)api.openPrintPreview=pdfView.openPrintPreview;else if(choice.kind==='bass'||choice.kind==='lyrics'||choice.kind==='chords'||choice.kind==='grips')api.openPrintPreview=printActiveChart;
    else if(fields['abc-active-verse']==='yes'&&choice.kind==='notation')api.openPrintPreview=printAllVerses;else delete api.openPrintPreview;}
   if(textFollower)textFollower.setPlaying(!asPdf&&!!(controller&&controller.isStarted));
   if(!asPdf&&lastSoundEvent&&controller&&controller.isStarted)follow(lastSoundEvent);else if(condensed&&lastSoundEvent)condensed.locate(lastSoundEvent);

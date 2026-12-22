@@ -178,8 +178,10 @@ function availableViews(wiki,value){
   out=out.filter(function(v){return v.role!=="abc";});
   add("abc",scoreAbc,"",true);
  }else if(f["abc-ensemble-data"]&&abcAvailable(t)&&!out.some(function(v){return v.role==="abc";}))add("abc",t);
- var bass=SongViews.choices(wiki,f).find(function(view){return view.kind==='bass';});
- if(bass)out.push({role:bass.id,label:bass.label,format:'abc',abc:true,pdf:'',sourceTitle:f.title||'',abcSourceTitle:f.title||'',songView:bass.id,songKind:'bass',playable:true});
+ SongViews.choices(wiki,f).filter(function(view){return view.kind==='bass'||view.kind==='grips';}).forEach(function(view){
+  var arrangement=SongViews.resolve(wiki,f,view);
+  out.push({role:view.id,label:view.label,format:'abc',abc:true,pdf:'',sourceTitle:arrangement.sourceTitle,abcSourceTitle:arrangement.sourceTitle,workTitle:f.title||'',songView:view.id,songKind:view.kind,playable:!arrangement.error,songSourceError:arrangement.error});
+ });
  if(score)add("score",t,score);
  if(generic&&!guitar&&!score)add("pdf",t,generic);
  var take=recording(wiki,t);if(take)out.push({role:"recording",label:"Optagelse",format:"recording",abc:false,pdf:"",sourceTitle:f.title||"",recording:take});

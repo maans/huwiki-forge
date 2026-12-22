@@ -1263,7 +1263,7 @@ Book.prototype.draw=function(){
  // Legacy single-part ABC+PDF songs use this path too, retaining their labels.
  var songChoices=source?SongViews.choices(wiki,f):[],canonicalAbc=f&&String(f['abc-source']||'').trim();
  var hasSongViews=(canonicalAbc||songChoices.some(function(v){return v.abcSource&&!SongViews.resolve(wiki,f,v).error;}))&&songChoices.length>1&&(f['repertoire-song-views']||
-  notation.songKind==='bass'||!f['abc-ensemble-data']&&singlePartNotation({abc:true},f)&&songChoices.some(function(view){return view.kind==='pdf';}));
+  notation.songKind==='bass'||notation.songKind==='grips'||!f['abc-ensemble-data']&&singlePartNotation({abc:true},f)&&songChoices.some(function(view){return view.kind==='pdf';}));
  if(hasSongViews&&notation.role!=='recording'&&notation.role!=='youtube'&&!notation.missing&&(!notation.abc||notation.sourceTitle===f.title||notation.songView)){
   var selectedSongView=songChoice(songChoices,notation);
   if(selectedSongView){
