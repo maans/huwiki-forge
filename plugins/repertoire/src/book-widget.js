@@ -112,6 +112,7 @@ var printerIcon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" str
 
 function notationSignature(views){return JSON.stringify(views.map(function(v){return [v.role,v.label,v.sourceTitle,v.pdf,v.video||null,v.recording||null];}));}
 function materialLabel(wiki,view,views){
+ if(view.recording&&view.recording.mediaType==='video')return view.label;
  function group(v){
   if(v.role==='recording')return 'Optagelse';
   if(v.role==='youtube')return 'YouTube';
@@ -353,7 +354,7 @@ Book.prototype.changeItemView=function(role){
  this.draw();
 };
 function songChoice(choices,notation){
- if(!notation||notation.role==="youtube"||notation.role==="recording")return null;
+ if(!notation||notation.format==="youtube"||notation.format==="recording")return null;
  var exact=choices.find(function(choice){return choice.id===notation.songView||choice.id===notation.role;});
  if(exact)return exact;
  if(notation.format==="pdf")return choices.find(function(choice){return choice.kind==="pdf";})||null;
@@ -1017,7 +1018,7 @@ Book.prototype.draw=function(){
  selector.addEventListener("change",function(){self.selectSetlist(this.value);});
  if(!this.pieceTitle)settingsBody.appendChild(selector);
  var folderView=el(doc,"select","huwrep-input huwrep-book-folder-view");folderView.setAttribute("aria-label","Visning for hele nodemappen");
- var folderRoles=new Map();all.forEach(function(id){model.availableViews(wiki,id).forEach(function(v){if(!folderRoles.has(v.role))folderRoles.set(v.role,v.label);});});
+ var folderRoles=new Map();all.forEach(function(id){model.availableViews(wiki,id).forEach(function(v){if(!/^rehearsal-video-/.test(v.role)&&!folderRoles.has(v.role))folderRoles.set(v.role,v.label);});});
  var currentRole=this._youtubeView?"youtube":reading.role||set&&set.fields["repertoire-source-role"]||wiki.getTiddlerText("$:/config/maans/repertoire/default-source-role","");
  if(!currentRole){var automatic=choice(doc,"","Foretrukken visning · efter nummerets noder");automatic.disabled=true;folderView.appendChild(automatic);}
  ["lyrics","chords","notation","leadsheet","guitar","chord-stabs","score","abc","pdf","recording","youtube"].concat(Array.from(folderRoles.keys())).filter(function(role,i,allRoles){return allRoles.indexOf(role)===i;}).forEach(function(role){if(folderRoles.has(role))folderView.appendChild(choice(doc,role,"Foretrukken visning · "+folderRoles.get(role)));});
@@ -1152,14 +1153,14 @@ Book.prototype.draw=function(){
  if(notation.label&&!notation.missing)settingsBody.appendChild(el(doc,"span","huwrep-book-source-caption","Visning: "+notation.label));
 
  this.renderPracticeNotes();
- if(notation.role==='recording'){
+ if(notation.format==='recording'){
   if(!row.childNodes.length){row.appendChild(el(doc,'h3','huwrep-agreement-heading','Det har vi aftalt'));row.appendChild(el(doc,'span','huwrep-muted','Ingen aftaler endnu.'));}
   host.insertBefore(row,host.querySelector('.huwrep-practice-notes'));
  }
  var hasNotation=!!(notation.abc||notation.pdf);
  printButton.hidden=!hasNotation;mode.hidden=!hasNotation;this._displayMode.hidden=!hasNotation;
  var savePdf=settingsBody.querySelector('.huwrep-save-pdf');if(savePdf)savePdf.hidden=!hasNotation;
- host.classList.toggle('huwrep-recording-active',notation.role==='recording');
+ host.classList.toggle('huwrep-recording-active',notation.format==='recording');
  host.classList.toggle('huwrep-video-active',notation.role==='youtube');
  var overrides={};try{overrides=JSON.parse(set&&set.fields["repertoire-overrides"]||"{}");}catch(ignore){}
  var itemRole=this.pieceTitle?notation.role:this._youtubeView?"youtube":Object.prototype.hasOwnProperty.call(reading.items,this.activeItem)?reading.items[this.activeItem]:overrides[this.activeItem]&&overrides[this.activeItem].sourceRole||"";
@@ -1259,12 +1260,26 @@ Book.prototype.draw=function(){
     var oldCaption=settingsBody.querySelector('.huwrep-book-source-caption');if(oldCaption)oldCaption.remove();
    }
 
+ // Drive video editor belongs to the per-song settings and is also available
+ // when the score is using the fast song-view controller below.
+ if(source){
+  var driveEdit=el(doc,'details','huwrep-video-edit');
+  driveEdit.appendChild(el(doc,'summary','','Videoer på Google Drev'));
+  var driveLabel=el(doc,'label','','Ét videolink pr. linje. Valgfrit navn før |');
+  var driveInput=el(doc,'textarea','huwrep-input');driveInput.rows=4;
+  driveInput.placeholder='Øvevideo | https://drive.google.com/file/d/…/view';
+  driveInput.value=model.driveVideos(wiki,source).map(function(clip){return String(clip.label||'Video på Drev').replace(/[\r\n|]/g,' ')+' | '+model.driveVideoURL(clip,false);}).join('\n');
+  driveLabel.appendChild(driveInput);driveEdit.appendChild(driveLabel);
+  var driveError=el(doc,'p','huwrep-error');driveError.setAttribute('role','alert');driveEdit.appendChild(driveError);
+  driveEdit.appendChild(btn(doc,'Gem videovisninger',function(){try{model.setDriveVideos(wiki,source.fields.title,driveInput.value);self.draw();}catch(error){driveError.textContent=error.message;}}));
+  settingsBody.appendChild(driveEdit);
+ }
  // One canonical ABC stays mounted while its lyric/chart/PDF view changes.
  // Legacy single-part ABC+PDF songs use this path too, retaining their labels.
  var songChoices=source?SongViews.choices(wiki,f):[],canonicalAbc=f&&String(f['abc-source']||'').trim();
  var hasSongViews=(canonicalAbc||songChoices.some(function(v){return v.abcSource&&!SongViews.resolve(wiki,f,v).error;}))&&songChoices.length>1&&(f['repertoire-song-views']||
   notation.songKind==='bass'||notation.songKind==='grips'||!f['abc-ensemble-data']&&singlePartNotation({abc:true},f)&&songChoices.some(function(view){return view.kind==='pdf';}));
- if(hasSongViews&&notation.role!=='recording'&&notation.role!=='youtube'&&!notation.missing&&(!notation.abc||notation.sourceTitle===f.title||notation.songView)){
+ if(hasSongViews&&notation.format!=='recording'&&notation.format!=='youtube'&&!notation.missing&&(!notation.abc||notation.sourceTitle===f.title||notation.songView)){
   var selectedSongView=songChoice(songChoices,notation);
   if(selectedSongView){
    this._selectedNotation=notation;this._performance=null;
@@ -1372,12 +1387,12 @@ Book.prototype.draw=function(){
   this.updateMode();
   return;
  }
- var audioView=notation.role==="youtube"||notation.role==="recording"?null:notation.abc?notation:variants.find(function(v){return notation.role==="guitar"&&v.role==="chord-stabs"||notation.role==="score"&&v.role==="abc";})||variants.find(function(v){return v.role==="leadsheet";})||variants.find(function(v){return v.abc;});
+ var audioView=notation.format==="youtube"||notation.format==="recording"?null:notation.abc?notation:variants.find(function(v){return notation.role==="guitar"&&v.role==="chord-stabs"||notation.role==="score"&&v.role==="abc";})||variants.find(function(v){return v.role==="leadsheet";})||variants.find(function(v){return v.abc;});
  this._selectedNotation=notation;
 
  this._performance=Performance.create(this,notation,audioView);host.insertBefore(this._performance.element,stage);
  // Playback opens the mixer; no separate toolbar button is needed.
- if(!audioView&&notation.role!=="recording"&&model.video(wiki,source).id){
+ if(!audioView&&notation.format!=="recording"&&model.video(wiki,source).id){
   var videoPlay=icon(doc,"Afspil · YouTube","▶",function(){
    if(self._video){self._video.toggle();return;}
    self.openMiniMixer(videoPlay);if(self._videoMixer){self._videoMixer.selectTab("youtube");self._videoMixer.togglePlayback();}

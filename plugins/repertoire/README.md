@@ -139,3 +139,18 @@ gruppeselectoren er ikke implementeret her.
 ## Senere: sektioner og instrumentvisninger
 
 Samme daterede nodemappe skal kunne udvides med valg af saxofoner, trompeter, basuner og rytmegruppe. Den enkelte stemmes C-, B♭- eller E♭-visning og nøgle skal vælges uden at ændre den klingende toneart. Dette er planlagt; det nuværende valg af nodekilde er adskilt fra et senere valg af stemme eller sektion.
+
+
+## Videoer på Google Drev
+
+I nummerets visningsindstillinger kan man tilføje flere videooptagelser via
+**Videoer på Google Drev**. Indsæt ét Drev-fillink pr. linje, evt. med et
+visningsnavn før `|`. Fjern en linje for at fjerne visningen. Videoerne
+vises under nummerets **Visning** i StoryView og nodebogen; de erstatter
+ikke YouTube, lydoptagelser eller ABC-noder. De åbnes i Drevets videoplayer
+med mulighed for fuldskærm og et direkte Drev-link. Drevets delingsregler
+gælder fortsat; pluginet downloader eller indlejrer ikke selve videofilen.
+
+Datafeltet `repertoire-rehearsal-videos` er en JSON-liste med objekter
+`{id, label, resourceKey?}` og valgfrie metadata `date` og `location`.
+Visnings-id'et er stabilt og knyttet til fil-id'et.

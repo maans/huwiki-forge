@@ -16,8 +16,9 @@ exports.mount=function(host,options){
  function el(tag,cls,text){var n=doc.createElement(tag);n.className=cls||'';if(text)n.textContent=text;return n;}
  var wrapper=el('section','huwrep-recording'),title=String(options.title||clip.title||'Optagelse');
  wrapper.setAttribute('aria-label','Optagelse · '+title);
- wrapper.appendChild(el('h2','huwrep-recording-heading','Lyt til optagelsen'));
+ wrapper.appendChild(el('h2','huwrep-recording-heading',clip.mediaType==='video'?'Se øvevideoen':'Lyt til optagelsen'));
  if(clip.title&&clip.title!==title)wrapper.appendChild(el('p','huwrep-recording-title',clip.title));
+ if(clip.note)wrapper.appendChild(el('p','huwrep-muted',clip.note));
  var status=el('p','huwrep-muted huwrep-recording-status'),openUrl='';
  status.setAttribute('role','status');status.hidden=true;
  if(clip.kind==='drive'&&/^[A-Za-z0-9_-]{10,200}$/.test(String(clip.id||''))){
@@ -25,6 +26,7 @@ exports.mount=function(host,options){
   media=el('iframe','huwrep-recording-frame');
   media.src=base+'/preview'+query;media.title=title+' · Optagelse';
   media.setAttribute('loading','eager');media.setAttribute('allow','autoplay; encrypted-media; fullscreen');
+  if(clip.mediaType==='video'){media.setAttribute('allowfullscreen','');media.style.height='auto';media.style.aspectRatio='16 / 9';media.style.minHeight='200px';}
   media.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
   openUrl=base+'/view'+query;
  }else if(clip.kind==='audio'){
