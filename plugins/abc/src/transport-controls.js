@@ -24,7 +24,7 @@ exports.mount=function(host,options){
  var details=node('div','huwabc-transport-details');root.appendChild(details);
  var restart=button('huwabc-transport-start','↤',word('Til sangens start','Go to song start'));
  var follow=button('huwabc-transport-follow',word('Find aktiv takt','Find current bar'));
- var beats=node('span','huwabc-transport-beats'),beatCursor=node('span','huwabc-transport-beat-cursor');
+ var beats=node(options.onAudioMode?'span':'div','huwabc-transport-beats'),beatCursor=node('span','huwabc-transport-beat-cursor');
  var beatButton=options.onAudioMode?button('huwabc-transport-beat-button',''):null;
  var modeLabel=beatButton?node('span','huwabc-transport-beat-mode'):null;
  beats.setAttribute('role','img');beats.setAttribute('aria-label',word('Taktens slag','Beats in the bar'));beats.hidden=true;
