@@ -1,0 +1,5 @@
+title: $:/plugins/huwiki/repertoire/ProjectorLyricsReadFilter
+tags: $:/tags/ViewTemplateBodyFilter
+list-before: $:/config/ViewTemplateBodyFilters/default
+
+[tag[Projektortekst]type[application/json]then[$:/plugins/huwiki/repertoire/ProjectorLyricsRead]]

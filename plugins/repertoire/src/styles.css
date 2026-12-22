@@ -775,3 +775,15 @@ body:has(.huwrep-note-settings[open]) .huwabc-mini-mixer{visibility:hidden}
 .picker-dialog-bg{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:2147483645!important}
 .picker-dialog{position:fixed!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;box-sizing:border-box!important;z-index:2147483646!important}
 .picker-dialog iframe{display:block;max-width:100%!important;max-height:calc(100dvh - 24px)!important}
+
+/* Human-readable projector lyrics and line-based editing in native drafts. */
+.huwabc-projector-lyrics-reader section { margin: 0 0 1.4em; }
+.huwabc-projector-lyrics-reader p { white-space: pre-wrap; line-height: 1.6; margin: .4em 0; }
+.huwabc-projector-lyrics-reader h3, .huwabc-projector-lyrics-editor h3 { margin: .6em 0; }
+.huwabc-lyrics-voice-grid { display: grid; grid-template-columns: repeat(var(--huwabc-choir-columns, 2), minmax(0,1fr)); gap: .75rem; }
+.huwabc-projector-lyrics-fields fieldset { min-width: 0; margin: .8rem 0; padding: .8rem; border: 1px solid #aebfb7; border-radius: .5rem; }
+.huwabc-projector-lyrics-fields legend { font-weight: 700; padding: 0 .4rem; }
+.huwabc-projector-lyrics-fields label { display: block; margin: .5rem 0; }
+.huwabc-projector-lyrics-fields label span { display: block; font-size: .85em; }
+.huwabc-projector-lyrics-fields textarea { display: block; box-sizing: border-box; width: 100%; min-width: 0; font: inherit; padding: .5rem; resize: vertical; }
+@media (max-width: 600px) { .huwabc-lyrics-voice-grid { grid-template-columns: 1fr; } }
