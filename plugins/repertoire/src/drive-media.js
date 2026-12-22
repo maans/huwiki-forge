@@ -56,7 +56,7 @@ exports.pick=function(win,doc,ids,mime,title){
  return Promise.all([loadPicker(win,doc),exports.config(win)]).then(function(r){return new Promise(function(resolve){
   var c=r[1],api=win.google.picker,view=new api.DocsView(api.ViewId.DOCS);
   view.setMimeTypes(mime).setMode(api.DocsViewMode.LIST).setFileIds(ids.join(","));
-  new api.PickerBuilder().setTitle(title).addView(view).enableFeature(api.Feature.MULTISELECT_ENABLED).setAppId(c.projectNumber).setDeveloperKey(c.apiKey).setOAuthToken(c.oauthToken).setOrigin((win.google.script.host&&win.google.script.host.origin)||win.location.origin).setCallback(function(result){
+  new api.PickerBuilder().setSize(Math.max(240,Math.min(900,(win.innerWidth||900)-24)),Math.max(240,Math.min(650,(win.innerHeight||650)-24))).setTitle(title).addView(view).enableFeature(api.Feature.MULTISELECT_ENABLED).setAppId(c.projectNumber).setDeveloperKey(c.apiKey).setOAuthToken(c.oauthToken).setOrigin((win.google.script.host&&win.google.script.host.origin)||win.location.origin).setCallback(function(result){
    if(result.action===api.Action.CANCEL)resolve([]);
    if(result.action===api.Action.PICKED)resolve((result[api.Response.DOCUMENTS]||[]).map(function(f){return f[api.Document.ID];}).filter(function(id){return ids.indexOf(id)>=0;}));
   }).build().setVisible(true);

@@ -769,3 +769,9 @@ body:has(.huwrep-note-settings[open]) .huwabc-mini-mixer{visibility:hidden}
 .huwrep-media-audio-list .huwrep-media-home-search label{display:flex;flex-direction:column;gap:5px;font-size:.8rem;color:var(--huwrep-media-muted);font-weight:600;min-width:0}
 .huwrep-media-audio-list .huwrep-media-home-search input,.huwrep-media-audio-list .huwrep-media-home-search select{width:100%;min-width:0;min-height:44px;background:white;border:1px solid #aaa396;color:var(--huwrep-media-ink);border-radius:5px;font:inherit;font-size:1rem;padding:8px 10px}
 .huwrep-media-audio-list .huwrep-media-home-reset{border:1px solid #b6ad9e;color:var(--huwrep-media-ink);border-radius:5px;background:#fff;padding:6px 12px}
+
+/* Google Picker is a modal in the wiki document, not a story tiddler.
+   Anchor it to the viewport so opening or focusing it cannot move it offscreen. */
+.picker-dialog-bg{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:2147483645!important}
+.picker-dialog{position:fixed!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;box-sizing:border-box!important;z-index:2147483646!important}
+.picker-dialog iframe{display:block;max-width:100%!important;max-height:calc(100dvh - 24px)!important}

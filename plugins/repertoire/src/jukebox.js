@@ -99,7 +99,7 @@ Gallery.prototype.render=function(parent,next){
    if(released){pickerOpen=false;return;}
    var config=results[1],api=win.google.picker,view=new api.DocsView(api.ViewId.DOCS);
    view.setMimeTypes("audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/wav,audio/x-wav,audio/aac,audio/ogg,audio/flac,audio/aiff,audio/x-aiff").setMode(api.DocsViewMode.LIST).setFileIds(ids.join(","));
-   var builder=new api.PickerBuilder().setSize(Math.max(300,Math.min(900,(win.innerWidth||900)-32)),Math.max(360,Math.min(650,(win.innerHeight||650)-32)))
+   var builder=new api.PickerBuilder().setSize(Math.max(240,Math.min(900,(win.innerWidth||900)-24)),Math.max(240,Math.min(650,(win.innerHeight||650)-24)))
     .setTitle("Vælg manglende jukebox-optagelser").addView(view).enableFeature(api.Feature.MULTISELECT_ENABLED)
     .setAppId(config.projectNumber).setDeveloperKey(config.apiKey).setOAuthToken(config.oauthToken)
     .setOrigin((win.google.script.host&&win.google.script.host.origin)||win.location.origin)
