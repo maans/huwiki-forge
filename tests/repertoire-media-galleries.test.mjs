@@ -58,3 +58,10 @@ test('new media pages and modules are part of the generated plugin and omit priv
  assert.match(d['Repertoire – Videoer'].text,/<\$huwiki-repertoire-video-gallery\/>/);
  for(const n of ['video-gallery.js','jukebox.js','retro-sound.js'])assert.doesNotMatch(read('src/'+n),/George Work|Olav Von Guitar|Tranum|\$:\/gw\//);
 });
+
+test('modal stays centered within the visible viewport rather than the wiki scroll position',()=>{
+ const css=read('src/styles.css');
+ assert.match(css,/\.picker-dialog\{position:fixed!important;top:50%!important;left:50%!important/);
+ assert.match(css,/max-height:calc\(100dvh - 24px\)!important/);
+ assert.match(read('src/drive-media.js'),/PickerBuilder\(\)\.setSize/);
+});
