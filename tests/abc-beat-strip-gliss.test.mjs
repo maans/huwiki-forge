@@ -19,6 +19,28 @@ test('a passive beat strip follows ABC or synchronized recording, not an unsynch
  t.destroy();
 });
 
+test('the ABC beat button cycles audio modes while leaving the position and recording alone',()=>{
+ const T=load('transport-controls.js'),doc=svgDocument(),host=doc.createElement('div');doc.body.appendChild(host);
+ const beat={available:true,cells:[{beat:1,subdivision:1,first:true}],groups:[1],active:0,progress:.25};
+ const state={available:true,audioMode:'sound',beat,duration:1000,position:250};
+ const switched=[],seeked=[];
+ const t=T.mount(host,{getState:()=>state,onAudioMode:mode=>{switched.push(mode);state.audioMode=mode;},onSeek:ms=>seeked.push(ms)});
+ const button=host.querySelector('.huwabc-transport-beat-button');
+ assert.equal(button.tagName,'BUTTON');assert.equal(button.type,'button');
+ assert.equal(button.querySelector('.huwabc-transport-beats').tagName,'SPAN');
+ const label=button.querySelector('.huwabc-transport-beat-mode');
+ assert.equal(label.textContent,'Lyd');
+ button.click();assert.equal(label.textContent,'Lydløs');
+ button.click();assert.equal(label.textContent,'Metronom');
+ button.click();assert.equal(label.textContent,'Lyd');
+ assert.deepEqual(switched,['silent','metronome','sound']);
+ t.setMediaActive(true);t.setMediaBeat(beat);
+ assert.equal(button.hidden,false);assert.equal(button.disabled,true);button.click();
+ assert.deepEqual(switched,['silent','metronome','sound']);
+ assert.deepEqual(seeked,[]);assert.equal(state.position,250);
+ t.destroy();
+});
+
 test('explicit glissando pairs are detected and joined without modifying the written pitches',()=>{
  const S=load('audio-sequence.js'),source='!glissando(!C!glissando)!G',target=source.indexOf('!glissando)!');
  const sequence={tracks:[[{cmd:'note',pitch:60,instrument:25,volume:90,start:0,duration:.125,startChar:0,endChar:target},{cmd:'note',pitch:67,instrument:25,volume:90,start:.125,duration:.375,startChar:target,endChar:source.length}]]};
