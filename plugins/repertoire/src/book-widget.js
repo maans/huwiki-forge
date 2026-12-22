@@ -1392,6 +1392,7 @@ Book.prototype.draw=function(){
    var lyricsTiddler=projectorText&&wiki.getTiddler(projectorText);
    if(lyricsTiddler&&lyricsTiddler.hasTag('Projektortekst')){
     toolbar.insertBefore(icon(doc,'Redigér projektortekst','✎',function(){
+     self.setFullscreen(false);
      self.dispatchEvent({type:'tm-edit-tiddler',param:projectorText,tiddlerTitle:projectorText});
     },'huwrep-edit-projector-text'),settings);
    }

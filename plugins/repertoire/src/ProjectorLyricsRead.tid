@@ -1,0 +1,4 @@
+title: $:/plugins/huwiki/repertoire/ProjectorLyricsRead
+type: text/vnd.tiddlywiki
+
+<$huwabc-projector-lyrics-editor mode="read"/>
