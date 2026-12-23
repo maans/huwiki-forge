@@ -135,7 +135,7 @@ test('changing a lower instrument retains its open card, internal scroll and foc
  panel.destroy();
 });
 
-function minimalHarness({language='da',failure=false}={}){
+function minimalHarness({language='da',failure=false,embedded=false,mixerButton=true}={}){
  const h=shared(),{doc,modules}=h,host=doc.createElement('section');doc.body.appendChild(host);
  let release,reject,controls,controllerOptions,starts=0;
  const gate=new Promise((resolve,no)=>{release=resolve;reject=no;});
@@ -149,7 +149,7 @@ function minimalHarness({language='da',failure=false}={}){
  Object.assign(modules,{
   '$:/plugins/huwiki/abc/transport-follow.js':{mount:()=>({setPlaying(){},setEnabled(){},isEnabled:()=>false,follow(){},destroy(){}})},
   '$:/plugins/huwiki/abc/metronome.js':{configuration:c=>c,build:()=>null,atTime:()=>null},
-  '$:/plugins/huwiki/abc/song-views.js':{choices:()=>[],resolve:(_w,fields,choice,source)=>({fields,choice,source}),soundingConfig:c=>c,soundingAudio:v=>v},
+  '$:/plugins/huwiki/abc/song-views.js':{choices:()=>[{kind:'notation',id:'notation'}],resolve:(_w,fields,choice,source)=>({fields,choice,source}),soundingConfig:c=>c,soundingAudio:v=>v},
   '$:/plugins/huwiki/abc/i18n.js':{language:()=>language,translate:v=>v,observe:()=>({destroy(){}})},
   '$:/plugins/huwiki/abc/audio-controller.js':{install(controller,_ABC,options){controllerOptions=options;let pending,cancelled=false;
    controller.play=()=>{if(pending)return pending;cancelled=false;options.onPreparing(true);controller.isPreparing=true;pending=gate.then(()=>{if(cancelled)return;if(failure)throw Error('No samples');controller.isStarted=true;controller.isPreparing=false;options.onPreparing(false);controller.control.pushPlay(true);controller.cursor.onStart();starts++;}).catch(error=>{controller.isPreparing=false;options.onPreparing(false);options.onError(error);}).finally(()=>{pending=null;});return pending;};
@@ -167,10 +167,42 @@ function minimalHarness({language='da',failure=false}={}){
  });
  const minimal={};runInNewContext(code.minimal,{exports:minimal,require:id=>modules[id]||{},document:doc,console});
  const ABC={parseOnly:()=>[visual],renderAbc:(_host,_source,options)=>{options.afterParsing(visual);return [visual];},synth:{supportsAudio:()=>true,SynthController:Controller}};
- const player=minimal.mount(host,{ABC,source:'X:1\nK:C\nC4|',fields:{},wiki:{getTiddlerText:(id,fallback)=>id==='$:/language'?language:fallback},mixerButton:true});
+ const player=minimal.mount(host,{ABC,source:'X:1\nK:C\nC4|',fields:embedded?{'repertoire-song-views':'[]','repertoire-song-default-view':'chords'}:{},wiki:{getTiddlerText:(id,fallback)=>id==='$:/language'?language:fallback},embedded,mixerButton});
  const play=controls.querySelector('.abcjs-midi-start');play.click=function(){const event={target:play,preventDefault(){},stopImmediatePropagation(){this.stopped=true;}};for(const listener of controls.listeners.click||[])listener.fn(event);if(!event.stopped)play.dispatch('click',{bubbles:false});};
  return {...h,player,host,controls,get options(){return controllerOptions;},release,reject,starts:()=>starts};
 }
+
+test('embedded examples ignore song views and only expose a mixer when requested',()=>{
+ const plain=minimalHarness({embedded:true,mixerButton:false});
+ assert.equal(plain.controls.querySelector('.huwabc-mini-open'),null);
+ assert.equal(plain.host.querySelector('.huwabc-song-view-select'),null);
+ assert.equal(plain.player.getSongView(),'notation');
+ assert.equal(plain.player.songViews().length,0);
+ plain.player.destroy();
+ for(const language of ['da','en']){
+  const h=minimalHarness({embedded:true,language});
+  const button=h.controls.querySelector('.abcjs-midi-start').nextSibling;
+  assert.ok(button.classList.contains('huwabc-mini-open'));
+  assert.equal(button.getAttribute('aria-label'),language==='da'?'Åbn mixer':'Open mixer');
+  assert.equal(button.getAttribute('aria-expanded'),'false');
+  assert.equal(h.doc.querySelector('.huwabc-mini-mixer'),null);
+  button.click();
+  const panel=h.doc.querySelector('.huwabc-mini-mixer');
+  assert.equal(panel.hidden,false);
+  assert.equal(panel.classList.contains('huwabc-mini-mixer--collapsed'),false);
+  assert.equal(button.getAttribute('aria-label'),language==='da'?'Skjul mixer':'Hide mixer');
+  assert.equal(button.getAttribute('aria-expanded'),'true');
+  button.click();
+  assert.equal(panel.hidden,true);
+  assert.equal(button.getAttribute('aria-expanded'),'false');
+  assert.ok(!h.player.controller.isPreparing&&!h.player.controller.isStarted);
+  h.controls.querySelector('.abcjs-midi-start').click();
+  assert.equal(panel.hidden,false);
+  assert.equal(h.doc.querySelectorAll('.huwabc-mini-mixer').length,1);
+  assert.equal(h.player.controller.isPreparing,true);
+  h.player.destroy();
+ }
+});
 
 test('minimal transport and a lazily opened mixer retain preparation until real playback starts',async()=>{
  const h=minimalHarness(),play=h.controls.querySelector('.abcjs-midi-start');

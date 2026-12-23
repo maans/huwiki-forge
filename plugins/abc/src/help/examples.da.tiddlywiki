@@ -1,0 +1,123 @@
+[[Følgeafspiller og makroparametre|HUWiki ABC – Følgeafspiller og makroer]]
+
+! Indlejring og nodeeksempler
+
+[[Kom i gang|HUWiki ABC – Hjælp]] · [[Nodeværksted|HUWiki ABC – Nodeværksted]]
+
+Eksemplerne på denne side virker med ABC-pluginet alene. Koden i boksene kan kopieres til en almindelig tiddler. Skriv forklaringer og opgaver før og efter noderne.
+
+Med lyd slået til sidder ''Afspil/Pause'' over noderne. Klik på en node eller becifring for at høre den og vælge startsted. Brug derefter knappen eller ''Mellemrum''. Se [[hjælp til mus og tastatur|HUWiki ABC – Hjælp]] for genvejene.
+
+!! 1. Hele melodien med én afspilningsknap
+
+Skriv tiddlerens præcise titel mellem dobbelte tuborgklammer:
+
+```
+{{HUWiki ABC – Eksempel: Jig}}
+```
+
+{{HUWiki ABC – Eksempel: Jig}}
+
+Indlejringen viser alle noterede stemmer uden nummerets visningsmenu og følger ændringer i nodekilden. Originalen beholder sin egen visning. Åbn [[selve jig-tiddleren|HUWiki ABC – Eksempel: Jig]] for at redigere den eller vælge dens normale visning.
+
+!! 2. Takt 3–6 med nøgle og fortegn
+
+Start i takt 3 og vælg 4 takter:
+
+```
+{{HUWiki ABC – Eksempel: Jig||$:/plugins/huwiki/abc/Example|3|4}}
+```
+
+{{HUWiki ABC – Eksempel: Jig||$:/plugins/huwiki/abc/Example|3|4}}
+
+Udsnittet begynder med G-nøgle, D-durs to krydser og 6/8. Afspilleren spiller kun disse fire takter.
+
+Det samme kan skrives med navnede parametre:
+
+```
+<<abc-example "HUWiki ABC – Eksempel: Jig" from:"3" count:"4">>
+```
+
+Eller som et interval:
+
+```
+<<abc-example "HUWiki ABC – Eksempel: Jig" bars:"3-6">>
+```
+
+Brug enten <code>bars</code> eller <code>from</code>/<code>count</code>. Kun <code>from</code> vælger fra starttakten til slutningen; kun <code>count</code> begynder i takt 1. Uden taktvalg vises hele melodien.
+
+!! 3. To stemmer beholder hver sin nøgle
+
+Her vises de sidste to takter af den medfølgende klaverøvelse:
+
+```
+<<abc-example "HUWiki ABC – Eksempel: Klaver" from:"3" count:"2">>
+```
+
+<<abc-example "HUWiki ABC – Eksempel: Klaver" from:"3" count:"2">>
+
+Vil du i stedet følge én melodistemme i et lille vindue, så brug [[følgeafspilleren|HUWiki ABC – Følgeafspiller og makroer]] med `mode:"follow"`.
+
+Højre hånd har G-nøgle, venstre hånd F-nøgle. Alle noterede stemmer vises og afspilles. Udsnittet anvender de nøgler, tonearter, taktarter og det tempo, som gælder ved starttakten, også hvis de er ændret tidligere i nummeret. Ændringer inde i udsnittet følger med.
+
+!! 4. Uden lydknap eller med titel
+
+Skjul afspilningsknappen for netop dette eksempel:
+
+```
+<<abc-example "HUWiki ABC – Eksempel: Jig" bars:"3-6" audio:"no">>
+```
+
+Vis nodearkets titel med <code>show-title:"yes"</code>:
+
+```
+<<abc-example "HUWiki ABC – Eksempel: Jig" bars:"3-6" audio:"no" show-title:"yes">>
+```
+
+<<abc-example "HUWiki ABC – Eksempel: Jig" bars:"3-6" audio:"no" show-title:"yes">>
+
+Skabelonens parametre står i rækkefølgen ''starttakt, antal takter, lyd, vis titel''. Ovenstående kan derfor også skrives:
+
+```
+{{HUWiki ABC – Eksempel: Jig||$:/plugins/huwiki/abc/Example|3|4|no|yes}}
+```
+
+Titlen er normalt skjult. Med `audio:"yes"` vises afspilningsknappen. Tilføj `mixer:"yes"` i `abc-example` for at kunne åbne minimixeren før afspilning. Med `audio:"no"` skjules begge knapper.
+
+!! 5. Gentagelser: hel melodi eller udsnit
+
+Denne lille demo stammer fra pluginets [[gentagelseshjælp|HUWiki ABC – Gentagelser]]. Gx3 betyder tre gennemspilninger af første takt, efterfulgt af slutningen:
+
+```
+{{HUWiki ABC – Eksempel: Gx3}}
+```
+
+{{HUWiki ABC – Eksempel: Gx3}}
+
+Et taktudsnit tæller de ''skrevne'' takter fra 1. Gentagelser tælles ikke med i taktnumrene; en optakt tæller som den første skrevne takt. Udsnittet spiller de valgte takter én gang, uden gentagelsesspring. Den fulde melodi beholder gentagelserne. Originalens ABC-kilde, gentagelsesvalg og visning ændres ikke af et eksempel.
+
+!! Tiddlertitel, nodearkets titel og almindelig tekst
+
+Navnet mellem tuborgklammerne skal være ''tiddlerens præcise titel''. Nodearkets trykte titel kommer fra ABC-feltet <code>T:</code>. I jiggen er de to navne henholdsvis <code>HUWiki ABC – Eksempel: Jig</code> og <code>Across the Meadow</code>.
+
+Vil du indlejre tiddlerens forklarende tekst i stedet for noderne, angiv <code>!!text</code>:
+
+```
+{{HUWiki ABC – Eksempel: Jig!!text}}
+```
+
+En direkte widget er også mulig:
+
+```
+<$huwiki-abc embedded="yes" tiddler="HUWiki ABC – Eksempel: Jig" view="minimal" from="3" count="4" audio="no" show-title="yes"/>
+```
+
+!! Hvis et udsnit ikke kan dannes
+
+Ugyldige taktnumre giver en forklaring. Stemmerne skal have samme taktinddeling og varighed. Skriv sammenpressede flertaktspauser som <code>Z4</code> ud som separate takter. Udsnittet må ikke begynde eller slutte midt i en triol eller anden tuplet; medtag i så fald nabotakten. Almindelige bindebånd klippes ved udsnittets grænse.
+
+!! Baggrund
+
+Jiggen og klaverøvelsen er kopier af HUWiki's eksisterende undervisningseksempler ''Across the Meadow'' og ''To hænder''. De er medtaget her, så denne hjælp også virker i en wiki uden genrepakkerne.
+
+[[TiddlyWikis transclusion-syntaks|https://tiddlywiki.com/static/Transclusion%2520in%2520WikiText.html]] · [[Procedures med parametre|https://tiddlywiki.com/static/Procedure%2520Parameter%2520Handling.html]]

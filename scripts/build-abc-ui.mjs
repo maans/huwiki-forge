@@ -37,6 +37,18 @@ for(const name of (await readdir(path.join(directory,'src'))).sort()){
  if(!fields.title)throw Error(name+' requires a title');
  payload.tiddlers[fields.title]={...payload.tiddlers[fields.title],...fields};
 }
+// Keep multiline guide fields as readable wikitext, preserving the original
+// titles, localized captions, tags and LocalizedBody transclusion.
+for(const [file,title] of Object.entries({
+ 'help':'HUWiki ABC – Hjælp',
+ 'examples':'HUWiki ABC – Nodeeksempler',
+ 'player':'HUWiki ABC – Følgeafspiller og makroer'
+})){
+ for(const lang of ['da','en']){
+  const body=await readFile(path.join(directory,'src/help',file+'.'+lang+'.tiddlywiki'),'utf8');
+  payload.tiddlers[title]['huwiki-text-'+lang]=body.trimEnd();
+ }
+}
 const result=JSON.stringify({...base,...info,text:JSON.stringify(payload)},null,2)+'\n';
 if(process.argv.includes('--check')){
  if(result!==original)throw Error('ABC reader UI distribution is stale. Run node scripts/build-abc-ui.mjs');
