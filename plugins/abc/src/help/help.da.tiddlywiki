@@ -9,22 +9,22 @@
 Åbn [[Jig|HUWiki ABC – Eksempel: Jig]], [[Klaver med to hænder|HUWiki ABC – Eksempel: Klaver]] eller [[Gx3|HUWiki ABC – Eksempel: Gx3]]. Eksemplerne er pakket sammen med ABC-pluginet og kræver ingen separat melodisamling.
 
 # Tryk ''Afspil'' for at høre musikken.
-# Brug ''Normal visning'', hvis nummeret er åbnet minimalt, og du vil se værktøjerne.
-# Tryk ''Redigér noder'' for at ændre ABC-kilden, titel eller musikoplysninger. Lav gerne en kopi af eksemplet først.
+# Åbn selve nodearket, hvis du vil redigere ABC-kilden, titlen eller musikoplysningerne. Lav gerne en kopi af eksemplet først.
 # Gem med tiddlerens flueben. Dine øvenoter kan stå i tekstfeltet ved siden af nodekilden.
 
-!! Normal eller minimal visning
+!! Hele nodearket eller et eksempel i en artikel
 
-Den lille knap under tiddlerens titel og tags skifter mellem de to visninger:
+Åbn nummeret på dets egen side for at bruge nodeværktøjerne og vælge mellem de visninger, der findes for nummeret.
 
-* ''Minimal visning'' viser noderne og en afspilningsknap.
-* ''Normal visning'' viser nodeværktøjerne og den fulde afspiller.
+* Skriv `{{HUWiki ABC – Eksempel: Jig}}` for at vise hele melodien med én afspilningsknap.
+* Brug `abc-example` til et fast udsnit med alle stemmer. Tilføj `audio:"no"` for at skjule afspilningsknappen.
+* Brug `abc-player` til et lille vindue med rullende melodi og becifringer eller kun becifringer.
 
-Valget gemmes på det enkelte nummer. Der er ingen særskilt rullemenu til dette. Indlejring med dobbelte tuborgklammer bruger automatisk minimal visning; det ændrer ikke originalens valgte visning. Vil du skjule afspilningsknappen i et bestemt eksempel, bruges <code>audio:"no"</code>.
+Indlejringen følger nodekilden og har ingen visningsmenu. Du kan tilføje `mixer:"yes"` i begge makroer for at åbne minimixeren før afspilning. Se [[Følgeafspiller og makroer|HUWiki ABC – Følgeafspiller og makroer]].
 
 !! Afspilning med mus og tastatur
 
-I minimal visning sidder ''Afspil/Pause'' over noderne, ved siden af visningsknappen på nummerets egen tiddler.
+I et fast nodeeksempel sidder ''Afspil/Pause'' over noderne. I følgevinduet sidder knappen under noderne.
 
 * Klik på en node eller becifring for at høre den kort og vælge et startsted. Det valgte sted markeres blåt.
 * Tryk ''Mellemrum'' eller ''Afspil'' for at spille fra det valgte sted. Mellemrum pauser og fortsætter også afspilningen.
@@ -53,18 +53,18 @@ Se [[Nodeeksempler|HUWiki ABC – Nodeeksempler]] for fungerende demonstrationer
 
 !! Afspilning og arrangement
 
-I normal visning kan du vælge instrumenter og lydstyrke for de noterede stemmer. Akkompagnementets bas, akkorder, percussion og metronom har egne valg. Et valgt noteret basparti kan erstatte den genererede bas.
+I minimixeren kan du vælge instrumenter og lydstyrke for de noterede stemmer. Akkompagnementets bas, akkorder, percussion og metronom har egne valg. Et valgt noteret basparti kan erstatte den genererede bas.
 
 * [[Akkompagnement og transponering|HUWiki ABC – Akkompagnement og transponering]].
 * [[Gentagelser, 3 eller 4 gennemspilninger og volter|HUWiki ABC – Gentagelser]].
 * [[Skiftende taktarter og Kopanitsa|HUWiki ABC – Taktartsskift og Kopanitsa]].
 
-Hvis lyden ikke starter, kontroller lydstyrken og internetforbindelsen. ''Lydproblemer'' i normal visning giver adgang til reservelyd. Gem og genindlæs wikien efter en pluginopdatering.
+Hvis lyden ikke starter, så tjek lydstyrken og den valgte lydmotor i minimixeren. Gem og genindlæs wikien efter en pluginopdatering.
 
 
 [[Sidevisning, Nodepult og editor|HUWiki ABC – Sidevisning]]
 
 
-!! Nodepult, genveje og stemmenavne · 0.3.23-test.1
+!! Nodepult, genveje og stemmenavne
 
 Nodepult åbner med to sider og lukker til én. Tre/fire sider kan vælges ved tilstrækkelig bredde. Shift+mellemrum styrer afspilning, også fra fokuserede knapper; tekstfelter bevarer normal indtastning. Se [[Sidevisning og Nodepult|HUWiki ABC – Sidevisning]] for formdelsregler og redigering af fulde/korte stemmenavne.

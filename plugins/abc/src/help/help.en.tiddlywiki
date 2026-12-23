@@ -9,22 +9,22 @@
 Open [[Jig|HUWiki ABC – Eksempel: Jig]], [[Piano for two hands|HUWiki ABC – Eksempel: Klaver]] or [[Gx3|HUWiki ABC – Eksempel: Gx3]]. The examples are packaged with this ABC plugin and need no separate tune collection.
 
 # Press ''Play'' to hear the music.
-# Choose ''Normal view'' if the tune is currently minimal and you want its tools.
-# Press ''Edit notes'' to change the ABC source, title or musical information. You may want to copy the example first.
-# Save using the tiddler's checkmark. Your practice notes can be stored in its text field separately from the notation.
+# Open the original score to edit the ABC source, title or musical information. You may want to copy the example first.
+# Save using the tiddler's checkmark. You can keep your practice notes in the text field alongside the notation.
 
-!! Normal or minimal view
+!! Full score or embedded example
 
-The small button below the tiddler title and tags switches between two views:
+Open the tune on its own page to access the score tools and choose from the available views.
 
-* ''Minimal view'' shows the notation and a play button.
-* ''Normal view'' shows the score tools and full player.
+* Write `{{HUWiki ABC – Eksempel: Jig}}` to show the whole tune with one play button.
+* Use `abc-example` for a fixed excerpt with all voices. Add `audio:"no"` to hide the play button.
+* Use `abc-player` for a small scrolling window with the melody and chord symbols or chord symbols alone.
 
-The choice is saved for each tune. There is no separate dropdown for this. Embedding with double braces automatically uses minimal view and does not change the original tune's chosen view. To hide the play button in a particular example, use <code>audio:"no"</code>.
+Embedded examples follow the original notation and have no view menu. Add `mixer:"yes"` to either macro to open the mini mixer before playback. See [[Follow player and macros|HUWiki ABC – Følgeafspiller og makroer]].
 
 !! Playback with mouse and keyboard
 
-In minimal view, ''Play/Pause'' sits above the notation, beside the view button in the tune's own tiddler.
+In a fixed example, ''Play/Pause'' sits above the score. In the follow player it sits below the score.
 
 * Click a note or chord symbol to hear it briefly and choose a starting point. The selected point is highlighted in blue.
 * Press ''Space'' or ''Play'' to start there. Space also pauses and resumes playback.
@@ -53,18 +53,18 @@ See [[Musical examples|HUWiki ABC – Nodeeksempler]] for working demonstrations
 
 !! Playback and arrangement
 
-Normal view lets you choose instruments and levels for the notated voices. Accompaniment bass, chords, percussion and metronome have separate controls. A selected notated bass part can replace the generated bass.
+The mini mixer lets you choose instruments and levels for the notated voices. Accompaniment bass, chords, percussion and metronome have separate controls. A selected notated bass part can replace the generated bass.
 
 * [[Accompaniment and transposition|HUWiki ABC – Akkompagnement og transponering]].
 * [[Repeats, three or four plays and endings|HUWiki ABC – Gentagelser]].
 * [[Changing meters and Kopanitsa|HUWiki ABC – Taktartsskift og Kopanitsa]].
 
-If sound does not start, check the volume and internet connection. ''Sound problems'' in normal view provides access to backup audio. Save and reload the wiki after a plugin update.
+If sound does not start, check the volume and the selected audio engine in the mini mixer. Save and reload the wiki after a plugin update.
 
 
 [[Page view, Music stand and editor|HUWiki ABC – Sidevisning]]
 
 
-!! Music stand, shortcuts and voice names · 0.3.23-test.1
+!! Music stand, shortcuts and voice names
 
 Music stand opens with two pages and closes to one. Three/four pages are available when space permits. Shift+Space controls playback even from focused buttons; text entry remains native. See [[Page view and Music stand|HUWiki ABC – Sidevisning]] for section layout and full/short voice names.
