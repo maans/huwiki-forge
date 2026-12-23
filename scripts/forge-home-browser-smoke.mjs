@@ -150,6 +150,40 @@ try {
   assert.equal(overflow,false,`No horizontal overflow at ${width}px`);
  }
  if(process.env.FORGE_SCREENSHOTS){await local.setViewportSize({width:1440,height:1000});await local.screenshot({path:path.join(process.env.FORGE_SCREENSHOTS,'forge-home-da.png'),fullPage:true});}
+ // The jingle has chord symbols, so it also qualifies for automatic bass
+ // and grip views. Its explicit abc-player window must take precedence.
+ const jingle=local.locator('.forge-jingle');
+ const paper=jingle.locator('.huwabc-follow-paper');
+ const visibleFrame=paper.locator('svg[data-huwabc-follow-frame]:visible');
+ await paper.waitFor();
+ assert.equal(await jingle.locator('.huwabc-song-view-select').count(),0);
+ assert.equal(await visibleFrame.count(),1);
+ await visibleFrame.locator('.abcjs-note.abcjs-v0').first().waitFor();
+ await visibleFrame.locator('.huwabc-follow-chord-label').first().waitFor();
+ // Switch language to remount the player with the offline synth in this
+ // disposable browser tab. No external soundfont or saved preference needed.
+ await local.evaluate(()=>{
+  $tw.wiki.setText('$:/config/huwiki/abc/audio-engine-mode','text',null,'tiny');
+  $tw.wiki.setText('$:/language','text',null,'$:/languages/en-GB');
+ });
+ await local.getByRole('heading',{name:'Forge your next wiki.',exact:true}).waitFor();
+ await visibleFrame.locator('.huwabc-follow-chord-label').first().waitFor();
+ const height=(await paper.boundingBox()).height;
+ assert.ok(height>0&&height<300,'The jingle fits one staff and its chords');
+ assert.equal(await visibleFrame.getAttribute('data-huwabc-follow-frame'),'0');
+ await jingle.locator('.abcjs-midi-start').click();
+ // TinySynth renders every part before the first note (90 s preparation limit).
+ try {
+  await visibleFrame.locator('.huwabc-playing-note.abcjs-v0').first().waitFor({timeout:95000});
+  const nextFrame=paper.locator('svg[data-huwabc-follow-frame]:not([data-huwabc-follow-frame="0"]):visible');
+  await nextFrame.locator('.huwabc-follow-chord-current').first().waitFor({timeout:20000});
+  assert.equal(await visibleFrame.count(),1);
+  assert.equal((await paper.boundingBox()).height,height);
+ } catch(error) {
+  console.error('Jingle playback failed',errors,await jingle.locator('.huwabc-minimal-status').textContent());
+  throw error;
+ }
+ console.log('PASS Forge jingle follows melody and chords during playback in a fixed-height window',height);
  assert.deepEqual(errors,[]);console.log('PASS desktop/tablet/mobile fit and no uncaught JavaScript errors');
  await offline.close();
 } finally {await browser.close();await new Promise(r=>server.close(r));}

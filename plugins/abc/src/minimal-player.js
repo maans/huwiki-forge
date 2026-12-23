@@ -86,7 +86,11 @@ exports.mount=function(host,options){
  // Visual choices within one arrangement keep its clock. A different
  // arrangement is a different performance and starts paused at its beginning.
  var songViewTitle='$:/state/huwabc/song-view/'+(options.mixerTitle||canonicalFields.title||'');
- var viewChoices=SongViews.choices(options.wiki,canonicalFields),unifiedViews=!!canonicalFields['repertoire-song-views']||viewChoices.some(function(v){return v.kind==='pdf'||v.kind==='bass'||v.kind==='grips';});
+ var followWindow=options.follow&&(!options.followChordsOnly||options.embedded&&!options.songView);
+ // The inline player owns its window and source. An embedded repertoire book
+ // passes songView for its full chord sheet and still needs the view menu.
+ var viewChoices=followWindow?[]:SongViews.choices(options.wiki,canonicalFields);
+ var unifiedViews=!followWindow&&(!!canonicalFields['repertoire-song-views']||viewChoices.some(function(v){return v.kind==='pdf'||v.kind==='bass'||v.kind==='grips';}));
  var gripState=session.grips||(session.grips={});
  var localSongView=null,lastTextView='',overviewKind='',pdfView=null,pdfChoice='',pdfStates=Object.create(null),viewToolbar=null,viewSelect=null,pdfHost=null,gripHost=null,keyStatus=null;
  var arrangement=null,arrangementMixes=Object.create(null),arrangementWarps=Object.create(null),pendingArrangementWarp=null,arrangementNotice='';
@@ -110,6 +114,7 @@ exports.mount=function(host,options){
   return resolved;
  }
  function hasOverview(){
+  if(followWindow)return false;
   if(!unifiedViews)return !!(options.followChordsOnly&&fields['abc-chords-overview']==='yes');
   return viewChoices.some(function(choice){return (choice.kind==='lyrics'||choice.kind==='chords'||choice.kind==='bass'||choice.kind==='grips')&&(choice.abcSource||canonicalFields.title||'')===arrangement.sourceTitle;});
  }
@@ -170,8 +175,8 @@ exports.mount=function(host,options){
  if(options.follow&&controls&&controls.parentNode===box&&!unifiedViews)box.insertBefore(paper,controls);
  var pager=options.paged?PageView.mount(paper,{interactive:true,bookNavigation:options.bookNavigation,instrumentView:instrumentView,wiki:options.wiki,state:options.state,flexiblePages:!!options.flexiblePages,title:fields.title||"",audio:options.audio!==false,onPageSelect:cuePage,transport:function(){return controls;}}):null;
  // The node camera uses the same event clock as text and metronome.
- // Do not install a second scrolling engine over PageView's own viewport.
- if(!pager&&options.audio!==false)noteFollower=TransportFollow.mount(paper,{enabled:followEnabled,onChange:function(value){followEnabled=value;refreshTransport(false);}});
+ // Do not install a second scrolling engine over a page or a follow window.
+ if(!pager&&!viewport&&options.audio!==false)noteFollower=TransportFollow.mount(paper,{enabled:followEnabled,onChange:function(value){followEnabled=value;refreshTransport(false);}});
  function show(message,error){
   if(!alive())return;
   if(!message&&arrangementNotice)message=arrangementNotice;
