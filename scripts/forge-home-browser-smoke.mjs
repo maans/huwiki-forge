@@ -171,12 +171,28 @@ try {
  const height=(await paper.boundingBox()).height;
  assert.ok(height>0&&height<300,'The jingle fits one staff and its chords');
  assert.equal(await visibleFrame.getAttribute('data-huwabc-follow-frame'),'0');
+ console.log('Jingle before play',height,await visibleFrame.getAttribute('viewBox'));
+ local.on('pageerror',err=>console.error('Jingle error',err.stack));
+ local.on('console',msg=>{if(msg.type()==='error')console.error('Jingle console',msg.text().slice(0,200));});
  await jingle.locator('.abcjs-midi-start').click();
- await visibleFrame.locator('.huwabc-playing-note.abcjs-v0').first().waitFor({timeout:30000});
+ try {
+ await visibleFrame.locator('.huwabc-playing-note.abcjs-v0').first().waitFor({timeout:18000});
  const nextFrame=paper.locator('svg[data-huwabc-follow-frame]:not([data-huwabc-follow-frame="0"]):visible');
  await nextFrame.locator('.huwabc-follow-chord-current').first().waitFor({timeout:20000});
  assert.equal(await visibleFrame.count(),1);
  assert.equal((await paper.boundingBox()).height,height);
+ } catch(error) {
+  console.error('Jingle playback failed',errors,await jingle.evaluate(root=>({
+   status:root.querySelector('.huwabc-minimal-status')?.textContent,
+   player:root.querySelector('.huwabc-minimal-player')?.className,
+   audio:root.querySelector('.abcjs-inline-audio')?.className,
+   play:root.querySelector('.abcjs-midi-start')?.outerHTML.slice(0,220),
+   current:root.querySelector('.huwabc-follow-chord-current')?.textContent,
+   frames:Array.from(root.querySelectorAll('svg[data-huwabc-follow-frame]'),f=>[f.style.display,f.getAttribute('viewBox'),f.querySelectorAll('.huwabc-playing-note').length]),
+   mixer:document.querySelector('.huwabc-mini-mixer')?.innerText.slice(0,200)
+  })));
+  throw error;
+ }
  console.log('PASS Forge jingle follows melody and chords during playback in a fixed-height window',height);
  assert.deepEqual(errors,[]);console.log('PASS desktop/tablet/mobile fit and no uncaught JavaScript errors');
  await offline.close();
