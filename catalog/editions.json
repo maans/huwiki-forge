@@ -225,10 +225,10 @@
     {
       "id": "music",
       "name": "Musik Edition",
-      "description": "ABC notation with editable score, responsive three-tab mini mixer (Voices, Accompaniment, Chords), live playback controls, TinySynth offline fallback, MuseScore import and teaching collections",
+      "description": "ABC scores, chord shapes, progressions and tablature with playback, a mini mixer, MuseScore import and teaching collections",
       "status": "test",
       "manifest": "../editions/music/manifest.json",
-      "version": "0.1.3-test.1",
+      "version": "0.1.4-test.1",
       "bundledPlugins": [
         "site-publisher",
         "pdf-publisher",
@@ -237,8 +237,8 @@
       "home": {
         "headingDa": "Skriv og spil noder",
         "headingEn": "Write and play music",
-        "descriptionDa": "Skriv noder i ABC, eller hent dem fra MuseScore. Spil melodien, og følg noder og akkorder undervejs.",
-        "descriptionEn": "Write a tune in ABC or import a score from MuseScore. Play it back and follow the notes and chords.",
+        "descriptionDa": "Slå akkorder op, lav tabulatur og spil med. Skriv selv noder i ABC, eller hent dem fra MuseScore.",
+        "descriptionEn": "Look up chords, write tablature and play along. Create ABC scores or import them from MuseScore.",
         "order": "02",
         "labelEn": "Music Edition"
       }

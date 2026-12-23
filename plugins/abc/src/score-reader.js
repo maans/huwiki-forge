@@ -13,7 +13,8 @@ var Player=require('$:/plugins/huwiki/abc/minimal-player.js'),Planner=require('$
 exports.mount=function(widget,host,ABC,tiddler,source){
  var wiki=widget.wiki,title=tiddler.fields.title,d=host.ownerDocument,win=d.defaultView,fields=tiddler.fields,base=source,ui=Controls.create(host),closed=false,player=null,displayed='',displayIDs=[],fullIDs=[],units=[],groupState,total=1;
  var audible=null,shown=null,sections=[],viewState;
- var instrumentView=require('$:/plugins/huwiki/abc/instrument-view.js').create({id:'c',capo:0,tab:'off',transpose:0});
+ // Leave capo and TAB unset so Tabs.view reads the score's own settings on every refresh.
+ var instrumentView=require('$:/plugins/huwiki/abc/instrument-view.js').create({id:'c'});
  var partNotation=fields['abc-grip-capo']?{}:PartNotation.read(wiki,title);
  var deskState=false,fullscreen=require('$:/plugins/huwiki/abc/fullscreen.js').mount({host:host,onExit:function(){setDesk(false);}});
  function setDesk(value){deskState=!!value;host.classList.toggle('huwabc-ensemble-desk',deskState);if(deskState)fullscreen.enter(false);else fullscreen.exit();desk.textContent=deskState?'Tilbage':'Nodepult';if(deskState&&player&&player.controller&&player.controller.isStarted)player.openMixer();}
@@ -213,6 +214,11 @@ exports.mount=function(widget,host,ABC,tiddler,source){
  var navigationKey='';
  function sync(){if(!player||!player.pager)return;var info=player.pager.info(),key=info.count+':'+info.page;if(key!==navigationKey){navigationKey=key;pageSelect.textContent='';for(var i=0;i<info.count;i++){var o=el('option',(i+1)+' / '+info.count,pageSelect);o.value=String(i);}pageSelect.value=String(info.page-1);}prev.disabled=info.page<=1;next.disabled=info.page+info.shown-1>=info.count;desk.textContent=deskState?'Tilbage':'Nodepult';barSelect.parentElement.hidden=view==='flow';lineSelect.parentElement.hidden=view==='flow';zoomSelect.parentElement.hidden=view==='flow';ui.pageTools.hidden=view==='flow';}
  function openPrint(context){
+  // The active chart or laid-out TAB pages already contain the selected fingering.
+  // Rendering the bare ABC again here would discard those layers.
+  if(player&&player.openPrintPreview)return player.openPrintPreview(context||widget._printContext);
+  if(fields['abc-tabs']==='yes'&&player&&player.pager&&player.pager.openPrintPreview)
+   return player.pager.openPrintPreview(Font.css(),null,context||widget._printContext);
   if(!displayed){
    if(!shown||shown.parts.length)return false;
    win.alert('Ingen synlige stemmer i '+title+'.');return true;

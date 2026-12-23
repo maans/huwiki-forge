@@ -93,11 +93,11 @@ function fingering(pitches,opens,capo,offsets,shortFifth){
 function finish(tune,c){
  var uncertain=false,shortFifth=c.preset==='banjo5';
  var offsets=c.notes.map(function(_,i){return capoForString(c,i);});
- function place(ev,children){
+ function place(ev,children,shift){
   if(children.length!==ev.notes.length)return;
   var pitches=ev.notes.map(function(n){
    var p=model.pitch(n.pitch);
-   return p?model.midi(p.d,p.acc==='='?0:p.acc[0]==='^'?p.acc.length:p.acc[0]==='_'?-p.acc.length:0):NaN;
+   return p?model.midi(p.d,p.acc==='='?0:p.acc[0]==='^'?p.acc.length:p.acc[0]==='_'?-p.acc.length:0)+shift:NaN;
   });
   var valid=!shortFifth&&ev.notes.every(function(n,i){
    var index=c.notes.length-1-n.str,fret=Number(n.num);
@@ -120,7 +120,11 @@ function finish(tune,c){
   });
  }
  (tune&&tune.lines||[]).forEach(function(line){
-  (line.staff||[]).filter(function(s){return s.clef&&s.clef.type==='TAB';}).forEach(function(staff){
+  // ABCJS supplies the written pitch name. Recover its sounding octave before
+  // comparing fret positions or auditioning the note (guitar and bass use -8).
+  var sources=(line.staff||[]).filter(function(s){return !s.clef||s.clef.type!=='TAB';});
+  (line.staff||[]).filter(function(s){return s.clef&&s.clef.type==='TAB';}).forEach(function(staff,index){
+   var shift=notation.shift(sources[index]&&sources[index].clef);
    (staff.voices||[]).forEach(function(voice){
     var graceEvents=[];
     voice.forEach(function(ev){
@@ -128,8 +132,8 @@ function finish(tune,c){
      if(ev.notes&&ev.abselem){
       var digits=ev.abselem.children.filter(function(ch){return ch.type==='tabNumber';});
       var graces=digits.filter(function(ch){return ch.isGrace;});
-      if(graces.length===graceEvents.length)graces.forEach(function(ch,i){place(graceEvents[i],[ch]);});
-      place(ev,digits.filter(function(ch){return !ch.isGrace;}));
+      if(graces.length===graceEvents.length)graces.forEach(function(ch,i){place(graceEvents[i],[ch],shift);});
+      place(ev,digits.filter(function(ch){return !ch.isGrace;}),shift);
      }
      graceEvents=[];
     });

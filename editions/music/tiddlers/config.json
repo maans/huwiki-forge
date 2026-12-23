@@ -14,5 +14,13 @@
   {
     "title": "$:/DefaultTiddlers",
     "text": "[[HUWiki Musik – Start]] [[TiddlyWiki Jingle – Følgeafspiller]]"
+  },
+  {
+    "title": "$:/config/huwiki/repertoire/ViewMenu",
+    "text": "direct"
+  },
+  {
+    "title": "$:/config/huwiki/repertoire/CapoScope",
+    "text": "song"
   }
 ]

@@ -82,6 +82,8 @@ test('changing one shared-reader instrument projects notation without rebuilding
  const widget={wiki:f.wiki,_scoreView:{embedded:true},dispatchEvent:e=>events.push(e)};
  const session=reader.mount(widget,host,{parseOnly:()=>[{}]},{fields},fields['abc-source']);
  assert.equal(mounts,1);const audioSource=options.source;
+ assert.equal(options.instrumentView.current().tab,null,'a fresh reader inherits the saved TAB choice');
+ assert.equal(options.instrumentView.current().capo,null,'the reader must not override a stored TAB capo with zero');
  const inline=host.querySelector('.huwabc-single-notation-button');
  assert.ok(inline,'the score has a direct notation menu for a single visible part');
  assert.equal(inline.hidden,true,'the multi-part score keeps settings in the mixer');
