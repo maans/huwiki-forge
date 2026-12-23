@@ -60,6 +60,10 @@ for(const [id,edition] of [
   assert.equal(call.options.cache,"no-store",call.url);
   assert.ok(new URL(call.url).searchParams.has("_forge_demo"),"fresh URL must bypass stale network intermediaries");
  }
+ if(id==="music"){
+  await fetchTest(host+"/editions/shared/jingle.json");
+  assert.equal(calls.at(-1).options.cache,"no-store");
+ }
  const cachedLarge=host+"/plugins/large-media/dist/plugin.json";
  await fetchTest(cachedLarge);
  const last=calls.at(-1);

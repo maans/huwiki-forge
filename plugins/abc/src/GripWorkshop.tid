@@ -7,4 +7,8 @@ forge-display-name: Akkordværksted
 
 <$huwiki-abc-grip-workshop/>
 
+<%if [{$:/language}prefix[$:/languages/da]] %>
 [[ABC-nodeværksted|HUWiki ABC – Nodeværksted]] · [[Musikværksted|HUWiki Musik – Værksted]]
+<%else%>
+[[ABC score workshop|HUWiki ABC – Nodeværksted]] · [[Music workshop|HUWiki Musik – Værksted]]
+<%endif%>

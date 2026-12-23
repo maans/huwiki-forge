@@ -44,3 +44,15 @@ test('TAB entries emit real ABC and reject incomplete bars',()=>{
  const g=L.validate('guitar','C',{frets:[-1,3,2,0,1,0]});
  assert.ok(W.fromProgression([{chord:'C',shape:g}],'guitar',2,'Progression').includes('"D"'));
 });
+
+test('workshop input errors carry both languages without changing validation',()=>{
+ for(const [run,da,en] of [
+  [()=>W.fromTab('1:5 @2','guitar',0,'Test'),/otte ottendedele/,/eight eighth notes.*2/],
+  [()=>W.fromTab('8:2','guitar',0,'Test'),/Ugyldig streng.*8:2/,/Invalid string.*8:2/],
+  [()=>W.fromProgression([],'guitar',0,'Test'),/Vælg mindst/,/Choose at least/],
+  [()=>L.validate('guitar','C',{frets:[]}),/Angiv ét bånd/,/Enter one fret/],
+  [()=>L.service(fake()).merge('{}'),/Ugyldigt akkordbibliotek/,/Invalid chord library/]
+ ]){
+  assert.throws(run,e=>da.test(e.message)&&en.test(e.englishMessage));
+ }
+});
