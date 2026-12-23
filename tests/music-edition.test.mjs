@@ -156,3 +156,30 @@ test("ABC with TAB can be found under either filter without mounting a second gu
  assert.deepEqual(Array.from(rows,r=>Array.from(r.types)),[["abc","tab"],["abc"],["tab"]]);
  assert.deepEqual(Array.from(data.kinds(items[0])),["abc"]);
 });
+
+test("the workshop and Jingle share stable targets and one player per example in either language",async()=>{
+ const {tiddlers}=await loadEdition("https://forge.example/huwiki-forge/editions/music/manifest.json",localFetch);
+ const lookup=new Map(tiddlers.map(t=>[t.title,t]));
+ const abc=JSON.parse(lookup.get("$:/plugins/huwiki/abc").text).tiddlers;
+ const workshop=abc["HUWiki ABC – Akkordværksted"].text;
+ assert.equal(workshop.split("<$huwiki-abc-grip-workshop/>").length-1,1);
+ for(const [da,en,target] of [
+  ["ABC-nodeværksted","ABC score workshop","HUWiki ABC – Nodeværksted"],
+  ["Musikværksted","Music workshop","HUWiki Musik – Værksted"]
+ ]){
+  assert.ok(workshop.includes("[["+da+"|"+target+"]]"));
+  assert.ok(workshop.includes("[["+en+"|"+target+"]]"));
+ }
+ const item=lookup.get("TiddlyWiki Jingle – Følgeafspiller");
+ assert.equal(item["huwiki-title-da"],item.title);
+ assert.equal(item["huwiki-title-en"],"TiddlyWiki Jingle – Follow player");
+ const calls=item.text.match(/<<abc-player [^>]+>>/g);
+ assert.equal(calls.length,2);
+ assert.match(calls[0],/mode:"follow"/);
+ assert.match(calls[1],/mode:"chords"/);
+ for(const call of calls)assert.match(call,/tiddler:"TiddlyWiki Jingle"/);
+ for(const t of [item,lookup.get("TiddlyWiki Jingle")]){
+  assert.ok(t.text.includes("[[Follow player and macros|HUWiki ABC – Følgeafspiller og makroer]]"));
+  assert.ok(t.text.includes("[[HUWiki ABC – Følgeafspiller og makroer]]"));
+ }
+});
