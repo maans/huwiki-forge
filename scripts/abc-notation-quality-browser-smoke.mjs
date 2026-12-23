@@ -11,7 +11,7 @@ const da=JSON.parse(await readFile(path.join(root,'languages/da-DK/plugin.json')
 const file=path.join(dir,'fixture.html');
 await writeFile(file,assembleHtml(await readFile(path.join(root,'core/empty.html'),'utf8'),[plugin,da,
  {title:'$:/language',text:'$:/languages/da-DK'},{title:'$:/DefaultTiddlers',text:'Acceptance'},
- {...song,title:'Test score'},{title:'Acceptance',text:'<$huwiki-abc tiddler="Test score" view="full"/>'}
+ {...song,title:'Test score'},{title:'Acceptance',text:'<$huwiki-abc tiddler="Test score" view="full" embedded="yes"/>'}
 ]));
 const {chromium}=await import('playwright-core');
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
@@ -58,12 +58,12 @@ try{
   await reader.locator('.huwabc-reader-menu').click();
   assert.equal(await reader.locator('.huwabc-reader-page-choice').isVisible(),false);
   await reader.getByRole('button',{name:/^(Luk visning|Close view)$/,exact:true}).click();
-  await page.getByRole('button',{name:'PDF / Udskriv',exact:true}).click();
+  await page.getByRole('button',{name:'Udskriv',exact:true}).click();
   await page.getByRole('link',{name:'Gem PDF',exact:true}).waitFor({timeout:90000});
   const pdfLabels=await page.locator('.huwabc-print-overlay .abcjs-ending').allTextContents();
   assert.ok(pdfLabels.length>=2,'PDF retains volta brackets');
   await page.screenshot({path:path.join(dir,'dalarne-capo-'+capo+'-pdf.png')});
-  await page.getByRole('button',{name:'Tilbage til wikien',exact:true}).click();
+  await page.getByRole('button',{name:'Luk',exact:true}).click();
  }
  assert.deepEqual(errors,[]);console.log('Dalarne Em/Dm: raised leading notes, paired short voltas, unchanged concert audio and real PDF passed');
 }finally{await browser.close();}

@@ -24,6 +24,7 @@ test("public demos fetch registry and frequently updated Edition packages withou
 });
 
 for(const [id,edition] of [
+ ["music","music"],
  ["repertoire","silba-atno-repertoire"],
  ["story-studio","twister-library"],
  ["story-formats","twister"]

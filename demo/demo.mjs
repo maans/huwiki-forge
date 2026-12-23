@@ -27,6 +27,7 @@ const fetchFreshEditionManifest=(resource,options)=>{
  const isDuoHome=/\/editions\/akustisk-elektrisk-repertoire\/tiddlers\/config\.json$/.test(url.pathname);
  const isAbcAudioPlugin=/\/plugins\/abc\/dist\/plugin\.json$/.test(url.pathname);
  // Keep the registry and Repertoire package on the same release (beta updates frequently).
+ const isMusicPackage=/\/(?:plugins\/music\/dist\/plugin|editions\/music\/tiddlers\/config)\.json$/.test(url.pathname);
  const isRepertoirePlugin=/\/plugins\/repertoire\/dist\/plugin\.json$/.test(url.pathname);
  const isAniMusScriptExample=/\/plugins\/animus-example-fyrtoejet\/dist\/plugin\.json$/.test(url.pathname);
  const isAniMusCaptionPlugin=/\/plugins\/animus-caption-i18n\/dist\/plugin\.json$/.test(url.pathname);
@@ -39,7 +40,7 @@ const fetchFreshEditionManifest=(resource,options)=>{
  const isTwisterPlugin=/\/plugins\/(?:story-studio|story-formats)\/dist\/plugin\.json$/.test(url.pathname);
  const isTwisterSeed=/\/editions\/twister\/tiddlers\/seed\.json$/.test(url.pathname);
  const isSitePublisherPlugin=/\/plugins\/site-publisher\/dist\/plugin\.json$/.test(url.pathname);
- if(url.origin===location.origin&&(isEditionManifest||isPluginRegistry||isEditionCatalog||isAssemblerLocale||isAniMusVideoExportPlugin||isTurnAroundVideoExport||isAniMusAudioPlugin||isMuseScoreImporter||isDuoHome||isAbcAudioPlugin||isRepertoirePlugin||isSitePublisherPlugin||isAniMusScriptExample||isCutoutEditorPlugin||isTurnAroundLayoutFix||isAniMusCaptionPlugin||isTurnAroundCaptions||isGraphEditionTiddlers||isGraphStudioPlugin||isTwisterPlugin||isTwisterSeed)){
+ if(url.origin===location.origin&&(isEditionManifest||isPluginRegistry||isEditionCatalog||isAssemblerLocale||isAniMusVideoExportPlugin||isTurnAroundVideoExport||isAniMusAudioPlugin||isMuseScoreImporter||isDuoHome||isMusicPackage||isAbcAudioPlugin||isRepertoirePlugin||isSitePublisherPlugin||isAniMusScriptExample||isCutoutEditorPlugin||isTurnAroundLayoutFix||isAniMusCaptionPlugin||isTurnAroundCaptions||isGraphEditionTiddlers||isGraphStudioPlugin||isTwisterPlugin||isTwisterSeed)){
   url.searchParams.set('_forge_demo',String(Date.now()));
   return fetch(url.href,{...options,cache:'no-store'});
  }

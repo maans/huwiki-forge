@@ -28,10 +28,12 @@
     },
     "music": {
       "da": {
-        "name": "Musik Edition"
+        "name": "Musik Edition",
+        "description": "Slå akkorder op, lav tabulatur og spil med. Skriv selv noder i ABC, eller hent dem fra MuseScore."
       },
       "en": {
-        "name": "Music Edition"
+        "name": "Music Edition",
+        "description": "Look up chords, write tablature and play along. Create ABC scores or import them from MuseScore."
       }
     },
     "animus": {
@@ -609,11 +611,11 @@
     "$:/plugins/huwiki/music": {
       "da": {
         "name": "Musik",
-        "description": "Musikbibliotek, tosproget artikelindeks og søgepanel."
+        "description": "Musikbibliotek, akkordværksted, ABC med tabulatur og tosproget artikelindeks."
       },
       "en": {
         "name": "Music",
-        "description": "Music library, bilingual article index and discovery panel."
+        "description": "Music library, chord workshop, ABC tablature and bilingual article index."
       }
     },
     "$:/plugins/huwiki/pasteup": {

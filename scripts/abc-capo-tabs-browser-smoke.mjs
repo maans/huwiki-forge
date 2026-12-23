@@ -14,7 +14,7 @@ const fixture=assembleHtml(await readFile(path.join(root,'core/empty.html'),'utf
  {title:'$:/DefaultTiddlers',text:'Acceptance'},
  {title:'$:/language',text:'$:/languages/da-DK'},
  {title:'Test score','abc-source':source,'abc-accompaniment':'{"melody":true,"bass":"off","chords":"off","drums":"off"}'},
- {title:'Acceptance',text:'<$huwiki-abc tiddler="Test score" view="full"/>'}
+ {title:'Acceptance',text:'<$huwiki-abc tiddler="Test score" view="full" embedded="yes"/>'}
 ]);
 const file=path.join(dir,'fixture.html');await writeFile(file,fixture);
 if(process.argv.includes('--fixture-only')){console.log(file);process.exit(0);}
@@ -23,6 +23,46 @@ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/us
 try{
  const page=await browser.newPage({viewport:{width:1180,height:900}});page.setDefaultTimeout(30000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ // Also exercise the ordinary reader. A saved TAB must survive leaving the workshop,
+ // including capo, sounding octave and the frets in the printable score.
+ const music=JSON.parse(await readFile(path.join(root,'plugins/music/dist/plugin.json'),'utf8'));
+ const exercise=path.join(dir,'workshop.html');
+ await writeFile(exercise,assembleHtml(await readFile(path.join(root,'core/empty.html'),'utf8'),[
+  pkg,music,danish,{title:'$:/language',text:'$:/languages/da-DK'},
+  {title:'$:/DefaultTiddlers',text:'[[HUWiki Musik – Start]]'}
+ ]));
+ await page.goto(pathToFileURL(exercise).href);
+ await page.locator('.huw-music-grips a').click();
+ const workshop=page.locator('.huw-grip-workshop');
+ await workshop.getByRole('combobox',{name:'Capo',exact:true}).selectOption('2');
+ await workshop.getByRole('button',{name:'ABC og tabulatur',exact:true}).click();
+ await workshop.getByText('Indtast streng:bånd og rytme → ABC',{exact:true}).click();
+ await workshop.getByRole('button',{name:'Konvertér til ABC',exact:true}).click();
+ const positions=async container=>{
+  const digits=container.locator('[data-huwabc-tab-midi]');
+  await digits.first().waitFor({state:'attached'});
+  return digits.evaluateAll(nodes=>nodes.map(n=>[+n.dataset.huwabcTabString,+n.textContent,+n.dataset.huwabcTabMidi]));
+ };
+ const expected=[[3,0,57],[2,1,62],[1,0,66],[1,3,69]];
+ await workshop.locator('.huw-grip-preview [data-huwabc-tab-midi="57"]').first().waitFor({state:'attached'});
+ assert.deepEqual(await positions(workshop),expected);
+ await workshop.getByRole('textbox',{name:'Titel ved gemning',exact:true}).fill('Capo roundtrip');
+ await workshop.getByRole('button',{name:'Gem ABC-nodeark',exact:true}).click();
+ const saved=page.locator('.tc-tiddler-frame[data-tiddler-title="Capo roundtrip"]');
+ assert.deepEqual(await positions(saved),expected);
+ assert.equal(await saved.locator('.huw-music-media-tab').count(),0);
+ await saved.getByRole('button',{name:'Vis afspilning og nodeværktøjer',exact:true}).click();
+ await saved.getByRole('button',{name:'Udskriv',exact:true}).click();
+ const preview=page.locator('.huwabc-print-overlay');
+ assert.deepEqual(await positions(preview),expected);
+ assert.match(await preview.locator('.huwabc-print-header').innerText(),/Capo 2.*TAB/);
+ await preview.getByRole('link',{name:'Gem PDF',exact:true}).waitFor({timeout:90000});
+ assert.match(await preview.getByRole('link',{name:'Gem PDF',exact:true}).getAttribute('href'),/^blob:/);
+ await preview.getByRole('button',{name:'Luk',exact:true}).click();
+ await page.locator('.huw-music-home .huw-music-tabs').getByRole('button',{name:'Tabulatur',exact:true}).click();
+ assert.equal(await page.locator('.huw-music-table').getByText('Capo roundtrip',{exact:true}).count(),1);
+ console.log('Workshop to saved ABC, library and real TAB PDF with capo 2: passed');
+ // Request the full embedded editor explicitly to exercise all three live selectors.
  await page.goto(pathToFileURL(file).href);
  const score=page.locator('.huwabc-paper');await score.locator('svg').first().waitFor();
  const instrument=page.getByRole('combobox',{name:'Instrumentnoder',exact:true});
@@ -73,12 +113,12 @@ try{
  assert.equal(audio.shown,audio.concert,'Rendered TAB/capo must play the full concert arrangement');
  assert.equal(await page.locator('.huwabc-status.huwabc-error').count(),0);
  // Return to an ordinary guitar part before testing the real page/PDF path.
- await instrument.selectOption('c');await page.getByRole('button',{name:'PDF / Udskriv',exact:true}).click();
+ await instrument.selectOption('c');await page.getByRole('button',{name:'Udskriv',exact:true}).click();
  await page.getByRole('dialog',{name:'Udskriftsvisning'}).waitFor();
  await page.getByRole('link',{name:'Gem PDF',exact:true}).waitFor({timeout:90000});
  assert.match(await page.locator('.huwabc-print-header').innerText(),/Capo 2.*Tab.*Guitar/);
  assert.ok(await page.locator('.huwabc-print-overlay [data-huwabc-tab-midi]').count()>30);
- await page.getByRole('button',{name:'Tilbage til wikien',exact:true}).click();
+ await page.getByRole('button',{name:'Luk',exact:true}).click();
  await tab.selectOption('off');await capo.selectOption('0');
  assert.equal(await score.locator('[data-huwabc-tab-midi]').count(),0);
  assert.equal(await score.locator('svg').count(),svgCount);

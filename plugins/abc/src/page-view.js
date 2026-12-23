@@ -129,7 +129,10 @@ function mount(root,opts){
  shell.id=uid;shell.setAttribute('aria-label',tr('Nodevisning','Score view'));nav.setAttribute('aria-label',tr('Nodesider','Score pages'));
  root.parentNode.insertBefore(shell,root);shell.appendChild(bar);viewport.appendChild(root);shell.appendChild(viewport);shell.appendChild(nav);
  var notationStatus=E('div','huwabc-notation-status');notationStatus.hidden=true;notationStatus.setAttribute('role','status');
- notationStatus.setAttribute('aria-label',tr('Transponeret nodevisning','Transposed notation'));bar.appendChild(notationStatus);
+ notationStatus.setAttribute('aria-label',tr('Transponeret nodevisning','Transposed notation'));
+ // The standalone reader hides the toolbar. Keep the capo and key caption
+ // beside the viewport so the reader and music stand can display and measure it.
+ shell.insertBefore(notationStatus,viewport);
  root.classList.add('huwabc-paginated');root.id=root.id||uid+'-paper';
  var viewLabel=E('label','huwabc-page-choice'),views=E('select','huwabc-page-select');
  viewLabel.appendChild(E('span','',tr('Visning','View')));
