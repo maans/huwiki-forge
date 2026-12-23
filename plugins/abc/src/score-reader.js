@@ -15,6 +15,12 @@ exports.mount=function(widget,host,ABC,tiddler,source){
  var audible=null,shown=null,sections=[],viewState;
  // Leave capo and TAB unset so Tabs.view reads the score's own settings on every refresh.
  var instrumentView=require('$:/plugins/huwiki/abc/instrument-view.js').create({id:'c'});
+ var describeInstrument=instrumentView.printDescription;
+ instrumentView.printDescription=function(wiki,concert,written){
+  if(fields['abc-tabs']!=='yes')return describeInstrument(wiki,concert,written);
+  var config=require('$:/plugins/huwiki/abc/tabs.js').read(fields);
+  return [notationLabel(),config.capo?'Capo '+config.capo:'','TAB',config.tuning].filter(Boolean).join(' · ');
+ };
  var partNotation=fields['abc-grip-capo']?{}:PartNotation.read(wiki,title);
  var deskState=false,fullscreen=require('$:/plugins/huwiki/abc/fullscreen.js').mount({host:host,onExit:function(){setDesk(false);}});
  function setDesk(value){deskState=!!value;host.classList.toggle('huwabc-ensemble-desk',deskState);if(deskState)fullscreen.enter(false);else fullscreen.exit();desk.textContent=deskState?'Tilbage':'Nodepult';if(deskState&&player&&player.controller&&player.controller.isStarted)player.openMixer();}
