@@ -160,6 +160,16 @@ try {
  assert.equal(await visibleFrame.count(),1);
  await visibleFrame.locator('.abcjs-note.abcjs-v0').first().waitFor();
  await visibleFrame.locator('.huwabc-follow-chord-label').first().waitFor();
+ const mixerIcon=jingle.locator('.abcjs-midi-start + .huwabc-mini-open');
+ assert.equal(await mixerIcon.getAttribute('aria-label'),'Åbn mixer');
+ await mixerIcon.click();
+ const openMixer=local.locator('.huwabc-mini-mixer:visible');
+ await openMixer.waitFor();
+ assert.equal(await mixerIcon.getAttribute('aria-expanded'),'true');
+ assert.equal(await jingle.locator('.huwabc-playing,.abcjs-pushed,[aria-busy="true"]').count(),0);
+ await openMixer.locator('.huwabc-mini-mixer-close').click();
+ await openMixer.waitFor({state:'hidden'});
+ assert.equal(await mixerIcon.getAttribute('aria-expanded'),'false');
  // Switch language to remount the player with the offline synth in this
  // disposable browser tab. No external soundfont or saved preference needed.
  await local.evaluate(()=>{
@@ -168,6 +178,7 @@ try {
  });
  await local.getByRole('heading',{name:'Forge your next wiki.',exact:true}).waitFor();
  await visibleFrame.locator('.huwabc-follow-chord-label').first().waitFor();
+ assert.equal(await mixerIcon.getAttribute('aria-label'),'Open mixer');
  const height=(await paper.boundingBox()).height;
  assert.ok(height>0&&height<300,'The jingle fits one staff and its chords');
  assert.equal(await visibleFrame.getAttribute('data-huwabc-follow-frame'),'0');
@@ -175,6 +186,9 @@ try {
  // TinySynth renders every part before the first note (90 s preparation limit).
  try {
   await visibleFrame.locator('.huwabc-playing-note.abcjs-v0').first().waitFor({timeout:95000});
+  assert.equal(await openMixer.count(),1);
+  await mixerIcon.press('Enter');
+  await openMixer.waitFor({state:'hidden'});
   const nextFrame=paper.locator('svg[data-huwabc-follow-frame]:not([data-huwabc-follow-frame="0"]):visible');
   await nextFrame.locator('.huwabc-follow-chord-current').first().waitFor({timeout:20000});
   assert.equal(await visibleFrame.count(),1);
@@ -184,6 +198,10 @@ try {
   throw error;
  }
  console.log('PASS Forge jingle follows melody and chords during playback in a fixed-height window',height);
+ await local.evaluate(()=>$tw.wiki.setText('$:/StoryList','list',null,['HUWiki ABC – Nodeeksempler']));
+ const examples=local.locator('[data-tiddler-title="HUWiki ABC – Nodeeksempler"]');
+ await examples.locator('[data-huwabc-title="HUWiki ABC – Eksempel: Klaver"] .abcjs-note').first().waitFor();
+ assert.equal(await examples.locator('.huwabc-song-view-select,.huwabc-mini-open').count(),0);
  assert.deepEqual(errors,[]);console.log('PASS desktop/tablet/mobile fit and no uncaught JavaScript errors');
  await offline.close();
 } finally {await browser.close();await new Promise(r=>server.close(r));}

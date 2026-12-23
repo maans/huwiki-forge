@@ -86,15 +86,17 @@ exports.mount=function(host,options){
  // Visual choices within one arrangement keep its clock. A different
  // arrangement is a different performance and starts paused at its beginning.
  var songViewTitle='$:/state/huwabc/song-view/'+(options.mixerTitle||canonicalFields.title||'');
- var followWindow=options.follow&&(!options.followChordsOnly||options.embedded&&!options.songView);
- // The inline player owns its window and source. An embedded repertoire book
- // passes songView for its full chord sheet and still needs the view menu.
- var viewChoices=followWindow?[]:SongViews.choices(options.wiki,canonicalFields);
- var unifiedViews=!followWindow&&(!!canonicalFields['repertoire-song-views']||viewChoices.some(function(v){return v.kind==='pdf'||v.kind==='bass'||v.kind==='grips';}));
+ // Inline examples own their source, range and display. Repertoire supplies a
+ // songView for its embedded sheets and still needs the full view selector.
+ var inlineExample=options.embedded&&!options.songView;
+ var fixedView=inlineExample||(options.follow&&!options.followChordsOnly);
+ var viewChoices=fixedView?[]:SongViews.choices(options.wiki,canonicalFields);
+ var unifiedViews=!fixedView&&(!!canonicalFields['repertoire-song-views']||viewChoices.some(function(v){return v.kind==='pdf'||v.kind==='bass'||v.kind==='grips';}));
  var gripState=session.grips||(session.grips={});
  var localSongView=null,lastTextView='',overviewKind='',pdfView=null,pdfChoice='',pdfStates=Object.create(null),viewToolbar=null,viewSelect=null,pdfHost=null,gripHost=null,keyStatus=null;
  var arrangement=null,arrangementMixes=Object.create(null),arrangementWarps=Object.create(null),pendingArrangementWarp=null,arrangementNotice='';
  function selectedSongView(){
+  if(fixedView)return options.followChordsOnly?'chords':'notation';
   var saved=options.wiki&&options.wiki.getTiddlerText&&options.wiki.getTiddlerText(songViewTitle,'');
   var value=localSongView||options.songView||saved||canonicalFields['repertoire-song-default-view'];
   if(unifiedViews)return viewChoices.some(function(v){return v.id===value;})?value:viewChoices[0].id;
@@ -114,7 +116,7 @@ exports.mount=function(host,options){
   return resolved;
  }
  function hasOverview(){
-  if(followWindow)return false;
+  if(fixedView)return false;
   if(!unifiedViews)return !!(options.followChordsOnly&&fields['abc-chords-overview']==='yes');
   return viewChoices.some(function(choice){return (choice.kind==='lyrics'||choice.kind==='chords'||choice.kind==='bass'||choice.kind==='grips')&&(choice.abcSource||canonicalFields.title||'')===arrangement.sourceTitle;});
  }
@@ -500,14 +502,13 @@ exports.mount=function(host,options){
   // methods tolerate a missing clock, so remove it rather than show extra UI.
   ['.abcjs-midi-clock','.abcjs-css-warning'].forEach(function(selector){var node=controls.querySelector(selector);if(node&&node.parentNode)node.parentNode.removeChild(node);});
  }
- // One small icon is available on the standalone minimal player and on an
- // embedded macro only when mixer="yes". In articles, the mixer is created
- // lazily on the first click and starts as a floating, draggable window.
+ // Only inline examples opt into a separate mixer icon. Normal readers use
+ // their existing transport even when playback is routed through the mixer.
  function mixerVisibility(){
   if(!mixerButton)return;
   var open=!!(miniMixer&&miniMixer.isVisible());
   mixerButton.setAttribute('aria-expanded',String(open));
-  var label=text(open?'Skjul mixer':'Åbn mixer');
+  var label=I18n.language(options.wiki)==='en'?(open?'Hide mixer':'Open mixer'):(open?'Skjul mixer':'Åbn mixer');
   mixerButton.title=label;mixerButton.setAttribute('aria-label',label);
   if(typeof options.onMixerVisibilityChange==='function')options.onMixerVisibilityChange(open);
  }
@@ -586,7 +587,7 @@ exports.mount=function(host,options){
   mixerVisibility();return miniMixer;
  }
  function installMixerButton(){
-  if(options.compactReader)return;
+  if(!inlineExample||options.compactReader)return;
   if(!playButton||!options.mixerButton||mixerButton)return;
   mixerButton=make('button','huwabc-mini-open');mixerButton.type='button';
   var svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');
@@ -597,8 +598,9 @@ exports.mount=function(host,options){
   path.setAttribute('stroke-linecap','round');path.setAttribute('fill','none');svg.appendChild(path);
   mixerButton.appendChild(svg);
   mixerButton.addEventListener('click',function(event){
-   event.stopPropagation();ensureMiniMixer().toggle({anchor:mixerButton,floating:!!(options.floatingMixer&&options.floatingMixer())});
-   mixerVisibility();
+   event.stopPropagation();
+   ensureMiniMixer().toggle({anchor:mixerButton,floating:!!(options.floatingMixer&&options.floatingMixer())});
+   if(miniMixer.isVisible())miniMixer.collapse(false);
   });
   playButton.parentNode.insertBefore(mixerButton,playButton.nextSibling);
   mixerVisibility();
@@ -998,6 +1000,7 @@ exports.mount=function(host,options){
     onEvent:follow
    },{displayPlay:true,displayLoop:false,displayRestart:false,displayProgress:false,displayWarp:false});
    labelButton();
+   installMixerButton();
    controls.addEventListener('click',function(event){
     if(!options.mixerButton||!event.target.closest('.abcjs-midi-start'))return;
     event.preventDefault();event.stopImmediatePropagation();

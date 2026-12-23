@@ -1,0 +1,78 @@
+! Follow player and score examples
+
+Both macros are part of the ABC plugin in Music Edition. Use `abc-player` for a small window that scrolls through the melody and chord symbols during playback. Use `abc-example` to show all voices in a fixed excerpt.
+
+<%if [[TiddlyWiki Jingle – Følgeafspiller]has[text]] %>
+[[Try the jingle with melody and chord symbols or with chord symbols alone|TiddlyWiki Jingle – Følgeafspiller]]
+<%endif%>
+
+!! Melody with chord symbols
+
+Copy the macro call into the text of an ordinary tiddler. Use the exact title of the tiddler that holds the notation in its `abc-source` field. The article itself needs neither an `ABC` tag nor a score of its own.
+
+```
+<<abc-player tiddler:"TiddlyWiki Jingle" mode:"follow" voice:"1" measures:"3" chords:"below" chord-voice:"6" audio:"all" mixer:"yes">>
+```
+
+For the jingle, the window shows voice 1 with the chord symbols from voice 6 underneath. You hear the full arrangement. The window stays the same height as the notes follow the music. Set `chords:"none"` to see the melody alone.
+
+<%if [[TiddlyWiki Jingle]has[abc-source]] %>
+[[Open the full score with all voices|TiddlyWiki Jingle]]
+<%endif%>
+
+!! Chord symbols only
+
+```
+<<abc-player tiddler:"TiddlyWiki Jingle" mode:"chords" measures:"3" chord-voice:"6" audio:"all" show-title:"no">>
+```
+
+Chord symbols scroll in a narrow strip as the full arrangement plays. Bars without chord symbols stay blank.
+
+!! A fixed excerpt
+
+```
+<<abc-example "HUWiki ABC – Eksempel: Jig" from:"3" count:"4">>
+```
+
+This shows and plays bars 3–6 of the jig bundled with the ABC plugin. You can use `bars:"3-6"` in place of `from:"3" count:"4"`. Omit the bar selection to show the whole piece. Using `abc-player` with `mode:"minimal"` also shows all notated voices in the selected passage.
+
+Embedded examples use a simple view without the tune’s view menu. Open the original to choose a view or edit the score. See [[Music examples|HUWiki ABC – Nodeeksempler]] for more examples with playback, repeats and multiple voices.
+
+!! Open the mini mixer before playback
+
+```
+<<abc-example "HUWiki ABC – Eksempel: Klaver" from:"3" count:"2" mixer:"yes">>
+```
+
+Set `mixer:"yes"` in `abc-example` or `abc-player` to place a mixer icon beside ''Play''. Click the icon to open or hide the mini mixer without starting or stopping the music. Click ''Play'' to open the same mixer and start playback.
+
+In ''Voices'' and ''Accompaniment'', adjust levels and choose ''Mute'', ''Normal'' or ''Solo'' during playback. You can also follow the chord symbols in ''Chords''. The default is `mixer:"no"`, which shows only the play button. Setting `audio:"no"` hides both buttons.
+
+!! `abc-player` parameters
+
+|Parameter|Default|Description|h
+|`tiddler`|Required|The exact title of the source tiddler.|
+|`mode`|`follow`|`follow` tracks one melody voice. `chords` shows chord symbols alone. `minimal` shows all voices in a compact score.|
+|`voice`|`1`|Number of the voice to follow, from 1 to 32. The other parts remain audible.|
+|`measures`|`3`|Target number of bars per line in the follow window, from 2 to 4. The visible portion depends on the available width.|
+|`chords`|`below`|In `follow` mode, `below` shows chord symbols below the melody. Use `none` to hide them.|
+|`chord-voice`|Automatic|Number of the voice containing the chord symbols. Omit it to use the voice with the most chord symbols.|
+|`audio`|`all`|`all` or `yes` enables playback of the arrangement. Use `no` for display only.|
+|`mixer`|`no`|`yes` shows a separate mixer icon when playback is enabled.|
+|`show-title`|`no`|`yes` shows the printed score title.|
+|`from`|Empty|First written bar. Without `count`, the excerpt continues to the end.|
+|`count`|Empty|Number of written bars. Without `from`, the excerpt starts at bar 1.|
+|`bars`|Empty|Choose a single bar or a range such as `bars:"5-8"`. Use this without `from` and `count`.|
+|`swing`|`abc-swing` or `50`|Integer from 50 to 75. Choose `50` for straight eighths, `60` for light swing or `66` for a triplet feel.|
+
+!! Swing and score fonts
+
+The player uses the score’s `abc-swing` setting unless you specify `swing` in the macro. The jingle uses `66`. Try playing it with straight eighths in one example without changing the original.
+
+```
+<<abc-player tiddler:"TiddlyWiki Jingle" mode:"follow" voice:"1" measures:"3" audio:"all" swing:"50">>
+```
+
+Swing changes the timing of playback. The notes keep their written values. Use the ABCJS sample engine to compare settings. Other audio engines may interpret swing differently.
+
+Choose ''Jazz · Petaluma'' (`abc-font: petaluma`) in the score layout settings to use Petaluma for notes and PetalumaScript for titles, chord symbols, lyrics and other markings. The follow player uses the same fonts as the full score.

@@ -1,0 +1,78 @@
+! Følgeafspiller og nodeeksempler
+
+Begge makroer følger med ABC-pluginet i Musik Edition. Brug `abc-player` til et lille vindue, hvor melodien og becifringerne ruller forbi under afspilning. Brug `abc-example` til at vise alle stemmer i et fast nodeudsnit.
+
+<%if [[TiddlyWiki Jingle – Følgeafspiller]has[text]] %>
+[[Prøv jinglen med melodi og becifringer eller kun med becifringer|TiddlyWiki Jingle – Følgeafspiller]]
+<%endif%>
+
+!! Melodi med becifringer
+
+Kopiér makrokaldet til teksten i en almindelig tiddler. Angiv den præcise titel på den tiddler, der indeholder noderne i feltet `abc-source`. Selve artiklen behøver hverken tagget `ABC` eller sin egen nodekilde.
+
+```
+<<abc-player tiddler:"TiddlyWiki Jingle" mode:"follow" voice:"1" measures:"3" chords:"below" chord-voice:"6" audio:"all" mixer:"yes">>
+```
+
+I jinglen viser vinduet stemme 1 med becifringerne fra stemme 6 nedenunder. Hele arrangementet spiller med. Vinduet beholder sin højde, mens noderne følger musikken. Med `chords:"none"` ser du melodien alene.
+
+<%if [[TiddlyWiki Jingle]has[abc-source]] %>
+[[Åbn hele partituret med alle stemmer|TiddlyWiki Jingle]]
+<%endif%>
+
+!! Kun becifringer
+
+```
+<<abc-player tiddler:"TiddlyWiki Jingle" mode:"chords" measures:"3" chord-voice:"6" audio:"all" show-title:"no">>
+```
+
+Becifringerne følger afspilningen i en smal stribe. Du hører stadig hele arrangementet. Takter uden becifringer står tomme.
+
+!! Et fast nodeudsnit
+
+```
+<<abc-example "HUWiki ABC – Eksempel: Jig" from:"3" count:"4">>
+```
+
+Her vises og spilles takt 3–6 af den jig, der følger med ABC-pluginet. Brug `bars:"3-6"` som alternativ til `from:"3" count:"4"`. Udelad taktvalget for at vise hele stykket. `abc-player` med `mode:"minimal"` viser også alle noterede stemmer i det valgte udsnit.
+
+De indlejrede eksempler bruger en enkel visning uden nummerets visningsmenu. Åbn originalen for at vælge visning eller redigere noderne. Se [[Nodeeksempler|HUWiki ABC – Nodeeksempler]] for flere eksempler med lyd, gentagelser og flere stemmer.
+
+!! Åbn minimixeren før afspilning
+
+```
+<<abc-example "HUWiki ABC – Eksempel: Klaver" from:"3" count:"2" mixer:"yes">>
+```
+
+Sæt `mixer:"yes"` i `abc-example` eller `abc-player` for at få et mixerikon ved siden af ''Afspil''. Klik på ikonet for at åbne eller skjule minimixeren uden at starte eller stoppe musikken. Klik på ''Afspil'' for at åbne samme minimixer og starte afspilningen.
+
+Under ''Stemmer'' og ''Akkompagnement'' kan du justere lydstyrken og vælge ''Mute'', ''Normal'' eller ''Solo'' undervejs. Du kan også følge becifringerne under ''Akkorder''. Som standard er `mixer:"no"`, så du kun ser afspilningsknappen. Med `audio:"no"` skjules begge knapper.
+
+!! Parametre i `abc-player`
+
+|Parameter|Standard|Betydning|h
+|`tiddler`|Påkrævet|Den præcise tiddlertitel på nodekilden.|
+|`mode`|`follow`|`follow` følger én melodistemme. `chords` viser kun becifringer. `minimal` viser alle stemmer i et kompakt nodeark.|
+|`voice`|`1`|Nummeret på den stemme, som vinduet følger, fra 1 til 32. De øvrige stemmer spiller med.|
+|`measures`|`3`|Ønsket antal takter pr. linje i følgevinduet, fra 2 til 4. Den synlige del afhænger af pladsen.|
+|`chords`|`below`|I `follow` viser `below` becifringer under melodien. `none` skjuler dem.|
+|`chord-voice`|Automatisk|Nummeret på stemmen med becifringer. Udelad nummeret for at bruge stemmen med flest becifringer.|
+|`audio`|`all`|`all` eller `yes` giver afspilning af arrangementet. `no` giver kun visning.|
+|`mixer`|`no`|`yes` viser et separat mixerikon, når afspilning er slået til.|
+|`show-title`|`no`|`yes` viser titlen fra nodearket.|
+|`from`|Tom|Første skrevne takt. Uden `count` fortsætter udsnittet til slutningen.|
+|`count`|Tom|Antal skrevne takter. Uden `from` begynder udsnittet i takt 1.|
+|`bars`|Tom|Vælg en enkelt takt eller et interval som `bars:"5-8"`. Bruges alene uden `from` og `count`.|
+|`swing`|`abc-swing` eller `50`|Heltal fra 50 til 75. Vælg `50` for lige ottendedele, `60` for let swing eller `66` for trioliseret swing.|
+
+!! Swing og nodeskrift
+
+Afspilleren bruger nodearkets `abc-swing`, medmindre du angiver `swing` i makroen. Jinglen bruger `66`. Prøv at afspille den med lige ottendedele i ét eksempel uden at ændre originalen.
+
+```
+<<abc-player tiddler:"TiddlyWiki Jingle" mode:"follow" voice:"1" measures:"3" audio:"all" swing:"50">>
+```
+
+Swing ændrer rytmen i afspilningen. Noderne beholder deres skrevne værdier. Brug ABCJS-samplemotoren til at sammenligne indstillingerne. Andre lydmotorer kan gengive swing forskelligt.
+
+Vælg ''Jazz · Petaluma'' (`abc-font: petaluma`) i nodearkets layoutindstillinger for at bruge Petaluma til noder og PetalumaScript til titler, becifringer, sangtekst og andre påtegninger. Følgeafspilleren bruger samme skrift som partituret.

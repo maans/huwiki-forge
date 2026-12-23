@@ -1,0 +1,123 @@
+[[Follow player and macro parameters|HUWiki ABC – Følgeafspiller og makroer]]
+
+! Embedding and musical examples
+
+[[Getting started|HUWiki ABC – Hjælp]] · [[Score workshop|HUWiki ABC – Nodeværksted]]
+
+The examples on this page work with the ABC plugin alone. Copy the code boxes into an ordinary tiddler, then write explanations and exercises before and after the notation.
+
+When playback is enabled, ''Play/Pause'' sits above the score. Click a note or chord symbol to hear it and choose a starting point, then use the button or ''Space''. See [[mouse and keyboard help|HUWiki ABC – Hjælp]] for the shortcuts.
+
+!! 1. The complete tune with one play button
+
+Put the exact tiddler title inside double braces:
+
+```
+{{HUWiki ABC – Eksempel: Jig}}
+```
+
+{{HUWiki ABC – Eksempel: Jig}}
+
+The embedded score shows all notated voices and follows changes to the original notation. The view menu and your choice of view stay with the original. Open [[the jig tiddler itself|HUWiki ABC – Eksempel: Jig]] to edit it or choose its normal view.
+
+!! 2. Bars 3–6 with clef and key signature
+
+Start at bar 3 and select 4 bars:
+
+```
+{{HUWiki ABC – Eksempel: Jig||$:/plugins/huwiki/abc/Example|3|4}}
+```
+
+{{HUWiki ABC – Eksempel: Jig||$:/plugins/huwiki/abc/Example|3|4}}
+
+The excerpt starts with a treble clef, D major's two sharps and 6/8 meter. Its player plays only these four bars.
+
+The same selection can use named parameters:
+
+```
+<<abc-example "HUWiki ABC – Eksempel: Jig" from:"3" count:"4">>
+```
+
+Or a range:
+
+```
+<<abc-example "HUWiki ABC – Eksempel: Jig" bars:"3-6">>
+```
+
+Use either <code>bars</code> or <code>from</code>/<code>count</code>. Using only <code>from</code> selects from that bar to the end; using only <code>count</code> starts at bar 1. Without a bar selection, the whole tune is shown.
+
+!! 3. Two voices keep their own clefs
+
+These are the last two bars of the bundled piano exercise:
+
+```
+<<abc-example "HUWiki ABC – Eksempel: Klaver" from:"3" count:"2">>
+```
+
+<<abc-example "HUWiki ABC – Eksempel: Klaver" from:"3" count:"2">>
+
+To follow a single melody voice in a small window, use the [[follow player|HUWiki ABC – Følgeafspiller og makroer]] with `mode:"follow"`.
+
+The right hand has a treble clef and the left hand a bass clef. All notated voices are shown and played. The excerpt uses the clefs, keys, meters and tempo effective at its first selected bar, including changes earlier in the tune. Changes inside the excerpt remain intact.
+
+!! 4. Without a play button, or with a title
+
+Hide playback for this particular example:
+
+```
+<<abc-example "HUWiki ABC – Eksempel: Jig" bars:"3-6" audio:"no">>
+```
+
+Show the printed score title with <code>show-title:"yes"</code>:
+
+```
+<<abc-example "HUWiki ABC – Eksempel: Jig" bars:"3-6" audio:"no" show-title:"yes">>
+```
+
+<<abc-example "HUWiki ABC – Eksempel: Jig" bars:"3-6" audio:"no" show-title:"yes">>
+
+The template parameters are ordered ''starting bar, number of bars, audio, show title''. The example above can therefore also be written:
+
+```
+{{HUWiki ABC – Eksempel: Jig||$:/plugins/huwiki/abc/Example|3|4|no|yes}}
+```
+
+The title is hidden by default. Set `audio:"yes"` to show the play button. Add `mixer:"yes"` to `abc-example` to open the mini mixer before playback. Setting `audio:"no"` hides both buttons.
+
+!! 5. Repeats: complete tune or excerpt
+
+This small demo comes from the plugin's [[repeat guide|HUWiki ABC – Gentagelser]]. Gx3 means three plays of the first bar, followed by the ending:
+
+```
+{{HUWiki ABC – Eksempel: Gx3}}
+```
+
+{{HUWiki ABC – Eksempel: Gx3}}
+
+A bar excerpt counts the ''written'' bars starting at 1. Repeated occurrences do not count towards bar numbers; a pickup counts as the first written bar. An excerpt plays the selected bars once, without repeat jumps. The complete tune retains its repeats. Embedding changes neither the original ABC source nor its repeat settings or chosen view.
+
+!! Tiddler title, score title and ordinary text
+
+The name inside the braces must be the ''exact tiddler title''. The title printed on the score comes from ABC's <code>T:</code> field. For the jig, these are <code>HUWiki ABC – Eksempel: Jig</code> and <code>Across the Meadow</code> respectively. Use the stable tiddler names shown in the examples in either interface language.
+
+To embed the tiddler's explanatory text instead of its notation, specify <code>!!text</code>:
+
+```
+{{HUWiki ABC – Eksempel: Jig!!text}}
+```
+
+You can also use a widget directly:
+
+```
+<$huwiki-abc embedded="yes" tiddler="HUWiki ABC – Eksempel: Jig" view="minimal" from="3" count="4" audio="no" show-title="yes"/>
+```
+
+!! If an excerpt cannot be formed
+
+Invalid bar numbers produce an explanation. Voices must have corresponding bars of equal duration. Expand condensed multibar rests such as <code>Z4</code> into separate bars. An excerpt cannot start or finish inside a tuplet; include the neighbouring bar. Ordinary ties are cut at the excerpt boundary.
+
+!! Background
+
+The jig and piano exercise are copies of HUWiki's existing teaching examples ''Across the Meadow'' and ''To hænder''. They are included here so this guide also works in a wiki without the genre packages.
+
+[[TiddlyWiki transclusion syntax|https://tiddlywiki.com/static/Transclusion%2520in%2520WikiText.html]] · [[Procedures with parameters|https://tiddlywiki.com/static/Procedure%2520Parameter%2520Handling.html]]
