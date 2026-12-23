@@ -51,14 +51,15 @@ try{
  const saved=page.locator('.tc-tiddler-frame[data-tiddler-title="Capo roundtrip"]');
  assert.deepEqual(await positions(saved),expected);
  assert.equal(await saved.locator('.huw-music-media-tab').count(),0);
- await saved.locator('.huwabc-ensemble-print-score').click();
+ await saved.getByRole('button',{name:'Vis afspilning og nodeværktøjer',exact:true}).click();
+ await saved.getByRole('button',{name:'Udskriv',exact:true}).click();
  const preview=page.locator('.huwabc-print-overlay');
  assert.deepEqual(await positions(preview),expected);
  assert.match(await preview.locator('.huwabc-print-header').innerText(),/Capo 2.*TAB/);
  await preview.getByRole('link',{name:'Gem PDF',exact:true}).waitFor({timeout:90000});
  assert.match(await preview.getByRole('link',{name:'Gem PDF',exact:true}).getAttribute('href'),/^blob:/);
  await preview.getByRole('button',{name:'Luk',exact:true}).click();
- await page.getByRole('button',{name:'Tabulatur',exact:true}).first().click();
+ await page.locator('.huw-music-home .huw-music-tabs').getByRole('button',{name:'Tabulatur',exact:true}).click();
  assert.equal(await page.locator('.huw-music-table').getByText('Capo roundtrip',{exact:true}).count(),1);
  console.log('Workshop to saved ABC, library and real TAB PDF with capo 2: passed');
  // Request the full embedded editor explicitly to exercise all three live selectors.

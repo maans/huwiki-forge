@@ -159,7 +159,9 @@ test('Optional lower registers preserve tunings, lower heard notes once and leav
 
 test('TAB preserves the sounding octave and physical frets for capo exercises and bass',()=>{
  const {tabs,view}=environment();
- for(const [preset,clef,pitch,capo,string,fret,midi] of [
+ for(const [preset,clef,pitch,capo,string,fret,midi,written=pitch] of [
+  ['guitar','treble-8','e',0,1,12,76,"e'"],
+  ['guitar','treble-8','^f',0,1,14,78,"f'"],
   ['guitar','treble-8','=A',2,3,0,57],
   ['guitar','treble-8','=d',2,2,1,62],
   ['guitar','treble-8','^f',2,1,0,66],
@@ -173,7 +175,8 @@ test('TAB preserves the sounding octave and physical frets for capo exercises an
   const digit={dataset:{},setAttribute(){}};
   const note={pitch,str:string-1,num:fret};
   const event={startChar:9,notes:[note],abselem:{children:[{type:'tabNumber',graphelem:digit,pitch:1}]}};
-  const tune={lines:[{staff:[{clef:{type:clef}},{clef:{type:'TAB'},voices:[[event]]}]}]};
+  const source={clef:{type:clef},voices:[[{startChar:9,pitches:[{name:written}]}]]};
+  const tune={lines:[{staff:[source,{clef:{type:'TAB'},voices:[[event]]}]}]};
   assert.equal(tabs.finish(tune,config),'');
   assert.deepEqual([digit.dataset.huwabcTabString,digit.textContent,digit.dataset.huwabcTabMidi],[string,fret,midi]);
  }
