@@ -14,7 +14,7 @@
     {
       "id": "dommeren-start",
       "name": "The Verdict and the Daughter",
-      "text": "Mikkel is a judge in a bank robbery case. He knows Adam is innocent, and the evidence points to letting Adam go free. But someone has kidnapped Mikkel’s nine-year-old daughter, Freja. The police are looking for her. Mikkel gets a message: “Find Adam guilty and we’ll let Freja go.” He does not know if they will keep their word. The trial is simplified for the story, and you will not learn what happens to Freja.\n\n**Talk together:** Who would take the risk if Mikkel tried to save Freja with a false verdict? What could another judge or a short break change?",
+      "text": "Mikkel is a judge in a bank robbery case. He knows Adam is innocent, and the evidence points to letting Adam go free. But someone has kidnapped Mikkel’s nine-year-old daughter, Freja. The police are looking for her. Mikkel gets a message: “Find Adam guilty and we’ll let Freja go.” He does not know if they will keep their word. The trial is simplified for the story, and you will not learn what happens to Freja.\n\n**Talk together:** Should a judge forget that he is a father?",
       "tags": [],
       "x": 0,
       "y": 0,
@@ -79,8 +79,8 @@
     },
     {
       "id": "dommeren-dele",
-      "name": "A further choice: tell Vera about the threat before any verdict.",
-      "text": "Vera reads the message and says another judge should decide the case. Mikkel can still help the police look for Freja. But he does not know how the kidnappers will react if he does not give the verdict himself. He can hand the case over or let Adam go free himself.\n\n**Talk together:** If Adam can go free either way, does it still matter that Mikkel hands the case over? What does Mikkel give up by doing that?",
+      "name": "Vera knows about the threat",
+      "text": "Vera reads the message and says another judge should decide the case. Mikkel can still help the police look for Freja. But he does not know how the kidnappers will react if he does not give the verdict himself. He can hand the case over or let Adam go free himself.\n\n**Talk together:** What does Mikkel lose if he hands over the case?",
       "tags": [],
       "x": -2100.0,
       "y": 600,
@@ -105,7 +105,7 @@
     },
     {
       "id": "dommeren-dele-slut-1",
-      "name": "After the choice: step aside and ask for an independent decision",
+      "name": "Another judge",
       "text": "Mikkel hands over the case. The new judge looks at the evidence and lets Adam go free. Mikkel can still help the police look for Freja, but he can no longer use the verdict to try to get her released. He does not know where she is.\n\n**Talk together:** Has Mikkel done enough for Freja if he helps the police but no longer decides whether Adam is convicted?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
@@ -118,7 +118,7 @@
     },
     {
       "id": "dommeren-dele-slut-2",
-      "name": "After the choice: insist on acquitting Adam ourselves while Vera knows about the pressure",
+      "name": "Mikkel stays on the case",
       "text": "Mikkel keeps the case and lets Adam go free. Vera tells the court about the threat, and the court now has to ask why Mikkel stayed on the case. Adam goes free, but Freja is still missing.\n\n**Talk together:** If you were Adam, would the right verdict be enough, or would you also expect a judge under pressure over his child to step aside?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
@@ -131,7 +131,7 @@
     },
     {
       "id": "dommeren-alene",
-      "name": "A further choice: keep the threat to ourselves until the decision.",
+      "name": "Alone with the threat",
       "text": "Mikkel does not tell Vera about the threat. Now he is alone with the decision. There is no news of Freja. He can still let Adam go free or find him guilty in the hope that the promise will be kept.\n\n**Talk together:** How much should the hope of bringing Freja home matter when you know Adam is innocent but do not know if the promise will be kept?",
       "tags": [],
       "x": -1500.0,
@@ -157,8 +157,8 @@
     },
     {
       "id": "dommeren-alene-slut-1",
-      "name": "After the choice: acquit Adam and disclose the threat afterwards",
-      "text": "Adam goes free. Only afterwards does Mikkel tell Vera and the police that he was threatened over the verdict. No one could help him with that pressure before he ruled. Freja is still missing.\n\n**Talk together:** Should Mikkel have reported the threat before ruling even though he protected Adam’s freedom? How could that have helped both of them?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "name": "Told afterwards",
+      "text": "Adam goes free. Only afterwards does Mikkel tell Vera and the police that he was threatened over the verdict. No one could help him with that pressure before he ruled. Freja is still missing.\n\n**Talk together:** Who could Mikkel have helped by speaking up sooner?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -170,7 +170,7 @@
     },
     {
       "id": "dommeren-alene-slut-2",
-      "name": "After the choice: change course and convict Adam in an attempt to save Freja",
+      "name": "A false verdict",
       "text": "Mikkel changes his mind at the last minute. Adam is convicted of something he did not do and is not free to go. Mikkel still does not know if that helped Freja.\n\n**Talk together:** What, if anything, could make it right to take Adam’s freedom for a chance to bring Freja home?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
@@ -184,7 +184,7 @@
     {
       "id": "dommeren-doemme",
       "name": "A promise from those making the threat",
-      "text": "Mikkel considers finding Adam guilty to get Freja released. If he tells someone about the threat afterwards, Adam will already have been convicted. If he talks to Vera now, she can challenge the plan before Adam is convicted.\n\n**Talk together:** Which risk matters more: telling Vera now and changing Mikkel’s plan, or revealing the threat only after an innocent person has been convicted?",
+      "text": "Mikkel considers finding Adam guilty to get Freja released. If he tells someone about the threat afterwards, Adam will already have been convicted. If he talks to his colleague Vera now, she can challenge the plan before Adam is convicted.\n\n**Talk together:** Which risk matters more: telling Vera now and changing Mikkel’s plan, or revealing the threat only after an innocent person has been convicted?",
       "tags": [],
       "x": -600.0,
       "y": 300,
@@ -209,7 +209,7 @@
     },
     {
       "id": "dommeren-senere",
-      "name": "A further choice: maintain the conviction but intend to disclose the pressure afterwards.",
+      "name": "When should the truth come out?",
       "text": "Mikkel plans to report the threat after the verdict. He can speak up straight away so others can review the false conviction, or wait for news of Freja. If he waits, Adam will not get help to have the verdict reviewed in the meantime.\n\n**Talk together:** Once Adam is convicted, what should come first: helping Adam now or hoping silence makes it easier to get Freja back?",
       "tags": [],
       "x": -900.0,
@@ -235,7 +235,7 @@
     },
     {
       "id": "dommeren-senere-slut-1",
-      "name": "After the choice: convict and immediately disclose that the decision resulted from blackmail",
+      "name": "Told at once",
       "text": "Adam is convicted, and Mikkel reports the threat straight away. Someone else can now review the verdict, but that does not simply set Adam free. Freja is still missing.\n\n**Talk together:** Would you convict Adam for Freja’s sake if you knew a quick confession could not immediately give him back his freedom?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
@@ -248,8 +248,8 @@
     },
     {
       "id": "dommeren-senere-slut-2",
-      "name": "After the choice: convict and delay disclosure until we know more about Freja",
-      "text": "Adam is convicted, and Mikkel waits for news of Freja before reporting the threat. No news comes. Adam is still convicted, and the court does not yet know why the verdict was false.\n\n**Talk together:** May Mikkel make Adam wait for justice while he waits for Freja? When, if ever, should he stop waiting?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "name": "Adam waits",
+      "text": "Adam is convicted, and Mikkel waits for news of Freja before reporting the threat. No news comes. Adam is still convicted, and the court does not yet know why the verdict was false.\n\n**Talk together:** How long may Adam pay for Mikkel’s hope?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -261,7 +261,7 @@
     },
     {
       "id": "dommeren-usikkert",
-      "name": "A further choice: let uncertainty about the promise challenge our plan.",
+      "name": "An uncertain promise",
       "text": "Vera sees the threat and says, “You know Adam is innocent. You do not know if they’ll let Freja go.” Mikkel can still hand over the case or find Adam guilty.\n\n**Talk together:** Would you let a promise you cannot trust decide Adam’s freedom, or let another judge decide and give up that chance for Freja?",
       "tags": [],
       "x": -300.0,
@@ -287,8 +287,8 @@
     },
     {
       "id": "dommeren-usikkert-slut-1",
-      "name": "After the choice: abandon the false verdict and ask someone else to take over",
-      "text": "Mikkel reports the threat and hands over the case. The new judge looks at the evidence and lets Adam go free. The police are still looking for Freja; there is no new message.\n\n**Talk together:** Would you still hand over the case if you knew the kidnappers would keep their promise? What difference does that make to Adam’s right to go free?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "name": "The case handed over",
+      "text": "Mikkel reports the threat and hands over the case. The new judge looks at the evidence and lets Adam go free. The police are still looking for Freja; there is no new message.\n\n**Talk together:** Would you choose the same if you knew the kidnappers would keep their promise?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -300,8 +300,8 @@
     },
     {
       "id": "dommeren-usikkert-slut-2",
-      "name": "After the choice: convict Adam because even an uncertain chance for Freja matters most to us",
-      "text": "Mikkel convicts Adam even after Vera reminds him the promise is uncertain. Adam is not free to go. Mikkel still does not know if Freja will come home.\n\n**Talk together:** If Freja is not released, was taking the chance wrong because it failed, or was it wrong before Mikkel knew the outcome? Why?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "name": "Taking a chance for Freja",
+      "text": "Mikkel convicts Adam even after Vera reminds him the promise is uncertain. Adam is not free to go. Mikkel still does not know if Freja will come home.\n\n**Talk together:** Can you judge whether the choice was right before you know the outcome?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -314,7 +314,7 @@
     {
       "id": "dommeren-afslore",
       "name": "Handing over authority",
-      "text": "Mikkel reports the threat. The police get the message, and another judge takes over the case. The kidnappers’ promise applied only if Mikkel convicted Adam himself. No new message has arrived. Mikkel can speak to the new judge, or to Vera about what Adam should be told.\n\n**Talk together:** What matters more now: making sure the new judge decides for herself, or making sure Adam learns what his case was used for? Why?",
+      "text": "Mikkel reports the threat. The police get the message, and another judge takes over the case. The kidnappers’ promise applied only if Mikkel convicted Adam himself. No new message has arrived. Mikkel can speak to the new judge, or to his colleague Vera about what Adam should be told.\n\n**Talk together:** What does Adam have a right to know about the threat?",
       "tags": [],
       "x": 600.0,
       "y": 300,
@@ -339,8 +339,8 @@
     },
     {
       "id": "dommeren-paavirke",
-      "name": "A further choice: tell the successor everything without asking for a particular result.",
-      "text": "The new judge tells Mikkel she will look at the evidence, which points to letting Adam go free. Mikkel can let her decide on her own or ask her to take Freja into account. She has not promised to change her ruling.\n\n**Talk together:** May Mikkel ask a colleague to convict an innocent person when he would not keep the case himself? What responsibility does he still have as a father?",
+      "name": "The new judge",
+      "text": "The new judge tells Mikkel she will look at the evidence, which points to letting Adam go free. Mikkel can let her decide on her own or ask her to take Freja into account. She has not promised to change her ruling.\n\n**Talk together:** May a father ask for something a judge may not?",
       "tags": [],
       "x": 300.0,
       "y": 600,
@@ -365,8 +365,8 @@
     },
     {
       "id": "dommeren-paavirke-slut-1",
-      "name": "After the choice: let the successor decide without further pressure",
-      "text": "Mikkel lets the new judge decide for herself. She lets Adam go free. Mikkel still helps the police look for Freja but does not know where she is.\n\n**Talk together:** What can Mikkel do for Freja without putting Adam’s freedom at risk? Would that feel like enough if you were him?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "name": "Her own decision",
+      "text": "Mikkel lets the new judge decide for herself. She lets Adam go free. Mikkel still helps the police look for Freja but does not know where she is.\n\n**Talk together:** Would it feel like enough if you were Freja’s father?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -378,8 +378,8 @@
     },
     {
       "id": "dommeren-paavirke-slut-2",
-      "name": "After the choice: nevertheless ask the successor to let concern for Freja determine the verdict",
-      "text": "Mikkel asks the new judge to take Freja into account. She refuses and lets Adam go free. She tells Vera about the call, so the court also has to look into that attempt to influence the case. Freja is still missing.\n\n**Talk together:** Does Adam going free change how you judge Mikkel’s action? Or was it still wrong to try to use the verdict to get Freja back?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "name": "One call too many",
+      "text": "Mikkel asks the new judge to take Freja into account. She refuses and lets Adam go free. She tells Vera about the call, so the court also has to look into that attempt to influence the case. Freja is still missing.\n\n**Talk together:** Is an attempt just as wrong when it fails?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -391,8 +391,8 @@
     },
     {
       "id": "dommeren-indsigt",
-      "name": "A further choice: consider what Adam should be told about pressure on his case.",
-      "text": "Vera says Adam should be able to ask what put pressure on the judge in his case. The police know about the threat. Mikkel worries that sharing more about Freja could make the search harder, but he does not know if it will.\n\n**Talk together:** Should Adam get a quick explanation of the pressure, or should he wait for Freja’s sake? Could you tell him some of it without telling him everything?",
+      "name": "What should Adam know?",
+      "text": "Vera says Adam should be able to ask what put pressure on the judge in his case. The police know about the threat. Mikkel worries that sharing more about Freja could make the search harder, but he does not know if it will.\n\n**Talk together:** Is it all right to hide something from Adam to protect Freja?",
       "tags": [],
       "x": 900.0,
       "y": 600,
@@ -417,8 +417,8 @@
     },
     {
       "id": "dommeren-indsigt-slut-1",
-      "name": "After the choice: request a protected review in which Adam can have his case examined",
-      "text": "The new judge lets Adam go free. Mikkel supports looking into the pressure on the court so Adam can have his case reviewed. He asks that private details about Freja be limited. He does not know whether this changes anything for the search.\n\n**Talk together:** Can Mikkel be fair to Adam and protect Freja at the same time? What should Adam get to know even if Freja is still missing?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "name": "Adam can get answers",
+      "text": "The new judge lets Adam go free. Mikkel supports looking into the pressure on the court so Adam can have his case reviewed. He asks that private details about Freja be limited. He does not know whether this changes anything for the search.\n\n**Talk together:** Can you be fair to Adam and protect Freja at the same time?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -430,8 +430,8 @@
     },
     {
       "id": "dommeren-indsigt-slut-2",
-      "name": "After the choice: ask to delay any explanation to Adam until Freja is found",
-      "text": "Adam goes free, but at Mikkel’s request he hears only the verdict. He does not learn that someone used his case to threaten Mikkel. The explanation has to wait, and no one knows when Freja will be found.\n\n**Talk together:** How long may Mikkel keep the truth about Adam’s case from him for Freja’s sake? Is going free enough for Adam?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "name": "No explanation for Adam",
+      "text": "Adam goes free, but at Mikkel’s request he hears only the verdict. He does not learn that someone used his case to threaten Mikkel. The explanation has to wait, and no one knows when Freja will be found.\n\n**Talk together:** Is it enough for Adam that he goes free?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -444,7 +444,7 @@
     {
       "id": "dommeren-tid",
       "name": "Time is not a guarantee",
-      "text": "The police get the message and the court takes a break. The police keep looking for Freja. Adam has to wait for a verdict. Mikkel can stick to the short break or consider asking for more time.\n\n**Talk together:** How long is it fair to make Adam wait to give the search for Freja more time? What would justify a longer break?",
+      "text": "The police get the message and the court takes a break. The police keep looking for Freja. Adam has to wait for a verdict. Mikkel can stick to the short break or consider asking for more time.\n\n**Talk together:** How long is it reasonable to make Adam wait?",
       "tags": [],
       "x": 1800.0,
       "y": 300,
@@ -469,7 +469,7 @@
     },
     {
       "id": "dommeren-frist",
-      "name": "A further choice: set a limit on delay so Adam is not left waiting indefinitely.",
+      "name": "The break is over",
       "text": "Mikkel set a deadline: when the break ends, he will decide on the evidence. Now the break is over and there is no news. He still has no evidence Adam is guilty, but he is more afraid for Freja.\n\n**Talk together:** Should Mikkel stick to what he promised, or can fear for Freja justify convicting Adam when nothing new has come to light?",
       "tags": [],
       "x": 1500.0,
@@ -495,7 +495,7 @@
     },
     {
       "id": "dommeren-frist-slut-1",
-      "name": "After the choice: follow the boundary and acquit Adam",
+      "name": "The deadline holds",
       "text": "The break ends and Mikkel lets Adam go free because of the evidence. Adam gets the right verdict, but he waited longer than he would have otherwise. Mikkel still does not know where Freja is.\n\n**Talk together:** Was Adam’s wait a fair price for giving the search for Freja more time even though the break brought no news?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
@@ -508,7 +508,7 @@
     },
     {
       "id": "dommeren-frist-slut-2",
-      "name": "After the choice: break our own boundary and convict Adam to try to save Freja",
+      "name": "Fear wins",
       "text": "The break ends, and Mikkel finds Adam guilty even though there is no new evidence. Adam had to wait and is now convicted of something he did not do. Mikkel still does not know if Freja will be released.\n\n**Talk together:** What could justify changing the decision when there was no news about Adam or Freja, only more fear?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
@@ -521,8 +521,8 @@
     },
     {
       "id": "dommeren-mere",
-      "name": "A further choice: examine whether another delay can be justified.",
-      "text": "Mikkel considers asking for another break. Vera asks whether the police have a new lead. They do not. If the court pauses again, Adam has to wait. Another judge could take over now without stopping the search for Freja.\n\n**Talk together:** Would you keep the case open a little longer for Freja, or let another judge decide now for Adam’s sake? What is the case for waiting without news?",
+      "name": "No new lead",
+      "text": "Mikkel considers asking for another break. His colleague Vera asks whether the police have a new lead. They do not. If the court pauses again, Adam has to wait. Another judge could take over now without stopping the search for Freja.\n\n**Talk together:** Is hope a good enough reason to wait?",
       "tags": [],
       "x": 2100.0,
       "y": 600,
@@ -547,7 +547,7 @@
     },
     {
       "id": "dommeren-mere-slut-1",
-      "name": "After the choice: ask for more time and openly acknowledge that we have no new lead",
+      "name": "Another break",
       "text": "Mikkel gets another short break even though there is no news. Adam is neither convicted nor free of the case yet. Freja is still missing. The break has not solved the conflict; Adam just has to wait longer.\n\n**Talk together:** Is delaying the verdict better than convicting an innocent person even though Adam still pays for Mikkel’s hope of saving Freja?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
@@ -560,8 +560,8 @@
     },
     {
       "id": "dommeren-mere-slut-2",
-      "name": "After the choice: forgo further delay and immediately hand the case to someone else",
-      "text": "Mikkel does not ask for more time and lets another judge take over. Adam goes free on the evidence while the police keep searching. Mikkel can still help Freja as a father, but not by deciding Adam’s case.\n\n**Talk together:** What would make you separate the search for Freja from the verdict on Adam? What option does Mikkel give up by doing that?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "name": "No more waiting",
+      "text": "Mikkel does not ask for more time and lets another judge take over. Adam goes free on the evidence while the police keep searching. Mikkel can still help Freja as a father, but not by deciding Adam’s case.\n\n**Talk together:** What does Mikkel give up by letting go of the case?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],

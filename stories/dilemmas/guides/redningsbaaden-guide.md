@@ -46,6 +46,12 @@ Alle afslutninger beskriver følger frem for moralpoint. Ingen er historiens off
 | Vi spørger, hvem der frivilligt vil give afkald på en plads | Vi lader Liv sige til Asta, at hun selv må ombestemme sig | Vi trækker lod blandt alle, også Asta → **Asta får et lod, men ingen plads**; Vi vælger ingen fra og lader alle blive → **Ingen bliver valgt fra** |
 | Vi spørger, hvem der frivilligt vil give afkald på en plads | Vi lader Liv give afkald på sin egen chance | Vi lader Liv foreslå syv roere → **Liv anbefaler at vælge roere**; Vi lader de andre vælge reglen uden Livs råd → **De andre vælger reglen** |
 
+## En variation til klassen
+
+Vælg reglen, før I ved, om I er Liv, som kan ro, eller Asta, som ikke kan. Ændrer det jeres valg?
+
+Slut af med det samme spørgsmål hver gang: Hvad skulle være anderledes, før I ville vælge noget andet?
+
 ## Redigering og kilde
 
 Vælg **Redigér historien i Twister** og gem via **Flere muligheder → Gem wiki**. Genåbn den gemte fil for at fortsætte. TiddlyWikis normale sprogvalg styrer brugerfladen, ikke automatisk selve elevteksten. Dansk og engelsk er selvstændige projekter med samme valgstruktur.

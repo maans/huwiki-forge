@@ -144,8 +144,8 @@
         },
         {
           "id": "ret-diskret-valg-3",
-          "label": "We leave with the money and wait a week.",
-          "target": "ret-afventning",
+          "label": "We leave with the money and give them our phone number.",
+          "target": "ret-ringer",
           "condition": null,
           "effects": []
         }
@@ -154,7 +154,7 @@
     {
       "id": "ret-hjemme",
       "name": "The money on the table",
-      "text": "You get home with all DKK 15,000 and set the extra DKK 5,000 apart. A friend says, “The shop can afford it. But what if the manager blames the assistant?” The shop has not called.\n\n**Talk together:** Do you give the shop a chance to correct the error, spend the money, or leave it untouched while waiting to see if anyone reacts?",
+      "text": "You get home with all DKK 15,000 and set the extra DKK 5,000 apart. A friend says, “The shop can afford it. But what if the manager blames the assistant?” The shop has not called.\n\n**Talk together:** Would you do the same if it were a small shop with one employee?",
       "tags": [
         "choice"
       ],
@@ -446,6 +446,41 @@
       ]
     },
     {
+      "id": "ret-ringer",
+      "name": "The assistant calls",
+      "text": "The next day the assistant calls. “The till was DKK 5,000 short yesterday. I have not said anything about you yet.” The manager wants an explanation before closing time. You still have the DKK 5,000.\n\n**Talk together:** What do you owe someone who is covering for you?",
+      "tags": [
+        "choice"
+      ],
+      "x": 1200,
+      "y": 980,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "ret-ringer-valg-1",
+          "label": "We bring the money back and get a receipt.",
+          "target": "ret-slut-registreret",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-ringer-valg-2",
+          "label": "We return the money and ask the manager to help the assistant with training.",
+          "target": "ret-slut-stoette",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-ringer-valg-3",
+          "label": "We hang up and do not answer the phone again.",
+          "target": "ret-slut-tavs",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
       "id": "ret-koeb",
       "name": "Two thousand spent on equipment",
       "text": "You come home with equipment costing DKK 2,000, bought with the extra money. Now only DKK 3,000 of the DKK 5,000 remains. You could use DKK 2,000 of your computer money to make up the difference.\n\n**Talk together:** Do you pay for the equipment yourselves and have less for a replacement computer, or leave the shop short without contacting it?",
@@ -662,11 +697,24 @@
     {
       "id": "ret-slut-donation",
       "name": "A donation without repayment",
-      "text": "The food bank keeps the DKK 5,000 and can use it to buy food. You spend none of your own DKK 10,000 and do not tell the shop about the error. The shop’s till is still short.\n\n**Talk together:** Is the good the gift does enough reason for the shop to bear the loss and the new assistant to still risk being blamed for the DKK 5,000?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "text": "The food bank keeps the DKK 5,000 and can use it to buy food. You spend none of your own DKK 10,000 and do not tell the shop about the error. The shop’s till is still short.\n\n**Talk together:** Who really gave the gift: you or the shop?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
       "x": 1500,
+      "y": 1380,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "ret-slut-tavs",
+      "name": "The phone goes quiet",
+      "text": "The assistant calls twice more and then gives up. You still have the money. The shop is still DKK 5,000 short, and now the assistant also has to explain why they did not say so straight away.\n\n**Talk together:** Is it worse to let down a person who trusted you than to let down a shop?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1800,
       "y": 1380,
       "ending": true,
       "image": "",

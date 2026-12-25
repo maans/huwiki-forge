@@ -55,6 +55,12 @@ Tabellen viser de fire indgange og de efterfølgende valg. Hver række begynder 
 
 **Stillingen slås op igen / En anbefaling ændres:** En omstart kan åbne en ny mulighed, men koster tid og giver ingen ret til kandidaternes fortsatte deltagelse. Sammenlign med at beslutte noget under de oprindelige krav.
 
+## En variation til klassen
+
+Poul har været arbejdsløs i et år, og Noor har allerede et andet tilbud. Må behov tælle med, når to mennesker søger det samme job?
+
+Slut af med det samme spørgsmål hver gang: Hvad skulle være anderledes, før I ville vælge noget andet?
+
 ## Kilde og bearbejdning
 
 Dilemmaets udgangspunkt er inspireret af Matilde Hørmand Pallesens artikel [10 moralske dilemmaer, der udfordrer din samvittighed](https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed), Kristeligt Dagblad. Udgangspunktet er valget mellem den kvalificerede ven Poul og en bedre kvalificeret ansøger.

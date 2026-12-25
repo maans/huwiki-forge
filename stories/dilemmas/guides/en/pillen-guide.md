@@ -37,14 +37,20 @@ All endings describe consequences rather than moral scores. None is the story’
 
 | Opening | Next choice | Final alternatives |
 |---|---|---|
-| We have Noor say she wants the pill for herself | We have Noor stand by what she wants and hear Emil’s answer | We have Noor take the pill even though Emil says no → **After the choice: take the pill and acknowledge that Emil did not consent**; We have Noor change her mind and offer Emil the pill → **After the choice: give up the priority and give Emil the pill** |
-| We have Noor say she wants the pill for herself | We have Noor suggest drawing lots instead | We have Noor follow the agreement and take the pill → **After the choice: follow the agreed draw and take the pill**; We have Noor give Emil the pill despite the result → **After the choice: give up the result and give Emil the pill** |
-| We have Noor offer Emil the pill | We have Noor confirm the offer and say what it will cost her | We have Noor ask Emil to tell people what she chose and that she was afraid → **After the choice: ask Emil to tell the truth about the decision, including Noor’s fear**; We have Noor give Emil the pill without asking for a promise → **After the choice: give the pill without asking for a promise** |
-| We have Noor offer Emil the pill | We have Noor withdraw the offer | We have Noor take the pill and say she understands Emil’s disappointment → **After the choice: take the pill and acknowledge breaking an expectation**; We have Noor give Emil the pill after all without asking for forgiveness → **After the choice: reconsider once more and give Emil the pill without demanding forgiveness** |
-| We suggest drawing lots | We have them agree that the winner gets the pill and then draw | We have Noor follow the agreement and give Emil the pill → **After the choice: accept the result and give Emil the pill**; We have Noor ask if Emil would give her the pill anyway → **After the choice: ask Emil to give up his winning chance voluntarily** |
-| We suggest drawing lots | We have Noor ask if Emil would rather decide without a draw | We have Noor ask Emil to confirm the offer and then accept → **After the choice: ask once more and accept when Emil confirms his offer**; We have Noor turn down the offer and offer Emil the pill → **After the choice: refuse to receive it and instead give Emil the pill** |
-| We let them talk about who is waiting for them | We have them listen without using their families to decide | We have Noor choose herself → **After the choice: choose Noor and say this does not make her life more valuable**; We have Noor choose Emil → **After the choice: choose Emil without ranking his relationships above Noor’s** |
-| We let them talk about who is waiting for them | We ask whether anyone particularly depends on one of them | We let his father’s needs decide that Emil gets the pill → **After the choice: give Emil the pill because of his particular caring responsibility**; We have Noor suggest drawing lots instead → **After the choice: reject priority on that basis and choose Noor** |
+| We have Noor say she wants the pill for herself | We have Noor stand by what she wants and hear Emil’s answer | We have Noor take the pill even though Emil says no → **Without Emil’s yes**; We have Noor change her mind and offer Emil the pill → **Noor lets go** |
+| We have Noor say she wants the pill for herself | We have Noor suggest drawing lots instead | We have Noor follow the agreement and take the pill → **The deal stands**; We have Noor give Emil the pill despite the result → **The prize passed on** |
+| We have Noor offer Emil the pill | We have Noor confirm the offer and say what it will cost her | We have Noor ask Emil to tell people what she chose and that she was afraid → **Noor’s words go home**; We have Noor give Emil the pill without asking for a promise → **No promises** |
+| We have Noor offer Emil the pill | We have Noor withdraw the offer | We have Noor take the pill and say she understands Emil’s disappointment → **A broken hope**; We have Noor give Emil the pill after all without asking for forgiveness → **Emil after all** |
+| We suggest drawing lots | We have them agree that the winner gets the pill and then draw | We have Noor follow the agreement and give Emil the pill → **A promise kept**; We have Noor ask if Emil would give her the pill anyway → **One question too many** |
+| We suggest drawing lots | We have Noor ask if Emil would rather decide without a draw | We have Noor ask Emil to confirm the offer and then accept → **Emil’s gift**; We have Noor turn down the offer and offer Emil the pill → **Noor says no thanks** |
+| We let them talk about who is waiting for them | We have them listen without using their families to decide | We have Noor choose herself → **Noor chooses herself**; We have Noor choose Emil → **Noor chooses Emil** |
+| We let them talk about who is waiting for them | We ask whether anyone particularly depends on one of them | We let his father’s needs decide that Emil gets the pill → **For his father’s sake**; We have Noor suggest drawing lots instead → **Lots after all** |
+
+## A variation for the class
+
+Noor was the one who packed the pill at home. Does that make it hers, or does it belong to whoever needs it?
+
+Finish with the same question each time: what would have to be different before you would choose something else?
 
 ## Editing and source
 

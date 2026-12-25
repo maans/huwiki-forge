@@ -14,7 +14,7 @@
     {
       "id": "vagten-start",
       "name": "Under vagtens tvang",
-      "text": "Aron og hans voksne sønner, David og Samuel, er fanger i en koncentrationslejr. David har forsøgt at flygte. En vagt vil dræbe David og kræver, at Aron medvirker. Vagten truer med også at dræbe Samuel, hvis Aron nægter. Aron ved, at truslen er alvorlig. Ingen af vejene kan redde David.\n\nDet er en opdigtet fortælling. I skal læse, ikke spille rollerne. Først vælger I, hvis ord I vil følge. I ændrer ikke, hvad vagten truer med. Drabene vises ikke.\n\n**Tal sammen:** Aron kan nægte at medvirke, eller han kan prøve at holde Samuel i live ved at medvirke under tvang. Hvad kan hans svar ændre? Hvad kan det ikke ændre?",
+      "text": "Aron og hans voksne sønner, David og Samuel, er fanger i en koncentrationslejr. David har forsøgt at flygte. En vagt vil dræbe David og kræver, at Aron medvirker. Vagten truer med også at dræbe Samuel, hvis Aron nægter. Aron ved, at truslen er alvorlig. Ingen af vejene kan redde David.\n\nDet er en opdigtet fortælling. I skal læse, ikke spille rollerne. Først vælger I, hvis ord I vil følge. I ændrer ikke, hvad vagten truer med. Drabene vises ikke.\n\n**Tal sammen:** Hvorfor er det her ikke et frit valg?",
       "tags": [],
       "x": 0,
       "y": 0,
@@ -79,8 +79,8 @@
     },
     {
       "id": "vagten-fastholde",
-      "name": "Et nyt valg: fastholder nægtelsen, selv om truslen dermed rammer begge sønner.",
-      "text": "Aron holder fast i sit nej. Vagten dræber David og Samuel. Medfangen Miriam bliver hos Aron. »Havde jeg svaret anderledes, kunne Samuel have levet,« siger han. Miriam kan lytte til det, han fortryder, eller sige, at hun ser hans nej som modstand.\n\n**Tal sammen:** Vil det hjælpe Aron at høre, at Miriam ser hans nej som modstand, eller har han mere brug for, at hun lytter til hans sorg? Hvorfor?",
+      "name": "Aron holder fast",
+      "text": "Aron holder fast i sit nej. Vagten dræber David og Samuel. Medfangen Miriam bliver hos Aron. »Havde jeg svaret anderledes, kunne Samuel have levet,« siger han. Miriam kan lytte til det, han fortryder, eller sige, at hun ser hans nej som modstand.\n\n**Tal sammen:** Hvad har Aron mest brug for: at nogen lytter, eller at nogen forsvarer hans svar?",
       "tags": [],
       "x": -2100,
       "y": 600,
@@ -105,7 +105,7 @@
     },
     {
       "id": "vagten-fastholde-slut-1",
-      "name": "Efter valget: lader Miriam lytte til fortrydelsen og fastholde vagtens ansvar",
+      "name": "Miriam lytter",
       "text": "Miriam lytter, og Aron fortæller, at han bliver ved med at tænke på Samuel. Hun siger: »Du kan ønske, at han havde overlevet, uden at det er dig, der dræbte ham.« Begge sønner er døde. Aron behøver ikke forsvare sit nej over for hende.\n\n**Tal sammen:** Da Aron blev truet, kunne hans svar ændre Samuels skæbne. Hvorfor kan han fortryde sit nej, uden at han dermed har skylden for drabene?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -118,7 +118,7 @@
     },
     {
       "id": "vagten-fastholde-slut-2",
-      "name": "Efter valget: lader Miriam fremhæve nægtelsen som modstand, mens Aron er uenig",
+      "name": "Modstand?",
       "text": "Miriam kalder Arons nej modstand. »Det kan godt være, du ser det sådan,« svarer han. »Jeg tænker på mine sønner.« Miriam hører, at hendes ord siger noget om det, hun selv så, men ikke om, hvordan Aron har det. Begge sønner er døde.\n\n**Tal sammen:** Hvad bliver tydeligere, og hvad kommer i baggrunden, når man kalder Arons nej under truslen for modstand, efter at begge sønner blev dræbt?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -131,8 +131,8 @@
     },
     {
       "id": "vagten-skifte",
-      "name": "Et nyt valg: lader Aron ændre sin reaktion for at bevare Samuels liv.",
-      "text": "Aron ændrer sit svar og medvirker under truslen. David bliver dræbt; Samuel lever efter hændelsen. »Jeg sagde nej først,« siger Aron til Miriam. »Nu skammer jeg mig over, at jeg ændrede det.« Miriam kan minde ham om truslen eller lade ham fortælle mere først.\n\n**Tal sammen:** Hvad kan Miriam vinde ved at nævne truslen med det samme? Hvad kan hun misse, hvis hun ikke først hører, hvad Aron skammer sig over?",
+      "name": "Aron ændrer sit svar",
+      "text": "Aron ændrer sit svar og medvirker under truslen. David bliver dræbt; Samuel lever efter hændelsen. »Jeg sagde nej først,« siger Aron til medfangen Miriam. »Nu skammer jeg mig over, at jeg ændrede det.« Miriam kan minde ham om truslen eller lade ham fortælle mere først.\n\n**Tal sammen:** Hvorfor kan Aron føle skyld, når det er vagten, der har ansvaret?",
       "tags": [],
       "x": -1500,
       "y": 600,
@@ -157,7 +157,7 @@
     },
     {
       "id": "vagten-skifte-slut-1",
-      "name": "Efter valget: lader Miriam beskrive ændringen som sket under tvang",
+      "name": "Det var vagten, der truede",
       "text": "Miriam siger først, at Aron ændrede sit svar, fordi vagten truede Samuel. »Vagten stillede dig i det valg,« siger hun. Aron hører, hvad hun mener. Han sørger stadig over David, selv om Samuel lever.\n\n**Tal sammen:** Når Arons medvirken holdt Samuel i live, men ikke kunne redde David, hvad vil de, der kun hører om Arons handling, misforstå ved ikke at høre om truslen?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -170,7 +170,7 @@
     },
     {
       "id": "vagten-skifte-slut-2",
-      "name": "Efter valget: lader Aron fortælle om sin ændring, uden at Miriam retter hans følelser",
+      "name": "To følelser på én gang",
       "text": "Miriam lader Aron tale ud. Han fortæller, at han både er lettet over, at Samuel lever, og skammer sig efter Davids død. Miriam siger, at de følelser godt kan være der samtidig, uden at den ene beviser noget om hans skyld.\n\n**Tal sammen:** Da vagten satte de to sønners liv op mod Arons nej, var der ikke noget svar, der kunne redde David. Hvorfor er Arons oplevelse af skyld ikke det samme som ansvaret for, at David blev dræbt?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -209,8 +209,8 @@
     },
     {
       "id": "vagten-benavne",
-      "name": "Et nyt valg: lader Aron afvise ordet frivilligt og alligevel medvirke under truslen.",
-      "text": "Aron siger højt, at han er tvunget, og medvirker. Miriam hører ham. David bliver dræbt, og Samuel lever efter hændelsen. Senere vil Miriam fortælle, hvad hun selv så og hørte. Hun spørger, om Aron vil tilføje sin egen oplevelse.\n\n**Tal sammen:** Aron kan fortælle, hvordan det føltes, eller han kan lade Miriam fortælle det, hun selv ved. Hvad vinder man ved hans egne ord? Hvad må han have lov til at holde for sig selv?",
+      "name": "»Jeg er tvunget«",
+      "text": "Aron siger højt, at han er tvunget, og medvirker. Medfangen Miriam hører ham. David bliver dræbt, og Samuel lever efter hændelsen. Senere vil Miriam fortælle, hvad hun selv så og hørte. Hun spørger, om Aron vil tilføje sin egen oplevelse.\n\n**Tal sammen:** Har Aron ret til at holde sin oplevelse for sig selv?",
       "tags": [],
       "x": -900,
       "y": 600,
@@ -235,7 +235,7 @@
     },
     {
       "id": "vagten-benavne-slut-1",
-      "name": "Efter valget: lader Aron bidrage med sine egne ord uden at forklare sig færdig",
+      "name": "Arons egne ord",
       "text": "Aron fortæller med egne ord, at han troede, vagten ville dræbe Samuel, hvis han sagde nej. Han vil ikke fortælle mere om, hvordan han havde det. Miriam tager hans ord med og respekterer resten.\n\n**Tal sammen:** Hvordan gør Arons egne ord det lettere at forstå forskellen på at medvirke for at holde Samuel i live og på frit at vælge, at David skal dø?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -248,7 +248,7 @@
     },
     {
       "id": "vagten-benavne-slut-2",
-      "name": "Efter valget: lader Aron afslå at fortælle, mens Miriam står ved det, hun selv så",
+      "name": "Arons tavshed",
       "text": "Aron siger nej til at genfortælle hændelsen. Miriam fortæller, at hun hørte både truslen og Aron sige, at han var tvunget. Hun skriver ikke noget om, hvad hun tror, han tænkte.\n\n**Tal sammen:** Hvad kan Miriam vise om Arons to muligheder under truslen, uden at han skal forklare, hvorfor han prøvede at holde Samuel i live?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -261,8 +261,8 @@
     },
     {
       "id": "vagten-stoppe",
-      "name": "Et nyt valg: lader Aron nægte, da vagten kræver, at han kalder det sit eget ønske.",
-      "text": "Aron nægter at medvirke. Vagten dræber begge sønner. Miriam siger, at Aron gjorde modstand ved at nægte. »Jeg ville også have haft Samuel i live,« svarer Aron. Nu taler de om, hvordan hans nej skal huskes.\n\n**Tal sammen:** Skal beretningen især vise, at Aron både nægtede og tvivler, eller skal den understrege, at andre fanger ikke skylder nogen at gøre som ham? Hvad risikerer man, hvis det andet ikke bliver sagt?",
+      "name": "Aron nægter",
+      "text": "Aron nægter at medvirke. Vagten dræber begge sønner. Medfangen Miriam siger, at Aron gjorde modstand ved at nægte. »Jeg ville også have haft Samuel i live,« svarer Aron. Nu taler de om, hvordan hans nej skal huskes.\n\n**Tal sammen:** Hvordan kan man huske Arons nej uden at dømme andre?",
       "tags": [],
       "x": -300,
       "y": 600,
@@ -287,7 +287,7 @@
     },
     {
       "id": "vagten-stoppe-slut-1",
-      "name": "Efter valget: lader beretningen rumme både nægtelsen og Arons tvivl",
+      "name": "Et nej og en tvivl",
       "text": "Miriam skriver både, at Aron nægtede, og at han bagefter ønskede, at Samuel havde levet. De, der læser hendes beretning, får ikke en historie om én følelse eller ét sikkert svar. De får at vide, hvad vagten gjorde, og hvad Aron tænkte bagefter.\n\n**Tal sammen:** Hvorfor kan Arons nej til at medvirke og hans ønske om at redde Samuel begge give mening, selv om vagten gjorde dem umulige at forene?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -300,7 +300,7 @@
     },
     {
       "id": "vagten-stoppe-slut-2",
-      "name": "Efter valget: lader Aron afvise at få sin handling gjort til en regel for andre fanger",
+      "name": "Ikke en regel for andre",
       "text": "Miriam fortæller, at Aron nægtede, og tager hans ord med: »Jeg vil ikke dømme andre, hvis de svarede anderledes under en trussel.« Læserne hører, hvad han gjorde, uden at hans svar bliver gjort til et krav til andre.\n\n**Tal sammen:** Hvorfor kan det give mening at nægte at medvirke og samtidig undlade at dømme en, der under den samme trussel ville prøve at holde Samuel i live?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -314,7 +314,7 @@
     {
       "id": "vagten-hoere",
       "name": "Stemmer, som ikke er samtykke",
-      "text": "David siger, at han vil have, at Samuel lever. Samuel siger, at han ikke vil have, at deres far bliver tvunget for hans skyld. Aron hører dem begge. Deres ord ændrer ikke truslen: David bliver dræbt på begge veje, og Samuel overlever kun, hvis Aron medvirker.\n\n**Tal sammen:** Hvilket hensyn peger Davids ord på? Hvilket andet hensyn peger Samuels ord på? Hvorfor skal ingen af dem bære ansvaret for svaret eller for det, vagten gør?",
+      "text": "David siger, at han vil have, at Samuel lever. Samuel siger, at han ikke vil have, at deres far bliver tvunget for hans skyld. Aron hører dem begge. Deres ord ændrer ikke truslen: David bliver dræbt på begge veje, og Samuel overlever kun, hvis Aron medvirker.\n\n**Tal sammen:** Hvorfor bærer hverken David eller Samuel ansvaret for det, vagten gør?",
       "tags": [],
       "x": 600,
       "y": 300,
@@ -339,8 +339,8 @@
     },
     {
       "id": "vagten-david",
-      "name": "Et nyt valg: lader Aron medvirke under tvang med ønsket om, at Samuel lever.",
-      "text": "Aron medvirker, og David bliver dræbt. Samuel lever efter hændelsen. Miriam spørger Aron, om beretningen skal fortælle, at David ønskede, at Samuel skulle leve. Hun vil ikke skrive, at David derfor ønskede at dø.\n\n**Tal sammen:** Vælger Miriam at gengive Davids ord, kan andre høre hans omsorg, men de kan også læse dem forkert. Udelader hun dem, hvad mister beretningen så?",
+      "name": "Davids ønske",
+      "text": "Aron medvirker, og David bliver dræbt. Samuel lever efter hændelsen. Medfangen Miriam spørger Aron, om beretningen skal fortælle, at David ønskede, at Samuel skulle leve. Hun vil ikke skrive, at David derfor ønskede at dø.\n\n**Tal sammen:** Vælger Miriam at gengive Davids ord, kan andre høre hans omsorg, men de kan også læse dem forkert. Udelader hun dem, hvad mister beretningen så?",
       "tags": [],
       "x": 300,
       "y": 600,
@@ -365,7 +365,7 @@
     },
     {
       "id": "vagten-david-slut-1",
-      "name": "Efter valget: gengiver Davids omsorg sammen med tvangen omkring hans ord",
+      "name": "Ordene kommer med",
       "text": "Miriam gengiver Davids ønske om, at Samuel skulle leve. Først forklarer hun, at vagten allerede havde truet dem. Folk kan høre, at David tænkte på sin bror, uden at det bliver fremstillet som et ja til selv at blive dræbt.\n\n**Tal sammen:** Da Aron medvirkede for at holde Samuel i live, ændrede det ikke Davids skæbne. Hvorfor er det vigtigt, at et ønske om Samuels liv ikke bliver husket som en accept af Davids død?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -378,8 +378,8 @@
     },
     {
       "id": "vagten-david-slut-2",
-      "name": "Efter valget: undlader at bruge Davids ord som begrundelse for Arons handling",
-      "text": "Miriam skriver om truslen og om, at David blev dræbt og Samuel overlevede. Hun udelader Davids ord. Læserne får ikke at vide, hvordan han talte om sin bror, men de kan heller ikke læse hans ord som en begrundelse for, at han skulle dø.\n\n**Tal sammen:** Kan en beretning forklare Arons forsøg på at holde Samuel i live uden at fortælle, hvad David sagde? Hvad skal den i så fald gøre klart om truslen?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "Det, der ikke blev skrevet",
+      "text": "Miriam skriver om truslen og om, at David blev dræbt og Samuel overlevede. Hun udelader Davids ord. Læserne får ikke at vide, hvordan han talte om sin bror, men de kan heller ikke læse hans ord som en begrundelse for, at han skulle dø.\n\n**Tal sammen:** Hvad mister beretningen uden Davids ord?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -391,8 +391,8 @@
     },
     {
       "id": "vagten-samuel",
-      "name": "Et nyt valg: lader Aron nægte uden at gøre Samuels ord til årsagen.",
-      "text": "Aron nægter, og vagten dræber David og Samuel. Miriam har hørt begge sønner tale. Aron siger, at Samuel ikke bestemte det, der skete. Nu kan beretningen tage sønnernes ord med, eller den kan handle om truslen og lade deres samtale være privat.\n\n**Tal sammen:** Hvad kan sønnernes ord fortælle, som truslen alene ikke fortæller? Hvornår er der mere grund til at holde deres ord private?",
+      "name": "Hvad sønnerne sagde",
+      "text": "Aron nægter, og vagten dræber David og Samuel. Medfangen Miriam har hørt begge sønner tale. Aron siger, at Samuel ikke bestemte det, der skete. Nu kan beretningen tage sønnernes ord med, eller den kan handle om truslen og lade deres samtale være privat.\n\n**Tal sammen:** Hvornår skal private ord forblive private?",
       "tags": [],
       "x": 900,
       "y": 600,
@@ -417,7 +417,7 @@
     },
     {
       "id": "vagten-samuel-slut-1",
-      "name": "Efter valget: lader Miriam begynde med vagtens trussel og derefter gengive begge stemmer",
+      "name": "Begge stemmer",
       "text": "Miriam begynder med truslen og gengiver så Davids og Samuels forskellige ønsker. De, der hører hende, får begge stemmer med. Miriam forklarer, at Samuel ønskede at skåne sin far, men aldrig bad vagten om at dræbe nogen.\n\n**Tal sammen:** Når Arons nej førte til, at vagten slog begge ihjel, hvorfor gør det en forskel, at beretningen begynder med vagtens trussel og ikke med Samuels ord?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -430,7 +430,7 @@
     },
     {
       "id": "vagten-samuel-slut-2",
-      "name": "Efter valget: lader Aron bede om, at sønnernes private ord ikke gengives",
+      "name": "Det private forbliver privat",
       "text": "Miriam respekterer Arons ønske og udelader samtalen mellem sønnerne. Hun fortæller, at vagten truede dem, og at begge blev dræbt, da Aron nægtede. Læserne hører, hvad der skete, men ikke hvad sønnerne sagde til hinanden.\n\n**Tal sammen:** Hvilke oplysninger skal læserne have for at forstå, at Arons nej kunne ændre Samuels skæbne, uden at de behøver høre sønnernes private ord?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -444,7 +444,7 @@
     {
       "id": "vagten-vidne",
       "name": "Et vidne til tvangen",
-      "text": "Miriam hører truslen, men kan ikke stoppe vagten. Senere kan hun fortælle, hvad hun selv så og hørte. Uanset Arons svar kan hendes beretning gøre det sværere for andre at give ham skylden for det, vagten gjorde.\n\n**Tal sammen:** Hvis Aron medvirker under tvang, hvad kan andre så få galt fat i? Hvis han nægter, hvad kan de så bebrejde ham? Hvad kan Miriam afklare på begge veje?",
+      "text": "Miriam hører truslen, men kan ikke stoppe vagten. Senere kan hun fortælle, hvad hun selv så og hørte. Uanset Arons svar kan hendes beretning gøre det sværere for andre at give ham skylden for det, vagten gjorde.\n\n**Tal sammen:** Hvordan kan et vidne hjælpe, når hun ikke kunne stoppe det, der skete?",
       "tags": [],
       "x": 1800,
       "y": 300,
@@ -469,8 +469,8 @@
     },
     {
       "id": "vagten-vidnebevare",
-      "name": "Et nyt valg: lader Aron medvirke under truslen og Miriam fastholde dens betydning.",
-      "text": "Aron medvirker under truslen. David bliver dræbt, og Samuel lever efter hændelsen. Da Miriam senere bliver bedt om at fortælle, får hun at vide, at hun kun må nævne Arons handling. Hun kan insistere på, at truslen også kommer med, eller sige nej og gemme sin beretning.\n\n**Tal sammen:** Vil Miriam have nogen til at høre hele historien nu, eller skal hun hellere vente end lade truslen blive udeladt? Hvem risikerer at blive misforstået, mens hun venter?",
+      "name": "Den korte version",
+      "text": "Aron medvirker under truslen. David bliver dræbt, og Samuel lever efter hændelsen. Da Miriam senere bliver bedt om at fortælle, får hun at vide, at hun kun må nævne Arons handling. Hun kan insistere på, at truslen også kommer med, eller sige nej og gemme sin beretning.\n\n**Tal sammen:** Er en kort version bedre end ingen?",
       "tags": [],
       "x": 1500,
       "y": 600,
@@ -495,7 +495,7 @@
     },
     {
       "id": "vagten-vidnebevare-slut-1",
-      "name": "Efter valget: lader Miriam insistere på, at truslen skal med i beretningen",
+      "name": "Hele historien",
       "text": "Miriam får lov til at fortælle både om Arons medvirken og vagtens trussel mod Samuel. De, der hører hende, ved nu, hvorfor Aron troede, at et nej ville koste Samuel livet. Hendes ord ændrer ikke, at David blev dræbt.\n\n**Tal sammen:** Hvis lytterne kun havde hørt, at Aron medvirkede, hvad ville de så mangle for at forstå hans forsøg på at holde Samuel i live?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -508,8 +508,8 @@
     },
     {
       "id": "vagten-vidnebevare-slut-2",
-      "name": "Efter valget: lader Miriam afstå fra den forkortede beretning og gemme sin fulde forklaring",
-      "text": "Miriam afviser den korte version og gemmer sin fulde beretning. Derfor bliver hendes forklaring ikke hørt nu. Folk, der kun hører andre sige, at Aron medvirkede, får stadig ikke at vide, hvad vagten truede Samuel med.\n\n**Tal sammen:** Hvad beskytter Miriam ved ikke at fortælle den korte version af Arons medvirken? Hvilken pris har det, at andre endnu ikke ved, at et nej ville koste Samuel livet?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "Beretningen må vente",
+      "text": "Miriam afviser den korte version og gemmer sin fulde beretning. Derfor bliver hendes forklaring ikke hørt nu. Folk, der kun hører andre sige, at Aron medvirkede, får stadig ikke at vide, hvad vagten truede Samuel med.\n\n**Tal sammen:** Hvad koster det at vente med sandheden?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -521,8 +521,8 @@
     },
     {
       "id": "vagten-vidnenaegte",
-      "name": "Et nyt valg: lader Aron nægte og Miriam bevidne vagtens efterfølgende handling.",
-      "text": "Aron nægter, og vagten dræber begge sønner. Senere spørger nogen Miriam, om Aron burde have medvirket. Hun kan forklare, hvad truslen betød, uden at dømme Aron. Hun kan også afvise spørgsmålet og fortælle, hvad hun husker om sønnerne.\n\n**Tal sammen:** Hvad lærer man af at sammenligne de to mulige udfald? Hvad lærer man i stedet af at høre om David og Samuel som mennesker? Hvad bør Miriam minde dem om på begge veje?",
+      "name": "Burde Aron have svaret anderledes?",
+      "text": "Aron nægter, og vagten dræber begge sønner. Senere spørger nogen Miriam, om Aron burde have medvirket. Hun kan forklare, hvad truslen betød, uden at dømme Aron. Hun kan også afvise spørgsmålet og fortælle, hvad hun husker om sønnerne.\n\n**Tal sammen:** Kan nogen udefra sige, hvad Aron burde have gjort?",
       "tags": [],
       "x": 2100,
       "y": 600,
@@ -547,7 +547,7 @@
     },
     {
       "id": "vagten-vidnenaegte-slut-1",
-      "name": "Efter valget: lader Miriam skelne mellem mulige udfald og en dom over Aron",
+      "name": "Hvad der kunne være sket",
       "text": "Miriam forklarer, at Samuel kunne have overlevet, hvis Aron havde medvirket under tvang. Hun fortæller også, at David ville blive dræbt i begge tilfælde. Lytterne får de to udfald at høre. Miriam minder dem om, at det var vagten, der truede og dræbte.\n\n**Tal sammen:** Hvad er forskellen på at sige »Samuels liv afhang af Arons svar« og at sige »Aron var ansvarlig for Samuels død«?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -560,8 +560,8 @@
     },
     {
       "id": "vagten-vidnenaegte-slut-2",
-      "name": "Efter valget: lader Miriam afvise at bedømme Aron og fortælle, hvem sønnerne var",
-      "text": "Miriam afviser at svare på, hvad Aron burde have gjort. Hun fortæller, at David ville beskytte sin bror, og at Samuel ville skåne sin far. Lytterne hører om de to sønner og om vagtens trussel, men får ikke Miriams bud på, hvad Aron burde have svaret.\n\n**Tal sammen:** Hvilken forskel gør det for diskussionen om Arons nej og muligheden for at holde Samuel i live, at vi kender brødrenes ønsker? Hvorfor giver det os ikke et facit?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "name": "Miriam dømmer ikke",
+      "text": "Miriam afviser at svare på, hvad Aron burde have gjort. Hun fortæller, at David ville beskytte sin bror, og at Samuel ville skåne sin far. Lytterne hører om de to sønner og om vagtens trussel, men får ikke Miriams bud på, hvad Aron burde have svaret.\n\n**Tal sammen:** Hvad opnår Miriam ved ikke at give et facit?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],

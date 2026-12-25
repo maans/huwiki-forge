@@ -14,7 +14,7 @@
     {
       "id": "robin-hood-start",
       "name": "A gift with a history",
-      "text": "You decide what Alex does. She volunteers at Lindely, a home for children and teenagers. Two days ago she recognised her neighbour Jonas during a bank robbery. Mette, who worked at the bank, is still off work after the robbery. The police do not know Jonas’s name yet.\n\nLindely has just received 300,000 Danish kroner from Jonas. He tells Alex that it came from the robbery. Lindely has ordered winter clothes and better food with some of the money. Part of the rest is meant to pay for a trip. Lea, who runs Lindely, does not know where the money came from.\n\n**Talk together:** Which matters most right now: the police and Mette are missing Alex’s account, while Lindely could lose the money if she tells what she knows?",
+      "text": "You decide what Alex does. She volunteers at Lindely, a home for children and teenagers. Two days ago she recognised her neighbour Jonas during a bank robbery. Mette, who worked at the bank, is still off work after the robbery. The police do not know Jonas’s name yet.\n\nLindely has just received 300,000 Danish kroner from Jonas. He tells Alex that it came from the robbery. Lindely has ordered winter clothes and better food with some of the money. Part of the rest is meant to pay for a trip. Lea, who runs Lindely, does not know where the money came from.\n\n**Talk together:** Who does Alex owe more: the people she knows, or the people who were harmed?",
       "tags": [],
       "x": 0.0,
       "y": 0,
@@ -158,7 +158,7 @@
     {
       "id": "robin-hood-indsamling",
       "name": "A story that could raise money",
-      "text": "A local group agrees to help raise money. It suggests an article with photos and stories from the teenagers. Samira wants to go on the trip but does not want to be in the article. The others have not answered yet.\n\n**Talk together:** Should the appeal protect everyone’s privacy, even if it gets less attention, or should those who want to speak be given a chance to tell their own stories?",
+      "text": "A local group agrees to help raise money. It suggests an article with photos and stories from the teenagers. Samira, one of the teenagers, wants to go on the trip but does not want to be in the article. The others have not answered yet.\n\n**Talk together:** Should the appeal protect everyone’s privacy, even if it gets less attention, or should those who want to speak be given a chance to tell their own stories?",
       "tags": [],
       "x": -1225.0,
       "y": 600,
@@ -470,7 +470,7 @@
     {
       "id": "robin-hood-slut-med",
       "name": "Wishes, not responsibility for the bill",
-      "text": "The teenagers are asked what they most want to keep. Samira chooses the trip and others choose the food. One says she does not want to help choose what to cut. Lea lets her leave and puts off the adults’ decision until the next day.\n\n**Talk together:** When the children lose something because the stolen money cannot be used, is it fairer to let them have a say or keep them out of the difficult choice?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "text": "The teenagers are asked what they most want to keep. Samira, one of the teenagers, chooses the trip and others choose the food. One says she does not want to help choose what to cut. Lea lets her leave and puts off the adults’ decision until the next day.\n\n**Talk together:** When the children lose something because the stolen money cannot be used, is it fairer to let them have a say or keep them out of the difficult choice?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -483,7 +483,7 @@
     {
       "id": "robin-hood-slut-plan",
       "name": "A plan to respond to",
-      "text": "The adults present a plan: keep the meals and put off the trip. The teenagers now know what is happening next week. Samira explains why the trip mattered to her, but some of the food has already been ordered.\n\n**Talk together:** Was it fair for the adults to choose what to protect when the robbery money was taken out of the plan?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "text": "The adults present a plan: keep the meals and put off the trip. The teenagers now know what is happening next week. Samira, one of the teenagers, explains why the trip mattered to her, but some of the food has already been ordered.\n\n**Talk together:** Was it fair for the adults to choose what to protect when the robbery money was taken out of the plan?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],

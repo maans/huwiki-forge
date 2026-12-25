@@ -51,6 +51,12 @@ Every route has its own ending. The table shows the second decision after each o
 
 **Open ending:** In **One more day**, students do not know whether Jonas will come forward. Ask them to justify the decision with the information available before writing two possible continuations. Do not reward the choice with an arbitrary happy outcome.
 
+## A variation for the class
+
+Remove the harm: nobody in the bank was threatened, and insurance covers the loss. Is the gift all right then? What is left of the problem?
+
+Finish with the same question each time: what would have to be different before you would choose something else?
+
 ## Editing and language
 
 Choose **Edit this story in Twister** to open the selected language version under **Write**. Change one assumption and follow its implications through the relevant scenes. Save the whole wiki using **More options → Save wiki**, then reopen the saved file. The workspace interface uses TiddlyWiki’s normal language control; that control does not translate students’ writing. Danish and English are separate editable projects with identical branching structures.

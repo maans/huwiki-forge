@@ -6,7 +6,7 @@
     "tags": "ForgeStory",
     "forge-story-id": "dilemma-ulykken-en",
     "forge-story-role": "story",
-    "forge-passage-order": "[\"ulykken-start\",\"ulykken-videre\",\"ulykken-blive\",\"ulykken-central\",\"ulykken-erik\",\"ulykken-loefte\",\"ulykken-aerlig\",\"ulykken-aaben\",\"ulykken-afgraenset\",\"ulykken-faelles\",\"ulykken-uenig\",\"ulykken-ord\",\"ulykken-frygt\",\"ulykken-slut-samtale\",\"ulykken-slut-afstand\",\"ulykken-slut-navn\",\"ulykken-slut-papir\",\"ulykken-slut-faelles\",\"ulykken-slut-hver\",\"ulykken-slut-lytte\",\"ulykken-slut-ansvar\"]",
+    "forge-passage-order": "[\"ulykken-start\",\"ulykken-videre\",\"ulykken-blive\",\"ulykken-central\",\"ulykken-erik\",\"ulykken-loefte\",\"ulykken-aerlig\",\"ulykken-aaben\",\"ulykken-afgraenset\",\"ulykken-faelles\",\"ulykken-uenig\",\"ulykken-ord\",\"ulykken-frygt\",\"ulykken-slut-samtale\",\"ulykken-slut-afstand\",\"ulykken-slut-loefte-samtale\",\"ulykken-slut-loefte-afstand\",\"ulykken-slut-navn\",\"ulykken-slut-papir\",\"ulykken-slut-faelles\",\"ulykken-slut-hver\",\"ulykken-slut-lytte\",\"ulykken-slut-ansvar\"]",
     "text": "{\n  \"schema\": \"forge-story-1\",\n  \"id\": \"dilemma-ulykken-en\",\n  \"title\": \"On the Way to the Accident\",\n  \"author\": \"TiddlyWiki Forge\",\n  \"description\": \"A shared dilemma about duty, close relationships, uncertainty and responsibility for a decision. Three choices before each ending.\",\n  \"language\": \"en\",\n  \"mode\": \"forge\",\n  \"format\": \"Forge\",\n  \"formatVersion\": \"1.0.0\",\n  \"start\": \"ulykken-start\",\n  \"variables\": {},\n  \"notes\": \"An independent classroom adaptation inspired by 'Redderens onkel' (The Ambulance Worker's Uncle) in Matilde Hørmand Pallesen's article '10 moralske dilemmaer, der udfordrer din samvittighed', Kristeligt Dagblad. Source: https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed\\nThis story is a fictional thought experiment. It uses uncertainty instead of the original's certain medical outcomes and does not describe real emergency response procedures. See the teacher guide for its aims, assumptions and routes.\",\n  \"stylesheet\": \"\",\n  \"script\": \"\",\n  \"metadata\": {\n    \"classroom\": true,\n    \"collection\": \"moralske-dilemmaer\",\n    \"source\": {\n      \"title\": \"10 moralske dilemmaer, der udfordrer din samvittighed\",\n      \"author\": \"Matilde Hørmand Pallesen\",\n      \"publisher\": \"Kristeligt Dagblad\",\n      \"url\": \"https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed\",\n      \"dilemma\": \"Redderens onkel (The Ambulance Worker's Uncle)\"\n    },\n    \"adaptation\": \"An independently written story with new dialogue, decisions and endings.\",\n    \"estimatedMinutes\": 15,\n    \"decisionsPerRoute\": 3,\n    \"ifid\": \"68F8EDF0-BFC4-5B63-8CDA-29EE1927180E\",\n    \"translationOf\": \"dilemma-ulykken\",\n    \"theme\": \"blue\"\n  }\n}"
   },
   {
@@ -31,7 +31,7 @@
     "forge-passage-id": "ulykken-videre",
     "forge-scene-data": "{\"id\":\"ulykken-videre\",\"name\":\"The promise at the roadside\",\"tags\":[],\"x\":-1050,\"y\":250,\"ending\":false,\"image\":\"\",\"choices\":[{\"id\":\"ulykken-videre-valg-1\",\"label\":\"We promise to come back as soon as possible\",\"target\":\"ulykken-loefte\",\"condition\":null,\"effects\":[]},{\"id\":\"ulykken-videre-valg-2\",\"label\":\"We say Signe cannot promise to come back\",\"target\":\"ulykken-aerlig\",\"condition\":null,\"effects\":[]}]}",
     "story-next": "Story/dilemma-ulykken-en/Scene/ulykken-loefte Story/dilemma-ulykken-en/Scene/ulykken-aerlig",
-    "text": "Signe gets ready to drive so the more seriously injured person can get help sooner. Erik will wait alone. ‘Will you come back?’ he asks. Signe does not know how long the other call will take.\n\n**Talk together:** Would you reassure Erik with a promise Signe might not be able to keep, or tell him the truth even if it leaves him more worried?"
+    "text": "Signe gets ready to drive so the more seriously injured person can get help sooner. Erik will wait alone. ‘Will you come back?’ he asks. Signe does not know how long the other call will take.\n\n**Talk together:** When does a comforting promise become a lie?"
   },
   {
     "title": "Story/dilemma-ulykken-en/Scene/ulykken-blive",
@@ -71,15 +71,15 @@
   },
   {
     "title": "Story/dilemma-ulykken-en/Scene/ulykken-loefte",
-    "caption": "The promise Signe made",
+    "caption": "The promise Erik trusted",
     "type": "text/plain",
     "tags": "ForgeStory/Scene",
     "forge-story-id": "dilemma-ulykken-en",
     "forge-story-role": "scene",
     "forge-passage-id": "ulykken-loefte",
-    "forge-scene-data": "{\"id\":\"ulykken-loefte\",\"name\":\"The promise Signe made\",\"tags\":[],\"x\":-1225,\"y\":500,\"ending\":false,\"image\":\"\",\"choices\":[{\"id\":\"ulykken-loefte-valg-1\",\"label\":\"We call Erik and ask what the wait was like for him\",\"target\":\"ulykken-slut-samtale\",\"condition\":null,\"effects\":[]},{\"id\":\"ulykken-loefte-valg-2\",\"label\":\"We text Erik and let him choose when to talk\",\"target\":\"ulykken-slut-afstand\",\"condition\":null,\"effects\":[]}]}",
-    "story-next": "Story/dilemma-ulykken-en/Scene/ulykken-slut-samtale Story/dilemma-ulykken-en/Scene/ulykken-slut-afstand",
-    "text": "The promise leaves Erik expecting Signe to return. She gets to the serious crash quickly, but the job takes longer than expected. By the time she can return, another responder has picked up Erik. He texts later: ‘I kept looking for you.’\n\n**Talk together:** Would you call now so Erik gets an answer soon, or let him decide if he is ready to talk?"
+    "forge-scene-data": "{\"id\":\"ulykken-loefte\",\"name\":\"The promise Erik trusted\",\"tags\":[],\"x\":-1225,\"y\":500,\"ending\":false,\"image\":\"\",\"choices\":[{\"id\":\"ulykken-loefte-valg-1\",\"label\":\"We call Erik and ask what the wait was like for him\",\"target\":\"ulykken-slut-loefte-samtale\",\"condition\":null,\"effects\":[]},{\"id\":\"ulykken-loefte-valg-2\",\"label\":\"We text Erik and let him choose when to talk\",\"target\":\"ulykken-slut-loefte-afstand\",\"condition\":null,\"effects\":[]}]}",
+    "story-next": "Story/dilemma-ulykken-en/Scene/ulykken-slut-loefte-samtale Story/dilemma-ulykken-en/Scene/ulykken-slut-loefte-afstand",
+    "text": "When another responder arrives, Erik says, ‘My niece is coming back.’ He stays where he is and waits half an hour longer than he needed to. Signe gets to the serious crash quickly, but the job takes longer than expected and she does not make it back. In the end the responder has to take him.\n\n**Talk together:** Would you call now so Erik gets an answer soon, or let him decide if he is ready to talk?"
   },
   {
     "title": "Story/dilemma-ulykken-en/Scene/ulykken-aerlig",
@@ -91,7 +91,7 @@
     "forge-passage-id": "ulykken-aerlig",
     "forge-scene-data": "{\"id\":\"ulykken-aerlig\",\"name\":\"An honest goodbye\",\"tags\":[],\"x\":-875,\"y\":500,\"ending\":false,\"image\":\"\",\"choices\":[{\"id\":\"ulykken-aerlig-valg-1\",\"label\":\"We call Erik and ask what the wait was like for him\",\"target\":\"ulykken-slut-samtale\",\"condition\":null,\"effects\":[]},{\"id\":\"ulykken-aerlig-valg-2\",\"label\":\"We text Erik and let him choose when to talk\",\"target\":\"ulykken-slut-afstand\",\"condition\":null,\"effects\":[]}]}",
     "story-next": "Story/dilemma-ulykken-en/Scene/ulykken-slut-samtale Story/dilemma-ulykken-en/Scene/ulykken-slut-afstand",
-    "text": "Erik now knows he cannot count on Signe coming back. ‘I understand,’ he says. She drives on and reaches the first crash quickly. When she hears that another responder has picked up Erik, she still wonders what it was like for him alone.\n\n**Talk together:** Should Signe ask now to show she still cares about Erik, or give him space and let him choose the moment?"
+    "text": "Erik now knows he cannot count on Signe coming back. ‘I understand,’ he says. He calls a friend, who stays on the line until another responder picks him up. Signe reaches the first crash quickly. Afterwards she still wonders what the wait was like for him.\n\n**Talk together:** Should Signe ask now to show she still cares about Erik, or give him space and let him choose the moment?"
   },
   {
     "title": "Story/dilemma-ulykken-en/Scene/ulykken-aaben",
@@ -190,6 +190,30 @@
     "text": "Signe sends a short text and lets Erik make the next move. He replies several days later. He says the space helped but also left him wondering if she was avoiding the conversation.\n\n**Talk together:** Signe helped the other person first, leaving Erik alone with his fear. Was giving him space afterwards kind, or should she have called him herself?\n\nUse the reader’s **Back** button if you want to try a different choice."
   },
   {
+    "title": "Story/dilemma-ulykken-en/Scene/ulykken-slut-loefte-samtale",
+    "caption": "‘You promised’",
+    "type": "text/plain",
+    "tags": "ForgeStory/Scene",
+    "forge-story-id": "dilemma-ulykken-en",
+    "forge-story-role": "scene",
+    "forge-passage-id": "ulykken-slut-loefte-samtale",
+    "forge-scene-data": "{\"id\":\"ulykken-slut-loefte-samtale\",\"name\":\"‘You promised’\",\"tags\":[\"ending\"],\"x\":-1700,\"y\":850,\"ending\":true,\"image\":\"\",\"choices\":[]}",
+    "story-next": "",
+    "text": "Signe calls. ‘I understand why you drove on,’ says Erik. ‘But why did you promise something you could not know?’ Signe says sorry for the promise, not for driving on.\n\n**Talk together:** What hurts more: being left alone, or having trusted a promise?\n\nUse the reader’s **Back** button if you want to try a different choice."
+  },
+  {
+    "title": "Story/dilemma-ulykken-en/Scene/ulykken-slut-loefte-afstand",
+    "caption": "An unanswered promise",
+    "type": "text/plain",
+    "tags": "ForgeStory/Scene",
+    "forge-story-id": "dilemma-ulykken-en",
+    "forge-story-role": "scene",
+    "forge-passage-id": "ulykken-slut-loefte-afstand",
+    "forge-scene-data": "{\"id\":\"ulykken-slut-loefte-afstand\",\"name\":\"An unanswered promise\",\"tags\":[\"ending\"],\"x\":-1450,\"y\":850,\"ending\":true,\"image\":\"\",\"choices\":[]}",
+    "story-next": "",
+    "text": "Signe texts that Erik can say when he wants to talk. He does not reply. A week later she hears from the family that he says you cannot count on her.\n\n**Talk together:** How do you make up for a promise you could not keep?\n\nUse the reader’s **Back** button if you want to try a different choice."
+  },
+  {
     "title": "Story/dilemma-ulykken-en/Scene/ulykken-slut-navn",
     "caption": "The family relationship in the explanation",
     "type": "text/plain",
@@ -211,7 +235,7 @@
     "forge-passage-id": "ulykken-slut-papir",
     "forge-scene-data": "{\"id\":\"ulykken-slut-papir\",\"name\":\"The limited explanation\",\"tags\":[\"ending\"],\"x\":-175,\"y\":800,\"ending\":true,\"image\":\"\",\"choices\":[]}",
     "story-next": "",
-    "text": "The other injured person’s family learns that Signe stopped at a second crash and that this delayed help. Only the internal review mentions that Erik was her uncle. The family still asks, ‘Why did she stay there in particular?’\n\n**Talk together:** Can the family judge whether Signe put Erik ahead of her duty if they do not know they were related? What should Erik be able to keep private?\n\nUse the reader’s **Back** button if you want to try a different choice."
+    "text": "The other injured person’s family learns that Signe stopped at a second crash and that this delayed help. Only the internal review mentions that Erik was her uncle. The family still asks, ‘Why did she stay there in particular?’\n\n**Talk together:** Does the family have a right to know that Erik was Signe’s uncle?\n\nUse the reader’s **Back** button if you want to try a different choice."
   },
   {
     "title": "Story/dilemma-ulykken-en/Scene/ulykken-slut-faelles",
@@ -223,7 +247,7 @@
     "forge-passage-id": "ulykken-slut-faelles",
     "forge-scene-data": "{\"id\":\"ulykken-slut-faelles\",\"name\":\"Examining responsibility together\",\"tags\":[\"ending\"],\"x\":175,\"y\":800,\"ending\":true,\"image\":\"\",\"choices\":[]}",
     "story-next": "",
-    "text": "When Signe and dispatch talk it through, they discover what neither side knew. Dispatch did not know how hard it was for Erik to sit alone. Signe did not know how long the first injured person had already waited. Both details go into the record.\n\n**Talk together:** When Signe had to choose between Erik and the more seriously injured person, who was best placed to judge each person’s needs? Who should then own the decision?\n\nUse the reader’s **Back** button if you want to try a different choice."
+    "text": "When Signe and dispatch talk it through, they discover what neither side knew. Dispatch did not know how hard it was for Erik to sit alone. Signe did not know how long the first injured person had already waited. Both details go into the record.\n\n**Talk together:** Who should be responsible when neither of them knew everything?\n\nUse the reader’s **Back** button if you want to try a different choice."
   },
   {
     "title": "Story/dilemma-ulykken-en/Scene/ulykken-slut-hver",
@@ -247,7 +271,7 @@
     "forge-passage-id": "ulykken-slut-lytte",
     "forge-scene-data": "{\"id\":\"ulykken-slut-lytte\",\"name\":\"A conversation without complete agreement\",\"tags\":[\"ending\"],\"x\":875,\"y\":800,\"ending\":true,\"image\":\"\",\"choices\":[]}",
     "story-next": "",
-    "text": "When Signe listens first, Erik gets to say both things: ‘I was scared, and I meant that you should go.’ Signe realises his fear did not make his request any less real.\n\n**Talk together:** If Signe had understood Erik this way from the start, should she have let his request settle who got her help first? Why or why not?\n\nUse the reader’s **Back** button if you want to try a different choice."
+    "text": "When Signe listens first, Erik gets to say both things: ‘I was scared, and I meant that you should go.’ Signe realises his fear did not make his request any less real.\n\n**Talk together:** Does Erik’s wish count for less because he was afraid?\n\nUse the reader’s **Back** button if you want to try a different choice."
   },
   {
     "title": "Story/dilemma-ulykken-en/Scene/ulykken-slut-ansvar",

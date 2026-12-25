@@ -14,7 +14,7 @@
     {
       "id": "robin-hood-start",
       "name": "En gave med en historie",
-      "text": "I bestemmer, hvad Alex gør. Hun er frivillig på Lindely, et hjem for børn og unge. For to dage siden genkendte hun naboen Jonas under et bankrøveri. Mette, der var på arbejde i banken, er sygemeldt efter røveriet. Politiet kender endnu ikke Jonas’ navn.\n\nLindely har lige fået 300.000 kr. af Jonas. Han fortæller Alex, at pengene er fra røveriet. Lindely har bestilt vintertøj og bedre mad for nogle af pengene. Resten skal blandt andet gå til en tur. Lederen Lea ved ikke, hvor pengene kommer fra.\n\n**Tal sammen:** Hvilket hensyn vejer tungest nu: politiet og Mette mangler Alex’ forklaring, mens Lindely kan miste pengene, hvis hun fortæller, hvad hun ved?",
+      "text": "I bestemmer, hvad Alex gør. Hun er frivillig på Lindely, et hjem for børn og unge. For to dage siden genkendte hun naboen Jonas under et bankrøveri. Mette, der var på arbejde i banken, er sygemeldt efter røveriet. Politiet kender endnu ikke Jonas’ navn.\n\nLindely har lige fået 300.000 kr. af Jonas. Han fortæller Alex, at pengene er fra røveriet. Lindely har bestilt vintertøj og bedre mad for nogle af pengene. Resten skal blandt andet gå til en tur. Lederen Lea ved ikke, hvor pengene kommer fra.\n\n**Tal sammen:** Hvem har Alex mest ansvar for: dem, hun kender, eller dem, der er blevet skadet?",
       "tags": [],
       "x": 0,
       "y": 0,
@@ -158,7 +158,7 @@
     {
       "id": "robin-hood-indsamling",
       "name": "En historie, der kan samle penge",
-      "text": "En lokal forening siger ja til at hjælpe med at samle penge ind. Den foreslår en artikel med billeder og historier fra de unge. Samira siger, at hun gerne vil på tur, men ikke vil være med i artiklen. De andre har endnu ikke svaret.\n\n**Tal sammen:** Skal alle de unges privatliv skånes, også hvis appellen får mindre opmærksomhed, eller skal de, der gerne vil, selv have lov til at fortælle?",
+      "text": "En lokal forening siger ja til at hjælpe med at samle penge ind. Den foreslår en artikel med billeder og historier fra de unge. Samira, en af de unge, siger, at hun gerne vil på tur, men ikke vil være med i artiklen. De andre har endnu ikke svaret.\n\n**Tal sammen:** Skal alle de unges privatliv skånes, også hvis appellen får mindre opmærksomhed, eller skal de, der gerne vil, selv have lov til at fortælle?",
       "tags": [],
       "x": -1225,
       "y": 600,
@@ -470,7 +470,7 @@
     {
       "id": "robin-hood-slut-med",
       "name": "Ønsker, ikke ansvar for regningen",
-      "text": "De unge bliver spurgt, hvad de helst vil bevare. Samira vælger turen, mens andre vælger maden. Én siger, at hun ikke vil være med til at vælge noget fra. Lea giver hende lov til at gå og lader de voksnes beslutning vente til dagen efter.\n\n**Tal sammen:** Når børnene mister et gode, fordi de stjålne penge ikke kan bruges, er det så mere fair at lade dem få indflydelse eller at holde dem ude af det svære valg?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "text": "De unge bliver spurgt, hvad de helst vil bevare. Samira, en af de unge, vælger turen, mens andre vælger maden. Én siger, at hun ikke vil være med til at vælge noget fra. Lea giver hende lov til at gå og lader de voksnes beslutning vente til dagen efter.\n\n**Tal sammen:** Når børnene mister et gode, fordi de stjålne penge ikke kan bruges, er det så mere fair at lade dem få indflydelse eller at holde dem ude af det svære valg?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
@@ -483,7 +483,7 @@
     {
       "id": "robin-hood-slut-plan",
       "name": "En plan at svare på",
-      "text": "De voksne fremlægger en plan: Maden bevares, og turen udskydes. De unge ved nu, hvad der sker næste uge. Samira forklarer, hvorfor turen var vigtig for hende, men nogle af indkøbene til maden er allerede bestilt.\n\n**Tal sammen:** Var det fair, at de voksne valgte, hvad der skulle beskyttes, da pengene fra røveriet forsvandt fra planen?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "text": "De voksne fremlægger en plan: Maden bevares, og turen udskydes. De unge ved nu, hvad der sker næste uge. Samira, en af de unge, forklarer, hvorfor turen var vigtig for hende, men nogle af indkøbene til maden er allerede bestilt.\n\n**Tal sammen:** Var det fair, at de voksne valgte, hvad der skulle beskyttes, da pengene fra røveriet forsvandt fra planen?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],

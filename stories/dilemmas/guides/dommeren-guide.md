@@ -37,14 +37,20 @@ Alle afslutninger beskriver følger frem for moralpoint. Ingen er historiens off
 
 | Indgang | Næste valg | Sidste muligheder |
 |---|---|---|
-| Vi går efter at lade Adam gå fri | Vi viser Vera beskeden før dommen | Vi lader en anden dommer afgøre sagen → **Efter valget: træder til side og beder om en uafhængig afgørelse**; Vi beholder sagen og lader Adam gå fri → **Efter valget: fastholder selv at frifinde og lader Vera kende presset** |
-| Vi går efter at lade Adam gå fri | Vi venter med at fortælle om truslen til efter dommen | Vi lader Adam gå fri og fortæller bagefter om truslen → **Efter valget: frifinder Adam og fortæller bagefter om truslen**; Vi skifter mening og dømmer Adam i håb om at redde Freja → **Efter valget: ændrer kurs og dømmer Adam skyldig for at forsøge at redde Freja** |
-| Vi overvejer at dømme Adam for Frejas skyld | Vi planlægger at fortælle om truslen efter dommen | Vi dømmer Adam og fortæller straks om truslen → **Efter valget: dømmer og oplyser straks, at afgørelsen skyldtes afpresning**; Vi dømmer Adam og venter med at fortælle, til der er nyt om Freja → **Efter valget: dømmer og venter med at afsløre presset, til vi ved mere om Freja** |
-| Vi overvejer at dømme Adam for Frejas skyld | Vi viser Vera beskeden før dommen | Vi fortæller om truslen og giver sagen videre → **Efter valget: opgiver den falske dom og beder en anden overtage sagen**; Vi dømmer Adam skyldig trods det usikre løfte → **Efter valget: dømmer Adam, fordi selv en usikker chance for Freja vejer tungest for os** |
-| Vi fortæller om truslen og giver sagen videre | Vi taler med den nye dommer uden at bede om en bestemt dom | Vi lader den nye dommer afgøre sagen selv → **Efter valget: lader efterfølgeren afgøre sagen uden yderligere pres**; Vi beder hende alligevel tage hensyn til Freja i dommen → **Efter valget: beder alligevel efterfølgeren om at lade hensynet til Freja styre dommen** |
-| Vi fortæller om truslen og giver sagen videre | Vi taler med Vera om, hvad Adam bør få at vide | Vi støtter, at presset undersøges, så Adam kan få sin sag gennemgået → **Efter valget: beder om en beskyttet gennemgang, hvor Adam kan få sin sag undersøgt**; Vi beder om ikke at forklare Adam truslen, før Freja er fundet → **Efter valget: beder om at udsætte enhver forklaring til Adam, indtil Freja er fundet** |
-| Vi giver politiet beskeden og beder om en kort pause | Vi sætter en frist: Sagen afgøres, når pausen er slut | Vi holder fristen og lader Adam gå fri → **Efter valget: følger grænsen og frifinder Adam**; Vi går imod det, vi lovede, og dømmer Adam for Frejas skyld → **Efter valget: bryder vores egen grænse og dømmer Adam for at forsøge at redde Freja** |
-| Vi giver politiet beskeden og beder om en kort pause | Vi overvejer at bede om en ekstra pause | Vi beder om en ekstra pause, selv om der ikke er nyt → **Efter valget: beder om mere tid og erkender åbent, at vi ikke har en ny ledetråd**; Vi dropper den ekstra pause og lader en anden overtage nu → **Efter valget: afstår fra mere udsættelse og overlader straks sagen til en anden** |
+| Vi går efter at lade Adam gå fri | Vi viser Vera beskeden før dommen | Vi lader en anden dommer afgøre sagen → **En anden dommer**; Vi beholder sagen og lader Adam gå fri → **Mikkel bliver på sagen** |
+| Vi går efter at lade Adam gå fri | Vi venter med at fortælle om truslen til efter dommen | Vi lader Adam gå fri og fortæller bagefter om truslen → **Fortalt bagefter**; Vi skifter mening og dømmer Adam i håb om at redde Freja → **En falsk dom** |
+| Vi overvejer at dømme Adam for Frejas skyld | Vi planlægger at fortælle om truslen efter dommen | Vi dømmer Adam og fortæller straks om truslen → **Fortalt med det samme**; Vi dømmer Adam og venter med at fortælle, til der er nyt om Freja → **Adam venter** |
+| Vi overvejer at dømme Adam for Frejas skyld | Vi viser Vera beskeden før dommen | Vi fortæller om truslen og giver sagen videre → **Sagen givet videre**; Vi dømmer Adam skyldig trods det usikre løfte → **En chance for Freja** |
+| Vi fortæller om truslen og giver sagen videre | Vi taler med den nye dommer uden at bede om en bestemt dom | Vi lader den nye dommer afgøre sagen selv → **Hendes egen afgørelse**; Vi beder hende alligevel tage hensyn til Freja i dommen → **Et opkald for meget** |
+| Vi fortæller om truslen og giver sagen videre | Vi taler med Vera om, hvad Adam bør få at vide | Vi støtter, at presset undersøges, så Adam kan få sin sag gennemgået → **Adam kan få svar**; Vi beder om ikke at forklare Adam truslen, før Freja er fundet → **Ingen forklaring til Adam** |
+| Vi giver politiet beskeden og beder om en kort pause | Vi sætter en frist: Sagen afgøres, når pausen er slut | Vi holder fristen og lader Adam gå fri → **Fristen holder**; Vi går imod det, vi lovede, og dømmer Adam for Frejas skyld → **Frygten vinder** |
+| Vi giver politiet beskeden og beder om en kort pause | Vi overvejer at bede om en ekstra pause | Vi beder om en ekstra pause, selv om der ikke er nyt → **Endnu en pause**; Vi dropper den ekstra pause og lader en anden overtage nu → **Ikke mere ventetid** |
+
+## En variation til klassen
+
+Nu er det sikkert, at Freja bliver fri, og Adam får kun én måned i fængsel. Hvor går jeres grænse?
+
+Slut af med det samme spørgsmål hver gang: Hvad skulle være anderledes, før I ville vælge noget andet?
 
 ## Redigering og kilde
 
