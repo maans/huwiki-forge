@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {attachDriveBridge,buildDriveWiki} from '../assembler/drive-bridge.mjs';
 import {editionDriveUrl} from '../assembler/drive-link.mjs';
+import {demoDriveUrl,fetchOpenDemo} from '../assembler/drive-demo.mjs';
 const nonce='12345678-1234-1234-1234-123456789abc';
 const origin='https://example-script.googleusercontent.com';
 test('Forge card carries the selected Edition and language directly to the folder flow',()=>{
@@ -30,4 +31,27 @@ test('bridge reports a build error without HTML or automatic repeated builds',as
  attachDriveBridge({parent,location:{hash:'#'+nonce},addEventListener:(_,fn)=>listener=fn},async()=>{throw Error('Unknown Edition');});
  await listener({source:parent,origin,data:{type:'forge-drive-build',nonce,config:{}}});
  assert.equal(sent.at(-1).data.type,'forge-drive-error');assert.equal(sent.at(-1).data.message,'Unknown Edition');assert.equal(sent.at(-1).data.html,undefined);
+});
+
+const forge='https://forge.example',demoConfig={editionId:'open-demo-music',language:'da-DK'};
+function bridgeWindow(opener){
+ const listeners=new Set();
+ return {top:{opener},location:{origin:forge},crypto:globalThis.crypto,addEventListener:(_,fn)=>listeners.add(fn),removeEventListener:(_,fn)=>listeners.delete(fn),emit:event=>[...listeners].forEach(fn=>fn(event)),listeners};
+}
+test('an open demo reaches TiddlyDock as an accepted Edition choice',()=>{
+ const id=new URL(demoDriveUrl('music','da')).searchParams.get('edition');
+ assert.equal(id,'open-demo-music');assert.match(id,/^[a-z0-9][a-z0-9-]{0,99}$/);
+});
+test('the bridge returns the wiki from the opening demo and ignores other senders',async()=>{
+ const sent=[],demo={closed:false,postMessage:(data,target)=>sent.push({data,target})},win=bridgeWindow(demo);
+ const result=fetchOpenDemo(win,demoConfig),{id}=sent[0].data;
+ assert.deepEqual(sent[0],{data:{type:'forge-demo-request',id,editionId:'music'},target:forge});
+ win.emit({source:{},origin:forge,data:{type:'forge-demo-wiki',id,html:'fake'}});
+ win.emit({source:demo,origin:'https://evil.example',data:{type:'forge-demo-wiki',id,html:'fake'}});
+ win.emit({source:demo,origin:forge,data:{type:'forge-demo-wiki',id,html:'my edited wiki',name:'Musik'}});
+ assert.deepEqual(await result,{html:'my edited wiki',name:'Musik'});assert.equal(win.listeners.size,0);
+});
+test('a lost demo is an error and never a fresh Edition',async()=>{
+ await assert.rejects(()=>fetchOpenDemo(bridgeWindow(null),demoConfig),/intet er gemt/);
+ await assert.rejects(()=>fetchOpenDemo(bridgeWindow({closed:false,postMessage(){}}),demoConfig,{timeout:5}),/intet er gemt/);
 });

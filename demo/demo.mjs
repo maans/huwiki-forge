@@ -4,7 +4,8 @@
  */
 import {assembleHtml,loadOfficialCore} from '../assembler/assemble.mjs';
 import {loadChoices,composeWiki,resolveEditionId} from '../assembler/compose.mjs?v=repertoire-016-abcms-backing';
-import {initialDemoLanguage,createDemoBanner} from './i18n.mjs?v=20261217-abcms';
+import {initialDemoLanguage,createDemoBanner} from './i18n.mjs?v=20261226-drive';
+import {createDriveSaver} from '../assembler/drive-demo.mjs?v=20261226-demo';
 
 const params=new URL(location.href).searchParams;
 const $=id=>document.getElementById(id);
@@ -48,6 +49,8 @@ const fetchFreshEditionManifest=(resource,options)=>{
 };
 
 let blobUrl;
+let currentEdition=null;
+createDriveSaver({window,button:$('drive'),getWiki:()=>iframe.contentWindow?.$tw?.wiki,getEdition:()=>currentEdition,getLanguage:()=>banner.language,onState:banner.setDrive});
 window.addEventListener('message',event=>{
  if(event.source!==iframe.contentWindow||event.origin!==location.origin)return;
  const data=event.data;
@@ -71,6 +74,7 @@ async function start(){
  const edition=choices.editions.find(e=>e.id===editionId);
  if(!edition)throw Error(banner.language==='da'?'Ukendt Edition. Vælg en Edition på Forge-forsiden.':'Unknown Edition. Choose an Edition on the Forge homepage.');
  banner.setEdition(edition);
+ currentEdition=edition;
  const [core,assembled]=await Promise.all([
   loadOfficialCore(location.href),
   composeWiki({choices,editionId,language:({da:'da-DK',en:'en-GB',fr:'fr-FR'})[banner.language]},fetchFreshEditionManifest)

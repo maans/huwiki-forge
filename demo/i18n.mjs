@@ -7,9 +7,19 @@ export function initialDemoLanguage(href,navigator={}){
  return explicit==='da'||(explicit!=='en'&&/^da(-|$)/i.test(preferred))?'da':'en';
 }
 
+// Danish, English, French
+const DRIVE_NOTES={
+ idle:['Prøv wikien her. Gem den på Drev med dine ændringer, eller hent den med TiddlyWikis Gem-knap.','Try this wiki here. Save it to Drive with your changes, or download it with TiddlyWiki’s Save button.','Essayez le wiki ici. Enregistrez-le sur Drive avec vos modifications, ou téléchargez-le avec le bouton Enregistrer de TiddlyWiki.'],
+ opened:['Vælg en mappe i TiddlyDock-fanen. Lad demoen være åben imens.','Choose a folder in the TiddlyDock tab. Keep this demo open meanwhile.','Choisissez un dossier dans l’onglet TiddlyDock. Gardez cette démo ouverte.'],
+ sent:['Wikien er sendt til TiddlyDock. Vælg en mappe dér. Nye ændringer her kommer ikke med.','The wiki was sent to TiddlyDock. Choose a folder there. Later changes here are not included.','Le wiki a été envoyé à TiddlyDock. Choisissez-y un dossier. Les modifications ultérieures ne seront pas incluses.'],
+ lost:['TiddlyDock mistede forbindelsen, før wikien var sendt. Klik Gem på Drev igen.','TiddlyDock lost the connection before the wiki was sent. Choose Save to Drive again.','TiddlyDock a perdu la connexion avant l’envoi du wiki. Cliquez de nouveau sur Enregistrer sur Drive.'],
+ blocked:['Browseren spærrede for den nye fane. Tillad pop op-vinduer for Forge, og prøv igen.','The browser blocked the new tab. Allow pop-ups for Forge and try again.','Le navigateur a bloqué le nouvel onglet. Autorisez les pop-ups pour Forge et réessayez.'],
+ failed:['Wikien kunne ikke læses. Brug TiddlyWikis Gem-knap i stedet.','The wiki could not be read. Use TiddlyWiki’s Save button instead.','Le wiki n’a pas pu être lu. Utilisez le bouton Enregistrer de TiddlyWiki.']
+};
+
 export function createDemoBanner({document,location,history,language}){
  const $=id=>document.getElementById(id);
- let lang=language,state='building',edition=null,observedWiki=null,listener=null;
+ let lang=language,state='building',drive='',edition=null,observedWiki=null,listener=null;
  function render(){
   const da=lang==='da',fr=lang==='fr';
   document.documentElement.lang=lang;
@@ -18,7 +28,9 @@ export function createDemoBanner({document,location,history,language}){
    ready:da?'Demo klar':fr?'Démo prête':'Demo ready',
    error:da?'Kunne ikke åbne demo':fr?'Impossible d’ouvrir la démo':'Could not open demo'
   }[state];
-  $('note').textContent=da?'Prøv wikien her. Brug TiddlyWikis Gem-knap for at beholde dine ændringer.':fr?'Essayez le wiki ici. Utilisez le bouton Enregistrer de TiddlyWiki pour conserver vos modifications.':'Try this wiki here. Use TiddlyWiki’s Save button to keep your changes.';
+  $('note').textContent=(DRIVE_NOTES[drive]||DRIVE_NOTES.idle)[da?0:fr?2:1];
+  $('drive').textContent=da?'Gem på Drev':fr?'Enregistrer sur Drive':'Save to Drive';
+  $('drive').disabled=state!=='ready';
   $('customize').textContent=da?'Tilpas og hent':fr?'Personnaliser et télécharger':'Customize & download';
   const destination=new URL('../assembler/',location.href);
   if(edition)destination.searchParams.set('edition',edition.id);
@@ -47,6 +59,7 @@ export function createDemoBanner({document,location,history,language}){
   get language(){return lang;},
   setEdition(value){edition=value;render();},
   setState(value){state=value;render();},
+  setDrive(value){drive=value;render();},
   attachWiki(wiki){
    detachWiki();
    if(!wiki?.getTiddlerText||!wiki.addEventListener||!wiki.removeEventListener)return;

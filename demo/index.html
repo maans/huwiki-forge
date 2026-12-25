@@ -13,13 +13,16 @@ header{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;min-height:64
 #name{font-weight:650}
 #status{font-size:12px;color:#526765}
 nav{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-nav a{border-radius:7px;background:#163d46;color:white;padding:8px 13px;text-decoration:none;font-size:12px;font-weight:650}
+nav a,nav button{border:1px solid #163d46;border-radius:7px;background:#163d46;color:white;padding:7px 12px;text-decoration:none;font:650 12px/1.45 system-ui,sans-serif;white-space:nowrap}
+nav a{background:none;color:#163d46}
+nav button{cursor:pointer}
+nav button:disabled{opacity:.45;cursor:default}
 nav span{font-size:11px;color:#526765;max-width:260px}
 #viewer{flex:1;min-height:300px;position:relative}
 #wiki{display:none;position:absolute;inset:0;width:100%;height:100%;border:0;background:white}
 #wiki.forge-animation-expanded{position:fixed;z-index:10000;background:#080a10}
 #error{display:none;max-width:700px;padding:24px;margin:30px auto;color:#8a3434;background:#fffefa;border-radius:10px}
-@media(max-width:680px){header{padding:8px 12px}#home{font-size:12px}#name{font-size:12px}nav{margin-left:0;width:100%;justify-content:space-between}nav span{max-width:65%}}
+@media(max-width:680px){header{padding:8px 12px}#home{font-size:12px}#name{font-size:12px}nav{margin-left:0;width:100%;justify-content:space-between}nav span{max-width:none;flex-basis:100%}nav{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -28,7 +31,8 @@ nav span{font-size:11px;color:#526765;max-width:260px}
  <strong id="name"></strong>
  <span id="status" role="status" aria-live="polite">Loading demo…</span>
  <nav>
-  <span id="note">Try this wiki here. Use TiddlyWiki’s Save button to keep your changes.</span>
+  <span id="note">Try this wiki here. Save it to Drive with your changes, or download it with TiddlyWiki’s Save button.</span>
+  <button id="drive" type="button" disabled>Save to Drive</button>
   <a id="customize" href="../assembler/">Customize &amp; download</a>
  </nav>
 </header>
@@ -36,7 +40,7 @@ nav span{font-size:11px;color:#526765;max-width:260px}
  <iframe id="wiki" title="TiddlyWiki Edition demo" allow="autoplay; microphone; fullscreen; web-share; clipboard-read; clipboard-write" allowfullscreen></iframe>
  <p id="error" role="alert"></p>
 </main>
-<script type="module" src="./demo.mjs?v=score-print-20261123-repertoire-016-twister-ipad-20261213-abcms-backing-music-0320-jingle-en"></script>
+<script type="module" src="./demo.mjs?v=score-print-20261123-repertoire-016-twister-ipad-20261213-abcms-backing-music-0320-jingle-en-drive"></script>
 </body>
 </html>
 

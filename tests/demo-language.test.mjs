@@ -25,7 +25,7 @@ function events(target={}){
  });
 }
 function page(href='https://forge.test/demo/?edition=twister&lang=da&keep=yes#scene'){
- const elements=Object.fromEntries(['name','status','note','customize','error'].map(id=>[id,{textContent:'',href:'',style:{}}]));
+ const elements=Object.fromEntries(['name','status','note','drive','customize','error'].map(id=>[id,{textContent:'',href:'',style:{}}]));
  const location={href},replacements=[];
  const history={state:{preserved:true},replaceState(state,title,url){replacements.push({state,title,url});location.href=url;}};
  const document={documentElement:{lang:''},title:'',getElementById:id=>elements[id]};
@@ -63,13 +63,14 @@ test('demo banner localizes building, ready and error states together with the e
  banner.setState('error');
  wiki.addTiddler({title:'$:/language',text:'$:/languages/en-GB'});await nextChange();
  assert.equal(ui.elements.status.textContent,'Could not open demo');
- assert.equal(ui.elements.note.textContent,'Try this wiki here. Use TiddlyWiki’s Save button to keep your changes.');
+ assert.equal(ui.elements.note.textContent,'Try this wiki here. Save it to Drive with your changes, or download it with TiddlyWiki’s Save button.');
+ assert.equal(ui.elements.drive.textContent,'Save to Drive');assert.equal(ui.elements.drive.disabled,true);
  assert.equal(ui.elements.customize.textContent,'Customize & download');
  assert.equal(ui.elements.name.textContent,'Twister · Story studio');
  assert.equal(ui.document.title,'TiddlyWiki Forge · Twister · Story studio');
  assert.equal(ui.elements.customize.href,'https://forge.test/assembler/?edition=twister&lang=en');
  banner.setState('building');assert.equal(ui.elements.status.textContent,'Building demo…');
- banner.setState('ready');assert.equal(ui.elements.status.textContent,'Demo ready');
+ banner.setState('ready');assert.equal(ui.elements.status.textContent,'Demo ready');assert.equal(ui.elements.drive.disabled,false);
  banner.detachWiki();
 });
 
@@ -86,7 +87,7 @@ test('the actual demo follows native wiki language changes without rebuilding or
  }
  const source=(await readFile(new URL('../demo/demo.mjs',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
  const context={...ui,window,navigator:{languages:['da-DK']},URL:DemoURL,Blob,
-  initialDemoLanguage,createDemoBanner,
+  initialDemoLanguage,createDemoBanner,createDriveSaver(){},
   loadChoices:async()=>({editions:[edition]}),resolveEditionId:(_choices,id)=>id,
   loadOfficialCore:async()=>({html:'<!doctype html>'}),
   composeWiki:async options=>{builds.push(options);return {manifest:{id:options.editionId},tiddlers:[]};},
