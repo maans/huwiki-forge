@@ -144,8 +144,8 @@
         },
         {
           "id": "ret-diskret-valg-3",
-          "label": "Vi går med pengene og venter en uge.",
-          "target": "ret-afventning",
+          "label": "Vi går med pengene og efterlader vores telefonnummer.",
+          "target": "ret-ringer",
           "condition": null,
           "effects": []
         }
@@ -154,7 +154,7 @@
     {
       "id": "ret-hjemme",
       "name": "Pengene på bordet",
-      "text": "I kommer hjem med alle 15.000 kr. og lægger de ekstra 5.000 kr. for sig. En ven siger: »Butikken er stor nok til at tåle det. Men hvad hvis chefen giver ekspedienten skylden?« Butikken har ikke ringet.\n\n**Tal sammen:** Vil I give butikken en chance for at rette fejlen, bruge pengene eller lade dem ligge, mens I venter på, at nogen reagerer?",
+      "text": "I kommer hjem med alle 15.000 kr. og lægger de ekstra 5.000 kr. for sig. En ven siger: »Butikken er stor nok til at tåle det. Men hvad hvis chefen giver ekspedienten skylden?« Butikken har ikke ringet.\n\n**Tal sammen:** Ville I gøre det samme, hvis det var en lille butik med én ansat?",
       "tags": [
         "valg"
       ],
@@ -446,6 +446,41 @@
       ]
     },
     {
+      "id": "ret-ringer",
+      "name": "Ekspedienten ringer",
+      "text": "Næste dag ringer ekspedienten. »Kassen manglede 5.000 kr. i går. Jeg har ikke sagt noget om jer endnu.« Chefen vil have en forklaring inden lukketid. De 5.000 kr. er stadig hos jer.\n\n**Tal sammen:** Hvad skylder I en, der holder hånden over jer?",
+      "tags": [
+        "choice"
+      ],
+      "x": 1200,
+      "y": 980,
+      "ending": false,
+      "image": "",
+      "choices": [
+        {
+          "id": "ret-ringer-valg-1",
+          "label": "Vi kommer med pengene og får en kvittering.",
+          "target": "ret-slut-registreret",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-ringer-valg-2",
+          "label": "Vi afleverer pengene og beder chefen hjælpe ekspedienten med oplæring.",
+          "target": "ret-slut-stoette",
+          "condition": null,
+          "effects": []
+        },
+        {
+          "id": "ret-ringer-valg-3",
+          "label": "Vi lægger på og tager ikke telefonen igen.",
+          "target": "ret-slut-tavs",
+          "condition": null,
+          "effects": []
+        }
+      ]
+    },
+    {
       "id": "ret-koeb",
       "name": "To tusind er blevet til udstyr",
       "text": "I kommer hjem med udstyr til 2.000 kr. købt for de ekstra penge. Nu er der kun 3.000 kr. tilbage af de 5.000 kr. I kan bruge 2.000 kr. af jeres egne computerpenge til at dække forskellen.\n\n**Tal sammen:** Vil I selv betale for udstyret og få mindre til en ny computer, eller lade butikken mangle de 5.000 kr. uden at kontakte den?",
@@ -662,11 +697,24 @@
     {
       "id": "ret-slut-donation",
       "name": "Gaven uden tilbagebetaling",
-      "text": "Maduddelingen beholder de 5.000 kr. og kan købe mad for dem. I bruger ikke af jeres egne 10.000 kr. og fortæller ikke butikken om fejlen. Butikkens kasse mangler stadig pengene.\n\n**Tal sammen:** Er den gode gave grund nok til, at butikken skal bære tabet, og den nye ekspedient stadig kan få skylden for de 5.000 kr.?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "text": "Maduddelingen beholder de 5.000 kr. og kan købe mad for dem. I bruger ikke af jeres egne 10.000 kr. og fortæller ikke butikken om fejlen. Butikkens kasse mangler stadig pengene.\n\n**Tal sammen:** Hvem har egentlig givet gaven: jer eller butikken?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
       ],
       "x": 1500,
+      "y": 1380,
+      "ending": true,
+      "image": "",
+      "choices": []
+    },
+    {
+      "id": "ret-slut-tavs",
+      "name": "Telefonen bliver tavs",
+      "text": "Ekspedienten ringer to gange mere og giver så op. Pengene ligger hos jer. Butikken mangler stadig 5.000 kr., og nu skal ekspedienten også forklare, hvorfor det ikke blev sagt med det samme.\n\n**Tal sammen:** Er det værre at svigte et menneske, der stolede på jer, end at svigte en butik?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "tags": [
+        "ending"
+      ],
+      "x": 1800,
       "y": 1380,
       "ending": true,
       "image": "",

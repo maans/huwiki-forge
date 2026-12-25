@@ -46,6 +46,12 @@ All endings describe consequences rather than moral scores. None is the story’
 | We ask if anyone will volunteer to give up a place | We have Liv tell Asta she can change her own mind | We hold a draw open to everyone, including Asta → **Asta gets a ticket but no place**; We leave no one behind and let everyone stay → **No one is left behind** |
 | We ask if anyone will volunteer to give up a place | We have Liv give up her own chance | We have Liv suggest choosing seven rowers → **Liv recommends choosing rowers**; We let the others choose the rule without Liv’s advice → **The others choose the rule** |
 
+## A variation for the class
+
+Choose the rule before you know whether you are Liv, who can row, or Asta, who cannot. Does that change your choice?
+
+Finish with the same question each time: what would have to be different before you would choose something else?
+
 ## Editing and source
 
 Choose **Edit this story in Twister** and save through **More options → Save wiki**. Reopen the saved file to continue. TiddlyWiki’s normal language control changes the interface, not students’ prose automatically. Danish and English are separate projects with the same branching structure.

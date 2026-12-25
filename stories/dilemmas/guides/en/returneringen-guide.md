@@ -13,7 +13,7 @@ Allow around 20–35 minutes for one playthrough, an alternative route and a who
 5. At the ending, write one sentence about what the group achieved and one about what remains unresolved.
 6. Use the reader's **Back** button to return to an earlier choice. Try a different action and compare the two routes.
 
-There are 27 scenes and 11 endings. Each playthrough contains three or four decisions. The scenes are short and begin directly in the dilemma, without an opening menu. The first decision offers four options. Later decisions offer two or three.
+There are 29 scenes and 12 endings. Each playthrough contains three or four decisions. The scenes are short and begin directly in the dilemma, without an opening menu. The first decision offers four options. Later decisions offer two or three.
 
 No points are awarded. Use **Back** as many times as needed to reach the choice you want to change.
 
@@ -51,6 +51,7 @@ The four opening actions lead to pointing out the mistake, checking the receipts
 | **The equipment and the rest** | We step aside and check both receipts → We wait a week without spending the money → We spend DKK 2,000 of the extra money on equipment → We keep the equipment and the DKK 3,000 without contacting the shop | The customer has equipment worth DKK 2,000, an extra DKK 3,000 left and still has their own DKK 10,000. The mistake has not been corrected. |
 | **A donation paid for by you** | We go home without saying anything → We look at what we could spend the extra money on → We give all the extra DKK 5,000 to the food bank → We repay the shop with DKK 5,000 of our own money | The food charity keeps the donation. The shop receives DKK 5,000 from the customer's own money. The customer has DKK 5,000 left for the computer. |
 | **A donation without repayment** | We go home without saying anything → We look at what we could spend the extra money on → We give all the extra DKK 5,000 to the food bank → We leave the donation as it is and do not contact the shop | The food charity has DKK 5,000; the customer still has their own DKK 10,000. The shop's excessive refund has not been corrected. |
+| **The phone goes quiet** | We ask to speak to the assistant away from the queue → We leave with the money and give them our phone number → We hang up and do not answer the phone again | The assistant has covered for the customer and is left to explain alone. The DKK 5,000 has not been returned. |
 
 ## Comparing two playthroughs
 
@@ -63,6 +64,12 @@ Ask groups to describe the difference before evaluating it:
 5. Could you defend the choice if nobody ever discovered the mistake?
 
 Returning the money with a receipt and handing it over in an envelope without a receipt make a useful first comparison. A donation that the customer later pays for with their own money and a donation that leaves the mistake uncorrected make a clear second comparison.
+
+## A variation for the class
+
+Reverse the mistake: the customer has paid DKK 5,000 too much, and the assistant only notices after the customer has left. What do you expect from the shop? Is it the same as you would do yourselves?
+
+Finish with the same question each time: what would have to be different before you would choose something else?
 
 ## Source and adaptation
 

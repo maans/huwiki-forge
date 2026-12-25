@@ -55,6 +55,12 @@ The table shows the four starting options and the choices that follow. Each row 
 
 **The job is advertised again / The recommendation changes:** Starting again can create a new opportunity, but it costs time and gives no entitlement to the candidates' continued involvement. Compare this with reaching a decision under the original requirements.
 
+## A variation for the class
+
+Poul has been unemployed for a year, and Noor already has another offer. May need count when two people apply for the same job?
+
+Finish with the same question each time: what would have to be different before you would choose something else?
+
 ## Source and adaptation
 
 The starting point is inspired by Matilde Hørmand Pallesen's article [10 moralske dilemmaer, der udfordrer din samvittighed](https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed) (“10 Moral Dilemmas That Challenge Your Conscience”), *Kristeligt Dagblad*. It is the choice between the qualified friend Poul and a better-qualified applicant.

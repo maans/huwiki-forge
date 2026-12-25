@@ -14,7 +14,7 @@
     {
       "id": "pillen-start",
       "name": "Den sidste pille",
-      "text": "Vennerne Noor og Emil er strandet på en ø. De er lige syge. De har én pille, og i denne opdigtede historie redder den kun én af dem. At dele den hjælper ingen. En båd er på vej, men når først frem, når det er for sent for den, der ikke får pillen.\n\nEmil sætter æsken mellem dem. »Jeg vil gerne hjem,« siger han. Det vil Noor også.\n\n**Tal sammen:** Hvis kun én af dem kan leve, er det så mest rimeligt at vælge sig selv, give den anden chancen, trække lod eller tænke på dem, der bliver ramt derhjemme?",
+      "text": "Vennerne Noor og Emil er strandet på en ø. De er lige syge. De har én pille, og i denne opdigtede historie redder den kun én af dem. At dele den hjælper ingen. En båd er på vej, men når først frem, når det er for sent for den, der ikke får pillen.\n\nEmil sætter æsken mellem dem. »Jeg vil gerne hjem,« siger han. Det vil Noor også.\n\n**Tal sammen:** Skal Noor kunne forklare Emil, hvorfor hun selv vil leve?",
       "tags": [],
       "x": 0,
       "y": 0,
@@ -79,7 +79,7 @@
     },
     {
       "id": "pillen-fastholde",
-      "name": "Et nyt valg: fastholder ønsket og lader Emil svare uden at kalde det egoistisk.",
+      "name": "Emil siger nej",
       "text": "Emil siger direkte nej, da Noor gentager, at hun vil tage pillen. Han hverken giver hende æsken eller holder den væk. Noor kan tage pillen, men hun ved nu, at Emil ikke har sagt ja.\n\n**Tal sammen:** Kan Noor vælge sit eget liv trods Emils nej, eller er det en grund til at lade ham få pillen?",
       "tags": [],
       "x": -2100,
@@ -105,7 +105,7 @@
     },
     {
       "id": "pillen-fastholde-slut-1",
-      "name": "Efter valget: tager pillen og anerkender, at Emil ikke gav samtykke",
+      "name": "Uden Emils ja",
       "text": "Noor tager pillen trods Emils nej: Hun overlever, og han dør. De fik aldrig en aftale. Noor reddede sig selv ved at træffe valget for dem begge.\n\n**Tal sammen:** De var lige syge og ville begge leve. Kunne Noor forsvare at vælge sig selv uden Emils ja?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -118,7 +118,7 @@
     },
     {
       "id": "pillen-fastholde-slut-2",
-      "name": "Efter valget: opgiver fortrinnet og giver Emil pillen",
+      "name": "Noor giver slip",
       "text": "Noor rækker pillen til Emil, og han tager imod: Han overlever, og hun dør. Hun skiftede ikke mening om at ville leve. Hun skiftede mening om at tage pillen, efter at han sagde nej.\n\n**Tal sammen:** Når begge har lige meget brug for pillen, er det så noget, man skylder den anden at give afkald, eller noget, man selv vælger?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -131,8 +131,8 @@
     },
     {
       "id": "pillen-skifte",
-      "name": "Et nyt valg: foreslår en lige lodtrækning i stedet for at tage fortrinnet.",
-      "text": "Emil siger ja til en lodtrækning med lige chancer, og Noor vinder. Aftalen var, at vinderen fik pillen. Før Noor tager den, spørger Emil: »Vil du ikke give den til mig alligevel?«\n\n**Tal sammen:** Skal Noor følge aftalen, eller kan hun give Emil pillen, selv om han tabte? Hvad ændrer det, at det er hende selv, der vil give sin gevinst væk?",
+      "name": "Noor vinder loddet",
+      "text": "Emil siger ja til en lodtrækning med lige chancer, og Noor vinder. Aftalen var, at vinderen fik pillen. Før Noor tager den, spørger Emil: »Vil du ikke give den til mig alligevel?«\n\n**Tal sammen:** Skylder Noor Emil noget, når hun har vundet efter en regel, de begge sagde ja til?",
       "tags": [],
       "x": -1500,
       "y": 600,
@@ -157,7 +157,7 @@
     },
     {
       "id": "pillen-skifte-slut-1",
-      "name": "Efter valget: følger den aftalte lodtrækning og tager pillen",
+      "name": "Aftalen holder",
       "text": "Noor følger deres aftale og tager pillen. Hun overlever, og Emil dør. De havde samme chance før lodtrækningen. Det ændrer ikke, at Emil til sidst bad om et andet udfald.\n\n**Tal sammen:** Er det en fair måde at afgøre, hvem der får den eneste pille, hvis begge sagde ja, men taberen bagefter fortryder?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -170,7 +170,7 @@
     },
     {
       "id": "pillen-skifte-slut-2",
-      "name": "Efter valget: giver afkald på resultatet og giver Emil pillen",
+      "name": "Gevinsten givet videre",
       "text": "Noor giver pillen til Emil, selv om hun vandt. Han overlever, og Noor dør. De havde samme chance i lodtrækningen, men til sidst var det Noor, der valgte at give sin chance videre.\n\n**Tal sammen:** Gør en lodtrækning stadig valget fair, hvis vinderen kan bestemme, at den anden får pillen?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -184,7 +184,7 @@
     {
       "id": "pillen-give",
       "name": "Et tilbud med en pris",
-      "text": "Emil lader æsken stå, da Noor tilbyder ham pillen. »Vil du det virkelig, eller føler du, at du skal sige det, fordi vi er venner?« Noor får tid til at svare, før han siger ja.\n\n**Tal sammen:** Hvordan kan Noor vise, at tilbuddet er hendes eget valg? Skal hun bekræfte det eller sige, at hun ikke kan stå ved det?",
+      "text": "Emil lader æsken stå, da Noor tilbyder ham pillen. »Vil du det virkelig, eller føler du, at du skal sige det, fordi vi er venner?« Noor får tid til at svare, før han siger ja.\n\n**Tal sammen:** Hvordan kan man vide, om et tilbud er frivilligt?",
       "tags": [],
       "x": -600,
       "y": 300,
@@ -209,7 +209,7 @@
     },
     {
       "id": "pillen-bekraefte",
-      "name": "Et nyt valg: bekræfter tilbuddet efter at have sagt højt, hvad det koster.",
+      "name": "Noor mener det",
       "text": "Emil tager tilbuddet alvorligt, da Noor siger, at hun ved, at hun selv dør uden pillen. Han spørger: »Er der noget, du gerne vil have mig til at gøre, når jeg kommer hjem?«\n\n**Tal sammen:** Skal Noor bede Emil fortælle om hendes valg, så hun selv får en stemme, eller lade ham tage imod uden et løfte?",
       "tags": [],
       "x": -900,
@@ -235,7 +235,7 @@
     },
     {
       "id": "pillen-bekraefte-slut-1",
-      "name": "Efter valget: beder Emil fortælle sandt om beslutningen, også om Noors frygt",
+      "name": "Noors ord med hjem",
       "text": "Emil tager pillen og lover at fortælle, hvad Noor valgte, og at hun var bange. Han overlever, og Noor dør. Da båden kommer, kan han sige, hvad Noor ville have andre til at vide. Han kan ikke love, at de forstår hendes valg.\n\n**Tal sammen:** Når Noor giver den eneste pille væk, hvad er det så rimeligt at bede Emil om til gengæld, hvis noget?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -248,7 +248,7 @@
     },
     {
       "id": "pillen-bekraefte-slut-2",
-      "name": "Efter valget: giver pillen uden at bede om et løfte",
+      "name": "Ingen løfter",
       "text": "Emil tager imod pillen uden at love Noor noget. Han overlever, og Noor dør. Da båden kommer, bestemmer han selv, hvad han fortæller. Han kan stadig føle, at han skylder hende noget.\n\n**Tal sammen:** Betyder Noors valg om at give den eneste pille Emil et ansvar, også selv om hun ikke bad om noget?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -261,7 +261,7 @@
     },
     {
       "id": "pillen-traekke",
-      "name": "Et nyt valg: trækker tilbuddet tilbage og siger, at Noor ikke kan stå ved det.",
+      "name": "Tilbuddet taget tilbage",
       "text": "Emil bliver stille, da Noor trækker tilbuddet tilbage. Han havde allerede forestillet sig at komme hjem. Æsken ligger stadig mellem dem. »Hvad vil du så nu?« spørger han.\n\n**Tal sammen:** Må Noor vælge sig selv, selv om Emil nåede at regne med tilbuddet, eller giver hendes første ord ham et særligt krav på pillen?",
       "tags": [],
       "x": -300,
@@ -287,7 +287,7 @@
     },
     {
       "id": "pillen-traekke-slut-1",
-      "name": "Efter valget: tager pillen og erkender, at vi har brudt en forventning",
+      "name": "Et brudt håb",
       "text": "Noor tager pillen og siger, at hun godt forstår, at Emil følte sig svigtet. Hun overlever, og Emil dør. Hendes ord ændrer ikke udfaldet for ham.\n\n**Tal sammen:** Når begge har lige meget brug for den eneste pille, må man så trække et tilbud tilbage, efter den anden er begyndt at stole på det?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -300,7 +300,7 @@
     },
     {
       "id": "pillen-traekke-slut-2",
-      "name": "Efter valget: genovervejer endnu en gang og giver Emil pillen uden at kræve tilgivelse",
+      "name": "Alligevel Emil",
       "text": "Noor giver alligevel Emil pillen og beder ham ikke om at tilgive hende. Han tager imod og overlever. Noor dør. Emil fik pillen, men han nåede først at tro, at han ville miste sit liv.\n\n**Tal sammen:** Når Noor giver Emil den eneste pille efter at have trukket tilbuddet tilbage, er det så vigtigt, hvorfor hun gav den, eller kun hvem der overlevede?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -339,7 +339,7 @@
     },
     {
       "id": "pillen-regler",
-      "name": "Et nyt valg: aftaler bindende regler, som begge accepterer før lodtrækningen.",
+      "name": "Emil vinder loddet",
       "text": "Emil vinder den lodtrækning, de blev enige om. Noor troede, hun ville kunne følge resultatet. Nu står hun med æsken og ved, hvad det betyder at give den fra sig.\n\n**Tal sammen:** Skal Noor give Emil pillen uden at sætte aftalen til debat, eller må hun bede ham give sin gevinst tilbage?",
       "tags": [],
       "x": 300,
@@ -365,7 +365,7 @@
     },
     {
       "id": "pillen-regler-slut-1",
-      "name": "Efter valget: anerkender resultatet og giver Emil pillen",
+      "name": "Et løfte holdt",
       "text": "Noor giver pillen til Emil, fordi han vandt. Han overlever, og Noor dør. Hun holder deres aftale, uden at han skal forsvare den.\n\n**Tal sammen:** Er lige chancer en god grund til at acceptere, at kun én af to lige syge får pillen?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -378,7 +378,7 @@
     },
     {
       "id": "pillen-regler-slut-2",
-      "name": "Efter valget: beder Emil om frivilligt at give afkald på sin vundne mulighed",
+      "name": "Et spørgsmål for meget",
       "text": "Emil nægter at opgive pillen, da Noor spørger igen. Han tager den og overlever. Noor dør. Han fik det udfald, de aftalte, men nu skulle han også sige nej til hende direkte.\n\n**Tal sammen:** Gør det afgørelsen mindre fair, at Noor prøver at ændre den, da hun ikke får den eneste pille?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -391,7 +391,7 @@
     },
     {
       "id": "pillen-samtykke",
-      "name": "Et nyt valg: spørger først, om Emil overhovedet vil acceptere lodtrækning.",
+      "name": "Emil vil ikke trække lod",
       "text": "Emil afslår lodtrækningen og tilbyder Noor pillen. »Jeg vil hellere vælge selv end lade loddet bestemme,« siger han. Han har ikke taget pillen, og Noor har ikke sagt ja til hans tilbud.\n\n**Tal sammen:** Respekterer Noor bedst Emil ved at tjekke, at han mener det, og tage imod, eller ved at foreslå, at han selv får pillen?",
       "tags": [],
       "x": 900,
@@ -417,7 +417,7 @@
     },
     {
       "id": "pillen-samtykke-slut-1",
-      "name": "Efter valget: spørger én gang til og tager imod, da Emil bekræfter tilbuddet",
+      "name": "Emils gave",
       "text": "Emil bekræfter sit tilbud, og Noor tager pillen. Hun overlever, og Emil dør. Han fik selv lov at vælge, hvordan pillen blev givet, men havde ingen mulighed for at redde dem begge.\n\n**Tal sammen:** Hvad gør en beslutning om den eneste pille frivillig, når alle muligheder har en alvorlig pris?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -430,7 +430,7 @@
     },
     {
       "id": "pillen-samtykke-slut-2",
-      "name": "Efter valget: afslår at modtage og giver i stedet Emil pillen",
+      "name": "Noor siger nej tak",
       "text": "Noor afslår Emils tilbud og rækker ham pillen. Efter en pause siger han ja. Emil overlever, og Noor dør. Han fik ikke sit første ønske, men han var med til at vælge det endelige udfald.\n\n**Tal sammen:** Når begge tilbyder den anden den eneste pille, hvordan ved man så, at den beslutning, der står tilbage, er en aftale?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -469,7 +469,7 @@
     },
     {
       "id": "pillen-naerhed",
-      "name": "Et nyt valg: siger, at deres relationer skal høres, men ikke tælles som point.",
+      "name": "Emil overlader valget",
       "text": "Noor og Emil aftaler, at deres familier ikke skal bruges til at afgøre det. Emil lægger æsken foran Noor: »Jeg vil ikke vælge. Vil du?« Hun må vælge, men hun har ikke fået en regel, der peger på én af dem.\n\n**Tal sammen:** Kan Noor vælge sig selv, fordi Emil gav hende lov til at vælge, eller er det en grund til at give ham pillen?",
       "tags": [],
       "x": 1500,
@@ -495,7 +495,7 @@
     },
     {
       "id": "pillen-naerhed-slut-1",
-      "name": "Efter valget: vælger Noor og siger, at hendes liv ikke derfor er mere værd",
+      "name": "Noor vælger sig selv",
       "text": "Noor vælger sig selv, efter Emil har ladet hende bestemme. Hun overlever, og Emil dør. De brugte ikke deres familier til at vælge, men det var stadig Noor, der fik lov at afgøre, hvem der fik pillen.\n\n**Tal sammen:** Er det fair at vælge sig selv, når begge vil leve, men den anden har givet én retten til at bestemme?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -508,7 +508,7 @@
     },
     {
       "id": "pillen-naerhed-slut-2",
-      "name": "Efter valget: vælger Emil uden at gøre hans relationer til mere værd end Noors",
+      "name": "Noor vælger Emil",
       "text": "Noor bruger sit valg til at give Emil pillen. Han tager imod og overlever. Noor dør. Hun valgte at give ham chancen, uden at de skulle afgøre, hvis familie eller planer der betød mest.\n\n**Tal sammen:** Er det en tilstrækkelig grund til at fordele den eneste pille, at den, der får lov at vælge, selv giver den væk?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -521,7 +521,7 @@
     },
     {
       "id": "pillen-ansvar",
-      "name": "Et nyt valg: undersøger, om særlige forpligtelser bør give nogen forrang.",
+      "name": "Emils far",
       "text": "Emil fortæller, at hans far har brug for hans hjælp hver dag. Noors søster vil savne hende, men er ikke afhængig af hendes hjælp på samme måde. Hvis Emil dør, mister hans far både sin søn og den hjælp, han plejer at få.\n\n**Tal sammen:** Skal farens behov gøre, at Emil får pillen, eller skal Noor og Emil stadig have samme chance?",
       "tags": [],
       "x": 2100,
@@ -547,7 +547,7 @@
     },
     {
       "id": "pillen-ansvar-slut-1",
-      "name": "Efter valget: giver Emil pillen med hensyn til hans konkrete omsorgsansvar",
+      "name": "For farens skyld",
       "text": "Noor giver Emil pillen, fordi hans far har brug for ham. Emil overlever, og Noor dør. Farens hjælp forsvinder ikke, men Noors søster mister Noor.\n\n**Tal sammen:** Når to mennesker har lige meget brug for pillen, kan en tredje persons behov så afgøre, hvem der får den?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"
@@ -560,7 +560,7 @@
     },
     {
       "id": "pillen-ansvar-slut-2",
-      "name": "Efter valget: afviser forrang på den grund og vælger Noor",
+      "name": "Noor vinder lodtrækningen",
       "text": "Emil siger ja til lodtrækning, og Noor vinder og tager pillen. Hun overlever, og Emil dør. De to havde lige chancer. Emils far mister både sin søn og hans daglige hjælp.\n\n**Tal sammen:** Er det fair at holde fast i lige chancer, hvis man ved, at tabet rammer andre forskelligt?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "afslutning"

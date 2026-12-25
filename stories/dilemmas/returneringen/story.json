@@ -6,7 +6,7 @@
     "tags": "ForgeStory",
     "forge-story-id": "dilemma-returneringen",
     "forge-story-role": "story",
-    "forge-passage-order": "[\"ret-start\",\"ret-kassen\",\"ret-kvitteringer\",\"ret-diskret\",\"ret-hjemme\",\"ret-dokumentation\",\"ret-kollega\",\"ret-opkald\",\"ret-afventning\",\"ret-chef\",\"ret-brug\",\"ret-privatretur\",\"ret-skriftligt\",\"ret-koeb\",\"ret-beskyttelse\",\"ret-donation\",\"ret-slut-registreret\",\"ret-slut-uformelt\",\"ret-slut-skriftligt\",\"ret-slut-urort\",\"ret-slut-chef\",\"ret-slut-stoette\",\"ret-slut-graense\",\"ret-slut-koeb-egen\",\"ret-slut-koeb\",\"ret-slut-donation-egen\",\"ret-slut-donation\"]",
+    "forge-passage-order": "[\"ret-start\",\"ret-kassen\",\"ret-kvitteringer\",\"ret-diskret\",\"ret-hjemme\",\"ret-dokumentation\",\"ret-kollega\",\"ret-opkald\",\"ret-afventning\",\"ret-chef\",\"ret-brug\",\"ret-privatretur\",\"ret-skriftligt\",\"ret-ringer\",\"ret-koeb\",\"ret-beskyttelse\",\"ret-donation\",\"ret-slut-registreret\",\"ret-slut-uformelt\",\"ret-slut-skriftligt\",\"ret-slut-urort\",\"ret-slut-chef\",\"ret-slut-stoette\",\"ret-slut-graense\",\"ret-slut-koeb-egen\",\"ret-slut-koeb\",\"ret-slut-donation-egen\",\"ret-slut-donation\",\"ret-slut-tavs\"]",
     "text": "{\n  \"schema\": \"forge-story-1\",\n  \"id\": \"dilemma-returneringen\",\n  \"title\": \"De ekstra 5.000 kroner\",\n  \"author\": \"TiddlyWiki Forge\",\n  \"description\": \"En computer bliver returneret, men beløbet er forkert. Træf valgene sammen, følg deres konsekvenser, og gå tilbage for at undersøge en anden vej.\",\n  \"language\": \"da\",\n  \"mode\": \"forge\",\n  \"format\": \"Forge\",\n  \"formatVersion\": \"1.0.0\",\n  \"start\": \"ret-start\",\n  \"variables\": {},\n  \"notes\": \"\",\n  \"stylesheet\": \"\",\n  \"script\": \"\",\n  \"metadata\": {\n    \"ifid\": \"6F0A5737-3ED6-5A28-94F3-4282D3C5E772\",\n    \"classroom\": true,\n    \"collection\": \"moralske-dilemmaer\",\n    \"source\": {\n      \"title\": \"10 moralske dilemmaer, der udfordrer din samvittighed\",\n      \"author\": \"Matilde Hørmand Pallesen\",\n      \"publisher\": \"Kristeligt Dagblad\",\n      \"url\": \"https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed\",\n      \"section\": \"Returneringen\",\n      \"relationship\": \"Grundsituation som inspiration; ny dansk fortælling, dialog, forgreninger og afslutninger.\"\n    },\n    \"teaching\": {\n      \"groupPlay\": true,\n      \"discussionBeforeChoice\": true,\n      \"estimatedMinutes\": \"20–35\",\n      \"decisionsPerRoute\": \"3–4\"\n    },\n    \"version\": \"1.0.0\",\n    \"theme\": \"amber\"\n  }\n}"
   },
   {
@@ -53,8 +53,8 @@
     "forge-story-id": "dilemma-returneringen",
     "forge-story-role": "scene",
     "forge-passage-id": "ret-diskret",
-    "forge-scene-data": "{\"id\":\"ret-diskret\",\"name\":\"Uden for køens rækkevidde\",\"tags\":[\"valg\"],\"x\":200,\"y\":280,\"ending\":false,\"image\":\"\",\"choices\":[{\"id\":\"ret-diskret-valg-1\",\"label\":\"Vi beder en erfaren kollega om hjælp.\",\"target\":\"ret-kollega\",\"condition\":null,\"effects\":[]},{\"id\":\"ret-diskret-valg-2\",\"label\":\"Vi beder om at tale med chefen.\",\"target\":\"ret-chef\",\"condition\":null,\"effects\":[]},{\"id\":\"ret-diskret-valg-3\",\"label\":\"Vi går med pengene og venter en uge.\",\"target\":\"ret-afventning\",\"condition\":null,\"effects\":[]}]}",
-    "story-next": "Story/dilemma-returneringen/Scene/ret-kollega Story/dilemma-returneringen/Scene/ret-chef Story/dilemma-returneringen/Scene/ret-afventning",
+    "forge-scene-data": "{\"id\":\"ret-diskret\",\"name\":\"Uden for køens rækkevidde\",\"tags\":[\"valg\"],\"x\":200,\"y\":280,\"ending\":false,\"image\":\"\",\"choices\":[{\"id\":\"ret-diskret-valg-1\",\"label\":\"Vi beder en erfaren kollega om hjælp.\",\"target\":\"ret-kollega\",\"condition\":null,\"effects\":[]},{\"id\":\"ret-diskret-valg-2\",\"label\":\"Vi beder om at tale med chefen.\",\"target\":\"ret-chef\",\"condition\":null,\"effects\":[]},{\"id\":\"ret-diskret-valg-3\",\"label\":\"Vi går med pengene og efterlader vores telefonnummer.\",\"target\":\"ret-ringer\",\"condition\":null,\"effects\":[]}]}",
+    "story-next": "Story/dilemma-returneringen/Scene/ret-kollega Story/dilemma-returneringen/Scene/ret-chef Story/dilemma-returneringen/Scene/ret-ringer",
     "text": "Ekspedienten kommer hen til siden af disken, hvor køen ikke kan høre jer. Da I viser kvitteringerne, siger ekspedienten: »Jeg tastede den forkerte pris. Kan vi ordne det uden chefen?« I har stadig alle 15.000 kr.\n\n**Tal sammen:** Vil I nøjes med at bede en kollega om hjælp, få chefen til at beslutte, hvad der skal ske, eller give jer selv tid ved at gå?"
   },
   {
@@ -67,7 +67,7 @@
     "forge-passage-id": "ret-hjemme",
     "forge-scene-data": "{\"id\":\"ret-hjemme\",\"name\":\"Pengene på bordet\",\"tags\":[\"valg\"],\"x\":600,\"y\":280,\"ending\":false,\"image\":\"\",\"choices\":[{\"id\":\"ret-hjemme-valg-1\",\"label\":\"Vi ringer til butikken om de 5.000 kr.\",\"target\":\"ret-opkald\",\"condition\":null,\"effects\":[]},{\"id\":\"ret-hjemme-valg-2\",\"label\":\"Vi ser på, hvad vi kunne bruge de ekstra penge til.\",\"target\":\"ret-brug\",\"condition\":null,\"effects\":[]},{\"id\":\"ret-hjemme-valg-3\",\"label\":\"Vi lægger de ekstra penge væk og venter en uge.\",\"target\":\"ret-afventning\",\"condition\":null,\"effects\":[]}]}",
     "story-next": "Story/dilemma-returneringen/Scene/ret-opkald Story/dilemma-returneringen/Scene/ret-brug Story/dilemma-returneringen/Scene/ret-afventning",
-    "text": "I kommer hjem med alle 15.000 kr. og lægger de ekstra 5.000 kr. for sig. En ven siger: »Butikken er stor nok til at tåle det. Men hvad hvis chefen giver ekspedienten skylden?« Butikken har ikke ringet.\n\n**Tal sammen:** Vil I give butikken en chance for at rette fejlen, bruge pengene eller lade dem ligge, mens I venter på, at nogen reagerer?"
+    "text": "I kommer hjem med alle 15.000 kr. og lægger de ekstra 5.000 kr. for sig. En ven siger: »Butikken er stor nok til at tåle det. Men hvad hvis chefen giver ekspedienten skylden?« Butikken har ikke ringet.\n\n**Tal sammen:** Ville I gøre det samme, hvis det var en lille butik med én ansat?"
   },
   {
     "title": "Story/dilemma-returneringen/Scene/ret-dokumentation",
@@ -164,6 +164,18 @@
     "forge-scene-data": "{\"id\":\"ret-skriftligt\",\"name\":\"Før beskeden bliver sendt\",\"tags\":[\"valg\"],\"x\":-400,\"y\":980,\"ending\":false,\"image\":\"\",\"choices\":[{\"id\":\"ret-skriftligt-valg-1\",\"label\":\"Vi sender beskeden og gemmer pengene, mens vi venter på svar.\",\"target\":\"ret-slut-skriftligt\",\"condition\":null,\"effects\":[]},{\"id\":\"ret-skriftligt-valg-2\",\"label\":\"Vi tager tilbage og afleverer pengene mod en kvittering.\",\"target\":\"ret-slut-registreret\",\"condition\":null,\"effects\":[]}]}",
     "story-next": "Story/dilemma-returneringen/Scene/ret-slut-skriftligt Story/dilemma-returneringen/Scene/ret-slut-registreret",
     "text": "I har skrevet en besked med kvitteringsnummeret og de to beløb. I nævner også, at ekspedienten var venlig, og beder om at bruge fejlen til oplæring. Beskeden er ikke sendt endnu, og pengene er stadig hos jer.\n\n**Tal sammen:** Vil I sikre, at butikken får jeres forklaring på skrift, eller tage derhen og få betalingen på plads nu?"
+  },
+  {
+    "title": "Story/dilemma-returneringen/Scene/ret-ringer",
+    "caption": "Ekspedienten ringer",
+    "type": "text/plain",
+    "tags": "ForgeStory/Scene",
+    "forge-story-id": "dilemma-returneringen",
+    "forge-story-role": "scene",
+    "forge-passage-id": "ret-ringer",
+    "forge-scene-data": "{\"id\":\"ret-ringer\",\"name\":\"Ekspedienten ringer\",\"tags\":[\"choice\"],\"x\":1200,\"y\":980,\"ending\":false,\"image\":\"\",\"choices\":[{\"id\":\"ret-ringer-valg-1\",\"label\":\"Vi kommer med pengene og får en kvittering.\",\"target\":\"ret-slut-registreret\",\"condition\":null,\"effects\":[]},{\"id\":\"ret-ringer-valg-2\",\"label\":\"Vi afleverer pengene og beder chefen hjælpe ekspedienten med oplæring.\",\"target\":\"ret-slut-stoette\",\"condition\":null,\"effects\":[]},{\"id\":\"ret-ringer-valg-3\",\"label\":\"Vi lægger på og tager ikke telefonen igen.\",\"target\":\"ret-slut-tavs\",\"condition\":null,\"effects\":[]}]}",
+    "story-next": "Story/dilemma-returneringen/Scene/ret-slut-registreret Story/dilemma-returneringen/Scene/ret-slut-stoette Story/dilemma-returneringen/Scene/ret-slut-tavs",
+    "text": "Næste dag ringer ekspedienten. »Kassen manglede 5.000 kr. i går. Jeg har ikke sagt noget om jer endnu.« Chefen vil have en forklaring inden lukketid. De 5.000 kr. er stadig hos jer.\n\n**Tal sammen:** Hvad skylder I en, der holder hånden over jer?"
   },
   {
     "title": "Story/dilemma-returneringen/Scene/ret-koeb",
@@ -331,6 +343,18 @@
     "forge-passage-id": "ret-slut-donation",
     "forge-scene-data": "{\"id\":\"ret-slut-donation\",\"name\":\"Gaven uden tilbagebetaling\",\"tags\":[\"afslutning\"],\"x\":1500,\"y\":1380,\"ending\":true,\"image\":\"\",\"choices\":[]}",
     "story-next": "",
-    "text": "Maduddelingen beholder de 5.000 kr. og kan købe mad for dem. I bruger ikke af jeres egne 10.000 kr. og fortæller ikke butikken om fejlen. Butikkens kasse mangler stadig pengene.\n\n**Tal sammen:** Er den gode gave grund nok til, at butikken skal bære tabet, og den nye ekspedient stadig kan få skylden for de 5.000 kr.?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg."
+    "text": "Maduddelingen beholder de 5.000 kr. og kan købe mad for dem. I bruger ikke af jeres egne 10.000 kr. og fortæller ikke butikken om fejlen. Butikkens kasse mangler stadig pengene.\n\n**Tal sammen:** Hvem har egentlig givet gaven: jer eller butikken?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg."
+  },
+  {
+    "title": "Story/dilemma-returneringen/Scene/ret-slut-tavs",
+    "caption": "Telefonen bliver tavs",
+    "type": "text/plain",
+    "tags": "ForgeStory/Scene",
+    "forge-story-id": "dilemma-returneringen",
+    "forge-story-role": "scene",
+    "forge-passage-id": "ret-slut-tavs",
+    "forge-scene-data": "{\"id\":\"ret-slut-tavs\",\"name\":\"Telefonen bliver tavs\",\"tags\":[\"ending\"],\"x\":1800,\"y\":1380,\"ending\":true,\"image\":\"\",\"choices\":[]}",
+    "story-next": "",
+    "text": "Ekspedienten ringer to gange mere og giver så op. Pengene ligger hos jer. Butikken mangler stadig 5.000 kr., og nu skal ekspedienten også forklare, hvorfor det ikke blev sagt med det samme.\n\n**Tal sammen:** Er det værre at svigte et menneske, der stolede på jer, end at svigte en butik?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg."
   }
 ]

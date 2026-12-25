@@ -14,7 +14,7 @@
     {
       "id": "laegen-start",
       "name": "The Sixth Patient",
-      "text": "Sara is the doctor for Jonas and five other patients. If she gives Jonas the medicine, he lives a few more years, but the five die. If she does not give it to him, Jonas dies first and his organs save the five. There is no other treatment or donor. This is a fictional situation, not how real treatment and organ donation work. Sara can speak to Jonas and her colleague Lea before deciding.\n\n**Talk together:** Would you first decide who should live, or hear from Jonas or Lea? What could a conversation change if you already know the outcomes?",
+      "text": "Sara is the doctor for Jonas and five other patients. If she gives Jonas the medicine, he lives a few more years, but the five die. If she does not give it to him, Jonas dies first and his organs save the five. There is no other treatment or donor. This is a fictional situation, not how real treatment and organ donation work. Sara can speak to Jonas and her colleague Lea before deciding.\n\n**Talk together:** Is it worse to kill someone than to fail to save them?",
       "tags": [],
       "x": 0,
       "y": 0,
@@ -79,8 +79,8 @@
     },
     {
       "id": "laegen-graense",
-      "name": "A further choice: maintain treatment and will explain the boundary.",
-      "text": "Sara still plans to treat Jonas. Lea asks whether they should tell the five families exactly what they chose, or just explain that the doctor will not deny one patient treatment to help others. Jonas gets the medicine either way.\n\n**Talk together:** What does Sara owe the families: the full truth about the difficult choice, or an explanation of the rule she followed? What do they lose if they do not get both?",
+      "name": "Jonas gets the medicine",
+      "text": "Sara still plans to treat Jonas. Lea asks whether they should tell the five families exactly what they chose, or just explain that the doctor will not deny one patient treatment to help others. Jonas gets the medicine either way.\n\n**Talk together:** Does Sara owe the families the whole truth about her choice?",
       "tags": [],
       "x": -2100,
       "y": 600,
@@ -105,7 +105,7 @@
     },
     {
       "id": "laegen-graense-slut-1",
-      "name": "After the choice: give the medicine and openly acknowledge rejecting this way of saving five",
+      "name": "The whole truth",
       "text": "Jonas gets the medicine and lives a few more years; the five die. Sara tells the families she had a choice but would not let Jonas die to save the five. The families now know why she did not save them.\n\n**Talk together:** Would you still treat Jonas if you had to tell five families what that choice cost?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
@@ -118,7 +118,7 @@
     },
     {
       "id": "laegen-graense-slut-2",
-      "name": "After the choice: give the medicine and keep the explanation at the level of a general principle",
+      "name": "Only the rule",
       "text": "Jonas gets the medicine and lives a few more years; the five die. Sara tells the families that every patient has a right to treatment. They do not learn that she could have saved the five by not treating Jonas.\n\n**Talk together:** If treating Jonas rather than saving the five is right, why might it be hard to tell the families the whole choice?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
@@ -131,7 +131,7 @@
     },
     {
       "id": "laegen-genovervej",
-      "name": "A further choice: reconsider in light of the five lives.",
+      "name": "Five names",
       "text": "Sara reads the five patients’ names. She now thinks of five people, not just a number. The facts have not changed. Jonas can still get a few more years, but only if the five are not saved.\n\n**Talk together:** Should it change your choice that you can now picture the five, or should the same rule apply as before?",
       "tags": [],
       "x": -1500,
@@ -157,7 +157,7 @@
     },
     {
       "id": "laegen-genovervej-slut-1",
-      "name": "After the choice: withhold the medicine because the five lives carry decisive weight",
+      "name": "The five survive",
       "text": "Sara does not give Jonas the medicine. He dies, and the five survive. Sara changed her mind because the five felt more real to her, not because their chances had changed.\n\n**Talk together:** Are five lives enough reason on their own to let Jonas die, or did the list of names just change whose situation felt more real?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
@@ -170,8 +170,8 @@
     },
     {
       "id": "laegen-genovervej-slut-2",
-      "name": "After the choice: give the medicine and maintain the boundary even after hearing the five names",
-      "text": "Sara gives Jonas the medicine even though she now knows the five names. Jonas gets a few more years. The five die. She stands by her view that Jonas should not lose his treatment to save them.\n\n**Talk together:** If you would not let Jonas die to save five, is there a number that would change your choice? Why?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "name": "Even knowing the names",
+      "text": "Sara gives Jonas the medicine even though she now knows the five names. Jonas gets a few more years. The five die. She stands by her view that Jonas should not lose his treatment to save them.\n\n**Talk together:** Is there a number that would make you choose differently?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -209,7 +209,7 @@
     },
     {
       "id": "laegen-aaben",
-      "name": "A further choice: tell Jonas about the treatment and our intention.",
+      "name": "Jonas wants to live",
       "text": "Jonas learns that the medicine exists. “I want those extra years,” he says. Sara now knows he does not want to give them up. She must decide whether to respect his wish or save the five.\n\n**Talk together:** What should carry more weight: Jonas’s clear wish for treatment, or the chance to save five other people?",
       "tags": [],
       "x": -900,
@@ -235,7 +235,7 @@
     },
     {
       "id": "laegen-aaben-slut-1",
-      "name": "After the choice: follow his wish and give the medicine",
+      "name": "Jonas is heard",
       "text": "Jonas asked for the medicine, and Sara gives it to him. He gets a few more years, while the five die. His answer changed her first choice.\n\n**Talk together:** Does Jonas have the right to refuse to give up his years even when the answer means five other people die?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
@@ -248,7 +248,7 @@
     },
     {
       "id": "laegen-aaben-slut-2",
-      "name": "After the choice: withhold the medicine despite his refusal and acknowledge the decision as ours",
+      "name": "Against Jonas’s wish",
       "text": "Sara goes against Jonas’s clear wish and does not give him the medicine. Jonas dies and the five survive. It was Sara’s decision, not something Jonas offered.\n\n**Talk together:** Are the five lives saved enough reason to go against Jonas’s clear wish to live?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
@@ -261,7 +261,7 @@
     },
     {
       "id": "laegen-fortie",
-      "name": "A further choice: initially keep the treatment option from Jonas.",
+      "name": "What Jonas does not know",
       "text": "Sara does not tell Jonas about the medicine straight away. “Then he cannot tell us whether he wants it,” says Lea. Sara can still tell him and follow his answer, or go ahead with saving the five without asking.\n\n**Talk together:** What matters most: that Jonas can choose knowing the facts, or that Sara saves the five without letting his answer decide?",
       "tags": [],
       "x": -300,
@@ -287,8 +287,8 @@
     },
     {
       "id": "laegen-fortie-slut-1",
-      "name": "After the choice: break the silence and give Jonas the medicine when he asks for it",
-      "text": "Sara finally tells Jonas about the medicine. He asks for it, and she gives it to him. Jonas gets a few more years; the five die. He asks why he was not told from the start that he had an option.\n\n**Talk together:** Was it more important to give Jonas a choice than to make sure the five survived? What would you have wanted to know in his place?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "name": "The truth comes late",
+      "text": "Sara finally tells Jonas about the medicine. He asks for it, and she gives it to him. Jonas gets a few more years; the five die. He asks why he was not told from the start that he had an option.\n\n**Talk together:** What would you have wanted to know if you were Jonas?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -300,8 +300,8 @@
     },
     {
       "id": "laegen-fortie-slut-2",
-      "name": "After the choice: maintain silence and withhold the medicine to save the five",
-      "text": "Jonas dies without knowing the medicine could have given him a few more years. The five survive. Lea will not say Jonas took part in the decision: he never got a chance to answer.\n\n**Talk together:** Is saving five enough reason both to let Jonas die and to keep the treatment secret? Are those two different choices?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "name": "Jonas never knew",
+      "text": "Jonas dies without knowing the medicine could have given him a few more years. The five survive. Lea will not say Jonas took part in the decision: he never got a chance to answer.\n\n**Talk together:** Are letting Jonas die and hiding it from him two different choices?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -339,7 +339,7 @@
     },
     {
       "id": "laegen-pres",
-      "name": "A further choice: clearly say that Jonas does not owe others his death.",
+      "name": "Jonas says no",
       "text": "After time to speak privately with Lea, Jonas says no to the medicine. “I know I will die. I want the five to live.” Sara knows what he says, but not whether he feels he can say yes without letting the five down.\n\n**Talk together:** Should Sara respect his no, or would that mean letting possible pressure decide who dies?",
       "tags": [],
       "x": 300,
@@ -365,7 +365,7 @@
     },
     {
       "id": "laegen-pres-slut-1",
-      "name": "After the choice: respect his reaffirmed refusal within the thought experiment",
+      "name": "His no is respected",
       "text": "Sara respects Jonas’s no and does not give him the medicine. He dies and the five survive. She heard his answer, but cannot know whether he felt free to choose.\n\n**Talk together:** What would make you trust Jonas’s no when his death is the only thing that can save the five?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
@@ -378,7 +378,7 @@
     },
     {
       "id": "laegen-pres-slut-2",
-      "name": "After the choice: give the medicine despite his refusal because we doubt its voluntariness",
+      "name": "Sara chooses for him",
       "text": "In this fictional branch, Sara gives Jonas the medicine against his wishes. He lives a few more years; the five die. Jonas says Sara asked him but then decided for him. This is not a rule for real treatment.\n\n**Talk together:** Is Sara protecting Jonas from pressure or taking away his choice, while five other people die?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
@@ -391,7 +391,7 @@
     },
     {
       "id": "laegen-oenske",
-      "name": "A further choice: ask what Jonas wants without asking him to justify his worth.",
+      "name": "More ordinary days",
       "text": "Sara asks, and Jonas says he wants the medicine. He wants more ordinary days, but does not want to have to prove they matter more than five other people’s lives. Sara now knows his wish.\n\n**Talk together:** Should Jonas’s wish to live be enough for him to get the medicine, or can Sara still put five lives first?",
       "tags": [],
       "x": 900,
@@ -417,7 +417,7 @@
     },
     {
       "id": "laegen-oenske-slut-1",
-      "name": "After the choice: give the medicine without requiring Jonas to defend his wish more strongly",
+      "name": "The wish is enough",
       "text": "Sara gives Jonas the medicine without making him prove that his life is worth more. He gets a few more years, and the five die.\n\n**Talk together:** Does Jonas’s wish for treatment give Sara a better reason to choose him rather than the five, or did she already know enough?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
@@ -430,7 +430,7 @@
     },
     {
       "id": "laegen-oenske-slut-2",
-      "name": "After the choice: keep the five as our priority even after hearing Jonas",
+      "name": "Heard but not followed",
       "text": "Sara hears that Jonas wants the medicine but chooses the five. Jonas dies, and the five survive. His answer did not change her decision.\n\n**Talk together:** What does Sara owe Jonas if she hears his wish to live and still chooses to save the five?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
@@ -469,8 +469,8 @@
     },
     {
       "id": "laegen-regel",
-      "name": "A further choice: test a rule that would also apply if we were Jonas.",
-      "text": "Sara and Lea try to choose as if they did not know whether they were Jonas or one of the five. One rule says: Give treatment to the patient who needs it. The other says: Save as many lives as possible.\n\n**Talk together:** Which rule would you choose without knowing which bed you would be in? Whose life could the rule cost?",
+      "name": "Which bed is yours?",
+      "text": "Sara and Lea try to choose as if they did not know whether they were Jonas or one of the five. One rule says: Give treatment to the patient who needs it. The other says: Save as many lives as possible.\n\n**Talk together:** Which rule would you choose if you did not know which bed you were in?",
       "tags": [],
       "x": 1500,
       "y": 600,
@@ -495,7 +495,7 @@
     },
     {
       "id": "laegen-regel-slut-1",
-      "name": "After the choice: choose the rule of treating the individual and give the medicine",
+      "name": "Treat the one",
       "text": "Sara follows the rule of treating the individual patient. Jonas gets the medicine and lives a few more years; the five die. She would stand by the same rule if she were one of the five.\n\n**Talk together:** Is a rule you would accept if you were one of the five also a good reason to let them die so Jonas can be treated?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
@@ -508,7 +508,7 @@
     },
     {
       "id": "laegen-regel-slut-2",
-      "name": "After the choice: choose the rule of saving the most and withhold the medicine",
+      "name": "Save the most",
       "text": "Sara follows the rule of saving the most people. Jonas does not get the medicine and dies. The five survive. Sara says she would accept the rule in Jonas’s place, but she has not got his consent.\n\n**Talk together:** Does being willing to die in Jonas’s place give Sara the right to let him die for five others?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
@@ -521,8 +521,8 @@
     },
     {
       "id": "laegen-uenighed",
-      "name": "A further choice: ask Lea to state the strongest objection to our choice.",
-      "text": "Lea says she would give Jonas the medicine: “He should not lose treatment because five other people need his organs.” If Sara chooses the five, Lea wants her objection recorded. Sara still has to decide.\n\n**Talk together:** Does Lea’s reason change your view of Jonas’s right to treatment, or do the five lives still count for more? Who is responsible for the decision?",
+      "name": "Lea disagrees",
+      "text": "Lea says she would give Jonas the medicine: “He should not lose treatment because five other people need his organs.” If Sara chooses the five, Lea wants her objection recorded. Sara still has to decide.\n\n**Talk together:** Which part of Lea’s reason is hardest to answer?",
       "tags": [],
       "x": 2100,
       "y": 600,
@@ -547,8 +547,8 @@
     },
     {
       "id": "laegen-uenighed-slut-1",
-      "name": "After the choice: accept Lea’s objection and give the medicine with our own explanation",
-      "text": "Sara listens to Lea’s objection and gives the medicine. Jonas gets a few more years; the five die. Sara explains which reason changed her mind and owns the decision.\n\n**Talk together:** What was the strongest reason to treat Jonas even though it cost five lives? Would you choose the same without Lea’s support?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "name": "Lea’s reason",
+      "text": "Sara listens to Lea’s objection and gives the medicine. Jonas gets a few more years; the five die. Sara explains which reason changed her mind and owns the decision.\n\n**Talk together:** Would you have made the same choice without Lea’s support?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -560,7 +560,7 @@
     },
     {
       "id": "laegen-uenighed-slut-2",
-      "name": "After the choice: save the five and preserve Lea’s objection in the review",
+      "name": "The objection on record",
       "text": "Sara does not give Jonas the medicine. He dies, and the five survive. She has Lea’s objection recorded and takes responsibility for deciding against it.\n\n**Talk together:** What would you say if Lea asked why it was right to let Jonas die to save five?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"

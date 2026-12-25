@@ -6,9 +6,9 @@ Ti illustrerede historier på dansk og engelsk til en fælles tavle eller mindre
 
 | Historie | Scener | Afslutninger | Mulige forløb |
 | --- | ---: | ---: | ---: |
-| De ekstra 5.000 kroner | 27 | 11 | 45 |
+| De ekstra 5.000 kroner | 29 | 12 | 44 |
 | Min ven søger jobbet | 25 | 12 | 16 |
-| På vej til ulykken | 21 | 8 | 16 |
+| På vej til ulykken | 23 | 10 | 16 |
 | Robin Hood – pengenes pris | 29 | 16 | 16 |
 | Den sidste pille | 29 | 16 | 16 |
 | Hvem bliver i båden? | 29 | 16 | 16 |

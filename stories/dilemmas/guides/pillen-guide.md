@@ -37,14 +37,20 @@ Alle afslutninger beskriver følger frem for moralpoint. Ingen er historiens off
 
 | Indgang | Næste valg | Sidste muligheder |
 |---|---|---|
-| Vi siger, at Noor selv vil have pillen | Vi lader Noor fastholde sit ønske og høre Emils svar | Vi lader Noor tage pillen, selv om Emil siger nej → **Efter valget: tager pillen og anerkender, at Emil ikke gav samtykke**; Vi lader Noor skifte mening og give Emil pillen → **Efter valget: opgiver fortrinnet og giver Emil pillen** |
-| Vi siger, at Noor selv vil have pillen | Vi lader Noor foreslå lodtrækning i stedet | Vi lader Noor følge aftalen og tage pillen → **Efter valget: følger den aftalte lodtrækning og tager pillen**; Vi lader Noor give Emil pillen trods resultatet → **Efter valget: giver afkald på resultatet og giver Emil pillen** |
-| Vi lader Noor tilbyde Emil pillen | Vi lader Noor bekræfte tilbuddet og sige, hvad det koster hende | Vi lader Noor bede Emil fortælle, hvad hun valgte, og at hun var bange → **Efter valget: beder Emil fortælle sandt om beslutningen, også om Noors frygt**; Vi lader Noor give Emil pillen uden at bede om et løfte → **Efter valget: giver pillen uden at bede om et løfte** |
-| Vi lader Noor tilbyde Emil pillen | Vi lader Noor trække tilbuddet tilbage | Vi lader Noor tage pillen og sige, at hun forstår Emils skuffelse → **Efter valget: tager pillen og erkender, at vi har brudt en forventning**; Vi lader Noor give Emil pillen alligevel uden at bede om tilgivelse → **Efter valget: genovervejer endnu en gang og giver Emil pillen uden at kræve tilgivelse** |
-| Vi foreslår at trække lod | Vi lader dem aftale, at vinderen får pillen, og trække lod | Vi lader Noor følge aftalen og give Emil pillen → **Efter valget: anerkender resultatet og giver Emil pillen**; Vi lader Noor spørge, om Emil vil give hende pillen alligevel → **Efter valget: beder Emil om frivilligt at give afkald på sin vundne mulighed** |
-| Vi foreslår at trække lod | Vi lader Noor spørge, om Emil hellere vil vælge uden lodtrækning | Vi lader Noor bede Emil bekræfte tilbuddet og derefter tage imod → **Efter valget: spørger én gang til og tager imod, da Emil bekræfter tilbuddet**; Vi lader Noor sige nej tak og tilbyde Emil pillen → **Efter valget: afslår at modtage og giver i stedet Emil pillen** |
-| Vi lader dem fortælle, hvem der venter på dem | Vi lader dem lytte uden at bruge deres familier til at vælge | Vi lader Noor vælge sig selv → **Efter valget: vælger Noor og siger, at hendes liv ikke derfor er mere værd**; Vi lader Noor vælge Emil → **Efter valget: vælger Emil uden at gøre hans relationer til mere værd end Noors** |
-| Vi lader dem fortælle, hvem der venter på dem | Vi undersøger, om nogen er særligt afhængig af en af dem | Vi lader farens behov afgøre, at Emil får pillen → **Efter valget: giver Emil pillen med hensyn til hans konkrete omsorgsansvar**; Vi lader Noor foreslå lodtrækning i stedet → **Efter valget: afviser forrang på den grund og vælger Noor** |
+| Vi siger, at Noor selv vil have pillen | Vi lader Noor fastholde sit ønske og høre Emils svar | Vi lader Noor tage pillen, selv om Emil siger nej → **Uden Emils ja**; Vi lader Noor skifte mening og give Emil pillen → **Noor giver slip** |
+| Vi siger, at Noor selv vil have pillen | Vi lader Noor foreslå lodtrækning i stedet | Vi lader Noor følge aftalen og tage pillen → **Aftalen holder**; Vi lader Noor give Emil pillen trods resultatet → **Gevinsten givet videre** |
+| Vi lader Noor tilbyde Emil pillen | Vi lader Noor bekræfte tilbuddet og sige, hvad det koster hende | Vi lader Noor bede Emil fortælle, hvad hun valgte, og at hun var bange → **Noors ord med hjem**; Vi lader Noor give Emil pillen uden at bede om et løfte → **Ingen løfter** |
+| Vi lader Noor tilbyde Emil pillen | Vi lader Noor trække tilbuddet tilbage | Vi lader Noor tage pillen og sige, at hun forstår Emils skuffelse → **Et brudt håb**; Vi lader Noor give Emil pillen alligevel uden at bede om tilgivelse → **Alligevel Emil** |
+| Vi foreslår at trække lod | Vi lader dem aftale, at vinderen får pillen, og trække lod | Vi lader Noor følge aftalen og give Emil pillen → **Et løfte holdt**; Vi lader Noor spørge, om Emil vil give hende pillen alligevel → **Et spørgsmål for meget** |
+| Vi foreslår at trække lod | Vi lader Noor spørge, om Emil hellere vil vælge uden lodtrækning | Vi lader Noor bede Emil bekræfte tilbuddet og derefter tage imod → **Emils gave**; Vi lader Noor sige nej tak og tilbyde Emil pillen → **Noor siger nej tak** |
+| Vi lader dem fortælle, hvem der venter på dem | Vi lader dem lytte uden at bruge deres familier til at vælge | Vi lader Noor vælge sig selv → **Noor vælger sig selv**; Vi lader Noor vælge Emil → **Noor vælger Emil** |
+| Vi lader dem fortælle, hvem der venter på dem | Vi undersøger, om nogen er særligt afhængig af en af dem | Vi lader farens behov afgøre, at Emil får pillen → **For farens skyld**; Vi lader Noor foreslå lodtrækning i stedet → **Noor vinder lodtrækningen** |
+
+## En variation til klassen
+
+Det var Noor, der pakkede pillen hjemmefra. Er den så hendes, eller hører den til den, der har brug for den?
+
+Slut af med det samme spørgsmål hver gang: Hvad skulle være anderledes, før I ville vælge noget andet?
 
 ## Redigering og kilde
 

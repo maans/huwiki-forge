@@ -37,14 +37,20 @@ All endings describe consequences rather than moral scores. None is the story’
 
 | Opening | Next choice | Final alternatives |
 |---|---|---|
-| We plan to give Jonas the medicine | We stand by treating Jonas | We give the medicine and tell the families about both options → **After the choice: give the medicine and openly acknowledge rejecting this way of saving five**; We give the medicine and explain only the rule → **After the choice: give the medicine and keep the explanation at the level of a general principle** |
-| We plan to give Jonas the medicine | We think again with the five in mind | We change our minds and save the five → **After the choice: withhold the medicine because the five lives carry decisive weight**; We stand by our choice and give Jonas the medicine → **After the choice: give the medicine and maintain the boundary even after hearing the five names** |
-| We plan to save the five | We tell Jonas about the medicine and our plan | We give Jonas the medicine he asks for → **After the choice: follow his wish and give the medicine**; We save the five and go against Jonas’s wish → **After the choice: withhold the medicine despite his refusal and acknowledge the decision as ours** |
-| We plan to save the five | We wait before telling Jonas about the medicine | We tell Jonas about the medicine and follow his answer → **After the choice: break the silence and give Jonas the medicine when he asks for it**; We keep the medicine secret and save the five → **After the choice: maintain silence and withhold the medicine to save the five** |
-| We want to hear what Jonas wants | We tell Jonas he does not owe others his life and give him time with Lea | We respect Jonas’s no and do not give him the medicine → **After the choice: respect his reaffirmed refusal within the thought experiment**; We give him the medicine because he may have felt pressured → **After the choice: give the medicine despite his refusal because we doubt its voluntariness** |
-| We want to hear what Jonas wants | We ask Jonas now what he wants | We give Jonas the medicine because he wants it → **After the choice: give the medicine without requiring Jonas to defend his wish more strongly**; We save the five even though Jonas wants the medicine → **After the choice: keep the five as our priority even after hearing Jonas** |
-| We ask Lea for advice | We test a rule that applies whoever we are | We follow the rule of treating the individual and give the medicine → **After the choice: choose the rule of treating the individual and give the medicine**; We follow the rule of saving the most lives and do not give the medicine → **After the choice: choose the rule of saving the most and withhold the medicine** |
-| We ask Lea for advice | We hear Lea’s choice and her reason for it | We listen to Lea’s objection and treat Jonas → **After the choice: accept Lea’s objection and give the medicine with our own explanation**; We save the five and have Lea’s objection recorded → **After the choice: save the five and preserve Lea’s objection in the review** |
+| We plan to give Jonas the medicine | We stand by treating Jonas | We give the medicine and tell the families about both options → **The whole truth**; We give the medicine and explain only the rule → **Only the rule** |
+| We plan to give Jonas the medicine | We think again with the five in mind | We change our minds and save the five → **The five survive**; We stand by our choice and give Jonas the medicine → **Even knowing the names** |
+| We plan to save the five | We tell Jonas about the medicine and our plan | We give Jonas the medicine he asks for → **Jonas is heard**; We save the five and go against Jonas’s wish → **Against Jonas’s wish** |
+| We plan to save the five | We wait before telling Jonas about the medicine | We tell Jonas about the medicine and follow his answer → **The truth comes late**; We keep the medicine secret and save the five → **Jonas never knew** |
+| We want to hear what Jonas wants | We tell Jonas he does not owe others his life and give him time with Lea | We respect Jonas’s no and do not give him the medicine → **His no is respected**; We give him the medicine because he may have felt pressured → **Sara chooses for him** |
+| We want to hear what Jonas wants | We ask Jonas now what he wants | We give Jonas the medicine because he wants it → **The wish is enough**; We save the five even though Jonas wants the medicine → **Heard but not followed** |
+| We ask Lea for advice | We test a rule that applies whoever we are | We follow the rule of treating the individual and give the medicine → **Treat the one**; We follow the rule of saving the most lives and do not give the medicine → **Save the most** |
+| We ask Lea for advice | We hear Lea’s choice and her reason for it | We listen to Lea’s objection and treat Jonas → **Lea’s reason**; We save the five and have Lea’s objection recorded → **The objection on record** |
+
+## A variation for the class
+
+Jonas is healthy and has only come for a check-up. His organs could save the five. What is the difference between that situation and the story you have just read?
+
+Finish with the same question each time: what would have to be different before you would choose something else?
 
 ## Editing and source
 

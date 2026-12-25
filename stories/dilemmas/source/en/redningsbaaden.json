@@ -14,7 +14,7 @@
     {
       "id": "redningsbaaden-start",
       "name": "Who Stays in the Boat?",
-      "text": "There are 30 people in the boat. It will stay afloat a little longer, but it will sink if more than seven remain aboard. Even with seven or fewer, the people left must be able to row all the way to shore together. No help will arrive. Anyone who does not make it to shore will die. This is a fictional story, not sea rescue advice.\n\nLiv can row. Asta is too exhausted to row. You decide what Liv suggests. The group decides what happens.\n\n**Talk together:** Would you try to save some people by leaving others behind? If so, what should decide who stays: a draw, the ability to row, or people's own choices?",
+      "text": "There are 30 people in the boat. It will stay afloat a little longer, but it will sink if more than seven remain aboard. Even with seven or fewer, the people left must be able to row all the way to shore together. No help will arrive. Anyone who does not make it to shore will die. This is a fictional story, not sea rescue advice.\n\nLiv can row. Asta is too exhausted to row. You decide what Liv suggests. The group decides what happens.\n\n**Talk together:** Is it worse to choose who must go than to let the boat sink with everyone?",
       "tags": [],
       "x": 0,
       "y": 0,
@@ -106,7 +106,7 @@
     {
       "id": "redningsbaaden-graense-slut-1",
       "name": "Everyone stays aboard",
-      "text": "The group follows Liv's suggestion. All 30 stay aboard. The boat sinks and no one survives.\n\n**Talk together:** Would you still refuse to leave anyone behind when up to seven could otherwise have survived? Why?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "text": "The group follows Liv's suggestion. All 30 stay aboard. The boat sinks and no one survives.\n\n**Talk together:** Can a choice be right even if nobody survives?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -171,7 +171,7 @@
     {
       "id": "redningsbaaden-aendre-slut-2",
       "name": "Equal chances, but no one reaches shore",
-      "text": "Everyone has the same chance in the draw. Liv does not get a place. The seven people drawn cannot row to shore together. No one survives.\n\n**Talk together:** Was giving everyone the same chance still fair when it meant that no one might be saved?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "text": "Everyone has the same chance in the draw. Liv does not get a place. The seven people drawn cannot row to shore together. No one survives.\n\n**Talk together:** Did you choose wrongly, or were you unlucky?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -262,7 +262,7 @@
     {
       "id": "redningsbaaden-krav",
       "name": "Liv wins a place, but Bo does not",
-      "text": "Only rowers take part, so Asta gets no ticket. Liv wins a place, but her friend Bo does not. Bo can row as well as Liv, so the team can still reach shore if they swap places.\n\n**Talk together:** Should Liv respect the draw or give her place to Bo? What does she owe the other rowers who did not win either?",
+      "text": "Only rowers take part, so Asta gets no ticket. Liv wins a place, but her friend Bo does not. Bo can row as well as Liv, so the team can still reach shore if they swap places.\n\n**Talk together:** Does Liv have the right to give her place to a friend?",
       "tags": [],
       "x": -300.0,
       "y": 600,
@@ -379,7 +379,7 @@
     {
       "id": "redningsbaaden-aaben-slut-2",
       "name": "Asta and six rowers reach shore",
-      "text": "The group drops the rower's list and holds a draw open to everyone. Asta gets a place. The other six can row to shore together. Seven survive, but the draw could have left too few rowers.\n\n**Talk together:** Was giving everyone an equal chance right, or does it only seem right because the draw worked out?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "text": "The group drops the rower's list and holds a draw open to everyone. Asta gets a place. The other six can row to shore together. Seven survive, but the draw could have left too few rowers.\n\n**Talk together:** Did you choose rightly, or were you lucky?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "ending"
       ],
@@ -444,7 +444,7 @@
     {
       "id": "redningsbaaden-frivillig",
       "name": "Asta offers to give up her chance",
-      "text": "Liv asks whether anyone would volunteer not to be among the seven who can stay. A passenger tells Asta, “You can't row.” Asta replies, “Then I can be one of the people left behind.” She knows that if she is left behind she will not reach shore. Liv wonders whether Asta means it or feels pressured. No one has been left behind yet.\n\n**Talk together:** Should Liv first make sure Asta knows she can say no? Or should Liv say what she herself is willing to do without asking Asta to do the same?",
+      "text": "Liv asks whether anyone would volunteer not to be among the seven who can stay. A passenger tells Asta, “You can't row.” Asta replies, “Then I can be one of the people left behind.” She knows that if she is left behind she will not reach shore. Liv wonders whether Asta means it or feels pressured. No one has been left behind yet.\n\n**Talk together:** Is Asta’s offer voluntary when someone has just pointed out that she cannot row?",
       "tags": [],
       "x": 1800.0,
       "y": 300,

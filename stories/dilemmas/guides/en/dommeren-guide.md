@@ -37,14 +37,20 @@ All endings describe consequences rather than moral scores. None is the story’
 
 | Opening | Next choice | Final alternatives |
 |---|---|---|
-| We aim to let Adam go free | We show Vera the message before the verdict | We let another judge decide the case → **After the choice: step aside and ask for an independent decision**; We keep the case and let Adam go free → **After the choice: insist on acquitting Adam ourselves while Vera knows about the pressure** |
-| We aim to let Adam go free | We wait until after the verdict to tell anyone about the threat | We let Adam go free and report the threat afterwards → **After the choice: acquit Adam and disclose the threat afterwards**; We change our minds and convict Adam in the hope of saving Freja → **After the choice: change course and convict Adam in an attempt to save Freja** |
-| We consider convicting Adam for Freja’s sake | We plan to report the threat after the verdict | We convict Adam and report the threat straight away → **After the choice: convict and immediately disclose that the decision resulted from blackmail**; We convict Adam and wait for news of Freja before reporting the threat → **After the choice: convict and delay disclosure until we know more about Freja** |
-| We consider convicting Adam for Freja’s sake | We show Vera the message before the verdict | We report the threat and hand over the case → **After the choice: abandon the false verdict and ask someone else to take over**; We convict Adam despite the uncertain promise → **After the choice: convict Adam because even an uncertain chance for Freja matters most to us** |
-| We report the threat and hand over the case | We speak to the new judge without asking for a particular verdict | We let the new judge decide for herself → **After the choice: let the successor decide without further pressure**; We ask her to take Freja into account in the verdict anyway → **After the choice: nevertheless ask the successor to let concern for Freja determine the verdict** |
-| We report the threat and hand over the case | We talk to Vera about what Adam should be told | We support looking into the pressure so Adam can have his case reviewed → **After the choice: request a protected review in which Adam can have his case examined**; We ask that the threat not be explained to Adam until Freja is found → **After the choice: ask to delay any explanation to Adam until Freja is found** |
-| We give the police the message and ask for a short break | We set a deadline: decide the case when the break ends | We keep the deadline and let Adam go free → **After the choice: follow the boundary and acquit Adam**; We go against what we promised and convict Adam for Freja’s sake → **After the choice: break our own boundary and convict Adam to try to save Freja** |
-| We give the police the message and ask for a short break | We consider asking for another break | We ask for another break even though there is no news → **After the choice: ask for more time and openly acknowledge that we have no new lead**; We drop the extra break and let another judge take over now → **After the choice: forgo further delay and immediately hand the case to someone else** |
+| We aim to let Adam go free | We show Vera the message before the verdict | We let another judge decide the case → **Another judge**; We keep the case and let Adam go free → **Mikkel stays on the case** |
+| We aim to let Adam go free | We wait until after the verdict to tell anyone about the threat | We let Adam go free and report the threat afterwards → **Told afterwards**; We change our minds and convict Adam in the hope of saving Freja → **A false verdict** |
+| We consider convicting Adam for Freja’s sake | We plan to report the threat after the verdict | We convict Adam and report the threat straight away → **Told at once**; We convict Adam and wait for news of Freja before reporting the threat → **Adam waits** |
+| We consider convicting Adam for Freja’s sake | We show Vera the message before the verdict | We report the threat and hand over the case → **The case handed over**; We convict Adam despite the uncertain promise → **Taking a chance for Freja** |
+| We report the threat and hand over the case | We speak to the new judge without asking for a particular verdict | We let the new judge decide for herself → **Her own decision**; We ask her to take Freja into account in the verdict anyway → **One call too many** |
+| We report the threat and hand over the case | We talk to Vera about what Adam should be told | We support looking into the pressure so Adam can have his case reviewed → **Adam can get answers**; We ask that the threat not be explained to Adam until Freja is found → **No explanation for Adam** |
+| We give the police the message and ask for a short break | We set a deadline: decide the case when the break ends | We keep the deadline and let Adam go free → **The deadline holds**; We go against what we promised and convict Adam for Freja’s sake → **Fear wins** |
+| We give the police the message and ask for a short break | We consider asking for another break | We ask for another break even though there is no news → **Another break**; We drop the extra break and let another judge take over now → **No more waiting** |
+
+## A variation for the class
+
+Now it is certain that Freja will be freed, and Adam will only get one month in prison. Where is your limit?
+
+Finish with the same question each time: what would have to be different before you would choose something else?
 
 ## Editing and source
 

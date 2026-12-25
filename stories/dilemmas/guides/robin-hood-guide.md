@@ -51,6 +51,12 @@ Alle ruter har deres egen afslutning. Tabellen viser andet valg efter hver indga
 
 **Åben afslutning:** I **Endnu en dag** ved eleverne ikke, om Jonas melder sig. Lad dem begrunde valget på det kendte grundlag, før de eventuelt skriver to mulige fortsættelser. Beløn ikke valget med et tilfældigt lykkeligt udfald.
 
+## En variation til klassen
+
+Fjern skaden: Ingen blev truet i banken, og en forsikring dækker tabet. Er gaven så i orden? Hvad er der stadig tilbage af problemet?
+
+Slut af med det samme spørgsmål hver gang: Hvad skulle være anderledes, før I ville vælge noget andet?
+
 ## Redigering og sprog
 
 Vælg **Redigér historien i Twister** for at åbne den valgte sprogudgave under **Skriv**. Ret eksempelvis én forudsætning, og følg ændringen gennem de relevante scener. Gem hele wikien via **Flere muligheder → Gem wiki**, og genåbn den gemte fil. Sproget i værkstedets brugerflade vælges med TiddlyWikis normale sprogvalg; det oversætter ikke selv elevens skrevne tekst. Dansk og engelsk er to selvstændige redigerbare projekter med samme valgstruktur.

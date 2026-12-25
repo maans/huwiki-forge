@@ -2,7 +2,7 @@
 
 ## Formål og ramme
 
-Historien undersøger spændingen mellem et tidligere ansvar for et fremmed menneske og omsorgen for en nær slægtning. Eleverne beslutter i fællesskab, hvad redderen Signe gør. De må også forholde sig til løfter, privatliv, delt ansvar og onklens selvbestemmelse. Hver gennemspilning indeholder tre beslutninger og fire læsescener, inklusive afslutningen. Der er 21 scener, 16 mulige ruter og otte forskellige afslutninger.
+Historien undersøger spændingen mellem et tidligere ansvar for et fremmed menneske og omsorgen for en nær slægtning. Eleverne beslutter i fællesskab, hvad redderen Signe gør. De må også forholde sig til løfter, privatliv, delt ansvar og onklens selvbestemmelse. Hver gennemspilning indeholder tre beslutninger og fire læsescener, inklusive afslutningen. Der er 23 scener, 16 mulige ruter og ti forskellige afslutninger.
 
 En passende arbejdsform er par eller grupper på tre. Beregn cirka 15–25 minutter til én rute, et tilbageblik og fælles opsamling. Spillets tekst giver plads til at standse ved hvert **Tal sammen**-spørgsmål. Valgene begynder med **Vi**, så gruppen formulerer en fælles beslutning, også når medlemmerne har forskellige begrundelser.
 
@@ -34,11 +34,11 @@ Fortællingen giver ingen moralpoint og ingen lægefaglig facitliste. Den afgør
 
 ## Ruter og afslutninger – til læreren
 
-Alle ruter går fra første valg til et valg om begrundelse eller hensyn og derefter til et valg om efterspillet. De to scener efter hver indgang ender i samme par afslutninger, men eleverne kommer frem med forskellige erfaringer.
+Alle ruter går fra første valg til et valg om begrundelse eller hensyn og derefter til et valg om efterspillet. De to scener efter hver indgang ender i samme par afslutninger, men eleverne kommer frem med forskellige erfaringer. Undtagelsen er løftet til Erik, som har sine egne to afslutninger.
 
 | Indgang | Andet valg | Sidste muligheder og afslutninger |
 |---|---|---|
-| Vi kører til den første ulykke | Vi lover at komme tilbage så snart som muligt | Vi ringer til Erik og spørger, hvordan han oplevede ventetiden → **Den opsøgte samtale**; Vi skriver, at Erik må sige til, når han vil tale → **Plads og afstand** |
+| Vi kører til den første ulykke | Vi lover at komme tilbage så snart som muligt | Vi ringer til Erik og spørger, hvordan han oplevede ventetiden → **»Du lovede det«**; Vi skriver, at Erik må sige til, når han vil tale → **Et ubesvaret løfte** |
 | Vi kører til den første ulykke | Vi siger, at Signe ikke kan love at komme tilbage | Vi ringer til Erik og spørger, hvordan han oplevede ventetiden → **Den opsøgte samtale**; Vi skriver, at Erik må sige til, når han vil tale → **Plads og afstand** |
 | Vi bliver hos Erik | Vi fortæller centralen, at den tilskadekomne er Signes onkel | Vi nævner familieforholdet i forklaringen til de berørte → **Familierelationen i forklaringen**; Vi forklarer forsinkelsen uden at dele familieforholdet → **Den afgrænsede forklaring** |
 | Vi bliver hos Erik | Vi fortæller om skaderne og forsinkelsen, men ikke om familien | Vi nævner familieforholdet i forklaringen til de berørte → **Familierelationen i forklaringen**; Vi deler kun familieforholdet i den interne gennemgang → **Den afgrænsede forklaring** |
@@ -48,6 +48,12 @@ Alle ruter går fra første valg til et valg om begrundelse eller hensyn og dere
 | Vi spørger Erik, hvad han har brug for | Vi bliver hos Erik, selv om han beder Signe køre | Vi beder Erik fortælle, før Signe forklarer → **En samtale uden færdig enighed**; Vi lader Signe sige først, at beslutningen var hendes → **At stå ved sit eget valg** |
 
 **Eksempel på en rute:** `ulykken-start → ulykken-erik → ulykken-frygt → ulykken-slut-lytte`. Her vælger gruppen at spørge, tilsidesætter derefter Eriks udtrykte ønske og afslutter med at høre hans oplevelse. Spørg, om den afsluttende samtale ændrer gruppens vurdering af det tidligere valg, og hvorfor.
+
+## En variation til klassen
+
+Byt om på personerne: Erik er en fremmed, og Signes onkel ligger ved den alvorlige ulykke. Ville nogen kritisere Signe for at køre?
+
+Slut af med det samme spørgsmål hver gang: Hvad skulle være anderledes, før I ville vælge noget andet?
 
 ## Kilde og bearbejdning
 

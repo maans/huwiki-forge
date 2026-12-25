@@ -14,7 +14,7 @@
     {
       "id": "start",
       "name": "Ansøgningerne på bordet",
-      "text": "I driver en café og skal ansætte én person. Jeres ven Poul kan klare jobbet, men Noor har mere erfaring med de opgaver, I skrev i opslaget. To kolleger hjælper med at vælge. I har sidste ord. Poul skriver: »Det kunne være fedt at arbejde sammen.«\n\n**Tal sammen:** Hvordan vil I give Noor en fair chance, når I allerede kender og stoler på Poul?",
+      "text": "I driver en café og skal ansætte én person. Jeres ven Poul kan klare jobbet, men Noor har mere erfaring med de opgaver, I skrev i opslaget. To kolleger hjælper med at vælge. I har sidste ord. Poul skriver: »Det kunne være fedt at arbejde sammen.«\n\n**Tal sammen:** Er det uretfærdigt at vælge en ven, hvis vennen også kan klare jobbet?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -57,7 +57,7 @@
     {
       "id": "a",
       "name": "Venskabet bliver sagt højt",
-      "text": "Kollegerne ved nu, at Poul er jeres ven. I er stadig med til at vælge. I ved, hvordan Poul arbejder sammen med jer. Noor har ikke haft samme chance for at vise det.\n\n**Tal sammen:** Skal I kun bruge de krav, begge søgte på, eller tæller tilliden til Poul også? Hvad kunne Noor vise, som ville tælle på samme måde?",
+      "text": "Kollegerne ved nu, at Poul er jeres ven. I er stadig med til at vælge. I ved, hvordan Poul arbejder sammen med jer. Noor har ikke haft samme chance for at vise det.\n\n**Tal sammen:** Må I bruge noget, I ved om Poul, når I ikke kan vide det samme om Noor?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -115,7 +115,7 @@
     {
       "id": "c",
       "name": "Arbejdsprøver uden navne",
-      "text": "En kollega har fjernet navnene fra to korte arbejdsprøver. Begge har løst den samme opgave. I ved endnu ikke, hvem der lavede hvilken prøve. Hver prøve viser én opgave, ikke hvordan det er at arbejde sammen hver dag.\n\n**Tal sammen:** Skal prøverne give point efter samme regler, eller skal de bruges til at stille de samme spørgsmål til begge? Hvad risikerer I at overse i hver løsning?",
+      "text": "En kollega har fjernet navnene fra to korte arbejdsprøver. Begge har løst den samme opgave. I ved endnu ikke, hvem der lavede hvilken prøve. Hver prøve viser én opgave, ikke hvordan det er at arbejde sammen hver dag.\n\n**Tal sammen:** Hvad kan en arbejdsprøve ikke vise om et menneske?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -144,7 +144,7 @@
     {
       "id": "d",
       "name": "Vi vil gerne have Poul",
-      "text": "Kollegerne ved nu, at I helst vil ansætte Poul. En nikker. Den anden siger: »Noor har mere erfaring med det, vi har brug for.« Begge ved, at I bestemmer.\n\n**Tal sammen:** Vil I høre deres bud, før I vælger, eller begynde at begrunde jeres eget? Hvad gør det ved deres chance for at sige jer imod?",
+      "text": "Kollegerne ved nu, at I helst vil ansætte Poul. En nikker. Den anden siger: »Noor har mere erfaring med det, vi har brug for.« Begge ved, at I bestemmer.\n\n**Tal sammen:** Tør kollegerne stadig sige deres mening, når de kender jeres?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -202,7 +202,7 @@
     {
       "id": "a2",
       "name": "Hvad må tælle med?",
-      "text": "Jeres tillid til Poul er nu en del af samtalen. En kollega siger: »Det er fint at kunne samarbejde. Men Noor har ikke haft samme mulighed for at vise det.«\n\n**Tal sammen:** Skal en tillid, Noor ikke har haft mulighed for at vinde, kunne afgøre valget? Hvad skylder I hende at sige, hvis I vælger Poul?",
+      "text": "Jeres tillid til Poul er nu en del af samtalen. En kollega siger: »Det er fint at kunne samarbejde. Men Noor har ikke haft samme mulighed for at vise det.«\n\n**Tal sammen:** Hvad ville I sige til Noor, hvis tilliden til Poul afgjorde det?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -231,7 +231,7 @@
     {
       "id": "b1",
       "name": "Kollegaen har valgt",
-      "text": "Lea har valgt Noor efter kravene i opslaget. I havde sagt, at Lea måtte vælge. Ingen af ansøgerne har fået besked endnu. Poul skriver, at han glæder sig til at høre fra jer.\n\n**Tal sammen:** Skal Leas valg stå, selv om Poul bliver skuffet? Hvad betyder det for jeres aftale med Lea, hvis I tager valget tilbage nu?",
+      "text": "Lea har valgt Noor efter kravene i opslaget. I havde sagt, at Lea måtte vælge. Ingen af ansøgerne har fået besked endnu. Poul skriver, at han glæder sig til at høre fra jer.\n\n**Tal sammen:** Har I givet valget fra jer, hvis I kun følger det, når I er enige?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -289,7 +289,7 @@
     {
       "id": "c1",
       "name": "Navnene på prøverne",
-      "text": "I gav point uden at kende navnene. Da I fik navnene at se, havde Noor flest point. Poul kan stadig klare jobbet, og I ved, at I arbejder godt sammen med ham.\n\n**Tal sammen:** Holder I fast i en metode, I valgte uden at kende resultatet, eller tæller det, I ved om Poul, mere? Ville I ændre metoden, hvis Poul havde fået flest point?",
+      "text": "I gav point uden at kende navnene. Da I fik navnene at se, havde Noor flest point. Poul kan stadig klare jobbet, og I ved, at I arbejder godt sammen med ham.\n\n**Tal sammen:** Ville I også ændre metoden, hvis Poul havde fået flest point?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -318,7 +318,7 @@
     {
       "id": "c2",
       "name": "Den samme samtale",
-      "text": "I stillede de samme spørgsmål til begge. Noor står stadig stærkest efter kravene i opslaget. Efter samtalerne overvejer I, om samarbejde burde tælle mere.\n\n**Tal sammen:** Skal I vælge efter de krav, begge kendte, eller starte om med nye krav? Hvem vinder en chance, og hvem risikerer at have spildt sin tid?",
+      "text": "I stillede de samme spørgsmål til begge. Noor står stadig stærkest efter kravene i opslaget. Efter samtalerne overvejer I, om samarbejde burde tælle mere.\n\n**Tal sammen:** Er det fair at ændre kravene, når man har set, hvem der står stærkest?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -347,7 +347,7 @@
     {
       "id": "d1",
       "name": "Et ærligt modsvar",
-      "text": "I bad kollegerne sige, hvad de selv mente. De peger begge på Noor. Poul kan lære opgaverne, men det kræver, at nogen bruger tid på at lære ham op.\n\n**Tal sammen:** Skal kollegernes vurdering ændre valget, eller vil I vælge Poul og selv bruge den ekstra tid? Er det fair for Noor, selv hvis I selv står for oplæringen?",
+      "text": "I bad kollegerne sige, hvad de selv mente. De peger begge på Noor. Poul kan lære opgaverne, men det kræver, at nogen bruger tid på at lære ham op.\n\n**Tal sammen:** Hvem betaler prisen, hvis I vælger den, der skal læres mest op?",
       "tags": [
         "Dilemma",
         "Arbejdsliv"
@@ -447,7 +447,7 @@
     {
       "id": "end-b1",
       "name": "Noor får jobbet · beslutningen står",
-      "text": "Noor får tilbuddet. I fortæller selv Poul det og siger, at I står ved beslutningen. Han spørger: »Ville I have valgt mig, hvis Lea ikke havde været med?«\n\n**Tal sammen:** Blev konkurrencen mere fair for Noor, da Lea kom med? Hvad skyldte I stadig Poul som ven, selv om I ikke gav ham jobbet?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "text": "Noor får tilbuddet. I fortæller selv Poul det og siger, at I står ved beslutningen. Han spørger: »Ville I have valgt mig, hvis Lea ikke havde været med?«\n\n**Tal sammen:** Blev valget mere fair, fordi Lea ikke kendte nogen af dem?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "Dilemma",
         "Slutning"
@@ -489,7 +489,7 @@
     {
       "id": "end-c1",
       "name": "Noor får jobbet · prøverne tæller",
-      "text": "Noor får tilbuddet. I forklarer, hvordan arbejdsprøven indgik. Poul spørger, om det slet ikke tæller, at I har kendt hinanden i mange år.\n\n**Tal sammen:** Hvad burde veje mest i det oprindelige valg: noget begge kunne vise, eller noget I ved fra jeres venskab? Hvad kan hver slags viden vise?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "text": "Noor får tilbuddet. I forklarer, hvordan arbejdsprøven indgik. Poul spørger, om det slet ikke tæller, at I har kendt hinanden i mange år.\n\n**Tal sammen:** Hvad svarer I Poul, når han spørger, om venskabet slet ikke tæller?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "Dilemma",
         "Slutning"
@@ -531,7 +531,7 @@
     {
       "id": "end-d1",
       "name": "Noor får jobbet · anbefalingen ændres",
-      "text": "I følger kollegernes råd, og Noor får tilbuddet. Poul bliver skuffet. Kollegerne kan se, at det gjorde en forskel at sige jer imod.\n\n**Tal sammen:** Var det vigtigere at give Noor en fair chance end at støtte Poul? Kan I gøre det ene uden helt at opgive det andet?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
+      "text": "I følger kollegernes råd, og Noor får tilbuddet. Poul bliver skuffet. Kollegerne kan se, at det gjorde en forskel at sige jer imod.\n\n**Tal sammen:** Kan man være en god ven og stadig vælge en anden?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg.",
       "tags": [
         "Dilemma",
         "Slutning"

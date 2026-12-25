@@ -6,7 +6,7 @@
     "tags": "ForgeStory",
     "forge-story-id": "dilemma-returneringen-en",
     "forge-story-role": "story",
-    "forge-passage-order": "[\"ret-start\",\"ret-kassen\",\"ret-kvitteringer\",\"ret-diskret\",\"ret-hjemme\",\"ret-dokumentation\",\"ret-kollega\",\"ret-opkald\",\"ret-afventning\",\"ret-chef\",\"ret-brug\",\"ret-privatretur\",\"ret-skriftligt\",\"ret-koeb\",\"ret-beskyttelse\",\"ret-donation\",\"ret-slut-registreret\",\"ret-slut-uformelt\",\"ret-slut-skriftligt\",\"ret-slut-urort\",\"ret-slut-chef\",\"ret-slut-stoette\",\"ret-slut-graense\",\"ret-slut-koeb-egen\",\"ret-slut-koeb\",\"ret-slut-donation-egen\",\"ret-slut-donation\"]",
+    "forge-passage-order": "[\"ret-start\",\"ret-kassen\",\"ret-kvitteringer\",\"ret-diskret\",\"ret-hjemme\",\"ret-dokumentation\",\"ret-kollega\",\"ret-opkald\",\"ret-afventning\",\"ret-chef\",\"ret-brug\",\"ret-privatretur\",\"ret-skriftligt\",\"ret-ringer\",\"ret-koeb\",\"ret-beskyttelse\",\"ret-donation\",\"ret-slut-registreret\",\"ret-slut-uformelt\",\"ret-slut-skriftligt\",\"ret-slut-urort\",\"ret-slut-chef\",\"ret-slut-stoette\",\"ret-slut-graense\",\"ret-slut-koeb-egen\",\"ret-slut-koeb\",\"ret-slut-donation-egen\",\"ret-slut-donation\",\"ret-slut-tavs\"]",
     "text": "{\n  \"schema\": \"forge-story-1\",\n  \"id\": \"dilemma-returneringen-en\",\n  \"title\": \"The Extra 5,000 Kroner\",\n  \"author\": \"TiddlyWiki Forge\",\n  \"description\": \"A computer is returned, but the refund is wrong. Make choices together, follow their consequences and go back to explore another path.\",\n  \"language\": \"en\",\n  \"mode\": \"forge\",\n  \"format\": \"Forge\",\n  \"formatVersion\": \"1.0.0\",\n  \"start\": \"ret-start\",\n  \"variables\": {},\n  \"notes\": \"\",\n  \"stylesheet\": \"\",\n  \"script\": \"\",\n  \"metadata\": {\n    \"ifid\": \"E63C69CB-2EDD-5AD5-A7C9-0CCA2CB1C6C1\",\n    \"classroom\": true,\n    \"collection\": \"moralske-dilemmaer\",\n    \"source\": {\n      \"title\": \"10 moralske dilemmaer, der udfordrer din samvittighed\",\n      \"author\": \"Matilde Hørmand Pallesen\",\n      \"publisher\": \"Kristeligt Dagblad\",\n      \"url\": \"https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed\",\n      \"section\": \"Returneringen\",\n      \"relationship\": \"The initial situation provided the inspiration. This is an English translation of a new Danish story, dialogue, branches and endings written for classroom play.\"\n    },\n    \"teaching\": {\n      \"groupPlay\": true,\n      \"discussionBeforeChoice\": true,\n      \"estimatedMinutes\": \"20–35\",\n      \"decisionsPerRoute\": \"3–4\"\n    },\n    \"version\": \"1.0.0\",\n    \"translationOf\": \"dilemma-returneringen\",\n    \"theme\": \"amber\"\n  }\n}"
   },
   {
@@ -53,8 +53,8 @@
     "forge-story-id": "dilemma-returneringen-en",
     "forge-story-role": "scene",
     "forge-passage-id": "ret-diskret",
-    "forge-scene-data": "{\"id\":\"ret-diskret\",\"name\":\"Out of earshot of the queue\",\"tags\":[\"choice\"],\"x\":200,\"y\":280,\"ending\":false,\"image\":\"\",\"choices\":[{\"id\":\"ret-diskret-valg-1\",\"label\":\"We ask an experienced colleague to help.\",\"target\":\"ret-kollega\",\"condition\":null,\"effects\":[]},{\"id\":\"ret-diskret-valg-2\",\"label\":\"We ask to speak to the manager.\",\"target\":\"ret-chef\",\"condition\":null,\"effects\":[]},{\"id\":\"ret-diskret-valg-3\",\"label\":\"We leave with the money and wait a week.\",\"target\":\"ret-afventning\",\"condition\":null,\"effects\":[]}]}",
-    "story-next": "Story/dilemma-returneringen-en/Scene/ret-kollega Story/dilemma-returneringen-en/Scene/ret-chef Story/dilemma-returneringen-en/Scene/ret-afventning",
+    "forge-scene-data": "{\"id\":\"ret-diskret\",\"name\":\"Out of earshot of the queue\",\"tags\":[\"choice\"],\"x\":200,\"y\":280,\"ending\":false,\"image\":\"\",\"choices\":[{\"id\":\"ret-diskret-valg-1\",\"label\":\"We ask an experienced colleague to help.\",\"target\":\"ret-kollega\",\"condition\":null,\"effects\":[]},{\"id\":\"ret-diskret-valg-2\",\"label\":\"We ask to speak to the manager.\",\"target\":\"ret-chef\",\"condition\":null,\"effects\":[]},{\"id\":\"ret-diskret-valg-3\",\"label\":\"We leave with the money and give them our phone number.\",\"target\":\"ret-ringer\",\"condition\":null,\"effects\":[]}]}",
+    "story-next": "Story/dilemma-returneringen-en/Scene/ret-kollega Story/dilemma-returneringen-en/Scene/ret-chef Story/dilemma-returneringen-en/Scene/ret-ringer",
     "text": "The assistant steps away from the till, out of earshot of the queue. When you show the receipts, they say, “I entered the wrong price. Can we sort it out without the manager?” You still have all DKK 15,000.\n\n**Talk together:** Do you ask a colleague to help, let the manager decide what happens, or leave to give yourselves more time?"
   },
   {
@@ -67,7 +67,7 @@
     "forge-passage-id": "ret-hjemme",
     "forge-scene-data": "{\"id\":\"ret-hjemme\",\"name\":\"The money on the table\",\"tags\":[\"choice\"],\"x\":600,\"y\":280,\"ending\":false,\"image\":\"\",\"choices\":[{\"id\":\"ret-hjemme-valg-1\",\"label\":\"We call the shop about the DKK 5,000.\",\"target\":\"ret-opkald\",\"condition\":null,\"effects\":[]},{\"id\":\"ret-hjemme-valg-2\",\"label\":\"We look at what we could spend the extra money on.\",\"target\":\"ret-brug\",\"condition\":null,\"effects\":[]},{\"id\":\"ret-hjemme-valg-3\",\"label\":\"We set the extra money aside and wait a week.\",\"target\":\"ret-afventning\",\"condition\":null,\"effects\":[]}]}",
     "story-next": "Story/dilemma-returneringen-en/Scene/ret-opkald Story/dilemma-returneringen-en/Scene/ret-brug Story/dilemma-returneringen-en/Scene/ret-afventning",
-    "text": "You get home with all DKK 15,000 and set the extra DKK 5,000 apart. A friend says, “The shop can afford it. But what if the manager blames the assistant?” The shop has not called.\n\n**Talk together:** Do you give the shop a chance to correct the error, spend the money, or leave it untouched while waiting to see if anyone reacts?"
+    "text": "You get home with all DKK 15,000 and set the extra DKK 5,000 apart. A friend says, “The shop can afford it. But what if the manager blames the assistant?” The shop has not called.\n\n**Talk together:** Would you do the same if it were a small shop with one employee?"
   },
   {
     "title": "Story/dilemma-returneringen-en/Scene/ret-dokumentation",
@@ -164,6 +164,18 @@
     "forge-scene-data": "{\"id\":\"ret-skriftligt\",\"name\":\"Before the message is sent\",\"tags\":[\"choice\"],\"x\":-400,\"y\":980,\"ending\":false,\"image\":\"\",\"choices\":[{\"id\":\"ret-skriftligt-valg-1\",\"label\":\"We send the message and set the money aside while we wait for a reply.\",\"target\":\"ret-slut-skriftligt\",\"condition\":null,\"effects\":[]},{\"id\":\"ret-skriftligt-valg-2\",\"label\":\"We go back, return the money and get a receipt.\",\"target\":\"ret-slut-registreret\",\"condition\":null,\"effects\":[]}]}",
     "story-next": "Story/dilemma-returneringen-en/Scene/ret-slut-skriftligt Story/dilemma-returneringen-en/Scene/ret-slut-registreret",
     "text": "You write a message with the receipt number and both amounts. You also say the assistant was friendly and ask the shop to use the mistake as a chance to train them. You have not sent it yet, and you still have the money.\n\n**Talk together:** Do you make sure the shop gets your account in writing, or go there and settle the repayment now?"
+  },
+  {
+    "title": "Story/dilemma-returneringen-en/Scene/ret-ringer",
+    "caption": "The assistant calls",
+    "type": "text/plain",
+    "tags": "ForgeStory/Scene",
+    "forge-story-id": "dilemma-returneringen-en",
+    "forge-story-role": "scene",
+    "forge-passage-id": "ret-ringer",
+    "forge-scene-data": "{\"id\":\"ret-ringer\",\"name\":\"The assistant calls\",\"tags\":[\"choice\"],\"x\":1200,\"y\":980,\"ending\":false,\"image\":\"\",\"choices\":[{\"id\":\"ret-ringer-valg-1\",\"label\":\"We bring the money back and get a receipt.\",\"target\":\"ret-slut-registreret\",\"condition\":null,\"effects\":[]},{\"id\":\"ret-ringer-valg-2\",\"label\":\"We return the money and ask the manager to help the assistant with training.\",\"target\":\"ret-slut-stoette\",\"condition\":null,\"effects\":[]},{\"id\":\"ret-ringer-valg-3\",\"label\":\"We hang up and do not answer the phone again.\",\"target\":\"ret-slut-tavs\",\"condition\":null,\"effects\":[]}]}",
+    "story-next": "Story/dilemma-returneringen-en/Scene/ret-slut-registreret Story/dilemma-returneringen-en/Scene/ret-slut-stoette Story/dilemma-returneringen-en/Scene/ret-slut-tavs",
+    "text": "The next day the assistant calls. “The till was DKK 5,000 short yesterday. I have not said anything about you yet.” The manager wants an explanation before closing time. You still have the DKK 5,000.\n\n**Talk together:** What do you owe someone who is covering for you?"
   },
   {
     "title": "Story/dilemma-returneringen-en/Scene/ret-koeb",
@@ -331,6 +343,18 @@
     "forge-passage-id": "ret-slut-donation",
     "forge-scene-data": "{\"id\":\"ret-slut-donation\",\"name\":\"A donation without repayment\",\"tags\":[\"ending\"],\"x\":1500,\"y\":1380,\"ending\":true,\"image\":\"\",\"choices\":[]}",
     "story-next": "",
-    "text": "The food bank keeps the DKK 5,000 and can use it to buy food. You spend none of your own DKK 10,000 and do not tell the shop about the error. The shop’s till is still short.\n\n**Talk together:** Is the good the gift does enough reason for the shop to bear the loss and the new assistant to still risk being blamed for the DKK 5,000?\n\nUse the reader’s **Back** button if you want to try a different choice."
+    "text": "The food bank keeps the DKK 5,000 and can use it to buy food. You spend none of your own DKK 10,000 and do not tell the shop about the error. The shop’s till is still short.\n\n**Talk together:** Who really gave the gift: you or the shop?\n\nUse the reader’s **Back** button if you want to try a different choice."
+  },
+  {
+    "title": "Story/dilemma-returneringen-en/Scene/ret-slut-tavs",
+    "caption": "The phone goes quiet",
+    "type": "text/plain",
+    "tags": "ForgeStory/Scene",
+    "forge-story-id": "dilemma-returneringen-en",
+    "forge-story-role": "scene",
+    "forge-passage-id": "ret-slut-tavs",
+    "forge-scene-data": "{\"id\":\"ret-slut-tavs\",\"name\":\"The phone goes quiet\",\"tags\":[\"ending\"],\"x\":1800,\"y\":1380,\"ending\":true,\"image\":\"\",\"choices\":[]}",
+    "story-next": "",
+    "text": "The assistant calls twice more and then gives up. You still have the money. The shop is still DKK 5,000 short, and now the assistant also has to explain why they did not say so straight away.\n\n**Talk together:** Is it worse to let down a person who trusted you than to let down a shop?\n\nUse the reader’s **Back** button if you want to try a different choice."
   }
 ]

@@ -2,7 +2,7 @@
 
 ## Aims and setting
 
-The story explores the tension between an existing responsibility towards a stranger and concern for a close relative. Students decide together what Signe, an ambulance worker, will do. They also consider promises, privacy, shared responsibility and her uncle's right to make his own choices. Each playthrough contains three decisions and four reading scenes, including the ending. There are 21 scenes, 16 possible routes and eight distinct endings.
+The story explores the tension between an existing responsibility towards a stranger and concern for a close relative. Students decide together what Signe, an ambulance worker, will do. They also consider promises, privacy, shared responsibility and her uncle's right to make his own choices. Each playthrough contains three decisions and four reading scenes, including the ending. There are 23 scenes, 16 possible routes and ten distinct endings.
 
 Pairs or groups of three work well. Allow about 15–25 minutes for one route, a return to an earlier choice and a shared discussion. The text makes room to pause at every **Talk together** question. Choices begin with **We**, encouraging the group to express a shared decision even when members have different reasons.
 
@@ -36,7 +36,7 @@ Every route moves from the first choice to a choice about reasons or competing c
 
 | First choice | Second choice | Final options and endings |
 | --- | --- | --- |
-| We drive to the first crash | We promise to come back as soon as possible | We call Erik and ask what the wait was like for him → **Making the first move**; We text Erik and let him choose when to talk → **Space and distance** |
+| We drive to the first crash | We promise to come back as soon as possible | We call Erik and ask what the wait was like for him → **‘You promised’**; We text Erik and let him choose when to talk → **An unanswered promise** |
 | We drive to the first crash | We say Signe cannot promise to come back | We call Erik and ask what the wait was like for him → **Making the first move**; We text Erik and let him choose when to talk → **Space and distance** |
 | We stay with Erik | We tell dispatch that the injured person is Signe’s uncle | We mention the relationship in the explanation to those affected → **The family relationship in the explanation**; We explain the delay without disclosing the relationship → **The limited explanation** |
 | We stay with Erik | We report the injuries and delay without mentioning the relationship | We mention the relationship in the explanation to those affected → **The family relationship in the explanation**; We share the relationship only in the internal review → **The limited explanation** |
@@ -46,6 +46,12 @@ Every route moves from the first choice to a choice about reasons or competing c
 | We ask Erik what he needs | We stay with Erik even though he asks Signe to go | We ask Erik to speak before Signe explains → **A conversation without complete agreement**; We have Signe say first that the decision was hers → **Owning your choice** |
 
 **Example route:** `ulykken-start → ulykken-erik → ulykken-frygt → ulykken-slut-lytte`. The group chooses to ask, then overrides Erik's expressed wish and ends by listening to his experience. Ask whether the final conversation changes the group's assessment of its earlier choice, and why.
+
+## A variation for the class
+
+Swap the people: Erik is a stranger, and Signe’s uncle is at the serious crash. Would anyone criticise Signe for driving on?
+
+Finish with the same question each time: what would have to be different before you would choose something else?
 
 ## Source and adaptation
 

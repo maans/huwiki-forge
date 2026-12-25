@@ -37,14 +37,20 @@ Alle afslutninger beskriver følger frem for moralpoint. Ingen er historiens off
 
 | Indgang | Næste valg | Sidste muligheder |
 |---|---|---|
-| Vi vil give Jonas medicinen | Vi holder fast i at behandle Jonas | Vi giver medicinen og fortæller familierne om begge muligheder → **Efter valget: giver medicinen og siger åbent, at vi afviste at redde fem på denne måde**; Vi giver medicinen og forklarer kun reglen → **Efter valget: giver medicinen og holder forklaringen på et generelt princip** |
-| Vi vil give Jonas medicinen | Vi tænker valget igennem igen med de fem for øje | Vi skifter mening og redder de fem → **Efter valget: undlader medicinen, fordi de fem liv får afgørende vægt**; Vi holder fast og giver Jonas medicinen → **Efter valget: giver medicinen og fastholder grænsen, også efter at have hørt de fem navne** |
-| Vi vil redde de fem | Vi fortæller Jonas om medicinen og vores plan | Vi giver Jonas medicinen, som han beder om → **Efter valget: følger hans ønske og giver medicinen**; Vi redder de fem og går imod Jonas’ ønske → **Efter valget: undlader medicinen trods hans nej og står ved, at valget er vores** |
-| Vi vil redde de fem | Vi venter med at fortælle Jonas om medicinen | Vi fortæller om medicinen og følger Jonas’ svar → **Efter valget: bryder tavsheden og giver Jonas medicinen, da han beder om den**; Vi holder medicinen skjult og redder de fem → **Efter valget: fastholder tavsheden og undlader medicinen for at redde de fem** |
-| Vi vil høre, hvad Jonas ønsker | Vi siger, at Jonas ikke skylder andre sit liv, og giver ham tid med Lea | Vi respekterer Jonas’ nej og giver ham ikke medicinen → **Efter valget: respekterer hans bekræftede afkald i tankeeksperimentet**; Vi giver ham medicinen, fordi han kan have følt sig presset → **Efter valget: giver medicinen trods hans afkald, fordi vi ikke stoler på frivilligheden** |
-| Vi vil høre, hvad Jonas ønsker | Vi spørger Jonas nu, hvad han selv ønsker | Vi giver Jonas medicinen, fordi han ønsker den → **Efter valget: giver medicinen uden at kræve, at Jonas forsvarer sit ønske bedre**; Vi redder de fem, selv om Jonas ønsker medicinen → **Efter valget: fastholder de fem som prioritet, selv efter at have hørt Jonas** |
-| Vi vil spørge Lea til råds | Vi prøver en regel, som gælder uanset hvem vi selv er | Vi følger reglen om at behandle den enkelte og giver medicinen → **Efter valget: vælger reglen om behandling af den enkelte og giver medicinen**; Vi følger reglen om at redde flest og giver ikke medicinen → **Efter valget: vælger reglen om flest reddede og undlader medicinen** |
-| Vi vil spørge Lea til råds | Vi hører Leas valg og hendes grund til det | Vi lytter til Leas indvending og behandler Jonas → **Efter valget: følger Leas indsigelse og giver medicinen med vores egen begrundelse**; Vi redder de fem og får Leas indvending skrevet ned → **Efter valget: redder de fem og bevarer Leas indsigelse i gennemgangen** |
+| Vi vil give Jonas medicinen | Vi holder fast i at behandle Jonas | Vi giver medicinen og fortæller familierne om begge muligheder → **Hele sandheden**; Vi giver medicinen og forklarer kun reglen → **Kun reglen** |
+| Vi vil give Jonas medicinen | Vi tænker valget igennem igen med de fem for øje | Vi skifter mening og redder de fem → **De fem overlever**; Vi holder fast og giver Jonas medicinen → **Også med navnene foran sig** |
+| Vi vil redde de fem | Vi fortæller Jonas om medicinen og vores plan | Vi giver Jonas medicinen, som han beder om → **Jonas’ ønske bliver fulgt**; Vi redder de fem og går imod Jonas’ ønske → **Imod Jonas’ ønske** |
+| Vi vil redde de fem | Vi venter med at fortælle Jonas om medicinen | Vi fortæller om medicinen og følger Jonas’ svar → **Sandheden kommer sent**; Vi holder medicinen skjult og redder de fem → **Jonas fik det aldrig at vide** |
+| Vi vil høre, hvad Jonas ønsker | Vi siger, at Jonas ikke skylder andre sit liv, og giver ham tid med Lea | Vi respekterer Jonas’ nej og giver ham ikke medicinen → **Et nej bliver hørt**; Vi giver ham medicinen, fordi han kan have følt sig presset → **Sara vælger for ham** |
+| Vi vil høre, hvad Jonas ønsker | Vi spørger Jonas nu, hvad han selv ønsker | Vi giver Jonas medicinen, fordi han ønsker den → **Ønsket er nok**; Vi redder de fem, selv om Jonas ønsker medicinen → **Hørt, men ikke fulgt** |
+| Vi vil spørge Lea til råds | Vi prøver en regel, som gælder uanset hvem vi selv er | Vi følger reglen om at behandle den enkelte og giver medicinen → **Behandl den enkelte**; Vi følger reglen om at redde flest og giver ikke medicinen → **Red de fleste** |
+| Vi vil spørge Lea til råds | Vi hører Leas valg og hendes grund til det | Vi lytter til Leas indvending og behandler Jonas → **Leas grund**; Vi redder de fem og får Leas indvending skrevet ned → **Indvendingen bliver skrevet ned** |
+
+## En variation til klassen
+
+Jonas er rask og er kun kommet til kontrol. Hans organer kunne redde de fem. Hvad er forskellen på den situation og historien, I lige har læst?
+
+Slut af med det samme spørgsmål hver gang: Hvad skulle være anderledes, før I ville vælge noget andet?
 
 ## Redigering og kilde
 

@@ -14,7 +14,7 @@
     {
       "id": "start",
       "name": "The applications on the table",
-      "text": "You run a café and need to hire one person. Your friend Poul can do the job, but Noor has more experience with the work in the advert. Two colleagues help you choose. You have the final say. Poul texts: “It would be great to work together.”\n\n**Talk together:** How will you give Noor a fair chance when you already know and trust Poul?",
+      "text": "You run a café and need to hire one person. Your friend Poul can do the job, but Noor has more experience with the work in the advert. Two colleagues help you choose. You have the final say. Poul texts: “It would be great to work together.”\n\n**Talk together:** Is it unfair to choose a friend if your friend can do the job too?",
       "tags": [
         "Dilemma",
         "Working life"
@@ -57,7 +57,7 @@
     {
       "id": "a",
       "name": "The friendship is out in the open",
-      "text": "Your colleagues now know Poul is your friend. You still have a say. You know how Poul works with you. Noor has not had the same chance to show you.\n\n**Talk together:** Should you stick to the advertised requirements, or count your trust in Poul too? What could Noor show that would count equally?",
+      "text": "Your colleagues now know Poul is your friend. You still have a say. You know how Poul works with you. Noor has not had the same chance to show you.\n\n**Talk together:** Is it fair to use something you know about Poul when you cannot know the same about Noor?",
       "tags": [
         "Dilemma",
         "Working life"
@@ -115,7 +115,7 @@
     {
       "id": "c",
       "name": "Work samples without names",
-      "text": "A colleague has removed the names from two short work samples. Both applicants did the same task. You do not know who did which one yet. Each sample shows one task, not what it is like to work with someone every day.\n\n**Talk together:** Should you score the samples by the same rules, or use them to ask both people the same questions? What could each approach miss?",
+      "text": "A colleague has removed the names from two short work samples. Both applicants did the same task. You do not know who did which one yet. Each sample shows one task, not what it is like to work with someone every day.\n\n**Talk together:** What can a work sample not show about a person?",
       "tags": [
         "Dilemma",
         "Working life"
@@ -144,7 +144,7 @@
     {
       "id": "d",
       "name": "We would like to hire Poul",
-      "text": "Your colleagues now know you would rather hire Poul. One nods. The other says, “Noor has more experience with what we need.” Both know you are in charge.\n\n**Talk together:** Will you hear their recommendations before deciding, or begin explaining your own preference? How does that change their chance to disagree?",
+      "text": "Your colleagues now know you would rather hire Poul. One nods. The other says, “Noor has more experience with what we need.” Both know you are in charge.\n\n**Talk together:** Will your colleagues still speak freely now that they know what you want?",
       "tags": [
         "Dilemma",
         "Working life"
@@ -202,7 +202,7 @@
     {
       "id": "a2",
       "name": "What should count?",
-      "text": "Your trust in Poul is now part of the discussion. A colleague says, “It matters that you can work together. But Noor hasn't had the same chance to show you that.”\n\n**Talk together:** Should trust Noor had no chance to earn be allowed to decide the choice? What should you tell her if you choose Poul?",
+      "text": "Your trust in Poul is now part of the discussion. A colleague says, “It matters that you can work together. But Noor hasn't had the same chance to show you that.”\n\n**Talk together:** What would you tell Noor if your trust in Poul decided it?",
       "tags": [
         "Dilemma",
         "Working life"
@@ -231,7 +231,7 @@
     {
       "id": "b1",
       "name": "Your colleague has chosen",
-      "text": "Lea has chosen Noor using the advertised requirements. You told Lea she could choose. Neither applicant has heard yet. Poul texts that he is looking forward to hearing from you.\n\n**Talk together:** Should Lea's choice stand even if Poul is disappointed? What happens to your agreement with Lea if you take the choice back now?",
+      "text": "Lea has chosen Noor using the advertised requirements. You told Lea she could choose. Neither applicant has heard yet. Poul texts that he is looking forward to hearing from you.\n\n**Talk together:** Have you really handed over the choice if you only accept it when you agree?",
       "tags": [
         "Dilemma",
         "Working life"
@@ -289,7 +289,7 @@
     {
       "id": "c1",
       "name": "The names behind the samples",
-      "text": "You scored the work without knowing the names. When the names were revealed, Noor had the highest score. Poul can still do the job, and you know you work well with him.\n\n**Talk together:** Do you stick to the method you picked before knowing the result, or give more weight to what you know about Poul? Would you change the method if Poul had scored highest?",
+      "text": "You scored the work without knowing the names. When the names were revealed, Noor had the highest score. Poul can still do the job, and you know you work well with him.\n\n**Talk together:** Would you also change the method if Poul had scored highest?",
       "tags": [
         "Dilemma",
         "Working life"
@@ -318,7 +318,7 @@
     {
       "id": "c2",
       "name": "The same interview questions",
-      "text": "You asked both applicants the same questions. Noor still matches the advertised requirements better. After the interviews, you wonder whether teamwork should count for more.\n\n**Talk together:** Should you use the requirements both applicants knew, or start again with new ones? Who gains a chance and who may have wasted their time?",
+      "text": "You asked both applicants the same questions. Noor still matches the advertised requirements better. After the interviews, you wonder whether teamwork should count for more.\n\n**Talk together:** Is it fair to change the criteria once you have seen who is strongest?",
       "tags": [
         "Dilemma",
         "Working life"
@@ -347,7 +347,7 @@
     {
       "id": "d1",
       "name": "An honest challenge",
-      "text": "You asked for your colleagues’ own views. Both recommend Noor. Poul can learn the work, but someone will need to spend time training him.\n\n**Talk together:** Should your colleagues’ assessment change your choice, or will you pick Poul and spend your own time training him? Is that fair to Noor even if you do the training?",
+      "text": "You asked for your colleagues’ own views. Both recommend Noor. Poul can learn the work, but someone will need to spend time training him.\n\n**Talk together:** Who pays the price if you choose the person who needs more training?",
       "tags": [
         "Dilemma",
         "Working life"
@@ -447,7 +447,7 @@
     {
       "id": "end-b1",
       "name": "Noor gets the job · the decision stands",
-      "text": "Noor gets the offer. You tell Poul yourselves and say you stand by the decision. He asks, “Would you have chosen me if Lea hadn't been involved?”\n\n**Talk together:** Did involving Lea make the decision fairer for Noor? What did you still owe Poul as a friend when you did not give him the job?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "text": "Noor gets the offer. You tell Poul yourselves and say you stand by the decision. He asks, “Would you have chosen me if Lea hadn't been involved?”\n\n**Talk together:** Was the choice fairer because Lea knew neither of them?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "Dilemma",
         "Ending"
@@ -489,7 +489,7 @@
     {
       "id": "end-c1",
       "name": "Noor gets the job · the work samples count",
-      "text": "Noor gets the offer. You explain how the sample counted. Poul asks whether knowing each other for years counts for nothing.\n\n**Talk together:** What should matter more in the original choice: something both could show, or something you know from your friendship? What can each kind of evidence show?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "text": "Noor gets the offer. You explain how the sample counted. Poul asks whether knowing each other for years counts for nothing.\n\n**Talk together:** What do you tell Poul when he asks if your friendship counts for nothing?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "Dilemma",
         "Ending"
@@ -531,7 +531,7 @@
     {
       "id": "end-d1",
       "name": "Noor gets the job · the recommendation changes",
-      "text": "You take your colleagues’ advice and Noor gets the offer. Poul is disappointed. Your colleagues can see that disagreeing with you made a difference.\n\n**Talk together:** Was giving Noor a fair chance more important than backing Poul? Can you do one without completely giving up the other?\n\nUse the reader’s **Back** button if you want to try a different choice.",
+      "text": "You take your colleagues’ advice and Noor gets the offer. Poul is disappointed. Your colleagues can see that disagreeing with you made a difference.\n\n**Talk together:** Can you be a good friend and still choose someone else?\n\nUse the reader’s **Back** button if you want to try a different choice.",
       "tags": [
         "Dilemma",
         "Ending"

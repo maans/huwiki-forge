@@ -6,7 +6,7 @@
     "tags": "ForgeStory",
     "forge-story-id": "dilemma-ulykken",
     "forge-story-role": "story",
-    "forge-passage-order": "[\"ulykken-start\",\"ulykken-videre\",\"ulykken-blive\",\"ulykken-central\",\"ulykken-erik\",\"ulykken-loefte\",\"ulykken-aerlig\",\"ulykken-aaben\",\"ulykken-afgraenset\",\"ulykken-faelles\",\"ulykken-uenig\",\"ulykken-ord\",\"ulykken-frygt\",\"ulykken-slut-samtale\",\"ulykken-slut-afstand\",\"ulykken-slut-navn\",\"ulykken-slut-papir\",\"ulykken-slut-faelles\",\"ulykken-slut-hver\",\"ulykken-slut-lytte\",\"ulykken-slut-ansvar\"]",
+    "forge-passage-order": "[\"ulykken-start\",\"ulykken-videre\",\"ulykken-blive\",\"ulykken-central\",\"ulykken-erik\",\"ulykken-loefte\",\"ulykken-aerlig\",\"ulykken-aaben\",\"ulykken-afgraenset\",\"ulykken-faelles\",\"ulykken-uenig\",\"ulykken-ord\",\"ulykken-frygt\",\"ulykken-slut-samtale\",\"ulykken-slut-afstand\",\"ulykken-slut-loefte-samtale\",\"ulykken-slut-loefte-afstand\",\"ulykken-slut-navn\",\"ulykken-slut-papir\",\"ulykken-slut-faelles\",\"ulykken-slut-hver\",\"ulykken-slut-lytte\",\"ulykken-slut-ansvar\"]",
     "text": "{\n  \"schema\": \"forge-story-1\",\n  \"id\": \"dilemma-ulykken\",\n  \"title\": \"På vej til ulykken\",\n  \"author\": \"TiddlyWiki Forge\",\n  \"description\": \"Et fælles dilemma om pligt, nære relationer, usikkerhed og ansvaret for en beslutning. Tre valg før hver afslutning.\",\n  \"language\": \"da\",\n  \"mode\": \"forge\",\n  \"format\": \"Forge\",\n  \"formatVersion\": \"1.0.0\",\n  \"start\": \"ulykken-start\",\n  \"variables\": {},\n  \"notes\": \"Selvstændig pædagogisk bearbejdning inspireret af 'Redderens onkel' i Matilde Hørmand Pallesens artikel '10 moralske dilemmaer, der udfordrer din samvittighed', Kristeligt Dagblad. Kilde: https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed\\nFortællingen er et fiktivt tankeeksperiment. Den anvender usikkerhed frem for originalens sikre medicinske udfald og er ikke en beskrivelse af virkelige redningsprocedurer. Se lærervejledningen for formål, forudsætninger og forløb.\",\n  \"stylesheet\": \"\",\n  \"script\": \"\",\n  \"metadata\": {\n    \"classroom\": true,\n    \"collection\": \"moralske-dilemmaer\",\n    \"source\": {\n      \"title\": \"10 moralske dilemmaer, der udfordrer din samvittighed\",\n      \"author\": \"Matilde Hørmand Pallesen\",\n      \"publisher\": \"Kristeligt Dagblad\",\n      \"url\": \"https://www.kristeligt-dagblad.dk/religion/10-moralske-dilemmaer-der-udfordrer-din-samvittighed\",\n      \"dilemma\": \"Redderens onkel\"\n    },\n    \"adaptation\": \"Selvstændigt skrevet fortælling med nye dialoger, beslutninger og afslutninger.\",\n    \"estimatedMinutes\": 15,\n    \"decisionsPerRoute\": 3,\n    \"theme\": \"blue\"\n  }\n}"
   },
   {
@@ -31,7 +31,7 @@
     "forge-passage-id": "ulykken-videre",
     "forge-scene-data": "{\"id\":\"ulykken-videre\",\"name\":\"Løftet i vejkanten\",\"tags\":[],\"x\":-1050,\"y\":250,\"ending\":false,\"image\":\"\",\"choices\":[{\"id\":\"ulykken-videre-valg-1\",\"label\":\"Vi lover at komme tilbage så snart som muligt\",\"target\":\"ulykken-loefte\",\"condition\":null,\"effects\":[]},{\"id\":\"ulykken-videre-valg-2\",\"label\":\"Vi siger, at Signe ikke kan love at komme tilbage\",\"target\":\"ulykken-aerlig\",\"condition\":null,\"effects\":[]}]}",
     "story-next": "Story/dilemma-ulykken/Scene/ulykken-loefte Story/dilemma-ulykken/Scene/ulykken-aerlig",
-    "text": "Signe gør klar til at køre, så den hårdest sårede kan få hjælp hurtigere. Erik skal vente alene. »Kommer du tilbage?« spørger han. Signe ved ikke, hvor længe den anden opgave varer.\n\n**Tal sammen:** Vil I berolige Erik med et løfte, Signe måske ikke kan holde, eller sige det som det er, selv om han bliver mere urolig?"
+    "text": "Signe gør klar til at køre, så den hårdest sårede kan få hjælp hurtigere. Erik skal vente alene. »Kommer du tilbage?« spørger han. Signe ved ikke, hvor længe den anden opgave varer.\n\n**Tal sammen:** Hvornår er et trøstende løfte en løgn?"
   },
   {
     "title": "Story/dilemma-ulykken/Scene/ulykken-blive",
@@ -71,15 +71,15 @@
   },
   {
     "title": "Story/dilemma-ulykken/Scene/ulykken-loefte",
-    "caption": "Det løfte, Signe gav",
+    "caption": "Løftet, Erik stolede på",
     "type": "text/plain",
     "tags": "ForgeStory/Scene",
     "forge-story-id": "dilemma-ulykken",
     "forge-story-role": "scene",
     "forge-passage-id": "ulykken-loefte",
-    "forge-scene-data": "{\"id\":\"ulykken-loefte\",\"name\":\"Det løfte, Signe gav\",\"tags\":[],\"x\":-1225,\"y\":500,\"ending\":false,\"image\":\"\",\"choices\":[{\"id\":\"ulykken-loefte-valg-1\",\"label\":\"Vi ringer til Erik og spørger, hvordan han oplevede ventetiden\",\"target\":\"ulykken-slut-samtale\",\"condition\":null,\"effects\":[]},{\"id\":\"ulykken-loefte-valg-2\",\"label\":\"Vi skriver, at Erik må sige til, når han vil tale\",\"target\":\"ulykken-slut-afstand\",\"condition\":null,\"effects\":[]}]}",
-    "story-next": "Story/dilemma-ulykken/Scene/ulykken-slut-samtale Story/dilemma-ulykken/Scene/ulykken-slut-afstand",
-    "text": "Løftet får Erik til at vente på, at Signe kommer tilbage. Hun når hurtigt frem til den alvorlige ulykke, men opgaven trækker ud. Da hun kan køre tilbage, er en anden redder kommet frem og har hentet Erik. Han skriver senere: »Jeg blev ved med at kigge efter dig.«\n\n**Tal sammen:** Vil I ringe nu, så Erik hurtigt får svar, eller lade ham bestemme, om han er klar til at tale?"
+    "forge-scene-data": "{\"id\":\"ulykken-loefte\",\"name\":\"Løftet, Erik stolede på\",\"tags\":[],\"x\":-1225,\"y\":500,\"ending\":false,\"image\":\"\",\"choices\":[{\"id\":\"ulykken-loefte-valg-1\",\"label\":\"Vi ringer til Erik og spørger, hvordan han oplevede ventetiden\",\"target\":\"ulykken-slut-loefte-samtale\",\"condition\":null,\"effects\":[]},{\"id\":\"ulykken-loefte-valg-2\",\"label\":\"Vi skriver, at Erik må sige til, når han vil tale\",\"target\":\"ulykken-slut-loefte-afstand\",\"condition\":null,\"effects\":[]}]}",
+    "story-next": "Story/dilemma-ulykken/Scene/ulykken-slut-loefte-samtale Story/dilemma-ulykken/Scene/ulykken-slut-loefte-afstand",
+    "text": "Da en anden redder når frem, siger Erik: »Min niece kommer tilbage.« Han bliver siddende og venter en halv time længere, end han behøvede. Signe når hurtigt frem til den alvorlige ulykke, men opgaven trækker ud, og hun når ikke tilbage. Til sidst må redderen hente ham.\n\n**Tal sammen:** Vil I ringe nu, så Erik hurtigt får svar, eller lade ham bestemme, om han er klar til at tale?"
   },
   {
     "title": "Story/dilemma-ulykken/Scene/ulykken-aerlig",
@@ -91,7 +91,7 @@
     "forge-passage-id": "ulykken-aerlig",
     "forge-scene-data": "{\"id\":\"ulykken-aerlig\",\"name\":\"Det ærlige farvel\",\"tags\":[],\"x\":-875,\"y\":500,\"ending\":false,\"image\":\"\",\"choices\":[{\"id\":\"ulykken-aerlig-valg-1\",\"label\":\"Vi ringer til Erik og spørger, hvordan han oplevede ventetiden\",\"target\":\"ulykken-slut-samtale\",\"condition\":null,\"effects\":[]},{\"id\":\"ulykken-aerlig-valg-2\",\"label\":\"Vi skriver, at Erik må sige til, når han vil tale\",\"target\":\"ulykken-slut-afstand\",\"condition\":null,\"effects\":[]}]}",
     "story-next": "Story/dilemma-ulykken/Scene/ulykken-slut-samtale Story/dilemma-ulykken/Scene/ulykken-slut-afstand",
-    "text": "Erik ved nu, at han ikke kan regne med, at Signe kommer tilbage. »Det forstår jeg,« siger han. Hun kører og når hurtigt frem til den første ulykke. Da hun hører, at en anden redder har hentet Erik, er hun stadig i tvivl om, hvordan han havde det alene.\n\n**Tal sammen:** Skal Signe spørge nu for at vise, at hun stadig tænker på Erik, eller lade ham få ro og vælge tidspunktet selv?"
+    "text": "Erik ved nu, at han ikke kan regne med, at Signe kommer tilbage. »Det forstår jeg,« siger han. Han ringer til en ven, som bliver i røret, til en anden redder henter ham. Signe når hurtigt frem til den første ulykke. Bagefter er hun stadig i tvivl om, hvordan ventetiden var for ham.\n\n**Tal sammen:** Skal Signe spørge nu for at vise, at hun stadig tænker på Erik, eller lade ham få ro og vælge tidspunktet selv?"
   },
   {
     "title": "Story/dilemma-ulykken/Scene/ulykken-aaben",
@@ -190,6 +190,30 @@
     "text": "Signe sender en kort besked og lader Erik tage næste skridt. Først flere dage senere svarer han. Han siger, at roen hjalp, men at han også nåede at spekulere på, om hun helst ville undgå samtalen.\n\n**Tal sammen:** Da Signe gav den anden hjælp først, sad Erik alene med sin frygt. Var det omsorg at give ham ro bagefter, eller skulle hun selv have ringet?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg."
   },
   {
+    "title": "Story/dilemma-ulykken/Scene/ulykken-slut-loefte-samtale",
+    "caption": "»Du lovede det«",
+    "type": "text/plain",
+    "tags": "ForgeStory/Scene",
+    "forge-story-id": "dilemma-ulykken",
+    "forge-story-role": "scene",
+    "forge-passage-id": "ulykken-slut-loefte-samtale",
+    "forge-scene-data": "{\"id\":\"ulykken-slut-loefte-samtale\",\"name\":\"»Du lovede det«\",\"tags\":[\"afslutning\"],\"x\":-1700,\"y\":850,\"ending\":true,\"image\":\"\",\"choices\":[]}",
+    "story-next": "",
+    "text": "Signe ringer. »Jeg forstår godt, at du kørte,« siger Erik. »Men hvorfor lovede du noget, du ikke kunne vide?« Signe siger undskyld for løftet, men ikke for, at hun kørte.\n\n**Tal sammen:** Hvad gør mest ondt: at blive ladt alene eller at have stolet på et løfte?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg."
+  },
+  {
+    "title": "Story/dilemma-ulykken/Scene/ulykken-slut-loefte-afstand",
+    "caption": "Et ubesvaret løfte",
+    "type": "text/plain",
+    "tags": "ForgeStory/Scene",
+    "forge-story-id": "dilemma-ulykken",
+    "forge-story-role": "scene",
+    "forge-passage-id": "ulykken-slut-loefte-afstand",
+    "forge-scene-data": "{\"id\":\"ulykken-slut-loefte-afstand\",\"name\":\"Et ubesvaret løfte\",\"tags\":[\"afslutning\"],\"x\":-1450,\"y\":850,\"ending\":true,\"image\":\"\",\"choices\":[]}",
+    "story-next": "",
+    "text": "Signe skriver, at Erik må sige til, når han vil tale. Han svarer ikke. Ugen efter hører hun fra familien, at han siger, man ikke kan regne med hende.\n\n**Tal sammen:** Hvordan retter man op på et løfte, man ikke kunne holde?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg."
+  },
+  {
     "title": "Story/dilemma-ulykken/Scene/ulykken-slut-navn",
     "caption": "Familierelationen i forklaringen",
     "type": "text/plain",
@@ -211,7 +235,7 @@
     "forge-passage-id": "ulykken-slut-papir",
     "forge-scene-data": "{\"id\":\"ulykken-slut-papir\",\"name\":\"Den afgrænsede forklaring\",\"tags\":[\"afslutning\"],\"x\":-175,\"y\":800,\"ending\":true,\"image\":\"\",\"choices\":[]}",
     "story-next": "",
-    "text": "Den anden tilskadekomnes familie får at vide, at Signe standsede ved endnu et sammenstød, og at det forsinkede hjælpen. Kun den interne gennemgang nævner, at Erik var hendes onkel. Familien spørger stadig: »Hvorfor blev hun netop dér?«\n\n**Tal sammen:** Kan familien vurdere, om Signe lod sin pligt vige for Erik, når den ikke ved, at de var i familie? Hvad skal Erik til gengæld have lov til at holde privat?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg."
+    "text": "Den anden tilskadekomnes familie får at vide, at Signe standsede ved endnu et sammenstød, og at det forsinkede hjælpen. Kun den interne gennemgang nævner, at Erik var hendes onkel. Familien spørger stadig: »Hvorfor blev hun netop dér?«\n\n**Tal sammen:** Har familien ret til at vide, at Erik var Signes onkel?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg."
   },
   {
     "title": "Story/dilemma-ulykken/Scene/ulykken-slut-faelles",
@@ -223,7 +247,7 @@
     "forge-passage-id": "ulykken-slut-faelles",
     "forge-scene-data": "{\"id\":\"ulykken-slut-faelles\",\"name\":\"Et ansvar, der kan undersøges sammen\",\"tags\":[\"afslutning\"],\"x\":175,\"y\":800,\"ending\":true,\"image\":\"\",\"choices\":[]}",
     "story-next": "",
-    "text": "Da Signe og centralen taler sammen, opdager de en misforståelse: Centralen vidste ikke, hvor svært Erik havde ved at sidde alene. Signe vidste ikke, hvor længe den første tilskadekomne allerede havde ventet. Begge oplysninger kommer med i referatet.\n\n**Tal sammen:** Da Signe skulle vælge mellem Erik og den hårdest tilskadekomne, hvem havde bedst mulighed for at vurdere hver persons behov? Hvem skulle så stå for valget?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg."
+    "text": "Da Signe og centralen taler sammen, opdager de en misforståelse: Centralen vidste ikke, hvor svært Erik havde ved at sidde alene. Signe vidste ikke, hvor længe den første tilskadekomne allerede havde ventet. Begge oplysninger kommer med i referatet.\n\n**Tal sammen:** Hvem skal have ansvaret, når ingen af dem vidste det hele?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg."
   },
   {
     "title": "Story/dilemma-ulykken/Scene/ulykken-slut-hver",
@@ -247,7 +271,7 @@
     "forge-passage-id": "ulykken-slut-lytte",
     "forge-scene-data": "{\"id\":\"ulykken-slut-lytte\",\"name\":\"En samtale uden færdig enighed\",\"tags\":[\"afslutning\"],\"x\":875,\"y\":800,\"ending\":true,\"image\":\"\",\"choices\":[]}",
     "story-next": "",
-    "text": "Da Signe lytter først, får Erik sagt begge dele: »Jeg var bange, og jeg mente, at du skulle køre.« Signe opdager, at frygten ikke gjorde hans ønske mindre ægte.\n\n**Tal sammen:** Hvis Signe havde forstået Erik sådan fra starten, burde hun så have ladet hans ønske afgøre, hvem hun hjalp først? Hvorfor eller hvorfor ikke?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg."
+    "text": "Da Signe lytter først, får Erik sagt begge dele: »Jeg var bange, og jeg mente, at du skulle køre.« Signe opdager, at frygten ikke gjorde hans ønske mindre ægte.\n\n**Tal sammen:** Betyder Eriks ønske mindre, fordi han var bange?\n\nBrug læserens **Tilbage**, hvis I vil afprøve et andet valg."
   },
   {
     "title": "Story/dilemma-ulykken/Scene/ulykken-slut-ansvar",
