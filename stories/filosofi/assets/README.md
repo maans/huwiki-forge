@@ -6,11 +6,13 @@ De fem aktive illustrationer blev genereret med OpenAI image generation den 12. 
 | --- | --- |
 | hulen-start.webp | Platons hulelignelse: I vender tilbage |
 | hulen-hesten.webp | Platons hulelignelse: Hesten vender |
-| ringen.webp | Gyges’ ring: En plads ved bordet |
+| ringen.webp | Gyges’ ring: Ringen (køkkenet om natten) |
 | skibet.webp | Theseus’ skib: To skibe ved kajen |
 | kaploebet.webp | Achilleus og skildpadden: Ti meters forspring |
 
 Billederne er fælles for dansk og engelsk. `node scripts/sync-philosophy-illustrations.mjs` indlejrer dem og de aktuelle læserstile i alle otte HTML-historier. `--check` kontrollerer, at filerne er ajour. Historietekst og valg bevares. Genbyg Twister-pluginet og kataloget efter en ændring.
+
+`ringen.webp` blev ændret den 25. december 2026: Figuren med ringen er bevaret fra det oprindelige billede, og køkkenet er tegnet som SVG af Claude. Den tidligere udgave ligger i [arkivet](archive/2026-12-25-ringen-torvet/).
 
 ## Begge tidligere stilarter er bevaret
 
