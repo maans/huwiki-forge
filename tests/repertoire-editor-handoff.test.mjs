@@ -51,7 +51,7 @@ function fixture({readerActive=true,preexistingSource=false,createDraft=true,ipa
  const classes=new Set(["huwrep-book-fullscreen","huwrep-reader-active"]);
  let dom="original score SVG and controls";
  const host={hidden:false,isConnected:true,
-  querySelector(){return null;},
+  querySelector(){return null;},querySelectorAll(){return [];},
   classList:{contains(name){return classes.has(name);},remove(...names){for(const n of names)classes.delete(n);},toggle(name,yes){if(yes)classes.add(name);else classes.delete(name);}},
   get textContent(){return dom;},set textContent(value){dom=value;log.push("dom:"+value);},
   removeEventListener(){}};
@@ -247,4 +247,25 @@ test("destroying a book cancels its pending iPad editor handoff",()=>{
  assert.equal(f.pendingFrames,0);
  assert.equal(f.forwarded.length,0,"closed books never open a late native draft");
  assert.equal(f.controllers,0);
+});
+
+
+test("scores that paginate late return to the edited page once and never carry it to another song",()=>{
+ const pending=count=>{const calls=[];return {calls,count,info(){return {count:this.count,page:1};},revealOrdinal(n){calls.push(["event",n]);return true;},go(n){calls.push(["page",n]);return true;}};};
+ // Ensemble scores expose their pages only when the reader reports ready.
+ const book=Object.create(Book.prototype),score={},pager=pending(0);
+ Object.assign(book,{_score:score,_returnPage:{event:8,page:1}});
+ book.connectReadingPages(score);score._readingPages=pager;
+ score._bookNavigation.ready();assert.deepEqual(pager.calls,[],"unfinished pages keep the position waiting");
+ pager.count=3;score._bookNavigation.ready();score._bookNavigation.ready();
+ assert.deepEqual(pager.calls,[["event",8]],"restored exactly once");
+ // A song view takes the early path through updateMode.
+ const song=pending(3),view=Object.create(Book.prototype);
+ Object.assign(view,{_returnPage:{event:20,page:2},_songSession:{view:"notes",choices:[]},preference:"auto",_win:{innerWidth:1000,innerHeight:800},
+  host:{isConnected:true,querySelector(){return null;},querySelectorAll(){return [];}},pager(){return song;},placeSongSelector(){},updateNavigation(){}});
+ view.updateMode();view.updateMode();
+ assert.deepEqual(song.calls,[["event",20]]);
+ // Choosing another number abandons a position that was never restored.
+ Object.assign(book,{_returnPage:{event:8,page:1},host:null,draw(){}});book.selectItem("Another item",false);
+ assert.equal(book._returnPage,null);
 });
