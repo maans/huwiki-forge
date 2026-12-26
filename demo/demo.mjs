@@ -4,7 +4,7 @@
  */
 import {assembleHtml,loadOfficialCore} from '../assembler/assemble.mjs';
 import {loadChoices,composeWiki,resolveEditionId} from '../assembler/compose.mjs?v=repertoire-016-abcms-backing';
-import {initialDemoLanguage,createDemoBanner} from './i18n.mjs?v=20261226-drive2';
+import {initialDemoLanguage,createDemoBanner} from './i18n.mjs?v=20261226-drive3';
 import {createDriveSaver} from '../assembler/drive-demo.mjs?v=20261226-demo';
 
 const params=new URL(location.href).searchParams;

@@ -9,9 +9,8 @@ export function initialDemoLanguage(href,navigator={}){
 
 // Danish, English, French
 const DRIVE_NOTES={
- idle:['Dine ændringer kommer med, når du gemmer.','Your changes are included when you save.','Vos modifications sont incluses à l’enregistrement.'],
- opened:['Vælg en mappe i TiddlyDock-fanen. Lad demoen være åben imens.','Choose a folder in the TiddlyDock tab. Keep this demo open meanwhile.','Choisissez un dossier dans l’onglet TiddlyDock. Gardez cette démo ouverte.'],
- sent:['Wikien er sendt til TiddlyDock. Vælg en mappe dér. Nye ændringer her kommer ikke med.','The wiki was sent to TiddlyDock. Choose a folder there. Later changes here are not included.','Le wiki a été envoyé à TiddlyDock. Choisissez-y un dossier. Les modifications ultérieures ne seront pas incluses.'],
+ opened:['Sender wikien til TiddlyDock …','Sending the wiki to TiddlyDock …','Envoi du wiki à TiddlyDock …'],
+ sent:['Wikien er sendt. Vælg en mappe i TiddlyDock.','The wiki was sent. Choose a folder in TiddlyDock.','Le wiki a été envoyé. Choisissez un dossier dans TiddlyDock.'],
  lost:['TiddlyDock mistede forbindelsen, før wikien var sendt. Klik Gem på Drev igen.','TiddlyDock lost the connection before the wiki was sent. Choose Save to Drive again.','TiddlyDock a perdu la connexion avant l’envoi du wiki. Cliquez de nouveau sur Enregistrer sur Drive.'],
  blocked:['Browseren spærrede for den nye fane. Tillad pop op-vinduer for Forge, og prøv igen.','The browser blocked the new tab. Allow pop-ups for Forge and try again.','Le navigateur a bloqué le nouvel onglet. Autorisez les pop-ups pour Forge et réessayez.'],
  failed:['Wikien kunne ikke læses. Brug TiddlyWikis Gem-knap i stedet.','The wiki could not be read. Use TiddlyWiki’s Save button instead.','Le wiki n’a pas pu être lu. Utilisez le bouton Enregistrer de TiddlyWiki.']
@@ -29,8 +28,8 @@ export function createDemoBanner({document,location,history,language}){
    error:da?'Kunne ikke åbne demo':fr?'Impossible d’ouvrir la démo':'Could not open demo'
   }[state];
   $('status').className=state;
-  $('note').className=drive?'notice '+drive:'';
-  $('note').textContent=(DRIVE_NOTES[drive]||DRIVE_NOTES.idle)[da?0:fr?2:1];
+  $('note').className=drive;
+  $('note').textContent=DRIVE_NOTES[drive]?.[da?0:fr?2:1]||'';
   $('drive').textContent=da?'Gem på Drev':fr?'Enregistrer sur Drive':'Save to Drive';
   $('drive').disabled=state!=='ready';
   $('customize').textContent=da?'Tilpas og hent':fr?'Personnaliser et télécharger':'Customize & download';
