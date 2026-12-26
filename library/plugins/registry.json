@@ -15,7 +15,8 @@
         "license": "MIT",
         "core-version": ">=5.4.1"
       },
-      "path": "../../plugins/abc/dist/plugin.json"
+      "path": "../../plugins/abc/dist/plugin.json",
+      "bytes": 3131167
     },
     {
       "fields": {
@@ -27,7 +28,8 @@
         "version": "0.4.2",
         "plugin-type": "plugin"
       },
-      "path": "../../plugins/ai/dist/plugin.json"
+      "path": "../../plugins/ai/dist/plugin.json",
+      "bytes": 349627
     },
     {
       "fields": {
@@ -42,7 +44,8 @@
         "requires-reload": "yes",
         "core-version": ">=5.4.1"
       },
-      "path": "../../plugins/musescore-bank-akustisk-elektrisk/dist/plugin.json"
+      "path": "../../plugins/musescore-bank-akustisk-elektrisk/dist/plugin.json",
+      "bytes": 351081
     },
     {
       "fields": {
@@ -56,7 +59,8 @@
         "requires-reload": "yes",
         "core-version": ">=5.4.1"
       },
-      "path": "../../plugins/animus-caption-i18n/dist/plugin.json"
+      "path": "../../plugins/animus-caption-i18n/dist/plugin.json",
+      "bytes": 22837
     },
     {
       "fields": {
@@ -71,7 +75,8 @@
         "requires-reload": "yes",
         "license": "Mixed; per-element provenance"
       },
-      "path": "../../plugins/animus-theme-greek-harbour/dist/plugin.json"
+      "path": "../../plugins/animus-theme-greek-harbour/dist/plugin.json",
+      "bytes": 26308649
     },
     {
       "fields": {
@@ -87,7 +92,8 @@
         "stability": "experimental",
         "core-version": ">=5.4.1"
       },
-      "path": "../../plugins/animus-example-fyrtoejet/dist/plugin.json"
+      "path": "../../plugins/animus-example-fyrtoejet/dist/plugin.json",
+      "bytes": 650922
     },
     {
       "fields": {
@@ -102,7 +108,8 @@
         "requires-reload": "yes",
         "license": "Mixed; per-element provenance"
       },
-      "path": "../../plugins/animus-starter-kenney/dist/plugin.json"
+      "path": "../../plugins/animus-starter-kenney/dist/plugin.json",
+      "bytes": 179725
     },
     {
       "fields": {
@@ -118,7 +125,8 @@
         "stability": "experimental",
         "core-version": ">=5.4.1"
       },
-      "path": "../../plugins/animus-example-orchestra/dist/plugin.json"
+      "path": "../../plugins/animus-example-orchestra/dist/plugin.json",
+      "bytes": 83542
     },
     {
       "fields": {
@@ -134,7 +142,8 @@
         "stability": "experimental",
         "core-version": ">=5.4.1"
       },
-      "path": "../../plugins/musical/dist/plugin.json"
+      "path": "../../plugins/musical/dist/plugin.json",
+      "bytes": 921921
     },
     {
       "fields": {
@@ -150,7 +159,8 @@
         "stability": "experimental",
         "core-version": ">=5.4.1"
       },
-      "path": "../../plugins/animus-video-export/dist/plugin.json"
+      "path": "../../plugins/animus-video-export/dist/plugin.json",
+      "bytes": 93404
     },
     {
       "fields": {
@@ -163,7 +173,8 @@
         "plugin-type": "plugin",
         "dependents": "$:/plugins/huwiki/abc"
       },
-      "path": "../../plugins/lessons-balkan/dist/plugin.json"
+      "path": "../../plugins/lessons-balkan/dist/plugin.json",
+      "bytes": 29241
     },
     {
       "fields": {
@@ -176,7 +187,8 @@
         "plugin-type": "plugin",
         "dependents": "$:/plugins/huwiki/abc"
       },
-      "path": "../../plugins/lessons-basic/dist/plugin.json"
+      "path": "../../plugins/lessons-basic/dist/plugin.json",
+      "bytes": 20740
     },
     {
       "fields": {
@@ -190,7 +202,8 @@
         "stability": "experimental",
         "core-version": ">=5.3.0"
       },
-      "path": "../../plugins/cutout/dist/plugin.json"
+      "path": "../../plugins/cutout/dist/plugin.json",
+      "bytes": 585601
     },
     {
       "fields": {
@@ -203,7 +216,8 @@
         "plugin-type": "plugin",
         "dependents": "$:/plugins/huwiki/cutout $:/plugins/huwiki/theatre $:/plugins/huwiki/pasteup $:/plugins/huwiki/slideshow $:/plugins/huwiki/cutout-excalidraw"
       },
-      "path": "../../plugins/cutout-examples/dist/plugin.json"
+      "path": "../../plugins/cutout-examples/dist/plugin.json",
+      "bytes": 1985331
     },
     {
       "fields": {
@@ -216,7 +230,8 @@
         "plugin-type": "plugin",
         "dependents": "$:/plugins/huwiki/cutout $:/plugins/itw/tw-excalidraw $:/plugins/linonetwo/tw-react"
       },
-      "path": "../../plugins/cutout-excalidraw/dist/plugin.json"
+      "path": "../../plugins/cutout-excalidraw/dist/plugin.json",
+      "bytes": 2171
     },
     {
       "fields": {
@@ -228,7 +243,8 @@
         "version": "1.0.1-test.1",
         "plugin-type": "plugin"
       },
-      "path": "../../plugins/tegne-da/dist/plugin.json"
+      "path": "../../plugins/tegne-da/dist/plugin.json",
+      "bytes": 32813
     },
     {
       "fields": {
@@ -243,7 +259,8 @@
         "stability": "STABILITY_1_EXPERIMENTAL",
         "core-version": ">=5.3.2"
       },
-      "path": "../../plugins/tegne-excalidraw/dist/plugin.json"
+      "path": "../../plugins/tegne-excalidraw/dist/plugin.json",
+      "bytes": 9965368
     },
     {
       "fields": {
@@ -256,7 +273,8 @@
         "plugin-type": "plugin",
         "dependents": "$:/plugins/huwiki/abc"
       },
-      "path": "../../plugins/lessons-folk/dist/plugin.json"
+      "path": "../../plugins/lessons-folk/dist/plugin.json",
+      "bytes": 16699
     },
     {
       "fields": {
@@ -269,7 +287,8 @@
         "plugin-type": "plugin",
         "core-version": ">=5.4.1"
       },
-      "path": "../../plugins/forgeshare/dist/plugin.json"
+      "path": "../../plugins/forgeshare/dist/plugin.json",
+      "bytes": 71013
     },
     {
       "fields": {
@@ -283,7 +302,8 @@
         "stability": "STABILITY_2_STABLE",
         "core-version": ">=5.3.7"
       },
-      "path": "../../plugins/flibbles-graph/dist/plugin.json"
+      "path": "../../plugins/flibbles-graph/dist/plugin.json",
+      "bytes": 208466
     },
     {
       "fields": {
@@ -298,7 +318,8 @@
         "license": "MIT",
         "core-version": ">=5.4.1"
       },
-      "path": "../../plugins/graph-studio/dist/plugin.json"
+      "path": "../../plugins/graph-studio/dist/plugin.json",
+      "bytes": 25554
     },
     {
       "fields": {
@@ -310,7 +331,8 @@
         "version": "0.2.4-test.1",
         "plugin-type": "plugin"
       },
-      "path": "../../plugins/hupedia/dist/plugin.json"
+      "path": "../../plugins/hupedia/dist/plugin.json",
+      "bytes": 96572
     },
     {
       "fields": {
@@ -322,7 +344,8 @@
         "version": "0.3.3",
         "plugin-type": "plugin"
       },
-      "path": "../../plugins/hupin/dist/plugin.json"
+      "path": "../../plugins/hupin/dist/plugin.json",
+      "bytes": 46449
     },
     {
       "fields": {
@@ -335,7 +358,8 @@
         "plugin-type": "plugin",
         "dependents": "$:/plugins/huwiki/abc"
       },
-      "path": "../../plugins/lessons-india/dist/plugin.json"
+      "path": "../../plugins/lessons-india/dist/plugin.json",
+      "bytes": 51954
     },
     {
       "fields": {
@@ -347,7 +371,8 @@
         "version": "0.1.0-test.2",
         "plugin-type": "plugin"
       },
-      "path": "../../plugins/instantwiki/dist/plugin.json"
+      "path": "../../plugins/instantwiki/dist/plugin.json",
+      "bytes": 2967668
     },
     {
       "fields": {
@@ -360,7 +385,8 @@
         "plugin-type": "plugin",
         "dependents": "$:/plugins/huwiki/abc"
       },
-      "path": "../../plugins/lessons-jazz/dist/plugin.json"
+      "path": "../../plugins/lessons-jazz/dist/plugin.json",
+      "bytes": 17051
     },
     {
       "fields": {
@@ -376,7 +402,8 @@
         "license": "MIT (bundled ABCJS MIT/Petaluma OFL 1.1; JSZip MIT; see license tab)",
         "core-version": ">=5.4.1"
       },
-      "path": "../../plugins/musescore-import/dist/plugin.json"
+      "path": "../../plugins/musescore-import/dist/plugin.json",
+      "bytes": 850397
     },
     {
       "fields": {
@@ -390,7 +417,8 @@
         "dependents": "$:/plugins/huwiki/abc",
         "core-version": ">=5.4.1"
       },
-      "path": "../../plugins/music/dist/plugin.json"
+      "path": "../../plugins/music/dist/plugin.json",
+      "bytes": 125325
     },
     {
       "fields": {
@@ -404,7 +432,8 @@
         "license": "CC-BY-NC-SA-4.0",
         "core-version": ">=5.4.1"
       },
-      "path": "../../plugins/pasteup/dist/plugin.json"
+      "path": "../../plugins/pasteup/dist/plugin.json",
+      "bytes": 287033
     },
     {
       "fields": {
@@ -418,7 +447,8 @@
         "license": "MIT",
         "core-version": ">=5.2.0"
       },
-      "path": "../../plugins/print-article/dist/plugin.json"
+      "path": "../../plugins/print-article/dist/plugin.json",
+      "bytes": 103427
     },
     {
       "fields": {
@@ -432,7 +462,8 @@
         "stability": "STABILITY_2_STABLE",
         "core-version": ">=5.3.0"
       },
-      "path": "../../plugins/tegne-react/dist/plugin.json"
+      "path": "../../plugins/tegne-react/dist/plugin.json",
+      "bytes": 305593
     },
     {
       "fields": {
@@ -448,7 +479,8 @@
         "license": "MIT",
         "core-version": ">=5.4.1"
       },
-      "path": "../../plugins/repertoire/dist/plugin.json"
+      "path": "../../plugins/repertoire/dist/plugin.json",
+      "bytes": 413414
     },
     {
       "fields": {
@@ -461,7 +493,8 @@
         "plugin-type": "plugin",
         "dependents": "$:/plugins/huwiki/abc"
       },
-      "path": "../../plugins/lessons-rhythm/dist/plugin.json"
+      "path": "../../plugins/lessons-rhythm/dist/plugin.json",
+      "bytes": 18741
     },
     {
       "fields": {
@@ -473,7 +506,8 @@
         "version": "0.2.0-test.3",
         "plugin-type": "plugin"
       },
-      "path": "../../plugins/shop/dist/plugin.json"
+      "path": "../../plugins/shop/dist/plugin.json",
+      "bytes": 462172
     },
     {
       "fields": {
@@ -488,7 +522,8 @@
         "requires-reload": "yes",
         "core-version": ">=5.4.1"
       },
-      "path": "../../plugins/musescore-bank-silba-atno/dist/plugin.json"
+      "path": "../../plugins/musescore-bank-silba-atno/dist/plugin.json",
+      "bytes": 124266
     },
     {
       "fields": {
@@ -502,7 +537,8 @@
         "license": "MIT",
         "core-version": ">=5.2.0"
       },
-      "path": "../../plugins/site-publisher/dist/plugin.json"
+      "path": "../../plugins/site-publisher/dist/plugin.json",
+      "bytes": 183897
     },
     {
       "fields": {
@@ -515,7 +551,8 @@
         "plugin-type": "plugin",
         "dependents": "$:/plugins/huwiki/pasteup"
       },
-      "path": "../../plugins/slideshow/dist/plugin.json"
+      "path": "../../plugins/slideshow/dist/plugin.json",
+      "bytes": 3164548
     },
     {
       "fields": {
@@ -529,7 +566,8 @@
         "license": "MIT AND BSD-2-Clause AND Zlib",
         "core-version": ">=5.2.0"
       },
-      "path": "../../plugins/story-formats/dist/plugin.json"
+      "path": "../../plugins/story-formats/dist/plugin.json",
+      "bytes": 1485151
     },
     {
       "fields": {
@@ -543,7 +581,8 @@
         "dependents": "$:/plugins/huwiki/cutout $:/plugins/huwiki/pasteup",
         "core-version": ">=5.3.0"
       },
-      "path": "../../plugins/theatre/dist/plugin.json"
+      "path": "../../plugins/theatre/dist/plugin.json",
+      "bytes": 19786
     },
     {
       "fields": {
@@ -559,7 +598,8 @@
         "license": "MIT",
         "core-version": ">=5.4.1"
       },
-      "path": "../../plugins/tegne/dist/plugin.json"
+      "path": "../../plugins/tegne/dist/plugin.json",
+      "bytes": 16960
     },
     {
       "fields": {
@@ -570,7 +610,8 @@
         "version": "0.0.1",
         "plugin-type": "plugin"
       },
-      "path": "../../plugins/forge-demo/dist/plugin.json"
+      "path": "../../plugins/forge-demo/dist/plugin.json",
+      "bytes": 735
     },
     {
       "fields": {
@@ -583,7 +624,8 @@
         "plugin-type": "plugin",
         "license": "MIT"
       },
-      "path": "../../plugins/trim/dist/plugin.json"
+      "path": "../../plugins/trim/dist/plugin.json",
+      "bytes": 37469
     },
     {
       "fields": {
@@ -598,7 +640,8 @@
         "license": "See the license of each story",
         "core-version": ">=5.4.1"
       },
-      "path": "../../plugins/story-english/dist/plugin.json"
+      "path": "../../plugins/story-english/dist/plugin.json",
+      "bytes": 552157
     },
     {
       "fields": {
@@ -613,7 +656,8 @@
         "license": "See the license of each story",
         "core-version": ">=5.4.1"
       },
-      "path": "../../plugins/story-library/dist/plugin.json"
+      "path": "../../plugins/story-library/dist/plugin.json",
+      "bytes": 3706491
     },
     {
       "fields": {
@@ -622,13 +666,14 @@
         "name": "Twister · Story Studio",
         "description": "Write, map, play and publish branching stories; read classroom dilemmas and import or export Twine and Twee.",
         "author": "TiddlyWiki Forge",
-        "version": "0.6.0",
+        "version": "0.6.1",
         "plugin-type": "plugin",
         "dependents": "$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher",
         "license": "Mixed: see LICENSE and adapter provenance",
         "core-version": ">=5.4.1"
       },
-      "path": "../../plugins/story-studio/dist/plugin.json"
+      "path": "../../plugins/story-studio/dist/plugin.json",
+      "bytes": 945891
     },
     {
       "fields": {
@@ -642,7 +687,8 @@
         "stability": "STABILITY_2_STABLE",
         "core-version": ">=5.3.0"
       },
-      "path": "../../plugins/flibbles-vis-network/dist/plugin.json"
+      "path": "../../plugins/flibbles-vis-network/dist/plugin.json",
+      "bytes": 766858
     },
     {
       "fields": {
@@ -658,7 +704,8 @@
         "license": "Non-commercial use only (see Credits)",
         "core-version": ">=5.3.0"
       },
-      "path": "../../themes/encyclopedia/dist/theme.json"
+      "path": "../../themes/encyclopedia/dist/theme.json",
+      "bytes": 74399
     },
     {
       "fields": {
@@ -671,7 +718,8 @@
         "plugin-type": "theme",
         "dependents": "$:/themes/tiddlywiki/vanilla"
       },
-      "path": "../../themes/hupedia/dist/theme.json"
+      "path": "../../themes/hupedia/dist/theme.json",
+      "bytes": 6792
     },
     {
       "fields": {
@@ -685,7 +733,8 @@
         "dependents": "$:/themes/tiddlywiki/vanilla",
         "core-version": ">=5.4.1"
       },
-      "path": "../../themes/modern/dist/theme.json"
+      "path": "../../themes/modern/dist/theme.json",
+      "bytes": 6854
     },
     {
       "fields": {
@@ -699,7 +748,8 @@
         "dependents": "$:/themes/tiddlywiki/vanilla",
         "core-version": ">=5.4.1"
       },
-      "path": "../../themes/retro/dist/theme.json"
+      "path": "../../themes/retro/dist/theme.json",
+      "bytes": 14011
     }
   ]
 }

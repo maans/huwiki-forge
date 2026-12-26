@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {assembleHtml, loadEdition} from '../assembler/assemble.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const base='$:/plugins/huwiki/story-studio/';
-const info={title:'$:/plugins/huwiki/story-studio',name:'Twister · Story Studio',description:'Write, map, play and publish branching stories; read classroom dilemmas and import or export Twine and Twee.',version:'0.6.0',author:'TiddlyWiki Forge',license:'Mixed: see LICENSE and adapter provenance','plugin-type':'plugin',type:'application/json','core-version':'>=5.4.1',dependents:'$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher'};
+const info={title:'$:/plugins/huwiki/story-studio',name:'Twister · Story Studio',description:'Write, map, play and publish branching stories; read classroom dilemmas and import or export Twine and Twee.',version:'0.6.1',author:'TiddlyWiki Forge',license:'Mixed: see LICENSE and adapter provenance','plugin-type':'plugin',type:'application/json','core-version':'>=5.4.1',dependents:'$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher'};
 const storyModel={};
 vm.runInNewContext(await readFile(path.join(root,'plugins/story-studio/src/model.js'),'utf8'),{exports:storyModel});
 const tiddlers={};

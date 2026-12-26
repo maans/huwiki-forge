@@ -137,3 +137,12 @@ test("Old Community links redirect to TiddlyWiki instead of duplicating the Forg
  assert.ok(html.includes('href="https://tiddlywiki.com/#Community"'));
  assert.doesNotMatch(html,/catalog\/editions|catalog\/community|assembler\//);
 });
+
+test("The registry gives every package its real size for the Assembler page",async()=>{
+ const published=await json("library/plugins/registry.json");
+ for(const item of published.items){
+  const source=await read(item.path.replace("../../",""));
+  assert.equal(item.bytes,Buffer.byteLength(source),item.fields.title);
+  assert.equal(item.fields.bytes,undefined,"the size is not plugin metadata");
+ }
+});
