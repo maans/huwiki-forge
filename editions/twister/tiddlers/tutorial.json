@@ -5,7 +5,7 @@
     "forge-display-name": "Twister · Story workshop",
     "huwiki-title-da": "Twister · Historieværksted",
     "huwiki-title-en": "Twister · Story workshop",
-    "text": "<div class=\"tt-home-note\">\n<%if [{$:/language}prefix[$:/languages/da]] %>\n''Ny i Twister?'' En historie er gået i stå. [[Overtag den|Twister · Lav en historie]].<%if [[Twister · Tilføj]is[tiddler]] %> ''Mangler du noget?'' [[Tilføj mere|Twister · Tilføj]].<%endif%>\n<%else%>\n''New to Twister?'' A story has stopped halfway. [[Take it over|Twister · Lav en historie]].<%if [[Twister · Tilføj]is[tiddler]] %> ''Missing something?'' [[Add more|Twister · Tilføj]].<%endif%>\n<%endif%>\n</div>\n\n<$forge-story-studio home=\"yes\"/>"
+    "text": "<div class=\"tt-home-note\">\n<%if [{$:/language}prefix[$:/languages/da]] %>\n''Ny i Twister?'' En historie er gået i stå. [[Overtag den|Twister · Lav en historie]].\n<%else%>\n''New to Twister?'' A story has stopped halfway. [[Take it over|Twister · Lav en historie]].\n<%endif%>\n</div>\n\n<$forge-story-studio home=\"yes\"/>"
   },
   {
     "title": "Twister · Lav en historie",

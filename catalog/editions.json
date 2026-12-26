@@ -900,14 +900,6 @@
       "description": "The fourteen classroom stories in English for Twister.",
       "file": "../plugins/story-english/dist/plugin.json",
       "status": "test"
-    },
-    {
-      "id": "packages",
-      "name": "Forge · Pakker",
-      "version": "0.1.0",
-      "description": "Try, add and remove Forge packages from an ordinary page in the wiki.",
-      "file": "../plugins/packages/dist/plugin.json",
-      "status": "test"
     }
   ]
 }

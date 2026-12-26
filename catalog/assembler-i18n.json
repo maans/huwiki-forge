@@ -937,16 +937,6 @@
         "name": "Twister · English classroom stories",
         "description": "The fourteen classroom stories in English."
       }
-    },
-    "$:/plugins/huwiki/packages": {
-      "da": {
-        "name": "Forge · Pakker",
-        "description": "Prøv, tilføj og fjern pakker fra en almindelig side i wikien."
-      },
-      "en": {
-        "name": "Forge · Packages",
-        "description": "Try, add and remove packages from an ordinary page in the wiki."
-      }
     }
   }
 }

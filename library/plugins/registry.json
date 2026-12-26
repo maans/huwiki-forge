@@ -260,20 +260,6 @@
     },
     {
       "fields": {
-        "title": "$:/plugins/huwiki/packages",
-        "type": "application/json",
-        "name": "Forge · Pakker",
-        "description": "Try, add and remove Forge packages from an ordinary page in the wiki.",
-        "author": "TiddlyWiki Forge",
-        "version": "0.1.0",
-        "plugin-type": "plugin",
-        "license": "MIT",
-        "core-version": ">=5.4.1"
-      },
-      "path": "../../plugins/packages/dist/plugin.json"
-    },
-    {
-      "fields": {
         "title": "$:/plugins/huwiki/forgeshare",
         "type": "application/json",
         "name": "ForgeShare",
