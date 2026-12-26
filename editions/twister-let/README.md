@@ -3,7 +3,7 @@
 En let Twister til klassen. Den åbner og gemmer hurtigere i TiddlyDock, fordi
 filen er meget mindre end den fulde [Twister](../twister/README.md).
 
-Med er de 14 danske dilemmaer og filosofihistorier, den interaktive tutorial og
+Med er de 14 danske dilemmaer og filosofihistorier, den interaktive guide og
 hele skriveværkstedet: scener, valg, historiekort, prøvelæsning og udgivelse.
 
 Uden er Twine-kataloget og Twine-formaterne, de engelske historier, Slideshow,
