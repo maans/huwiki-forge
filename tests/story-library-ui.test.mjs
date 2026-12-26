@@ -109,7 +109,7 @@ test('home opens the fourteen illustrated classroom stories, preserves the draft
   ]);
   for(const card of f.document.querySelectorAll('.fs-library-card')){
    const image=card.querySelector('.fs-library-cover');assert.ok(image);
-   assert.match(image.getAttribute('src'),/^data:image\/(?:png|jpeg|webp);base64,/);
+   assert.match(image.getAttribute('src'),/^https:\/\/forge\.xn--mns-ula\.dk\/stories\/(?:dilemmas|filosofi)\/assets\/[a-z-]+\.webp$/);
   }
   let filters=f.document.querySelectorAll('.fs-library-search select');
   assert.equal(filters[1].value,'da');assert.equal(filters[2].value,'forge');
@@ -211,7 +211,7 @@ test('English classroom reading and copying retain English prose, artwork and pr
   assert.equal(payload.language,'en');assert.equal(payload.title,'My Friend Wants the Job');
   assert.match(payload.passages[0].text,/\*\*Talk together:\*\*/);
   assert.equal(payload.metadata.classroom,true);assert.equal(payload.metadata.theme,'teal');
-  assert.match(payload.passages[0].image,/^data:image\/webp;base64,/);
+  assert.equal(payload.passages[0].image,'https://forge.xn--mns-ula.dk/stories/dilemmas/assets/vennen.webp');
   assert.equal(f.model.listStories(f.wiki).length,1);assert.equal(JSON.stringify(f.stored(f.originalTitle)),before);
   f.button('Edit a copy',dialog).click();await settle();
   const copied=f.stored();

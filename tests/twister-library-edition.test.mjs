@@ -24,6 +24,7 @@ test('the direct library edition opens a full independent writing studio without
  assert.doesNotThrow(()=>checkShadowConflicts(tiddlers,tiddlers.find(t=>t.title==='$:/theme').text));
  const plugin=tiddlers.find(t=>t.title==='$:/plugins/huwiki/story-studio'),shadows=JSON.parse(plugin.text).tiddlers;
  assert.match(shadows['Twister · Bibliotek'].text,/library="yes"/);
+ for(const [title,shadow] of Object.entries(shadows))if(title.includes('/library/examples/'))assert.doesNotMatch(shadow.text,/data:image\//,title+' links to published artwork');
  const catalog=JSON.parse(shadows[plugin.title+'/library/catalog'].text);
  assert.equal(catalog.entries.filter(row=>row.source==='ifdb').length,catalog.count);
  assert.equal(catalog.entries.filter(row=>row.source==='example'&&row.example).length,examples.filter(row=>row.example).length);

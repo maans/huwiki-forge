@@ -1,12 +1,12 @@
 import vm from 'node:vm';
-import {readFile, writeFile, mkdir} from 'node:fs/promises';
+import {readFile, readdir, writeFile, mkdir} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {assembleHtml, loadEdition} from '../assembler/assemble.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const base='$:/plugins/huwiki/story-studio/';
-const info={title:'$:/plugins/huwiki/story-studio',name:'Twister · Story Studio',description:'Write, map, play and publish branching stories; discover stories in an offline library and import or export Twine and Twee.',version:'0.5.6',author:'TiddlyWiki Forge',license:'Mixed: see LICENSE and adapter provenance','plugin-type':'plugin',type:'application/json','core-version':'>=5.4.1',dependents:'$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher'};
+const info={title:'$:/plugins/huwiki/story-studio',name:'Twister · Story Studio',description:'Write, map, play and publish branching stories; discover stories in an offline library and import or export Twine and Twee.',version:'0.5.7',author:'TiddlyWiki Forge',license:'Mixed: see LICENSE and adapter provenance','plugin-type':'plugin',type:'application/json','core-version':'>=5.4.1',dependents:'$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher'};
 const storyModel={};
 vm.runInNewContext(await readFile(path.join(root,'plugins/story-studio/src/model.js'),'utf8'),{exports:storyModel});
 const tiddlers={};
@@ -15,17 +15,29 @@ const {validateCatalog,examples}=await import('./update-story-library.mjs');
 const catalogText=await readFile(path.join(root,'plugins/story-studio/data/library-catalog.json'),'utf8');
 validateCatalog(JSON.parse(catalogText));
 tiddlers[base+'library/catalog']={title:base+'library/catalog',type:'application/json',text:catalogText};
+// Classroom artwork is already published by Forge. The library links to those
+// files so the plugin does not carry every picture twice (Danish and English).
+// Standalone readers and story.json keep their embedded, offline artwork.
+const artworkUrls=new Map();
+for(const folder of ['stories/dilemmas/assets/','stories/filosofi/assets/']) for(const file of (await readdir(path.join(root,folder))).filter(name=>name.endsWith('.webp'))) {
+ artworkUrls.set('data:image/webp;base64,'+(await readFile(path.join(root,folder,file))).toString('base64'),'https://forge.xn--mns-ula.dk/'+folder+file);
+}
+const linkArtwork=text=>text.replace(/data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+/g,data=>{
+ const url=artworkUrls.get(data);
+ if(!url)throw Error('Library artwork has no matching published file. Rebuild the classroom stories first.');
+ return url;
+});
 for(const id of ['quack','couloirs']) tiddlers[base+'library/examples/'+id]={title:base+'library/examples/'+id,type:'application/json',text:await readFile(path.join(root,'editions/twister-'+id+'/tiddlers/story.json'),'utf8')};
 for(const id of ['returneringen','vennen','ulykken','robin-hood','doedshjaelp','vagten','dommeren','laegen','redningsbaaden','pillen']) for(const language of ['da','en']) {
  const key='dilemma-'+id+(language==='en'?'-en':'');
- tiddlers[base+'library/examples/'+key]={title:base+'library/examples/'+key,type:'application/json',text:await readFile(path.join(root,'stories/dilemmas/'+(language==='en'?'en/':'')+id+'/story.json'),'utf8')};
+ tiddlers[base+'library/examples/'+key]={title:base+'library/examples/'+key,type:'application/json',text:linkArtwork(await readFile(path.join(root,'stories/dilemmas/'+(language==='en'?'en/':'')+id+'/story.json'),'utf8'))};
 }
 // The philosophy readers carry their editable native project in the standard export.
 for(const entry of examples.filter(item => item.example?.startsWith('filosofi-'))) {
  const page = await readFile(path.join(root, new URL(entry.url).pathname, 'index.html'), 'utf8');
  const project = JSON.parse(page.match(/id="forge-story-data">([^<]+)<\/script>/)[1]);
  const title = base+'library/examples/'+entry.example;
- tiddlers[title] = {title,type:'application/json',text:JSON.stringify(storyModel.toTiddlers(project))};
+ tiddlers[title] = {title,type:'application/json',text:linkArtwork(JSON.stringify(storyModel.toTiddlers(project)))};
 }
 for(const file of ['tbc.html','chapbook-variables.twee','mad-wizard.html']){
  const id=file.split('.')[0];
