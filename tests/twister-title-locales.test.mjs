@@ -35,6 +35,8 @@ test('native language switching refreshes Twister headings and Open labels witho
   await new Promise(resolve=>tw.boot.boot(resolve));
   const plugin=await json('plugins/story-studio/dist/plugin.json');
   tw.wiki.addTiddler(plugin);
+  // The animations link appears once the optional AniMus package is present.
+  tw.wiki.addTiddler({title:'$:/plugins/huwiki/musical',text:''});
   tw.wiki.readPluginInfo();
   tw.wiki.registerPluginTiddlers('plugin',[plugin.title]);
   tw.wiki.unpackPluginTiddlers();

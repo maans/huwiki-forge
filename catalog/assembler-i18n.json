@@ -179,11 +179,11 @@
     "twister": {
       "da": {
         "name": "Twister Edition",
-        "description": "Skriv, afprøv og udgiv historier med valg. Brug tekst, præsentationer og animationer, og udveksl historier med Twine."
+        "description": "Skriv, afprøv og udgiv historier med valg. Brug tekst, billeder og præsentationer, og udveksl historier med Twine."
       },
       "en": {
         "name": "Twister Edition",
-        "description": "Write, play and publish branching stories. Use text, presentations and animation, and exchange stories with Twine."
+        "description": "Write, play and publish branching stories. Use text, pictures and presentations, and exchange stories with Twine."
       }
     },
     "twister-quack": {

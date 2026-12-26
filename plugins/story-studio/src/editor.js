@@ -582,7 +582,7 @@ StoryStudio.prototype.renderMedia = function(parent, scene) {
       if(self.commit()) self.dispatchEvent({type:"tm-huwiki-slideshow-open",param:"manual"});
     }, "fs-text-button");
   }
-  if(this.wiki.getTiddler("Story · Animationer")) this.button(creation, this.tr("Lav en animation", "Create an animation"), function() {
+  if(this.wiki.getTiddler("$:/plugins/huwiki/musical") && this.wiki.getTiddler("Story · Animationer")) this.button(creation, this.tr("Lav en animation", "Create an animation"), function() {
     if(self.commit()) self.dispatchEvent({type:"tm-navigate",navigateTo:"Story · Animationer",navigateFromTitle:self.getVariable("currentTiddler"),navigateFromNode:self,navigateSuppressNavigation:false});
   }, "fs-text-button");
   if(scene.image) {

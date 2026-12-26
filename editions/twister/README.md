@@ -31,7 +31,7 @@ Each example links to its original source and a source/license page. Choose **Tr
 
 ## Pictures, presentations and animation
 
-Add an image in a native scene, or select **Content from the wiki**. **Create a presentation** opens Slideshow; **Create an animation** opens the AniMus project page. Choose a saved source and **Open original** when you want to edit it. The edition bundles Graph/Vis-Network, Slideshow/PasteUp, CutOut, AniMus/ABC, SitePublisher, Story Studio and Story Formats, together with the theme and Danish localization listed in the [manifest](manifest.json).
+Add an image in a native scene, or select **Content from the wiki**. **Create a presentation** opens Slideshow. AniMus is optional: add it from the plugin library to get **Create an animation**. Choose a saved source and **Open original** when you want to edit it. The edition bundles Graph/Vis-Network, Slideshow/PasteUp, CutOut, SitePublisher, Story Studio and Story Formats, together with the theme and Danish localization listed in the [manifest](manifest.json).
 
 Existing plugins retain their original code and data formats. Twister's integrations live in its own Story Studio namespace, including the separate adapter that calls the existing publishing logic. The original creative tools remain available for editing their source projects.
 
@@ -95,7 +95,7 @@ Alle ti historier og lærervejledninger findes også på engelsk. Ved engelsk br
 
 ### Billeder, præsentationer og animation
 
-Tilføj et billede i en native scene, eller vælg **Indhold fra wikien**. **Lav en præsentation** åbner Slideshow, og **Lav en animation** åbner AniMus-projektsiden. Vælg en gemt kilde, og brug **Åbn originalen** til at redigere. Editionen samler Graph/Vis-Network, Slideshow/PasteUp, CutOut, AniMus/ABC, SitePublisher, Story Studio og Story Formats samt tema og dansk oversættelse; det præcise udvalg står i [manifestet](manifest.json).
+Tilføj et billede i en native scene, eller vælg **Indhold fra wikien**. **Lav en præsentation** åbner Slideshow. AniMus er et tilvalg: Tilføj det fra pluginbiblioteket for at få **Lav en animation**. Vælg en gemt kilde, og brug **Åbn originalen** til at redigere. Editionen samler Graph/Vis-Network, Slideshow/PasteUp, CutOut, SitePublisher, Story Studio og Story Formats samt tema og dansk oversættelse; det præcise udvalg står i [manifestet](manifest.json).
 
 Eksisterende plugins beholder deres oprindelige kode og dataformater. Twisters forbindelser ligger i Story Studios eget navnerum, inklusive den særskilte adapter, som bruger den eksisterende udgivelseslogik. Originalværktøjerne bruges fortsat til at redigere deres kildeprojekter.
 

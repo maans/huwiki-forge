@@ -41,8 +41,8 @@ function moduleOf(loader,name){return loader.require('$:/plugins/huwiki/story-st
 test('Twister examples are an optional exact-size bilingual collection in the lightweight material index',async()=>{
  assert.ok(examples);
  assert.deepEqual(examples.defaultEditions,['twister']);
- assert.deepEqual(examples.requires,[title('story-studio'),title('slideshow'),title('musical')]);
- assert.equal(seed.length,26);
+ assert.deepEqual(examples.requires,[title('story-studio'),title('slideshow')]);
+ assert.equal(seed.length,20);
  assert.deepEqual(examples.titles,seed.map(t=>t.title));
  assert.equal(new Set(examples.titles).size,examples.titles.length);
  assert.ok(examples.label_da&&examples.label_en);
@@ -59,7 +59,8 @@ test('actual Twister manifest composes and assembles into an editable, dependenc
  for(const p of data.filter(t=>t['plugin-type'])){
   for(const dependency of listTitles(p.dependents))assert.ok(installed.has(dependency)||['$:/themes/tiddlywiki/vanilla','$:/themes/tiddlywiki/snowwhite'].includes(dependency),p.title+' → '+dependency);
  }
- for(const id of ['story-studio','story-formats','slideshow','musical'])assert.ok(installed.has(title(id)));
+ for(const id of ['story-studio','story-formats','slideshow'])assert.ok(installed.has(title(id)));
+ for(const id of ['musical','abc'])assert.ok(!installed.has(title(id)),id+' is an optional addition');
  assert.ok(installed.has('$:/plugins/flibbles/vis-network'));
  assert.equal(data.find(t=>t.title==='$:/language').text,'$:/languages/da-DK');
  assert.doesNotThrow(()=>checkShadowConflicts(data,data.find(t=>t.title==='$:/theme').text));
@@ -74,7 +75,7 @@ test('actual Twister manifest composes and assembles into an editable, dependenc
  for(const p of projects){
   assert.equal(p.passages.length,6);
   assert.deepEqual(Array.from(model.validate(p).filter(issue=>issue.level==='error')),[]);
-  assert.deepEqual(new Set(p.passages.filter(s=>s.source).map(s=>s.source.type)),new Set(['slideshow','animus']));
+  assert.deepEqual(new Set(p.passages.filter(s=>s.source).map(s=>s.source.type)),new Set(['slideshow']));
   for(const scene of p.passages.filter(s=>s.source))assert.ok(data.some(t=>t.title===scene.source.title),scene.source.title+' exists');
  }
 });
@@ -98,7 +99,7 @@ test('deselecting example stories removes exactly their tiddlers and preserves t
  const result=await composeWiki({choices,editionId:'twister',excludedContentIds:['twister-examples'],language:'en-GB'},localFetch);
  const names=new Set(result.tiddlers.map(t=>t.title));
  for(const name of examples.titles)assert.ok(!names.has(name),name+' is optional');
- assert.ok(names.has(title('story-studio')));assert.ok(names.has(title('slideshow')));assert.ok(names.has(title('musical')));
+ assert.ok(names.has(title('story-studio')));assert.ok(names.has(title('slideshow')));
  assert.equal(result.tiddlers.find(t=>t.title==='$:/DefaultTiddlers').text,'[[Twister · Historieværksted]]');
  assert.equal(result.tiddlers.find(t=>t.title==='$:/language').text,'$:/languages/en-GB');
  const loader=nativeModules(result.tiddlers),model=moduleOf(loader,'model');
@@ -109,7 +110,7 @@ test('deselecting media tools removes their examples while native writing and pu
  const full=await composeWiki({choices,editionId:'twister'},localFetch);
  const bundled=new Set(full.tiddlers.filter(t=>t['plugin-type']==='plugin').map(t=>t.title));
  let selected=new Set([...bundled,'twister-examples']);
- for(const id of ['pasteup','cutout','abc','story-formats'])selected=reconcilePackageSelection(selected,title(id),false,choices.packages,choices.content).selected;
+ for(const id of ['pasteup','cutout','story-formats'])selected=reconcilePackageSelection(selected,title(id),false,choices.packages,choices.content).selected;
  assert.ok(!selected.has('twister-examples'),'examples follow their declared media dependencies');
  assert.ok(selected.has(title('story-studio')),'the independent native story tool stays selected');
  const result=await composeWiki({choices,editionId:'twister',excludedPackageTitles:[...bundled].filter(p=>!selected.has(p)),excludedContentIds:['twister-examples'],language:'da-DK'},localFetch);
@@ -129,7 +130,7 @@ test('deselecting media tools removes their examples while native writing and pu
 
 test('selecting the example collection in a custom wiki adds its actual transitive dependencies',async()=>{
  const enabled=reconcilePackageSelection(new Set(),'twister-examples',true,choices.packages,choices.content).selected;
- for(const id of ['story-studio','site-publisher','slideshow','pasteup','musical','cutout','abc'])assert.ok(enabled.has(title(id)),id+' is selected');
+ for(const id of ['story-studio','site-publisher','slideshow','pasteup'])assert.ok(enabled.has(title(id)),id+' is selected');
  assert.ok(enabled.has('$:/plugins/flibbles/vis-network'));
  const {tiddlers}=await composeWiki({choices,contentIds:['twister-examples'],language:'en-GB'},localFetch);
  const installed=new Set(tiddlers.map(t=>t.title));

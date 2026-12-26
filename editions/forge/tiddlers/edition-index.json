@@ -71,8 +71,8 @@
     "demo-url-en": "https://forge.måns.dk/demo/?edition=twister&lang=en",
     "heading-da": "Skriv en historie med valg",
     "heading-en": "Write a story with choices",
-    "description-da": "Skriv scener, forbind dem med valg, og udgiv en spilbar historie. Brug også præsentationer og animationer fra din wiki.",
-    "description-en": "Write scenes, connect them with choices and publish a playable story. Include presentations and animations from your wiki."
+    "description-da": "Skriv scener, forbind dem med valg, og udgiv en spilbar historie. Brug også præsentationer fra din wiki.",
+    "description-en": "Write scenes, connect them with choices and publish a playable story. Include presentations from your wiki."
   },
   {
     "title": "$:/huwiki/forge/edition/twister-quack",
