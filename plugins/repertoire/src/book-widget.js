@@ -447,7 +447,7 @@ Book.prototype.selectItem=function(title,last){
  var pages=this._score&&(this._score._readingPages||this._score._pager);
  this._enterDesk=!!(pages&&pages.isDesk&&pages.isDesk());
  var scrollToTitle=!this._enterDesk&&this.host&&this.host.getBoundingClientRect&&this.host.getBoundingClientRect().top<0;
- this.activeItem=title;this.lastPage=!!last;this._firstPage=!last;
+ this.activeItem=title;this.lastPage=!!last;this._firstPage=!last;this._returnPage=null;
  this.draw();
  if(scrollToTitle&&this.host.scrollIntoView)this.host.scrollIntoView({block:"start"});
 };
@@ -473,7 +473,7 @@ Book.prototype.connectReadingPages=function(score){
    return book._score===score&&!!(pager&&pager.info().count)&&book.changeSong(delta,delta<0);
   },
   jump:function(delta){return book.changeSong(delta,false);},
-  ready:function(){if(book._score===score)book.applyEntry(book.pager());}
+  ready:function(){if(book._score===score){book.applyEntry(book.pager());book.restoreReturnPage(book.pager());}}
  };
 };
 Book.prototype.applyEntry=function(pager){
@@ -490,6 +490,16 @@ Book.prototype.applyEntry=function(pager){
  var target=this.lastPage?Math.floor((info.count-1)/spread)*spread:0;
  this.lastPage=false;this._firstPage=false;
  if(info.page!==target+1)pager.go(target,false);
+};
+// Returning from the editor remounts the score. Ensemble and song readers
+// paginate later than the ordinary score, so restore the reading position
+// from whichever callback first sees finished pages, and only once.
+Book.prototype.restoreReturnPage=function(pager){
+ var anchor=this._returnPage;
+ if(!anchor||!pager||!(pager.info().count>0))return;
+ this._returnPage=null;
+ if(!Number.isInteger(anchor.event)||!pager.revealOrdinal||!pager.revealOrdinal(anchor.event,true))
+  pager.go(Number(anchor.page)||0,false);
 };
 Book.prototype.openMiniMixer=function(anchor){
  if(this._score&&this._score.openMiniMixer)return this._score.openMiniMixer(anchor);
@@ -606,7 +616,7 @@ Book.prototype.updateMode=function(){
   if(this._displayMode)this._displayMode.hidden=true;
   var layoutPicker=this.host.querySelector('.huwrep-book-view');
   if(layoutPicker)layoutPicker.hidden=!selected||!['notation','pdf'].includes(selected.kind);
-  if(pager)this.applyEntry(pager);this.updateNavigation();return;
+  if(pager){this.applyEntry(pager);this.restoreReturnPage(pager);}this.updateNavigation();return;
  }
  if(!pager){this.updateNavigation();return;}
  if(this._pdfPager){
@@ -624,11 +634,7 @@ Book.prototype.updateMode=function(){
   this._displayMode.textContent=mode==="spread"?"To sider":"Én side";
  }
  this.applyEntry(pager);
- if(this._returnPage&&pager.info().count>0){
-  var anchor=this._returnPage;this._returnPage=null;
-  if(!Number.isInteger(anchor.event)||!pager.revealOrdinal||!pager.revealOrdinal(anchor.event,true))
-   pager.go(Number(anchor.page)||0,false);
- }
+ this.restoreReturnPage(pager);
  this.updateNavigation();
 };
 Book.prototype.updateNavigation=function(){
@@ -819,7 +825,7 @@ Book.prototype.mountSongPlayer=function(stage,source,agreement,choices,selected)
    audio:true,showTitle:false,paged:true,controlsHost:self._toolbar,shortcutHost:self.host,instrumentView:self._instrumentView,
    followChordsOnly:current.fields['repertoire-sheet-format']==='chords'||current.fields['abc-chords-overview']==='yes',
    onMixerReady:function(){self.syncPlaylistMixer();},sidebarMixer:true,mixerButton:true,mixerTitle:title,songView:session.view,songViewControls:false,
-   onPageState:function(){if(self._songSession===session)self.updateNavigation();},
+   onPageState:function(){if(self._songSession===session){self.restoreReturnPage(self.pager());self.updateNavigation();}},
    onMixerChange:function(config){var t=wiki.getTiddler(title);if(t)wiki.addTiddler(new $tw.Tiddler(t,{'abc-accompaniment':JSON.stringify(require('$:/plugins/huwiki/abc/accompaniment.js').clean(config))}));},
    isCurrent:function(){return self._songSession===session&&self._mixerToken===token&&scoreHost.isConnected;}
   });

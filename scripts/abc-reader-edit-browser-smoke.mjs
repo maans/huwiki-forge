@@ -168,11 +168,11 @@ try{
    await installProbe(page);
    await activate(page.getByRole("link",{name:"Åbn nodebogen",exact:true}));
    const book=page.locator(".huwrep-book").first();
-   await book.locator(".huwabc-reader-toolbar").waitFor({state:"visible"});
+   await book.locator(".huwrep-edit-score").waitFor({state:"visible"});
    await page.waitForFunction(()=>document.querySelector(".huwrep-book .huwabc-paper")?._huwabcPager?.info().count>0);
    step("Opened the ordinary full-screen Nodebog");
 
-   await activate(book.locator(".huwabc-reader-list"));
+   await activate(book.locator(".huwrep-song-title-toggle"));
    const drawer=book.locator(".huwrep-book-list");
    await drawer.locator("input[type=search]").fill("Cocek Srece");
    const matches=drawer.locator(".huwrep-book-list-items button:visible");
@@ -180,17 +180,9 @@ try{
    await activate(matches.first());
    await page.waitForFunction(()=>document.querySelector(".huwrep-book .huwabc-score")?.getAttribute("data-huwabc-title")?.includes("Cocek Srece")&&
     document.querySelector(".huwrep-book .huwabc-paper")?._huwabcPager?.info().count>1);
-   const menu=book.locator(".huwabc-reader-menu");
-   await activate(menu);
-   await book.locator(".huwabc-reader-page-choice").selectOption("single");
-   await activate(menu);
-   const rightZone=await book.locator(".huwabc-reader-next").boundingBox();
-   const viewportHeight=await page.evaluate(()=>innerHeight);
-   assert.ok(rightZone&&rightZone.height>viewportHeight*.6,
-    "The page-turn target must cover most of the right screen edge");
-   await activate(book.locator(".huwabc-reader-next"));
-   await page.waitForFunction(()=>document.querySelector(".huwrep-book .huwabc-paper")?._huwabcPager?.info().page>1);
    await page.evaluate(()=>document.activeElement?.blur());
+   await page.keyboard.press("ArrowRight");
+   await page.waitForFunction(()=>document.querySelector(".huwrep-book .huwabc-paper")?._huwabcPager?.info().page>1);
    await page.keyboard.press("ArrowLeft");
    await page.waitForFunction(()=>document.querySelector(".huwrep-book .huwabc-paper")?._huwabcPager?.info().page===1);
    await page.keyboard.press("ArrowRight");
@@ -206,8 +198,7 @@ try{
    step(`Selected ${sourceTitle}, page ${expectedPage}, anchor ${expectedAnchor}`);
 
    for(const [cycle,operation] of ["cancel","save","cancel"].entries()){
-    await activate(book.locator(".huwabc-reader-menu"));
-    await activate(book.getByRole("button",{name:"Redigér",exact:true}));
+    await activate(book.locator(".huwrep-edit-score"));
     const frame=page.locator(".huwabc-edit-frame");
     await frame.waitFor({state:"visible"});
     if(scenario.touch){
@@ -253,7 +244,7 @@ try{
      action==="save"?"$:/language/Buttons/Save/Hint":"$:/language/Buttons/Cancel/Hint"),operation);
     await activateDraftControl(frame.getByRole("button",{name:hint,exact:true}));
     await frame.waitFor({state:"detached"});
-    await book.locator(".huwabc-reader-toolbar").waitFor({state:"visible"});
+    await book.locator(".huwrep-edit-score").waitFor({state:"visible"});
     await page.waitForFunction(({title,pageNumber})=>{
      const score=document.querySelector(".huwrep-book .huwabc-score");
      return score?.getAttribute("data-huwabc-title")===title&&
@@ -267,7 +258,6 @@ try{
     assert.equal(expected.editors,0,"The closed draft editor is disposed");
     assert.ok(expected.players<=1,"Returning from editing retains at most one playback registration");
     assert.equal(expected.bookFullscreen,true,"The full-screen book is restored");
-    assert.equal(expected.readerActive,true,"Return restores the clean reader");
     assert.equal(expected.drafts.includes(draftTitle),false,"The completed draft is removed");
     step(`Cycle ${cycle+1}: native ${operation}, one restored reader, no retained draft/player`);
    }
@@ -284,17 +274,15 @@ try{
    assert.deepEqual(errors,[],"No browser/runtime errors occurred");
    await page.screenshot({path:path.join(out,"restored-reader.png")});
 
-   // The book handoff above has its own resource cleanup. Standalone score
-   // tiddlers use a different path: open the same source directly from StoryList
-   // and ensure Advanced → Redigér noder frees its SVG/audio synchronously.
+   // A song opened as its own tiddler embeds a one-piece book. Open the same
+   // source directly from StoryList and ensure its edit button frees SVG/audio.
    await page.evaluate(title=>{
     const story="$:/StoryList",current=$tw.wiki.getTiddler(story);
     $tw.wiki.addTiddler(new $tw.Tiddler(current,{title:story,list:[title]}));
    },sourceTitle);
-   const direct=page.locator(".huwabc-score.huwabc-standalone");
+   const direct=page.locator(".tc-story-river .huwabc-score");
    await direct.first().waitFor({state:"visible"});
-   await activate(direct.first().locator(".huwabc-view-toggle"));
-   const editScoreButton=direct.first().locator(".huwabc-actions .huwabc-primary");
+   const editScoreButton=page.locator(".tc-story-river .huwrep-edit-score").first();
    await editScoreButton.waitFor({state:"visible"});
    const directBefore=await assertSettled(page,"Standalone advanced source reader");
    assert.equal(directBefore.scores,1,"Only the standalone source score is mounted");
