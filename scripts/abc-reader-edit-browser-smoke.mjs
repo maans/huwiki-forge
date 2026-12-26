@@ -289,7 +289,8 @@ try{
    await activate(editScoreButton);
    const directDraft=page.locator(".huwabc-edit-frame");
    await directDraft.waitFor({state:"visible"});
-   await directDraft.locator(".huwabc-edit-preview svg").first().waitFor({state:"visible"});
+   // iPads get the light text editor here too; desktops render the preview.
+   await directDraft.locator(scenario.touch?".huwabc-edit-lite-code":".huwabc-edit-preview svg").first().waitFor({state:"visible"});
    const opened=await assertSettled(page,"Standalone native editor");
    assert.equal(opened.scores,0,"No old standalone SVG widget remains while editing");
    assert.equal(opened.players,0,"Standalone audio is disposed before the draft is mounted");
