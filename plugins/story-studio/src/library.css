@@ -225,4 +225,8 @@
   overflow:hidden;
   min-height:6em;
 }
-.forge-story-studio .fs-library.fs-library-only-classroom :is(.fs-library-views,.fs-library-search,.fs-library-offline,.fs-library-footer,.fs-library-save){display:none}
+/* Without the catalogue package there is nothing to search or bookmark. The
+   English package adds only the search field and a language choice. */
+.forge-story-studio .fs-library.fs-library-only-classroom :is(.fs-library-views,.fs-library-offline,.fs-library-footer,.fs-library-save),
+.forge-story-studio .fs-library.fs-library-only-classroom:not(.fs-library-bilingual) .fs-library-search,
+.forge-story-studio .fs-library.fs-library-bilingual .fs-library-search .fs-field:is(:nth-of-type(2),:nth-of-type(4),:nth-of-type(5)){display:none}

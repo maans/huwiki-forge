@@ -54,8 +54,8 @@ try{
     }finally{await context.close();}
   }
   assert.deepEqual(errors,[],'No reader script errors');
-  const plugin=JSON.parse(await readFile(path.join(root,'plugins/story-studio/dist/plugin.json'),'utf8'));
-  const tiddlers=JSON.parse(plugin.text).tiddlers;
+  const tiddlers={};
+  for(const id of ['story-studio','story-english'])Object.assign(tiddlers,JSON.parse(JSON.parse(await readFile(path.join(root,'plugins',id,'dist/plugin.json'),'utf8')).text).tiddlers);
   for(const language of ['','-en']){
     for(const slug of dilemmas){
       const key='$:/plugins/huwiki/story-studio/library/examples/dilemma-'+slug+language;

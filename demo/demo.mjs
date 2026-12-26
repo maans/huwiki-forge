@@ -38,7 +38,7 @@ const fetchFreshEditionManifest=(resource,options)=>{
  const isGraphEditionTiddlers=/\/editions\/graph\/tiddlers\/(?:seed|config)\.json$/.test(url.pathname);
  const isCutoutEditorPlugin=/\/plugins\/cutout\/dist\/plugin\.json$/.test(url.pathname);
  // The registry and the two Twister packages are fetched from the same release.
- const isTwisterPlugin=/\/plugins\/(?:story-studio|story-formats)\/dist\/plugin(?:-let)?\.json$/.test(url.pathname);
+ const isTwisterPlugin=/\/plugins\/story-[a-z]+\/dist\/plugin\.json$/.test(url.pathname);
  const isTwisterSeed=/\/editions\/twister\/tiddlers\/seed\.json$/.test(url.pathname);
  const isSitePublisherPlugin=/\/plugins\/site-publisher\/dist\/plugin\.json$/.test(url.pathname);
  if(url.origin===location.origin&&(isEditionManifest||isPluginRegistry||isEditionCatalog||isAssemblerLocale||isAniMusVideoExportPlugin||isTurnAroundVideoExport||isAniMusAudioPlugin||isMuseScoreImporter||isDuoHome||isMusicPackage||isAbcAudioPlugin||isRepertoirePlugin||isSitePublisherPlugin||isAniMusScriptExample||isCutoutEditorPlugin||isTurnAroundLayoutFix||isAniMusCaptionPlugin||isTurnAroundCaptions||isGraphEditionTiddlers||isGraphStudioPlugin||isTwisterPlugin||isTwisterSeed)){

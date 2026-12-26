@@ -17,14 +17,20 @@ test('the light Twister stays small and keeps the Danish classroom stories and c
  const installed=tiddlers.filter(t=>t['plugin-type']==='plugin').map(t=>t.title).sort();
  assert.deepEqual(installed,['$:/plugins/flibbles/vis-network','$:/plugins/huwiki/site-publisher',base]);
  const light=JSON.parse(tiddlers.find(t=>t.title===base).text).tiddlers;
- const full=JSON.parse(JSON.parse(await readFile(new URL('plugins/story-studio/dist/plugin.json',root),'utf8')).text).tiddlers;
  const stories=Object.keys(light).filter(title=>title.includes('/library/examples/'));
  assert.equal(stories.length,14);
  assert.ok(stories.every(title=>/\/(?:dilemma|filosofi)-/.test(title)&&!title.endsWith('-en')));
  const catalog=JSON.parse(light[base+'/library/catalog'].text);
  assert.equal(catalog.entries.length,14);assert.ok(catalog.entries.every(entry=>entry.language==='da'));
- for(const [title,tiddler] of Object.entries(full))if(!title.startsWith(base+'/library/'))assert.deepEqual(light[title],tiddler,title+' is identical to the full edition');
- assert.equal(full[base+'/library/scope'],undefined);
  const html=assembleHtml(await readFile(new URL('core/empty.html',root),'utf8'),tiddlers);
  assert.ok(Buffer.byteLength(html)<5_000_000,'the light edition must stay under 5 MB');
+});
+
+test('Forge can add the optional story packages to the light Twister without changing its own stories',async()=>{
+ const choices=await loadChoices(origin+'/assembler/',localFetch);
+ const packageTitles=['story-library','story-english','story-formats','slideshow'].map(id=>'$:/plugins/huwiki/'+id);
+ const {tiddlers}=await composeWiki({choices,editionId:'twister-let',packageTitles,language:'da-DK'},localFetch);
+ for(const title of [...packageTitles,'$:/plugins/huwiki/pasteup'])assert.ok(tiddlers.some(t=>t.title===title),title);
+ const examples=tiddlers.filter(t=>t.title.startsWith('$:/plugins/huwiki/story-')).flatMap(t=>Object.keys(JSON.parse(t.text).tiddlers)).filter(title=>title.includes('/library/examples/'));
+ assert.equal(examples.length,30);assert.equal(new Set(examples).size,30);
 });

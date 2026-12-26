@@ -23,9 +23,15 @@ test('the direct library edition opens a full independent writing studio without
  for(const p of tiddlers.filter(t=>t['plugin-type']))for(const dependency of listTitles(p.dependents))assert.ok(installed.has(dependency)||['$:/themes/tiddlywiki/vanilla','$:/themes/tiddlywiki/snowwhite'].includes(dependency));
  assert.doesNotThrow(()=>checkShadowConflicts(tiddlers,tiddlers.find(t=>t.title==='$:/theme').text));
  const plugin=tiddlers.find(t=>t.title==='$:/plugins/huwiki/story-studio'),shadows=JSON.parse(plugin.text).tiddlers;
+ const parts=['story-studio','story-library','story-english'].map(id=>JSON.parse(tiddlers.find(t=>t.title==='$:/plugins/huwiki/'+id).text).tiddlers);
+ const library=Object.assign({},...parts);
+ assert.equal(Object.keys(library).length,parts.reduce((sum,part)=>sum+Object.keys(part).length,0),'story packages never overlap');
  assert.match(shadows['Twister · Bibliotek'].text,/library="yes"/);
- for(const [title,shadow] of Object.entries(shadows))if(title.includes('/library/examples/'))assert.doesNotMatch(shadow.text,/data:image\//,title+' links to published artwork');
- const catalog=JSON.parse(shadows[plugin.title+'/library/catalog'].text);
+ for(const [title,shadow] of Object.entries(library))if(title.includes('/library/examples/'))assert.doesNotMatch(shadow.text,/data:image\//,title+' links to published artwork');
+ const catalogs=Object.keys(library).filter(title=>title.startsWith(plugin.title+'/library/catalog')).map(title=>JSON.parse(library[title].text));
+ assert.equal(catalogs.length,3);
+ const catalog={count:catalogs.reduce((sum,part)=>sum+part.count,0),entries:catalogs.flatMap(part=>part.entries)};
+ assert.equal(new Set(catalog.entries.map(entry=>entry.id)).size,catalog.entries.length);
  assert.equal(catalog.entries.filter(row=>row.source==='ifdb').length,catalog.count);
  assert.equal(catalog.entries.filter(row=>row.source==='example'&&row.example).length,examples.filter(row=>row.example).length);
  const tw=createRequire(import.meta.url)('tiddlywiki').TiddlyWiki();tw.boot.argv=['--output','.'];

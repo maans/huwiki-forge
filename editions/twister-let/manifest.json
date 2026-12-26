@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "twister-let",
   "name": "Twister Let",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "coreVersion": "5.4.1",
   "defaultLanguage": "da-DK",
   "tiddlers": [
@@ -15,6 +15,6 @@
     "../../languages/da-DK/plugin.json",
     "../../plugins/flibbles-vis-network/dist/plugin.json",
     "../../plugins/site-publisher/dist/plugin.json",
-    "../../plugins/story-studio/dist/plugin-let.json"
+    "../../plugins/story-studio/dist/plugin.json"
   ]
 }

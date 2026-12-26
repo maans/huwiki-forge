@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {assembleHtml, loadEdition} from '../assembler/assemble.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const base='$:/plugins/huwiki/story-studio/';
-const info={title:'$:/plugins/huwiki/story-studio',name:'Twister · Story Studio',description:'Write, map, play and publish branching stories; discover stories in an offline library and import or export Twine and Twee.',version:'0.5.9',author:'TiddlyWiki Forge',license:'Mixed: see LICENSE and adapter provenance','plugin-type':'plugin',type:'application/json','core-version':'>=5.4.1',dependents:'$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher'};
+const info={title:'$:/plugins/huwiki/story-studio',name:'Twister · Story Studio',description:'Write, map, play and publish branching stories; read classroom dilemmas and import or export Twine and Twee.',version:'0.6.0',author:'TiddlyWiki Forge',license:'Mixed: see LICENSE and adapter provenance','plugin-type':'plugin',type:'application/json','core-version':'>=5.4.1',dependents:'$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher'};
 const storyModel={};
 vm.runInNewContext(await readFile(path.join(root,'plugins/story-studio/src/model.js'),'utf8'),{exports:storyModel});
 const tiddlers={};
@@ -80,20 +80,29 @@ for(const [title,english] of Object.entries(shellNames))Object.assign(tiddlers[t
  'forge-display-name':english,'huwiki-title-da':title,'huwiki-title-en':english
 });
 tiddlers[base+'LICENSE']={title:base+'LICENSE',type:'text/plain',text:await readFile(path.join(root,'plugins/story-studio/LICENSE'),'utf8')};
-// The light edition uses the same writing tools with only the Danish classroom
-// stories: no catalogue, Twine imports or English copies.
-const lightTiddlers={};
-for(const [title,tiddler] of Object.entries(tiddlers)) {
- if(!title.startsWith(base+'library/') || /\/library\/examples\/(?:dilemma|filosofi)-(?!.*-en$)/.test(title)) lightTiddlers[title]=tiddler;
+// Story Studio carries the writing tools and the Danish classroom stories. The
+// Twine catalogue and the English stories are separate packages, so an update
+// of Story Studio never makes a small wiki large.
+const catalog=JSON.parse(catalogText),library=base+'library/';
+const packages={
+ 'story-studio':{info,tiddlers:{}},
+ 'story-library':{info:{title:'$:/plugins/huwiki/story-library',name:'Twister · Historiekatalog',description:'Search more than 3,400 Twine stories on IFDB and import licensed examples. Adds to the Twister story library.'},tiddlers:{}},
+ 'story-english':{info:{title:'$:/plugins/huwiki/story-english',name:'Twister · Engelske klassehistorier',description:'The fourteen classroom stories in English. Adds to the Twister story library.'},tiddlers:{}}
+};
+const owner=title=>!title.startsWith(library)||/\/examples\/(?:dilemma|filosofi)-(?!.*-en$)/.test(title)?'story-studio':title.endsWith('-en')?'story-english':'story-library';
+for(const [title,tiddler] of Object.entries(tiddlers))if(title!==library+'catalog')packages[owner(title)].tiddlers[title]=tiddler;
+const entryOwner=entry=>/^(?:dilemma|filosofi)-/.test(entry.example||'')?owner(library+'examples/'+entry.example):'story-library';
+for(const [id,pack] of Object.entries(packages)) {
+ const title=library+'catalog'+(id==='story-studio'?'':'/'+id),entries=catalog.entries.filter(entry=>entryOwner(entry)===id);
+ pack.tiddlers[title]={title,type:'application/json',text:JSON.stringify({...catalog,count:entries.filter(entry=>entry.source==='ifdb').length,entries})};
+ if(id!=='story-studio')pack.info={...pack.info,version:'0.1.0',author:'TiddlyWiki Forge',license:'See the license of each story','plugin-type':'plugin',type:'application/json','core-version':'>=5.4.1',dependents:info.title};
 }
-const catalog=JSON.parse(catalogText);
-lightTiddlers[base+'library/catalog']={...tiddlers[base+'library/catalog'],text:JSON.stringify({...catalog,count:0,entries:catalog.entries.filter(entry=>lightTiddlers[base+'library/examples/'+entry.example])})};
-lightTiddlers[base+'library/scope']={title:base+'library/scope',type:'text/plain',text:'classroom'};
-await mkdir(path.join(root,'plugins/story-studio/dist'),{recursive:true});
-for(const [file,contents] of [['plugin.json',tiddlers],['plugin-let.json',lightTiddlers]]) {
- const plugin=JSON.stringify({...info,text:JSON.stringify({tiddlers:contents})},null,2)+'\n';
- const dest=path.join(root,'plugins/story-studio/dist',file);
- if(process.argv.includes('--check')){if(await readFile(dest,'utf8')!==plugin)throw Error('Stale Story Studio plugin: '+file);}else await writeFile(dest,plugin);
+packages['story-studio'].tiddlers[library+'scope']={title:library+'scope',type:'text/plain',text:'classroom'};
+for(const [id,pack] of Object.entries(packages)) {
+ const plugin=JSON.stringify({...pack.info,text:JSON.stringify({tiddlers:pack.tiddlers})},null,2)+'\n';
+ const dest=path.join(root,'plugins',id,'dist/plugin.json');
+ await mkdir(path.dirname(dest),{recursive:true});
+ if(process.argv.includes('--check')){if(await readFile(dest,'utf8')!==plugin)throw Error('Stale package: '+id);}else await writeFile(dest,plugin);
 }
 if(process.argv.includes('--html')){
  const {tiddlers:rows}=await loadEdition('https://forge.local/editions/twister/manifest.json',async url=>{try{const data=await readFile(path.join(root,new URL(url).pathname),'utf8');return{ok:true,json:async()=>JSON.parse(data)};}catch(_){return{ok:false,status:404};}});

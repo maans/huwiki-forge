@@ -19,6 +19,8 @@
     "../../plugins/slideshow/dist/plugin.json",
     "../../plugins/site-publisher/dist/plugin.json",
     "../../plugins/story-formats/dist/plugin.json",
-    "../../plugins/story-studio/dist/plugin.json"
+    "../../plugins/story-studio/dist/plugin.json",
+    "../../plugins/story-library/dist/plugin.json",
+    "../../plugins/story-english/dist/plugin.json"
   ]
 }
