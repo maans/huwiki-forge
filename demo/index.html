@@ -8,21 +8,36 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:#f3f2ed;color:#163d46;font:14px/1.45 system-ui,sans-serif}
-header{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;min-height:64px;padding:10px 18px;border-bottom:1px solid #cfdbd2;background:#fffefa}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding:11px 18px;border-bottom:1px solid #cfdbd2;background:#fffefa}
 #home{font-weight:700;text-decoration:none;color:#163d46;white-space:nowrap}
-#name{font-weight:650}
-#status{font-size:12px;color:#526765}
-nav{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-nav a,nav button{border:1px solid #163d46;border-radius:7px;background:#163d46;color:white;padding:7px 12px;text-decoration:none;font:650 12px/1.45 system-ui,sans-serif;white-space:nowrap}
-nav a{background:none;color:#163d46}
-nav button{cursor:pointer}
-nav button:disabled{opacity:.45;cursor:default}
-nav span{font-size:11px;color:#526765;max-width:260px}
+#name{font-weight:500;color:#526765;padding-left:14px;border-left:1px solid #cfdbd2}
+#name:empty{display:none}
+#status{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#526765;white-space:nowrap}
+#status::before{content:"";width:7px;height:7px;border-radius:50%;background:#c99a3f}
+#status.ready::before{background:#1d7a46}
+#status.error::before{background:#a33232}
+#note{margin-left:auto;font-size:12px;color:#526765}
+nav{display:flex;align-items:center;gap:8px}
+#note.notice+nav{margin-left:auto}
+nav a,nav button{border:1px solid #163d46;border-radius:8px;padding:7px 14px;text-decoration:none;font:600 13px/1.45 system-ui,sans-serif;white-space:nowrap;transition:background .15s,color .15s}
+nav a{color:#163d46}
+nav a:hover{background:#e8efe9}
+nav button{background:#163d46;color:#fff;cursor:pointer}
+nav button:hover:enabled{background:#24596a}
+nav button:disabled{opacity:.4;cursor:default}
+nav a:focus-visible,nav button:focus-visible{outline:3px solid #c99a3f;outline-offset:2px}
+#note.notice{order:1;flex:0 0 calc(100% + 36px);display:flex;align-items:center;justify-content:center;gap:10px;margin:0 -18px -11px;padding:9px 18px;background:#e8efe9;color:#163d46;font-size:13px;text-align:center}
+#note.opened::before{content:"";flex:none;width:14px;height:14px;border:2px solid #b9cbbf;border-top-color:#163d46;border-radius:50%;animation:turn .9s linear infinite}
+#note.sent::before{content:"✓";font-weight:700;color:#1d7a46}
+#note.lost,#note.blocked,#note.failed{background:#fbf0dc;color:#6b4710}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#note.opened::before{animation:none}}
 #viewer{flex:1;min-height:300px;position:relative}
 #wiki{display:none;position:absolute;inset:0;width:100%;height:100%;border:0;background:white}
 #wiki.forge-animation-expanded{position:fixed;z-index:10000;background:#080a10}
 #error{display:none;max-width:700px;padding:24px;margin:30px auto;color:#8a3434;background:#fffefa;border-radius:10px}
-@media(max-width:680px){header{padding:8px 12px}#home{font-size:12px}#name{font-size:12px}nav{margin-left:0;width:100%;justify-content:space-between}nav span{max-width:none;flex-basis:100%}nav{justify-content:flex-start}}
+@media(max-width:900px){#note:not(.notice){display:none}nav{margin-left:auto}}
+@media(max-width:560px){#name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#status{display:none}#status.error{display:inline-flex}nav{width:100%}nav a,nav button{flex:1;text-align:center;padding:9px 10px}}
 </style>
 </head>
 <body>
@@ -30,8 +45,8 @@ nav span{font-size:11px;color:#526765;max-width:260px}
  <a id="home" href="../">F · TiddlyWiki Forge</a>
  <strong id="name"></strong>
  <span id="status" role="status" aria-live="polite">Loading demo…</span>
+ <span id="note" role="status" aria-live="polite">Your changes are included when you save.</span>
  <nav>
-  <span id="note">Try this wiki here. Save it to Drive with your changes, or download it with TiddlyWiki’s Save button.</span>
   <button id="drive" type="button" disabled>Save to Drive</button>
   <a id="customize" href="../assembler/">Customize &amp; download</a>
  </nav>
@@ -40,7 +55,7 @@ nav span{font-size:11px;color:#526765;max-width:260px}
  <iframe id="wiki" title="TiddlyWiki Edition demo" allow="autoplay; microphone; fullscreen; web-share; clipboard-read; clipboard-write" allowfullscreen></iframe>
  <p id="error" role="alert"></p>
 </main>
-<script type="module" src="./demo.mjs?v=score-print-20261123-repertoire-016-twister-ipad-20261213-abcms-backing-music-0320-jingle-en-drive"></script>
+<script type="module" src="./demo.mjs?v=score-print-20261123-repertoire-016-twister-ipad-20261213-abcms-backing-music-0320-jingle-en-drive2"></script>
 </body>
 </html>
 

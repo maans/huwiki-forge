@@ -63,7 +63,7 @@ test('demo banner localizes building, ready and error states together with the e
  banner.setState('error');
  wiki.addTiddler({title:'$:/language',text:'$:/languages/en-GB'});await nextChange();
  assert.equal(ui.elements.status.textContent,'Could not open demo');
- assert.equal(ui.elements.note.textContent,'Try this wiki here. Save it to Drive with your changes, or download it with TiddlyWiki’s Save button.');
+ assert.equal(ui.elements.note.textContent,'Your changes are included when you save.');
  assert.equal(ui.elements.drive.textContent,'Save to Drive');assert.equal(ui.elements.drive.disabled,true);
  assert.equal(ui.elements.customize.textContent,'Customize & download');
  assert.equal(ui.elements.name.textContent,'Twister · Story studio');

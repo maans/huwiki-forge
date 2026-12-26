@@ -9,7 +9,7 @@ export function initialDemoLanguage(href,navigator={}){
 
 // Danish, English, French
 const DRIVE_NOTES={
- idle:['Prøv wikien her. Gem den på Drev med dine ændringer, eller hent den med TiddlyWikis Gem-knap.','Try this wiki here. Save it to Drive with your changes, or download it with TiddlyWiki’s Save button.','Essayez le wiki ici. Enregistrez-le sur Drive avec vos modifications, ou téléchargez-le avec le bouton Enregistrer de TiddlyWiki.'],
+ idle:['Dine ændringer kommer med, når du gemmer.','Your changes are included when you save.','Vos modifications sont incluses à l’enregistrement.'],
  opened:['Vælg en mappe i TiddlyDock-fanen. Lad demoen være åben imens.','Choose a folder in the TiddlyDock tab. Keep this demo open meanwhile.','Choisissez un dossier dans l’onglet TiddlyDock. Gardez cette démo ouverte.'],
  sent:['Wikien er sendt til TiddlyDock. Vælg en mappe dér. Nye ændringer her kommer ikke med.','The wiki was sent to TiddlyDock. Choose a folder there. Later changes here are not included.','Le wiki a été envoyé à TiddlyDock. Choisissez-y un dossier. Les modifications ultérieures ne seront pas incluses.'],
  lost:['TiddlyDock mistede forbindelsen, før wikien var sendt. Klik Gem på Drev igen.','TiddlyDock lost the connection before the wiki was sent. Choose Save to Drive again.','TiddlyDock a perdu la connexion avant l’envoi du wiki. Cliquez de nouveau sur Enregistrer sur Drive.'],
@@ -28,6 +28,8 @@ export function createDemoBanner({document,location,history,language}){
    ready:da?'Demo klar':fr?'Démo prête':'Demo ready',
    error:da?'Kunne ikke åbne demo':fr?'Impossible d’ouvrir la démo':'Could not open demo'
   }[state];
+  $('status').className=state;
+  $('note').className=drive?'notice '+drive:'';
   $('note').textContent=(DRIVE_NOTES[drive]||DRIVE_NOTES.idle)[da?0:fr?2:1];
   $('drive').textContent=da?'Gem på Drev':fr?'Enregistrer sur Drive':'Save to Drive';
   $('drive').disabled=state!=='ready';
