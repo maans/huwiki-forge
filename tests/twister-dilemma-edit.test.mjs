@@ -72,8 +72,8 @@ function assertProject(actual,expected){
  assert.deepEqual(artwork(actual),artwork(expected),'All embedded artwork survives unchanged');
 }
 
-test('each classroom edit edition assembles the full Twister workspace with only its intended story in either UI language',async()=>{
- const main=await composeWiki({choices,editionId:'twister',language:'da-DK'},localFetch);
+test('each classroom edit edition assembles the light Twister workspace with only its intended story in either UI language',async()=>{
+ const light=await composeWiki({choices,editionId:'twister-let',language:'da-DK'},localFetch);
  const plugins=rows=>rows.filter(row=>row['plugin-type']).map(row=>row.title).sort();
  for(const sample of samples){
   const catalog=choices.editions.find(entry=>entry.id===sample.edition);
@@ -95,7 +95,7 @@ test('each classroom edit edition assembles the full Twister workspace with only
    assert.ok(/^data:image\/(?:png|jpeg|webp);base64,/.test(project.passages.find(scene=>scene.id===project.start).image));
    assertProject(project,original);
    assert.deepEqual(plain(model.validate(project).filter(issue=>issue.level==='error')),[]);
-   assert.deepEqual(plugins(tiddlers),plugins(main.tiddlers),'The editing edition retains the complete Twister toolset');
+   assert.deepEqual(plugins(tiddlers),plugins(light.tiddlers),'The editing edition has the same small toolset as Twister Let');
    assert.equal(wiki.getTiddlerText('$:/language'),'$:/languages/'+language);
    assert.equal(wiki.getTiddlerText('$:/theme'),'$:/themes/huwiki/modern');
    const node=defaultEditor(wiki);

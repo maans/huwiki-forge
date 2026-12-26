@@ -20,7 +20,8 @@ export async function collectForgePlugins(root=process.cwd()){
  if(!paths.length)throw Error("No plugin/theme packages found");
  const titles=new Set(),entries=[];
  for(const filename of paths){
-  const source=JSON.parse(await readFile(path.join(root,filename),"utf8"));
+  const raw=await readFile(path.join(root,filename));
+  const source=JSON.parse(raw.toString("utf8"));
   const expected=filename.startsWith("themes/")?"theme":"plugin";
   if(source["plugin-type"]!==expected||typeof source.text!=="string"||
      typeof source.title!=="string"||!source.title.startsWith(expected==="theme"?"$:/themes/":"$:/plugins/"))
@@ -34,7 +35,8 @@ export async function collectForgePlugins(root=process.cwd()){
   }
   if(!fields.name)fields.name=source.title.split("/").at(-1);
   if(!fields.version)throw Error("Version missing for "+source.title);
-  entries.push({fields,path:"../../"+filename});
+  // The size helps people choose on the Assembler page. It is not a plugin field.
+  entries.push({fields,path:"../../"+filename,bytes:raw.length});
  }
  entries.sort((a,b)=>a.fields["plugin-type"].localeCompare(b.fields["plugin-type"])||
   (a.fields.name||"").localeCompare(b.fields.name||"","en"));

@@ -28,6 +28,7 @@ export async function loadChoices(base,fetcher=fetch){
  }));
  const packages=registry.items.map(e=>({...e.fields,
   display:locales.packages[e.fields.title]||null,
+  bytes:Number(e.bytes)||0,
   url:sameOriginUrl(e.path,registryUrl,[path('plugins/'),path('themes/')])
  }));
  const seen=new Set();for(const p of packages){if(seen.has(p.title))throw Error('Duplicate registry title: '+p.title);seen.add(p.title);}

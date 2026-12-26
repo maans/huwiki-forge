@@ -950,8 +950,10 @@ StoryStudio.prototype.renderPublish = function(parent) {
     self.el("p", "", description, c);
     self.button(c, button, function() { self.exportStory(kind); }, "fs-secondary");
   }
-  // Without the optional Twine runtimes this export has no player to include.
-  if(this.wiki.getTiddler("$:/plugins/huwiki/story-formats/index")) card("Twine · HTML", this.tr("En udgave med Twine-historiedata og en understøttet afspiller. Kan åbnes som historie og importeres i Twine.", "An edition with Twine story data and a supported player. It can be played as a story and imported into Twine."), this.tr("Eksportér Twine HTML", "Export Twine HTML"), "twine");
+  // The export needs a player: from the optional Twine runtimes, or the one an
+  // imported Twine story brings with it.
+  var ownPlayer = this.project.mode === "twine" && this.project.metadata && this.project.metadata.htmlTemplate;
+  if(ownPlayer || this.wiki.getTiddler("$:/plugins/huwiki/story-formats/index")) card("Twine · HTML", this.tr("En udgave med Twine-historiedata og en understøttet afspiller. Kan åbnes som historie og importeres i Twine.", "An edition with Twine story data and a supported player. It can be played as a story and imported into Twine."), this.tr("Eksportér Twine HTML", "Export Twine HTML"), "twine");
   card("Twee 3", this.tr("Redigerbar tekst med scener, forbindelser og historiemetadata til Twine og andre Twee-værktøjer.", "Editable text with passages, links, and story metadata for Twine and other Twee tools."), this.tr("Eksportér Twee", "Export Twee"), "twee");
   card(this.tr("Historieprojekt · JSON", "Story project · JSON"), this.tr("Historiedata, noter og læserklare kopier af medierne. Importér filen igen i Twister for at skrive videre. Gem wiki bevarer også de originale, redigerbare medieprojekter.", "Story data, notes, and reader-ready copies of the media. Import it into Twister to continue writing. Save wiki also preserves the original, editable media projects."), this.tr("Hent historieprojekt", "Download story project"), "json");
   var note = this.el("div", "fs-publication-note", null, parent);
