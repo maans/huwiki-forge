@@ -13,16 +13,12 @@ const readerCss=await readFile(new URL('../plugins/story-studio/src/reader.css',
 const fullCatalog=JSON.parse(await readFile(new URL('../plugins/story-studio/data/library-catalog.json',import.meta.url),'utf8'));
 const exampleFiles=[
  ['quack','../editions/twister-quack/tiddlers/story.json'],
- ['couloirs','../editions/twister-couloirs/tiddlers/story.json'],
- ...['returneringen','vennen','ulykken','robin-hood','pillen','redningsbaaden','laegen','dommeren','vagten','doedshjaelp'].flatMap(id=>[
-  ['dilemma-'+id,'../stories/dilemmas/'+id+'/story.json'],
-  ['dilemma-'+id+'-en','../stories/dilemmas/en/'+id+'/story.json']
- ])
+ ['couloirs','../editions/twister-couloirs/tiddlers/story.json']
 ];
 const examples=Object.fromEntries(await Promise.all(exampleFiles.map(async([id,path])=>[id,await readFile(new URL(path,import.meta.url),'utf8')])));
 const builtPlugin=JSON.parse(await readFile(new URL('../plugins/story-studio/dist/plugin.json',import.meta.url),'utf8'));
 const bundledTiddlers=JSON.parse(builtPlugin.text).tiddlers;
-for(const entry of fullCatalog.entries.filter(entry=>entry.example?.startsWith('filosofi-'))) {
+for(const entry of fullCatalog.entries.filter(entry=>/^(?:filosofi|dilemma)-/.test(entry.example||''))) {
  examples[entry.example]=bundledTiddlers[base+'library/examples/'+entry.example].text;
 }
 const bundledFiles=Object.fromEntries(await Promise.all(['tbc.html','chapbook-variables.twee','mad-wizard.html'].map(async filename=>[filename,await readFile(new URL('../fixtures/twine-library/'+filename,import.meta.url),'utf8')])));
