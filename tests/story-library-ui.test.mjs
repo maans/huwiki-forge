@@ -16,8 +16,7 @@ const exampleFiles=[
  ['couloirs','../editions/twister-couloirs/tiddlers/story.json']
 ];
 const examples=Object.fromEntries(await Promise.all(exampleFiles.map(async([id,path])=>[id,await readFile(new URL(path,import.meta.url),'utf8')])));
-const builtPlugin=JSON.parse(await readFile(new URL('../plugins/story-studio/dist/plugin.json',import.meta.url),'utf8'));
-const bundledTiddlers=JSON.parse(builtPlugin.text).tiddlers;
+const bundledTiddlers=Object.assign({},...await Promise.all(['story-studio','story-english'].map(async id=>JSON.parse(JSON.parse(await readFile(new URL('../plugins/'+id+'/dist/plugin.json',import.meta.url),'utf8')).text).tiddlers)));
 for(const entry of fullCatalog.entries.filter(entry=>/^(?:filosofi|dilemma)-/.test(entry.example||''))) {
  examples[entry.example]=bundledTiddlers[base+'library/examples/'+entry.example].text;
 }

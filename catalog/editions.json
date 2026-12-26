@@ -174,7 +174,7 @@
     {
       "id": "twister-let",
       "name": "Twister Let",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "status": "test",
       "manifest": "../editions/twister-let/manifest.json",
       "description": "A small, faster Danish Twister with the classroom dilemmas and the complete writing studio.",
@@ -883,6 +883,30 @@
       "version": "0.1.0",
       "description": "Bundled SugarCube 2.37.3, Harlowe 3.3.9 and Chapbook 2.3.1 runtimes for Twine-compatible story publication.",
       "file": "../plugins/story-formats/dist/plugin.json",
+      "status": "test"
+    },
+    {
+      "id": "story-library",
+      "name": "Twister · Historiekatalog",
+      "version": "0.1.0",
+      "description": "Search more than 3,400 Twine stories and import licensed examples in Twister.",
+      "file": "../plugins/story-library/dist/plugin.json",
+      "status": "test"
+    },
+    {
+      "id": "story-english",
+      "name": "Twister · Engelske klassehistorier",
+      "version": "0.1.0",
+      "description": "The fourteen classroom stories in English for Twister.",
+      "file": "../plugins/story-english/dist/plugin.json",
+      "status": "test"
+    },
+    {
+      "id": "packages",
+      "name": "Forge · Pakker",
+      "version": "0.1.0",
+      "description": "Try, add and remove Forge packages from an ordinary page in the wiki.",
+      "file": "../plugins/packages/dist/plugin.json",
       "status": "test"
     }
   ]

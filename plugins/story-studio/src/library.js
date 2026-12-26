@@ -8,6 +8,9 @@ module-type: library
 var model = require("$:/plugins/huwiki/story-studio/model.js");
 var BASE = "$:/plugins/huwiki/story-studio/";
 var CATALOG_TITLE = BASE + "library/catalog";
+// Optional packages add their stories in separate tiddlers. Installing or trying
+// one never replaces the classroom stories that belong to Story Studio.
+var PACKAGE_CATALOGS = [CATALOG_TITLE + "/story-library", CATALOG_TITLE + "/story-english"];
 var CATALOG_SCHEMA = "forge-story-library-1";
 var SAVED_PREFIX = "$:/data/huwiki/story-studio/library/";
 var BOOKMARK_SCHEMA = "forge-story-library-bookmark-1";
@@ -57,10 +60,13 @@ function canImport(wiki, entry) {
     wiki.getTiddlerText(BASE + "library/examples/" + entry.example, ""));
 }
 function readCatalog(wiki) {
-  var raw = wiki.getTiddlerText(CATALOG_TITLE, "");
-  if(!raw) return {schema:CATALOG_SCHEMA, updated:"", count:0, source:{name:"IFDB", url:"https://ifdb.org/", query:"system:Twine"}, entries:[]};
-  var value = JSON.parse(raw);
-  if(!value || value.schema !== CATALOG_SCHEMA || !Array.isArray(value.entries)) throw new Error("Unsupported story-library catalog.");
+  var parts = [CATALOG_TITLE].concat(PACKAGE_CATALOGS).map(function(title) { return wiki.getTiddlerText(title, ""); }).filter(Boolean).map(function(raw) {
+    var part = JSON.parse(raw);
+    if(!part || part.schema !== CATALOG_SCHEMA || !Array.isArray(part.entries)) throw new Error("Unsupported story-library catalog.");
+    return part;
+  });
+  if(!parts.length) return {schema:CATALOG_SCHEMA, updated:"", count:0, source:{name:"IFDB", url:"https://ifdb.org/", query:"system:Twine"}, entries:[]};
+  var value = Object.assign({}, parts[0], {entries:[].concat.apply([], parts.map(function(part) { return part.entries; }))});
   var ids = Object.create(null);
   var entries = value.entries.map(function(entry) {
     var normalized = normalizeEntry(entry);
@@ -197,6 +203,7 @@ function exampleProject(wiki, id) {
 
 exports.BASE = BASE;
 exports.CATALOG_TITLE = CATALOG_TITLE;
+exports.PACKAGE_CATALOGS = PACKAGE_CATALOGS;
 exports.CATALOG_SCHEMA = CATALOG_SCHEMA;
 exports.SAVED_PREFIX = SAVED_PREFIX;
 exports.BOOKMARK_SCHEMA = BOOKMARK_SCHEMA;

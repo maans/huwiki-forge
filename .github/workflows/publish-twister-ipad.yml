@@ -59,7 +59,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- plugins/story-studio/dist/plugin.json plugins/story-studio/dist/plugin-let.json stories/dilemmas stories/filosofi library/plugins/registry.json index.html editions/forge/tiddlers/edition-index.json editions/forge/tiddlers/featured-plugins.json
+          git add -- plugins/story-studio/dist/plugin.json plugins/story-library/dist/plugin.json plugins/story-english/dist/plugin.json stories/dilemmas stories/filosofi library/plugins/registry.json index.html editions/forge/tiddlers/edition-index.json editions/forge/tiddlers/featured-plugins.json
           if ! git diff --cached --quiet; then
             git commit -m 'build(twister): publish updated readers and library'
             git pull --rebase origin main

@@ -373,7 +373,7 @@ StoryStudio.prototype.renderHome = function(parent) {
   var classroom = this.el("button", "fs-classroom-entry", null, home);
   classroom.type = "button";
   this.el("span", "fs-classroom-entry-title", this.tr("Dilemmaer til klassen", "Classroom dilemmas"), classroom);
-  this.el("span", "fs-classroom-entry-description", libraryUi.classroomOnly(this.wiki) ? this.tr("Fjorten historier. Vælg sammen, og tal om det, valgene betyder.", "Fourteen stories in Danish. Choose together and discuss what your decisions mean.") : this.tr("Fjorten historier på dansk og engelsk. Vælg sammen, og tal om det, valgene betyder.", "Fourteen stories in Danish and English. Choose together and discuss what your decisions mean."), classroom);
+  this.el("span", "fs-classroom-entry-description", !libraryUi.hasEnglish(this.wiki) ? this.tr("Fjorten historier. Vælg sammen, og tal om det, valgene betyder.", "Fourteen stories in Danish. Choose together and discuss what your decisions mean.") : this.tr("Fjorten historier på dansk og engelsk. Vælg sammen, og tal om det, valgene betyder.", "Fourteen stories in Danish and English. Choose together and discuss what your decisions mean."), classroom);
   this.el("span", "fs-classroom-entry-arrow", "→", classroom).setAttribute("aria-hidden", "true");
   classroom.addEventListener("click", function() {
     if(!self.commitFocusedField()) return;
@@ -951,7 +951,7 @@ StoryStudio.prototype.renderPublish = function(parent) {
     self.button(c, button, function() { self.exportStory(kind); }, "fs-secondary");
   }
   // Without the optional Twine runtimes this export has no player to include.
-  if(this.wiki.getTiddler("$:/plugins/huwiki/story-formats")) card("Twine · HTML", this.tr("En udgave med Twine-historiedata og en understøttet afspiller. Kan åbnes som historie og importeres i Twine.", "An edition with Twine story data and a supported player. It can be played as a story and imported into Twine."), this.tr("Eksportér Twine HTML", "Export Twine HTML"), "twine");
+  if(this.wiki.getTiddler("$:/plugins/huwiki/story-formats/index")) card("Twine · HTML", this.tr("En udgave med Twine-historiedata og en understøttet afspiller. Kan åbnes som historie og importeres i Twine.", "An edition with Twine story data and a supported player. It can be played as a story and imported into Twine."), this.tr("Eksportér Twine HTML", "Export Twine HTML"), "twine");
   card("Twee 3", this.tr("Redigerbar tekst med scener, forbindelser og historiemetadata til Twine og andre Twee-værktøjer.", "Editable text with passages, links, and story metadata for Twine and other Twee tools."), this.tr("Eksportér Twee", "Export Twee"), "twee");
   card(this.tr("Historieprojekt · JSON", "Story project · JSON"), this.tr("Historiedata, noter og læserklare kopier af medierne. Importér filen igen i Twister for at skrive videre. Gem wiki bevarer også de originale, redigerbare medieprojekter.", "Story data, notes, and reader-ready copies of the media. Import it into Twister to continue writing. Save wiki also preserves the original, editable media projects."), this.tr("Hent historieprojekt", "Download story project"), "json");
   var note = this.el("div", "fs-publication-note", null, parent);
@@ -1187,6 +1187,12 @@ StoryStudio.prototype.refresh = function(changedTiddlers) {
   if(attributes.story || attributes.library || attributes.home) { this.refreshSelf(); return true; }
   if(!this.root || !$tw.browser) return false;
   if(changedTiddlers["$:/language"]) { if(this.commitFocusedField()) this.renderUi(); return true; }
+  // A story package was added, tried or removed while this page is open.
+  if((this.tab === "library" || this.tab === "home") && library.PACKAGE_CATALOGS.some(function(title) { return !!changedTiddlers[title]; })) {
+    this._libraryState = null;
+    if(this.commitFocusedField()) this.renderUi();
+    return true;
+  }
   if(this.tab === "library" && this._libraryCleanup && this._libraryCleanup.refresh && Object.keys(changedTiddlers).some(function(title) { return title.indexOf(library.SAVED_PREFIX) === 0; })) {
     this._libraryCleanup.refresh();
   }

@@ -1,0 +1,47 @@
+<!-- A page lists packages like this:
+
+<$forge.pakke titel="$:/plugins/huwiki/example" navn="Eksempel" fylder="0,5 MB">
+Hvad pakken gør.
+</$forge.pakke>
+
+Add demo="https://…" when the package contains programs and must be tried in a demo. -->
+
+\function forge.pakke.prøve() [[$:/temp/forge/packages/trial/]addsuffix<titel>]
+\function forge.pakke.status() [[$:/temp/forge/packages/status/]addsuffix<titel>]
+\function forge.pakke.sprog(da,en) [{$:/language}prefix[$:/languages/da]then<da>else<en>]
+
+\widget $forge.pakke(titel navn fylder demo)
+\whitespace trim
+<$let installeret={{{ [<titel>is[tiddler]] }}} prøves={{{ [<forge.pakke.prøve>is[tiddler]] }}} status={{{ [<forge.pakke.status>get[text]] }}}>
+<div class={{{ forge-pakke [<installeret>!is[blank]then[forge-pakke-installeret]] [<prøves>!is[blank]then[forge-pakke-prøves]] +[join[ ]] }}}>
+<div class="forge-pakke-tekst">
+<h3><$text text=<<navn>>/><span class="forge-pakke-fylder"><$text text=<<fylder>>/></span></h3>
+
+<$slot $name="ts-raw"/>
+
+<%if [<status>match[error]] %>
+<p class="forge-pakke-fejl" role="alert"><$text text={{{ [function[forge.pakke.sprog],[Det lykkedes ikke. Tjek din forbindelse, og prøv igen. ],[That did not work. Check your connection and try again. ]] }}}/><$text text={{{ [<forge.pakke.status>get[detail]addprefix[(]addsuffix[)]] }}}/></p>
+<%endif%>
+</div>
+<div class="forge-pakke-knapper">
+<%if [<status>match[working]] %>
+<span role="status"><$text text={{{ [function[forge.pakke.sprog],[Henter …],[Working …]] }}}/></span>
+<%elseif [<installeret>!is[blank]] %>
+<span class="forge-pakke-mærke">✓&nbsp;<$text text={{{ [function[forge.pakke.sprog],[Installeret],[Installed]] }}}/></span>
+<$button message="tm-forge-package-remove" param=<<titel>> class="forge-pakke-stille"><$text text={{{ [function[forge.pakke.sprog],[Fjern],[Remove]] }}}/></$button>
+<%elseif [<prøves>!is[blank]] %>
+<span class="forge-pakke-mærke"><$text text={{{ [function[forge.pakke.sprog],[Du prøver den nu],[You are trying it]] }}}/></span>
+<$button message="tm-forge-package-install" param=<<titel>> class="forge-pakke-vigtig"><$text text={{{ [function[forge.pakke.sprog],[Behold],[Keep]] }}}/></$button>
+<$button message="tm-forge-package-stop" param=<<titel>> class="forge-pakke-stille"><$text text={{{ [function[forge.pakke.sprog],[Stop],[Stop]] }}}/></$button>
+<%else%>
+<%if [<demo>!is[blank]] %>
+<a href=<<demo>> target="_blank" rel="noopener noreferrer" class="forge-pakke-link"><$text text={{{ [function[forge.pakke.sprog],[Prøv i demo],[Try in a demo]] }}}/></a>
+<%else%>
+<$button message="tm-forge-package-try" param=<<titel>>><$text text={{{ [function[forge.pakke.sprog],[Prøv],[Try]] }}}/></$button>
+<%endif%>
+<$button message="tm-forge-package-install" param=<<titel>> class="forge-pakke-vigtig"><$text text={{{ [function[forge.pakke.sprog],[Installér],[Install]] }}}/></$button>
+<%endif%>
+</div>
+</div>
+</$let>
+\end

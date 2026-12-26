@@ -260,6 +260,20 @@
     },
     {
       "fields": {
+        "title": "$:/plugins/huwiki/packages",
+        "type": "application/json",
+        "name": "Forge · Pakker",
+        "description": "Try, add and remove Forge packages from an ordinary page in the wiki.",
+        "author": "TiddlyWiki Forge",
+        "version": "0.1.0",
+        "plugin-type": "plugin",
+        "license": "MIT",
+        "core-version": ">=5.4.1"
+      },
+      "path": "../../plugins/packages/dist/plugin.json"
+    },
+    {
+      "fields": {
         "title": "$:/plugins/huwiki/forgeshare",
         "type": "application/json",
         "name": "ForgeShare",
@@ -587,12 +601,42 @@
     },
     {
       "fields": {
+        "title": "$:/plugins/huwiki/story-english",
+        "type": "application/json",
+        "name": "Twister · Engelske klassehistorier",
+        "description": "The fourteen classroom stories in English. Adds to the Twister story library.",
+        "author": "TiddlyWiki Forge",
+        "version": "0.1.0",
+        "plugin-type": "plugin",
+        "dependents": "$:/plugins/huwiki/story-studio",
+        "license": "See the license of each story",
+        "core-version": ">=5.4.1"
+      },
+      "path": "../../plugins/story-english/dist/plugin.json"
+    },
+    {
+      "fields": {
+        "title": "$:/plugins/huwiki/story-library",
+        "type": "application/json",
+        "name": "Twister · Historiekatalog",
+        "description": "Search more than 3,400 Twine stories on IFDB and import licensed examples. Adds to the Twister story library.",
+        "author": "TiddlyWiki Forge",
+        "version": "0.1.0",
+        "plugin-type": "plugin",
+        "dependents": "$:/plugins/huwiki/story-studio",
+        "license": "See the license of each story",
+        "core-version": ">=5.4.1"
+      },
+      "path": "../../plugins/story-library/dist/plugin.json"
+    },
+    {
+      "fields": {
         "title": "$:/plugins/huwiki/story-studio",
         "type": "application/json",
         "name": "Twister · Story Studio",
-        "description": "Write, map, play and publish branching stories; discover stories in an offline library and import or export Twine and Twee.",
+        "description": "Write, map, play and publish branching stories; read classroom dilemmas and import or export Twine and Twee.",
         "author": "TiddlyWiki Forge",
-        "version": "0.5.9",
+        "version": "0.6.0",
         "plugin-type": "plugin",
         "dependents": "$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher",
         "license": "Mixed: see LICENSE and adapter provenance",

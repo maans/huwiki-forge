@@ -1,0 +1,15 @@
+.forge-pakke { display:flex; gap:20px; align-items:center; justify-content:space-between; padding:16px 18px; margin:0 0 10px; border:1px solid #d9d2cb; border-radius:12px; background:#fff; color:#2f2a26; }
+.forge-pakke-installeret { border-color:#8fbcaf; background:#f3f9f6; }
+.forge-pakke-prøves { border-color:#d99345; background:#fdf7ef; }
+.forge-pakke h3 { margin:0; font-size:18px; }
+.forge-pakke p { margin:4px 0 0; line-height:1.45; }
+.forge-pakke-fylder { margin-left:10px; font-size:13px; font-weight:400; color:#665e57; white-space:nowrap; }
+.forge-pakke-fejl { color:#9b2c1c; }
+.forge-pakke-knapper { display:flex; gap:8px; align-items:center; flex:none; }
+.forge-pakke-knapper button, .forge-pakke-knapper a.forge-pakke-link { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border:1px solid #8f5429; border-radius:9px; background:#fff; color:#74421f; font-size:15px; text-decoration:none; cursor:pointer; }
+.forge-pakke-knapper button.forge-pakke-vigtig { background:#8f5429; color:#fff; font-weight:600; }
+.forge-pakke-knapper button.forge-pakke-stille { border-color:transparent; background:transparent; }
+.forge-pakke-knapper :focus-visible { outline:3px solid #d99345; outline-offset:2px; }
+.forge-pakke-mærke { font-weight:600; color:#205c48; white-space:nowrap; }
+.forge-pakke-prøves .forge-pakke-mærke { color:#74421f; }
+@media (max-width:720px) { .forge-pakke { flex-direction:column; align-items:flex-start; gap:12px; } .forge-pakke-knapper { flex-wrap:wrap; } }

@@ -917,6 +917,36 @@
         "name": "Twine story formats",
         "description": "SugarCube 2.37.3, Harlowe 3.3.9 and Chapbook 2.3.1 for playing and publishing imported stories."
       }
+    },
+    "$:/plugins/huwiki/story-library": {
+      "da": {
+        "name": "Twister · Historiekatalog",
+        "description": "Søg blandt mere end 3.400 Twine-historier, og importér eksempler."
+      },
+      "en": {
+        "name": "Twister · Story catalogue",
+        "description": "Search more than 3,400 Twine stories and import examples."
+      }
+    },
+    "$:/plugins/huwiki/story-english": {
+      "da": {
+        "name": "Twister · Engelske klassehistorier",
+        "description": "De fjorten klassehistorier på engelsk."
+      },
+      "en": {
+        "name": "Twister · English classroom stories",
+        "description": "The fourteen classroom stories in English."
+      }
+    },
+    "$:/plugins/huwiki/packages": {
+      "da": {
+        "name": "Forge · Pakker",
+        "description": "Prøv, tilføj og fjern pakker fra en almindelig side i wikien."
+      },
+      "en": {
+        "name": "Forge · Packages",
+        "description": "Try, add and remove packages from an ordinary page in the wiki."
+      }
     }
   }
 }

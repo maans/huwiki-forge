@@ -1,0 +1,16 @@
+[
+  {
+    "title": "Twister · Tilføj",
+    "type": "text/vnd.tiddlywiki",
+    "caption": "Tilføj",
+    "huwiki-title-da": "Twister · Tilføj",
+    "huwiki-title-en": "Twister · Add",
+    "text": "<%if [{$:/language}!prefix[$:/languages/da]] %>{{Twister · Add}}<%else%>\n\nTwister er let fra start. Her kan du tilføje mere, når du får brug for det.\n\n''Prøv'' viser pakken med det samme og gemmer den ikke. ''Installér'' lægger den i din wiki, som så bliver større. Slideshow og AniMus virker først, når wikien er gemt og åbnet igen.\n\n<$forge.pakke titel=\"$:/plugins/huwiki/story-library\" navn=\"Historiekatalog\" fylder=\"3,7 MB\">\nSøg blandt mere end 3.400 Twine-historier, og hent færdige eksempler, I må arbejde videre på.\n</$forge.pakke>\n\n<$forge.pakke titel=\"$:/plugins/huwiki/story-english\" navn=\"Engelske historier\" fylder=\"0,6 MB\">\nDe 14 klassehistorier på engelsk. Vælg Engelsk under Sprog i biblioteket.\n</$forge.pakke>\n\n<$forge.pakke titel=\"$:/plugins/huwiki/story-formats\" navn=\"Twine-formater\" fylder=\"1,5 MB\">\nSpil og udgiv historier, der er lavet i Twine.\n</$forge.pakke>\n\n<$forge.pakke titel=\"$:/plugins/huwiki/slideshow\" navn=\"Slideshow\" fylder=\"3,5 MB\" demo=\"https://forge.xn--mns-ula.dk/demo/?edition=slideshow&lang=da\">\nLav præsentationer, og brug dem inde i en historie.\n</$forge.pakke>\n\n<$forge.pakke titel=\"$:/plugins/huwiki/musical\" navn=\"AniMus\" fylder=\"4,6 MB\" demo=\"https://forge.xn--mns-ula.dk/demo/?edition=animus&lang=da\">\nLav små animationer med musik, og brug dem inde i en historie.\n</$forge.pakke>\n\nSe historierne i [[biblioteket|Twister · Bibliotek]].\n\n<%endif%>"
+  },
+  {
+    "title": "Twister · Add",
+    "type": "text/vnd.tiddlywiki",
+    "caption": "Add",
+    "text": "Twister starts small. Add more here when you need it.\n\n''Try'' shows the package right away and does not save it. ''Install'' puts it in your wiki, which then becomes larger. Slideshow and AniMus work once the wiki has been saved and opened again.\n\n<$forge.pakke titel=\"$:/plugins/huwiki/story-library\" navn=\"Story catalogue\" fylder=\"3.7 MB\">\nSearch more than 3,400 Twine stories and get examples you may build on.\n</$forge.pakke>\n\n<$forge.pakke titel=\"$:/plugins/huwiki/story-english\" navn=\"English stories\" fylder=\"0.6 MB\">\nThe 14 classroom stories in English.\n</$forge.pakke>\n\n<$forge.pakke titel=\"$:/plugins/huwiki/story-formats\" navn=\"Twine formats\" fylder=\"1.5 MB\">\nPlay and publish stories made in Twine.\n</$forge.pakke>\n\n<$forge.pakke titel=\"$:/plugins/huwiki/slideshow\" navn=\"Slideshow\" fylder=\"3.5 MB\" demo=\"https://forge.xn--mns-ula.dk/demo/?edition=slideshow&lang=en\">\nMake presentations and use them inside a story.\n</$forge.pakke>\n\n<$forge.pakke titel=\"$:/plugins/huwiki/musical\" navn=\"AniMus\" fylder=\"4.6 MB\" demo=\"https://forge.xn--mns-ula.dk/demo/?edition=animus&lang=en\">\nMake small animations with music and use them inside a story.\n</$forge.pakke>\n\nSee the stories in the [[library|Twister · Bibliotek]]."
+  }
+]
