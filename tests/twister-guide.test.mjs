@@ -9,7 +9,7 @@ const require=createRequire(import.meta.url);
 const {TiddlyWiki}=require('tiddlywiki/boot/boot.js');
 const file=JSON.parse(await readFile(new URL('../editions/twister/tiddlers/tutorial.json',import.meta.url),'utf8'));
 const guide='$:/twister/guide/';
-const pages={da:'Twister · Lær at lave en historie',en:'Twister · Learn to make a story'};
+const pages={da:'Twister · Lav en historie',en:'Twister · Make a story'};
 const expected={
  da:['Overtag historien','Hvad står der i beskeden?','Hvad kunne man ellers gøre?','Hvad sker der så?','Spil den!','Din historie kan spilles'],
  en:['Take over the story','What does the message say?','What else could you do?','What happens next?','Play it!','Your story can be played']
