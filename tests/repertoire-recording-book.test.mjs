@@ -133,32 +133,32 @@ test('a direct song can open its recording without an orchestra-specific copy',a
 test('saving rehearsal notes keeps the active recording mounted and scopes notes to the selected song',async()=>{
  const second={...recordingFields,title:'Another recording','repertoire-drive-id':'anotherDriveRecording123456789',text:''};
  const f=await fixture([recordingFields,second]);f.book.draw();const frame=f.host.querySelector('iframe'),original=JSON.stringify(f.wiki.getTiddler(recordingFields.title).fields);
- const notes=f.host.querySelector('textarea');assert.ok(notes,'practice notes are available beside the music');notes.value='Gennemgå slutningen ved næste prøve.';notes.dispatch('input');
+ const notes=f.host.querySelector('.huwrep-practice-notes textarea');assert.ok(notes,'practice notes are available beside the music');notes.value='Gennemgå slutningen ved næste prøve.';notes.dispatch('input');
  const save=f.host.querySelectorAll('button').find(button=>button.textContent==='Gem noter');assert.ok(save);save.click();
  assert.equal(f.wiki.getTiddler(f.items[0]).fields['repertoire-practice-notes'],notes.value);
  assert.equal(f.host.querySelector('iframe'),frame,'saving notes cannot interrupt the current recording');
  f.book.refresh({[f.items[0]]:{modified:true}});assert.equal(f.host.querySelector('iframe'),frame,'the TiddlyWiki change notification cannot interrupt playback either');
  assert.equal(JSON.stringify(f.wiki.getTiddler(recordingFields.title).fields),original,'notes are separate from the imported audio source');
- f.book.selectItem(f.items[1]);assert.equal(f.host.querySelector('textarea').value,'');
- f.book.selectItem(f.items[0]);assert.equal(f.host.querySelector('textarea').value,'Gennemgå slutningen ved næste prøve.');f.book.onDestroy();
+ f.book.selectItem(f.items[1]);assert.equal(f.host.querySelector('.huwrep-practice-notes textarea').value,'');
+ f.book.selectItem(f.items[0]);assert.equal(f.host.querySelector('.huwrep-practice-notes textarea').value,'Gennemgå slutningen ved næste prøve.');f.book.onDestroy();
 });
 
 test('unfinished notes survive listening, changing material and visiting another song until saved',async()=>{
  const first={...recordingFields,'abc-source':'X:1\nK:C\nC4|','repertoire-category':'leadsheet'};
  const second={...recordingFields,title:'Another recording','repertoire-drive-id':'anotherDriveRecording123456789',text:''};
  const f=await fixture([first,second]),original=JSON.stringify(f.wiki.getTiddler(first.title).fields);f.book.draw();
- let notes=f.host.querySelector('textarea');notes.value='Lyt til overgangen før sidste vers.';notes.dispatch('input');
+ let notes=f.host.querySelector('.huwrep-practice-notes textarea');notes.value='Lyt til overgangen før sidste vers.';notes.dispatch('input');
  selectMaterial(f.host,'Optagelse');
- assert.equal(f.host.querySelector('textarea').value,'Lyt til overgangen før sidste vers.','changing to the recording keeps the pending note');
+ assert.equal(f.host.querySelector('.huwrep-practice-notes textarea').value,'Lyt til overgangen før sidste vers.','changing to the recording keeps the pending note');
  assert.equal(f.host.querySelector('.huwrep-practice-notes-edit').open,true);assert.match(visibleText(f.host.querySelector('.huwrep-practice-notes')),/Ikke gemt/);
- f.book.selectItem(f.items[1]);notes=f.host.querySelector('textarea');assert.equal(notes.value,'');notes.value='Andet nummer: prøv en roligere slutning.';notes.dispatch('input');
- f.book.selectItem(f.items[0]);assert.equal(f.host.querySelector('textarea').value,'Lyt til overgangen før sidste vers.','each song retains its own draft');
- selectMaterial(f.host,'Noder');assert.equal(f.host.querySelector('textarea').value,'Lyt til overgangen før sidste vers.');
+ f.book.selectItem(f.items[1]);notes=f.host.querySelector('.huwrep-practice-notes textarea');assert.equal(notes.value,'');notes.value='Andet nummer: prøv en roligere slutning.';notes.dispatch('input');
+ f.book.selectItem(f.items[0]);assert.equal(f.host.querySelector('.huwrep-practice-notes textarea').value,'Lyt til overgangen før sidste vers.','each song retains its own draft');
+ selectMaterial(f.host,'Noder');assert.equal(f.host.querySelector('.huwrep-practice-notes textarea').value,'Lyt til overgangen før sidste vers.');
  f.host.querySelectorAll('button').find(button=>button.textContent==='Gem noter').click();
  assert.equal(f.wiki.getTiddler(f.items[0]).fields['repertoire-practice-notes'],'Lyt til overgangen før sidste vers.');
  f.patch(f.items[0],{'repertoire-practice-notes':'Ajourført aftale efter prøven.'});f.book.draw();
- assert.equal(f.host.querySelector('textarea').value,'Ajourført aftale efter prøven.','a saved draft no longer overrides subsequent saved notes');
- f.book.selectItem(f.items[1]);assert.equal(f.host.querySelector('textarea').value,'Andet nummer: prøv en roligere slutning.','saving one song does not clear another song’s unfinished notes');
+ assert.equal(f.host.querySelector('.huwrep-practice-notes textarea').value,'Ajourført aftale efter prøven.','a saved draft no longer overrides subsequent saved notes');
+ f.book.selectItem(f.items[1]);assert.equal(f.host.querySelector('.huwrep-practice-notes textarea').value,'Andet nummer: prøv en roligere slutning.','saving one song does not clear another song’s unfinished notes');
  assert.equal(JSON.stringify(f.wiki.getTiddler(first.title).fields),original);f.book.onDestroy();
 });
 
@@ -200,7 +200,7 @@ test('explicit workshop preferences and rehearsal notes remain persistent after 
  assert.equal(f.book._selectedNotation.role,'leadsheet','an explicit workshop edit replaces that item’s temporary preference');
  assert.equal(f.host.querySelector('.huwrep-book-source').value,'leadsheet');
  const saved=JSON.parse(f.wiki.getTiddler(f.set).fields['repertoire-overrides']);assert.equal(saved[f.items[0]].sourceRole,'leadsheet');
- writes.length=0;const notes=f.host.querySelector('textarea');notes.value='Aftal tempo ved næste prøve.';notes.dispatch('input');
+ writes.length=0;const notes=f.host.querySelector('.huwrep-practice-notes textarea');notes.value='Aftal tempo ved næste prøve.';notes.dispatch('input');
  assert.equal(writes.length,0,'typing notes is still a draft');
  f.host.querySelectorAll('button').find(button=>button.textContent==='Gem noter').click();
  assert.deepEqual(writes,[f.items[0]]);assert.equal(f.wiki.getTiddler(f.items[0]).fields['repertoire-practice-notes'],notes.value);
