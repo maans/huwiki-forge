@@ -47,9 +47,9 @@ function checkbox(parent,value,label,description,kind,bytes){
  const title=document.createElement('strong');title.textContent=label;
  const desc=document.createElement('p');desc.textContent=description||'';
  const small=document.createElement('small');small.textContent=words.test;
- row.append(input);
+ row.append(input,title);
  if(bytes){const size=document.createElement('span');size.className='size';size.textContent=megabytes(bytes);row.append(size);}
- row.append(title,desc,small);$(parent).append(row);input.addEventListener('change',onChoiceChange);
+ row.append(desc,small);$(parent).append(row);input.addEventListener('change',onChoiceChange);
 }
 function selection(){return [...checked('.optional-plugin'),...checked('.content-plugin'),...checked('.material').flatMap(id=>choices.content.find(c=>c.id===id).requires||[]),...($('theme').value?[$('theme').value]:[])];}
 function onChoiceChange(event){
