@@ -59,16 +59,19 @@ try{
   for(const language of ['','-en']){
     for(const slug of dilemmas){
       const key='$:/plugins/huwiki/story-studio/library/examples/dilemma-'+slug+language;
-      assert.equal(tiddlers[key].text,await readFile(path.join(root,'stories/dilemmas',language?'en/':'',slug,'story.json'),'utf8'),key);
+      const data='data:image/webp;base64,'+(await readFile(path.join(root,'stories/dilemmas/assets',slug+'.webp'))).toString('base64');
+      const story=await readFile(path.join(root,'stories/dilemmas',language?'en/':'',slug,'story.json'),'utf8');
+      assert.ok(story.includes(data),key);
+      assert.equal(tiddlers[key].text,story.replaceAll(data,'https://forge.xn--mns-ula.dk/stories/dilemmas/assets/'+slug+'.webp'),key);
     }
     for(const slug of philosophy){
       const key='$:/plugins/huwiki/story-studio/library/examples/filosofi-'+slug+language;
       const rows=JSON.parse(tiddlers[key].text);
       const images=rows.filter(t=>t['forge-scene-data']).map(t=>JSON.parse(t['forge-scene-data']).image).filter(Boolean);
       const names=slug==='hulen'?['hulen-start','hulen-hesten']:[slug];
-      const expected=await Promise.all(names.map(async name=>'data:image/webp;base64,'+(await readFile(path.join(root,'stories/filosofi/assets',name+'.webp'))).toString('base64')));
+      const expected=names.map(name=>'https://forge.xn--mns-ula.dk/stories/filosofi/assets/'+name+'.webp');
       assert.deepEqual(images.sort(),expected.sort(),key);
     }
   }
-  console.log('Passed '+checks+' rendered story/viewport checks and all 28 embedded library stories.');
+  console.log('Passed '+checks+' rendered story/viewport checks and all 28 library stories with linked artwork.');
 }finally{await browser.close();}

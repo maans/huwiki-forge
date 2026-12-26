@@ -46,8 +46,8 @@
       "home": {
         "headingDa": "Skriv en historie med valg",
         "headingEn": "Write a story with choices",
-        "descriptionDa": "Skriv scener, forbind dem med valg, og udgiv en spilbar historie. Brug også præsentationer og animationer fra din wiki.",
-        "descriptionEn": "Write scenes, connect them with choices and publish a playable story. Include presentations and animations from your wiki.",
+        "descriptionDa": "Skriv scener, forbind dem med valg, og udgiv en spilbar historie. Brug også præsentationer fra din wiki.",
+        "descriptionEn": "Write scenes, connect them with choices and publish a playable story. Include presentations from your wiki.",
         "order": "01.6"
       }
     },

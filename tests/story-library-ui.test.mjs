@@ -13,16 +13,12 @@ const readerCss=await readFile(new URL('../plugins/story-studio/src/reader.css',
 const fullCatalog=JSON.parse(await readFile(new URL('../plugins/story-studio/data/library-catalog.json',import.meta.url),'utf8'));
 const exampleFiles=[
  ['quack','../editions/twister-quack/tiddlers/story.json'],
- ['couloirs','../editions/twister-couloirs/tiddlers/story.json'],
- ...['returneringen','vennen','ulykken','robin-hood','pillen','redningsbaaden','laegen','dommeren','vagten','doedshjaelp'].flatMap(id=>[
-  ['dilemma-'+id,'../stories/dilemmas/'+id+'/story.json'],
-  ['dilemma-'+id+'-en','../stories/dilemmas/en/'+id+'/story.json']
- ])
+ ['couloirs','../editions/twister-couloirs/tiddlers/story.json']
 ];
 const examples=Object.fromEntries(await Promise.all(exampleFiles.map(async([id,path])=>[id,await readFile(new URL(path,import.meta.url),'utf8')])));
 const builtPlugin=JSON.parse(await readFile(new URL('../plugins/story-studio/dist/plugin.json',import.meta.url),'utf8'));
 const bundledTiddlers=JSON.parse(builtPlugin.text).tiddlers;
-for(const entry of fullCatalog.entries.filter(entry=>entry.example?.startsWith('filosofi-'))) {
+for(const entry of fullCatalog.entries.filter(entry=>/^(?:filosofi|dilemma)-/.test(entry.example||''))) {
  examples[entry.example]=bundledTiddlers[base+'library/examples/'+entry.example].text;
 }
 const bundledFiles=Object.fromEntries(await Promise.all(['tbc.html','chapbook-variables.twee','mad-wizard.html'].map(async filename=>[filename,await readFile(new URL('../fixtures/twine-library/'+filename,import.meta.url),'utf8')])));
@@ -109,7 +105,7 @@ test('home opens the fourteen illustrated classroom stories, preserves the draft
   ]);
   for(const card of f.document.querySelectorAll('.fs-library-card')){
    const image=card.querySelector('.fs-library-cover');assert.ok(image);
-   assert.match(image.getAttribute('src'),/^data:image\/(?:png|jpeg|webp);base64,/);
+   assert.match(image.getAttribute('src'),/^https:\/\/forge\.xn--mns-ula\.dk\/stories\/(?:dilemmas|filosofi)\/assets\/[a-z-]+\.webp$/);
   }
   let filters=f.document.querySelectorAll('.fs-library-search select');
   assert.equal(filters[1].value,'da');assert.equal(filters[2].value,'forge');
@@ -211,7 +207,7 @@ test('English classroom reading and copying retain English prose, artwork and pr
   assert.equal(payload.language,'en');assert.equal(payload.title,'My Friend Wants the Job');
   assert.match(payload.passages[0].text,/\*\*Talk together:\*\*/);
   assert.equal(payload.metadata.classroom,true);assert.equal(payload.metadata.theme,'teal');
-  assert.match(payload.passages[0].image,/^data:image\/webp;base64,/);
+  assert.equal(payload.passages[0].image,'https://forge.xn--mns-ula.dk/stories/dilemmas/assets/vennen.webp');
   assert.equal(f.model.listStories(f.wiki).length,1);assert.equal(JSON.stringify(f.stored(f.originalTitle)),before);
   f.button('Edit a copy',dialog).click();await settle();
   const copied=f.stored();

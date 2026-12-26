@@ -10,7 +10,15 @@ const server=createServer(async (req,res)=>{
     const pathname=new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html');
     const file=path.resolve(root,'.'+decodeURIComponent(pathname));
     if(!file.startsWith(root+path.sep)) throw Error('Outside the fixture root');
-    const content=await readFile(file);
+    let content=await readFile(file);
+    // AniMus is an optional addition to Twister. Add it, and the lighthouse
+    // story that ends with an animation, to keep testing the full integration.
+    if(pathname==='/editions/twister/manifest.json'){
+      const manifest=JSON.parse(content);
+      manifest.plugins.push('../../plugins/abc/dist/plugin.json','../../plugins/musical/dist/plugin.json');
+      manifest.tiddlers=manifest.tiddlers.map(item=>item==='tiddlers/seed.json'?'../../fixtures/twister-animation/seed.json':item);
+      content=JSON.stringify(manifest);
+    }
     const types={'.html':'text/html','.mjs':'text/javascript','.json':'application/json','.css':'text/css'};
     res.setHeader('Content-Type',types[path.extname(file)] || 'application/octet-stream');
     res.end(content);

@@ -6,6 +6,7 @@ module-type: library
 "use strict";
 
 var library = require("$:/plugins/huwiki/story-studio/library.js");
+var model = require("$:/plugins/huwiki/story-studio/model.js");
 var CLASSROOM_COLLECTION = "moralske-dilemmaer";
 var CLASSROOM_IDS = new Set(["example:dilemma-doedshjaelp", "example:dilemma-doedshjaelp-en", "example:dilemma-vagten", "example:dilemma-vagten-en", "example:dilemma-dommeren", "example:dilemma-dommeren-en", "example:dilemma-laegen", "example:dilemma-laegen-en", "example:dilemma-redningsbaaden", "example:dilemma-redningsbaaden-en", "example:dilemma-pillen", "example:dilemma-pillen-en", "example:dilemma-returneringen", "example:dilemma-vennen", "example:dilemma-ulykken", "example:dilemma-returneringen-en", "example:dilemma-vennen-en", "example:dilemma-ulykken-en", "example:dilemma-robin-hood", "example:dilemma-robin-hood-en"]);
 
@@ -204,12 +205,14 @@ exports.render = function(owner, parent) {
     var classroom = inClassroom(entry.id), project = classroomProject(entry);
     var card = owner.el("article", "fs-library-card" + (entry.source === "example" ? " fs-library-example" : "") + (classroom ? " fs-library-classroom" : ""), null, results);
     var artwork = project && project.passages.length ? project.passages[0].image : "";
-    if(/^data:image\/(?:png|jpeg|gif|webp|avif);base64,[A-Za-z0-9+/=\r\n]+$/.test(artwork)) {
+    if(/^data:image\/(?:png|jpeg|gif|webp|avif);base64,[A-Za-z0-9+/=\r\n]+$/.test(artwork) || model.isRemoteImageUrl(artwork)) {
       var cover = owner.el("img", "fs-library-cover", null, card);
-      cover.src = artwork;
       cover.alt = "";
       cover.loading = "lazy";
       cover.decoding = "async";
+      // Linked artwork is unavailable offline; the card still works without it.
+      cover.onerror = function() { this.remove(); };
+      cover.src = artwork;
     }
     var eyebrow = owner.el("div", "fs-library-card-top", null, card);
     owner.el("span", "fs-library-source", classroom ? tr("Til klassen", "For the classroom") : canImport ? tr("Klar til import", "Ready to import") : entry.source === "example" ? tr("Kilde med licens", "Licensed source") : "IFDB", eyebrow);

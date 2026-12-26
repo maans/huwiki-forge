@@ -7,7 +7,7 @@
     "forge-story-id": "8b40ba8a-e011-4c28-9c2c-6ba900001001",
     "forge-story-role": "story",
     "forge-passage-order": "[\"path\",\"shed\",\"door\",\"stairs\",\"light\",\"shore\"]",
-    "text": "{\n  \"schema\": \"forge-story-1\",\n  \"id\": \"8b40ba8a-e011-4c28-9c2c-6ba900001001\",\n  \"title\": \"Nøglen til fyrtårnet\",\n  \"author\": \"Twister\",\n  \"description\": \"Find nøglen, tænd lyset, og hjælp båden hjem. En kort historie med valg, en Slideshow-bog og en AniMus-scene.\",\n  \"language\": \"da\",\n  \"mode\": \"forge\",\n  \"format\": \"Forge\",\n  \"formatVersion\": \"1.0.0\",\n  \"start\": \"path\",\n  \"variables\": {\n    \"key\": false\n  },\n  \"notes\": \"Prøv først at gå direkte til døren. Gå derefter til skuret og tag nøglen. Læg mærke til, at valget ved døren ændrer sig. Slideshow-kilden ligger i skurscenen; AniMus-kilden ligger i slutscenen. Disse forfatternoter følger ikke med i læserudgaven.\",\n  \"stylesheet\": \"\",\n  \"script\": \"\",\n  \"metadata\": {\n    \"ifid\": \"8B40BA8A-E011-4C28-9C2C-6BA900001001\"\n  }\n}"
+    "text": "{\n  \"schema\": \"forge-story-1\",\n  \"id\": \"8b40ba8a-e011-4c28-9c2c-6ba900001001\",\n  \"title\": \"Nøglen til fyrtårnet\",\n  \"author\": \"Twister\",\n  \"description\": \"Find nøglen, tænd lyset, og hjælp båden hjem. En kort historie med valg, en Slideshow-bog og en animeret slutning.\",\n  \"language\": \"da\",\n  \"mode\": \"forge\",\n  \"format\": \"Forge\",\n  \"formatVersion\": \"1.0.0\",\n  \"start\": \"path\",\n  \"variables\": {\n    \"key\": false\n  },\n  \"notes\": \"Prøv først at gå direkte til døren. Gå derefter til skuret og tag nøglen. Læg mærke til, at valget ved døren ændrer sig. Slideshow-kilden ligger i skurscenen; AniMus-kilden ligger i slutscenen. Disse forfatternoter følger ikke med i læserudgaven.\",\n  \"stylesheet\": \"\",\n  \"script\": \"\",\n  \"metadata\": {\n    \"ifid\": \"8B40BA8A-E011-4C28-9C2C-6BA900001001\"\n  }\n}"
   },
   {
     "title": "Story/8b40ba8a-e011-4c28-9c2c-6ba900001001/Scene/path",
@@ -65,7 +65,7 @@
     "forge-story-id": "8b40ba8a-e011-4c28-9c2c-6ba900001001",
     "forge-story-role": "scene",
     "forge-passage-id": "light",
-    "forge-scene-data": "{\"id\":\"light\",\"name\":\"Lyset vender tilbage\",\"x\":40,\"y\":700,\"tags\":[],\"ending\":true,\"image\":\"\",\"choices\":[],\"source\":{\"type\":\"animus\",\"title\":\"Fyrtårnet · Lyset over havet\"}}",
+    "forge-scene-data": "{\"id\":\"light\",\"name\":\"Lyset vender tilbage\",\"x\":40,\"y\":700,\"tags\":[],\"ending\":true,\"image\":\"https://forge.xn--mns-ula.dk/stories/fyrtaarnet/assets/lyset-over-havet.svg\",\"choices\":[]}",
     "story-next": "",
     "text": "Lyskeglen glider hen over havet. Båden drejer langsomt mod havnen, og en klokke ringer som svar.\n\nDu bliver stående ved vinduet, til det lille lys er sikkert i land."
   },
@@ -99,28 +99,6 @@
     "text": "! Et løfte\n\nIngen skal sejle alene gennem mørket.\n\n//Fyrpasseren//"
   },
   {
-    "title": "Fyrtårnet · Lyset over havet · Scene",
-    "type": "application/json",
-    "cutout-id": "twister-light-da",
-    "cutout-project": "yes",
-    "text": "{\"version\":1,\"id\":\"twister-light-da\",\"kind\":\"animation\",\"name\":\"Fyret\",\"width\":800,\"height\":450,\"duration\":8,\"background\":\"#142837\",\"parts\":[{\"id\":\"sea\",\"type\":\"rect\",\"fill\":\"#123c4e\",\"geo\":{\"x\":0,\"y\":300,\"w\":800,\"h\":150}},{\"id\":\"moon\",\"type\":\"circle\",\"fill\":\"#eee7c2\",\"geo\":{\"r\":27},\"keys\":[{\"t\":0,\"x\":650,\"y\":70}]},{\"id\":\"beam\",\"type\":\"path\",\"fill\":\"#efd477\",\"geo\":{\"d\":\"M0 0 L460 -150 L460 150 Z\"},\"keys\":[{\"t\":0,\"x\":400,\"y\":125,\"r\":-15,\"opacity\":0.08},{\"t\":2,\"x\":400,\"y\":125,\"r\":14,\"opacity\":0.42},{\"t\":4,\"x\":400,\"y\":125,\"r\":-15,\"opacity\":0.08},{\"t\":6,\"x\":400,\"y\":125,\"r\":14,\"opacity\":0.42},{\"t\":8,\"x\":400,\"y\":125,\"r\":-15,\"opacity\":0.08}]},{\"id\":\"tower\",\"type\":\"path\",\"fill\":\"#f0e5cd\",\"geo\":{\"d\":\"M365 330 L382 135 L418 135 L435 330 Z\"}},{\"id\":\"roof\",\"type\":\"path\",\"fill\":\"#b46d50\",\"geo\":{\"d\":\"M370 108 L400 86 L430 108 Z\"}},{\"id\":\"lamp\",\"type\":\"rect\",\"fill\":\"#ffe88b\",\"geo\":{\"x\":383,\"y\":109,\"w\":34,\"h\":25}},{\"id\":\"door\",\"type\":\"rect\",\"fill\":\"#324b54\",\"geo\":{\"x\":391,\"y\":289,\"w\":18,\"h\":41,\"rx\":9}},{\"id\":\"boat\",\"type\":\"path\",\"fill\":\"#d7ac75\",\"geo\":{\"d\":\"M-24 0 L23 0 L14 12 L-12 12 Z\"},\"keys\":[{\"t\":0,\"x\":710,\"y\":353},{\"t\":8,\"x\":510,\"y\":343}]},{\"id\":\"boatlight\",\"type\":\"circle\",\"parent\":\"boat\",\"fill\":\"#ffe88b\",\"geo\":{\"r\":4},\"keys\":[{\"t\":0,\"x\":0,\"y\":-4}]}]}"
-  },
-  {
-    "title": "Fyrtårnet · Lyset over havet · AniMus",
-    "type": "application/json",
-    "cutout-id": "twister-light-da-film",
-    "cutout-project": "yes",
-    "text": "{\"version\":1,\"id\":\"twister-light-da-film\",\"kind\":\"theatre\",\"name\":\"Lyset over havet\",\"width\":800,\"height\":450,\"duration\":8,\"background\":\"#142837\",\"parts\":[],\"scenes\":[{\"id\":\"twister-light-da-clip\",\"name\":\"Fyret\",\"source\":\"Fyrtårnet · Lyset over havet · Scene\",\"sourceId\":\"twister-light-da\",\"duration\":8,\"offset\":0,\"speed\":1,\"loop\":false}],\"camera\":{\"keys\":[{\"t\":0,\"x\":400,\"y\":225,\"zoom\":1}]},\"musical\":{\"version\":1,\"songs\":[],\"audioClips\":[],\"sfx\":[],\"animationClips\":[],\"cameraB\":{\"keys\":[{\"t\":0,\"x\":400,\"y\":225,\"zoom\":1}]},\"cuts\":[{\"t\":0,\"camera\":\"A\"}],\"lighting\":{\"keys\":[{\"t\":0,\"intensity\":1}]}}}"
-  },
-  {
-    "title": "Fyrtårnet · Lyset over havet",
-    "type": "text/vnd.tiddlywiki",
-    "tags": "AniMusProjects",
-    "animus-scene": "Fyrtårnet · Lyset over havet · AniMus",
-    "twister-autoplay": "yes",
-    "text": "<$musical-stage scene={{!!animus-scene}}/>"
-  },
-  {
     "title": "Story/8b40ba8a-e011-4c28-9c2c-6ba900001002",
     "caption": "The key to the lighthouse",
     "type": "application/json",
@@ -128,7 +106,7 @@
     "forge-story-id": "8b40ba8a-e011-4c28-9c2c-6ba900001002",
     "forge-story-role": "story",
     "forge-passage-order": "[\"path\",\"shed\",\"door\",\"stairs\",\"light\",\"shore\"]",
-    "text": "{\n  \"schema\": \"forge-story-1\",\n  \"id\": \"8b40ba8a-e011-4c28-9c2c-6ba900001002\",\n  \"title\": \"The key to the lighthouse\",\n  \"author\": \"Twister\",\n  \"description\": \"Find the key, light the lamp and guide a boat home. A short branching story with a Slideshow book and an AniMus scene.\",\n  \"language\": \"en\",\n  \"mode\": \"forge\",\n  \"format\": \"Forge\",\n  \"formatVersion\": \"1.0.0\",\n  \"start\": \"path\",\n  \"variables\": {\n    \"key\": false\n  },\n  \"notes\": \"Try going straight to the door first. Then visit the shed and take the key. Notice how the choice at the door changes. The shed uses a Slideshow source; the ending uses an AniMus source. These author notes are omitted from the reader publication.\",\n  \"stylesheet\": \"\",\n  \"script\": \"\",\n  \"metadata\": {\n    \"ifid\": \"8B40BA8A-E011-4C28-9C2C-6BA900001002\"\n  }\n}"
+    "text": "{\n  \"schema\": \"forge-story-1\",\n  \"id\": \"8b40ba8a-e011-4c28-9c2c-6ba900001002\",\n  \"title\": \"The key to the lighthouse\",\n  \"author\": \"Twister\",\n  \"description\": \"Find the key, light the lamp and guide a boat home. A short branching story with a Slideshow book and an animated ending.\",\n  \"language\": \"en\",\n  \"mode\": \"forge\",\n  \"format\": \"Forge\",\n  \"formatVersion\": \"1.0.0\",\n  \"start\": \"path\",\n  \"variables\": {\n    \"key\": false\n  },\n  \"notes\": \"Try going straight to the door first. Then visit the shed and take the key. Notice how the choice at the door changes. The shed uses a Slideshow source; the ending uses an AniMus source. These author notes are omitted from the reader publication.\",\n  \"stylesheet\": \"\",\n  \"script\": \"\",\n  \"metadata\": {\n    \"ifid\": \"8B40BA8A-E011-4C28-9C2C-6BA900001002\"\n  }\n}"
   },
   {
     "title": "Story/8b40ba8a-e011-4c28-9c2c-6ba900001002/Scene/path",
@@ -186,7 +164,7 @@
     "forge-story-id": "8b40ba8a-e011-4c28-9c2c-6ba900001002",
     "forge-story-role": "scene",
     "forge-passage-id": "light",
-    "forge-scene-data": "{\"id\":\"light\",\"name\":\"The light returns\",\"x\":40,\"y\":700,\"tags\":[],\"ending\":true,\"image\":\"\",\"choices\":[],\"source\":{\"type\":\"animus\",\"title\":\"The Lighthouse · A light over the sea\"}}",
+    "forge-scene-data": "{\"id\":\"light\",\"name\":\"The light returns\",\"x\":40,\"y\":700,\"tags\":[],\"ending\":true,\"image\":\"https://forge.xn--mns-ula.dk/stories/fyrtaarnet/assets/lyset-over-havet.svg\",\"choices\":[]}",
     "story-next": "",
     "text": "The beam sweeps across the sea. The boat turns slowly towards the harbour, and a bell rings in reply.\n\nYou stay by the window until the tiny light has reached the shore."
   },
@@ -218,27 +196,5 @@
     "title": "The Lighthouse · A promise",
     "type": "text/vnd.tiddlywiki",
     "text": "! A promise\n\nNo one should sail through the darkness alone.\n\n//The keeper//"
-  },
-  {
-    "title": "The Lighthouse · A light over the sea · Stage",
-    "type": "application/json",
-    "cutout-id": "twister-light-en",
-    "cutout-project": "yes",
-    "text": "{\"version\":1,\"id\":\"twister-light-en\",\"kind\":\"animation\",\"name\":\"The lighthouse\",\"width\":800,\"height\":450,\"duration\":8,\"background\":\"#142837\",\"parts\":[{\"id\":\"sea\",\"type\":\"rect\",\"fill\":\"#123c4e\",\"geo\":{\"x\":0,\"y\":300,\"w\":800,\"h\":150}},{\"id\":\"moon\",\"type\":\"circle\",\"fill\":\"#eee7c2\",\"geo\":{\"r\":27},\"keys\":[{\"t\":0,\"x\":650,\"y\":70}]},{\"id\":\"beam\",\"type\":\"path\",\"fill\":\"#efd477\",\"geo\":{\"d\":\"M0 0 L460 -150 L460 150 Z\"},\"keys\":[{\"t\":0,\"x\":400,\"y\":125,\"r\":-15,\"opacity\":0.08},{\"t\":2,\"x\":400,\"y\":125,\"r\":14,\"opacity\":0.42},{\"t\":4,\"x\":400,\"y\":125,\"r\":-15,\"opacity\":0.08},{\"t\":6,\"x\":400,\"y\":125,\"r\":14,\"opacity\":0.42},{\"t\":8,\"x\":400,\"y\":125,\"r\":-15,\"opacity\":0.08}]},{\"id\":\"tower\",\"type\":\"path\",\"fill\":\"#f0e5cd\",\"geo\":{\"d\":\"M365 330 L382 135 L418 135 L435 330 Z\"}},{\"id\":\"roof\",\"type\":\"path\",\"fill\":\"#b46d50\",\"geo\":{\"d\":\"M370 108 L400 86 L430 108 Z\"}},{\"id\":\"lamp\",\"type\":\"rect\",\"fill\":\"#ffe88b\",\"geo\":{\"x\":383,\"y\":109,\"w\":34,\"h\":25}},{\"id\":\"door\",\"type\":\"rect\",\"fill\":\"#324b54\",\"geo\":{\"x\":391,\"y\":289,\"w\":18,\"h\":41,\"rx\":9}},{\"id\":\"boat\",\"type\":\"path\",\"fill\":\"#d7ac75\",\"geo\":{\"d\":\"M-24 0 L23 0 L14 12 L-12 12 Z\"},\"keys\":[{\"t\":0,\"x\":710,\"y\":353},{\"t\":8,\"x\":510,\"y\":343}]},{\"id\":\"boatlight\",\"type\":\"circle\",\"parent\":\"boat\",\"fill\":\"#ffe88b\",\"geo\":{\"r\":4},\"keys\":[{\"t\":0,\"x\":0,\"y\":-4}]}]}"
-  },
-  {
-    "title": "The Lighthouse · A light over the sea · AniMus",
-    "type": "application/json",
-    "cutout-id": "twister-light-en-film",
-    "cutout-project": "yes",
-    "text": "{\"version\":1,\"id\":\"twister-light-en-film\",\"kind\":\"theatre\",\"name\":\"A light over the sea\",\"width\":800,\"height\":450,\"duration\":8,\"background\":\"#142837\",\"parts\":[],\"scenes\":[{\"id\":\"twister-light-en-clip\",\"name\":\"The lighthouse\",\"source\":\"The Lighthouse · A light over the sea · Stage\",\"sourceId\":\"twister-light-en\",\"duration\":8,\"offset\":0,\"speed\":1,\"loop\":false}],\"camera\":{\"keys\":[{\"t\":0,\"x\":400,\"y\":225,\"zoom\":1}]},\"musical\":{\"version\":1,\"songs\":[],\"audioClips\":[],\"sfx\":[],\"animationClips\":[],\"cameraB\":{\"keys\":[{\"t\":0,\"x\":400,\"y\":225,\"zoom\":1}]},\"cuts\":[{\"t\":0,\"camera\":\"A\"}],\"lighting\":{\"keys\":[{\"t\":0,\"intensity\":1}]}}}"
-  },
-  {
-    "title": "The Lighthouse · A light over the sea",
-    "type": "text/vnd.tiddlywiki",
-    "tags": "AniMusProjects",
-    "animus-scene": "The Lighthouse · A light over the sea · AniMus",
-    "twister-autoplay": "yes",
-    "text": "<$musical-stage scene={{!!animus-scene}}/>"
   }
 ]

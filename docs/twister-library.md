@@ -45,6 +45,14 @@ used by Twine HTML and Twee exports. Existing example wikis remain available.
 See [example provenance](twister-examples.md) and
 [additional library sources](../fixtures/twine-library/README.md).
 
+## Classroom artwork
+
+The 28 classroom entries link to the pictures published in
+`stories/dilemmas/assets/` and `stories/filosofi/assets/`. The plugin does not
+contain the image files, so library covers and copied stories need a network
+connection to show them. The standalone classroom readers and their
+`story.json` files keep embedded pictures and work offline.
+
 ## IFDB data and refresh
 
 The library uses a bundled snapshot from the
