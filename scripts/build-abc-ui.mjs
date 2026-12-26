@@ -1,9 +1,10 @@
 /** Apply readable reader UI fixes to the existing ABC distribution.
- * The notation and audio bundles are retained unchanged.
+ * Keep local ABCJS engraving patches across distribution rebuilds.
  */
 import {readFile,writeFile,readdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
+import {patchChordSpacing} from './abcjs-chord-spacing-patch.mjs';
 import {patchTabCollisions} from './abcjs-tab-collision-patch.mjs';
 import {patchHairpins} from './abcjs-hairpin-patch.mjs';
 import {patchFinalBars} from './abcjs-final-bar-patch.mjs';
@@ -20,6 +21,7 @@ vendor.text=patchFinalBars(vendor.text);
 vendor.text=patchHairpins(vendor.text);
 vendor.text=patchChordLanes(vendor.text);
 vendor.text=patchSpacerTiming(vendor.text);
+vendor.text=patchChordSpacing(vendor.text);
 for(const name of (await readdir(path.join(directory,'src'))).sort()){
  if(!/\.(?:js|tid)$/.test(name))continue;
  const source=await readFile(path.join(directory,'src',name),'utf8');
