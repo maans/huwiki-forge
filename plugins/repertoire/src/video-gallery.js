@@ -86,7 +86,7 @@ Gallery.prototype.render=function(parent,next){
   old.resize=null;old.iframe=null;
   if(old.video){old.video.pause();old.video.removeAttribute("src");old.video=null;}old.primed=false;old.wait=null;
   if(old.url){win.URL.revokeObjectURL(old.url);old.url=null;}
-  old.slot.textContent="";old.slot.hidden=true;old.poster.hidden=false;old.controls.hidden=true;old.controls.textContent="Vis betjening";old.controls.setAttribute("aria-pressed","false");
+  old.slot.textContent="";old.slot.hidden=true;old.poster.hidden=false;
   old.node.classList.remove("huwrep-media-tv-expanded");old.expand.hidden=true;old.expand.textContent="Større visning";old.expand.setAttribute("aria-expanded","false");
   old.node.classList.remove("huwrep-media-video-current");old.poster.setAttribute("aria-expanded","false");old.close.textContent="Tænd";old.close.setAttribute("aria-pressed","false");
   if(focus)old.close.focus();
@@ -120,15 +120,11 @@ Gallery.prototype.render=function(parent,next){
     var video=card.video||createVideo();
     if(card.wait){card.wait.remove();card.wait=null;}
     if(card.primed){video.pause();card.primed=false;video.loop=false;video.style.opacity="";}
-    video.controls=false;
+    video.controls=true;
     if(card.thumb&&!card.thumb.hidden&&card.thumb.src)video.poster=card.thumb.src;
-    card.controls.hidden=false;
-    function showControls(show){video.controls=show;card.controls.textContent=show?"Skjul betjening":"Vis betjening";card.controls.setAttribute("aria-pressed",String(show));}
-    card.controls.onclick=function(){showControls(!video.controls);};
-    video.addEventListener("click",function(){if(!video.controls)showControls(true);});
     card.url=win.URL.createObjectURL(blob);video.src=card.url;
     video.addEventListener("error",function(){if(active===card&&run===generation){video.pause();win.URL.revokeObjectURL(card.url);card.url=null;card.video=null;card.slot.textContent="";fallback(card);}});
-    var play=video.play();if(play&&play.catch)play.catch(function(){if(active===card&&card.video===video)showControls(true);});
+    var play=video.play();if(play&&play.catch)play.catch(function(){});
    }
    if(cache.has(card.entry.mp4)){start(cache.get(card.entry.mp4));return;}
    // Start a silent, inline video on the actual tap, so WebKit has a
@@ -144,7 +140,6 @@ Gallery.prototype.render=function(parent,next){
  }
  function fallback(card){
   if(active!==card)return;
-  card.controls.hidden=true;
   var iframe=el("iframe","huwrep-media-video-iframe",undefined,card.slot);iframe.title=card.entry.title+" – "+card.entry.label;
   iframe.src=card.entry.src;iframe.setAttribute("allow","autoplay; fullscreen");iframe.setAttribute("allowfullscreen","true");iframe.setAttribute("loading","eager");
   card.iframe=iframe;
@@ -173,8 +168,7 @@ Gallery.prototype.render=function(parent,next){
   var vents=el("div","huwrep-media-tv-vents",undefined,console);vents.setAttribute("aria-hidden","true");
   var close=el("button","huwrep-media-video-close","Tænd",console);close.type="button";close.setAttribute("aria-pressed","false");close.setAttribute("aria-label","Tænd eller sluk "+entry.title+" – "+entry.label);
   var expand=el("button","huwrep-media-tv-expand","Større visning",cabinet);expand.type="button";expand.hidden=true;expand.setAttribute("aria-expanded","false");
-  var controls=el("button","huwrep-media-tv-expand huwrep-media-video-controls","Vis betjening",cabinet);controls.type="button";controls.hidden=true;controls.setAttribute("aria-pressed","false");
-  var card={entry:entry,node:node,poster:poster,thumb:img,slot:slot,close:close,expand:expand,controls:controls,indicator:entry.mp4?el("span","huwrep-media-video-ready","",meta):null};
+  var card={entry:entry,node:node,poster:poster,thumb:img,slot:slot,close:close,expand:expand,indicator:entry.mp4?el("span","huwrep-media-video-ready","",meta):null};
   card.state=entry.mp4?(cache.has(entry.mp4)?"ready":"queued"):"original";cards.push(card);
   expand.addEventListener("click",function(){
    if(active!==card)return;

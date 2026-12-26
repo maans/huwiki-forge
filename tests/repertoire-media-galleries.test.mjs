@@ -65,3 +65,9 @@ test('modal stays centered within the visible viewport rather than the wiki scro
  assert.match(css,/max-height:calc\(100dvh - 24px\)!important/);
  assert.match(read('src/drive-media.js'),/PickerBuilder\(\)\.setSize/);
 });
+
+test('practice videos use the browser controls directly, without a separate toggle button',()=>{
+ const source=read('src/video-gallery.js');
+ assert.match(source,/ {4}video\.controls=true;/);
+ assert.doesNotMatch(source,/(?:Vis|Skjul) betjening|showControls|card\.controls|old\.controls/);
+});
