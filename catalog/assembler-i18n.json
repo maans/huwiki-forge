@@ -216,6 +216,16 @@
         "description": "Build an orchestra wiki with a front page, score import and set lists."
       }
     },
+    "twister-let": {
+      "da": {
+        "name": "Twister Let",
+        "description": "Den hurtige udgave med 14 historier til klassen og værktøjet til at skrive egne historier."
+      },
+      "en": {
+        "name": "Twister Light",
+        "description": "The fast edition, in Danish, with 14 classroom stories and the tools to write your own."
+      }
+    },
     "twister-library": {
       "da": {
         "name": "Twister · Historiebibliotek",

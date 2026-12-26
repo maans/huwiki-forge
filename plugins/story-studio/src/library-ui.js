@@ -14,6 +14,11 @@ function inClassroom(id) {
   return CLASSROOM_IDS.has(id) || /^example:filosofi-(hulen|ringen|skibet|kaploebet)(-en)?$/.test(id);
 }
 
+// The light edition carries only the Danish classroom stories. Its library then
+// omits catalogue search, sources and bookmarks.
+exports.classroomOnly = function(wiki) {
+  return wiki.getTiddlerText(library.BASE + "library/scope", "") === "classroom";
+};
 exports.classroomState = function(language) {
   language = language === "en" ? "en" : "da";
   return {query:"", source:"all", language:language, uiLanguage:language, format:"forge", savedOnly:false, sort:"title", page:1, collection:CLASSROOM_COLLECTION};
@@ -22,15 +27,17 @@ exports.classroomState = function(language) {
 // This pane belongs to the Story Studio widget. It keeps searches in memory;
 // only an explicit bookmark action writes a persistent tiddler.
 exports.render = function(owner, parent) {
+  var classroomOnly = exports.classroomOnly(owner.wiki);
+  if(classroomOnly) owner._libraryState = Object.assign(exports.classroomState("da"), {language:""});
   var state = owner._libraryState || {query:"", source:"all", language:"", format:"", savedOnly:false, sort:"title", page:1};
   var uiLanguage = owner.da() ? "da" : "en";
-  if(state.collection === CLASSROOM_COLLECTION && state.uiLanguage !== uiLanguage) {
+  if(!classroomOnly && state.collection === CLASSROOM_COLLECTION && state.uiLanguage !== uiLanguage) {
     state.language = uiLanguage; state.uiLanguage = uiLanguage; state.page = 1;
   }
   owner._libraryState = state;
   var destroyed = false;
   var cardBindings = [], renderedPageKey = "", classroomProjects = Object.create(null);
-  var root = owner.el("section", "fs-library", null, parent);
+  var root = owner.el("section", "fs-library" + (classroomOnly ? " fs-library-only-classroom" : ""), null, parent);
   var tr = owner.tr.bind(owner);
   var catalog;
   try { catalog = library.readCatalog(owner.wiki); }
@@ -263,6 +270,7 @@ exports.render = function(owner, parent) {
         refreshBookmarks();
       } catch(error) { errorMessage(error); }
     }, "fs-quiet fs-library-save");
+    saveButton.classList.add("fs-library-save");
     updateSaveButton(saveButton, savedIds.has(entry.id));
     cardBindings.push({id:entry.id, button:saveButton});
   }
@@ -278,7 +286,7 @@ exports.render = function(owner, parent) {
     savedButton.setAttribute("aria-pressed", String(state.savedOnly));
     savedButton.textContent = tr("Mit bibliotek", "My library") + " (" + savedCount + ")";
     introTitle.textContent = classroom ? tr("Dilemmaer til klassen", "Classroom dilemmas") : tr("Historiebibliotek", "Story library");
-    introLead.textContent = classroom ? tr("Fjorten historier på dansk og engelsk til fælles valg og samtale. Vælg Redigér en kopi på en historie for at ændre tekst og valg, eller Læs historien for at læse sammen.", "Fourteen stories in Danish and English for shared choices and discussion. Choose Edit a copy on a story to change its text and choices, or Read story to read together.") : tr("Prøv et eksempel direkte her. Vælg Redigér en kopi på et eksempel, hvis du vil skrive videre. Åbn på IFDB viser oplysninger og læselinks til andre historier.", "Try an example here. Choose Edit a copy on an example to start writing. Open on IFDB shows details and reading links for other stories.");
+    introLead.textContent = classroomOnly ? tr("Fjorten historier til fælles valg og samtale. Vælg Læs historien for at læse sammen, eller Redigér en kopi for at ændre tekst og valg.", "Fourteen stories in Danish for shared choices and discussion. Choose Read story to read together, or Edit a copy to change the text and choices.") : classroom ? tr("Fjorten historier på dansk og engelsk til fælles valg og samtale. Vælg Redigér en kopi på en historie for at ændre tekst og valg, eller Læs historien for at læse sammen.", "Fourteen stories in Danish and English for shared choices and discussion. Choose Edit a copy on a story to change its text and choices, or Read story to read together.") : tr("Prøv et eksempel direkte her. Vælg Redigér en kopi på et eksempel, hvis du vil skrive videre. Åbn på IFDB viser oplysninger og læselinks til andre historier.", "Try an example here. Choose Edit a copy on an example to start writing. Open on IFDB shows details and reading links for other stories.");
     exampleButton.hidden = classroom;
     collectionLink.hidden = !classroom;
   }

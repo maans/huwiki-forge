@@ -115,6 +115,11 @@
     "text": "{{$:/huwiki/forge/card-icon/music}}"
   },
   {
+    "title": "$:/huwiki/forge/card-icon/twister-let",
+    "type": "text/vnd.tiddlywiki",
+    "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
     "title": "$:/huwiki/forge/card-icon/twister-library",
     "type": "text/vnd.tiddlywiki",
     "text": "{{$:/huwiki/forge/card-icon/twister}}"
