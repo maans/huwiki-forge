@@ -895,6 +895,9 @@ StoryStudio.prototype.renderPlay = function(parent) {
     frame.allowFullscreen = true;
     if(this.project.mode !== "twine") this._playFullscreenCleanup = this.bindAnimationFullscreen(frame);
     frame.srcdoc = preview.prepare(html);
+    // Lets a guide notice which written scenes the author has tried. Temporary
+    // tiddlers are never saved with the wiki.
+    this.wiki.addTiddler({title:"$:/temp/huwiki/story-studio/played", text:this.project.id, list:this.project.passages.filter(function(p) { return p.text.trim(); }).map(function(p) { return p.id; })});
     this.el("p", "fs-muted", this.tr("En gemt læseposition i prøven gælder, så længe prøven er åben. Hent læserudgaven for at læse videre senere.", "A reading position saved in this preview lasts while the preview is open. Download the reader edition to resume later."), parent);
   } catch(error) { this.el("div", "fs-message fs-error", String(error.message || error), parent); }
 };
