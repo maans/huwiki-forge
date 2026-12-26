@@ -225,3 +225,4 @@
   overflow:hidden;
   min-height:6em;
 }
+.forge-story-studio .fs-library.fs-library-only-classroom :is(.fs-library-views,.fs-library-search,.fs-library-offline,.fs-library-footer,.fs-library-save){display:none}

@@ -172,6 +172,23 @@
       "status": "test"
     },
     {
+      "id": "twister-let",
+      "name": "Twister Let",
+      "version": "0.1.0",
+      "status": "test",
+      "manifest": "../editions/twister-let/manifest.json",
+      "description": "A small, faster Danish Twister with the classroom dilemmas and the complete writing studio.",
+      "home": {
+        "order": "01.605",
+        "labelDa": "Twister",
+        "labelEn": "Twister",
+        "headingDa": "Twister Let · Dilemmaer til klassen",
+        "headingEn": "Twister Light · Classroom dilemmas",
+        "descriptionDa": "Den hurtige udgave: 14 historier til klassen, og værktøjet til at skrive jeres egne.",
+        "descriptionEn": "The fast edition, in Danish: 14 classroom stories and the tools to write your own."
+      }
+    },
+    {
       "id": "twister-library",
       "name": "Twister · Story library",
       "version": "0.2.0",
