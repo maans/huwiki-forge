@@ -20,7 +20,7 @@ function node(parent,tag,text){
 function button(parent,label,click){
  const b=node(parent,'button',label);b.type='button';b.onclick=click;return b;
 }
-function start(tw,host,bridge,suffix){
+function start(tw,host,bridge,suffix,readRoute=()=>null){
  const wiki=tw.wiki;
  // Runtime modules only: AudioSuite is not written to the test wiki, and its
  // configuration tiddlers (including the API key field) are never installed.
@@ -68,13 +68,14 @@ function start(tw,host,bridge,suffix){
   const problem=!file?'Vælg først en fil.':!supports(file.type)?'Filtypen kan ikke bruges ('+(file.type||'ukendt')+'). Vælg PDF, billede, MP3, M4A, WAV, MP4, M4V eller WebM.':
    file.type!==pdf&&file.size>limit?'Filen fylder '+mb(file.size)+' MB. Grænsen er '+limit/1048576+' MB.':'';
   if(problem){status.textContent='Ikke uploadet. '+problem;return;}
+  const began=Date.now();
   ctrl=new AbortController();cancel.disabled=false;
   folder.disabled=input.disabled=send.disabled=title.disabled=true;
   try{
    await importer.importFile({wiki,file,title:title.value.trim(),bridge:host.bridge,signal:ctrl.signal,
     onProgress:p=>status.textContent=(p.phase==='hash'?'Kontrollerer ':'Uploader ')+Math.floor(100*p.done/p.total)+' % ('+mb(p.done)+' af '+mb(p.total)+' MB)',
     writeReference:writeTiddler});
-   input.value=title.value='';status.textContent='Færdig: '+file.name+' ligger på Drev og er tilføjet i wikien.';
+   input.value=title.value='';status.textContent='Færdig: '+file.name+' ligger på Drev og er tilføjet i wikien ('+mb(file.size)+' MB på '+Math.round((Date.now()-began)/1000)+' s).';
   }catch(e){status.textContent=e.message;}
   finally{cancel.disabled=true;folder.disabled=input.disabled=send.disabled=title.disabled=false;}
  });
@@ -96,14 +97,17 @@ function start(tw,host,bridge,suffix){
   return require('../../plugins/instantwiki/vendor/pdf.js');
  }});
  function show(name){
-  const titles=media();
-  views.openLightbox({wiki,titles,index:titles.indexOf(name),bridge,computePeaks,
+  const titles=media();let began=0;
+  const timed={openRangeReader(ref){began=Date.now();return bridge.openRangeReader(ref);}};
+  views.openLightbox({wiki,titles,index:titles.indexOf(name),bridge:timed,computePeaks,
    mountPdf(stage,title){
     const bar=node(stage,'div'),view=pager.route(node(stage,'div'),{wiki,source:wiki.getTiddler(title).fields._canonical_uri,title,spread:1,privatePdfProvider});
     button(bar,'Forrige side',()=>view.previous());button(bar,'Næste side',()=>view.next());
     return view;
    },
    extras(stage,info){
+    // Lab only: shows which path was used, so measurements are not guesses.
+    node(stage,'p','Hentet '+mb(info.reference.size)+' MB på '+((Date.now()-began)/1000).toFixed(1).replace('.',',')+' s · '+(readRoute()==='direct'?'direkte fra Drev':'gennem serveren')).className='lab-timing';
     if(info.kind!=='audio')return null;
     const holder=node(stage,'div');let editor=null;
     const openEditor=button(holder,'Redigér udsnit i AudioSuite',()=>{

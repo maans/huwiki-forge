@@ -28,9 +28,9 @@ function resolve(wiki,title){
 }
 function amount(n,tr){return n<MiB?Math.ceil(n/1024)+' KB':(n/MiB).toFixed(1).replace('.',tr(',','.'))+' MB';}
 async function readAll(reader,ref,{signal,onProgress}){
- const parts=[];
+ const parts=[],step=Math.max(1,Math.min(16*MiB,reader.maxRead||STEP));
  for(let p=0;p<ref.size;){
-  const n=Math.min(STEP,ref.size-p),bytes=await reader.read(p,n,{signal});
+  const n=Math.min(step,ref.size-p),bytes=await reader.read(p,n,{signal});
   if(signal.aborted)throw Error('Media read cancelled');
   if(!ArrayBuffer.isView(bytes)||bytes.byteLength!==n)throw Error('Media length mismatch');
   parts.push(bytes);p+=n;onProgress(p,ref.size);
