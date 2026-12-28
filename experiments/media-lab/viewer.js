@@ -21,7 +21,7 @@ function node(parent,tag,text){
 function button(parent,label,click){
  const b=node(parent,'button',label);b.type='button';b.onclick=click;return b;
 }
-function start(tw,host,bridge,suffix,readRoute=()=>null){
+function start(tw,host,bridge,suffix,readRoute=()=>null,link=null){
  const wiki=tw.wiki;
  // Runtime modules only: AudioSuite is not written to the test wiki, and its
  // configuration tiddlers (including the API key field) are never installed.
@@ -58,6 +58,18 @@ function start(tw,host,bridge,suffix,readRoute=()=>null){
    const ok=await host.chooseDestination();
    status.textContent=ok?'Testmappen er klar':'Afbrudt';send.disabled=!ok;
   }catch(e){status.textContent=e.message;}finally{folder.disabled=false;}
+ });
+ const SHARING={private:'kun du kan se den på Drev',shared:'delt med andre på Drev',link:'alle med linket kan se den'};
+ const WHY={type:'filtypen kan ikke bruges',owner:'du ejer den ikke. Filer fra andre kommer senere',download:'ejeren har slået hentning fra',checksum:'Drev har intet fingeraftryk af den',size:'størrelsen kan ikke bruges',access:'Drev gav ikke adgang'};
+ const WHAT={added:'tilføjet',known:'findes allerede i wikien',updated:'opdateret til den nye version'};
+ const existing=link&&button(panel,'Vælg fra Drev',async()=>{
+  existing.disabled=true;
+  try{
+   const done=await importer.linkFiles({wiki,link,writeReference:writeTiddler,onProgress:(n,all)=>status.textContent='Kontrollerer fil '+(n+1)+' af '+all+' …'});
+   status.replaceChildren();
+   if(!done)status.textContent='Afbrudt';
+   else for(const x of done)node(status,'div',(x.title||x.name)+': '+(WHAT[x.status]?WHAT[x.status]+' ('+SHARING[x.sharing]+')':'ikke tilføjet, '+WHY[x.status]));
+  }catch(e){status.textContent='Filerne kunne ikke tilføjes: '+e.message;}finally{existing.disabled=false;}
  });
  const input=node(panel,'input');input.type='file';input.setAttribute('aria-label','Mediefil');
  input.accept='application/pdf,image/png,image/jpeg,image/webp,audio/wav,audio/mpeg,audio/mp4,video/webm,video/mp4,.m4v,.m4a';

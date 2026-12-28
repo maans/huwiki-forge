@@ -25,5 +25,32 @@ async function importFile({wiki,bridge,file,title,writeReference,signal,onProgre
  await writeReference(fields);
  return Object.freeze({...fields});
 }
+// Files already on Drive: writes one reference per confirmed file. The same file
+// is never added twice, and no existing title is replaced.
+async function linkFiles({wiki,link,writeReference,onProgress}={}){
+ if(!wiki||!link||typeof link.pickFiles!=='function'||typeof writeReference!=='function')throw Error('Drive selection not ready');
+ const picked=await link.pickFiles({onProgress});
+ if(!picked)return null;
+ const done=[];
+ for(const item of picked){
+  if(!item.ok){done.push({status:item.reason,name:item.name});continue;}
+  const ref=refs.validate(item.reference),same=wiki.filterTiddlers('[field:_canonical_uri['+refs.uri(ref)+']!has[draft.of]]');
+  if(same.length){
+   // A changed file gets its new version in the tiddlers that already show it.
+   let updated=false;
+   for(const title of same){
+    const old=wiki.getTiddler(title).fields,next=refs.fields(ref);
+    if(old['forge-media-ref']!==next['forge-media-ref']){await writeReference({...old,type:ref.mime,...next});updated=true;}
+   }
+   done.push({status:updated?'updated':'known',name:item.name,title:same[0],sharing:item.sharing});continue;
+  }
+  const base=item.name.replace(/[\x00-\x1f|\[\]{}]/g,' ').replace(/\s+/g,' ').trim().replace(/^\$:\//,'')||'Fil';
+  let title=base;for(let n=2;wiki.getTiddler(title);n++)title=base+' ('+n+')';
+  await writeReference({title,type:ref.mime,text:'',_canonical_uri:refs.uri(ref),...refs.fields(ref)});
+  done.push({status:'added',name:item.name,title,sharing:item.sharing});
+ }
+ return done;
+}
+exports.linkFiles=linkFiles;
 exports.importFile=importFile;
 })();
