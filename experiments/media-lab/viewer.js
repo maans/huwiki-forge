@@ -60,11 +60,11 @@ function start(tw,host,bridge,suffix,readRoute=()=>null,link=null,access=null){
  });
  fold.className='lab-fold';fold.setAttribute('aria-expanded','true');
  node(panel,'div','Lokale HTML-kopier indeholder kun referencer. Åbn i testværten for at se private filer.');
- const folder=button(panel,'Vælg privat testmappe',async()=>{
+ const folder=button(panel,'Vælg testmappe',async()=>{
   folder.disabled=send.disabled=true;
   try{
    const ok=await host.chooseDestination();
-   status.textContent=ok?'Testmappen er klar':'Afbrudt';send.disabled=!ok;
+   status.textContent=!ok?'Afbrudt':'Testmappen er klar'+(host.bridge.getStatus('image/png').destinationShared?'. Den er delt: Alle, der har adgang til mappen, kan se det, du uploader.':'');send.disabled=!ok;
   }catch(e){status.textContent=e.message;}finally{folder.disabled=false;}
  });
  const SHARING={private:'kun du kan se den på Drev',shared:'delt med andre på Drev',link:'alle med linket kan se den',others:'en anden ejer den og bestemmer adgangen'};
