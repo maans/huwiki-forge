@@ -83,10 +83,11 @@ TiddlyDock current `migration/appsscript.json` already uses drive.file, drive.in
 - 2026-12-28, 22:11, **direct upload on real Drive: 55.4 MB in 28 s** (Chrome on Mac, native file chooser), against about 9.5 minutes through the server. Google accepts uploads from the Apps Script page's origin, and the browser needs no token for them.
 - Found by the owner: a media tiddler itself showed an empty player, because only the lightbox could read private references. `private-media-widget.js` now renders them where TiddlyWiki normally shows media: in the tiddler, when transcluded, and as `[img[...]]` with its own width, class and tooltip. Ordinary media is untouched. Images up to 25 MB and audio and video up to 12 MB load by themselves when visible; larger files show a button with the size. One download is shared by all views on the page (192 MB in memory at most), and access is checked with the server on each use, also for files already in memory. Rendering does not mark the wiki as changed. Drafts are no longer listed as separate media.
 - Local Chrome check against the simulated Drive: 20 checks with small files, 10 to 26 MB files and a 75 MB M4V.
+- 2026-12-28, 22:26, confirmed on real Drive: the 55.4 MB video loads and shows in its own tiddler after one click; the wiki stays "No changes to save". No Picker was needed, because TiddlyDock created the file itself. HEAD of the test project still holds the lab.
 
 ## Next steps
 
-1. Check media inside tiddlers on real Drive, then restore HEAD of the test project from GitHub. Before any release: decide on isolating host code and token from wiki plugins.
+1. Add media that already exists on Drive: `drive.file` only covers it once the user selects the file in Google Picker, and the server must then register it (hash, size, private access) without copying it. Restore HEAD of the test project from GitHub when the lab rounds are over. Before any release: decide on isolating host code and token from wiki plugins.
 2. Safari on Mac and iPad, including memory use and transfer speed for 25 to 128 MB.
 3. Streaming path for longer video. Whole-file loading is not an answer to the 1 GiB target.
 4. Phase 1 license review of the gallery packages; phase 3 audio service in ForgeShare Vault.
