@@ -94,16 +94,27 @@ function groupedNotes(meta,onSwing) {
   notes.forEach(function(note){tracks[note.trackIndex].push(note);});
   var beat=1/meta.meterDen,half=beat/2,shift=half*(Math.min(meta.swing,75)/50-1);
   tracks.forEach(function(track){
-    track.forEach(function(note,i){
-      var pos=note.start-meta.pickup,previous=track[i-1],next=track[i+1];
-      // Match the native engine's pickup, subdivision and adjacent-onset
-      // rules; simultaneous chord tones and subdivisions are left together.
-      if(pos%half!==0||pos%beat===0||(previous&&previous.start>note.start-half)||(next&&next.start<note.start+half))return;
-      var original=note.start;
-      note.start+=shift;
-      if(onSwing)onSwing(note.part,original,shift);
-      if(previous&&previous.end===original)previous.end=note.start;
-    });
+    var pickup=meta.pickup;
+
+  // Swing distinct attacks as units, including every note of a chord.
+  var eps=0.0000011, prev=-1;
+  for(var first=0,after;first<track.length;first=after){
+    var at=track[first].start;
+    for(after=first+1;after<track.length&&Math.abs(track[after].start-at)<eps;after++){}
+    var step=Math.round((at-pickup)/half);
+    if(step%2!==0&&Math.abs(at-pickup-step*half)<eps&&
+       (prev<0||track[prev].start<=at-half+eps)&&
+       (after===track.length||track[after].start>=at+half-eps)){
+      for(var k=first;k<after;k++){
+        track[k].start=at+shift;
+        if(onSwing)onSwing(track[k].part,at,shift);
+      }
+      for(var k=prev;k>=0&&k<first;k++){
+        if(Math.abs(track[k].end-at)<eps)track[k].end=at+shift;
+      }
+    }
+    prev=first;
+  }
   });
   notes.forEach(function(note){note.start*=meta.secondsPerWhole;note.end*=meta.secondsPerWhole;});
   return notes.sort(function(a,b){return a.start-b.start||a.trackIndex-b.trackIndex||a.pitch-b.pitch;});

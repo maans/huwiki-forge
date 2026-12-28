@@ -4,6 +4,7 @@
 import {readFile,writeFile,readdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
+import {patchSwing} from './abcjs-swing-patch.mjs';
 import {patchChordSpacing} from './abcjs-chord-spacing-patch.mjs';
 import {patchTabCollisions} from './abcjs-tab-collision-patch.mjs';
 import {patchHairpins} from './abcjs-hairpin-patch.mjs';
@@ -22,6 +23,7 @@ vendor.text=patchHairpins(vendor.text);
 vendor.text=patchChordLanes(vendor.text);
 vendor.text=patchSpacerTiming(vendor.text);
 vendor.text=patchChordSpacing(vendor.text);
+vendor.text=patchSwing(vendor.text);
 for(const name of (await readdir(path.join(directory,'src'))).sort()){
  if(!/\.(?:js|tid)$/.test(name))continue;
  const source=await readFile(path.join(directory,'src',name),'utf8');
