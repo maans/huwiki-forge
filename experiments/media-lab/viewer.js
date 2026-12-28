@@ -45,12 +45,19 @@ function start(tw,host,bridge,suffix,readRoute=()=>null,link=null){
  node(panel,'style').textContent=views.css+suiteModules.css+`
  #media-lab{position:fixed;bottom:15px;left:15px;background:#fff;color:#123831;z-index:900;width:min(450px,94vw);padding:16px;border:1px solid #47736a;border-radius:12px;box-shadow:0 6px 24px #1233;max-height:70vh;overflow:auto;font:15px/1.5 system-ui;box-sizing:border-box}
  #media-lab button{background:#15584c;color:white;border:0;border-radius:6px;margin:4px;padding:7px 10px;min-height:44px;font:inherit}
+ #media-lab.lab-folded{width:auto}
+ #media-lab.lab-folded>:not(strong):not(style):not(.lab-fold){display:none!important}
  #media-lab button:disabled{opacity:.5}
  #media-lab input{display:block;width:100%;margin:8px 0;box-sizing:border-box}
  .huwrep-book-pdf-frame{display:grid;grid-template-columns:repeat(var(--huwrep-pdf-columns,1),1fr);gap:8px}
  .huwrep-embedded-pdf-page{margin:0}
  `;
  node(panel,'strong','TiddlyDock Media Lab '+suffix);
+ const fold=button(panel,'Fold sammen',()=>{
+  const closed=panel.classList.toggle('lab-folded');
+  fold.textContent=closed?'Fold ud':'Fold sammen';fold.setAttribute('aria-expanded',String(!closed));
+ });
+ fold.className='lab-fold';fold.setAttribute('aria-expanded','true');
  node(panel,'div','Lokale HTML-kopier indeholder kun referencer. Åbn i testværten for at se private filer.');
  const folder=button(panel,'Vælg privat testmappe',async()=>{
   folder.disabled=send.disabled=true;

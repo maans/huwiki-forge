@@ -88,9 +88,12 @@ TiddlyDock current `migration/appsscript.json` already uses drive.file, drive.in
 - 2026-12-28, choosing files that already are on Drive (`LinkExisting.js` and `dockMediaLinkPrototype` in TiddlyDock, `linkFiles` in Forge). The user selects up to 50 of their own files in Google Picker; the server checks ownership, type, size, download right and Drive's SHA-256 and registers them for this user and wiki. Nothing is copied or moved, and sharing is not changed. The lab shows whether each file is private, shared or open to anyone with the link; this is read at selection time and not stored in the wiki. Moving, renaming and sharing the file do not matter afterwards; changed content must be chosen again and then updates the same tiddler. M4V, MOV and M4A are treated as MP4. Files owned by others are refused for now. 232 TiddlyDock tests and 21 Chrome checks against the simulated Drive pass.
 - Open question for shared wikis: `drive.file` access is reported by Google's developer forum to be per user and per file, so every member would have to select each file once. Test with two accounts, including whether selecting a shared folder covers its files and files added later. The test project is owner-only today; adding the second account is the owner's decision.
 
+- 2026-12-28, 22:43, "Vælg fra Drev" confirmed by the owner on real Drive: films made elsewhere were selected in Google Picker, reported as private and played in their tiddlers without being copied.
+- Two-account test in `experiments/access-test` (TiddlyDock): a page without wiki or media that measures what `drive.file` lets a second account see before and after selecting a shared folder or single files, including files added later and files placed directly on Drive. It gets its own address in the test project, admits two accounts only, and a separate GitHub workflow restores HEAD and checks that every other deployment is unchanged. Approved by the owner.
+
 ## Next steps
 
-1. Try "Vælg fra Drev" with real files, then the shared folder test with two accounts. Restore HEAD of the test project from GitHub when the lab rounds are over. Before any release: decide on isolating host code and token from wiki plugins.
+1. Run the shared folder test with two accounts and design shared media from the result. Restore HEAD of the test project from GitHub when the lab rounds are over. Before any release: decide on isolating host code and token from wiki plugins.
 2. Safari on Mac and iPad, including memory use and transfer speed for 25 to 128 MB.
 3. Streaming path for longer video. Whole-file loading is not an answer to the 1 GiB target.
 4. Phase 1 license review of the gallery packages; phase 3 audio service in ForgeShare Vault.
