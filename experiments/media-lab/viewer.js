@@ -5,6 +5,7 @@ const provider=require('../../plugins/media-services/src/private-pdf-provider');
 const views=require('../../plugins/media-services/src/private-media-view');
 const suite=require('../../plugins/media-services/src/audiosuite-private');
 const inline=require('../../plugins/media-services/src/private-media-widget');
+const memberAccess=require('../../plugins/media-services/src/media-access');
 const suiteModules=require('suite-modules');
 const pdf='application/pdf',limit=views.limits.view,prefix='$:/plugins/NoteStreams/AudioSuite/js/';
 const supports=m=>m===pdf||['image/png','image/jpeg','image/webp','audio/wav','audio/x-wav','audio/mpeg','audio/mp4','video/webm','video/mp4'].includes(m);
@@ -21,7 +22,7 @@ function node(parent,tag,text){
 function button(parent,label,click){
  const b=node(parent,'button',label);b.type='button';b.onclick=click;return b;
 }
-function start(tw,host,bridge,suffix,readRoute=()=>null,link=null){
+function start(tw,host,bridge,suffix,readRoute=()=>null,link=null,access=null){
  const wiki=tw.wiki;
  // Runtime modules only: AudioSuite is not written to the test wiki, and its
  // configuration tiddlers (including the API key field) are never installed.
@@ -143,5 +144,6 @@ function start(tw,host,bridge,suffix,readRoute=()=>null,link=null){
    }});
  }
  inline.install({tw,store,computePeaks,mountPdf,openLightbox:show});
+ if(access)memberAccess.install({wiki,access});
 }
 module.exports={start,supports};
