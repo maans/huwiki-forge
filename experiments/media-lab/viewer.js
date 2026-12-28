@@ -33,7 +33,8 @@ function start(tw,host,bridge,suffix){
    });
   }
  const execute=title=>tw.modules.execute(title);
- const writeTiddler=fields=>wiki.addTiddler(new tw.Tiddler(fields));
+ // created/modified as in the normal editor, so new items show up under Recent.
+ const writeTiddler=fields=>wiki.addTiddler(new tw.Tiddler(wiki.getCreationFields(),fields,wiki.getModificationFields()));
  async function computePeaks(buffer){
   const decoded=await new OfflineAudioContext(1,1,8000).decodeAudioData(buffer);
   return execute(prefix+'waveform-editor/peaks-generator.js').computePeaksAsync(decoded,1000);
@@ -73,7 +74,7 @@ function start(tw,host,bridge,suffix){
    await importer.importFile({wiki,file,title:title.value.trim(),bridge:host.bridge,signal:ctrl.signal,
     onProgress:p=>status.textContent=(p.phase==='hash'?'Kontrollerer ':'Uploader ')+Math.floor(100*p.done/p.total)+' % ('+mb(p.done)+' af '+mb(p.total)+' MB)',
     writeReference:writeTiddler});
-   input.value=title.value='';status.textContent='Mediet er bekræftet. Se gemmestatus i TiddlyDock.';
+   input.value=title.value='';status.textContent='Færdig: '+file.name+' ligger på Drev og er tilføjet i wikien.';
   }catch(e){status.textContent=e.message;}
   finally{cancel.disabled=true;folder.disabled=input.disabled=send.disabled=title.disabled=false;}
  });
