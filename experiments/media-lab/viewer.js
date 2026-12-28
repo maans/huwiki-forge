@@ -1,0 +1,114 @@
+// Test host only. All controls and object URLs live outside the wiki store.
+const importer=require('../../plugins/media-services/src/direct-media-import');
+const pager=require('../../plugins/media-services/src/repertoire-private-pdf');
+const provider=require('../../plugins/media-services/src/private-pdf-provider');
+const views=require('../../plugins/media-services/src/private-media-view');
+const suite=require('../../plugins/media-services/src/audiosuite-private');
+const suiteModules=require('suite-modules');
+const pdf='application/pdf',limit=views.limits.view,prefix='$:/plugins/NoteStreams/AudioSuite/js/';
+const supports=m=>m===pdf||['image/png','image/jpeg','image/webp','audio/wav','audio/x-wav','audio/mpeg','video/webm','video/mp4'].includes(m);
+function node(parent,tag,text){
+ const el=document.createElement(tag);parent.append(el);
+ if(text)el.textContent=text;
+ return el;
+}
+function button(parent,label,click){
+ const b=node(parent,'button',label);b.type='button';b.onclick=click;return b;
+}
+function start(tw,host,bridge,suffix){
+ const wiki=tw.wiki;
+ // Runtime modules only: AudioSuite is not written to the test wiki, and its
+ // configuration tiddlers (including the API key field) are never installed.
+ for(const [title,mod] of Object.entries(suiteModules.modules))
+  if(!tw.modules.titles[title]){
+   // A string definition needs a tiddler of the same name; a function does not.
+   const run=new Function('exports','require','module','$tw',mod.text+'\n//# sourceURL='+encodeURI(title));
+   tw.modules.define(title,mod.type,(info,exports,require)=>{
+    const module={exports};run(exports,require,module,tw);info.exports=module.exports;
+   });
+  }
+ const execute=title=>tw.modules.execute(title);
+ const writeTiddler=fields=>wiki.addTiddler(new tw.Tiddler(fields));
+ async function computePeaks(buffer){
+  const decoded=await new OfflineAudioContext(1,1,8000).decodeAudioData(buffer);
+  return execute(prefix+'waveform-editor/peaks-generator.js').computePeaksAsync(decoded,1000);
+ }
+ const panel=node(document.body,'section');
+ panel.id='media-lab';
+ node(panel,'style').textContent=views.css+suiteModules.css+`
+ #media-lab{position:fixed;bottom:15px;left:15px;background:#fff;color:#123831;z-index:900;width:min(450px,94vw);padding:16px;border:1px solid #47736a;border-radius:12px;box-shadow:0 6px 24px #1233;max-height:70vh;overflow:auto;font:15px/1.5 system-ui;box-sizing:border-box}
+ #media-lab button{background:#15584c;color:white;border:0;border-radius:6px;margin:4px;padding:7px 10px;min-height:44px;font:inherit}
+ #media-lab button:disabled{opacity:.5}
+ #media-lab input{display:block;width:100%;margin:8px 0;box-sizing:border-box}
+ .huwrep-book-pdf-frame{display:grid;grid-template-columns:repeat(var(--huwrep-pdf-columns,1),1fr);gap:8px}
+ .huwrep-embedded-pdf-page{margin:0}
+ `;
+ node(panel,'strong','TiddlyDock Media Lab '+suffix);
+ node(panel,'div','Lokale HTML-kopier indeholder kun referencer. Åbn i testværten for at se private filer.');
+ const folder=button(panel,'Vælg privat testmappe',async()=>{
+  folder.disabled=send.disabled=true;
+  try{
+   const ok=await host.chooseDestination();
+   status.textContent=ok?'Testmappen er klar':'Afbrudt';send.disabled=!ok;
+  }catch(e){status.textContent=e.message;}finally{folder.disabled=false;}
+ });
+ const input=node(panel,'input');input.type='file';input.setAttribute('aria-label','Mediefil');
+ input.accept='application/pdf,image/png,image/jpeg,image/webp,audio/wav,audio/mpeg,video/webm,video/mp4';
+ const title=node(panel,'input');title.placeholder='Ny titel';title.setAttribute('aria-label','Ny titel');
+ input.onchange=()=>{title.value=input.files[0]?.name||'';};
+ let ctrl;
+ const send=button(panel,'Upload og tilføj',async()=>{
+  const file=input.files[0];
+  if(!file||!supports(file.type)||file.type!==pdf&&file.size>limit){
+   status.textContent='Vælg PDF eller understøttet billede, lyd eller video på højst 64 MB.';return;
+  }
+  ctrl=new AbortController();cancel.disabled=false;
+  folder.disabled=input.disabled=send.disabled=title.disabled=true;
+  try{
+   await importer.importFile({wiki,file,title:title.value.trim(),bridge:host.bridge,signal:ctrl.signal,
+    onProgress:p=>status.textContent=(p.phase==='hash'?'Kontrollerer ':'Uploader ')+Math.round(100*p.done/p.total)+' %',
+    writeReference:writeTiddler});
+   input.value=title.value='';status.textContent='Mediet er bekræftet. Se gemmestatus i TiddlyDock.';
+  }catch(e){status.textContent=e.message;}
+  finally{cancel.disabled=true;folder.disabled=input.disabled=send.disabled=title.disabled=false;}
+ });
+ send.disabled=true;
+ const cancel=button(panel,'Afbryd',()=>ctrl.abort());cancel.disabled=true;
+ const status=node(panel,'div');status.setAttribute('role','status');
+ const list=node(panel,'div');
+ const media=()=>wiki.filterTiddlers('[has[forge-media-ref]sort[title]]');
+ let shown='';
+ function refresh(){
+  const titles=media(),key=JSON.stringify(titles);
+  if(key===shown)return;
+  shown=key;list.replaceChildren();
+  for(const name of titles)button(list,'Vis '+name,()=>show(name));
+ }
+ wiki.addEventListener('change',refresh);refresh();
+ const privatePdfProvider=provider.create({bridge,loadPinnedPdfjs:async()=>{
+  require('../../plugins/instantwiki/vendor/pdf-worker.js');
+  return require('../../plugins/instantwiki/vendor/pdf.js');
+ }});
+ function show(name){
+  const titles=media();
+  views.openLightbox({wiki,titles,index:titles.indexOf(name),bridge,computePeaks,
+   mountPdf(stage,title){
+    const bar=node(stage,'div'),view=pager.route(node(stage,'div'),{wiki,source:wiki.getTiddler(title).fields._canonical_uri,title,spread:1,privatePdfProvider});
+    button(bar,'Forrige side',()=>view.previous());button(bar,'Næste side',()=>view.next());
+    return view;
+   },
+   extras(stage,info){
+    if(info.kind!=='audio')return null;
+    const holder=node(stage,'div');let editor=null;
+    const openEditor=button(holder,'Redigér udsnit i AudioSuite',()=>{
+     try{
+      editor=suite.open(node(holder,'div'),{wiki,execute,writeTiddler,src:info.url,sourceTitle:info.title,
+       regionTitle:info.title+' – udsnit',duration:info.media.duration,width:stage.clientWidth-4});
+      info.media.pause();openEditor.disabled=true;
+     }catch(e){node(holder,'p',e.message);}
+    });
+    return {destroy(){editor?.destroy();}};
+   }});
+ }
+}
+module.exports={start,supports};
