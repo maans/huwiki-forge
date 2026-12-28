@@ -91,6 +91,9 @@ TiddlyDock current `migration/appsscript.json` already uses drive.file, drive.in
 - 2026-12-28, 22:43, "Vælg fra Drev" confirmed by the owner on real Drive: films made elsewhere were selected in Google Picker, reported as private and played in their tiddlers without being copied.
 - Two-account test in `experiments/access-test` (TiddlyDock): a page without wiki or media that measures what `drive.file` lets a second account see before and after selecting a shared folder or single files, including files added later and files placed directly on Drive. It gets its own address in the test project, admits two accounts only, and a separate GitHub workflow restores HEAD and checks that every other deployment is unchanged. Approved by the owner.
 
+- 2026-12-28, at the owner's request, "Vælg fra Drev" also accepts files owned by others that are shared with the user, and files on shared drives. The picker has three views (own, shared with me, shared drives). The lab says when somebody else owns the file and therefore controls access. If that person removes access or changes the file, the tiddler shows an error and the file must be selected again.
+- Proposal from the owner: use the direct upload for Forge Editions that are too large for the app today. Measured with Forge's own builder: Theseus' Ship 65.1 MB (over the 40 MB limit), AniMus Harbour 35.3 MB, Turn Around 33.1 MB, CutOut 19.6 MB, Twister 15.2 MB, AniMus 9.0 MB. Direct upload solves creating the file. Opening and autosaving still send the whole wiki through Apps Script and have the same 40 MB limit, so those paths must become direct as well, with the existing conflict check (`baseSha`) kept.
+
 ## Next steps
 
 1. Run the shared folder test with two accounts and design shared media from the result. Restore HEAD of the test project from GitHub when the lab rounds are over. Before any release: decide on isolating host code and token from wiki plugins.

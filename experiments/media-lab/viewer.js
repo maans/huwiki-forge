@@ -66,8 +66,8 @@ function start(tw,host,bridge,suffix,readRoute=()=>null,link=null){
    status.textContent=ok?'Testmappen er klar':'Afbrudt';send.disabled=!ok;
   }catch(e){status.textContent=e.message;}finally{folder.disabled=false;}
  });
- const SHARING={private:'kun du kan se den på Drev',shared:'delt med andre på Drev',link:'alle med linket kan se den'};
- const WHY={type:'filtypen kan ikke bruges',owner:'du ejer den ikke. Filer fra andre kommer senere',download:'ejeren har slået hentning fra',checksum:'Drev har intet fingeraftryk af den',size:'størrelsen kan ikke bruges',access:'Drev gav ikke adgang'};
+ const SHARING={private:'kun du kan se den på Drev',shared:'delt med andre på Drev',link:'alle med linket kan se den',others:'en anden ejer den og bestemmer adgangen'};
+ const WHY={type:'filtypen kan ikke bruges',download:'ejeren har slået hentning fra',checksum:'Drev har intet fingeraftryk af den',size:'størrelsen kan ikke bruges',access:'Drev gav ikke adgang'};
  const WHAT={added:'tilføjet',known:'findes allerede i wikien',updated:'opdateret til den nye version'};
  const existing=link&&button(panel,'Vælg fra Drev',async()=>{
   existing.disabled=true;
