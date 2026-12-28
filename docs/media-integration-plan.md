@@ -78,6 +78,8 @@ TiddlyDock current `migration/appsscript.json` already uses drive.file, drive.in
 - Checked with real HTTPS and CORS rules in Chrome against a simulated Drive: 17 checks, files up to 75 MB, broken connection resumed, expired token, revoked access, tampered file, both fallbacks. 225 TiddlyDock tests pass. NOT yet run against Google: whether Apps Script passes the `Origin` header on, whether Drive answers the range reads across origins, and the actual speed.
 - Security finding, already present in the released app: the server function `dockPickerConfig` returns the user's OAuth token to the wiki page, and any JavaScript plugin in the opened wiki can call it. Direct reading does not add a new kind of exposure, but it does not remove this one either. Real isolation needs the wiki to run in a separate sandboxed frame from the host code. Decide on that before release.
 
+- 2026-12-28, 21:53, first deployment of the lab from GitHub (`media-lab.yml` in TiddlyDock, HEAD of the test project only, read back and compared; no version or `/exec` change). The owner allowed the development branch in the `test` environment. **Direct read on real Drive: 55.4 MB in 17.4 s, reported by the lab as direct, against about 6 minutes through the server.** Cross-origin range reads from Drive are thereby confirmed in Chrome on Mac. Direct upload on real Drive is still to be measured.
+
 ## Next steps
 
 1. Run the direct transfer lab in Google and repeat the 58 MB measurement (server chunks: 9.5 min up, 6 min down). Then restore HEAD of the test project. Before any release: decide on isolating host code and token from wiki plugins.
