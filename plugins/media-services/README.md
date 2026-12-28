@@ -34,4 +34,4 @@ Tests simulate authenticated host success, errors, and a tiddler changed during 
 
 ## Access for members (`media-access.js`)
 
-`install({wiki, access})` shows one message when the reader lacks files the wiki refers to. `access` comes from the host: `missing(references)` and `request(references)`. It never writes tiddlers or changes sharing.
+`install({wiki, access, onState})` tracks which referenced files this person has not opened up yet and reports `{count, titles, busy, note}`. The host draws it. `access` comes from the host: `missing(references)` and `request(references)`. It never writes tiddlers or changes sharing.

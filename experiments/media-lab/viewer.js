@@ -22,8 +22,9 @@ function node(parent,tag,text){
 function button(parent,label,click){
  const b=node(parent,'button',label);b.type='button';b.onclick=click;return b;
 }
-function start(tw,host,bridge,suffix,readRoute=()=>null,link=null,access=null){
- const wiki=tw.wiki;
+// `menu` is TiddlyDock's own menu (DockMenu.js). Nothing else is added to the page.
+function start(tw,host,bridge,{menu,readRoute=()=>null,link=null,access=null,canEdit=true}){
+ const wiki=tw.wiki,da=()=>!String(wiki.getTiddlerText('$:/language','')).includes('/en'),tr=(d,e)=>da()?d:e;
  // Runtime modules only: AudioSuite is not written to the test wiki, and its
  // configuration tiddlers (including the API key field) are never installed.
  for(const [title,mod] of Object.entries(suiteModules.modules))
@@ -41,99 +42,98 @@ function start(tw,host,bridge,suffix,readRoute=()=>null,link=null,access=null){
   const decoded=await new OfflineAudioContext(1,1,8000).decodeAudioData(buffer);
   return execute(prefix+'waveform-editor/peaks-generator.js').computePeaksAsync(decoded,1000);
  }
- const panel=node(document.body,'section');
- panel.id='media-lab';
- node(panel,'style').textContent=views.css+suiteModules.css+`
- #media-lab{position:fixed;bottom:15px;left:15px;background:#fff;color:#123831;z-index:900;width:min(450px,94vw);padding:16px;border:1px solid #47736a;border-radius:12px;box-shadow:0 6px 24px #1233;max-height:70vh;overflow:auto;font:15px/1.5 system-ui;box-sizing:border-box}
- #media-lab button{background:#15584c;color:white;border:0;border-radius:6px;margin:4px;padding:7px 10px;min-height:44px;font:inherit}
- #media-lab.lab-folded{width:auto}
- #media-lab.lab-folded>:not(strong):not(style):not(.lab-fold){display:none!important}
- #media-lab button:disabled{opacity:.5}
- #media-lab input{display:block;width:100%;margin:8px 0;box-sizing:border-box}
+ node(document.head,'style').textContent=views.css+suiteModules.css+`
  .huwrep-book-pdf-frame{display:grid;grid-template-columns:repeat(var(--huwrep-pdf-columns,1),1fr);gap:8px}
  .huwrep-embedded-pdf-page{margin:0}
  `;
- node(panel,'strong','TiddlyDock Media Lab '+suffix);
- const fold=button(panel,'Fold sammen',()=>{
-  const closed=panel.classList.toggle('lab-folded');
-  fold.textContent=closed?'Fold ud':'Fold sammen';fold.setAttribute('aria-expanded',String(!closed));
- });
- fold.className='lab-fold';fold.setAttribute('aria-expanded','true');
- node(panel,'div','Lokale HTML-kopier indeholder kun referencer. Åbn i testværten for at se private filer.');
- const folder=button(panel,'Vælg testmappe',async()=>{
-  folder.disabled=send.disabled=true;
+ const names=l=>l.slice(0,3).join(', ')+(l.length>3?tr(' og flere',' and more'):'');
+ const openTiddler=title=>new tw.Story({wiki}).navigateTiddler(title);
+ const WHY=()=>({type:tr('filtypen kan ikke bruges','this file type cannot be used'),download:tr('ejeren har slået hentning fra','the owner has turned off downloads'),checksum:tr('Drev har intet fingeraftryk af den','Drive has no checksum for it'),size:tr('størrelsen kan ikke bruges','this size cannot be used'),access:tr('Drev gav ikke adgang','Drive gave no access')});
+ async function addFromDrive(){
+  menu.close();
   try{
-   const ok=await host.chooseDestination();
-   status.textContent=!ok?'Afbrudt':'Testmappen er klar'+(host.bridge.getStatus('image/png').destinationShared?'. Den er delt: Alle, der har adgang til mappen, kan se det, du uploader.':'');send.disabled=!ok;
-  }catch(e){status.textContent=e.message;}finally{folder.disabled=false;}
- });
- const SHARING={private:'kun du kan se den på Drev',shared:'delt med andre på Drev',link:'alle med linket kan se den',others:'en anden ejer den og bestemmer adgangen'};
- const WHY={type:'filtypen kan ikke bruges',download:'ejeren har slået hentning fra',checksum:'Drev har intet fingeraftryk af den',size:'størrelsen kan ikke bruges',access:'Drev gav ikke adgang'};
- const WHAT={added:'tilføjet',known:'findes allerede i wikien',updated:'opdateret til den nye version'};
- const existing=link&&button(panel,'Vælg fra Drev',async()=>{
-  existing.disabled=true;
-  try{
-   const done=await importer.linkFiles({wiki,link,writeReference:writeTiddler,onProgress:(n,all)=>status.textContent='Kontrollerer fil '+(n+1)+' af '+all+' …'});
-   status.replaceChildren();
-   if(!done)status.textContent='Afbrudt';
-   else for(const x of done)node(status,'div',(x.title||x.name)+': '+(WHAT[x.status]?WHAT[x.status]+' ('+SHARING[x.sharing]+')':'ikke tilføjet, '+WHY[x.status]));
-  }catch(e){status.textContent='Filerne kunne ikke tilføjes: '+e.message;}finally{existing.disabled=false;}
- });
- const input=node(panel,'input');input.type='file';input.setAttribute('aria-label','Mediefil');
- input.accept='application/pdf,image/png,image/jpeg,image/webp,audio/wav,audio/mpeg,audio/mp4,video/webm,video/mp4,.m4v,.m4a';
- const title=node(panel,'input');title.placeholder='Ny titel';title.setAttribute('aria-label','Ny titel');
- input.onchange=()=>{title.value=input.files[0]?.name||'';};
- let ctrl;
- const send=button(panel,'Upload og tilføj',async()=>{
-  const file=normalise(input.files[0]);
-  const problem=!file?'Vælg først en fil.':!supports(file.type)?'Filtypen kan ikke bruges ('+(file.type||'ukendt')+'). Vælg PDF, billede, MP3, M4A, WAV, MP4, M4V eller WebM.':
-   file.type!==pdf&&file.size>limit?'Filen fylder '+mb(file.size)+' MB. Grænsen er '+limit/1048576+' MB.':'';
-  if(problem){status.textContent='Ikke uploadet. '+problem;return;}
-  const began=Date.now();
-  ctrl=new AbortController();cancel.disabled=false;
-  folder.disabled=input.disabled=send.disabled=title.disabled=true;
-  try{
-   await importer.importFile({wiki,file,title:title.value.trim(),bridge:host.bridge,signal:ctrl.signal,
-    onProgress:p=>status.textContent=(p.phase==='hash'?'Kontrollerer ':'Uploader ')+Math.floor(100*p.done/p.total)+' % ('+mb(p.done)+' af '+mb(p.total)+' MB)',
-    writeReference:writeTiddler});
-   input.value=title.value='';status.textContent='Færdig: '+file.name+' ligger på Drev og er tilføjet i wikien ('+mb(file.size)+' MB på '+Math.round((Date.now()-began)/1000)+' s).';
-  }catch(e){status.textContent=e.message;}
-  finally{cancel.disabled=true;folder.disabled=input.disabled=send.disabled=title.disabled=false;}
- });
- send.disabled=true;
- const cancel=button(panel,'Afbryd',()=>ctrl.abort());cancel.disabled=true;
- const status=node(panel,'div');status.setAttribute('role','status');
- const list=node(panel,'div');
- const media=()=>wiki.filterTiddlers('[has[forge-media-ref]!has[draft.of]sort[title]]');
- let shown='';
- function refresh(){
-  const titles=media(),key=JSON.stringify(titles);
-  if(key===shown)return;
-  shown=key;list.replaceChildren();
-  for(const name of titles)button(list,'Vis '+name,()=>show(name));
+   const done=await importer.linkFiles({wiki,link,writeReference:writeTiddler,onProgress:(n,all)=>menu.notice({text:tr('Tilføjer fil ','Adding file ')+(n+1)+tr(' af ',' of ')+all+' …',busy:true})});
+   if(!done){menu.notice(null);return;}
+   const good=done.filter(x=>x.title),bad=done.filter(x=>!x.title);
+   if(good.length)openTiddler(good[0].title);
+   if(bad.length)menu.notice({error:true,text:bad.map(x=>x.name+': '+WHY()[x.status]).join('. ')+'.'});
+   else if(good.length===1)menu.notice({text:good[0].status==='known'?tr('Filen findes allerede i wikien.','The file is already in the wiki.'):names([good[0].title])+tr(' er tilføjet.',' has been added.')});
+   else menu.notice({text:good.length+tr(' filer er tilføjet.',' files have been added.')});
+  }catch(e){menu.notice({error:true,text:tr('Filerne kunne ikke tilføjes. ','The files could not be added. ')+e.message});}
  }
- wiki.addEventListener('change',refresh);refresh();
+ // Only a name that can be used in links, and never one that is taken.
+ function freeTitle(name){
+  const base=name.replace(/[\x00-\x1f|\[\]{}]/g,' ').replace(/\s+/g,' ').trim().replace(/^\$:\//,'')||tr('Fil','File');
+  let title=base;for(let n=2;wiki.getTiddler(title);n++)title=base+' ('+n+')';return title;
+ }
+ let uploading=false;
+ async function upload(files){
+  if(uploading||!files.length)return;
+  uploading=true;menu.close();draw();
+  const ctrl=new AbortController(),done=[];
+  try{
+   for(const [n,raw] of files.entries()){
+    const file=normalise(raw);
+    if(!supports(file.type))throw Error(file.name+': '+WHY().type+'.');
+    if(file.type!==pdf&&file.size>limit)throw Error(file.name+tr(' fylder ',' is ')+mb(file.size)+tr(' MB. Grænsen er ',' MB. The limit is ')+limit/1048576+' MB.');
+    if(!folder&&!await chooseFolder()){menu.notice(null);return;}
+    const title=freeTitle(file.name),many=files.length>1?' ('+(n+1)+'/'+files.length+')':'';
+    await importer.importFile({wiki,file,title,bridge:host.bridge,signal:ctrl.signal,writeReference:writeTiddler,
+     onProgress:p=>menu.notice({busy:true,cancel:()=>ctrl.abort(),text:(p.phase==='hash'?tr('Gør klar: ','Preparing: '):'Upload: ')+file.name+many+' · '+Math.floor(100*p.done/p.total)+' %'})});
+    done.push(title);if(done.length===1)openTiddler(title);
+   }
+   menu.notice({text:(done.length===1?done[0]:done.length+tr(' filer',' files'))+tr(' ligger nu i ',' is now in ')+folder.name+(folder.shared?tr(' (delt).',' (shared).'):'.')});
+  }catch(e){menu.notice(ctrl.signal.aborted?{text:tr('Upload er afbrudt.','Upload cancelled.')}:{error:true,text:tr('Ikke uploadet. ','Not uploaded. ')+e.message});}
+  finally{uploading=false;draw();}
+ }
+ let folder=null;
+ async function chooseFolder(){menu.close();const ok=await host.chooseDestination();if(ok){folder=host.destination();draw();}return ok;}
+ const input=node(document.body,'input');input.type='file';input.multiple=true;input.hidden=true;input.id='tiddlydock-media-file';
+ input.accept='application/pdf,image/png,image/jpeg,image/webp,audio/wav,audio/mpeg,audio/mp4,video/webm,video/mp4,.m4v,.m4a';
+ input.onchange=()=>{const files=Array.from(input.files);input.value='';upload(files);};
+ let state={count:0,titles:[],busy:false,note:null};
+ const NOTE=()=>({
+  changed:tr(' er ændret på Drev. Den, der redigerer wikien, skal vælge filen igen.',' changed on Drive. Somebody who edits the wiki must select it again.'),
+  failed:tr(': Adgangen kunne ikke bekræftes. Prøv igen.',': Access could not be confirmed. Try again.'),
+  skipped:tr(' blev ikke valgt. Står en fil ikke i Googles vindue, er den ikke delt med dig.',' was not selected. A file missing from the Google window is not shared with you.'),
+  closed:tr('Googles vindue kunne ikke åbnes. Prøv igen.','The Google window could not be opened. Try again.')});
+ const files=n=>n+(n===1?tr(' fil',' file'):tr(' filer',' files'));
+ function draw(){
+  const items=[];
+  if(access&&state.count)items.push({id:'access',strong:true,label:tr('Giv adgang til ','Give access to ')+files(state.count),detail:names(state.titles),disabled:state.busy,run:()=>{menu.close();tracker.request();}});
+  if(canEdit&&link)items.push({id:'link',label:tr('Tilføj fil fra Drev','Add file from Drive'),run:addFromDrive});
+  if(canEdit)items.push({id:'upload',label:tr('Upload fil','Upload file'),disabled:uploading,run:()=>input.click(),
+   detail:folder?tr('Til ','To ')+folder.name+(folder.shared?tr(' · delt',' · shared'):''):tr('Du vælger en mappe bagefter','You choose a folder next'),
+   side:folder?{label:tr('Skift mappe','Change folder'),run:()=>chooseFolder().catch(e=>menu.notice({error:true,text:e.message}))}:null});
+  menu.show(items,state.count?{count:state.count,label:files(state.count)+tr(' mangler din adgang',' need your access')}:null);
+ }
+ const tracker=access?memberAccess.install({wiki,access,onState(next){
+  const note=next.note;
+  if(note&&note!==state.note)menu.notice({error:true,text:names(note.titles)+NOTE()[note.kind]});
+  state=next;draw();
+ }}):null;
+ wiki.addEventListener('change',c=>{if(c['$:/language'])draw();});
+ draw();
+ if(canEdit)host.restoreDestination().then(()=>{folder=folder||host.destination();draw();}).catch(()=>{});
  const privatePdfProvider=provider.create({bridge,loadPinnedPdfjs:async()=>{
   require('../../plugins/instantwiki/vendor/pdf-worker.js');
   return require('../../plugins/instantwiki/vendor/pdf.js');
  }});
  function mountPdf(stage,title){
   const bar=node(stage,'div'),view=pager.route(node(stage,'div'),{wiki,source:wiki.getTiddler(title).fields._canonical_uri,title,spread:1,privatePdfProvider});
-  button(bar,'Forrige side',()=>view.previous());button(bar,'Næste side',()=>view.next());
+  button(bar,tr('Forrige side','Previous page'),()=>view.previous());button(bar,tr('Næste side','Next page'),()=>view.next());
   return view;
  }
  const store=views.createStore({bridge});
  function show(name){
-  const titles=media();let began=0;
-  const timed={openRangeReader(ref){began=Date.now();return bridge.openRangeReader(ref);}};
-  views.openLightbox({wiki,titles,index:titles.indexOf(name),store:views.createStore({bridge:timed,maxBytes:0}),computePeaks,
-   mountPdf,
+  const titles=wiki.filterTiddlers('[has[forge-media-ref]!has[draft.of]sort[title]]');
+  if(!titles.includes(name))return;
+  views.openLightbox({wiki,titles,index:titles.indexOf(name),store:views.createStore({bridge,maxBytes:0}),computePeaks,mountPdf,
    extras(stage,info){
-    // Lab only: shows which path was used, so measurements are not guesses.
-    node(stage,'p','Hentet '+mb(info.reference.size)+' MB på '+((Date.now()-began)/1000).toFixed(1).replace('.',',')+' s · '+(readRoute()==='direct'?'direkte fra Drev':'gennem serveren')).className='lab-timing';
+    stage.dataset.route=readRoute()||''; // for the automatic checks; not shown
     if(info.kind!=='audio')return null;
     const holder=node(stage,'div');let editor=null;
-    const openEditor=button(holder,'Redigér udsnit i AudioSuite',()=>{
+    const openEditor=button(holder,tr('Redigér udsnit i AudioSuite','Edit region in AudioSuite'),()=>{
      try{
       editor=suite.open(node(holder,'div'),{wiki,execute,writeTiddler,src:info.url,sourceTitle:info.title,
        regionTitle:info.title+' – udsnit',duration:info.media.duration,width:stage.clientWidth-4});
@@ -143,7 +143,8 @@ function start(tw,host,bridge,suffix,readRoute=()=>null,link=null,access=null){
     return {destroy(){editor?.destroy();}};
    }});
  }
- inline.install({tw,store,computePeaks,mountPdf,openLightbox:show});
- if(access)memberAccess.install({wiki,access});
+ // Usable from wikitext as well: <$button message="tm-forge-open-media" param="Title">.
+ tw.rootWidget.addEventListener('tm-forge-open-media',e=>{show(e.param);return false;});
+ inline.install({tw,store,computePeaks,mountPdf,openLightbox:show,access:tracker});
 }
 module.exports={start,supports};

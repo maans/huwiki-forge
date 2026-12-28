@@ -31,7 +31,9 @@ function whenVisible(win,el,run){
  const io=new win.IntersectionObserver(list=>{if(list.some(x=>x.isIntersecting)){io.disconnect();run();}},{rootMargin:'300px'});
  io.observe(el);return ()=>io.disconnect();
 }
-function install({tw,store,computePeaks,openLightbox,mountPdf}){
+function install({tw,store,computePeaks,openLightbox,mountPdf,access=null}){
+ // A quiet text link under the media, not a button that competes with it.
+ const quiet=(doc,box,label,run)=>{const b=doc.createElement('button');b.type='button';b.className='forge-media-link';b.textContent=label;b.onclick=run;box.appendChild(b);return b;};
  const Widget=tw.modules.execute('$:/core/modules/widgets/widget.js').widget;
  function PrivateMedia(node,options){this.initialise(node,options);}
  PrivateMedia.prototype=new Widget();
@@ -50,17 +52,30 @@ function install({tw,store,computePeaks,openLightbox,mountPdf}){
   if(doc.isTiddlyWikiFakeDom){say(tr('Privat fil. Åbn wikien i TiddlyDock for at se den.','Private file. Open the wiki in TiddlyDock to see it.'));return;}
   const win=doc.defaultView;
   if(ref.mime==='application/pdf'){
-   undo.push(whenVisible(win,box,()=>{const view=mountPdf(box,title);undo.push(()=>view.destroy());}));return;
+   const uri=this.uri;undo.push(whenVisible(win,box,async()=>{if(access){await access.check();if(this.uri!==uri)return;if(access.lacks(ref)){say(tr('Du har ikke åbnet for denne fil endnu.','You have not opened this file up yet.')).className='forge-media-status';quiet(doc,box,tr('Giv adgang','Give access'),()=>access.request());return;}}
+    const view=mountPdf(box,title);undo.push(()=>view.destroy());}));return;
   }
   const load=()=>{
    box.replaceChildren();
    const view=views.mount(box,{wiki,title,store,computePeaks});undo.push(()=>view.destroy());
-   view.ready.then(info=>{if(kind==='image')info.media.onclick=()=>openLightbox(title);}).catch(()=>{});
+   let gone=false;undo.push(()=>{gone=true;});
+   view.ready.then(info=>{
+    if(gone)return;
+    if(kind==='image')info.media.onclick=()=>openLightbox(title);
+    else quiet(doc,box,kind==='audio'?tr('Redigér udsnit','Edit region'):tr('Vis stort','Show large'),()=>openLightbox(title));
+   }).catch(async()=>{
+    // Not selected by this person yet: offer that instead of an error.
+    if(!access||gone)return;
+    await access.check();
+    if(gone||!access.lacks(ref))return;
+    box.replaceChildren();say(tr('Du har ikke åbnet for denne fil endnu.','You have not opened this file up yet.')).className='forge-media-status';
+    quiet(doc,box,tr('Giv adgang','Give access'),()=>access.request());
+   });
   };
   if(ref.size<=AUTO[kind]){undo.push(whenVisible(win,box,load));return;}
   const button=doc.createElement('button');button.type='button';
   button.textContent=({image:tr('Vis billede','Show image'),audio:tr('Hent lyd','Load audio'),video:tr('Hent video','Load video')})[kind]+' ('+views.amount(ref.size,tr)+')';
-  button.onclick=load;box.appendChild(button);
+  button.className='forge-media-link';button.onclick=load;box.appendChild(button);
  };
  PrivateMedia.prototype.refresh=function(changed){
   if(this.computeAttributes().uri){this.refreshSelf();return true;}

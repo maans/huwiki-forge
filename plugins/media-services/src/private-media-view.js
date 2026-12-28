@@ -225,7 +225,8 @@ const css=`
 .forge-media-error{color:#842014}
 .forge-private-media{margin:.5em 0}
 .forge-private-media img{cursor:zoom-in}
-.forge-private-media button{font:inherit;min-height:44px;background:#15584c;color:#fff;border:0;border-radius:6px;padding:6px 12px;margin:0 6px 6px 0}
+.forge-private-media button{font:inherit;min-height:36px;background:none;color:#15584c;border:1px solid #b9cdc6;border-radius:8px;padding:4px 12px;margin:6px 6px 0 0;cursor:pointer}
+.forge-private-media button:hover{background:#eef5f2}
 .forge-private-media canvas{max-width:100%}
 `;
 exports.createStore=createStore;exports.amount=amount;exports.language=language;exports.mount=mount;exports.openLightbox=openLightbox;exports.css=css;
