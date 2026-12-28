@@ -29,3 +29,5 @@ Tests simulate authenticated host success, errors, and a tiddler changed during 
 ## View, lightbox and AudioSuite (2026-12-28)
 
 `private-media-view.js` exports `mount(host,{wiki,title,bridge,computePeaks})`, `openLightbox({wiki,titles,index,bridge,...})`, `css` and `limits`. `audiosuite-private.js` exports `open(host,{wiki,execute,writeTiddler,src,sourceTitle,regionTitle,...})`. Both are libraries without startup hooks and are used only by `experiments/media-lab/viewer.js`. Nothing is installed in any edition. Tests: `node --test tests/private-media-view.test.mjs`, and the Chrome check in TiddlyDock's `experiments/media-lab`.
+
+`private-media-widget.js` exports `install({tw,store,computePeaks,openLightbox,mountPdf})`. It wraps the media parsers and the image widget for `tiddlydock-media:` addresses only. `private-media-view.js` also exports `createStore({bridge})`, the shared loader. Without a TiddlyDock host the addresses cannot be shown.

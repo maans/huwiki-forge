@@ -4,6 +4,7 @@ const pager=require('../../plugins/media-services/src/repertoire-private-pdf');
 const provider=require('../../plugins/media-services/src/private-pdf-provider');
 const views=require('../../plugins/media-services/src/private-media-view');
 const suite=require('../../plugins/media-services/src/audiosuite-private');
+const inline=require('../../plugins/media-services/src/private-media-widget');
 const suiteModules=require('suite-modules');
 const pdf='application/pdf',limit=views.limits.view,prefix='$:/plugins/NoteStreams/AudioSuite/js/';
 const supports=m=>m===pdf||['image/png','image/jpeg','image/webp','audio/wav','audio/x-wav','audio/mpeg','audio/mp4','video/webm','video/mp4'].includes(m);
@@ -83,7 +84,7 @@ function start(tw,host,bridge,suffix,readRoute=()=>null){
  const cancel=button(panel,'Afbryd',()=>ctrl.abort());cancel.disabled=true;
  const status=node(panel,'div');status.setAttribute('role','status');
  const list=node(panel,'div');
- const media=()=>wiki.filterTiddlers('[has[forge-media-ref]sort[title]]');
+ const media=()=>wiki.filterTiddlers('[has[forge-media-ref]!has[draft.of]sort[title]]');
  let shown='';
  function refresh(){
   const titles=media(),key=JSON.stringify(titles);
@@ -96,15 +97,17 @@ function start(tw,host,bridge,suffix,readRoute=()=>null){
   require('../../plugins/instantwiki/vendor/pdf-worker.js');
   return require('../../plugins/instantwiki/vendor/pdf.js');
  }});
+ function mountPdf(stage,title){
+  const bar=node(stage,'div'),view=pager.route(node(stage,'div'),{wiki,source:wiki.getTiddler(title).fields._canonical_uri,title,spread:1,privatePdfProvider});
+  button(bar,'Forrige side',()=>view.previous());button(bar,'Næste side',()=>view.next());
+  return view;
+ }
+ const store=views.createStore({bridge});
  function show(name){
   const titles=media();let began=0;
   const timed={openRangeReader(ref){began=Date.now();return bridge.openRangeReader(ref);}};
-  views.openLightbox({wiki,titles,index:titles.indexOf(name),bridge:timed,computePeaks,
-   mountPdf(stage,title){
-    const bar=node(stage,'div'),view=pager.route(node(stage,'div'),{wiki,source:wiki.getTiddler(title).fields._canonical_uri,title,spread:1,privatePdfProvider});
-    button(bar,'Forrige side',()=>view.previous());button(bar,'Næste side',()=>view.next());
-    return view;
-   },
+  views.openLightbox({wiki,titles,index:titles.indexOf(name),store:views.createStore({bridge:timed,maxBytes:0}),computePeaks,
+   mountPdf,
    extras(stage,info){
     // Lab only: shows which path was used, so measurements are not guesses.
     node(stage,'p','Hentet '+mb(info.reference.size)+' MB på '+((Date.now()-began)/1000).toFixed(1).replace('.',',')+' s · '+(readRoute()==='direct'?'direkte fra Drev':'gennem serveren')).className='lab-timing';
@@ -120,5 +123,6 @@ function start(tw,host,bridge,suffix,readRoute=()=>null){
     return {destroy(){editor?.destroy();}};
    }});
  }
+ inline.install({tw,store,computePeaks,mountPdf,openLightbox:show});
 }
 module.exports={start,supports};
