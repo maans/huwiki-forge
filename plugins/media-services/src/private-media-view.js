@@ -11,7 +11,7 @@ const refs=require('$:/plugins/huwiki/media-services/media-reference.js');
 const MiB=1024*1024,STEP=4*MiB;
 // The whole file is held in memory while shown, so this is a memory limit for
 // the viewer, not a storage limit. Longer video needs a streaming path.
-const MAX_VIEW=64*MiB;
+const MAX_VIEW=128*MiB;
 // Decoded audio is much larger than the file; skip the waveform above this.
 const MAX_WAVEFORM=24*MiB;
 const VIEWABLE=/^(?:image|audio|video)\//;
@@ -89,7 +89,7 @@ function mount(host,{wiki,title,bridge,computePeaks,onReady}={}){
   }catch(error){fail(tr('Mediereferencen er ugyldig.','The media reference is invalid.'));throw error;}
   if(ref.size>MAX_VIEW){
    const error=Error('Media above viewer limit');
-   fail(tr('Filen er '+amount(ref.size,tr)+'. Visningen kan højst åbne 64 MB endnu.','This file is '+amount(ref.size,tr)+'. The viewer can only open up to 64 MB so far.'));throw error;
+   fail(tr('Filen er '+amount(ref.size,tr)+'. Visningen kan højst åbne 128 MB endnu.','This file is '+amount(ref.size,tr)+'. The viewer can only open up to 128 MB so far.'));throw error;
   }
   let blob;
   try{

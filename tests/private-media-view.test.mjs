@@ -31,7 +31,7 @@ test('wrong content is never shown',async()=>{
  assert.equal(x.host.children[0].children.length,0);assert.match(status(x),/kunne ikke læses/);assert.equal(x.closed(),1);
 });
 test('files above the memory limit are refused before any request',async()=>{
- const x=setup({size:views.limits.view+1});await assert.rejects(x.view.ready,/limit/);assert.equal(x.opened(),0);assert.match(status(x),/højst åbne 64 MB/);
+ const x=setup({size:views.limits.view+1});await assert.rejects(x.view.ready,/limit/);assert.equal(x.opened(),0);assert.match(status(x),/højst åbne 128 MB/);
 });
 test('closing while loading cancels and frees the reader',async()=>{
  const x=setup();x.view.destroy();await assert.rejects(x.view.ready,/cancelled/);assert.equal(x.closed(),1);assert.equal(x.host.children[0].children.length,0);

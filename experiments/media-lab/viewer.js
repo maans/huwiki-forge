@@ -6,7 +6,12 @@ const views=require('../../plugins/media-services/src/private-media-view');
 const suite=require('../../plugins/media-services/src/audiosuite-private');
 const suiteModules=require('suite-modules');
 const pdf='application/pdf',limit=views.limits.view,prefix='$:/plugins/NoteStreams/AudioSuite/js/';
-const supports=m=>m===pdf||['image/png','image/jpeg','image/webp','audio/wav','audio/x-wav','audio/mpeg','video/webm','video/mp4'].includes(m);
+const supports=m=>m===pdf||['image/png','image/jpeg','image/webp','audio/wav','audio/x-wav','audio/mpeg','audio/mp4','video/webm','video/mp4'].includes(m);
+// Browsers report Apple's file names with their own types. The container is MP4;
+// a file the browser cannot play still gives a clear message when it is shown.
+const aliases={'video/x-m4v':'video/mp4','audio/x-m4a':'audio/mp4','audio/mp3':'audio/mpeg'};
+const normalise=file=>aliases[file?.type]?new File([file],file.name,{type:aliases[file.type]}):file;
+const mb=n=>(n/1048576).toFixed(1).replace('.',',');
 function node(parent,tag,text){
  const el=document.createElement(tag);parent.append(el);
  if(text)el.textContent=text;
@@ -53,20 +58,20 @@ function start(tw,host,bridge,suffix){
   }catch(e){status.textContent=e.message;}finally{folder.disabled=false;}
  });
  const input=node(panel,'input');input.type='file';input.setAttribute('aria-label','Mediefil');
- input.accept='application/pdf,image/png,image/jpeg,image/webp,audio/wav,audio/mpeg,video/webm,video/mp4';
+ input.accept='application/pdf,image/png,image/jpeg,image/webp,audio/wav,audio/mpeg,audio/mp4,video/webm,video/mp4,.m4v,.m4a';
  const title=node(panel,'input');title.placeholder='Ny titel';title.setAttribute('aria-label','Ny titel');
  input.onchange=()=>{title.value=input.files[0]?.name||'';};
  let ctrl;
  const send=button(panel,'Upload og tilføj',async()=>{
-  const file=input.files[0];
-  if(!file||!supports(file.type)||file.type!==pdf&&file.size>limit){
-   status.textContent='Vælg PDF eller understøttet billede, lyd eller video på højst 64 MB.';return;
-  }
+  const file=normalise(input.files[0]);
+  const problem=!file?'Vælg først en fil.':!supports(file.type)?'Filtypen kan ikke bruges ('+(file.type||'ukendt')+'). Vælg PDF, billede, MP3, M4A, WAV, MP4, M4V eller WebM.':
+   file.type!==pdf&&file.size>limit?'Filen fylder '+mb(file.size)+' MB. Grænsen er '+limit/1048576+' MB.':'';
+  if(problem){status.textContent='Ikke uploadet. '+problem;return;}
   ctrl=new AbortController();cancel.disabled=false;
   folder.disabled=input.disabled=send.disabled=title.disabled=true;
   try{
    await importer.importFile({wiki,file,title:title.value.trim(),bridge:host.bridge,signal:ctrl.signal,
-    onProgress:p=>status.textContent=(p.phase==='hash'?'Kontrollerer ':'Uploader ')+Math.round(100*p.done/p.total)+' %',
+    onProgress:p=>status.textContent=(p.phase==='hash'?'Kontrollerer ':'Uploader ')+Math.floor(100*p.done/p.total)+' % ('+mb(p.done)+' af '+mb(p.total)+' MB)',
     writeReference:writeTiddler});
    input.value=title.value='';status.textContent='Mediet er bekræftet. Se gemmestatus i TiddlyDock.';
   }catch(e){status.textContent=e.message;}
