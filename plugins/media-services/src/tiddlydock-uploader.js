@@ -9,7 +9,7 @@ const refs=require('$:/plugins/huwiki/media-services/media-reference.js');
 // Experimental adapter for Saq's initialize/uploadFile/deinitialize callback contract.
 // No host implementation is assumed: until the authenticated resolver and upload API
 // are both available, initialize fails closed and no binary tiddler is converted.
-const LIMIT=8*1024*1024;
+const LIMIT=4*1024*1024;
 async function sha256(blob){const hash=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');}
 function create(opts){
  opts=opts||{};
