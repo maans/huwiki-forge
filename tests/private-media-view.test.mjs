@@ -36,11 +36,11 @@ test('files above the memory limit are refused before any request',async()=>{
 test('closing while loading cancels and frees the reader',async()=>{
  const x=setup();x.view.destroy();await assert.rejects(x.view.ready,/cancelled/);assert.equal(x.closed(),x.opened());assert.equal(x.reads.length,0);assert.equal(x.host.children[0].children.length,0);
 });
-test('shared loader downloads once for simultaneous views but checks access every time',async()=>{
- const ref={version:1,storage:'tiddlydock',id:'DriveFile12345',mime:'image/png',size:bytes.length,revision};let opens=0,reads=0,denied=false;
- const store=views.createStore({bridge:{async openRangeReader(){opens++;if(denied)throw Error('revoked');return {async read(a,n){reads++;return new Uint8Array(bytes.subarray(a,a+n));},close(){}};}}}),signal=new AbortController().signal;
- const [a,b]=await Promise.all([store.load(ref,{signal}),store.load(ref,{signal})]);assert.equal(a,b);assert.equal(reads,2);assert.equal(opens,2);
- denied=true;await assert.rejects(store.load(ref,{signal}),/revoked/);assert.equal(reads,2);
+test('shared loader downloads once, shows it again at once, and checks access after ten minutes',async()=>{
+ const ref={version:1,storage:'tiddlydock',id:'DriveFile12345',mime:'image/png',size:bytes.length,revision};let opens=0,reads=0,denied=false,time=0;
+ const store=views.createStore({now:()=>time,bridge:{async openRangeReader(){opens++;if(denied)throw Error('revoked');return {async read(a,n){reads++;return new Uint8Array(bytes.subarray(a,a+n));},close(){}};}}}),signal=new AbortController().signal;
+ const [a,b]=await Promise.all([store.load(ref,{signal}),store.load(ref,{signal})]);assert.equal(a,b);assert.equal(reads,2);assert.equal(opens,1);
+ denied=true;time=599999;assert.equal(await store.load(ref,{signal}),a);assert.equal(opens,1);time=600000;await assert.rejects(store.load(ref,{signal}),/revoked/);assert.equal(reads,2);
 });
 test('AudioSuite adapter rejects unsafe sources and region titles',()=>{
  const base={wiki:{getTiddler:()=>undefined},execute(){throw Error('must not load');},writeTiddler(){},src:'blob:x',sourceTitle:'A',regionTitle:'A – udsnit'};

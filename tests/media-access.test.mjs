@@ -8,7 +8,7 @@ function world(tiddlers,lacks){
  const store=new Map(Object.entries(tiddlers)),redrawn=[],asked=[],states=[];let listener,answer=x=>x.map(r=>({id:r.id,status:'ok'}));
  const wiki={getTiddler:t=>store.has(t)?{fields:store.get(t)}:undefined,filterTiddlers:()=>[...store.keys()].filter(t=>store.get(t)['forge-media-ref']),clearCache(){},enqueueTiddlerEvent:t=>redrawn.push(t),addEventListener:(_,f)=>{listener=f;},removeEventListener(){}};
  const access={async missing(l){asked.push(l.map(r=>r.id));return l.filter(r=>lacks.has(r.id));},async request(l){const r=answer(l);for(const x of r||[])if(x.status==='ok')lacks.delete(x.id);return r;}};
- return {it:install({wiki,access,onState:s=>states.push(s)}),wiki,store,redrawn,asked,now:()=>states.at(-1),reply:f=>{answer=f;},change:t=>listener({[t]:{modified:true}})};
+ return {access,it:install({wiki,access,onState:s=>states.push(s)}),wiki,store,redrawn,asked,now:()=>states.at(-1),reply:f=>{answer=f;},change:t=>listener({[t]:{modified:true}})};
 }
 const settle=()=>new Promise(r=>setTimeout(r,5));
 test('counts files once and redraws only the tiddlers that got access',async()=>{
@@ -29,4 +29,10 @@ test('cancel, changed files and errors keep the count and say why',async()=>{
  x.reply(()=>null);await x.it.request();await settle();assert.equal(x.now().note,null);assert.equal(x.now().count,1);
  x.reply(l=>[{id:l[0].id,status:'changed'}]);await x.it.request();await settle();assert.equal(x.now().note.kind,'changed');
  x.reply(()=>{throw Error('blocked');});await x.it.request();await settle();assert.equal(x.now().note.kind,'closed');assert.equal(x.now().busy,false);assert.deepEqual(x.redrawn,[]);
+});
+test('own files that others cannot see are named until they are shared',async()=>{
+ const x=world({A:file('FileOne12345'),B:file('FileTwo12345')},new Set(['FileTwo12345'])),ref=JSON.parse(x.store.get('A')['forge-media-ref']);let hidden=true;const asked=[];
+ x.access.unshared=async l=>{asked.push(l.map(r=>r.id));return hidden?l:[];};await x.it.check();await settle();
+ assert.deepEqual(x.now().unshared,['A']);assert.equal(x.it.isUnshared(ref),true);assert.deepEqual(asked.at(-1),['FileOne12345']);assert.deepEqual(x.redrawn,['A']);
+ hidden=false;await x.it.checkSharing();assert.deepEqual(x.now().unshared,[]);assert.deepEqual(x.redrawn,['A','A']);
 });

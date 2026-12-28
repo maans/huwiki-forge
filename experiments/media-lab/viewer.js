@@ -91,7 +91,7 @@ function start(tw,host,bridge,{menu,readRoute=()=>null,link=null,access=null,can
  const input=node(document.body,'input');input.type='file';input.multiple=true;input.hidden=true;input.id='tiddlydock-media-file';
  input.accept='application/pdf,image/png,image/jpeg,image/webp,audio/wav,audio/mpeg,audio/mp4,video/webm,video/mp4,.m4v,.m4a';
  input.onchange=()=>{const files=Array.from(input.files);input.value='';upload(files);};
- let state={count:0,titles:[],busy:false,note:null};
+ let state={count:0,titles:[],busy:false,note:null,unshared:[]};
  const NOTE=()=>({
   changed:tr(' er ændret på Drev. Den, der redigerer wikien, skal vælge filen igen.',' changed on Drive. Somebody who edits the wiki must select it again.'),
   failed:tr(': Adgangen kunne ikke bekræftes. Prøv igen.',': Access could not be confirmed. Try again.'),
@@ -101,11 +101,13 @@ function start(tw,host,bridge,{menu,readRoute=()=>null,link=null,access=null,can
  function draw(){
   const items=[];
   if(access&&state.count)items.push({id:'access',strong:true,label:tr('Giv adgang til ','Give access to ')+files(state.count),detail:names(state.titles),disabled:state.busy,run:()=>{menu.close();tracker.request();}});
+  if(state.unshared.length)items.push({id:'share',strong:true,label:files(state.unshared.length)+tr(' er ikke delt med de andre',state.unshared.length===1?' is not shared with the others':' are not shared with the others'),detail:names(state.unshared),run:()=>{menu.close();for(const t of state.unshared.slice(0,5).reverse())openTiddler(t);}});
   if(canEdit&&link)items.push({id:'link',label:tr('Tilføj fil fra Drev','Add file from Drive'),run:addFromDrive});
   if(canEdit)items.push({id:'upload',label:tr('Upload fil','Upload file'),disabled:uploading,run:()=>input.click(),
    detail:folder?tr('Til ','To ')+folder.name+(folder.shared?tr(' · delt',' · shared'):''):tr('Du vælger en mappe bagefter','You choose a folder next'),
    side:folder?{label:tr('Skift mappe','Change folder'),run:()=>chooseFolder().catch(e=>menu.notice({error:true,text:e.message}))}:null});
-  menu.show(items,state.count?{count:state.count,label:files(state.count)+tr(' mangler din adgang',' need your access')}:null);
+  const open=state.count+state.unshared.length;
+  menu.show(items,open?{count:open,label:[state.count&&files(state.count)+tr(' mangler din adgang',' need your access'),state.unshared.length&&files(state.unshared.length)+tr(' er ikke delt med de andre',' not shared with the others')].filter(Boolean).join(', ')}:null);
  }
  const tracker=access?memberAccess.install({wiki,access,onState(next){
   const note=next.note;
@@ -113,6 +115,8 @@ function start(tw,host,bridge,{menu,readRoute=()=>null,link=null,access=null,can
   state=next;draw();
  }}):null;
  wiki.addEventListener('change',c=>{if(c['$:/language'])draw();});
+ // Back from Drive, where files are shared: look again.
+ let looked=0;addEventListener('focus',()=>{if(tracker&&state.unshared.length&&Date.now()-looked>3000){looked=Date.now();tracker.checkSharing();}});
  draw();
  if(canEdit)host.restoreDestination().then(()=>{folder=folder||host.destination();draw();}).catch(()=>{});
  const privatePdfProvider=provider.create({bridge,loadPinnedPdfjs:async()=>{
@@ -128,7 +132,7 @@ function start(tw,host,bridge,{menu,readRoute=()=>null,link=null,access=null,can
  function show(name){
   const titles=wiki.filterTiddlers('[has[forge-media-ref]!has[draft.of]sort[title]]');
   if(!titles.includes(name))return;
-  views.openLightbox({wiki,titles,index:titles.indexOf(name),store:views.createStore({bridge,maxBytes:0}),computePeaks,mountPdf,
+  views.openLightbox({wiki,titles,index:titles.indexOf(name),store,computePeaks,mountPdf,
    extras(stage,info){
     stage.dataset.route=readRoute()||''; // for the automatic checks; not shown
     if(info.kind!=='audio')return null;

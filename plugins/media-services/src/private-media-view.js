@@ -45,23 +45,29 @@ async function readAll(reader,ref,{signal,onProgress}){
  return blob;
 }
 // Shared loader: one download per file version, a few files at a time, and a
-// bounded memory cache for this page only. Access is checked with the server on
-// every use, also when the bytes are already here.
-function createStore({bridge,maxBytes=192*MiB,parallel=3}={}){
- const cache=new Map(),locks=new Map(),waiting=[];let used=0,running=0;
+// bounded memory cache for this page only. A file that this page has already shown
+// is shown again at once; access is checked with the server again after ten minutes.
+function createStore({bridge,maxBytes=192*MiB,parallel=3,trustMs=600000,now=Date.now}={}){
+ const cache=new Map(),checked=new Map(),locks=new Map(),waiting=[];let used=0,running=0;
  const slot=async()=>{if(running>=parallel)await new Promise(ok=>waiting.push(ok));running++;};
  const free=()=>{running--;const next=waiting.shift();if(next)next();};
  function keep(key,blob){
   if(blob.size>maxBytes||cache.has(key))return;
-  while(used+blob.size>maxBytes){const old=cache.keys().next().value;used-=cache.get(old).size;cache.delete(old);}
-  cache.set(key,blob);used+=blob.size;
+  while(used+blob.size>maxBytes){const old=cache.keys().next().value;used-=cache.get(old).size;cache.delete(old);checked.delete(old);}
+  cache.set(key,blob);checked.set(key,now());used+=blob.size;
  }
  async function load(reference,{signal,onProgress=()=>{}}){
   const ref=refs.validate(reference),key=ref.id+':'+ref.revision,before=locks.get(key);
+  const ready=()=>{
+   const blob=cache.get(key);
+   if(!blob||!(now()-checked.get(key)<trustMs))return null;
+   cache.delete(key);cache.set(key,blob);return blob;
+  };
+  const here=ready();if(here){if(signal.aborted)throw Error('Media read cancelled');return here;}
   let unlock;const mine=new Promise(ok=>{unlock=ok;});
   locks.set(key,mine);
   try{
-   if(before)await before;
+   if(before){await before;const here=ready();if(here){if(signal.aborted)throw Error('Media read cancelled');return here;}}
    await slot();
    let reader=null;
    try{
@@ -69,13 +75,13 @@ function createStore({bridge,maxBytes=192*MiB,parallel=3}={}){
     reader=await bridge.openRangeReader(ref);
     if(signal.aborted)throw Error('Media read cancelled');
     const known=cache.get(key);
-    if(known){cache.delete(key);cache.set(key,known);return known;}
+    if(known){cache.delete(key);cache.set(key,known);checked.set(key,now());return known;}
     const blob=await readAll(reader,ref,{signal,onProgress});
     keep(key,blob);return blob;
    }finally{if(reader)reader.close();free();}
   }finally{unlock();if(locks.get(key)===mine)locks.delete(key);}
  }
- return Object.freeze({load,clear(){cache.clear();used=0;},info:()=>({files:cache.size,bytes:used})});
+ return Object.freeze({load,clear(){cache.clear();checked.clear();used=0;},info:()=>({files:cache.size,bytes:used})});
 }
 function mount(host,{wiki,title,bridge,store,computePeaks,onReady}={}){
  const doc=host.ownerDocument,tr=language(wiki),controller=new AbortController(),signal=controller.signal;
@@ -228,6 +234,8 @@ const css=`
 .forge-private-media button{font:inherit;min-height:36px;background:none;color:#15584c;border:1px solid #b9cdc6;border-radius:8px;padding:4px 12px;margin:6px 6px 0 0;cursor:pointer}
 .forge-private-media button:hover{background:#eef5f2}
 .forge-private-media canvas{max-width:100%}
+.forge-media-hint{margin:6px 0 0;font-size:.9em;color:#6d4d10}
+.forge-media-hint :is(button,a){margin:0 0 0 8px;min-height:0;padding:0;border:0;background:none;font:inherit;color:#15584c;text-decoration:underline;cursor:pointer}
 `;
 exports.createStore=createStore;exports.amount=amount;exports.language=language;exports.mount=mount;exports.openLightbox=openLightbox;exports.css=css;
 exports.limits=Object.freeze({view:MAX_VIEW,waveform:MAX_WAVEFORM});

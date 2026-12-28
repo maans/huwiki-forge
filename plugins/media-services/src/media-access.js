@@ -20,11 +20,12 @@ function collect(wiki){
  return found;
 }
 // Keeps track only. The host shows it: a number on its button, a menu item.
-// onState gets {count, titles, busy, note}; note is null or {kind, titles}.
+// onState gets {count, titles, busy, note, unshared}; note is null or {kind, titles}.
+// `unshared` names this person's own files that others in the wiki cannot see yet.
 function install({wiki,access,onState=()=>{}}){
  const known=new Set();
- let missing=[],note=null,busy=false,closed=false,running=null,again=false;
- const tell=()=>{if(!closed)onState(Object.freeze({count:missing.length,titles:missing.map(x=>x.titles[0]),busy,note}));};
+ let missing=[],unshared=[],sharing=0,note=null,busy=false,closed=false,running=null,again=false;
+ const tell=()=>{if(!closed)onState(Object.freeze({count:missing.length,titles:missing.map(x=>x.titles[0]),busy,note,unshared:unshared.map(x=>x.titles[0])}));};
  // Draws the tiddlers again without editing the wiki.
  function redraw(list){for(const x of list)for(const title of x.titles){wiki.clearCache(title);wiki.enqueueTiddlerEvent(title);}}
  async function request(){
@@ -59,15 +60,26 @@ function install({wiki,access,onState=()=>{}}){
    }while(again&&!closed);
   }catch(_){/* Each tiddler still shows its own message; the next change tries again. */}
  }
+ // Only the latest answer counts; an earlier one may be out of date.
+ async function checkSharing(){
+  if(closed||typeof access.unshared!=='function')return;
+  const turn=++sharing,all=[...collect(wiki).values()].filter(x=>known.has(x.key));
+  let list=[];
+  try{if(all.length)list=(await access.unshared(all.map(x=>x.ref))).map(x=>JSON.stringify(x));}catch(_){return;}
+  if(closed||turn!==sharing)return;
+  const next=all.filter(x=>list.includes(x.key)),was=new Set(unshared.map(x=>x.key)),is=new Set(next.map(x=>x.key));
+  const changed=[...next.filter(x=>!was.has(x.key)),...unshared.filter(x=>!is.has(x.key))];
+  unshared=next;if(changed.length){redraw(changed);tell();}
+ }
  function check(){
   if(closed||busy)return Promise.resolve();
   if(running){again=true;return running;}
-  return running=look().then(()=>{running=null;if(!busy)tell();});
+  return running=look().then(()=>{running=null;if(!busy)tell();checkSharing();});
  }
  const onChange=changes=>{if(Object.keys(changes).some(t=>{const x=wiki.getTiddler(t);return x?x.fields['forge-media-ref']:missing.some(m=>m.titles.includes(t));}))check();};
  wiki.addEventListener('change',onChange);
  const ready=check();
- return {ready,check,request,lacks:ref=>{const key=JSON.stringify(refs.validate(ref));return missing.some(x=>x.key===key);},destroy(){closed=true;wiki.removeEventListener('change',onChange);}};
+ return {ready,check,checkSharing,request,isUnshared:ref=>{const key=JSON.stringify(refs.validate(ref));return unshared.some(x=>x.key===key);},lacks:ref=>{const key=JSON.stringify(refs.validate(ref));return missing.some(x=>x.key===key);},destroy(){closed=true;wiki.removeEventListener('change',onChange);}};
 }
 exports.install=install;exports.collect=collect;
 })();

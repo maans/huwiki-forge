@@ -34,6 +34,20 @@ function whenVisible(win,el,run){
 function install({tw,store,computePeaks,openLightbox,mountPdf,access=null}){
  // A quiet text link under the media, not a button that competes with it.
  const quiet=(doc,box,label,run)=>{const b=doc.createElement('button');b.type='button';b.className='forge-media-link';b.textContent=label;b.onclick=run;box.appendChild(b);return b;};
+ const drive=ref=>'https://drive.google.com/file/d/'+encodeURIComponent(ref.id)+'/view';
+ const hint=(doc,box,text)=>{const p=doc.createElement('p');p.className='forge-media-hint';p.textContent=text;box.appendChild(p);return p;};
+ const link=(doc,box,label,href)=>{const a=doc.createElement('a');a.textContent=label;a.href=href;a.target='_blank';a.rel='noopener noreferrer';box.appendChild(a);return a;};
+ // Google cannot tell the app whether a file is unshared or only unselected, so
+ // both ways forward are offered.
+ const offer=(doc,box,tr,ref)=>{
+  box.replaceChildren();const p=hint(doc,box,tr('Du mangler adgang til denne fil.','You need access to this file.'));
+  quiet(doc,p,tr('Giv adgang','Give access'),()=>access.request());
+  link(doc,p,tr('Ikke delt med dig? Bed om den på Drev ↗','Not shared with you? Ask on Drive ↗'),drive(ref));
+ };
+ const shareHint=(doc,box,tr,ref)=>{
+  if(!access||!access.isUnshared(ref))return;
+  link(doc,hint(doc,box,tr('Filen er ikke delt med alle, der har wikien.','This file is not shared with everybody who has the wiki.')),tr('Del den på Drev ↗','Share it on Drive ↗'),drive(ref));
+ };
  const Widget=tw.modules.execute('$:/core/modules/widgets/widget.js').widget;
  function PrivateMedia(node,options){this.initialise(node,options);}
  PrivateMedia.prototype=new Widget();
@@ -52,8 +66,8 @@ function install({tw,store,computePeaks,openLightbox,mountPdf,access=null}){
   if(doc.isTiddlyWikiFakeDom){say(tr('Privat fil. Åbn wikien i TiddlyDock for at se den.','Private file. Open the wiki in TiddlyDock to see it.'));return;}
   const win=doc.defaultView;
   if(ref.mime==='application/pdf'){
-   const uri=this.uri;undo.push(whenVisible(win,box,async()=>{if(access){await access.check();if(this.uri!==uri)return;if(access.lacks(ref)){say(tr('Du har ikke åbnet for denne fil endnu.','You have not opened this file up yet.')).className='forge-media-status';quiet(doc,box,tr('Giv adgang','Give access'),()=>access.request());return;}}
-    const view=mountPdf(box,title);undo.push(()=>view.destroy());}));return;
+   const uri=this.uri;undo.push(whenVisible(win,box,async()=>{if(access){await access.check();if(this.uri!==uri)return;if(access.lacks(ref)){offer(doc,box,tr,ref);return;}}
+    const view=mountPdf(box,title);undo.push(()=>view.destroy());shareHint(doc,box,tr,ref);}));return;
   }
   const load=()=>{
    box.replaceChildren();
@@ -63,13 +77,13 @@ function install({tw,store,computePeaks,openLightbox,mountPdf,access=null}){
     if(gone)return;
     if(kind==='image')info.media.onclick=()=>openLightbox(title);
     else quiet(doc,box,kind==='audio'?tr('Redigér udsnit','Edit region'):tr('Vis stort','Show large'),()=>openLightbox(title));
+    shareHint(doc,box,tr,ref);
    }).catch(async()=>{
     // Not selected by this person yet: offer that instead of an error.
     if(!access||gone)return;
     await access.check();
     if(gone||!access.lacks(ref))return;
-    box.replaceChildren();say(tr('Du har ikke åbnet for denne fil endnu.','You have not opened this file up yet.')).className='forge-media-status';
-    quiet(doc,box,tr('Giv adgang','Give access'),()=>access.request());
+    offer(doc,box,tr,ref);
    });
   };
   if(ref.size<=AUTO[kind]){undo.push(whenVisible(win,box,load));return;}
