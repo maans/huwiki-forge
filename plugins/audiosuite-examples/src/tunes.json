@@ -1,0 +1,11 @@
+[
+ {"id":"mester-jakob","seed":11,"lead":0.6,
+  "abc":"X:1\nT:Mester Jakob\nC:Traditionel\nM:4/4\nL:1/4\nQ:1/4=100\nK:G\nG A B G | G A B G | B c d2 | B c d2 |\nd/2e/2 d/2c/2 B G | d/2e/2 d/2c/2 B G | G D G2 | G D G2 |]\n",
+  "tempo":[[0,100],[3,104],[4,92],[6,98],[8,66]]},
+ {"id":"oevevals","seed":23,"lead":1.1,
+  "abc":"X:1\nT:Øvevals med bas\nC:Forge\nM:3/4\nL:1/8\nQ:1/4=120\n%%score {1 2}\nV:1\nV:2 clef=bass\nK:C\n[V:1] |: E2 G2 c2 | B3 A G2 | A2 F2 D2 |1 G4 E2 :|2 G2 E2 D2 |\n[V:2] |: C,2 z4 | E,2 z4 | F,2 z4 |1 G,,2 z4 :|2 G,,2 z4 |\n[V:1] c2 e2 d2 | c3 B A2 | G2 F2 B,2 | C6 |]\n[V:2] A,,2 z4 | F,2 z4 | G,,2 z4 | C,6 |]\n",
+  "tempo":[[0,120],[1.5,128],[3,110],[4.5,126],[6,130],[7.5,112],[9.75,72]]},
+ {"id":"riff-i-a","seed":37,"lead":0.3,
+  "abc":"X:1\nT:Riff i A\nC:Forge\nM:4/4\nL:1/8\nQ:1/4=96\nK:Am\nA,2 C D E2 G E | D2 C D- D4 | A,2 C D E2 A G | E2 D C- C4 |\nA2 G E D2 E G | A2 c A G4 | E2 D C D2 C A, | G,2 A,2- A,4 |]\n",
+  "tempo":[[0,96],[2,100],[4,90],[5,104],[8,94]]}
+]

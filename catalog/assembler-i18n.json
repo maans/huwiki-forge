@@ -445,6 +445,16 @@
         "name": "AbcMusicStudio Edition",
         "description": "Edit ABC in the wiki and use the embedded practice player for scores and playback."
       }
+    },
+    "audiosuite": {
+      "da": {
+        "name": "AudioSuite · Noder og optagelser",
+        "description": "Klik på en takt, og hør den i optagelsen. Gentag et stykke, og sæt tempoet ned."
+      },
+      "en": {
+        "name": "AudioSuite · Scores and recordings",
+        "description": "Click a bar and hear it in the recording. Loop a passage and slow it down."
+      }
     }
   },
   "packages": {
@@ -986,6 +996,46 @@
       "en": {
         "name": "File Uploads: Google Drive and folder",
         "description": "Store files on Google Drive or in the wiki's own folder. With safeguards and Danish texts."
+      }
+    },
+    "$:/plugins/NoteStreams/AudioSuite": {
+      "da": {
+        "name": "AudioSuite",
+        "description": "Afspil lyd, klip i bølgeformen og skriv noter med tidskoder. Af Thomas E. Tuoti. Uden AI."
+      },
+      "en": {
+        "name": "AudioSuite",
+        "description": "Play audio, edit the waveform and write timed notes. By Thomas E. Tuoti. Without AI."
+      }
+    },
+    "$:/plugins/huwiki/audiosuite-forge": {
+      "da": {
+        "name": "AudioSuite: Lyd i noter",
+        "description": "Markér et udsnit af en lydfil direkte i en note. På dansk og engelsk."
+      },
+      "en": {
+        "name": "AudioSuite: Audio in notes",
+        "description": "Select a passage of an audio file directly in a note. Danish and English."
+      }
+    },
+    "$:/plugins/huwiki/audiosuite-abc": {
+      "da": {
+        "name": "AudioSuite: Følg noderne",
+        "description": "Klik på en takt i ABC-noder, og hør den i optagelsen. Takterne kan findes automatisk."
+      },
+      "en": {
+        "name": "AudioSuite: Follow the score",
+        "description": "Click a bar in an ABC score and hear it in the recording. Bars can be found automatically."
+      }
+    },
+    "$:/plugins/huwiki/audiosuite-examples": {
+      "da": {
+        "name": "AudioSuite: Eksempler",
+        "description": "Tre korte øveoptagelser med noder."
+      },
+      "en": {
+        "name": "AudioSuite: Examples",
+        "description": "Three short practice recordings with scores."
       }
     }
   }

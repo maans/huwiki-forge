@@ -1,0 +1,10 @@
+# AudioSuite ABC
+
+`<$forge-audio-score tune="Melodi" src="./optagelse.mp3"/>` viser noder fra [ABC Musik](../abc) sammen med en optagelse. [Dansk og engelsk vejledning](src/readme.tid).
+
+- **Tider.** Det valgte stykke ligger i notens `start-seconds` og `end-seconds`, som AudioSuites bølgeform også bruger. Takternes tider ligger i `$:/huwiki/abc/recording-sync/<note>` i samme format som ABC Musiks egne optagelser: `{time, measure, visit}`. `visit` skelner mellem første og anden gang, en takt spilles.
+- **Find takterne automatisk.** `src/align.js` sammenligner nodernes tonenavne og anslag med optagelsen (chroma og dynamic time warping) og flytter derefter hver taktstreg til det nærmeste tydelige anslag. Det kører i browseren uden model, nøgle eller netværk. Passer tonearten dårligt, prøves de fire mest sandsynlige transponeringer, fx ved kapodaster.
+- **Målt på de syntetiske eksempler:** alle takter inden for 40 ms uden støj og med tydelig rumklang. Kraftig støj og stærke tempoændringer giver fejl på enkelte takter. Kvaliteten på rigtige optagelser er ikke målt endnu.
+- **Grænser.** Højst 10 minutter ad gangen. Tempoet må svinge mellem cirka det halve og det dobbelte af gennemsnittet. D.C., D.S. og coda følges ikke. En forkert melodi giver en advarsel, men takterne placeres alligevel og kan fortrydes.
+
+Kontrol: `node --test tests/audiosuite-abc.test.mjs` og `CHROME=… node scripts/audiosuite-edition-browser-smoke.mjs`.

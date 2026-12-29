@@ -154,6 +154,72 @@
     },
     {
       "fields": {
+        "title": "$:/plugins/NoteStreams/AudioSuite",
+        "type": "application/json",
+        "name": "AudioSuite",
+        "description": "Playback, waveform editing and timed notes. Local build without AI.",
+        "author": "Thomas E. Tuoti (~well-noted)",
+        "version": "0.0.3-forge.1",
+        "plugin-type": "plugin",
+        "requires-reload": "yes",
+        "stability": "experimental",
+        "license": "MIT",
+        "core-version": ">=5.4.0"
+      },
+      "path": "../../plugins/audiosuite/dist/plugin.json"
+    },
+    {
+      "fields": {
+        "title": "$:/plugins/huwiki/audiosuite-abc",
+        "type": "application/json",
+        "name": "AudioSuite ABC",
+        "description": "Follow sheet music in a recording · Følg noderne i en optagelse",
+        "author": "TiddlyWiki Forge",
+        "version": "0.1.0",
+        "plugin-type": "plugin",
+        "dependents": "$:/plugins/NoteStreams/AudioSuite $:/plugins/huwiki/audiosuite-forge $:/plugins/huwiki/abc",
+        "requires-reload": "yes",
+        "stability": "experimental",
+        "license": "MIT",
+        "core-version": ">=5.4.0"
+      },
+      "path": "../../plugins/audiosuite-abc/dist/plugin.json"
+    },
+    {
+      "fields": {
+        "title": "$:/plugins/huwiki/audiosuite-forge",
+        "type": "application/json",
+        "name": "AudioSuite Forge",
+        "description": "Local audio passages · Lokale lydpassager",
+        "author": "TiddlyWiki Forge",
+        "version": "0.2.0",
+        "plugin-type": "plugin",
+        "dependents": "$:/plugins/NoteStreams/AudioSuite",
+        "requires-reload": "yes",
+        "stability": "experimental",
+        "core-version": ">=5.4.0"
+      },
+      "path": "../../plugins/audiosuite-forge/dist/plugin.json"
+    },
+    {
+      "fields": {
+        "title": "$:/plugins/huwiki/audiosuite-examples",
+        "type": "application/json",
+        "name": "AudioSuite: Eksempler",
+        "description": "Three synthetic practice recordings with scores · Tre syntetiske øveoptagelser med noder",
+        "author": "TiddlyWiki Forge",
+        "version": "0.1.0",
+        "plugin-type": "plugin",
+        "dependents": "$:/plugins/huwiki/audiosuite-abc",
+        "requires-reload": "yes",
+        "stability": "experimental",
+        "license": "MIT",
+        "core-version": ">=5.4.0"
+      },
+      "path": "../../plugins/audiosuite-examples/dist/plugin.json"
+    },
+    {
+      "fields": {
         "title": "$:/plugins/huwiki/lessons-balkan",
         "type": "application/json",
         "name": "Balkan / Balkan",

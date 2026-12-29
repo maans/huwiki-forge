@@ -1,0 +1,237 @@
+/*\
+title: $:/plugins/huwiki/audiosuite-abc/align.js
+type: application/javascript
+module-type: library
+\*/
+(function(){
+"use strict";
+// Pure timing functions: no DOM, network or wiki. A "visit" is one performed
+// bar. A repeated written bar therefore has several visits.
+//
+// form: [{measure, start, length}] in performed order. measure is one-based,
+// start and length are whole notes. This keeps upbeats and meter changes right.
+exports.form=function(plan){
+ var at=0;
+ return plan.order.map(function(index){
+  var length=plan.written[index].duration,bar={measure:index+1,start:at,length:length};
+  at+=length;return bar;
+ });
+};
+// Marks use ABC Musik's stored format: {time, measure, visit, beat?}.
+exports.downbeats=function(marks,form){
+ var next=0,last=-1,out=[];
+ (marks||[]).slice().sort(function(a,b){return a.time-b.time;}).forEach(function(mark){
+  if(mark.beat&&mark.beat!==1)return;
+  var visit=mark.visit;
+  if(!Number.isInteger(visit)){
+   visit=-1;
+   for(var i=next;i<form.length;i++)if(form[i].measure===mark.measure){visit=i;break;}
+  }
+  if(visit<next||visit>=form.length||form[visit].measure!==mark.measure||mark.time<=last)return;
+  out.push({visit:visit,time:mark.time});next=visit+1;last=mark.time;
+ });
+ return out;
+};
+// Exact marks are anchors. Bars between or outside them are estimates.
+// secondsPerWhole is the written tempo, used only until there are two marks.
+exports.bars=function(marks,form,secondsPerWhole,duration){
+ var anchors=exports.downbeats(marks,form),total=form.length?form[form.length-1].start+form[form.length-1].length:0;
+ var points=anchors.map(function(a){return {at:form[a.visit].start,time:a.time};});
+ if(!points.length)points.push({at:0,time:0});
+ function speed(a,b){return (b.time-a.time)/(b.at-a.at);}
+ var n=points.length;
+ var before=n>1?speed(points[0],points[1]):secondsPerWhole,after=n>1?speed(points[n-2],points[n-1]):secondsPerWhole;
+ function time(at){
+  var result;
+  if(at<=points[0].at)result=points[0].time-(points[0].at-at)*before;
+  else if(at>=points[n-1].at)result=points[n-1].time+(at-points[n-1].at)*after;
+  else for(var i=1;i<n;i++)if(at<=points[i].at){result=points[i-1].time+(at-points[i-1].at)*speed(points[i-1],points[i]);break;}
+  return Math.max(0,duration>0?Math.min(duration,result):result);
+ }
+ var exact={};anchors.forEach(function(a){exact[a.visit]=true;});
+ return form.map(function(bar,visit){
+  return {visit:visit,measure:bar.measure,start:time(bar.start),end:time(visit+1<form.length?bar.start+bar.length:total),exact:!!exact[visit]};
+ });
+};
+exports.at=function(bars,time){
+ for(var i=0;i<bars.length;i++)if(time>=bars[i].start-0.001&&time<bars[i].end-0.001)return i;
+ return -1;
+};
+// The played occurrence to use when a written bar is chosen: the next one in
+// time, or the first when there are no more.
+exports.choose=function(bars,measure,after){
+ var all=bars.filter(function(b){return b.measure===measure;});
+ if(!all.length)return -1;
+ return (all.find(function(b){return b.visit>after;})||all[0]).visit;
+};
+
+// ---- Follow a known score in a recording -------------------------------
+var GAP=3,RATE=11025,SIZE=2048,HOP=512;
+exports.RATE=RATE;
+function fft(re,im){
+ var n=re.length,i,j=0,k,bit;
+ for(i=1;i<n;i++){
+  bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;
+  if(i<j){k=re[i];re[i]=re[j];re[j]=k;k=im[i];im[i]=im[j];im[j]=k;}
+ }
+ for(var len=2;len<=n;len<<=1){
+  var half=len>>1,angle=-2*Math.PI/len,wr=Math.cos(angle),wi=Math.sin(angle);
+  for(i=0;i<n;i+=len){
+   var cr=1,ci=0;
+   for(k=0;k<half;k++){
+    var a=i+k,b=a+half,xr=re[b]*cr-im[b]*ci,xi=re[b]*ci+im[b]*cr;
+    re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi;
+    var t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t;
+   }
+  }
+ }
+}
+function unit(v,offset){
+ var sum=0,i;for(i=0;i<12;i++)sum+=v[offset+i]*v[offset+i];
+ sum=Math.sqrt(sum);if(sum>1e-9)for(i=0;i<12;i++)v[offset+i]/=sum;
+}
+// Twelve pitch classes plus the increase in each, which shows repeated notes.
+function features(raw,frames){
+ var out=new Float32Array(frames*24),peak=0,i,k;
+ for(i=0;i<frames;i++)for(k=0;k<12;k++){
+  var rise=i?Math.max(0,raw[i*12+k]-raw[(i-1)*12+k]):raw[k];
+  out[i*24+12+k]=rise;peak=Math.max(peak,rise);
+  out[i*24+k]=raw[i*12+k];
+ }
+ for(i=0;i<frames;i++){unit(out,i*24);for(k=0;k<12;k++)out[i*24+12+k]/=peak||1;}
+ return out;
+}
+function* chroma(samples){
+ var frames=Math.max(1,Math.floor(samples.length/HOP)),raw=new Float32Array(frames*12),energy=new Float32Array(frames);
+ var win=new Float32Array(SIZE),bins=new Int8Array(SIZE/2).fill(-1),i,k;
+ for(i=0;i<SIZE;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/SIZE);
+ for(k=1;k<SIZE/2;k++){var f=k*RATE/SIZE;if(f>=60&&f<=2100)bins[k]=((Math.round(69+12*Math.log2(f/440))%12)+12)%12;}
+ for(i=0;i<frames;i++){
+  var re=new Float32Array(SIZE),im=new Float32Array(SIZE),from=i*HOP-SIZE/2;
+  for(k=0;k<SIZE;k++){var s=samples[from+k]||0;re[k]=s*win[k];energy[i]+=s*s;}
+  fft(re,im);
+  for(k=1;k<SIZE/2;k++)if(bins[k]>=0)raw[i*12+bins[k]]+=Math.sqrt(re[k]*re[k]+im[k]*im[k]);
+  if(i%200===199)yield .5*i/frames;
+ }
+ return {raw:raw,energy:energy,frames:frames};
+}
+// notes: [{pitch,start,duration}] in whole notes. A decay resembles plucked and
+// struck instruments, and does no harm for sustained ones.
+function scoreChroma(notes,total,frames){
+ var raw=new Float32Array(frames*12);
+ notes.forEach(function(n){
+  var a=Math.max(0,Math.round(n.start/total*frames)),b=Math.min(frames,Math.max(a+1,Math.round((n.start+n.duration)/total*frames)));
+  for(var i=a;i<b;i++){
+   var level=.35+.65*Math.exp(-(i-a)*HOP/RATE/.5);
+   raw[i*12+n.pitch%12]+=level;
+   raw[i*12+(n.pitch+7)%12]+=level*.18; // third harmonic
+  }
+ });
+ return raw;
+}
+// Fine placement: the strongest attack close to the estimate.
+function attack(samples,time,reach){
+ var size=256,hop=64,from=Math.max(0,Math.floor((time-reach)*RATE)),to=Math.min(samples.length-size,Math.ceil((time+reach)*RATE));
+ var old=null,best=0,at=time,strength=[];
+ for(var i=from-hop*2;i<=to;i+=hop){
+  var re=new Float32Array(size),im=new Float32Array(size),k,flux=0,mag=new Float32Array(size/2);
+  for(k=0;k<size;k++)re[k]=(samples[i+k]||0)*(.5-.5*Math.cos(2*Math.PI*k/size));
+  fft(re,im);
+  for(k=1;k<size/2;k++){mag[k]=Math.log1p(20*Math.sqrt(re[k]*re[k]+im[k]*im[k]));if(old)flux+=Math.max(0,mag[k]-old[k]);}
+  if(old)strength.push([(i+size/2)/RATE,flux]);
+  old=mag;
+ }
+ var mean=strength.reduce(function(s,x){return s+x[1];},0)/(strength.length||1);
+ strength.forEach(function(x){
+  var d=(x[0]-time)/reach,score=x[1]*(1-.45*d*d);
+  if(score>best){best=score;at=x[0];}
+ });
+ return best>mean*2?at:time;
+}
+// Returns {marks, quality}. A generator lets the page stay responsive.
+function* match(samples,audio,notes,form){
+ var last=form[form.length-1],total=last.start+last.length;
+ var peak=audio.energy.reduce(function(a,b){return Math.max(a,b);},0);
+ if(!(peak>1e-4))throw Error("silent");
+ var first=0,end=audio.frames-1;
+ while(audio.energy[first]<peak*.003)first++;
+ while(audio.energy[end]<peak*.003)end--;
+ var m=end-first+1,n=Math.max(8,m);
+ if(m<8)throw Error("silent");
+ var a=features(scoreChroma(notes,total,n),n),b=features(audio.raw.subarray(first*12,(end+1)*12),m);
+ var i,j,k,INF=1e9,back=new Uint8Array(n*m);
+ function cost(x,y){
+  var dot=0,gap=0,xo=x*24,yo=y*24;
+  for(k=0;k<12;k++){dot+=a[xo+k]*b[yo+k];var d=a[xo+12+k]-b[yo+12+k];gap+=d*d;}
+  return 1-dot+Math.min(1,Math.sqrt(gap))*GAP;
+ }
+ // Each step moves one or two frames in either direction, so the tempo may
+ // vary between half and double the average. Up to a tenth may be left out
+ // at either end, for a count-in or applause.
+ var slack=Math.max(2,Math.floor(m*.1)),older=null,previous=null,previousCost=null;
+ for(i=0;i<n;i++){
+  var now=new Float32Array(m).fill(INF),nowCost=new Float32Array(m);
+  var centre=i/n*m,lo=Math.max(0,Math.floor(centre-m*.3)),hi=Math.min(m-1,Math.ceil(centre+m*.3));
+  for(j=lo;j<=hi;j++){
+   var c=nowCost[j]=cost(i,j);
+   if(i===0){now[j]=j<=slack?c+j*.02:INF;continue;}
+   var value=j?previous[j-1]:INF,step=1;
+   if(j>1&&previous[j-2]+c*.15<value){value=previous[j-2]+c*.15;step=2;}
+   if(older&&j&&older[j-1]+previousCost[j]<value){value=older[j-1]+previousCost[j];step=3;}
+   now[j]=value+c;back[i*m+j]=step;
+  }
+  older=previous;previous=now;previousCost=nowCost;
+  if(i%100===99)yield .5+.45*i/n;
+ }
+ var bestAt=-1,best=INF;
+ for(j=Math.max(0,m-1-slack);j<m;j++)if(previous[j]+(m-1-j)*.02<best){best=previous[j]+(m-1-j)*.02;bestAt=j;}
+ if(bestAt<0||best>=INF)throw Error("no-match");
+ var path=new Float32Array(n).fill(-1);i=n-1;j=bestAt;
+ while(i>=0&&j>=0){
+  path[i]=j;var s=back[i*m+j];
+  if(!s)break;
+  if(s===1){i--;j--;}else if(s===2){i--;j-=2;}else{path[i-1]=j;i-=2;j--;}
+ }
+ for(i=n-2;i>=0;i--)if(path[i]<0)path[i]=path[i+1];
+ var onsets=notes.map(function(x){return x.start;}),marks=[],before=-1;
+ form.forEach(function(bar,visit){
+  var x=Math.min(n-1,bar.start/total*n),lowX=Math.floor(x),y=path[lowX]+(path[Math.min(n-1,lowX+1)]-path[lowX])*(x-lowX);
+  var time=(first+y)*HOP/RATE;
+  // Only a bar with a note on its first beat has an attack to find.
+  if(onsets.some(function(o){return Math.abs(o-bar.start)<1e-4;}))time=attack(samples,time,.13);
+  time=Math.round(Math.max(time,before+.05)*1000)/1000;before=time;
+  marks.push({time:time,measure:bar.measure,visit:visit});
+ });
+ return {marks:marks,quality:best/n};
+};
+// Try the written key first. A capo or a transposed recording is only considered
+// when that fits poorly. shift is in semitones, recording relative to score.
+exports.follow=function*(samples,notes,form){
+ notes=notes.filter(function(n){return n.duration>0&&Number.isFinite(n.pitch);});
+ if(!notes.length)throw Error("no-notes");
+ if(samples.length>RATE*600)throw Error("too-long");
+ var audio=yield* chroma(samples),best=yield* match(samples,audio,notes,form);
+ best.shift=0;
+ if(best.quality<.5)return best;
+ var heard=new Float32Array(12),written=new Float32Array(12),i,k;
+ for(i=0;i<audio.frames;i++)for(k=0;k<12;k++)heard[k]+=audio.raw[i*12+k];
+ notes.forEach(function(n){written[n.pitch%12]+=n.duration;});
+ var keys=[];
+ for(k=1;k<12;k++){var sum=0;for(i=0;i<12;i++)sum+=written[i]*heard[(i+k)%12];keys.push([sum,k]);}
+ keys.sort(function(a,b){return b[0]-a[0];});
+ for(i=0;i<4;i++){
+  k=keys[i][1];
+  var other=yield* match(samples,audio,notes.map(function(n){return {pitch:n.pitch+k,start:n.start,duration:n.duration};}),form);
+  if(other.quality<best.quality*.7){best=other;best.shift=k>6?k-12:k;}
+ }
+ return best;
+};
+// The played notes of a tune, repeats included, in whole notes.
+exports.notes=function(tune){
+ var out=[],sequence=tune.setUpAudio({chordsOff:true});
+ sequence.tracks.forEach(function(track){track.forEach(function(e){
+  if(e.cmd==="note"&&Number.isFinite(e.pitch)&&!(e.volume===0))out.push({pitch:e.pitch,start:e.start,duration:e.duration});
+ });});
+ return out;
+};
+})();

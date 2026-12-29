@@ -1,0 +1,3 @@
+# AudioSuite: Eksempler
+
+Tre korte optagelser lavet af `node scripts/make-audiosuite-examples.mjs`. De indeholder ingen rigtige musikere, stemmer eller lydprøver. *Mester Jakob* er traditionel. *Øvevals med bas* og *Riff i A* er skrevet til Forge. Tempoet er ujævnt med vilje, og de præcise takttider ligger i `src/truth.json`, så den automatiske placering kan måles.

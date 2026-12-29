@@ -1,0 +1,23 @@
+!! Følg noderne i en optagelse
+Skriv dette i en note. `tune` er en melodi i ABC Musik, og `src` er en lydfil ved siden af wikien eller en lydtiddler i wikien.
+
+```
+<$forge-audio-score tune="Mester Jakob" src="./optagelse.mp3"/>
+```
+
+* Klik på en takt for at høre den. Klik igen for at høre næste gang, den spilles.
+* Træk hen over flere takter for at vælge et stykke, og brug ''Gentag'' og ''Tempo'' til at øve det.
+* Første gang skal takterne passes til optagelsen. Åbn feltet under noderne, og vælg ''Find takterne automatisk''. Det sker i din egen browser. Der sendes ingen lyd nogen steder.
+* Du kan flytte en takt ved at trykke på knappen, når du hører den begynde.
+
+Brug én note pr. optagelse. Gem wikien for at beholde ændringerne.
+
+!! Follow the score in a recording
+Put the example above in a note. `tune` is a tune in ABC Music. `src` is an audio file beside the wiki or an audio tiddler inside it.
+
+* Click a bar to hear it. Click again for the next time it is played.
+* Drag across several bars to select a passage, then practise it with ''Loop'' and ''Speed''.
+* The first time, open the section below the score and choose ''Find the bars automatically''. This runs in your own browser. No audio is sent anywhere.
+* To move a bar, press the button when you hear it begin.
+
+Use one note for each recording. Save the wiki to keep your changes.

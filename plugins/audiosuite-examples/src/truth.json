@@ -1,0 +1,148 @@
+{
+ "mester-jakob": [
+  {
+   "time": 0.6,
+   "measure": 1,
+   "visit": 0
+  },
+  {
+   "time": 2.984,
+   "measure": 2,
+   "visit": 1
+  },
+  {
+   "time": 5.337,
+   "measure": 3,
+   "visit": 2
+  },
+  {
+   "time": 7.66,
+   "measure": 4,
+   "visit": 3
+  },
+  {
+   "time": 10.111,
+   "measure": 5,
+   "visit": 4
+  },
+  {
+   "time": 12.679,
+   "measure": 6,
+   "visit": 5
+  },
+  {
+   "time": 15.166,
+   "measure": 7,
+   "visit": 6
+  },
+  {
+   "time": 17.839,
+   "measure": 8,
+   "visit": 7
+  }
+ ],
+ "oevevals": [
+  {
+   "time": 1.1,
+   "measure": 1,
+   "visit": 0
+  },
+  {
+   "time": 2.576,
+   "measure": 2,
+   "visit": 1
+  },
+  {
+   "time": 4.004,
+   "measure": 3,
+   "visit": 2
+  },
+  {
+   "time": 5.462,
+   "measure": 4,
+   "visit": 3
+  },
+  {
+   "time": 7.035,
+   "measure": 1,
+   "visit": 4
+  },
+  {
+   "time": 8.615,
+   "measure": 2,
+   "visit": 5
+  },
+  {
+   "time": 10.091,
+   "measure": 3,
+   "visit": 6
+  },
+  {
+   "time": 11.508,
+   "measure": 5,
+   "visit": 7
+  },
+  {
+   "time": 12.904,
+   "measure": 6,
+   "visit": 8
+  },
+  {
+   "time": 14.338,
+   "measure": 7,
+   "visit": 9
+  },
+  {
+   "time": 15.884,
+   "measure": 8,
+   "visit": 10
+  },
+  {
+   "time": 17.595,
+   "measure": 9,
+   "visit": 11
+  }
+ ],
+ "riff-i-a": [
+  {
+   "time": 0.3,
+   "measure": 1,
+   "visit": 0
+  },
+  {
+   "time": 2.774,
+   "measure": 2,
+   "visit": 1
+  },
+  {
+   "time": 5.199,
+   "measure": 3,
+   "visit": 2
+  },
+  {
+   "time": 7.661,
+   "measure": 4,
+   "visit": 3
+  },
+  {
+   "time": 10.256,
+   "measure": 5,
+   "visit": 4
+  },
+  {
+   "time": 12.735,
+   "measure": 6,
+   "visit": 5
+  },
+  {
+   "time": 15.08,
+   "measure": 7,
+   "visit": 6
+  },
+  {
+   "time": 17.505,
+   "measure": 8,
+   "visit": 7
+  }
+ ]
+}

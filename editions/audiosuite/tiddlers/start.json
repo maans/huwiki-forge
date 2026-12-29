@@ -1,0 +1,58 @@
+[
+  {
+    "title": "$:/SiteTitle",
+    "text": "AudioSuite"
+  },
+  {
+    "title": "$:/SiteSubtitle",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>Noder og optagelser følges ad<%else%>Scores and recordings together<%endif%>"
+  },
+  {
+    "title": "$:/theme",
+    "text": "$:/themes/huwiki/modern"
+  },
+  {
+    "title": "$:/DefaultTiddlers",
+    "text": "[[Start]]\n[[Mester Jakob]]"
+  },
+  {
+    "title": "Start",
+    "type": "text/vnd.tiddlywiki",
+    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"Klik på en takt i noderne, og hør den i optagelsen. Vælg et stykke, gentag det, og sæt tempoet ned, mens du øver.\" \"Click a bar in the score and hear it in the recording. Select a passage, loop it and slow it down while you practise.\">>\n\n! <<phrase \"Prøv selv\" \"Try it\">>\n\n|<<phrase \"Øvelse\" \"Exercise\">> |<<phrase \"Hvad du kan prøve\" \"What to try\">> |h\n|[[Mester Jakob]] |<<phrase \"Alt er klar. Klik på en takt.\" \"Everything is ready. Click a bar.\">> |\n|[[Øvevals]] |<<phrase \"To stemmer og en gentagelse. Takterne er klar.\" \"Two parts and a repeat. The bars are ready.\">> |\n|[[Riff i A]] |<<phrase \"Her skal du selv lade wikien finde takterne.\" \"Here you let the wiki find the bars yourself.\">> |\n|[[Din egen optagelse]] |<<phrase \"Sådan bruger du din egen musik.\" \"How to use your own music.\">> |\n\n<<phrase \"Optagelserne er lavet af et program. Lyden behandles i din egen browser og sendes ingen steder hen.\" \"The recordings are made by a program. Sound is processed in your own browser and sent nowhere.\">>\n"
+  },
+  {
+    "title": "Mester Jakob",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "Øvelser",
+    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"Klik på en takt. Træk hen over to takter, og prøv //Gentag//.\" \"Click a bar. Drag across two bars and try //Loop//.\">>\n\n<$forge-audio-score tune=\"Mester Jakob · noder\" src=\"Mester Jakob · optagelse\"/>\n"
+  },
+  {
+    "title": "Øvevals",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "Øvelser",
+    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"De første tre takter spilles to gange. Klik på den samme takt igen for at høre anden gang.\" \"The first three bars are played twice. Click the same bar again to hear the second time.\">>\n\n<$forge-audio-score tune=\"Øvevals · noder\" src=\"Øvevals · optagelse\"/>\n"
+  },
+  {
+    "title": "Riff i A",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "Øvelser",
+    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"Takterne passer ikke endnu. Åbn feltet under noderne, og vælg //Find takterne automatisk//.\" \"The bars do not match yet. Open the section below the score and choose //Find the bars automatically//.\">>\n\n<$forge-audio-score tune=\"Riff i A · noder\" src=\"Riff i A · optagelse\"/>\n"
+  },
+  {
+    "title": "Din egen optagelse",
+    "type": "text/vnd.tiddlywiki",
+    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"Optagelsen kan ligge i wikien eller ved siden af den.\" \"The recording can be inside the wiki or beside it.\">>\n\n# <<phrase \"Skriv melodien i ABC. Du kan kopiere [[Riff i A · noder]] og rette den.\" \"Write the tune in ABC. You can clone [[Riff i A · noder]] and edit it.\">>\n# <<phrase \"Træk en kort lydfil ind i wikien, og importér den. Lange optagelser gør wikien tung. Læg dem hellere i samme mappe som wikien.\" \"Drag a short audio file into the wiki and import it. Long recordings make the wiki heavy, so keep those in the same folder as the wiki instead.\">>\n# <<phrase \"Opret en ny note med linjen herunder. Ret de to navne.\" \"Create a new note with the line below. Change both names.\">>\n# <<phrase \"Gem noten. Åbn feltet under noderne, og vælg //Find takterne automatisk//.\" \"Save the note. Open the section below the score and choose //Find the bars automatically//.\">>\n\n```\n<$forge-audio-score tune=\"Riff i A · noder\" src=\"min-optagelse.mp3\"/>\n```\n\n<<phrase \"Ligger filen ved siden af wikien, skriver du `./` foran navnet. Det virker i en hentet wiki, ikke her i demoen.\" \"If the file is beside the wiki, write `./` before its name. That works in a downloaded wiki, not in this demo.\">>\n"
+  },
+  {
+    "title": "$:/huwiki/abc/recording-sync/Mester%20Jakob",
+    "repertoire-audio-sync": "[{\"time\":0.6,\"measure\":1,\"visit\":0},{\"time\":2.984,\"measure\":2,\"visit\":1},{\"time\":5.337,\"measure\":3,\"visit\":2},{\"time\":7.66,\"measure\":4,\"visit\":3},{\"time\":10.111,\"measure\":5,\"visit\":4},{\"time\":12.679,\"measure\":6,\"visit\":5},{\"time\":15.166,\"measure\":7,\"visit\":6},{\"time\":17.839,\"measure\":8,\"visit\":7}]",
+    "repertoire-audio-order": "[1,2,3,4,5,6,7,8]",
+    "text": ""
+  },
+  {
+    "title": "$:/huwiki/abc/recording-sync/%C3%98vevals",
+    "repertoire-audio-sync": "[{\"time\":1.1,\"measure\":1,\"visit\":0},{\"time\":2.576,\"measure\":2,\"visit\":1},{\"time\":4.004,\"measure\":3,\"visit\":2},{\"time\":5.462,\"measure\":4,\"visit\":3},{\"time\":7.035,\"measure\":1,\"visit\":4},{\"time\":8.615,\"measure\":2,\"visit\":5},{\"time\":10.091,\"measure\":3,\"visit\":6},{\"time\":11.508,\"measure\":5,\"visit\":7},{\"time\":12.904,\"measure\":6,\"visit\":8},{\"time\":14.338,\"measure\":7,\"visit\":9},{\"time\":15.884,\"measure\":8,\"visit\":10},{\"time\":17.595,\"measure\":9,\"visit\":11}]",
+    "repertoire-audio-order": "[1,2,3,4,1,2,3,5,6,7,8,9]",
+    "text": ""
+  }
+]
