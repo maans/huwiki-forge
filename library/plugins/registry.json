@@ -247,6 +247,37 @@
     },
     {
       "fields": {
+        "title": "$:/plugins/commons/file-uploads",
+        "type": "application/json",
+        "name": "File Uploads",
+        "description": "Upload binary files to external storage",
+        "author": "Saq Imtiaz",
+        "version": "0.1.8+20221210.0490adb",
+        "plugin-type": "plugin",
+        "stability": "STABILITY_1_EXPERIMENTAL",
+        "license": "BSD-3-Clause",
+        "core-version": ">=5.2.0"
+      },
+      "path": "../../plugins/file-uploads/dist/plugin.json"
+    },
+    {
+      "fields": {
+        "title": "$:/plugins/huwiki/file-uploads",
+        "type": "application/json",
+        "name": "File Uploads: Forge",
+        "description": "Danish texts; files stay in the wiki unless they are safely stored elsewhere",
+        "author": "HUWiki",
+        "version": "0.1.0",
+        "plugin-type": "plugin",
+        "dependents": "$:/plugins/commons/file-uploads",
+        "stability": "STABILITY_1_EXPERIMENTAL",
+        "license": "MIT",
+        "core-version": ">=5.4.1"
+      },
+      "path": "../../plugins/file-uploads-forge/dist/plugin.json"
+    },
+    {
+      "fields": {
         "title": "$:/plugins/huwiki/lessons-folk",
         "type": "application/json",
         "name": "Folk music / Folkemusik",
