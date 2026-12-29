@@ -280,7 +280,7 @@
     {
       "id": "audiosuite",
       "name": "AudioSuite · Noder og optagelser",
-      "version": "0.5.3",
+      "version": "0.6.0",
       "status": "test",
       "manifest": "../editions/audiosuite/manifest.json",
       "description": "Click a bar in an ABC score to hear it in a recording; loop and slow down passages. Bars can be found automatically in the browser, without AI services.",

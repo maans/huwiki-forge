@@ -28,7 +28,7 @@ test('the choices win over what was heard, also along the way',()=>{
  assert.equal(score(r.abc).notes.length,h.notes.length);
 });
 test('the choices are kept as readable lines',()=>{
- const text='meter: 3/4\nkey: Em\nsmallest: 1/16\ntempo: half\nbegins: 4.2, 9.61 on 3\nfrom: 4.2\nbars: 0.22 2.06 3.974\nbar 9: 6/8\nbar 17: 4/4 G';
+ const text='meter: 3/4\nkey: Em\nsmallest: 1/16\ntempo: half\nbegins: 4.2, 9.61 on 3\nfrom: 4.2\nto: 31.5\nbars: 0.22 2.06 3.974\nbar 9: 6/8\nbar 17: 4/4 G';
  assert.equal(T.format(T.parse(text)),text);assert.deepEqual(T.parse('nonsense\nmeter: 99/1\nbar 0: G\nbar 3: x'),{changes:[]});
 });
 test('silence and a single tone do not break anything',()=>{
@@ -67,3 +67,8 @@ test('a tune can begin with a rest: the first note is given its place',()=>{
 });
 test('the notes can begin later than the recording',()=>{const abc=head('4/4','G')+'G A B G|G A B G|B c d2|B c d2|G D G2|G D G2|]\n',s=sound(abc),r=T.write(run(T.notes(s.samples)),{meter:'4/4',from:s.bars[2],begins:[{time:s.bars[2],at:1}]});assert.equal(r.bars.length,4);assert.ok(Math.abs(r.marks[0].time-s.bars[2])<.1);});
 test('two shown notes keep whole bars between them',()=>{const abc=UNEVEN['(3+2+2)/8'][0],s=sound(abc,()=>130),h=run(T.notes(s.samples)),r=T.write(h,{meter:'(3+2+2)/8',begins:[{time:s.bars[0],at:1},{time:s.bars[6],at:1}]});assert.deepEqual(plain(r.abc),plain(abc));});
+test('one uneven note does not turn the whole tune into semiquavers, several do',()=>{
+ const make=list=>({seconds:9,notes:list.map((t,i)=>({pitch:[60,64,67,65][i%4],from:1+t*.5,to:1+(list[i+1]??t+1)*.5,level:1,struck:true}))}),bars=[1,3,5,7];
+ assert.match(T.write(make([0,1,2,3,4,5,6.27,7,8,9,10,11,12]),{meter:'4/4',bars}).abc,/^L:1\/8$/m);
+ assert.match(T.write(make([0,.75,1,2,2.75,3,4,4.75,5,6,6.25,7,8]),{meter:'4/4',bars}).abc,/^L:1\/16$/m);
+});

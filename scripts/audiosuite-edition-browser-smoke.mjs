@@ -15,8 +15,15 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(done=>server.listen(0,'127.0.0.1',done));
 const base='http://127.0.0.1:'+server.address().port,truth=JSON.parse(await readFile(join(root,'plugins/audiosuite-examples/src/truth.json'),'utf8'));
-const browser=await chromium.launch({executablePath:process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--autoplay-policy=no-user-gesture-required']});
 const dir=await mkdtemp(join(tmpdir(),'forge-edition-'));
+// What the microphone hears: a scale of half-second notes, over and over.
+async function tone(){
+ const rate=48000,pitches=[60,62,64,65,67,65,64,62],n=rate*4,b=Buffer.alloc(44+n*2);b.write('RIFF',0);b.writeUInt32LE(36+n*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(rate,24);b.writeUInt32LE(rate*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);
+ for(let i=0;i<n;i++){const k=Math.floor(i/rate*2),t=i/rate-k/2,f=440*2**((pitches[k]-69)/12);b.writeInt16LE(Math.round(9000*Math.min(1,t/.01)*Math.min(1,(.5-t)/.04)*(Math.sin(2*Math.PI*f*t)+.4*Math.sin(4*Math.PI*f*t))),44+i*2);}
+ const file=join(dir,'mic.wav');await writeFile(file,b);return file;
+}
+const browser=await chromium.launch({executablePath:process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--autoplay-policy=no-user-gesture-required','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+await tone()]});
+
 const near=(a,b,by,text)=>assert.ok(Math.abs(a-b)<=by,`${text||''} ${a} should be near ${b}`);
 try{
  for(const [lang,width] of [['da',1280],['en',390]]){
@@ -340,7 +347,7 @@ try{
    await s.locator('[data-edit="write"]').click();let asked=0;page.once('dialog',d=>{asked++;return d.dismiss();});await s.locator('.forge-score-edit select').nth(0).selectOption('3/4');await page.waitForTimeout(500);assert.equal(asked,1);assert.ok((await written()).includes('^D'),'own corrections are kept');
    // Another recording, without reloading, although one is chosen in the list.
    const first=(await fields(note))['transcribed-tune'],bytes=async t=>Buffer.from(await frame.evaluate(t=>$tw.wiki.getTiddlerText(t),t),'base64');
-   await s.locator('.forge-score-new .forge-score-pick input').setInputFiles({name:'Anden.mp3',mimeType:'audio/mpeg',buffer:await bytes('Mester Jakob · optagelse')});
+   await s.locator('.forge-score-new .forge-score-pick input').setInputFiles({name:'Anden.mp3',mimeType:'audio/mpeg',buffer:await bytes('Mester Jakob · optagelse')});await s.locator('.forge-score-write').click();
    await frame.waitForFunction(([t,f])=>$tw.wiki.getTiddler(t).fields['transcribed-tune']!==f&&document.querySelectorAll('.forge-score-bar').length===8,[note,first],{timeout:30000});
    assert.match(await written(),/^K:G$/m);assert.match(await s.locator('.forge-score-from').innerText(),/Anden\.mp3/);await page.waitForTimeout(300);await picture('transcribe-new');
    // The first one is still there, with the correction made by hand.
@@ -351,11 +358,32 @@ try{
    await s.locator('.forge-score-done').click();
   }
 
+  // Record with the silent metronome, cut, and get the notes.
+  await frame.evaluate(()=>{$tw.wiki.addTiddler({title:'Optag',text:'<$forge-audio-score/>'});$tw.wiki.addTiddler({title:'$:/StoryList',list:'Optag'});});
+  s=wiki.locator('[data-tiddler-title="Optag"] .forge-score');await s.locator('.forge-score-mic').click();
+  {
+   const box=s.locator('.forge-score-recorder'),pickers=box.locator('select');await pickers.nth(0).selectOption('(3+2+2)/8');assert.equal(await box.locator('.forge-score-lamp').count(),7);assert.match(await box.innerText(),da?/ottendedele i minuttet/:/quavers a minute/);
+   await pickers.nth(0).selectOption('4/4');await box.locator('input').fill('120');await box.locator('input').blur();assert.equal(await box.locator('.forge-score-lamp').count(),4);
+   await s.locator('.forge-score-record').click();await box.filter({hasText:da?'Klar':'Ready'}).waitFor();await picture('record-count');
+   await box.filter({hasText:da?/Optager 0:0[1-9]/:/Recording 0:0[1-9]/}).waitFor();assert.equal(await frame.evaluate(()=>parseFloat(document.querySelector('.forge-score-level span').style.width)>10),true,'the level moves');await picture('record');
+   await page.waitForTimeout(4500);await s.locator('.forge-score-record').click();
+   await s.locator('.forge-score-trimmer').waitFor();const numbers=s.locator('.forge-score-trim input');const length=async()=>Number(await numbers.nth(1).inputValue())-Number(await numbers.nth(0).inputValue());assert.ok(await length()>4);
+   const before=await length(),c=await s.locator('.forge-score-trimmer').boundingBox();await page.waitForTimeout(200);await page.mouse.move(c.x+c.width-4,c.y+50);await page.mouse.down();await page.mouse.move(c.x+c.width*.85,c.y+50,{steps:4});await page.mouse.up();assert.ok(await length()<before-.4,'the edge is dragged');
+   await s.locator('.forge-score-hear').click();await page.waitForTimeout(300);assert.match(await s.locator('.forge-score-hear').innerText(),/Stop/);await s.locator('.forge-score-hear').click();await picture('record-cut');
+   const kept=await length();await s.locator('.forge-score-write').click();await s.locator('.forge-score-bar').first().waitFor({timeout:30000});await page.waitForTimeout(500);
+   const f=await fields('$:/huwiki/abc/recording-sync/Optag'),abc=(await fields(f['transcribed-tune']))['abc-source'];assert.match(abc,/^M:4\/4$/m);assert.match(abc,/^Q:1\/4=1(19|20|21)$/m);assert.doesNotMatch(abc,/L:1\/16/);{const n=(await frame.evaluate(src=>{const A=$tw.modules.execute('$:/plugins/huwiki/audiosuite-abc/align.js'),ABC=$tw.modules.execute('$:/plugins/huwiki/abc/vendor/abcjs.js');return A.notes(ABC.parseOnly(src)[0]).map(x=>x.duration);},abc)).slice(1,-1);assert.ok(n.length>=6&&n.every(x=>x===.25),abc);}assert.match(f.transcribe,/meter: 4\/4\nbars: /);
+   near(await frame.evaluate(()=>document.querySelector('.forge-score audio').duration),kept,.1,'the cut recording');assert.match(await s.locator('.forge-score-from').innerText(),/\.wav/);await picture('record-notes');
+   // A file can be cut too. A video stays whole, and only the part is written.
+   await s.locator('.forge-score-new .forge-score-pick input').setInputFiles({name:'Klip.mp4',mimeType:'video/mp4',buffer:Buffer.from(await frame.evaluate(()=>$tw.wiki.getTiddlerText('Prøvevideo · optagelse')),'base64')});
+   await numbers.first().fill('2');await numbers.first().blur();await numbers.nth(1).fill('12');await numbers.nth(1).blur();await s.locator('.forge-score-write').click();await s.locator('.forge-score-bar').first().waitFor({timeout:30000});await page.waitForTimeout(500);
+   assert.match((await fields('$:/huwiki/abc/recording-sync/Optag')).transcribe,/from: 2\nto: 12/);assert.ok(await frame.evaluate(()=>document.querySelector('.forge-score video').duration>25));assert.ok(await s.locator('.forge-score-bar').count()<=6);
+  }
+
   // Notes for a YouTube video, written from the same video as a file.
   await frame.evaluate(()=>{$tw.wiki.addTiddler({title:'Fra YouTube',text:'<$forge-audio-score src="https://youtu.be/abcdefghijk"/>'});$tw.wiki.addTiddler({title:'$:/StoryList',list:'[[Fra YouTube]]'});});
   s=wiki.locator('[data-tiddler-title="Fra YouTube"] .forge-score');await s.locator('.forge-score-drop').filter({hasText:'YouTube Studio'}).waitFor();await picture('youtube-file');
   await s.locator('.forge-score-pick input').setInputFiles({name:'Vores video.mp3',mimeType:'audio/mpeg',buffer:Buffer.from(await frame.evaluate(()=>$tw.wiki.getTiddlerText('Mester Jakob · optagelse')),'base64')});
-  await s.locator('.forge-score-bar').first().waitFor({timeout:30000});await page.waitForTimeout(700);
+  await s.locator('.forge-score-write').click();await s.locator('.forge-score-bar').first().waitFor({timeout:30000});await page.waitForTimeout(700);
   {
    const f=await fields('$:/huwiki/abc/recording-sync/Fra%20YouTube');assert.equal(f['transcribed-from'],'YouTube abcdefghijk');JSON.parse(f['repertoire-audio-sync']).forEach((m,i)=>near(m.time-Number(f['file-offset']),truth['mester-jakob'][i].time,.13,'YouTube bars'));
    assert.equal(f['transcribed-tune'],'Vores video'+(da?' · transskription':' · transcription'));assert.equal(await s.locator('iframe').count(),1);assert.equal(await s.locator('audio').count(),0);
@@ -401,7 +429,7 @@ try{
   await beside.locator('.forge-score-message').filter({hasText:da?'Alle 8 takter':'All 8 bars'}).waitFor();
   await saved.context().setOffline(false);await saved.close();
   assert.deepEqual(errors,[]);
-  console.log(lang,width+' px: click, follow, loop, speed, repeats, find, correct, overview, video, YouTube, edit notes and pitch, transcribe, save and reopen OK','outside requests:',[...new Set(outside.map(x=>new URL(x).hostname))].join(', ')||'none');
+  console.log(lang,width+' px: click, follow, loop, speed, repeats, find, correct, overview, video, YouTube, edit notes and pitch, transcribe, record, cut, save and reopen OK','outside requests:',[...new Set(outside.map(x=>new URL(x).hostname))].join(', ')||'none');
   await page.close();
  }
 }finally{await browser.close();server.close();await rm(dir,{recursive:true,force:true});}

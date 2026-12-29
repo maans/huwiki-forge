@@ -88,3 +88,19 @@
 .forge-score-more>summary{cursor:pointer;font-size:.92em}
 .forge-score-place:not(:disabled){font-weight:600}
 @media (min-width:900px){.forge-score-with-video.forge-score-tapping .forge-score-video{grid-row:1 / span 3}.forge-score-with-video.forge-score-tapping .forge-score-edit{grid-column:auto}}
+.forge-score-trim{margin:.6em 0;text-align:left}
+.forge-score-trimmer{display:block;width:100%;height:110px;border-radius:6px;cursor:ew-resize;touch-action:none}
+.forge-score-trim .forge-score-write,.forge-score-record{background:#2f6fed;border-color:#2f6fed;color:#fff;font-weight:600}
+.forge-score-recorder .forge-score-tools{justify-content:center}
+.forge-score-recorder select,.forge-score-recorder input{min-height:2.3em}
+.forge-score-lamps{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center;margin:1em 0}
+.forge-score-lamp{width:34px;height:34px;border:2px solid #9fb0d6;border-radius:50%;background:transparent}
+.forge-score-group{border-width:4px}
+.forge-score-one{width:46px;height:46px;border-width:4px;border-color:#c8371b;margin-top:-6px}
+.forge-score-lamp.forge-score-lit{background:#2f6fed;border-color:#2f6fed;box-shadow:0 0 0 6px rgba(47,111,237,.25)}
+.forge-score-one.forge-score-lit{background:#c8371b;border-color:#c8371b;box-shadow:0 0 0 8px rgba(200,55,27,.25)}
+.forge-score-count{min-height:1.6em;font-size:1.25em;font-weight:600}
+.forge-score-level{max-width:340px;height:10px;margin:.5em auto;border-radius:5px;background:#dde2ec;overflow:hidden}
+.forge-score-level span{display:block;width:0;height:100%;background:#2f9e5b}
+.forge-score-level .forge-score-loud{background:#c8371b}
+.forge-score-recording .forge-score-record{background:#c8371b;border-color:#c8371b}

@@ -335,10 +335,11 @@ exports.keys=function(bars,main){
 // options, all optional: title, meter "3/4", key "Em", smallest 8|16,
 // bars: [times of first beats], begins: [{time, at}]: the note at that
 // time falls on quaver number `at` in its bar (1 is the first; .5 more is a
-// semiquaver later), from: a time where the written notes begin,
+// semiquaver later), from, to: times
+// where the written notes begin and end,
 // slower: 2|.5, changes: [{bar, meter, key}].
 exports.write=function(heard,options){
- options=options||{};var notes=heard.notes.filter(function(n){return options.from===undefined||n.from>options.from-.06;}),i,b;if(!notes.length)throw Error("no-notes");
+ options=options||{};var notes=heard.notes.filter(function(n){return (options.from===undefined||n.from>options.from-.06)&&(options.to===undefined||n.from<options.to);}),i,b;if(!notes.length)throw Error("no-notes");
  // A recording cut into the first note gives a stump before the real beginning.
  if(notes[1]&&notes[0].from<.05&&notes[0].to<.35&&notes[0].pitch===notes[1].pitch&&notes[1].struck){notes[1]=Object.assign({},notes[1]);notes.shift();}
  var first=notes[0].from,end=notes[notes.length-1].to,changes=(options.changes||[]).slice().sort(function(a,b){return a.bar-b.bar;});
@@ -391,6 +392,9 @@ exports.write=function(heard,options){
   // Where nothing is marked, go on with the beats that were heard.
   var gap=(times[times.length-1]-times[times.length-2])/METERS[list[list.length-1]][mode],open=(times[1]-times[0])/METERS[list[0]][mode],head=[];
   if(mode==="cells")tracked=exports.pulse(notes,heard.seconds).beats;
+  // Bars as even as a metronome go on that way, also before the first one.
+  var usual2=times.slice(1).map(function(t,x){return (t-times[x])/METERS[list[x]].cells;}).sort(function(a,b){return a-b;});usual2=usual2[usual2.length>>1];
+  if(times.slice(1).every(function(t,x){return Math.abs((t-times[x])/METERS[list[x]].cells/usual2-1)<.004;}))tracked=[];
   tracked.forEach(function(t){if(t>beats[beats.length-1]+gap*.6&&t>times[times.length-1])beats.push(t);});
   for(i=tracked.length-1;i>=0;i--)if(tracked[i]<(head[0]===undefined?times[0]:head[0])-open*.6)head.unshift(tracked[i]);
   beats=head.concat(beats);bars.forEach(function(x){x.beat+=head.length;});
@@ -448,7 +452,9 @@ exports.write=function(heard,options){
  var firstBeat=place(beats,first);
  if(firstBeat<bars[0].beat-.2){var m1=METERS[bars[0].meter][mode],need=Math.ceil((bars[0].beat-firstBeat-.2)/m1);if(!marked||need>1||true)for(i=0;i<need;i++)bars.unshift({beat:bars[0].beat-m1,meter:bars[0].meter,before:true});}
  // Ticks: the smallest written length.
- var pos2=at(beats),simple=!bars.some(function(b){return METERS[b.meter].compound;}),fine=options.smallest?options.smallest===16:mode==="cells"?off(pos2,2)<off(pos2,1)*.45:simple?off(pos2,4)<off(pos2,2)*.5:false,unit=fine?1/16:1/8;
+ // One late note does not call for semiquavers. Several do.
+ function between(d){var n=pos2.filter(function(x){return Math.abs(x.from*d-Math.round(x.from*d))>.3;}).length;return n>=2&&n>=pos2.length*.05;}
+ var pos2=at(beats),simple=!bars.some(function(b){return METERS[b.meter].compound;}),fine=options.smallest?options.smallest===16:mode==="cells"?between(1)&&off(pos2,2)<off(pos2,1)*.45:simple?between(2)&&off(pos2,4)<off(pos2,2)*.5:false,unit=fine?1/16:1/8;
  function add(b){
   var m=METERS[b.meter],groups=m.groups;
   if(!groups){ // "7/8" without a division: the one that suits the notes
@@ -482,7 +488,10 @@ exports.write=function(heard,options){
  if(inBar.to>final.to&&(inBar.to-final.to<=one/2||end>heard.seconds-.12&&inBar.to-final.to<=inBar.size/2))final.to=inBar.to;
  bars=bars.filter(function(b){return b.from<final.to;});while(bars.length>1&&bars[0].to<=row[0].from)bars.shift();
  // An upbeat: a first bar that begins later.
- var quiet=row[0].from-bars[0].from,b0=bars[0];if(quiet>=b0.size/2-.01&&bars.length>1){var skip=0;b0.groups.some(function(g){if(skip+g>quiet)return true;skip+=g;});b0.from+=skip;b0.upbeat=true;}
+ var quiet=row[0].from-bars[0].from,b0=bars[0];
+ // When the person has shown that this bar begins here, the rest is written.
+ var meant=marked?!b0.before:(options.begins||[]).some(function(a){return a.at>1&&Math.abs(a.time-first)<.1;});
+ if(quiet>=b0.size/2-.01&&bars.length>1&&!meant){var skip=0;b0.groups.some(function(g){if(skip+g>quiet)return true;skip+=g;});b0.from+=skip;b0.upbeat=true;}
  // Keys, bar by bar.
  var main=options.key&&exports.readKey(options.key)||exports.key(notes),weights=bars.map(function(b){var h=new Float64Array(12);row.forEach(function(n){var d=Math.min(n.to,b.to)-Math.max(n.from,b.from);if(d>0)h[n.pitch%12]+=d*unit*4;});return h;});
  var keys=options.key?bars.map(function(){return main;}):exports.keys(weights,main);
@@ -567,13 +576,13 @@ function spell(row,bars,unit){
  };
 }
 // The choices as lines that a person can read:
-//   meter: 3/4 | key: Em | smallest: 1/16 | tempo: half | from: 5.6
+//   meter: 3/4 | key: Em | smallest: 1/16 | tempo: half | from: 5.6 | to: 62
 //   begins: 0.44, 5.6 on 3  (the note at 5.6 s is the third quaver of its bar)
 //   bars: 0.22 2.06 3.97 | bar 9: 3/4 Em
 exports.format=function(o){
  var out=[];if(o.meter)out.push("meter: "+o.meter);if(o.key)out.push("key: "+o.key);if(o.smallest)out.push("smallest: 1/"+o.smallest);
  if(o.slower)out.push("tempo: "+(o.slower===2?"half":"double"));if(o.begins&&o.begins.length)out.push("begins: "+o.begins.map(function(b){return +b.time.toFixed(2)+(b.at!==1?" on "+b.at:"");}).join(", "));
- if(o.from!==undefined)out.push("from: "+(+o.from.toFixed(2)));
+ if(o.from!==undefined)out.push("from: "+(+o.from.toFixed(2)));if(o.to!==undefined)out.push("to: "+(+o.to.toFixed(2)));
  if(o.bars&&o.bars.length)out.push("bars: "+o.bars.map(function(t){return +t.toFixed(3);}).join(" "));
  (o.changes||[]).slice().sort(function(a,b){return a.bar-b.bar;}).forEach(function(c){out.push("bar "+c.bar+": "+[c.meter,c.key].filter(Boolean).join(" "));});
  return out.join("\n");
@@ -581,14 +590,14 @@ exports.format=function(o){
 exports.parse=function(text){
  var o={changes:[]};
  String(text||"").split(/\r?\n/).forEach(function(line){
-  var m=/^\s*(meter|key|smallest|tempo|begins|from|bars|bar\s+(\d+))\s*:\s*(.*?)\s*$/i.exec(line);if(!m)return;var name=m[1].toLowerCase(),v=m[3];
+  var m=/^\s*(meter|key|smallest|tempo|begins|from|to|bars|bar\s+(\d+))\s*:\s*(.*?)\s*$/i.exec(line);if(!m)return;var name=m[1].toLowerCase(),v=m[3];
   if(name==="meter"&&METERS[v])o.meter=v;
   else if(name==="key"&&exports.readKey(v))o.key=v;
   else if(name==="smallest"&&/^1\/(8|16)$/.test(v))o.smallest=Number(v.slice(2));
   else if(name==="tempo")o.slower=v==="half"?2:v==="double"?.5:undefined;
   else if(name==="begins"){var list=v.split(",").map(function(x){var m2=/^\s*(\d+(?:\.\d+)?)(?:\s+on\s+(\d+(?:\.5)?))?\s*$/.exec(x);return m2&&{time:Number(m2[1]),at:Number(m2[2]||1)};}).filter(Boolean);if(list.length)o.begins=list;}
-  else if(name==="from"&&Number.isFinite(parseFloat(v)))o.from=parseFloat(v);
-  else if(name==="bars")o.bars=v.split(/\s+/).map(Number).filter(function(t){return Number.isFinite(t)&&t>=0;}).sort(function(a,b){return a-b;});
+  else if((name==="from"||name==="to")&&Number.isFinite(parseFloat(v)))o[name]=parseFloat(v);
+  else if(name==="bars")o.bars=v.split(/\s+/).map(Number).filter(function(t){return Number.isFinite(t);}).sort(function(a,b){return a-b;});
   else if(m[2]){var c={bar:Number(m[2])};v.split(/\s+/).forEach(function(w){if(METERS[w])c.meter=w;else if(exports.readKey(w))c.key=w;});if(c.bar>1&&(c.meter||c.key))o.changes.push(c);}
  });
  return o;
