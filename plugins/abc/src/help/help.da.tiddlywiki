@@ -68,3 +68,12 @@ Hvis lyden ikke starter, så tjek lydstyrken og den valgte lydmotor i minimixere
 !! Nodepult, genveje og stemmenavne
 
 Nodepult åbner med to sider og lukker til én. Tre/fire sider kan vælges ved tilstrækkelig bredde. Shift+mellemrum styrer afspilning, også fra fokuserede knapper; tekstfelter bevarer normal indtastning. Se [[Sidevisning og Nodepult|HUWiki ABC – Sidevisning]] for formdelsregler og redigering af fulde/korte stemmenavne.
+
+!! Bjælker
+
+I ABC samler man korte noder med en bjælke ved at skrive dem uden mellemrum: `GE` giver en bjælke, `G E` giver to løse faner. Er en melodi skrevet helt uden bjælker, samler ABC Musik selv noderne efter taktslagene. Melodier med bjælker eller sangtekst vises, som de er skrevet. Din ABC-tekst ændres ikke.
+
+Skriv en af disse linjer under `X:` for selv at bestemme:
+
+* `%%forge-beams auto` samler altid efter taktslagene.
+* `%%forge-beams written` viser altid noderne, som de er skrevet.

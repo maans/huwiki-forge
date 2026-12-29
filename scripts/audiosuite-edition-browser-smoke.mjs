@@ -165,6 +165,7 @@ try{
    await page.keyboard.press(['Space','m','t'][i%3]);
   }
   await picture('tapped');
+  assert.ok(await s.locator('.abcjs-beam-elem').count()>=8,'loose quavers are beamed');
   let tapped=await fields('$:/huwiki/abc/recording-sync/'+encodeURIComponent('Prøvevideo'));
   assert.deepEqual(JSON.parse(tapped['repertoire-audio-order']),v2.map(m=>m.measure));assert.equal(tapped['audio-order'],'played');
   JSON.parse(tapped['repertoire-audio-sync']).forEach((m,i)=>{assert.equal(m.measure,v2[i].measure);near(m.time,v2[i].time,.06,'tapped bar');});

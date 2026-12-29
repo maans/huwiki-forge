@@ -57,7 +57,7 @@ AudioScore.prototype.render=function(parent,next){
  const head=this.head=el("div","forge-score-head");box.appendChild(head);
  const screen=this.screen=el("div","forge-score-video");screen.hidden=true;
  const controls=el("div","forge-score-controls"),transport=el("div","forge-score-transport");
- const back=button("⏮",tr("Forrige takt","Previous bar"),()=>this.step(-1)),forward=button("⏭",tr("Næste takt","Next bar"),()=>this.step(1));
+ const back=button("⏮\uFE0E",tr("Forrige takt","Previous bar"),()=>this.step(-1)),forward=button("⏭\uFE0E",tr("Næste takt","Next bar"),()=>this.step(1));
  back.setAttribute("aria-label",back.title);forward.setAttribute("aria-label",forward.title);
  this.playButton=button("",tr("Mellemrum virker, når knappen er valgt","Space works while this button is selected"),()=>this.toggle(),"forge-score-play");
  this.clock=el("span","forge-score-clock");
@@ -349,7 +349,7 @@ AudioScore.prototype.paintPitch=function(c,width,top,size,system,placed){
   }
   c.stroke();c.lineWidth=1;
  }
- if(!placed&&this.samples)this.note(c,width,top,size,this.tr("Placér takterne for at se tonekurven","Place the bars to see the pitch curve"));
+ if(!placed&&this.samples){c.fillStyle="#667";c.textAlign="right";c.fillText(this.tr("Placér takterne for at se tonekurven","Place the bars to see the pitch curve"),width-6,top+10);}
  else if(this.samples&&!this.heard){c.fillStyle="#667";c.textAlign="right";c.fillText(this.tr("Lytter efter tonerne …","Listening for the pitches …"),width-6,top+10);}
 };
 AudioScore.prototype.paintOverview=function(){
@@ -716,7 +716,7 @@ AudioScore.prototype.show=function(){
  const tr=this.tr,s=this.selection(),player=this.player;
  for(const b of this.rects)b.rect.classList.toggle("forge-score-chosen",!!s&&this.bars.slice(s.from,s.to+1).some(x=>x.measure===b.measure));
  const passage=s&&(this.loop||s.to>s.from);
- this.playButton.textContent=player&&!player.paused?"⏸ Pause":passage?tr("▶ Afspil valgte takter","▶ Play selected bars"):tr("▶ Afspil","▶ Play");
+ this.playButton.textContent=player&&!player.paused?"⏸\uFE0E Pause":passage?tr("▶ Afspil valgte takter","▶ Play selected bars"):tr("▶ Afspil","▶ Play");
  this.wholeButton.disabled=!this.region();
  for(const b of this.listenButtons)b.setAttribute("aria-pressed",String(b.dataset.listen===this.listenTo));
  this.paintOverview();

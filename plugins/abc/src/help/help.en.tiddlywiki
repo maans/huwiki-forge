@@ -68,3 +68,12 @@ If sound does not start, check the volume and the selected audio engine in the m
 !! Music stand, shortcuts and voice names
 
 Music stand opens with two pages and closes to one. Three/four pages are available when space permits. Shift+Space controls playback even from focused buttons; text entry remains native. See [[Page view and Music stand|HUWiki ABC – Sidevisning]] for section layout and full/short voice names.
+
+!! Beams
+
+In ABC, short notes share a beam when they are written without spaces: `GE` gives a beam, `G E` gives two loose flags. When a tune is written with no beams at all, ABC Music joins the notes by the beat. Tunes with beams or lyrics are shown as written. Your ABC text is not changed.
+
+Write one of these lines below `X:` to decide yourself:
+
+* `%%forge-beams auto` always joins by the beat.
+* `%%forge-beams written` always shows the notes as written.
