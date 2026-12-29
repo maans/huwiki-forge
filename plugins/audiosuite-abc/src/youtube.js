@@ -10,10 +10,10 @@ module-type: library
 // sound cannot be read, and is never copied or replaced.
 exports.mount=function(host,id,options){
  var doc=host.ownerDocument,win=doc.defaultView,tr=options.tr,events=new EventTarget(),player=null,state=-1,closed=false,rate=1,ready=false;
- var frame=doc.createElement("iframe"),web=/^https?:$/.test(win.location.protocol);
- frame.src=(options.login?"https://www.youtube.com/embed/":"https://www.youtube-nocookie.com/embed/")+id+"?enablejsapi=1&playsinline=1&rel=0"+(web?"&origin="+encodeURIComponent(win.location.origin):"");
+ var frame=doc.createElement("iframe"),shared=require("$:/plugins/huwiki/abc/mini-youtube.js"),web=shared.origin?shared.origin(win):"";
+ frame.src=(options.login?"https://www.youtube.com/embed/":"https://www.youtube-nocookie.com/embed/")+id+"?enablejsapi=1&playsinline=1&rel=0"+(web?"&origin="+encodeURIComponent(web):"");
  frame.title="YouTube";frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";
- host.appendChild(frame);
+ host.appendChild(frame);if(shared.identify)shared.identify(frame);
  function send(type){if(!closed)events.dispatchEvent(new Event(type));}
  function call(name,value){try{if(player&&player[name])return player[name](value);}catch(e){}}
  // YouTube reports its time a few times a second. Continue smoothly between

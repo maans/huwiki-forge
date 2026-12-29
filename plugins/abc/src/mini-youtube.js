@@ -24,6 +24,22 @@ function id(value){
  if(/^https?:\/\/(?:(?:www|m|music)\.)?youtube\.com\/watch\?/i.test(text)&&(match=/[?&]v=([A-Za-z0-9_-]{11})(?:[&#]|$)/.exec(text)))return match[1];
  return "";
 }
+// YouTube must be told which site shows the video (error 153). A Forge demo runs
+// in a blob: frame, which has no address to tell. The page around it does, and
+// it is the site showing the video, so let that page open the player.
+exports.origin=function(win){
+ var origin=String(win.location.origin||"");return /^https?:\/\//.test(origin)?origin:"";
+};
+var named=0;
+exports.identify=function(frame){
+ try{
+  var win=frame.ownerDocument.defaultView,outer=win.parent;
+  if(win.location.protocol!=="blob:"||outer===win||!/^https?:$/.test(outer.location.protocol)||!frame.isConnected)return false;
+  frame.name="forge-youtube-"+(++named)+"-"+Date.now();
+  var link=outer.document.createElement("a");link.href=frame.src;link.target=frame.name;link.referrerPolicy="strict-origin-when-cross-origin";
+  outer.document.body.appendChild(link);link.click();link.remove();return true;
+ }catch(e){return false;}
+};
 function work(wiki,title){
  var t=wiki&&typeof wiki.getTiddler==='function'&&wiki.getTiddler(title),seen={};
  while(t&&!seen[t.fields.title]){
@@ -121,13 +137,13 @@ exports.attach=function(host,options){
    var frame=doc.createElement('iframe'),driver={view:view,frame:frame,player:null,ready:false};
    current.driver=driver;current.error='';
    var time=current.time;
-   var origin=/^https?:$/.test(win.location.protocol)?'&origin='+encodeURIComponent(win.location.origin):'';
+   var origin=exports.origin(win)?'&origin='+encodeURIComponent(exports.origin(win)):'';
    frame.src=(exports.loginEnabled(doc)?'https://www.youtube.com/embed/':'https://www.youtube-nocookie.com/embed/')+
     clip.id+'?enablejsapi=1&autoplay=0&playsinline=1&rel=0'+origin+'&start='+Math.floor(time);
    frame.className=options.frameClass||'huwabc-mini-youtube-frame';
    frame.style.cssText=options.frameStyle||'width:100%;aspect-ratio:16/9;min-height:200px;border:0';
    frame.title=clip.title||'YouTube';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
-   frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';area.appendChild(frame);
+   frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';area.appendChild(frame);exports.identify(frame);
    function unavailable(message){
     if(current.driver!==driver)return;
     current.error=message;setPlaying(current,false);notify(current);
