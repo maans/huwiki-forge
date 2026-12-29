@@ -111,6 +111,7 @@ TiddlyDock current `migration/appsscript.json` already uses drive.file, drive.in
 - A wiki with media opened in the released TiddlyDock shows a broken image without any explanation, because that version does not know the media part.
 - 2026-12-29, 00:57, **decision by the project owner:** files may be chosen freely from Drive, not only from the wiki's folder, since most wikis are for personal use. Users are told instead that sharing a folder with the wiki in it is the easy way: files placed there, and uploads, are shared with the same people. The text is in the menu when the folder is shared, under a file that others cannot see, in `TiddlyDock/docs/MEDIA_GUIDE.md`, and in the Open document that TiddlyDock creates beside a file (new documents only; from the next release). The wiki's folder is the first tab in Google's window.
 - "Giv adgang" is now "Vælg filen": a reader cannot give access, only select a file already shared with them. If it is not shared, the text says to tell the person who added it. Drive's own page can be opened to ask; the app needs no scope for that.
+- 2026-12-29, seen on real Drive as the owner: Google's window opens centred the first time, with the wiki's folder as the first tab; the menu says "2 filer skal vælges", and the tiddler explains what to do when a file is not in the list. Not yet seen on real Drive: the notice to the person who added an unshared file, and the lightbox showing a file again at once.
 
 ## Next steps
 
