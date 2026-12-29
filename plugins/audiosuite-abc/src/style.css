@@ -69,5 +69,8 @@
 .forge-score-pen{position:absolute;left:0;right:0;z-index:2;cursor:crosshair;touch-action:none}
 .forge-score-sign{position:absolute;transform:translateX(-50%);color:#b3156f;font:700 15px/1 system-ui,sans-serif;pointer-events:none}
 .forge-score-picked,.forge-score-picked path{fill:#2f6fed;color:#2f6fed}
-.forge-score-editing .forge-score-system{scroll-margin-top:330px}
 @media (max-width:600px){.forge-score-edit{max-height:34vh;overflow:auto;padding:.3em .5em}.forge-score-edit .forge-score-tools{gap:.3em}}
+.forge-score .forge-score-lane-edit{position:absolute;left:3px;z-index:3;min-height:0;padding:1px 6px;font-size:12px;line-height:20px;background:#fff;color:#1d2f5f;border-color:#b9c4dc}
+.forge-score-tapping .forge-score-edit .forge-score-tools,.forge-score-tapping .forge-score-edit .forge-score-file{display:none}
+.forge-score-strip select{min-height:2.3em}
+@media (min-width:900px){.forge-score-with-video{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);align-content:start}.forge-score-with-video .forge-score-video{grid-row:1 / span 3;align-self:start;max-width:none}}

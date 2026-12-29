@@ -19,7 +19,8 @@ Skriv dette i en note. `tune` er en melodi i ABC Musik, og `src` er en lydfil ve
 Blyanten ''✏️ Redigér'' samler alt det, der kan ændres. Overblikket bliver stående imens. Du får den samme visning, når du klikker på notens egen blyant.
 
 * ''Noder'': Ret melodien i ABC, og se noderne ændre sig. Klik på en node for at finde den i teksten. ''Gem noder'' gemmer.
-* ''Tone'': Klik på en tone, og tegn dens forløb. Med ''Punkter'' tilføjer, flytter og sletter du enkelte punkter. Der er også færdige bøjninger og vibrato.
+* I ''Noder'' kan du også give den valgte node et færdigt bend eller vibrato.
+* ''Bend og vibrato'': Klik på en tone, og tegn dens forløb. Knappen ''✏️ Tone'' ved tonekurven åbner det samme. Med ''Punkter'' tilføjer, flytter og sletter du enkelte punkter. Der er også færdige bøjninger og vibrato.
 * ''Hent fra optagelsen'' gør den hørte kurve redigérbar. ''Hent alle'' tager alle toner, der glider eller svinger.
 * ''Takter'': Placér takterne i optagelsen.
 * Den lilla kurve er din. Du hører den med ''Hør tonen'', ''Noder'' og ''Begge''. Selve optagelsen ændres ikke.
@@ -52,7 +53,8 @@ Put the example above in a note. `tune` is a tune in ABC Music. `src` is an audi
 The pencil ''✏️ Edit'' gathers everything that can be changed, while the overview stays in place. The note's own pencil opens the same view.
 
 * ''Notes'': Change the tune in ABC and see the score follow. Click a note to find it in the text. ''Save notes'' saves.
-* ''Pitch'': Click a note and draw its course. ''Points'' adds, moves and deletes single points. There are also ready-made bends and vibrato.
+* In ''Notes'' you can also give the chosen note a ready-made bend or vibrato.
+* ''Bends and vibrato'': Click a note and draw its course. The button ''✏️ Pitch'' at the pitch curve opens the same. ''Points'' adds, moves and deletes single points. There are also ready-made bends and vibrato.
 * ''Copy from recording'' makes the heard curve editable. ''Copy all'' takes every note that slides or wavers.
 * ''Bars'': Place the bars in the recording.
 * The purple curve is yours. Hear it with ''Hear the note'', ''Notes'' and ''Both''. The recording itself is not changed.

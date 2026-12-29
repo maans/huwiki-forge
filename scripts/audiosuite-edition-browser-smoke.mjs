@@ -220,6 +220,14 @@ try{
   assert.equal(await s.locator('.forge-score-bar').count(),8);assert.equal((await fields('Bøjede toner · noder'))['abc-source'].includes('Ny titel'),false,'not saved yet');
   await s.locator('.forge-score-save').click();assert.ok((await fields('Bøjede toner · noder'))['abc-source'].includes('Ny titel'));
   assert.equal(await area.count(),1);assert.equal(await s.locator('.forge-score-save').isDisabled(),true);
+  // A bend straight on the note that was clicked, without leaving the notes.
+  await tap(s,3);assert.equal(await s.locator('.forge-score-strip strong').innerText(),(da?'Takt 3, ':'Bar 3, ')+'A4:');
+  await s.locator('.forge-score-strip select').selectOption('up1');assert.match(await bends(),/^bar 3 note 1: 0% 0, 30% 100, 100% 100$/);
+  await s.locator('.forge-score-strip').getByRole('button',{name:'Vibrato'}).click();assert.match(await bends(),/vibrato 30 5.5 25%/);
+  await page.waitForTimeout(500);await picture('note-bend');
+  await s.locator('.forge-score-draw').click();assert.match(await s.locator('.forge-score-exact').inputValue(),/^0% 0, 30% 100/);
+  await s.getByRole('button',{name:da?'Nulstil tonen':'Reset note'}).click();assert.equal(await bends(),'');
+  await s.locator('.forge-score-done').click();await s.locator('.forge-score-lane-edit').first().click();
   // Draw a bend, move a point, add vibrato, reset and undo.
   await s.locator('[data-edit="pitch"]').click();
   const penLane=async key=>frame.evaluate(k=>{const w=(function find(x){if(x.systems&&x.bends)return x;for(const c of x.children||[]){const y=find(c);if(y)return y;}})($tw.rootWidget);for(const y of w.systems)for(const n of y.notes)if(n.key===k){const b=y.pen.getBoundingClientRect();y.pen.scrollIntoView({block:'center'});return {i:w.systems.indexOf(y),x0:n.x0,x1:n.x1,y:n.y-y.lane.top,up:y.toY(n.pitch+1)-n.y,shown:b.height};}},key);
@@ -260,6 +268,19 @@ try{
   await page.waitForTimeout(900);assert.equal(asked,1);assert.ok((await fields('Bøjede toner · noder'))['abc-source'].includes('Husket titel'));
   }
 
+  // Placing bars to a video that plays: the buttons stay under the pointer.
+  s=await open('Prøvevideo');await frame.waitForFunction(()=>document.querySelector('.forge-score video')?.duration>1);
+  {
+   await s.locator('.forge-score-pencil').click();await s.locator('[data-edit="bars"]').click();
+   await s.getByRole('button',{name:da?'Fjern alle':'Remove all'}).click();
+   await frame.evaluate(()=>{const v=document.querySelector('.forge-score video');v.muted=true;v.currentTime=0;});await s.locator('.forge-score-play').click();await page.waitForTimeout(1500);
+   const place=async()=>s.locator('.forge-score-mark').boundingBox(),one=await place();let moved=0;
+   for(let i=0;i<25;i++){await page.waitForTimeout(200);const b=await place();moved=Math.max(moved,Math.abs(b.y-one.y));}
+   assert.ok(moved<3,'the button moved '+moved+' px while the video played');
+   await s.locator('.forge-score-mark').click();assert.match(await s.locator('.forge-score-message').innerText(),da?/Takt 1 begynder ved/:/Bar 1 begins at/);
+   await picture('placing');await s.locator('.forge-score-play').click();
+  }
+  await frame.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'Start'}));
   // Save, reopen from disk without network: timings and sound are inside.
   const download=page.waitForEvent('download');
   await frame.evaluate(()=>$tw.rootWidget.dispatchEvent({type:'tm-save-wiki'}));
