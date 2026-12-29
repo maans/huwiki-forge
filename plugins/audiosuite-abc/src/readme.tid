@@ -15,6 +15,14 @@ Skriv dette i en note. `tune` er en melodi i ABC Musik, og `src` er en lydfil ve
 * Første gang skal takterne passes til optagelsen. Åbn feltet under noderne, og vælg ''Find takterne automatisk''. Det sker i din egen browser. Der sendes ingen lyd nogen steder.
 * Du kan flytte en takt ved at trykke på knappen, når du hører den begynde.
 
+!!! Video og YouTube
+`src` kan også være et link til en YouTube-video eller en videofil. YouTube kræver, at wikien er åbnet fra en webadresse.
+
+* Vælg ''Tryk takterne ind'', og tryk mellemrum, M eller T på det første slag i hver takt.
+* Den stiplede takt er den næste. Spiller de en anden gentagelse eller volte, så klik på den takt, der kommer nu.
+* ''Flyt alle'' retter alle takter på én gang, hvis du trykker lidt for sent.
+* Har du en lydfil eller videofil med samme indspilning, kan ''Find takterne ud fra en lydfil'' placere takterne. Filen bliver på din computer. Lyden kan ikke hentes fra YouTube selv.
+
 Brug én note pr. optagelse. Gem wikien for at beholde ændringerne.
 
 !! Follow the score in a recording
@@ -29,5 +37,13 @@ Put the example above in a note. `tune` is a tune in ABC Music. `src` is an audi
 * Drag across several bars to select a passage, then practise it with ''Loop'' and ''Speed''.
 * The first time, open the section below the score and choose ''Find the bars automatically''. This runs in your own browser. No audio is sent anywhere.
 * To move a bar, press the button when you hear it begin.
+
+!!! Video and YouTube
+`src` can also be a link to a YouTube video or a video file. YouTube requires the wiki to be opened from a web address.
+
+* Choose ''Tap the bars'' and press Space, M or T on the first beat of every bar.
+* The dashed bar is the next one. If they play another repeat or ending, click the bar that comes now.
+* ''Move all'' corrects every bar at once if you press a little late.
+* If you have an audio or video file with the same performance, ''Find the bars from an audio file'' can place the bars. The file stays on your computer. The sound cannot be fetched from YouTube itself.
 
 Use one note for each recording. Save the wiki to keep your changes.

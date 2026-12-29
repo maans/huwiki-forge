@@ -75,23 +75,24 @@ const extras={};
 function add(name,text,fields={}){const title=addon+'/'+name;extras[title]={title,text,...fields};}
 add('widget.js',await read('audiosuite-forge/src/widget.js'),{type:'application/javascript','module-type':'widget'});
 add('readme',await read('audiosuite-forge/src/readme.tid'));
-await pack('audiosuite-forge',{title:addon,name:'AudioSuite Forge',version:'0.2.0',author:'TiddlyWiki Forge',list:'readme',description:'Local audio passages · Lokale lydpassager',dependents:id},extras);
+await pack('audiosuite-forge',{title:addon,name:'AudioSuite Forge',version:'0.3.0',author:'TiddlyWiki Forge',list:'readme',description:'Local audio passages · Lokale lydpassager',dependents:id},extras);
 // Bars and recording. Uses ABC Musik's notation library and its timing format.
 const bridge='$:/plugins/huwiki/audiosuite-abc',parts={};
 const part=(name,text,fields={})=>{const title=bridge+'/'+name;parts[title]={title,text,...fields};};
 part('align.js',await read('audiosuite-abc/src/align.js'),{type:'application/javascript','module-type':'library'});
 part('listen.js',await read('audiosuite-abc/src/listen.js'),{type:'application/javascript','module-type':'library'});
+part('youtube.js',await read('audiosuite-abc/src/youtube.js'),{type:'application/javascript','module-type':'library'});
 part('widget.js',await read('audiosuite-abc/src/widget.js'),{type:'application/javascript','module-type':'widget'});
 part('style',await read('audiosuite-abc/src/style.css'),{tags:'$:/tags/Stylesheet'});
 part('readme',await read('audiosuite-abc/src/readme.tid'));
-await pack('audiosuite-abc',{title:bridge,name:'AudioSuite ABC',version:'0.2.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Follow sheet music in a recording · Følg noderne i en optagelse',dependents:id+' '+addon+' $:/plugins/huwiki/abc'},parts);
+await pack('audiosuite-abc',{title:bridge,name:'AudioSuite ABC',version:'0.3.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Follow sheet music in a recording · Følg noderne i en optagelse',dependents:id+' '+addon+' $:/plugins/huwiki/abc'},parts);
 // Four short synthetic recordings. No people, samples or existing recordings.
 const examples='$:/plugins/huwiki/audiosuite-examples',demo={};
 const tunes=JSON.parse(await read('audiosuite-examples/src/tunes.json')),titles=JSON.parse(await read('audiosuite-examples/src/notes.json'));
 for(const tune of tunes){
  const n=titles[tune.id];
  demo[n.score]={title:n.score,text:'',type:'text/vnd.tiddlywiki','abc-source':tune.abc,tags:'ABC'};
- demo[n.audio]={title:n.audio,type:'audio/mpeg',text:(await readFile(new URL('audiosuite-examples/src/'+tune.id+'.mp3',root))).toString('base64')};
+ demo[n.audio]={title:n.audio,type:tune.video?'video/mp4':'audio/mpeg',text:(await readFile(new URL('audiosuite-examples/src/'+tune.id+(tune.video?'.mp4':'.mp3'),root))).toString('base64')};
 }
 demo[examples+'/readme']={title:examples+'/readme',text:await read('audiosuite-examples/src/readme.tid')};
-await pack('audiosuite-examples',{title:examples,name:'AudioSuite: Eksempler',version:'0.2.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Four synthetic practice recordings with scores · Fire syntetiske øveoptagelser med noder',dependents:bridge},demo);
+await pack('audiosuite-examples',{title:examples,name:'AudioSuite: Eksempler',version:'0.3.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Four synthetic recordings and a video with scores · Fire syntetiske optagelser og en video med noder',dependents:bridge},demo);

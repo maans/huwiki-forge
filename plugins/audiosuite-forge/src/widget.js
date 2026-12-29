@@ -46,10 +46,10 @@ LocalAudio.prototype.render=function(parent,next){
   message.textContent=tr("Vælg en eksisterende note til tidskoderne.","Choose an existing note for the timecodes.");return;
  }
  // A recording can also be kept inside the wiki, as an ordinary audio tiddler.
- const inside=!!(track&&!path&&/^audio\//.test(track.fields.type||"")&&track.fields.text);
+ const inside=!!(track&&!path&&/^(audio|video)\//.test(track.fields.type||"")&&track.fields.text);
  let name=inside?source:"";
  if(!inside)try{name=decodeURIComponent(String(path).slice(2));}catch(e){}
- if(!inside&&(!String(path).startsWith("./")||!name||/[\\/\x00-\x1f?#]/.test(name)||!/\.(mp3|wav|m4a|ogg|webm|flac|aac)$/i.test(name))){
+ if(!inside&&(!String(path).startsWith("./")||!name||/[\\/\x00-\x1f?#]/.test(name)||!/\.(mp3|wav|m4a|ogg|webm|flac|aac|mp4|m4v|mov)$/i.test(name))){
   message.textContent=tr("Brug en lydfil ved siden af wikien, fx ./fil.mp3.","Use an audio file beside the wiki, e.g. ./file.mp3.");return;
  }
  if(!inside&&(window.tiddlyDockState||window.tiddlyDockMedia||window.__TIDDLYDOCK_CONTEXT__||window.tiddlyDockMediaUpload)){
@@ -64,7 +64,8 @@ LocalAudio.prototype.render=function(parent,next){
  }
  const url=inside?{href:this.localUrl,protocol:"inside:"}:new URL(path,location.href);
  if(!inside&&(!["file:","http:","https:"].includes(url.protocol)||url.origin!==location.origin))return;
- const player=doc.createElement("audio");this.player=player;
+ const video=inside?/^video\//.test(track.fields.type):/\.(mp4|m4v|mov)$/i.test(name);
+ const player=doc.createElement(video?"video":"audio");this.player=player;player.playsInline=true;
  player.controls=true;player.preload="metadata";player.src=url.href;box.appendChild(player);
  player.addEventListener("error",()=>{
   if(this.player!==player)return;
@@ -112,7 +113,7 @@ LocalAudio.prototype.render=function(parent,next){
  // in a file:// wiki needs a separate user action in ordinary Chrome.
  const label=doc.createElement("label"),input=doc.createElement("input");
  label.textContent=tr("Vis bølgeform. Vælg ","Show waveform. Choose ")+name;
- input.type="file";input.accept="audio/*";label.appendChild(input);box.insertBefore(label,region);
+ input.type="file";input.accept="audio/*,video/*";label.appendChild(input);box.insertBefore(label,region);
  input.onchange=()=>{
   const file=input.files[0];if(!file)return;
   // macOS can report "å" as two characters where the note has one.

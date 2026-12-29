@@ -41,3 +41,14 @@ test('the bent example bends notes that exist',async()=>{
  const form=Align.form(Plan.build(ABC,tune.abc,null)),notes=Align.notes(ABC.parseOnly(tune.abc)[0]);
  assert.equal(form.length,8);assert.ok(Object.keys(tune.reed).every(i=>notes[i]));
 });
+test('the played order can leave the written one, and the notes follow',()=>{
+ const abc='X:1\nM:4/4\nL:1/4\nK:C\n|:C4|D4:|E4|]\n',plan=Plan.build(ABC,abc,null),written=Align.form(plan),order=written.map(b=>b.measure);
+ assert.deepEqual(order,[1,2,1,2,3]);
+ assert.deepEqual(Align.jump(order,order,2,3),[1,2,3]); // no repeat
+ assert.deepEqual(Align.jump(order,order,4,1),[1,2,1,2,1,2,1,2,3]); // more repeats
+ assert.deepEqual(Align.jump(order,order,5,1),[1,2,1,2,3,1,2,1,2,3]); // once more from the top
+ const notes=Align.notes(ABC.parseOnly(abc)[0]),form=Align.played(plan,[1,2,3,1]);
+ assert.deepEqual(Align.perform(notes,written,form).map(n=>[n.pitch,n.start]),[[60,0],[62,1],[64,2],[60,3]]);
+ assert.deepEqual(Align.perform(notes,written,written).map(n=>n.pitch),[60,62,60,62,64]);
+ assert.ok(Align.validOrder([1,3],plan));for(const bad of [null,[],[0],[4],['1'],[1.5]])assert.ok(!Align.validOrder(bad,plan));
+});

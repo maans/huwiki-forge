@@ -186,5 +186,67 @@
    "measure": 8,
    "visit": 7
   }
+ ],
+ "proevevideo": [
+  {
+   "time": 2,
+   "measure": 1,
+   "visit": 0
+  },
+  {
+   "time": 4.286,
+   "measure": 2,
+   "visit": 1
+  },
+  {
+   "time": 6.529,
+   "measure": 3,
+   "visit": 2
+  },
+  {
+   "time": 8.731,
+   "measure": 4,
+   "visit": 3
+  },
+  {
+   "time": 10.893,
+   "measure": 5,
+   "visit": 4
+  },
+  {
+   "time": 13.065,
+   "measure": 6,
+   "visit": 5
+  },
+  {
+   "time": 15.298,
+   "measure": 7,
+   "visit": 6
+  },
+  {
+   "time": 17.595,
+   "measure": 8,
+   "visit": 7
+  },
+  {
+   "time": 19.959,
+   "measure": 5,
+   "visit": 8
+  },
+  {
+   "time": 22.383,
+   "measure": 6,
+   "visit": 9
+  },
+  {
+   "time": 24.858,
+   "measure": 7,
+   "visit": 10
+  },
+  {
+   "time": 27.384,
+   "measure": 8,
+   "visit": 11
+  }
  ]
 }

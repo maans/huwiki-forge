@@ -36,7 +36,7 @@ function reed(out,at,seconds,pitch,level,bend=[[0,0]],vibrato=0){
 const list=JSON.parse(await readFile(new URL('tunes.json',root),'utf8')),truth={};
 for(const tune of list){
  seed=tune.seed;
- const parsed=ABC.parseOnly(tune.abc)[0],form=Align.form(Plan.build(ABC,tune.abc,null)),notes=Align.notes(parsed);
+ const parsed=ABC.parseOnly(tune.abc)[0],plan=Plan.build(ABC,tune.abc,null),written=Align.form(plan),form=tune.order?Align.played(plan,tune.order):written,notes=tune.order?Align.perform(Align.notes(parsed),written,form):Align.notes(parsed);
  // Tempo is uneven on purpose: [whole-note position, quarter notes a minute].
  const tempo=at=>{const t=tune.tempo;let i=t.findIndex(p=>p[0]>at);if(i<0)return t.at(-1)[1];if(!i)return t[0][1];
   const [a,b]=[t[i-1],t[i]];return a[1]+(b[1]-a[1])*(at-a[0])/(b[0]-a[0]);};
@@ -52,7 +52,13 @@ for(const tune of list){
  const dir=await mkdtemp(join(tmpdir(),'forge-examples-'));
  await writeFile(join(dir,'a.raw'),pcm);
  execFileSync(process.env.FFMPEG||'ffmpeg',['-loglevel','error','-f','s16le','-ar',String(RATE),'-ac','1','-i',join(dir,'a.raw'),'-codec:a','libmp3lame','-b:a','48k','-map_metadata','-1',join(dir,'a.mp3')]);
- await writeFile(new URL(tune.id+'.mp3',root),await readFile(join(dir,'a.mp3')));await rm(dir,{recursive:true});
+ if(tune.video){
+  // A tiny video that shows the number of the bar being played.
+  const texts=form.map((b,i)=>`drawtext=font=DejaVu Sans:text='${b.measure}':fontsize=96:fontcolor=white:x=(w-tw)/2:y=(h-th)/2:enable='between(t,${time(b.start).toFixed(3)},${((i+1<form.length?time(form[i+1].start):out.length/RATE)-.001).toFixed(3)})'`);
+  execFileSync(process.env.FFMPEG||'ffmpeg',['-loglevel','error','-f','lavfi','-i','color=c=0x1d2f5f:s=320x180:r=25','-f','s16le','-ar',String(RATE),'-ac','1','-i',join(dir,'a.raw'),'-vf',texts.join(','),'-shortest','-c:v','libx264','-crf','34','-preset','veryslow','-g','250','-pix_fmt','yuv420p','-c:a','aac','-b:a','40k','-map_metadata','-1','-movflags','+faststart',join(dir,'a.mp4')]);
+  await writeFile(new URL(tune.id+'.mp4',root),await readFile(join(dir,'a.mp4')));
+ }else await writeFile(new URL(tune.id+'.mp3',root),await readFile(join(dir,'a.mp3')));
+ await rm(dir,{recursive:true});
  truth[tune.id]=form.map((bar,visit)=>({time:Math.round(time(bar.start)*1000)/1000,measure:bar.measure,visit}));
  console.log(tune.id,(out.length/RATE).toFixed(1)+' s',form.length+' bars');
 }

@@ -23,12 +23,17 @@ try{
   const da=lang==='da',page=await browser.newPage({viewport:{width,height:1000}}),errors=[],outside=[];
   page.setDefaultTimeout(8000);
   page.on('pageerror',e=>errors.push(e.message));
-  await page.route(u=>!['127.0.0.1'].includes(u.hostname)&&/^https?:/.test(u.protocol),r=>{outside.push(r.request().url());return r.abort();});
+  // A stand-in for YouTube's player, with the same commands and its coarse clock.
+  await page.context().route('https://www.youtube.com/**',r=>r.fulfill({contentType:r.request().url().endsWith('iframe_api')?'text/javascript':'text/html',body:r.request().url().endsWith('iframe_api')?`window.YT={Player:function(frame,o){
+   let state=5,at=0,since=0,rate=1;const now=()=>performance.now()/1000,real=()=>state===1?at+(now()-since)*rate:at,set=s=>{at=real();since=now();state=s;setTimeout(()=>o.events.onStateChange({data:s,target:me}));};
+   const me=window.fakeTube={playVideo:()=>set(1),pauseVideo:()=>set(2),seekTo:t=>{at=t;since=now();},getCurrentTime:()=>Math.floor(real()*4)/4,getDuration:()=>60,getAvailablePlaybackRates:()=>[.25,.5,.75,1,1.5,2],setPlaybackRate:r=>{at=real();since=now();rate=r;setTimeout(()=>o.events.onPlaybackRateChange({data:r}));},destroy:()=>{window.fakeTube.gone=true;},real};
+   setTimeout(()=>o.events.onReady({target:me}));return me;}};window.onYouTubeIframeAPIReady();`:'<p>video</p>'}));
+  await page.route(u=>!['127.0.0.1','www.youtube.com'].includes(u.hostname)&&/^https?:/.test(u.protocol),r=>{outside.push(r.request().url());return r.abort();});
   await page.goto(base+'/demo/?edition=audiosuite&lang='+lang);
   const wiki=page.frameLocator('#wiki');
   await wiki.locator('.forge-score-bar').first().waitFor({timeout:45000});
   const frame=page.frames().find(f=>f.url().startsWith('blob:'));
-  const open=async title=>{await frame.evaluate(t=>{$tw.wiki.addTiddler({title:'$:/StoryList',list:$tw.utils.stringifyList([t])});},title);const s=wiki.locator(`[data-tiddler-title="${title}"] .forge-score`);await s.locator('.forge-score-bar').first().waitFor();await frame.waitForFunction(()=>document.querySelector('.forge-score audio')?.duration>1);return s;};
+  const open=async title=>{await frame.evaluate(t=>{$tw.wiki.addTiddler({title:'$:/StoryList',list:$tw.utils.stringifyList([t])});},title);const s=wiki.locator(`[data-tiddler-title="${title}"] .forge-score`);await s.locator('.forge-score-bar').first().waitFor();await frame.waitForFunction(()=>document.querySelector('.forge-score audio,.forge-score video')?.duration>1);return s;};
   const fields=title=>frame.evaluate(t=>({...$tw.wiki.getTiddler(t)?.fields}),title);
   const player=()=>frame.evaluate(()=>{const a=document.querySelector('.forge-score audio');return {time:a.currentTime,paused:a.paused,rate:a.playbackRate,count:document.querySelectorAll('.forge-score audio').length};});
   const bar=(s,n)=>s.locator(`.forge-score-bar[data-measure="${n}"]`);
@@ -141,6 +146,65 @@ try{
   await frame.waitForFunction(()=>!document.querySelector('.forge-score-large'));
   await s.locator('[data-view="loud"]').uncheck();
 
+  // A video whose players repeat bars 5 to 8, which the score does not say.
+  s=await open('Prøvevideo');
+  await frame.waitForFunction(()=>document.querySelector('.forge-score-video video')?.duration>1&&document.querySelector('.forge-score-video video').videoWidth===320);
+  const v2=truth.proevevideo,media=()=>frame.evaluate(()=>{const m=document.querySelector('.forge-score-video video');return {time:m.currentTime,paused:m.paused};});
+  const to=time=>frame.evaluate(t=>new Promise(d=>{const m=document.querySelector('.forge-score-video video');m.pause();m.addEventListener('seeked',()=>d(),{once:true});m.currentTime=t;}),time);
+  await s.locator('.forge-score-adjust summary').first().click();
+  await s.locator('.forge-score-tap').click();assert.equal((await media()).paused,false);
+  assert.equal(await s.locator('.forge-score-next').getAttribute('data-measure'),'1');
+  // The button must be usable together with the video and the dashed bar.
+  await page.waitForTimeout(700);await picture('tapping');
+  const seen=await frame.evaluate(()=>['.forge-score-video','.forge-score-tapbar .forge-score-mark','.forge-score-next'].map(q=>{const b=document.querySelector(q).getBoundingClientRect();return b.top>=-2&&b.top+Math.min(b.height,60)<=innerHeight;}));
+  assert.deepEqual(seen,[true,true,true]);
+  for(const [i,m] of v2.entries()){
+   await to(m.time);
+   if(i===8){assert.equal(await s.locator('.forge-score-next').count(),0);await bar(s,5).click({position:{x:20,y:45}});}
+   assert.equal(await s.locator('.forge-score-next').getAttribute('data-measure'),String(m.measure));
+   await page.keyboard.press(['Space','m','t'][i%3]);
+  }
+  await picture('tapped');
+  let tapped=await fields('$:/huwiki/abc/recording-sync/'+encodeURIComponent('Prøvevideo'));
+  assert.deepEqual(JSON.parse(tapped['repertoire-audio-order']),v2.map(m=>m.measure));assert.equal(tapped['audio-order'],'played');
+  JSON.parse(tapped['repertoire-audio-sync']).forEach((m,i)=>{assert.equal(m.measure,v2[i].measure);near(m.time,v2[i].time,.06,'tapped bar');});
+  await page.keyboard.press('Escape');assert.equal(await s.locator('.forge-score-next').count(),0);
+  await tap(s,6);near((await media()).time,v2[5].time,.4,'video bar 6');await tap(s,6);near((await media()).time,v2[9].time,.4,'video bar 6 again');
+  await s.locator('.forge-score-play').click();
+  await s.getByRole('button',{name:da?'−0,05 s':'−0.05 s'}).click();
+  tapped=await fields('$:/huwiki/abc/recording-sync/'+encodeURIComponent('Prøvevideo'));near(JSON.parse(tapped['repertoire-audio-sync'])[3].time,v2[3].time-.05,.06,'moved');
+  // The bars can be found by listening to the video, in the order just tapped.
+  await frame.waitForFunction(()=>Object.values($tw.modules.execute('$:/plugins/NoteStreams/AudioSuite/js/waveform-editor/audio-cache.js').waveformCache).some(x=>x.audioBuffer));
+  await s.locator('.forge-score-find').click();await s.locator('.forge-score-message').filter({hasText:da?'Alle 12 takter':'All 12 bars'}).waitFor();
+  tapped=await fields('$:/huwiki/abc/recording-sync/'+encodeURIComponent('Prøvevideo'));JSON.parse(tapped['repertoire-audio-sync']).forEach((m,i)=>near(m.time,v2[i].time,.06,'heard bar '+i));
+  await picture('video');
+
+  // YouTube: paste a link, tap, jump, and use a separate file of the performance.
+  await frame.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'YouTube-video'}));
+  const note=wiki.locator('[data-tiddler-title="YouTube-video"]');
+  await note.locator('.forge-score-problem').waitFor();
+  await note.locator('input[type=url]').fill('https://youtu.be/abcdefghijk?t=3');
+  s=note.locator('.forge-score');await s.locator('.forge-score-bar').first().waitFor();await frame.waitForFunction(()=>window.fakeTube);
+  assert.match(await s.locator('iframe').getAttribute('src'),/\/embed\/abcdefghijk\?enablejsapi=1/);
+  assert.equal(await s.locator('[data-listen]:visible').count(),0);
+  assert.deepEqual(await s.locator('.forge-score-speed option').allInnerTexts(),['50 %','75 %','100 %']);
+  await s.locator('.forge-score-tap').click();
+  const tube=t=>frame.evaluate(t=>{if(t!==undefined){window.fakeTube.pauseVideo();window.fakeTube.seekTo(t);}return window.fakeTube.real();},t);
+  for(const [i,m] of truth['mester-jakob'].entries()){await tube(m.time+5.25);await page.waitForTimeout(60);await page.keyboard.press('Space');}
+  tapped=await fields('$:/huwiki/abc/recording-sync/YouTube-video');assert.equal(JSON.parse(tapped['repertoire-audio-sync']).length,8);
+  JSON.parse(tapped['repertoire-audio-sync']).forEach((m,i)=>near(m.time,truth['mester-jakob'][i].time+5.25,.3,'youtube bar'));
+  await page.keyboard.press('Escape');await tap(s,4);await page.waitForTimeout(100);
+  near(await tube(),truth['mester-jakob'][3].time+5.25,.6,'youtube bar 4');
+  await s.locator('.forge-score-bar.forge-score-now[data-measure="5"]').waitFor();
+  await s.locator('.forge-score-play').click();
+  await s.locator('.forge-score-file input').setInputFiles(join(root,'plugins/audiosuite-examples/src/mester-jakob.mp3'));
+  await s.locator('.forge-score-message').filter({hasText:da?'passe til videoen':'match them to the video'}).waitFor();
+  await tube(truth['mester-jakob'][0].time+5.25);await page.waitForTimeout(400);
+  await s.getByRole('button',{name:da?'hertil (takt 1)':'to here (bar 1)'}).click();
+  tapped=await fields('$:/huwiki/abc/recording-sync/YouTube-video');JSON.parse(tapped['repertoire-audio-sync']).forEach((m,i)=>near(m.time-truth['mester-jakob'][i].time,5.25,.3,'file and video'));
+  await page.waitForTimeout(900);await picture('youtube');
+  await frame.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'Start'}));await frame.waitForFunction(()=>window.fakeTube.gone);
+
   // Save, reopen from disk without network: timings and sound are inside.
   const download=page.waitForEvent('download');
   await frame.evaluate(()=>$tw.rootWidget.dispatchEvent({type:'tm-save-wiki'}));
@@ -163,7 +227,7 @@ try{
   await beside.locator('.forge-score-message').filter({hasText:da?'Alle 8 takter':'All 8 bars'}).waitFor();
   await saved.context().setOffline(false);await saved.close();
   assert.deepEqual(errors,[]);
-  console.log(lang,width+' px: click, follow, loop, speed, repeats, find, correct, overview, save and reopen OK','outside requests:',[...new Set(outside.map(x=>new URL(x).hostname))].join(', ')||'none');
+  console.log(lang,width+' px: click, follow, loop, speed, repeats, find, correct, overview, video, YouTube, save and reopen OK','outside requests:',[...new Set(outside.map(x=>new URL(x).hostname))].join(', ')||'none');
   await page.close();
  }
 }finally{await browser.close();server.close();await rm(dir,{recursive:true,force:true});}

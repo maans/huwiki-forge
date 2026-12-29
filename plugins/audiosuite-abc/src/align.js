@@ -17,6 +17,32 @@ exports.form=function(plan){
   at+=length;return bar;
  });
 };
+// Musicians may leave out a repeat or add one. order is what was really played,
+// as one-based written bars, and replaces the order in the notation.
+exports.played=function(plan,order){
+ return exports.form({written:plan.written,order:order.map(function(m){return m-1;})});
+};
+exports.validOrder=function(order,plan){
+ return Array.isArray(order)&&order.length>0&&order.length<=5000&&order.every(function(m){return Number.isInteger(m)&&m>=1&&m<=plan.written.length;});
+};
+// The next bar is `measure`, although another was expected at visit `at`. Go on
+// from the next such bar in the present order, otherwise from the written tune.
+exports.jump=function(order,written,at,measure){
+ for(var i=at;i<order.length;i++)if(order[i]===measure)return order.slice(0,at).concat(order.slice(i));
+ var from=written.indexOf(measure);
+ return from<0?order.slice():order.slice(0,at).concat(written.slice(from));
+};
+// Move notes, listed in the written order, to the order that was played.
+exports.perform=function(notes,written,form){
+ var by={};
+ written.forEach(function(bar,i){
+  if(by[bar.measure])return;
+  by[bar.measure]=notes.filter(function(n){return n.start>=bar.start-1e-6&&n.start<bar.start+bar.length-1e-6;}).map(function(n){return {n:n,at:n.start-bar.start};});
+ });
+ var out=[];
+ form.forEach(function(bar){(by[bar.measure]||[]).forEach(function(x){out.push({pitch:x.n.pitch,start:bar.start+x.at,duration:x.n.duration,part:x.n.part});});});
+ return out.sort(function(a,b){return a.start-b.start;});
+};
 // Marks use ABC Musik's stored format: {time, measure, visit, beat?}.
 exports.downbeats=function(marks,form){
  var next=0,last=-1,out=[];
