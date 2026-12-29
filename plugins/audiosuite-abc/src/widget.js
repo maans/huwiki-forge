@@ -171,7 +171,11 @@ AudioScore.prototype.render=function(parent,next){
  };
  doc.addEventListener("keydown",this.tapKeys,true);
  // Clicking the video moves the keyboard into YouTube's frame. Take it back.
- this.blurred=()=>setTimeout(()=>{if(this.tapping&&this.player&&this.player.tube&&doc.activeElement===this.player.frame)this.markButton.focus({preventScroll:true});},50);
+ this.blurred=()=>setTimeout(()=>{
+  if(!this.tapping||!this.player||doc.hasFocus()&&doc.activeElement!==this.player.frame)return;
+  let here=true;try{here=window.parent.document.hasFocus();}catch(e){} // another program is in use
+  if(here){window.focus();this.markButton.focus({preventScroll:true});}
+ },50);
  window.addEventListener("blur",this.blurred);
  this.box=box;
  if(tube&&!this.marks().length)adjust.open=true;
