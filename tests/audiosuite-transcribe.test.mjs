@@ -21,14 +21,14 @@ test('a new key along the way is found',()=>{const r=same(head('4/4','C')+'C E G
 test('a sudden new speed is written when the bars are marked',()=>{const r=same(head('4/4','G')+'G B d B|c e d2|B A G B|A2 D2|G B d B|c e d2|B A G A|G4|G B d B|c e d2|B A G B|A2 D2|G B d B|c e d2|B A G A|G4|]\n',bars=>({bars}),b=>b>8?126:92);assert.equal(r.bars.filter(b=>b.bpm).length,1);assert.ok(Math.abs(r.bars[8].bpm-126)<5);});
 test('marked bars tell 6/8 from 3/4',()=>{const r=same(head('6/8','D','1/8')+'D2F A2F|G2B A3|F2A d2A|B2A F3|D2F A2F|GAB A2F|E2F G2E|D3 D3|]\n',bars=>({bars}),()=>160);assert.match(r.abc,/^M:6\/8$/m);});
 test('an upbeat gets a short first bar',()=>{const r=same(head('4/4','G')+'D|G2 B2|A G E D|G2 B2|A3 D|G2 B2|d c A F|G2 E2|D3|]\n');assert.equal(r.marks.length,9);});
-test('one shown beat moves the bar lines',()=>{const s=sound(head('4/4','G')+'G A B G|G A B G|B c d2|B c d2|G D G2|G D G2|]\n'),h=run(T.notes(s.samples)),r=T.write(h,{meter:'4/4',begins:s.bars[1]+.05+240/100/4});assert.ok(r.marks.some(m=>Math.abs(m.time-s.bars[1]-.6)<.1));});
+test('one shown beat moves the bar lines',()=>{const s=sound(head('4/4','G')+'G A B G|G A B G|B c d2|B c d2|G D G2|G D G2|]\n'),h=run(T.notes(s.samples)),r=T.write(h,{meter:'4/4',begins:[{time:s.bars[1]+.05+240/100/4,at:1}]});assert.ok(r.marks.some(m=>Math.abs(m.time-s.bars[1]-.6)<.1));});
 test('the choices win over what was heard, also along the way',()=>{
  const h=run(T.notes(sound(head('4/4','C')+'C E G E|F A c2|G E D C|D2 G2|C E G E|F A c2|G F E D|C4|]\n').samples)),r=T.write(h,{meter:'2/4',key:'Eb',smallest:16,changes:[{bar:5,meter:'3/4'},{bar:7,key:'Am'}]});
  assert.match(r.abc,/^M:2\/4\nL:1\/16$/m);assert.match(r.abc,/^K:Eb$/m);assert.equal(r.bars[4].meter,'3/4');assert.equal(r.bars[6].key,'Am');assert.ok(!ABC.parseOnly(r.abc)[0].warnings);
  assert.equal(score(r.abc).notes.length,h.notes.length);
 });
 test('the choices are kept as readable lines',()=>{
- const text='meter: 3/4\nkey: Em\nsmallest: 1/16\ntempo: half\nbegins: 4.2\nbars: 0.22 2.06 3.974\nbar 9: 6/8\nbar 17: 4/4 G';
+ const text='meter: 3/4\nkey: Em\nsmallest: 1/16\ntempo: half\nbegins: 4.2, 9.61 on 3\nfrom: 4.2\nbars: 0.22 2.06 3.974\nbar 9: 6/8\nbar 17: 4/4 G';
  assert.equal(T.format(T.parse(text)),text);assert.deepEqual(T.parse('nonsense\nmeter: 99/1\nbar 0: G\nbar 3: x'),{changes:[]});
 });
 test('silence and a single tone do not break anything',()=>{
@@ -59,3 +59,11 @@ test('uneven and even meters can follow each other',()=>{
  const lengths=score(r.abc).form.slice(0,4).map(f=>f.length*8);assert.deepEqual(lengths,[7,7,8,7]);
 });
 test('the raised seventh in minor keeps its letter',()=>{const r=T.write({notes:[67,66,63,62].map((pitch,i)=>({pitch,from:.5+i*.6,to:1.1+i*.6,level:1,struck:true})),seconds:4},{key:'Gm',meter:'4/4'});assert.match(r.abc,/\^F/);assert.doesNotMatch(r.abc,/_G/);});
+
+test('a tune can begin with a rest: the first note is given its place',()=>{
+ for(const [meter,abc,at] of [['4/4',head('4/4','G')+'z G A B|c2 B2|A G F G|A4|z G A B|c2 B2|A G F A|G4|]\n',3],['(3+2+2)/8',head('7/8','Gm','1/8')+'z3 G2B2|A2G F2G2|B2A G2F2|G3 G4|z3 G2B2|A2G F2G2|B2A G2A2|G3 G4|]\n',4]]){
+  const s=sound(abc,()=>110),h=run(T.notes(s.samples)),r=T.write(h,{meter,begins:[{time:h.notes[0].from,at}]});assert.deepEqual(plain(r.abc),plain(abc),r.abc);
+ }
+});
+test('the notes can begin later than the recording',()=>{const abc=head('4/4','G')+'G A B G|G A B G|B c d2|B c d2|G D G2|G D G2|]\n',s=sound(abc),r=T.write(run(T.notes(s.samples)),{meter:'4/4',from:s.bars[2],begins:[{time:s.bars[2],at:1}]});assert.equal(r.bars.length,4);assert.ok(Math.abs(r.marks[0].time-s.bars[2])<.1);});
+test('two shown notes keep whole bars between them',()=>{const abc=UNEVEN['(3+2+2)/8'][0],s=sound(abc,()=>130),h=run(T.notes(s.samples)),r=T.write(h,{meter:'(3+2+2)/8',begins:[{time:s.bars[0],at:1},{time:s.bars[6],at:1}]});assert.deepEqual(plain(r.abc),plain(abc));});

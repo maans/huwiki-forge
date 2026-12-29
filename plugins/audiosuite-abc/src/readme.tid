@@ -22,10 +22,10 @@ Udelad `tune`, så kan wikien selv skrive melodien som ABC: `<$forge-audio-score
 * Wikien finder selv toner, taktart, toneart og tempo, også hvis de skifter undervejs. Under ''Transskribér'' kan du rette det hele.
 * Skæve taktarter som 5/8, 7/8, 9/8 og 11/8 findes også. Vælg selv inddelingen, fx 7/8 (2+2+3) eller 7/8 (3+2+2).
 * ''Ny optagelse'' åbner en anden fil. Noderne til den forrige bliver i wikien, og du kan åbne dem igen.
-* Står taktstregerne forkert, så stil optagelsen på et første slag, og tryk ''En takt begynder her''. Eller vælg ''Tryk første slag i hver takt'', og tryk mellemrum, mens musikken spiller.
+* Står taktstregerne forkert, så klik på den tone, hvor en takt begynder, og tryk ''Takten begynder her''. Alle noder flytter med. Begynder melodien med en pause, så vælg, hvor i takten den første tone falder, fx 3. ottendedel. ''Skær det før væk'' lader noderne begynde med den valgte tone. Du kan også trykke første slag i hver takt.
 * ''Skift fra takt'' giver en ny taktart eller toneart fra den takt, du vælger.
 * Enkelte toner retter du under ''Noder''.
-* Resultatet er et udkast med én melodistemme. YouTube lader ikke wikien læse lyden. Indsæt linket, og vælg den samme video som fil. Så hører noderne til YouTube-videoen, og filen gemmes ikke. Dine egne videoer kan du hente i YouTube Studio.
+* Resultatet er et udkast med én melodistemme. YouTube lader ikke wikien læse lyden. Indsæt linket, og vælg den samme video som fil. Så hører noderne til YouTube-videoen, og filen gemmes ikke. Er noget klippet af filen, finder wikien selv forskellen. Du kan rette den, mens videoen spiller. Dine egne videoer kan du hente i YouTube Studio.
 
 !!! En fil fra din computer
 Udelad `src`, så viser noten knappen ''Vælg en fil''. Filen bliver på din computer. ''Gem filen i wikien'' lægger den i wikien. Ellers vælger du den igen næste gang, og takterne passer stadig.
@@ -71,10 +71,10 @@ Leave out `tune`, and the wiki can write the tune as ABC: `<$forge-audio-score s
 * The wiki finds the notes, meter, key and speed itself, also when they change along the way. All of it can be corrected under ''Transcribe''.
 * Uneven meters such as 5/8, 7/8, 9/8 and 11/8 are found too. You can choose the division, e.g. 7/8 (2+2+3) or 7/8 (3+2+2).
 * ''New recording'' opens another file. The notes for the previous one stay in the wiki and can be opened again.
-* If the bar lines are wrong, put the recording on a first beat and press ''A bar begins here''. Or choose ''Tap the first beat of every bar'' and press Space while the music plays.
+* If the bar lines are wrong, click the note where a bar begins and press ''The bar begins here''. All notes move along. If the tune begins with a rest, choose where in the bar the first note falls, e.g. the third quaver. ''Cut what is before'' lets the notes begin with the chosen one. You can also tap the first beat of every bar.
 * ''Change from bar'' gives a new meter or key from the bar you choose.
 * Correct single notes under ''Notes''.
-* The result is a draft with one melody line. YouTube does not let the wiki read its sound. Paste the link and choose the same video as a file. The notes then belong to the YouTube video, and the file is not stored. Your own videos can be downloaded in YouTube Studio.
+* The result is a draft with one melody line. YouTube does not let the wiki read its sound. Paste the link and choose the same video as a file. The notes then belong to the YouTube video, and the file is not stored. If something was cut from the file, the wiki finds the difference itself. You can correct it while the video plays. Your own videos can be downloaded in YouTube Studio.
 
 !!! A file from your computer
 Leave out `src`, and the note shows the button ''Choose a file''. The file stays on your computer. ''Keep the file in the wiki'' stores it in the wiki. Otherwise you choose it again next time, and the bars still match.

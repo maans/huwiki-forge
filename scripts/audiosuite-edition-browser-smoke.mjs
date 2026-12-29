@@ -318,9 +318,18 @@ try{
    assert.match(await said(),da?/Hørt: 36 toner, 4\/4/:/Heard: 36 notes, 4\/4/);await page.waitForTimeout(400);await picture('transcribe');
    const pick=async(n,v)=>{const before=await written();await s.locator('.forge-score-edit select').nth(n).selectOption(v);await frame.waitForFunction(([t,b])=>$tw.wiki.getTiddler($tw.wiki.getTiddler(t).fields['transcribed-tune']).fields['abc-source']!==b,[note,before]);await page.waitForTimeout(150);return written();};
    assert.match(await pick(0,'3/4'),/^M:3\/4$/m);assert.match(await pick(0,'4/4'),/^M:4\/4$/m);assert.match(await pick(1,"Em"),/^K:Em$/m);assert.match(await pick(1,"Am"),/^K:Am$/m);
-   await s.locator('.forge-score-number').fill('5');await s.locator('.forge-score-edit select').nth(4).selectOption('2/4');await s.locator('.forge-score-edit select').nth(5).selectOption('Dm');
+   await s.locator('.forge-score-more summary').click();await s.locator('.forge-score-more .forge-score-number').fill('5');await s.locator('.forge-score-more select').nth(2).selectOption('2/4');await s.locator('.forge-score-more select').nth(3).selectOption('Dm');
    await s.getByRole('button',{name:da?'Tilføj':'Add',exact:true}).click();await s.locator('.forge-score-changes button').waitFor();assert.match(await written(),/\[M:2\/4\]\[K:Dm\]/);assert.match((await fields(note)).transcribe,/meter: 4\/4\nkey: Am\nbar 5: 2\/4 Dm/);
    await page.waitForTimeout(300);await picture('transcribe-change');await s.locator('.forge-score-changes button').click();await frame.waitForFunction(()=>!document.querySelector('.forge-score-changes button'));assert.doesNotMatch(await written(),/\[M:/);
+   // Click the note where a bar begins; then let the tune begin with a rest; then cut.
+   const pickHead=async n=>{const b=await frame.evaluate(n=>{const h=document.querySelectorAll('.forge-score .abcjs-note')[n];h.scrollIntoView({block:'center'});const r=(h.querySelector('.abcjs-notehead')||h).getBoundingClientRect(),o=document.querySelector('.forge-score-bar').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};},n),o=await page.locator('#wiki').boundingBox();await page.mouse.click(o.x+b.x,o.y+b.y);await page.waitForTimeout(150);};
+   const press=async name=>{const before=await written();await s.getByRole('button',{name}).click();await frame.waitForFunction(([t,b])=>$tw.wiki.getTiddler($tw.wiki.getTiddler(t).fields['transcribed-tune']).fields['abc-source']!==b,[note,before]);await page.waitForTimeout(250);return written();};
+   await pickHead(3);assert.match(await s.locator('.forge-score-strip strong').innerText(),da?/E4 i takt 1 er/:/E4 in bar 1 is/);await picture('place-note');
+   let moved2=await press(da?/Takten begynder her/:/The bar begins here/);assert.match(moved2,/\n(z\d? )*A,2 CD \| E2 GE D2 CD/,moved2);
+   await s.locator('.forge-score-strip select').selectOption('5');moved2=await press(da?/Sæt tonen dér/:/Put the note there/);assert.match(moved2,/\nA,2 CD E2 GE \| D2/,moved2);
+   await pickHead(0);await s.locator('.forge-score-strip select').selectOption('3');moved2=await press(da?/Sæt tonen dér/:/Put the note there/);assert.match(moved2,/\nz2 A,2 CD E2 \| GE D2/,moved2);await picture('place-rest');
+   await pickHead(6);await s.locator('.forge-score-strip select').selectOption('1');moved2=await press(da?/Skær det før væk/:/Cut what is before/);assert.match(moved2,/\nD2 CD- D4 \| A,2 CD/,moved2);assert.match((await fields(note)).transcribe,/from: 2\.\d+/);
+   await press(da?'Fjern markeringer':'Remove marks');
    // Tap four bars with a small error each; the rest follows what is heard.
    await s.getByRole('button',{name:da?'⏺ Tryk første slag':'⏺ Tap the first beat'}).click();
    for(let i=0;i<4;i++){await frame.waitForFunction(t=>document.querySelector('.forge-score audio').currentTime>=t,truth['riff-i-a'][i].time,{polling:10,timeout:9000});await page.keyboard.press(' ');}
@@ -348,10 +357,18 @@ try{
   await s.locator('.forge-score-pick input').setInputFiles({name:'Vores video.mp3',mimeType:'audio/mpeg',buffer:Buffer.from(await frame.evaluate(()=>$tw.wiki.getTiddlerText('Mester Jakob · optagelse')),'base64')});
   await s.locator('.forge-score-bar').first().waitFor({timeout:30000});await page.waitForTimeout(700);
   {
-   const f=await fields('$:/huwiki/abc/recording-sync/Fra%20YouTube');assert.equal(f['transcribed-from'],'YouTube abcdefghijk');JSON.parse(f['repertoire-audio-sync']).forEach((m,i)=>near(m.time,truth['mester-jakob'][i].time,.13,'YouTube bars'));
+   const f=await fields('$:/huwiki/abc/recording-sync/Fra%20YouTube');assert.equal(f['transcribed-from'],'YouTube abcdefghijk');JSON.parse(f['repertoire-audio-sync']).forEach((m,i)=>near(m.time-Number(f['file-offset']),truth['mester-jakob'][i].time,.13,'YouTube bars'));
    assert.equal(f['transcribed-tune'],'Vores video'+(da?' · transskription':' · transcription'));assert.equal(await s.locator('iframe').count(),1);assert.equal(await s.locator('audio').count(),0);
    assert.equal(await frame.evaluate(()=>$tw.wiki.filterTiddlers('[all[tiddlers]prefix[Vores video]type[audio/mpeg]]').length),0,'the file is not stored');
-   await s.locator('.forge-score-edit select').first().selectOption('2/4');await frame.waitForFunction(()=>document.querySelectorAll('.forge-score-bar').length===16);await picture('youtube-written');
+   // The file is shorter than the video: its beginning was cut away.
+   near(Number(f['file-offset']),60-await frame.evaluate(()=>{const b=atob($tw.wiki.getTiddlerText('Mester Jakob · optagelse'));return new OfflineAudioContext(1,1,44100).decodeAudioData(Uint8Array.from(b,c=>c.charCodeAt(0)).buffer).then(x=>x.duration);}),.1,'cut');
+   await s.locator('.forge-score-number').first().waitFor();assert.match(await s.locator('.forge-score-edit').innerText(),da?/kortere end videoen/:/shorter than the video/);
+   // Press when the first note sounds in the video.
+   await s.locator('.forge-score-play').click();await page.waitForTimeout(2000);await s.locator('.forge-score-first').click();const seen=await frame.evaluate(()=>window.fakeTube.getCurrentTime());await s.locator('.forge-score-play').click();
+   near(JSON.parse((await fields('$:/huwiki/abc/recording-sync/Fra%20YouTube'))['repertoire-audio-sync'])[0].time,seen,.6,'first note in the video');
+   const kept=(await fields('$:/huwiki/abc/recording-sync/Fra%20YouTube'))['file-offset'];
+   await s.locator('.forge-score-edit select').first().selectOption('2/4');await frame.waitForFunction(()=>document.querySelectorAll('.forge-score-bar').length===16);
+   near(JSON.parse((await fields('$:/huwiki/abc/recording-sync/Fra%20YouTube'))['repertoire-audio-sync'])[0].time,seen,.6,'still after a new choice');assert.equal((await fields('$:/huwiki/abc/recording-sync/Fra%20YouTube'))['file-offset'],kept);await picture('youtube-written');
   }
   await frame.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'Start'}));await frame.waitForFunction(()=>window.fakeTube.gone);
 

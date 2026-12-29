@@ -73,7 +73,7 @@
 .forge-score .forge-score-lane-edit{position:absolute;left:3px;z-index:3;min-height:0;padding:1px 6px;font-size:12px;line-height:20px;background:#fff;color:#1d2f5f;border-color:#b9c4dc}
 .forge-score-tapping .forge-score-edit .forge-score-tools,.forge-score-tapping .forge-score-edit .forge-score-file{display:none}
 .forge-score-strip select{min-height:2.3em}
-@media (min-width:900px){.forge-score-with-video{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);align-content:start}.forge-score-with-video .forge-score-video{grid-row:1 / span 3;align-self:start;max-width:none}}
+@media (min-width:900px){.forge-score-with-video{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);align-content:start}.forge-score-with-video .forge-score-video{grid-row:1 / span 2;align-self:start;max-width:none}.forge-score-with-video .forge-score-edit{grid-column:1 / -1}}
 .forge-score-drop{margin:.6em 0;padding:1em;border:2px dashed #9fb0d6;border-radius:10px;text-align:center}
 .forge-score-drop p{margin:.4em 0}
 .forge-score-drop .forge-score-pick{background:#2f6fed;border-color:#2f6fed;color:#fff;font-weight:600}
@@ -84,3 +84,7 @@
 .forge-score-edit select{min-height:2.2em}
 .forge-score-tapping .forge-score-edit .forge-score-message{margin:.2em 0}
 .forge-score-head .forge-score-edit .forge-score-new .forge-score-pick{border-color:#2f6fed;background:#2f6fed;color:#fff}
+.forge-score-edit .forge-score-message{margin:.35em 0}
+.forge-score-more>summary{cursor:pointer;font-size:.92em}
+.forge-score-place:not(:disabled){font-weight:600}
+@media (min-width:900px){.forge-score-with-video.forge-score-tapping .forge-score-video{grid-row:1 / span 3}.forge-score-with-video.forge-score-tapping .forge-score-edit{grid-column:auto}}

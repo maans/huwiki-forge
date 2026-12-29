@@ -146,7 +146,8 @@ AudioScore.prototype.render=function(parent,next){
   button("+0,05 s".replace(",",tr(",",".")),tr("Flyt alle takter lidt senere","Move every bar a little later"),()=>this.move(.05)),
   button("",tr("Flytter alle takter lige meget","Moves every bar by the same amount"),()=>this.moveHere())];
  move.append(el("span","",tr("Flyt alle:","Move all:")),...this.moveButtons);
- adjust.append(this.message,actions,this.tapHelp,move,el("p","forge-score-help",tr("Er en enkelt takt placeret forkert? Klik på den i noderne, afspil lidt før, og tryk på knappen, når du hører den begynde.","Is a single bar in the wrong place? Click it in the score, play from just before it and press the button when you hear it begin.")));
+ if(this.own)actions.hidden=true;
+ adjust.append(this.message,...(this.own?[el("p","forge-score-help",tr("Her flytter du kun noderne i forhold til lyden eller videoen. Taktstregerne retter du under Transskribér.","Here you only move the notes against the sound or video. Correct the bar lines under Transcribe."))]:[]),actions,this.tapHelp,move,el("p","forge-score-help",tr("Er en enkelt takt placeret forkert? Klik på den i noderne, afspil lidt før, og tryk på knappen, når du hører den begynde.","Is a single bar in the wrong place? Click it in the score, play from just before it and press the button when you hear it begin.")));
  adjust.addEventListener("toggle",()=>{if(adjust.open&&this.pending<0)this.pending=0;if(adjust.open&&this.player&&this.editor!=="bars")this.edit("bars");this.show();});
  box.appendChild(adjust);
 
@@ -173,7 +174,7 @@ AudioScore.prototype.render=function(parent,next){
  else for(const type of ["play","pause","seeking","seeked","loadedmetadata","ratechange","timeupdate"])player.addEventListener(type,()=>{
   if(!this.player)return;
   waveform();
-  if(type==="loadedmetadata"){this.offerSpeeds();this.applySpeed();this.measureTimes();this.paint();}
+  if(type==="loadedmetadata"){this.guessOffset();this.offerSpeeds();this.applySpeed();this.measureTimes();this.paint();}
   if(type==="play"){this.trouble="";this.brought=null;}
   if(type!=="timeupdate")this.silence();
   this.follow();if(type!=="timeupdate")this.show();if(!player.paused)this.run();
@@ -218,7 +219,7 @@ AudioScore.prototype.render=function(parent,next){
  if(this.player&&this.getVariable("forge-score-edit")==="yes")this.edit("abc");
  // The file has the video's own times, so its waveform can be shown beside it.
  const same=this.own&&heardIn.get(this.noteTitle);
- if(tube&&same&&same.from===this.from&&same.samples&&this.player){this.samples=same.samples;this.peak=Listen.peak(this.samples);this.offset=0;this.paint();this.hear();}
+ if(tube&&same&&same.from===this.from&&same.samples&&this.player){this.samples=same.samples;this.peak=Listen.peak(this.samples);this.offset=this.fileOffset();this.paint();this.hear();this.guessOffset();}
  // Just written: show what was heard and what can be changed.
  if(this.player&&this.own&&heardIn.get(this.noteTitle)?.fresh){heardIn.get(this.noteTitle).fresh=false;this.edit("write");}
 };
@@ -264,7 +265,7 @@ AudioScore.prototype.offerTranscription=function(box,{el,button,tube,src,picked}
 };
 // Bar times, choices and bends belong to one recording. They are put away with
 // its notes when another recording is opened, and taken out again.
-const STATE=["repertoire-audio-sync","repertoire-audio-order","audio-order","audio-shift","score-key","transcribed-abc","transcribe"];
+const STATE=["file-offset","repertoire-audio-sync","repertoire-audio-order","audio-order","audio-shift","score-key","transcribed-abc","transcribe"];
 AudioScore.prototype.putAway=function(){
  const f=this.wiki.getTiddler(this.syncTitle)?.fields||{},tune=f["transcribed-tune"]&&this.wiki.getTiddler(f["transcribed-tune"]);if(!tune)return;
  const state={bends:this.wiki.getTiddlerText(this.bendTitle(),"")};for(const k of STATE)if(f[k]!==undefined)state[k]=f[k];
@@ -284,7 +285,9 @@ AudioScore.prototype.openEarlier=function(title){
 AudioScore.prototype.fileAgain=async function(file){
  if(this.busy||!this.writeNote)return;this.busy=true;
  try{this.writeNote.textContent=this.tr("Læser lyden …","Reading the sound …");this.samples=Listen.mono(await this.decode("",file));this.peak=Listen.peak(this.samples);this.offset=0;heardIn.delete(this.noteTitle);
-  if(await this.listenAgain()){Object.assign(heardIn.get(this.noteTitle),{name:file.name,samples:this.samples});this.writeNotes(this.choices());}
+  // Another file may be cut differently.
+  this.wiki.addTiddler(new $tw.Tiddler(this.wiki.getTiddler(this.syncTitle),{"file-offset":undefined}));
+  if(await this.listenAgain()){Object.assign(heardIn.get(this.noteTitle),{name:file.name,samples:this.samples});this.writeNotes(this.choices());this.guessOffset();}
  }catch(e){this.writeNote.textContent=this.tr("Filen kan ikke læses som lyd. Prøv fx en MP4 eller MP3.","The file cannot be read as audio. Try an MP4 or MP3, for example.");}
  finally{this.busy=false;}
 };
@@ -308,10 +311,10 @@ AudioScore.prototype.writeNotes=function(choices,first){
  const result=Transcribe.write(store.heard,{...choices,title:(store.name||this.from).replace(/\.[a-z0-9]{2,4}$/i,"")});store.result=result;
  if(first){this.putAway();this.takeOut(title,{});}
  if(!first){store.past=store.past||[];store.past.push(f.transcribe||"");}
- const old=wiki.getTiddler(title);
+ const old=wiki.getTiddler(title),offset=first?0:this.fileOffset();
  wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(),{type:"text/vnd.tiddlywiki",tags:"ABC",text:""},old,{title,"abc-source":result.abc},wiki.getModificationFields()));
  wiki.addTiddler(new $tw.Tiddler({title:this.syncTitle},wiki.getTiddler(this.syncTitle),{"transcribed-tune":title,"transcribed-from":this.from,"transcribed-abc":result.abc,transcribe:Transcribe.format(choices)||undefined,
-  "repertoire-audio-sync":JSON.stringify(result.marks),"repertoire-audio-order":JSON.stringify(result.bars.map((b,i)=>i+1)),"audio-order":undefined,"audio-shift":undefined,"score-key":undefined}));
+  "repertoire-audio-sync":JSON.stringify(result.marks.map(m=>({...m,time:Math.round((m.time+offset)*1000)/1000}))),"repertoire-audio-order":JSON.stringify(result.bars.map((b,i)=>i+1)),"audio-order":undefined,"audio-shift":undefined,"score-key":undefined}));
  this.history=[];if(first)this.refreshSelf();else{this.setRegion(undefined,undefined);setTimeout(()=>{if(this.editor==="write")this.showWriting();});}
  return true;
 };
@@ -344,13 +347,18 @@ AudioScore.prototype.editWriting=function(){
  this.writeKey=select(tr("Toneart","Key"),[["",auto],...keys],v=>this.change(o=>{o.key=v||undefined;}));
  this.writeSmallest=select(tr("Mindste node","Smallest note"),[["",auto],["8","1/8"],["16","1/16"]],v=>this.change(o=>{o.smallest=Number(v)||undefined;}));
  this.writeTempo=select(tr("Taktslag","Beat"),[["",auto],["2",tr("Halvt så hurtigt","Half as fast")],["0.5",tr("Dobbelt så hurtigt","Twice as fast")]],v=>this.change(o=>{o.slower=Number(v)||undefined;delete o.bars;}));
- row.append(this.writeMeter,this.writeKey,this.writeSmallest,this.writeTempo);
+ row.append(this.writeMeter,this.writeKey);const fine=el("div","forge-score-tools");fine.append(this.writeSmallest,this.writeTempo);
  const second=el("div","forge-score-tools");
  this.freeButton=button(tr("⏺ Tryk første slag i hver takt","⏺ Tap the first beat of every bar"),tr("Optagelsen spilles fra begyndelsen. Tryk mellemrum på det første slag i hver takt.","The recording plays from the beginning. Press Space on the first beat of every bar."),()=>this.startFree());
- this.beginButton=button(tr("En takt begynder her","A bar begins here"),tr("Stil optagelsen på et første slag, og tryk. Så flyttes taktstregerne.","Put the recording on a first beat and press. The bar lines move."),()=>{const t=this.player.currentTime;this.change(o=>{o.begins=t;delete o.bars;});});
- this.forgetButton=button(tr("Fjern markeringer","Remove marks"),tr("Lad wikien finde taktslagene selv igen","Let the wiki find the beats itself again"),()=>this.change(o=>{delete o.bars;delete o.begins;}));
+ // The chosen note, its place in the bar, and what is before it.
+ this.placeRow=el("div","forge-score-tools forge-score-strip");this.placeName=el("strong");this.placeAt=el("select");this.placeAt.setAttribute("aria-label",tr("Tonens plads i takten","The note's place in the bar"));
+ this.placeButton=button(tr("⇤ Takten begynder her","⇤ The bar begins here"),"",()=>{const p=this.picked,at=Number(this.placeAt.value)||1;if(p)this.change(o=>{o.begins=(o.begins||[]).filter(b=>Math.abs(b.time-p.time)>this.nearby()).concat({time:p.time,at});delete o.bars;});},"forge-score-place");
+ this.fromButton=button(tr("✂ Skær det før væk","✂ Cut what is before"),tr("Noderne begynder med denne tone","The notes begin with this one"),()=>{const p=this.picked,at=Number(this.placeAt.value)||1;if(p)this.change(o=>{o.from=p.time;o.begins=(o.begins||[]).filter(b=>b.time>p.time+this.nearby()).concat({time:p.time,at});delete o.bars;});});
+ this.placeAt.onchange=()=>this.showPlace();
+ this.placeRow.append(this.placeName,this.placeAt,this.placeButton,this.fromButton);
+ this.forgetButton=button(tr("Fjern markeringer","Remove marks"),tr("Lad wikien finde taktslagene selv igen","Let the wiki find the beats itself again"),()=>this.change(o=>{delete o.bars;delete o.begins;delete o.from;}));
  this.backButton=button(tr("Fortryd","Undo"),"",()=>{const past=heardIn.get(this.noteTitle)?.past;if(!past||!past.length)return;const last=past.pop(),n=past.length;this.change(o=>{for(const k of Object.keys(o))delete o[k];Object.assign(o,Transcribe.parse(last));}).then(()=>{past.length=n;this.showWriting();});});
- second.append(this.freeButton,this.beginButton,this.forgetButton,this.backButton);
+ second.append(this.freeButton,this.forgetButton,this.backButton);
  const third=el("div","forge-score-tools"),bar=el("input");bar.type="number";bar.min=2;bar.className="forge-score-number";bar.setAttribute("aria-label",tr("Taktnummer","Bar number"));
  const same=tr("uændret","unchanged"),m=select(tr("taktart","meter"),[["",same],...meters],()=>{}),k=select(tr("toneart","key"),[["",same],...keys],()=>{});
  third.append(el("span","",tr("Skift fra takt","Change from bar")),bar,m,k,button(tr("Tilføj","Add"),"",()=>{
@@ -359,16 +367,22 @@ AudioScore.prototype.editWriting=function(){
  }));this.changeBar=bar;
  this.changeList=el("span","forge-score-changes");third.appendChild(this.changeList);
  // Another recording, or the same one from the beginning.
+ const more=el("details","forge-score-more");more.appendChild(el("summary","",tr("Flere valg: mindste node, taktslag og skift undervejs","More choices: smallest note, beat and changes along the way")));more.open=!!this.moreOpen;more.ontoggle=()=>{this.moreOpen=more.open;};
  const zero=el("div","forge-score-tools forge-score-new"),pick=this.filePicker(el,tr("📁 Ny optagelse","📁 New recording"));
  pick.title=tr("Vælg en anden fil. De noder, du har nu, bliver i wikien.","Choose another file. The notes you have now stay in the wiki.");
  zero.append(pick,button(tr("🎼 Begynd forfra","🎼 Start again"),tr("Skriv noderne til denne optagelse igen uden dine valg","Write the notes for this recording again without your choices"),()=>this.change(o=>{for(const k of Object.keys(o))delete o[k];o.changes=[];})));
- this.editBar.append(zero,this.writeNote,row,second,third);this.showWriting();
+ this.offsetRow=el("div","forge-score-tools");this.offsetInput=el("input","forge-score-number");this.offsetInput.type="number";this.offsetInput.step="0.05";this.offsetInput.min="0";this.offsetInput.setAttribute("aria-label",tr("Sekunder inde i videoen, hvor filen begynder","Seconds into the video where the file begins"));
+ this.offsetInput.onchange=()=>{const v=Number(this.offsetInput.value);if(v>=0)this.setFileOffset(v);};
+ this.offsetNote=el("span","forge-score-note");
+ this.offsetRow.append(el("span","",tr("Filen begynder","The file begins")),this.offsetInput,el("span","",tr("s inde i videoen","s into the video")),button(tr("Den første tone lyder nu","The first note sounds now"),"",()=>{const n=heardIn.get(this.noteTitle)?.heard?.notes.find(n=>n.from>=(this.choices().from||0)-.06);if(n)this.setFileOffset(Math.max(0,this.player.currentTime-n.from));},"forge-score-first"),this.offsetNote);
+ more.append(fine,third);zero.append(...row.childNodes);
+ this.editBar.append(zero,this.writeNote,this.placeRow,second,this.offsetRow,more);this.showOffset();this.showWriting();
 };
 AudioScore.prototype.showWriting=function(){
  if(this.editor!=="write"||!this.writeNote)return;
  const tr=this.tr,o=this.choices(),store=heardIn.get(this.noteTitle),result=store&&store.from===this.from&&store.result;
  this.writeMeter.select.value=o.meter||"";this.writeKey.select.value=o.key||"";this.writeSmallest.select.value=o.smallest||"";this.writeTempo.select.value=o.slower||"";
- this.forgetButton.disabled=!o.bars&&o.begins===undefined;this.backButton.disabled=!store?.past?.length;
+ this.forgetButton.disabled=!o.bars&&!o.begins&&o.from===undefined;this.showPlace();this.showOffset();this.backButton.disabled=!store?.past?.length;
  if(result){
   // What was found, also where it changes along the way.
   const parts=[],a=result.bars[0];parts.push(this.meterLabel(a.meter)+", "+this.keyLabel(a.key)+tr(", ca. ",", about ")+result.bpm+(result.unit==="1/8"?tr(" ottendedele i minuttet"," quavers a minute"):tr(" slag i minuttet"," beats a minute")));
@@ -376,6 +390,21 @@ AudioScore.prototype.showWriting=function(){
   this.writeNote.textContent=tr("Hørt: ","Heard: ")+result.count+tr(" toner, "," notes, ")+parts.join("; ")+"."+(result.sure<.3?" "+tr("Jeg er i tvivl om, hvor takterne begynder. Lyt, og markér første slag, hvis stregerne står forkert.","I am in doubt about where the bars begin. Listen, and mark the first beat if the lines are wrong."):"");
  }else this.writeNote.textContent=tr("Vælg en ændring, så lytter wikien igen og skriver noderne om.","Choose a change, and the wiki listens again and rewrites the notes.");
  this.changeList.textContent="";for(const c of o.changes){const b=this.button(tr("Takt ","Bar ")+c.bar+": "+[c.meter&&this.meterLabel(c.meter),c.key&&this.keyLabel(c.key)].filter(Boolean).join(", ")+" ✕",tr("Fjern skiftet","Remove the change"),()=>this.change(x=>{x.changes=x.changes.filter(y=>y.bar!==c.bar);}));this.changeList.appendChild(b);}
+};
+AudioScore.prototype.showPlace=function(){
+ if(!this.placeRow)return;const tr=this.tr;
+ // A new writing moves the notes. Find the chosen one again by its time.
+ const p=this.picked;let head=null;
+ if(p){const time=p.time+this.fileOffset(),visit=Align.at(this.bars,time+.03),bar=this.form[visit];if(bar){const at=(time-this.bars[visit].start)/(this.bars[visit].end-this.bars[visit].start)*bar.length;head=(this.heads||[]).filter(h=>h.measure===bar.measure&&h.pitches).sort((a,b)=>Math.abs(a.from-at)-Math.abs(b.from-at))[0];}}
+ for(const h of this.heads||[])h.node.classList.toggle("forge-score-picked",h===head);
+ const n=head&&this.writtenNotes.find(n=>n.key===this.keyOf(head));
+ for(const x of [this.placeAt,this.placeButton,this.fromButton])x.hidden=!n;
+ this.placeName.textContent=n?this.nameOf(n.pitch+this.turn())+tr(" i takt "," in bar ")+head.measure+tr(" er"," is"):tr("Står taktstregerne forkert? Klik på den tone, hvor en takt begynder.","Are the bar lines wrong? Click the note where a bar begins.");
+ if(!n)return;
+ const meter=(heardIn.get(this.noteTitle)?.result?.bars[head.measure-1]||{}).meter||"4/4",m=Transcribe.METERS[meter]||{cells:8},old=this.placeAt.value||"1",quavers=/\/8$/.test(meter);
+ this.placeAt.textContent="";for(let i=1;i<=m.cells;i++){const o=this.el("option","",i===1?tr("1. slag i takten","the first beat"):quavers?i+tr(". ottendedel i takten"," – quaver "+i):i%2?(i+1)/2+tr(". slag i takten"," – beat "+(i+1)/2):tr("lige efter "+i/2+". slag","just after beat "+i/2));o.value=String(i);this.placeAt.appendChild(o);}
+ this.placeAt.value=Number(old)<=m.cells?old:"1";
+ this.placeButton.textContent=this.placeAt.value==="1"?tr("⇤ Takten begynder her","⇤ The bar begins here"):tr("⇤ Sæt tonen dér","⇤ Put the note there");
 };
 // Tap bars without knowing how many there are.
 AudioScore.prototype.startFree=function(){
@@ -391,7 +420,8 @@ AudioScore.prototype.freeTap=function(){
 AudioScore.prototype.stopFree=function(){
  const taps=this.free;this.free=null;this.tapping=false;this.player.pause();this.placeTapButtons();this.pending=0;this.show();
  if(taps.length<2){this.writeNote.textContent=this.tr("Der skal mindst to tryk til.","At least two presses are needed.");return;}
- this.change(o=>{o.bars=taps;delete o.begins;delete o.slower;});
+ const off=this.fileOffset();
+ this.change(o=>{o.bars=taps.map(t=>t-off).filter(t=>t>=0);delete o.begins;delete o.from;delete o.slower;});
 };
 // ---- The recording is in another key ------------------------------------
 // F sharp in G minor, although the key has flats.
@@ -690,6 +720,7 @@ AudioScore.prototype.addBar=function(bar){
  rect.addEventListener("pointerup",event=>{
   event.preventDefault();const drag=this.dragging,lanes=system.lanes.getBoundingClientRect();
   if(drag&&this.tapping){this.dragging=null;this.next(measure);return;}
+  if(drag&&this.editor==="write"&&!drag.moved&&(system.lanes.hidden||event.clientY<lanes.top)){this.dragging=null;this.pickNote(system,event.clientX,event.clientY);this.show();return;}
   if(drag&&this.editor==="abc"){this.dragging=null;this.findText(system,event.clientX,event.clientY);this.show();return;}
   if(drag&&!drag.moved&&!drag.extend&&!system.lanes.hidden&&event.clientY>=lanes.top&&this.player){
    this.dragging=null;const visit=this.visitOf(measure);this.stopAt=null;
@@ -976,6 +1007,7 @@ AudioScore.prototype.bring=function(system,asked){
 AudioScore.prototype.move=function(by){
  const marks=this.marks();if(!marks.length)return;
  by=Math.max(by,-Math.min(...marks.map(m=>m.time)));
+ if(this.own&&this.player.tube){this.setFileOffset(this.fileOffset()+by);this.message.textContent=this.tr("Noderne er flyttet i forhold til videoen.","The notes are moved against the video.");return;}
  const moved=marks.map(m=>Object.assign({},m,{time:Math.round((m.time+by)*1000)/1000}));
  this.store(moved);if(this.player.tube&&this.samples){this.offset+=by;this.paint();this.hear();}
  this.message.textContent=this.tr("Alle takter er flyttet ","Every bar is moved ")+by.toFixed(2).replace(".",this.tr(",","."))+" s.";this.show();
@@ -1027,6 +1059,7 @@ AudioScore.prototype.edit=function(what){
  if(this.tapping)this.stopTapping();
  if(this.editor==="abc"&&what!=="abc"&&!this.closeText())return;
  this.editor=what;this.editBar.textContent="";this.editBar.hidden=!what;
+ if(what!=="write"){this.picked=null;for(const h of this.heads||[])h.node.classList.remove("forge-score-picked");this.placeRow=null;}
  if(what!=="bars"&&this.adjust.parentNode!==this.adjustHome.parentNode){this.adjustHome.after(this.adjust);this.adjust.open=false;}
  this.pencil.setAttribute("aria-pressed",String(!!what));
  if(what){
@@ -1098,10 +1131,49 @@ AudioScore.prototype.closeText=function(){
  }
  this.draft=null;this.area=null;for(const h of this.heads||[])h.node.classList.remove("forge-score-picked");return true;
 };
-AudioScore.prototype.findText=function(system,clientX,clientY){
+AudioScore.prototype.headAt=function(system,clientX,clientY){
  const box=system.holder.getBoundingClientRect(),x=(clientX-box.left)/box.width,y=clientY-box.top;
  const all=this.heads.filter(h=>h.system===system).sort((a,b)=>Math.abs(a.x-x)*box.width+Math.abs(a.y-y)*.3-Math.abs(b.x-x)*box.width-Math.abs(b.y-y)*.3);
- if(!all.length||!this.area)return;
+ return all[0];
+};
+// A new mark replaces the marks within four bars. Two that disagree help nobody.
+AudioScore.prototype.nearby=function(){const spans=this.bars.map(b=>b.end-b.start).sort((a,b)=>a-b);return 4*(spans[spans.length>>1]||2);};
+// ---- A file that is shorter than its video -----------------------------
+// Seconds into the video where the file begins.
+AudioScore.prototype.fileOffset=function(){return this.own&&this.player&&this.player.tube?Number(this.wiki.getTiddler(this.syncTitle)?.fields["file-offset"])||0:0;};
+AudioScore.prototype.setFileOffset=function(value,text){
+ const by=Math.round((value-this.fileOffset())*1000)/1000,marks=this.marks().map(m=>Object.assign({},m,{time:Math.max(0,Math.round((m.time+by)*1000)/1000)}));
+ this.wiki.addTiddler(new $tw.Tiddler({title:this.syncTitle},this.wiki.getTiddler(this.syncTitle),{"file-offset":String(Math.round(value*1000)/1000),"repertoire-audio-sync":JSON.stringify(marks)}));
+ if(this.samples)this.offset=value;this.shown={};this.measureTimes();this.visit=-2;this.follow();this.paint();this.hear();this.show();
+ if(text&&this.offsetNote)this.offsetNote.textContent=text;
+};
+// The first time, the difference in length tells how much was cut away.
+AudioScore.prototype.guessOffset=function(){
+ if(!this.own||!this.player||!this.player.tube||!this.samples||this.wiki.getTiddler(this.syncTitle)?.fields["file-offset"]!==undefined)return;
+ const video=this.duration(),file=this.samples.length/Align.RATE;if(!(video>0))return;
+ const diff=video-file;this.setFileOffset(diff>.8?diff:0);this.showOffset();
+};
+AudioScore.prototype.showOffset=function(){
+ if(!this.offsetRow)return;const tr=this.tr,tube=this.player&&this.player.tube;this.offsetRow.hidden=!tube;if(!tube)return;
+ const file=this.samples?this.samples.length/Align.RATE:0,diff=this.duration()-file,at=this.fileOffset(),num=v=>v.toFixed(1).replace(".",tr(",","."));
+ if(document.activeElement!==this.offsetInput)this.offsetInput.value=String(Math.round(at*100)/100);
+ this.offsetNote.textContent=file&&diff>.8?tr("Filen er "+num(diff)+" s kortere end videoen. Passer noderne ikke til videoen, så afspil den, og tryk, når den første tone lyder.","The file is "+num(diff)+" s shorter than the video. If the notes do not match the video, play it and press when the first note sounds."):"";
+};
+// The note that is to begin a bar. The recording is put there as well.
+AudioScore.prototype.pickNote=function(system,clientX,clientY){
+ const head=this.headAt(system,clientX,clientY);if(!head)return;
+ this.picked={start:head.start,key:this.keyOf(head),time:this.toTime(this.rects.find(b=>b.measure===head.measure),this.visitOf(head.measure),head.x)};
+ const n=this.played.find(n=>n.key===this.picked.key),visit=this.visitOf(head.measure);
+ if(n)this.picked.time=Align.time(this.bars,this.form,this.form[visit].start+head.from,visit);
+ // The sound itself says exactly when the note begins.
+ this.picked.time-=this.fileOffset();
+ const heard=heardIn.get(this.noteTitle)?.heard?.notes,near=n&&heard&&heard.filter(x=>x.pitch===n.pitch&&Math.abs(x.from-this.picked.time)<.35).sort((a,b)=>Math.abs(a.from-this.picked.time)-Math.abs(b.from-this.picked.time))[0];
+ if(near)this.picked.time=near.from;
+ this.stopAt=null;this.player.pause();this.player.currentTime=Math.max(0,this.picked.time+this.fileOffset());this.showWriting();
+};
+AudioScore.prototype.findText=function(system,clientX,clientY){
+ const all=[this.headAt(system,clientX,clientY)];
+ if(!all[0]||!this.area)return;
  this.area.focus({preventScroll:true});const word=this.area.value.slice(all[0].start,all[0].end),lead=word.length-word.trimStart().length;this.area.setSelectionRange(all[0].start+lead,all[0].start+lead+word.trim().length);
  // Show the line in the small text field too.
  const lines=this.area.value.slice(0,all[0].start).split("\n").length,height=parseFloat(getComputedStyle(this.area).lineHeight)||20;this.area.scrollTop=Math.max(0,(lines-3)*height);
