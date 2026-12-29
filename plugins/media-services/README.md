@@ -1,3 +1,5 @@
+> **Moved.** TiddlyDock owns this code since 2026-12-29 (`src/media` in maans/TiddlyDock). Do not develop it here.
+
 # Media services — staged experiment / afgrænset prototype
 
 Source modules that TiddlyDock's test edition loads around an open wiki. Not an installed plugin, and nothing a wiki depends on: enlarging images, galleries and dragging files in are the wiki's own plugins (Lightbox, File Uploads on Forge).
