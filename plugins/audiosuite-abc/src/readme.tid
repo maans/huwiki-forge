@@ -12,8 +12,18 @@ Skriv dette i en note. `tune` er en melodi i ABC Musik, og `src` er en lydfil ve
 * ''Stort overblik'' bruger hele vinduet. Luk det med Esc.
 * Klik på en takt for at høre den. Klik igen for at høre næste gang, den spilles.
 * Træk hen over flere takter for at vælge et stykke, og brug ''Gentag'' og ''Tempo'' til at øve det.
-* Første gang skal takterne passes til optagelsen. Åbn feltet under noderne, og vælg ''Find takterne automatisk''. Det sker i din egen browser. Der sendes ingen lyd nogen steder.
+* Første gang skal takterne passes til optagelsen. Vælg ''Redigér'' og ''Takter'', eller åbn feltet under noderne, og vælg ''Find takterne automatisk''. Det sker i din egen browser. Der sendes ingen lyd nogen steder.
 * Du kan flytte en takt ved at trykke på knappen, når du hører den begynde.
+
+!!! Redigér
+Blyanten ''✏️ Redigér'' samler alt det, der kan ændres. Overblikket bliver stående imens. Du får den samme visning, når du klikker på notens egen blyant.
+
+* ''Noder'': Ret melodien i ABC, og se noderne ændre sig. Klik på en node for at finde den i teksten. ''Gem noder'' gemmer.
+* ''Tone'': Klik på en tone, og tegn dens forløb. Med ''Punkter'' tilføjer, flytter og sletter du enkelte punkter. Der er også færdige bøjninger og vibrato.
+* ''Hent fra optagelsen'' gør den hørte kurve redigérbar. ''Hent alle'' tager alle toner, der glider eller svinger.
+* ''Takter'': Placér takterne i optagelsen.
+* Den lilla kurve er din. Du hører den med ''Hør tonen'', ''Noder'' og ''Begge''. Selve optagelsen ændres ikke.
+* Ændringerne gemmes som læsbar tekst i `$:/huwiki/abc/bends/` og notens navn, fx `bar 2 note 1: 0% 0, 40% 100`. Tallene er procent af tonen og cent. 100 cent er en halv tone.
 
 !!! Video og YouTube
 `src` kan også være et link til en YouTube-video eller en videofil. YouTube kræver, at wikien er åbnet fra en webadresse.
@@ -35,8 +45,18 @@ Put the example above in a note. `tune` is a tune in ABC Music. `src` is an audi
 * ''Large view'' uses the whole window. Close it with Esc.
 * Click a bar to hear it. Click again for the next time it is played.
 * Drag across several bars to select a passage, then practise it with ''Loop'' and ''Speed''.
-* The first time, open the section below the score and choose ''Find the bars automatically''. This runs in your own browser. No audio is sent anywhere.
+* The first time, choose ''Edit'' and ''Bars'', or open the section below the score, and choose ''Find the bars automatically''. This runs in your own browser. No audio is sent anywhere.
 * To move a bar, press the button when you hear it begin.
+
+!!! Edit
+The pencil ''✏️ Edit'' gathers everything that can be changed, while the overview stays in place. The note's own pencil opens the same view.
+
+* ''Notes'': Change the tune in ABC and see the score follow. Click a note to find it in the text. ''Save notes'' saves.
+* ''Pitch'': Click a note and draw its course. ''Points'' adds, moves and deletes single points. There are also ready-made bends and vibrato.
+* ''Copy from recording'' makes the heard curve editable. ''Copy all'' takes every note that slides or wavers.
+* ''Bars'': Place the bars in the recording.
+* The purple curve is yours. Hear it with ''Hear the note'', ''Notes'' and ''Both''. The recording itself is not changed.
+* Changes are saved as readable text in `$:/huwiki/abc/bends/` and the note's name, e.g. `bar 2 note 1: 0% 0, 40% 100`. The numbers are percent of the note and cents. 100 cents is a semitone.
 
 !!! Video and YouTube
 `src` can also be a link to a YouTube video or a video file. YouTube requires the wiki to be opened from a web address.

@@ -40,7 +40,7 @@ exports.perform=function(notes,written,form){
   by[bar.measure]=notes.filter(function(n){return n.start>=bar.start-1e-6&&n.start<bar.start+bar.length-1e-6;}).map(function(n){return {n:n,at:n.start-bar.start};});
  });
  var out=[];
- form.forEach(function(bar){(by[bar.measure]||[]).forEach(function(x){out.push({pitch:x.n.pitch,start:bar.start+x.at,duration:x.n.duration,part:x.n.part});});});
+ form.forEach(function(bar){(by[bar.measure]||[]).forEach(function(x){out.push({pitch:x.n.pitch,start:bar.start+x.at,duration:x.n.duration,part:x.n.part,key:x.n.key});});});
  return out.sort(function(a,b){return a.start-b.start;});
 };
 // Marks use ABC Musik's stored format: {time, measure, visit, beat?}.

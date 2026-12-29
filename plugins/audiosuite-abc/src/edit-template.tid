@@ -1,0 +1,11 @@
+<$let original={{!!draft.of}} widget-name="<$forge-audio-score">
+<$list filter="[<original>is[tiddler]search:text:literal<widget-name>]" variable="found">
+<$tiddler tiddler=<<original>>>
+<$let forge-score-edit="yes">
+
+<$transclude $tiddler=<<original>> $mode="block"/>
+
+</$let>
+</$tiddler>
+</$list>
+</$let>

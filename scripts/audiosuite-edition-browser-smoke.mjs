@@ -206,6 +206,60 @@ try{
   await page.waitForTimeout(900);await picture('youtube');
   await frame.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'Start'}));await frame.waitForFunction(()=>window.fakeTube.gone);
 
+  {
+  // One pencil: notes, pitch and bars. The overview stays open.
+  s=await open('Bøjede toner');await frame.waitForFunction(()=>document.querySelector('.forge-score audio')?.duration>1);
+  const bendTitle='$:/huwiki/abc/bends/Bøjede toner',bends=async()=>(await fields(bendTitle)).text||'';
+  await s.locator('.forge-score-pencil').click();
+  const area=s.locator('.forge-score-abc'),abcBefore=await area.inputValue();
+  await tap(s,3);const picked=await area.evaluate(a=>a.value.slice(a.selectionStart,a.selectionEnd));assert.match(picked,/[A-Ga-g]/,'a click finds the note');
+  assert.ok(await s.locator('.forge-score-picked').count()>0);
+  await picture('edit-notes');
+  await area.fill(abcBefore+'\n%%not finished [');await page.waitForTimeout(400);assert.equal(await s.locator('.forge-score-bar').count(),8);
+  await area.fill(abcBefore.replace(/^T:.*$/m,'T:Ny titel'));await page.waitForTimeout(500);
+  assert.equal(await s.locator('.forge-score-bar').count(),8);assert.equal((await fields('Bøjede toner · noder'))['abc-source'].includes('Ny titel'),false,'not saved yet');
+  await s.locator('.forge-score-save').click();assert.ok((await fields('Bøjede toner · noder'))['abc-source'].includes('Ny titel'));
+  assert.equal(await area.count(),1);assert.equal(await s.locator('.forge-score-save').isDisabled(),true);
+  // Draw a bend, move a point, add vibrato, reset and undo.
+  await s.locator('[data-edit="pitch"]').click();
+  const penLane=async key=>frame.evaluate(k=>{const w=(function find(x){if(x.systems&&x.bends)return x;for(const c of x.children||[]){const y=find(c);if(y)return y;}})($tw.rootWidget);for(const y of w.systems)for(const n of y.notes)if(n.key===k){const b=y.pen.getBoundingClientRect();y.pen.scrollIntoView({block:'center'});return {i:w.systems.indexOf(y),x0:n.x0,x1:n.x1,y:n.y-y.lane.top,up:y.toY(n.pitch+1)-n.y,shown:b.height};}},key);
+  let n=await penLane('1.1');assert.ok(n.shown>200);
+  const pen=()=>s.locator('.forge-score-pen').nth(n.i),box=async()=>pen().boundingBox();
+  const click=async(x,y,o)=>pen().click({position:{x,y},...o});
+  await click(n.x0+4,n.y);n=await penLane('1.1');let q=await box();
+  await page.mouse.move(q.x+n.x0+1,q.y+n.y);await page.mouse.down();for(let i=1;i<=20;i++)await page.mouse.move(q.x+n.x0+(n.x1-n.x0)*i/20,q.y+n.y+n.up*Math.min(1,i/10));await page.mouse.up();
+  let line=(await bends()).trim();assert.match(line,/^bar 1 note 1: 0% 0, .*100% 100$/);assert.ok(line.split(',').length<=5,line);
+  assert.equal(await s.locator('.forge-score-sign').first().innerText(),'↗');
+  await picture('edit-pitch');
+  await s.locator('[data-pen="points"]').click();n=await penLane('1.1');q=await box();
+  await page.mouse.move(q.x+n.x1-1,q.y+n.y+n.up);await page.mouse.down();await page.mouse.move(q.x+n.x1-1,q.y+n.y-n.up,{steps:5});await page.mouse.up();
+  assert.match(await bends(),/100% -100/,'a point is dragged');
+  const before=(await bends()).split(',').length;n=await penLane('1.1');await click(n.x0+(n.x1-n.x0)*.25,n.y-n.up);assert.equal((await bends()).split(',').length,before+1,'a point is added');
+  await s.getByRole('button',{name:da?'Slet punkt':'Delete point'}).click();assert.equal((await bends()).split(',').length,before);
+  await s.locator('.forge-score-slider input').first().evaluate(i=>{i.value=40;i.dispatchEvent(new Event('change'));});assert.match(await bends(),/vibrato 40 5 25%/);
+  await s.locator('.forge-score-exact').fill('0% 0, 50% 200');await s.locator('.forge-score-exact').blur();assert.match(await bends(),/^bar 1 note 1: 0% 0, 50% 200$/);
+  await s.getByRole('button',{name:da?'Nulstil tonen':'Reset note'}).click();assert.equal(await bends(),'');
+  await s.getByRole('button',{name:da?'Fortryd':'Undo',exact:true}).click();assert.match(await bends(),/50% 200/);
+  const tone=await frame.evaluate(()=>{const w=(function find(x){if(x.systems&&x.bends)return x;for(const c of x.children||[]){const y=find(c);if(y)return y;}})($tw.rootWidget);let seen;const old=w.bendTone;w.bendTone=function(o,c,at,sec){const real=o.detune.setValueCurveAtTime.bind(o.detune);o.detune.setValueCurveAtTime=(v,a,d)=>{seen=[v[0],v[v.length-1]];return real(v,a,d);};return old.call(this,o,c,at,sec);};w.audition();w.bendTone=old;return seen;});
+  assert.deepEqual(tone,[0,200],'the bend is heard');
+  const all=s.getByRole('button',{name:da?'Hent alle':'Copy all'});await frame.waitForFunction(()=>[...document.querySelectorAll('.forge-score-edit button')].some(b=>/Hent alle|Copy all/.test(b.textContent)&&!b.disabled),null,{timeout:20000});
+  await all.click();assert.ok((await bends()).split('\n').length>=3,'heard bends are copied: '+await bends());assert.match(await bends(),/bar 2 note 1: .*vibrato/);
+  await picture('edit-heard');
+  await s.locator('[data-edit="bars"]').click();assert.equal(await s.locator('.forge-score-edit .forge-score-find').isVisible(),true);await picture('edit-bars');
+  await s.locator('.forge-score-done').click();assert.equal(await s.locator('.forge-score-edit').isVisible(),false);assert.equal(await s.locator('.forge-score-adjust:not(.forge-score-fine)').count(),1);
+  // The note's own pencil opens the same view, and saving the draft keeps a new selection.
+  await frame.evaluate(()=>{$tw.wiki.addTiddler({title:"Draft of 'Bøjede toner'",...$tw.wiki.getTiddler('Bøjede toner').fields,title:"Draft of 'Bøjede toner'",'draft.of':'Bøjede toner','draft.title':'Bøjede toner'});$tw.wiki.addTiddler({title:'$:/StoryList',list:"[[Draft of 'Bøjede toner']]"});});
+  s=wiki.locator('.tc-tiddler-edit-frame .forge-score');await s.locator('.forge-score-abc').waitFor();assert.equal(await s.locator('.forge-score-sign').count()>=3,true);
+  await page.waitForTimeout(900);await picture('pencil');
+  await frame.evaluate(()=>{const w=(function find(x){if(x.systems&&x.bends)return x;for(const c of x.children||[]){const y=find(c);if(y)return y;}})($tw.rootWidget);w.setRegion(1,2);});
+  assert.equal((await fields("Draft of 'Bøjede toner'"))['start-seconds'],'1');
+  // Closing the note asks about unsaved notation.
+  let asked=0;page.once('dialog',d=>{asked++;return d.accept();});
+  await s.locator('.forge-score-abc').fill((await fields('Bøjede toner · noder'))['abc-source'].replace('Ny titel','Husket titel'));
+  await frame.evaluate(()=>{$tw.wiki.deleteTiddler("Draft of 'Bøjede toner'");$tw.wiki.addTiddler({title:'$:/StoryList',list:'Start'});});
+  await page.waitForTimeout(900);assert.equal(asked,1);assert.ok((await fields('Bøjede toner · noder'))['abc-source'].includes('Husket titel'));
+  }
+
   // Save, reopen from disk without network: timings and sound are inside.
   const download=page.waitForEvent('download');
   await frame.evaluate(()=>$tw.rootWidget.dispatchEvent({type:'tm-save-wiki'}));
@@ -228,7 +282,7 @@ try{
   await beside.locator('.forge-score-message').filter({hasText:da?'Alle 8 takter':'All 8 bars'}).waitFor();
   await saved.context().setOffline(false);await saved.close();
   assert.deepEqual(errors,[]);
-  console.log(lang,width+' px: click, follow, loop, speed, repeats, find, correct, overview, video, YouTube, save and reopen OK','outside requests:',[...new Set(outside.map(x=>new URL(x).hostname))].join(', ')||'none');
+  console.log(lang,width+' px: click, follow, loop, speed, repeats, find, correct, overview, video, YouTube, edit notes and pitch, save and reopen OK','outside requests:',[...new Set(outside.map(x=>new URL(x).hostname))].join(', ')||'none');
   await page.close();
  }
 }finally{await browser.close();server.close();await rm(dir,{recursive:true,force:true});}

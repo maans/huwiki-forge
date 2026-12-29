@@ -81,11 +81,13 @@ const bridge='$:/plugins/huwiki/audiosuite-abc',parts={};
 const part=(name,text,fields={})=>{const title=bridge+'/'+name;parts[title]={title,text,...fields};};
 part('align.js',await read('audiosuite-abc/src/align.js'),{type:'application/javascript','module-type':'library'});
 part('listen.js',await read('audiosuite-abc/src/listen.js'),{type:'application/javascript','module-type':'library'});
+part('bends.js',await read('audiosuite-abc/src/bends.js'),{type:'application/javascript','module-type':'library'});
+part('edit-template',await read('audiosuite-abc/src/edit-template.tid'),{tags:'$:/tags/EditTemplate','list-before':'$:/core/ui/EditTemplate/body'});
 part('youtube.js',await read('audiosuite-abc/src/youtube.js'),{type:'application/javascript','module-type':'library'});
 part('widget.js',await read('audiosuite-abc/src/widget.js'),{type:'application/javascript','module-type':'widget'});
 part('style',await read('audiosuite-abc/src/style.css'),{tags:'$:/tags/Stylesheet'});
 part('readme',await read('audiosuite-abc/src/readme.tid'));
-await pack('audiosuite-abc',{title:bridge,name:'AudioSuite ABC',version:'0.3.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Follow sheet music in a recording · Følg noderne i en optagelse',dependents:id+' '+addon+' $:/plugins/huwiki/abc'},parts);
+await pack('audiosuite-abc',{title:bridge,name:'AudioSuite ABC',version:'0.4.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Follow sheet music in a recording · Følg noderne i en optagelse',dependents:id+' '+addon+' $:/plugins/huwiki/abc'},parts);
 // Four short synthetic recordings. No people, samples or existing recordings.
 const examples='$:/plugins/huwiki/audiosuite-examples',demo={};
 const tunes=JSON.parse(await read('audiosuite-examples/src/tunes.json')),titles=JSON.parse(await read('audiosuite-examples/src/notes.json'));

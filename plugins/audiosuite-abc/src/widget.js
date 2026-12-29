@@ -8,6 +8,7 @@ const Widget=require("$:/core/modules/widgets/widget.js").widget;
 const Align=require("$:/plugins/huwiki/audiosuite-abc/align.js");
 const YouTube=require("$:/plugins/huwiki/audiosuite-abc/youtube.js");
 const Listen=require("$:/plugins/huwiki/audiosuite-abc/listen.js");
+const Bends=require("$:/plugins/huwiki/audiosuite-abc/bends.js");
 const COLOURS=["#1f5fd0","#b4540a","#1c7a4f","#7a3fb0"];
 // Choices about the view last until the page is reloaded.
 const view={sound:true,pitch:true,loud:false,follow:true,zoom:1};
@@ -36,21 +37,9 @@ AudioScore.prototype.render=function(parent,next){
  const tube=Tube&&(src?Tube.id(src):Tube.video(this.wiki,tuneTitle).id);
  if(!src&&!tube)return fail(tr("Indsæt et link til en YouTube-video, eller vælg en lydfil eller videofil.","Paste a link to a YouTube video, or choose an audio or video file."));
  if(!tube&&/^https?:/i.test(src))return fail(tr("Linket er ikke til en enkelt YouTube-video. Kopiér adressen fra selve videoen.","The link is not to a single YouTube video. Copy the address of the video itself."));
- let ABC,tune;
- try{
-  ABC=require("$:/plugins/huwiki/abc/vendor/abcjs.js");
-  const plan=Plan.build(ABC,this.source,null);
-  tune=ABC.parseOnly(this.source)[0];
-  if(!plan.order.length)throw Error();
-  this.plan=plan;this.writtenForm=Align.form(plan);
-  this.places=Align.places(Plan.collect(tune).voices);
-  this.writtenNotes=Align.notes(ABC.parseOnly(this.source)[0]);this.readOrder();
- }catch(e){return fail(tr("Noderne kan ikke læses.","The notation cannot be read."));}
- let bpm=0;try{bpm=tune.getBpm();}catch(e){}
- const beat=(()=>{try{return tune.getBeatLength();}catch(e){return .25;}})();
- this.secondsPerWhole=60/(bpm>0?bpm:120)/(beat||.25);
- this.beat=beat||.25;
- try{this.flats=(tune.getKeySignature().accidentals||[]).some(a=>a.acc==="flat");}catch(e){}
+ this.tuneTitle=tuneTitle;this.tools=tools;
+ try{this.ABC=require("$:/plugins/huwiki/abc/vendor/abcjs.js");this.Plan=Plan;if(!this.setSource(this.source))throw Error();}
+ catch(e){return fail(tr("Noderne kan ikke læses.","The notation cannot be read."));}
  this.history=[];this.rects=[];this.systems=[];this.visit=-1;this.pending=-1;this.shown={};this.listenTo="recording";
 
  // One place for playback, then the score with the recording under every line.
@@ -64,7 +53,9 @@ AudioScore.prototype.render=function(parent,next){
  transport.append(back,this.playButton,forward,this.clock);
  this.overview=el("canvas","forge-score-overview");this.overview.title=tr("Klik for at gå til et sted i optagelsen","Click to go to a place in the recording");
  controls.append(transport,this.overview);head.append(screen,controls);
- this.tapBar=el("div","forge-score-tapbar");this.tapBar.hidden=true;head.append(this.tapBar);
+ this.tapBar=el("div","forge-score-tapbar");this.el=el;this.button=button;this.tapBar.hidden=true;head.append(this.tapBar);
+ this.editBar=el("div","forge-score-edit");this.editBar.hidden=true;head.append(this.editBar);this.editor=null;
+ this.pencil=button("✏️ "+tr("Redigér","Edit"),tr("Redigér noder, tone og takter","Edit notes, pitch and bars"),()=>this.edit(this.editor?null:"abc"),"forge-score-pencil");
  const seek=event=>{const b=this.overview.getBoundingClientRect(),d=this.duration();if(b.width&&d){this.player.currentTime=Math.max(0,Math.min(d-.01,(event.clientX-b.left)/b.width*d));this.stopAt=null;this.follow();}};
  this.overview.addEventListener("pointerdown",event=>{if(event.button||!this.player)return;this.overview.setPointerCapture(event.pointerId);seek(event);});
  this.overview.addEventListener("pointermove",event=>{if(this.player&&this.overview.hasPointerCapture(event.pointerId))seek(event);});
@@ -78,7 +69,7 @@ AudioScore.prototype.render=function(parent,next){
  this.speed=el("select");for(const v of [50,60,70,80,90,100]){const o=el("option","",v+" %");o.value=String(v/100);this.speed.appendChild(o);}
  this.speed.value="1";this.speed.onchange=()=>this.applySpeed();speed.appendChild(this.speed);
  this.wholeButton=button(tr("Hele stykket","Whole piece"),tr("Fjern markeringen af takter","Clear the selected bars"),()=>this.clear());
- bar.append(listen,this.loopButton,speed,this.wholeButton);
+ bar.append(this.pencil,listen,this.loopButton,speed,this.wholeButton);
  const look=el("div","forge-score-tools forge-score-look");box.appendChild(look);
  look.appendChild(el("span","",tr("Vis:","Show:")));
  for(const [key,text] of [["sound",tr("Lydbølge","Waveform")],["pitch",tr("Tone","Pitch")],["loud",tr("Styrke","Loudness")],["follow",tr("Følg med","Follow")]]){
@@ -153,13 +144,14 @@ AudioScore.prototype.render=function(parent,next){
  });
  const waveform=()=>{const e=audio.editor;if(!e||e.forgeScore)return;e.forgeScore=true;const play=e._playRegion;e._playRegion=function(){const r=play.call(this);setTimeout(()=>self.run());return r;};};
  const self=this;this.waveform=waveform;
- this.drawScore=()=>this.draw(ABC);
+ this.drawScore=()=>this.draw(this.ABC);
  this.measureTimes();this.drawScore();
  this.observer=new ResizeObserver(()=>{
   const width=this.paper.clientWidth;
   if(width&&Math.abs(width-this.drawnWidth)>24){clearTimeout(this.resizing);this.resizing=setTimeout(()=>this.player!==undefined&&this.drawScore(),120);}
  });
  this.observer.observe(this.paper);
+ this.adjustHome=doc.createComment("adjust");adjust.before(this.adjustHome);
  this.keys=event=>{if(event.key==="Escape"&&this.isLarge)this.large(false);};doc.addEventListener("keydown",this.keys);
  // While tapping, the keys work wherever the focus is, except in text fields.
  this.tapKeys=event=>{
@@ -185,8 +177,27 @@ AudioScore.prototype.render=function(parent,next){
   clearInterval(this.waiting);waveform();this.samples=Listen.mono(buffer);this.peak=Listen.peak(this.samples);this.paint();this.hear();
  },200);
  this.show();
+ if(this.player&&this.getVariable("forge-score-edit")==="yes")this.edit("abc");
 };
 
+// Read the notation. False leaves everything as it was, so that a half-typed
+// line in the editor cannot empty the score.
+AudioScore.prototype.setSource=function(source){
+ let plan,tune,voices,notes;
+ try{
+  plan=this.Plan.build(this.ABC,source,null);tune=this.ABC.parseOnly(source)[0];
+  if(!plan.order.length)return false;
+  voices=this.Plan.collect(tune).voices;notes=Align.notes(this.ABC.parseOnly(source)[0]);
+ }catch(e){return false;}
+ this.source=source;this.plan=plan;this.writtenForm=Align.form(plan);
+ this.places=Align.places(voices);this.writtenNotes=Bends.keys(notes,this.writtenForm);
+ this.warnings=(tune.warnings||[]).map(x=>String(x).replace(/<[^>]*>/g,""));
+ let bpm=0;try{bpm=tune.getBpm();}catch(e){}
+ let beat=.25;try{beat=tune.getBeatLength()||.25;}catch(e){}
+ this.secondsPerWhole=60/(bpm>0?bpm:120)/beat;this.beat=beat;this.flats=false;
+ try{this.flats=(tune.getKeySignature().accidentals||[]).some(a=>a.acc==="flat");}catch(e){}
+ this.readOrder();return true;
+};
 // ---- Drawing -----------------------------------------------------------
 // Every line of music is one block: bar numbers, notation and the recording.
 // All of them share the same horizontal positions, taken from the engraved
@@ -223,7 +234,7 @@ AudioScore.prototype.draw=function(ABC){
    if(place){
     const head=(node.querySelector(".abcjs-notehead")||node).getBoundingClientRect(),list=anchors.get(place.measure)||[];
     list.push({at:place.at,x:x(head.left)});anchors.set(place.measure,list);
-    if(event.pitches)this.heads.push({node,measure:place.measure,from:place.at,to:place.at+place.length});
+    if(event.pitches)this.heads.push({node,measure:place.measure,from:place.at,to:place.at+place.length,start:event.startChar,end:event.endChar,staff:si,voice:vi,x:x(head.left+head.width/2),y:box.top-frame.top,pitches:event.pitches.length,system});
     if(!si&&!vi){if(left===null)left=x(box.left)-.008;if(current===null)current=place.measure;}
    }else if(!si&&!vi&&event.el_type==="bar"&&current!==null)close(x(box.right));
    else if(!si&&!vi&&event.el_type==="bar"&&left!==null)left=x(box.right);
@@ -240,6 +251,7 @@ AudioScore.prototype.draw=function(ABC){
   system.cursor=doc.createElement("div");system.cursor.className="forge-score-cursor";system.cursor.hidden=true;holder.appendChild(system.cursor);
   this.systems.push(system);
  }
+ this.pens();
  this.visit=-2;this.paint();this.follow();this.show();
 };
 // Horizontal position (0 to 1) for a moment in a bar, and back again.
@@ -270,6 +282,7 @@ function prepare(canvas,height){
 AudioScore.prototype.paint=function(){
  if(!this.player||!this.bars)return;
  for(const system of this.systems)this.paintSystem(system);
+ this.placePens();
  this.paintOverview();
 };
 AudioScore.prototype.paintSystem=function(system){
@@ -283,7 +296,7 @@ AudioScore.prototype.paintSystem=function(system){
   system.labels.appendChild(label);
  }
  const rows=[],heard=!this.player.tube||this.samples; // A YouTube video's sound cannot be drawn.
- if(view.sound&&heard)rows.push(["sound",58]);if(view.pitch)rows.push(["pitch",112]);if(view.loud&&heard)rows.push(["loud",38]);
+ if(view.sound&&heard)rows.push(["sound",58]);if(view.pitch||this.editor==="pitch")rows.push(["pitch",this.editor==="pitch"?230:112]);if(view.loud&&heard)rows.push(["loud",38]);
  system.lanes.hidden=!rows.length;if(!rows.length)return;
  const height=rows.reduce((h,r)=>h+r[1]+6,0),{c,width}=prepare(system.lanes,height);if(!width)return;
  c.font="11px system-ui,sans-serif";c.textBaseline="middle";
@@ -293,7 +306,7 @@ AudioScore.prototype.paintSystem=function(system){
   c.fillStyle="#f4f6fa";c.fillRect(0,top,width,size);
   if(kind==="sound")this.paintSound(c,width,top,size,system);
   else if(kind==="loud")this.paintLoud(c,width,top,size,system);
-  else this.paintPitch(c,width,top,size,system,placed);
+  else{system.lane={top,size,width};this.paintPitch(c,width,top,size,system,placed);}
   c.fillStyle="#445";c.textAlign="left";c.font="600 11px system-ui,sans-serif";
   c.fillText({sound:tr("Lyd","Sound"),pitch:tr("Tone","Pitch"),loud:tr("Styrke","Loud")}[kind],6,top+10);c.font="11px system-ui,sans-serif";
   top+=size+6;
@@ -332,7 +345,13 @@ AudioScore.prototype.paintPitch=function(c,width,top,size,system,placed){
   this.played.forEach((n,i)=>{if(n.start>=f.start-1e-6&&n.start<f.start+f.length-1e-6)rows.push({n,i,bar,visit});});
  }
  if(!rows.length)return;
- const low=Math.min(...rows.map(r=>r.n.pitch))+shift-2,high=Math.max(...rows.map(r=>r.n.pitch))+shift+2,y=p=>top+size-6-(p-low)/(high-low)*(size-20)+0;
+ const editing=this.editor==="pitch",bends=this.bends(),margin=editing?3:2,reach=n=>(bends[n.key]?bends[n.key].points:[]).map(p=>p[1]/100);
+ let low=Math.min(...rows.map(r=>r.n.pitch+Math.min(0,...reach(r.n))))+shift-margin,high=Math.max(...rows.map(r=>r.n.pitch+Math.max(0,...reach(r.n))))+shift+margin;
+ // The scale stands still while a curve is being drawn.
+ if(system.drawing&&system.scale)[low,high]=system.scale;else system.scale=[low,high];
+ const y=p=>top+size-6-(p-low)/(high-low)*(size-20);
+ system.notes=[];system.toPitch=py=>low+(top+size-6-py)/(size-20)*(high-low);system.toY=y;
+ if(editing){c.strokeStyle="#e3e7f0";for(let p=Math.ceil(low);p<=high;p++){c.beginPath();c.moveTo(0,y(p));c.lineTo(width,y(p));c.stroke();}}
  c.lineWidth=1;c.textAlign="left";
  for(let p=Math.ceil(low/12)*12;p<=high;p+=12){c.strokeStyle="#d3d9e6";c.beginPath();c.moveTo(0,y(p));c.lineTo(width,y(p));c.stroke();c.fillStyle="#778";if(y(p)>top+27)c.fillText(Listen.name(p,this.flats),6,y(p)-7);}
  const thick=Math.max(4,Math.min(9,(size-20)/(high-low)));
@@ -344,14 +363,28 @@ AudioScore.prototype.paintPitch=function(c,width,top,size,system,placed){
   const name=Listen.name(pitch,this.flats);
   if(last[r.n.part]!==name&&x1-x0>22){c.fillStyle=colour;c.fillText(name,x0,Math.max(top+6,y(pitch)-thick/2-7));}
   last[r.n.part]=name;
-  const heard=this.heard&&this.heard[r.i];if(!heard||!placed)continue;
-  c.strokeStyle=colour;c.lineWidth=2;c.lineJoin="round";c.beginPath();let down=false;
+  const full=Align.time(this.bars,this.form,r.n.start+r.n.duration,r.visit),curve=bends[r.n.key],chosen=editing&&this.chosen===r.n.key;
+  system.notes.push({key:r.n.key,note:r.n,index:r.i,bar:r.bar,visit:r.visit,from,to:full,x0,x1,pitch,y:y(pitch)});
+  const heard=this.heard&&this.heard[r.i];if(heard&&placed){
+  c.globalAlpha=curve||editing?.4:1;c.strokeStyle=colour;c.lineWidth=2;c.lineJoin="round";c.beginPath();let down=false;
   for(const [time,value] of heard){
    if(value===null||time>to){down=false;continue;}
    const px=this.toX(r.bar,r.visit,time)*width,py=Math.max(top+1,Math.min(top+size-1,y(value)));
    if(down)c.lineTo(px,py);else c.moveTo(px,py);down=true;
   }
-  c.stroke();c.lineWidth=1;
+  c.stroke();c.lineWidth=1;c.globalAlpha=1;
+  }
+  if(curve||chosen){
+   // The edited curve, and in the editor its points.
+   const drawn=curve||{points:[],vibrato:null},px=part=>this.toX(r.bar,r.visit,from+(full-from)*part)*width;
+   c.strokeStyle="#b3156f";c.lineWidth=2.5;c.beginPath();
+   for(let k=0,n=Math.max(8,Math.round((x1-x0)*1.5));k<=n;k++){const part=k/n,yy=y(pitch+Bends.value(drawn,part,full-from)/100);if(k)c.lineTo(px(part),yy);else c.moveTo(px(part),yy);}
+   c.stroke();c.lineWidth=1;
+   if(chosen){
+    c.strokeStyle="#b3156f";c.strokeRect(x0-2,top+2,x1-x0+4,size-5);
+    drawn.points.forEach((p,k)=>{c.beginPath();c.arc(px(p[0]),y(pitch+p[1]/100),5,0,7);c.fillStyle=k===this.point?"#b3156f":"#fff";c.fill();c.lineWidth=2;c.stroke();c.lineWidth=1;});
+   }
+  }
  }
  if(!placed&&this.samples){c.fillStyle="#667";c.textAlign="right";c.fillText(this.tr("Placér takterne for at se tonekurven","Place the bars to see the pitch curve"),width-6,top+10);}
  else if(this.samples&&!this.heard){c.fillStyle="#667";c.textAlign="right";c.fillText(this.tr("Lytter efter tonerne …","Listening for the pitches …"),width-6,top+10);}
@@ -375,7 +408,7 @@ AudioScore.prototype.hear=async function(){
   await new Promise(done=>setTimeout(done));last=performance.now();
   if(this.job!==job||!this.player)return;
  }
- this.heard=state.value.map(row=>row.map(([t,p])=>[t+this.offset,p]));this.paint();
+ this.heard=state.value.map(row=>row.map(([t,p])=>[t+this.offset,p]));this.paint();this.showPen();
 };
 AudioScore.prototype.addBar=function(bar){
  const {measure,system}=bar,tr=this.tr,rect=this.document.createElement("div");
@@ -391,6 +424,7 @@ AudioScore.prototype.addBar=function(bar){
  rect.addEventListener("pointerup",event=>{
   event.preventDefault();const drag=this.dragging,lanes=system.lanes.getBoundingClientRect();
   if(drag&&this.tapping){this.dragging=null;this.next(measure);return;}
+  if(drag&&this.editor==="abc"){this.dragging=null;this.findText(system,event.clientX,event.clientY);this.show();return;}
   if(drag&&!drag.moved&&!drag.extend&&!system.lanes.hidden&&event.clientY>=lanes.top&&this.player){
    this.dragging=null;const visit=this.visitOf(measure);this.stopAt=null;
    this.player.currentTime=this.toTime(bar,visit,(event.clientX-lanes.left)/lanes.width);this.start();this.follow();this.show();return;
@@ -467,6 +501,8 @@ AudioScore.prototype.setRegion=function(start,end){
  }
  if(Object.keys(fields).every(k=>old.fields[k]===fields[k]))return;
  this.wiki.addTiddler(new $tw.Tiddler(old,fields));
+ // An open draft of the note must not bring the old values back.
+ const draft=this.wiki.findDraft(this.noteTitle);if(draft)this.wiki.addTiddler(new $tw.Tiddler(this.wiki.getTiddler(draft),fields));
 };
 AudioScore.prototype.select=function(from,to,play){
  const a=this.bars[from],b=this.bars[to];
@@ -516,7 +552,7 @@ AudioScore.prototype.schedule=function(){
   const time=Align.time(this.bars,this.form,n.start);if(time<from||time>=until)continue;
   const seconds=Math.max(.08,(Align.time(this.bars,this.form,n.start+n.duration)-time)/rate),at=this.sound.currentTime+Math.max(0,(time-now)/rate);
   const tone=this.sound.createOscillator(),gain=this.sound.createGain();tone.type="triangle";tone.frequency.value=440*Math.pow(2,(n.pitch+this.shift()-69)/12);
-  gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.3,at+.008);gain.gain.setTargetAtTime(.09,at+.01,.25);gain.gain.setTargetAtTime(0,at+seconds*.92,.03);
+  gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.3,at+.008);const curve=this.bends()[n.key];gain.gain.setTargetAtTime(curve?.2:.09,at+.01,curve?.6:.25);if(curve)this.bendTone(tone,curve,at,seconds);gain.gain.setTargetAtTime(0,at+seconds*.92,.03);
   tone.connect(gain);gain.connect(this.volume);tone.start(at);tone.stop(at+seconds+.2);this.voices.push(tone);tone.onended=()=>{this.voices=this.voices.filter(v=>v!==tone);};
  }
  this.sent=until;
@@ -527,6 +563,11 @@ AudioScore.prototype.offerSpeeds=function(){
  this.speeds=true;const old=this.speed.value;this.speed.textContent="";
  for(const r of rates){const o=this.document.createElement("option");o.value=String(r);o.textContent=Math.round(r*100)+" %";this.speed.appendChild(o);}
  this.speed.value=rates.includes(Number(old))?old:"1";
+};
+AudioScore.prototype.bendTone=function(tone,curve,at,seconds){
+ const steps=Math.max(2,Math.min(2000,Math.ceil(seconds*100))),values=new Float32Array(steps+1);
+ for(let i=0;i<=steps;i++)values[i]=Bends.value(curve,i/steps,seconds);
+ tone.detune.setValueAtTime(values[0],Math.max(0,at-.001));tone.detune.setValueCurveAtTime(values,at,seconds);
 };
 AudioScore.prototype.applySpeed=function(){if(!this.player)return;this.player.preservesPitch=true;this.player.defaultPlaybackRate=this.player.playbackRate=Number(this.speed.value)||1;};
 AudioScore.prototype.start=function(){
@@ -702,6 +743,208 @@ AudioScore.prototype.find=async function(){
  }finally{this.findButton.disabled=false;this.show();}
 };
 
+// ---- One pencil for notes, pitch and bars ------------------------------
+AudioScore.prototype.edit=function(what){
+ const tr=this.tr,el=this.el,button=this.button;
+ if(this.tapping)this.stopTapping();
+ if(this.editor==="abc"&&what!=="abc"&&!this.closeText())return;
+ this.editor=what;this.editBar.textContent="";this.editBar.hidden=!what;
+ if(what!=="bars"&&this.adjust.parentNode!==this.adjustHome.parentNode){this.adjustHome.after(this.adjust);this.adjust.open=false;}
+ this.pencil.setAttribute("aria-pressed",String(!!what));
+ if(what){
+  const tabs=el("div","forge-score-choice");tabs.setAttribute("role","group");
+  for(const [id,text] of [["abc",tr("Noder","Notes")],["pitch",tr("Tone","Pitch")],["bars",tr("Takter","Bars")]]){const b=button(text,"",()=>this.edit(id));b.dataset.edit=id;b.setAttribute("aria-pressed",String(id===what));tabs.appendChild(b);}
+  const top=el("div","forge-score-tools");top.append(tabs,button(tr("✓ Færdig","✓ Done"),"",()=>this.edit(null),"forge-score-done"));this.editBar.appendChild(top);
+  if(what==="abc")this.editText();
+  else if(what==="pitch")this.editPitch();
+  else{this.adjust.open=true;this.editBar.appendChild(this.adjust);}
+ }else{this.chosen=null;this.pencil.focus({preventScroll:true});}
+ this.box.classList.toggle("forge-score-editing",!!what);
+ this.pens();this.paint();this.show();
+};
+// Notes: the score follows while the ABC text is typed. It is saved on request.
+AudioScore.prototype.editText=function(){
+ const tr=this.tr,el=this.el,button=this.button,saved=this.source;this.draft=null;
+ const area=this.area=el("textarea","forge-score-abc");area.value=saved;area.spellcheck=false;area.rows=7;area.setAttribute("aria-label",tr("Noder i ABC","Notes in ABC"));
+ const info=el("span","forge-score-note"),save=button(tr("Gem noder","Save notes"),"",()=>this.saveText(),"forge-score-save"),undo=button(tr("Fortryd ændringer","Discard changes"),"",()=>{area.value=this.savedText;area.oninput();});
+ this.savedText=saved;save.disabled=undo.disabled=true;let timer;
+ area.oninput=()=>{
+  clearTimeout(timer);this.draft=area.value===this.savedText?null:area.value;save.disabled=undo.disabled=this.draft===null;
+  timer=setTimeout(()=>{
+   if(this.editor!=="abc"||!this.player)return;
+   if(area.value===this.source||this.setSource(area.value)){info.textContent=this.warnings.length&&this.draft!==null?tr("Kontrollér teksten: ","Check the text: ")+this.warnings[0].slice(0,120):"";this.measureTimes();this.drawScore();this.hear();this.markText();}
+   else info.textContent=tr("Noderne kan ikke læses endnu. Den sidste gyldige udgave vises.","The notes cannot be read yet. The last valid version is shown.");
+  },250);
+ };
+ for(const type of ["keyup","click","select"])area.addEventListener(type,()=>this.markText());
+ const row=el("div","forge-score-tools");row.append(save,undo,button(tr("Åbn nodesiden","Open the score's page"),tr("Her er ABC Musiks fulde editor","ABC Music's full editor is here"),()=>this.dispatchEvent({type:"tm-navigate",navigateTo:this.tuneTitle})),info);
+ this.editBar.append(area,row,el("p","forge-score-note",tr("Klik på en node for at finde den i teksten. Skriv korte noder uden mellemrum for at samle dem: GE.","Click a note to find it in the text. Write short notes without spaces to join them: GE.")));
+};
+AudioScore.prototype.saveText=function(){
+ if(this.draft===null)return;const old=this.wiki.getTiddler(this.tuneTitle);if(!old)return;
+ const text=this.draft;this.savedText=text;this.draft=null;
+ // Some tunes are kept in a field, others in the text of the note.
+ this.wiki.addTiddler(new $tw.Tiddler(this.wiki.getCreationFields(),old,old.fields["abc-source"]!==undefined?{"abc-source":text}:{text},this.wiki.getModificationFields()));
+ this.area.oninput();
+};
+AudioScore.prototype.closeText=function(){
+ if(this.draft!==null&&this.draft!==undefined&&this.area){
+  if(!window.confirm(this.tr("Noderne er ændret. Vil du gemme dem?","The notes are changed. Do you want to save them?"))){this.draft=null;if(this.setSource(this.savedText)){this.measureTimes();this.drawScore();this.hear();}}
+  else this.saveText();
+ }
+ this.draft=null;this.area=null;for(const h of this.heads||[])h.node.classList.remove("forge-score-picked");return true;
+};
+AudioScore.prototype.findText=function(system,clientX,clientY){
+ const box=system.holder.getBoundingClientRect(),x=(clientX-box.left)/box.width,y=clientY-box.top;
+ const all=this.heads.filter(h=>h.system===system).sort((a,b)=>Math.abs(a.x-x)*box.width+Math.abs(a.y-y)*.3-Math.abs(b.x-x)*box.width-Math.abs(b.y-y)*.3);
+ if(!all.length||!this.area)return;
+ this.area.focus({preventScroll:true});const word=this.area.value.slice(all[0].start,all[0].end),lead=word.length-word.trimStart().length;this.area.setSelectionRange(all[0].start+lead,all[0].start+lead+word.trim().length);
+ // Show the line in the small text field too.
+ const lines=this.area.value.slice(0,all[0].start).split("\n").length,height=parseFloat(getComputedStyle(this.area).lineHeight)||20;this.area.scrollTop=Math.max(0,(lines-3)*height);
+ this.markText();
+};
+AudioScore.prototype.markText=function(){
+ if(!this.area)return;const a=this.area.selectionStart,b=this.area.selectionEnd;
+ for(const h of this.heads||[])h.node.classList.toggle("forge-score-picked",a===b?a>=h.start&&a<h.end:h.start<b&&h.end>a);
+};
+
+// ---- Pitch: draw, move points, vibrato ---------------------------------
+AudioScore.prototype.bendTitle=function(){return "$:/huwiki/abc/bends/"+this.noteTitle;};
+AudioScore.prototype.bends=function(){return this.bendCache||(this.bendCache=Bends.parse(this.wiki.getTiddlerText(this.bendTitle(),"")));};
+AudioScore.prototype.setBends=function(all,undo){
+ const text=Bends.format(all),old=this.wiki.getTiddlerText(this.bendTitle(),"");if(text===old)return;
+ if(!undo){this.bendHistory=this.bendHistory||[];this.bendHistory.push(old);if(this.bendHistory.length>200)this.bendHistory.shift();}
+ this.wiki.addTiddler(new $tw.Tiddler(this.wiki.getTiddler(this.bendTitle()),{title:this.bendTitle(),type:"text/plain",text}));
+ this.bendCache=null;this.paint();this.signs();this.showPen();
+};
+AudioScore.prototype.setBend=function(key,curve){const all=Object.assign({},this.bends());const clean=Bends.clean(curve);if(clean)all[key]=clean;else delete all[key];this.setBends(all);};
+// Small signs above bent notes, so that they are seen in the score as well.
+AudioScore.prototype.signs=function(){
+ for(const s of this.systems||[])for(const n of s.holder.querySelectorAll(".forge-score-sign"))n.remove();
+ const bends=this.bends(),parts={};
+ const ordered=(this.heads||[]).slice().sort((a,b)=>a.measure-b.measure||a.from-b.from);
+ // One written head per key. Tied continuations are not played again.
+ for(const n of this.writtenNotes){
+  const text=Bends.sign(bends[n.key]);if(!text||parts[n.key])continue;parts[n.key]=true;
+  const measure=Number(n.key.split(".")[0]),bar=this.writtenForm.find(f=>f.measure===measure),at=n.start-bar.start;
+  const same=ordered.filter(h=>h.measure===measure&&Math.abs(h.from-at)<1e-4),h=same[Math.min(same.length-1,n.part||0)];if(!h)continue;
+  const s=this.el("span","forge-score-sign",text);s.style.left=h.x*100+"%";s.style.top=Math.max(18,h.y-17)+"px";h.system.holder.appendChild(s);
+ }
+};
+AudioScore.prototype.editPitch=function(){
+ const tr=this.tr,el=this.el,button=this.button;this.pen=this.pen||"draw";this.point=-1;
+ const row=el("div","forge-score-tools"),tools=el("span","forge-score-choice");
+ this.penButtons=[["draw",tr("✏️ Tegn","✏️ Draw"),tr("Træk hen over tonen, og tegn dens forløb","Drag across the note and draw its course")],["points",tr("● Punkter","● Points"),tr("Klik for et nyt punkt. Træk i et punkt for at flytte det. Dobbeltklik for at slette det.","Click for a new point. Drag a point to move it. Double-click to delete it.")]].map(([id,text,title])=>{const b=button(text,title,()=>{this.pen=id;this.showPen();});b.dataset.pen=id;tools.appendChild(b);return b;});
+ const snap=el("label"),snapBox=el("input");snapBox.type="checkbox";snapBox.checked=view.snap!==false;snapBox.onchange=()=>{view.snap=snapBox.checked;};snap.append(snapBox," "+tr("Fang halvtoner","Snap to semitones"));
+ const shape=this.shape=el("select");shape.setAttribute("aria-label",tr("Færdig form","Ready-made shape"));
+ for(const [id,text] of [["",tr("Vælg en form …","Choose a shape …")],["up1",tr("Bøj en halv tone op","Bend a semitone up")],["up2",tr("Bøj en hel tone op","Bend a whole tone up")],["updown",tr("Bøj op og ned igen","Bend up and back")],["in",tr("Glid ind nedefra","Slide in from below")],["fall",tr("Fald af til sidst","Fall off at the end")]]){const o=el("option","",text);o.value=id;shape.appendChild(o);}
+ shape.onchange=()=>{const s=Bends.shapes[shape.value];shape.value="";if(s&&this.chosen)this.setBend(this.chosen,{points:s,vibrato:this.bends()[this.chosen]?.vibrato});};
+ this.takeButton=button(tr("Hent fra optagelsen","Copy from recording"),tr("Gør den hørte kurve redigérbar","Makes the heard curve editable"),()=>this.take(false));
+ this.takeAll=button(tr("Hent alle","Copy all"),tr("Hent alle toner, der glider eller svinger","Copy every note that slides or wavers"),()=>this.take(true));
+ row.append(tools,snap,shape,this.takeButton,this.takeAll);
+ const second=el("div","forge-score-tools"),slider=(text,min,max,step,change)=>{const l=el("label","forge-score-slider",text+" "),i=el("input");i.type="range";i.min=min;i.max=max;i.step=step;i.onchange=()=>change(Number(i.value));l.appendChild(i);second.appendChild(l);return i;};
+ const vibrato=values=>{if(!this.chosen)return;const c=this.bends()[this.chosen];this.setBend(this.chosen,{points:c?.points||[],vibrato:Object.assign({depth:0,rate:5,from:.25},c?.vibrato,values)});};
+ this.depth=slider(tr("Vibrato","Vibrato"),0,100,5,v=>vibrato({depth:v}));this.rate=slider(tr("Hastighed","Speed"),3,9,.5,v=>vibrato({rate:v}));this.begin=slider(tr("Fra","From"),0,.9,.05,v=>vibrato({from:v}));
+ this.exact=el("input","forge-score-exact");this.exact.type="text";this.exact.setAttribute("aria-label",tr("Tonens forløb som tekst","The note's course as text"));
+ this.exact.title=tr("Procent af tonen og cent, fx 0% 0, 40% 100. 100 cent er en halv tone.","Percent of the note and cents, e.g. 0% 0, 40% 100. 100 cents is a semitone.");
+ this.exact.onchange=()=>{const c=Bends.read(this.exact.value);if(c&&this.chosen)this.setBend(this.chosen,c);else this.penNote.textContent=tr("Skriv fx 0% 0, 40% 100","Write e.g. 0% 0, 40% 100");};
+ second.append(this.exact);
+ const third=el("div","forge-score-tools");
+ this.hearButton=button(tr("🔊 Hør tonen","🔊 Hear the note"),"",()=>this.audition());
+ this.deletePoint=button(tr("Slet punkt","Delete point"),"",()=>this.removePoint());
+ this.clearNote=button(tr("Nulstil tonen","Reset note"),tr("Fjern ændringerne i denne tone","Remove the changes in this note"),()=>{if(this.chosen)this.setBend(this.chosen,null);});
+ this.undoBend=button(tr("Fortryd","Undo"),"",()=>{const last=(this.bendHistory||[]).pop();if(last!==undefined)this.setBends(Bends.parse(last),true);});
+ this.penNote=el("span","forge-score-note");third.append(this.hearButton,this.deletePoint,this.clearNote,this.undoBend,this.penNote);
+ this.editBar.append(row,second,third);this.showPen();
+};
+AudioScore.prototype.chosenNote=function(){for(const s of this.systems)for(const n of s.notes||[])if(n.key===this.chosen)return n;return null;};
+AudioScore.prototype.showPen=function(){
+ if(this.editor!=="pitch"||!this.penButtons)return;
+ const tr=this.tr,c=this.bends()[this.chosen],n=this.chosenNote(),v=c?.vibrato;
+ for(const b of this.penButtons)b.setAttribute("aria-pressed",String(b.dataset.pen===this.pen));
+ for(const x of [this.shape,this.depth,this.rate,this.begin,this.exact])x.disabled=!n;
+ this.depth.value=v?v.depth:0;this.rate.value=v?v.rate:5;this.begin.value=v?v.from:.25;this.rate.disabled=this.begin.disabled=!v;
+ this.exact.value=Bends.text(c)||(n?"0% 0":"");
+ this.takeButton.disabled=!n||!this.heard;this.takeAll.disabled=!this.heard;this.hearButton.disabled=!n;this.clearNote.disabled=!c;
+ this.undoBend.disabled=!(this.bendHistory||[]).length;this.deletePoint.disabled=!c||!c.points[this.point];
+ this.penNote.textContent=n?tr("Takt ","Bar ")+n.key.split(".")[0]+", "+Listen.name(n.pitch,this.flats)+(c?.points[this.point]?" · "+(c.points[this.point][1]>0?"+":"")+c.points[this.point][1]+" cent"+tr("","s"):""):tr("Klik på en tone herunder.","Click a note below.");
+};
+// The pitch lane becomes a drawing surface while pitch is edited.
+AudioScore.prototype.pens=function(){
+ for(const s of this.systems||[]){if(s.pen)s.pen.remove();s.pen=null;
+  if(this.editor!=="pitch")continue;
+  const pen=s.pen=this.el("div","forge-score-pen");s.holder.appendChild(pen);
+  const where=event=>{const b=pen.getBoundingClientRect();return {x:event.clientX-b.left,y:event.clientY-b.top+(s.lane?s.lane.top:0)};};
+  const part=(n,x)=>Math.max(0,Math.min(1,(this.toTime(n.bar,n.visit,Math.max(n.x0,Math.min(this.toX(n.bar,n.visit,n.to)*s.lane.width,x))/s.lane.width)-n.from)/(n.to-n.from)));
+  const snap=v=>{const near=Math.round(v/100)*100;return view.snap!==false&&Math.abs(v-near)<22?near:v;};
+  const cents=(n,y,free)=>{let v=(s.toPitch(y)-n.pitch)*100;if(!free)v=snap(v);return Math.max(-Bends.LIMIT,Math.min(Bends.LIMIT,v));};
+  const pointAt=(n,p)=>{const c=this.bends()[n.key];return c?c.points.findIndex(q=>Math.hypot(this.toX(n.bar,n.visit,n.from+(n.to-n.from)*q[0])*s.lane.width-p.x,s.toY(n.pitch+q[1]/100)-p.y)<11):-1;};
+  let job=null;
+  pen.addEventListener("pointerdown",event=>{
+   if(event.button||!s.lane)return;event.preventDefault();const p=where(event);
+   const n=(s.notes||[]).filter(n=>p.x>=n.x0-5&&p.x<=n.x1+5).sort((a,b)=>Math.abs(a.y-p.y)-Math.abs(b.y-p.y))[0];
+   if(!n){this.chosen=null;this.point=-1;this.paint();this.showPen();return;}
+   const was=this.chosen===n.key;this.chosen=n.key;pen.setPointerCapture(event.pointerId);
+   this.point=pointAt(n,p);s.drawing=true;job={n,was,start:p,moved:false,line:[],old:this.bends()[n.key]};
+   if(this.pen==="points"&&this.point<0&&was){
+    const c=job.old||{points:[],vibrato:null},points=(c.points.length?c.points.slice():[[0,0],[1,0]]),q=[part(n,p.x),cents(n,p.y)];points.push(q);points.sort((a,b)=>a[0]-b[0]);
+    this.point=points.indexOf(q);job.added=true;job.points=points;job.moved=true;this.bendCache=Object.assign({},this.bends(),{[n.key]:{points,vibrato:c.vibrato}});
+   }
+   this.paint();this.showPen();
+  });
+  pen.addEventListener("pointermove",event=>{
+   if(!job)return;const p=where(event),n=job.n;if(Math.hypot(p.x-job.start.x,p.y-job.start.y)>3)job.moved=true;if(!job.moved)return;
+   if(this.pen==="points"){
+    if(this.point<0)return;const points=(job.points||job.old.points).map(q=>q.slice()),lo=this.point?points[this.point-1][0]+.005:0,hi=this.point<points.length-1?points[this.point+1][0]-.005:1;
+    const at=points[this.point][0]; // the ends stay at the ends
+    points[this.point]=[at===0||at===1?at:Math.max(lo,Math.min(hi,part(n,p.x))),cents(n,p.y)];job.points=points;this.bendCache=Object.assign({},this.bends(),{[n.key]:{points,vibrato:job.old?.vibrato}});
+   }else{
+    if(!job.line.length)job.line.push([part(n,job.start.x),cents(n,job.start.y,true)]);
+    const q=[part(n,p.x),cents(n,p.y,true)],prev=job.line[job.line.length-1];
+    // Going back over the line replaces what was drawn there.
+    job.line=job.line.filter(o=>q[0]>=prev[0]?o[0]<=prev[0]||o[0]>q[0]:o[0]>=prev[0]||o[0]<q[0]);job.line=job.line.filter(o=>o[0]!==q[0]);job.line.push(q);
+    this.bendCache=Object.assign({},this.bends(),{[n.key]:Bends.draw(job.old,job.line,0)||{points:[],vibrato:null}});
+   }
+   this.paint();this.showPen();
+  });
+  const finish=event=>{
+   if(!job)return;const {n,moved,line,points,old}=job;job=null;s.drawing=false;this.bendCache=null;
+   if(event.type==="pointerup"&&moved){
+    if(this.pen==="points"&&points)this.setBend(n.key,{points,vibrato:old?.vibrato});
+    else if(this.pen==="draw"&&line.length>1){const corners=Bends.simplify(line.sort((a,b)=>a[0]-b[0]),8).map(q=>[q[0],snap(q[1])]);this.setBend(n.key,Bends.draw(old,corners,0));this.point=-1;}
+   }
+   this.paint();this.showPen();
+  };
+  pen.addEventListener("pointerup",finish);pen.addEventListener("pointercancel",finish);
+  pen.addEventListener("dblclick",()=>this.removePoint());
+ }
+ this.placePens();this.signs();
+};
+AudioScore.prototype.placePens=function(){for(const s of this.systems||[])if(s.pen&&s.lane){s.pen.style.top=s.lanes.offsetTop+s.lane.top+"px";s.pen.style.height=s.lane.size+"px";}};
+AudioScore.prototype.removePoint=function(){
+ const c=this.bends()[this.chosen];if(!c||!c.points[this.point])return;
+ const points=c.points.filter((p,i)=>i!==this.point);this.point=-1;this.setBend(this.chosen,{points,vibrato:c.vibrato});
+};
+AudioScore.prototype.take=function(every){
+ if(!this.heard)return;const all=Object.assign({},this.bends());let n=0;
+ for(const s of this.systems)for(const x of s.notes||[]){
+  if(!every&&x.key!==this.chosen||!this.heard[x.index])continue;
+  const c=Bends.fromHeard(this.heard[x.index],x.pitch,x.from,x.to);if(!c)continue;
+  const largest=Math.max(c.vibrato?c.vibrato.depth*2:0,...c.points.map(p=>Math.abs(p[1])));
+  if(every&&largest<25)continue;
+  all[x.key]=c;n++;
+ }
+ if(n)this.setBends(all);this.penNote.textContent=n?this.tr(n+(n===1?" tone er hentet.":" toner er hentet."),n+(n===1?" note copied.":" notes copied.")):this.tr("Der blev ikke hørt en ændring her.","No change was heard here.");
+};
+AudioScore.prototype.audition=function(){
+ const n=this.chosenNote();if(!n||!this.player)return;this.player.pause();
+ const old=this.listenTo;if(!this.sound)this.listen("notes"),this.listen(old);if(!this.sound)return;this.silence();this.sound.resume();this.volume.gain.value=.7;
+ const seconds=Math.max(.3,n.to-n.from),at=this.sound.currentTime+.05,tone=this.sound.createOscillator(),gain=this.sound.createGain();
+ tone.type="triangle";tone.frequency.value=440*Math.pow(2,(n.pitch-69)/12);const c=this.bends()[n.key];if(c)this.bendTone(tone,c,at,seconds);
+ gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.3,at+.02);gain.gain.setValueAtTime(.3,at+seconds-.05);gain.gain.linearRampToValueAtTime(0,at+seconds);
+ tone.connect(gain);gain.connect(this.volume);tone.start(at);tone.stop(at+seconds+.05);this.voices.push(tone);
+};
+
 // ---- Texts -------------------------------------------------------------
 AudioScore.prototype.showStatus=function(){
  const tr=this.tr,bar=this.bars[this.visit],s=this.selection(),parts=[];
@@ -737,8 +980,11 @@ AudioScore.prototype.show=function(){
 };
 AudioScore.prototype.refresh=function(changed){
  const attrs=this.computeAttributes(),tune=this.getAttribute("tune","");
- if(attrs.tune||attrs.src||attrs.note||attrs.speech||changed["$:/language"]||changed[tune]||(!this.player&&changed[this.noteTitle])){this.refreshSelf();return true;}
+ if(attrs.tune||attrs.src||attrs.note||attrs.speech||changed["$:/language"]||(!this.player&&(changed[tune]||changed[this.noteTitle]))){this.refreshSelf();return true;}
  const result=this.refreshChildren(changed);
+ // New notation keeps the recording open.
+ if(this.player&&changed[tune]&&!(this.editor==="abc"&&this.draft)){const next=this.tools.getSource(this.wiki,tune);if(next!==this.source&&this.setSource(next)){this.measureTimes();this.drawScore();this.hear();}}
+ if(this.player&&changed[this.bendTitle()]){this.bendCache=null;this.paint();this.signs();this.showPen();}
  if(this.player&&changed[this.syncTitle]){this.readOrder();this.measureTimes();this.visit=-2;this.paint();this.follow();this.hear();}
  if(this.player&&(changed[this.syncTitle]||changed[this.noteTitle])){
   const r=this.region();if(this.stopAt&&r)this.stopAt=r.end;
@@ -747,6 +993,9 @@ AudioScore.prototype.refresh=function(changed){
  return result;
 };
 AudioScore.prototype.onDestroy=function(){
+ // The note is closed while its score has unsaved changes. Do not lose them.
+ if(this.draft&&this.area&&window.confirm(this.tr("Noderne er ændret. Vil du gemme dem?","The notes are changed. Do you want to save them?")))this.saveText();
+ this.draft=null;
  this.silence();if(this.sound){this.sound.close();this.sound=null;}
  clearInterval(this.waiting);this.job=null;
  if(this.keys){this.document.removeEventListener("keydown",this.keys);this.document.removeEventListener("keydown",this.tapKeys,true);window.removeEventListener("blur",this.blurred);this.keys=null;}
