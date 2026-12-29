@@ -364,6 +364,37 @@
     },
     {
       "fields": {
+        "title": "$:/plugins/tiddlywiki/lightbox",
+        "type": "application/json",
+        "name": "Lightbox",
+        "description": "Fullscreen image lightbox built with wikitext and CSS",
+        "author": "Saq Imtiaz",
+        "version": "5.5.0-prerelease+20261227.261af1a",
+        "plugin-type": "plugin",
+        "stability": "STABILITY_1_EXPERIMENTAL",
+        "license": "BSD-3-Clause",
+        "core-version": ">=5.4.1"
+      },
+      "path": "../../plugins/lightbox/dist/plugin.json"
+    },
+    {
+      "fields": {
+        "title": "$:/plugins/huwiki/lightbox",
+        "type": "application/json",
+        "name": "Lightbox: Forge",
+        "description": "Click images to enlarge them; Danish texts; Google Drive previews",
+        "author": "HUWiki",
+        "version": "0.1.0",
+        "plugin-type": "plugin",
+        "dependents": "$:/plugins/tiddlywiki/lightbox $:/plugins/tiddlywiki/photo-gallery",
+        "stability": "STABILITY_1_EXPERIMENTAL",
+        "license": "MIT",
+        "core-version": ">=5.4.1"
+      },
+      "path": "../../plugins/lightbox-forge/dist/plugin.json"
+    },
+    {
+      "fields": {
         "title": "$:/plugins/huwiki/musescore-import",
         "type": "application/json",
         "name": "MuseScore → ABC Importer",
@@ -405,6 +436,21 @@
         "core-version": ">=5.4.1"
       },
       "path": "../../plugins/pasteup/dist/plugin.json"
+    },
+    {
+      "fields": {
+        "title": "$:/plugins/tiddlywiki/photo-gallery",
+        "type": "application/json",
+        "name": "Photo Gallery",
+        "description": "Grid of image thumbnails, with optional lightbox integration",
+        "author": "Saq Imtiaz",
+        "version": "5.5.0-prerelease+20261227.261af1a",
+        "plugin-type": "plugin",
+        "stability": "STABILITY_1_EXPERIMENTAL",
+        "license": "BSD-3-Clause",
+        "core-version": ">=5.4.1"
+      },
+      "path": "../../plugins/photo-gallery/dist/plugin.json"
     },
     {
       "fields": {
