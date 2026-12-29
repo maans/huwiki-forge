@@ -16,7 +16,7 @@ const html=(await read('core/empty.html')).replace(/(<script class="tiddlywiki-t
 await writeFile(path.join(dir,'wiki.html'),html);
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']}),errors=[];let done=0;const ok=t=>console.log('ok',++done,'-',t);
 async function open(url,init){
- const context=await browser.newContext({viewport:{width:1280,height:900}}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));if(init)await context.addInitScript(init);
+ const context=await browser.newContext({viewport:{width:1280,height:900}}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());if(init)await context.addInitScript(init);
  const load=async()=>{await page.goto(url);await page.waitForFunction(()=>window.$tw?.uploadHandler);};
  return {context,page,load,
   add:(title,type='image/png',text='A'.repeat(200000))=>page.evaluate(([title,type,text])=>$tw.wiki.addTiddler({title,type,text}),[title,type,text]),
