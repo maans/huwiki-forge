@@ -83,3 +83,4 @@
 .forge-score-changes{display:inline-flex;flex-wrap:wrap;gap:.4em}
 .forge-score-edit select{min-height:2.2em}
 .forge-score-tapping .forge-score-edit .forge-score-message{margin:.2em 0}
+.forge-score-head .forge-score-edit .forge-score-new .forge-score-pick{border-color:#2f6fed;background:#2f6fed;color:#fff}

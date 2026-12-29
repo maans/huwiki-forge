@@ -37,3 +37,25 @@ test('silence and a single tone do not break anything',()=>{
  const r=T.write(run(T.notes(s)),{});assert.equal(r.count,1);assert.ok(score(r.abc).notes.length>=1);
 });
 test('a written new speed does not change the lengths of the notes',()=>{const a=head('4/4','C')+'C D E F|[Q:1/4=180]G A B c|]\n';assert.equal(Align.steady(a).length,a.length);assert.deepEqual(score(a).notes.map(n=>n.duration),new Array(8).fill(.25));});
+
+const UNEVEN={
+ '(2+2+3)/8':[head('7/8','Dm','1/8')+'D2F2A2A|B2A2G2F|E2F2G2E|F2D2D3|D2F2A2A|B2A2G2F|E2G2F2E|D4 D3|]\n',140],
+ '(3+2+2)/8':[head('7/8','G','1/8')+'G2A B2d2|c2B A2G2|A2B c2A2|B3 G4|G2A B2d2|e2d c2B2|A2B A2F2|G3 G4|]\n',130],
+ '(2+3)/8':[head('5/8','Am','1/8')+'A2c2B|A2G2E|A2B2c|B2 A3|A2c2B|A2G2E|G2A2B|A2 A3|]\n',120],
+ '(2+2+2+3)/8':[head('9/8','Am','1/8')+'A2B2c2d2c|B2A2G2B3|A2B2c2e2d|c2B2A2A3|A2B2c2d2c|B2A2G2B3|e2d2c2B2G|A2A2A2A3|]\n',140],
+};
+for(const [meter,[abc,tempo]] of Object.entries(UNEVEN))test('uneven beats are found and divided: '+meter,()=>{
+ const s=sound(abc,()=>tempo),h=run(T.notes(s.samples));
+ for(const options of [{},{bars:s.bars},{meter}]){const r=T.write(h,options);assert.equal(r.bars[0].meter,meter,JSON.stringify(Object.keys(options)));assert.deepEqual(plain(r.abc),plain(abc),r.abc);assert.equal(r.unit,'1/8');}
+});
+test('a named division is written, and an even tune does not become uneven',()=>{
+ const s=sound(UNEVEN['(2+2+3)/8'][0],()=>140),r=T.write(run(T.notes(s.samples)),{meter:'(3+2+2)/8'});assert.match(r.abc,/^M:\(3\+2\+2\)\/8$/m);
+ const w=T.write(run(T.notes(s.samples)),{meter:'7/8'});assert.match(w.abc,/^M:7\/8$/m);assert.match(w.abc,/^Q:1\/8=/m);
+ const even=T.write(run(T.notes(sound(head('6/8','D','1/8')+'D2F A2F|G2B A3|F2A d2A|B2A F3|D2F A2F|GAB A2F|E2F G2E|D3 D3|]\n',()=>160).samples)),{});assert.equal(even.bars[0].meter,'6/8');
+});
+test('uneven and even meters can follow each other',()=>{
+ const h=run(T.notes(sound(UNEVEN['(2+2+3)/8'][0],()=>140).samples)),r=T.write(h,{meter:'(2+2+3)/8',changes:[{bar:3,meter:'4/4'},{bar:4,meter:'(2+2+3)/8'}]});
+ assert.deepEqual(r.bars.slice(0,4).map(b=>b.meter),['(2+2+3)/8','(2+2+3)/8','4/4','(2+2+3)/8']);assert.ok(!ABC.parseOnly(r.abc)[0].warnings);
+ const lengths=score(r.abc).form.slice(0,4).map(f=>f.length*8);assert.deepEqual(lengths,[7,7,8,7]);
+});
+test('the raised seventh in minor keeps its letter',()=>{const r=T.write({notes:[67,66,63,62].map((pitch,i)=>({pitch,from:.5+i*.6,to:1.1+i*.6,level:1,struck:true})),seconds:4},{key:'Gm',meter:'4/4'});assert.match(r.abc,/\^F/);assert.doesNotMatch(r.abc,/_G/);});

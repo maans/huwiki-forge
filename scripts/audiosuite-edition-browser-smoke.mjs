@@ -329,6 +329,16 @@ try{
    // A note is corrected by hand. Writing again asks first.
    await s.locator('[data-edit="abc"]').click();await s.locator('.forge-score-abc').fill((await written()).replace('A,2 CD','A,2 C^D'));await s.locator('.forge-score-save').click();assert.ok((await written()).includes('^D'));
    await s.locator('[data-edit="write"]').click();let asked=0;page.once('dialog',d=>{asked++;return d.dismiss();});await s.locator('.forge-score-edit select').nth(0).selectOption('3/4');await page.waitForTimeout(500);assert.equal(asked,1);assert.ok((await written()).includes('^D'),'own corrections are kept');
+   // Another recording, without reloading, although one is chosen in the list.
+   const first=(await fields(note))['transcribed-tune'],bytes=async t=>Buffer.from(await frame.evaluate(t=>$tw.wiki.getTiddlerText(t),t),'base64');
+   await s.locator('.forge-score-new .forge-score-pick input').setInputFiles({name:'Anden.mp3',mimeType:'audio/mpeg',buffer:await bytes('Mester Jakob · optagelse')});
+   await frame.waitForFunction(([t,f])=>$tw.wiki.getTiddler(t).fields['transcribed-tune']!==f&&document.querySelectorAll('.forge-score-bar').length===8,[note,first],{timeout:30000});
+   assert.match(await written(),/^K:G$/m);assert.match(await s.locator('.forge-score-from').innerText(),/Anden\.mp3/);await page.waitForTimeout(300);await picture('transcribe-new');
+   // The first one is still there, with the correction made by hand.
+   const list=wiki.locator('[data-tiddler-title="Transskribér"] select').first();
+   await list.selectOption('');await page.waitForTimeout(400);await list.selectOption('Riff i A · optagelse');await s.getByRole('button',{name:da?'Åbn noderne fra sidst':'Open the notes from last time'}).click();await s.locator('.forge-score-bar').first().waitFor();
+   assert.equal((await fields(note))['transcribed-tune'],first);assert.ok((await written()).includes('^D'));
+   await s.locator('.forge-score-pencil').click();assert.ok(await s.locator('.forge-score-edit option[value="7/8"]').count()>=1);
    await s.locator('.forge-score-done').click();
   }
 

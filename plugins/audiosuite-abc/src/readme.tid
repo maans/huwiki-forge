@@ -20,6 +20,8 @@ Skriv dette i en note. `tune` er en melodi i ABC Musik, og `src` er en lydfil ve
 Udelad `tune`, så kan wikien selv skrive melodien som ABC: `<$forge-audio-score src="./optagelse.mp3"/>`. Uden `src` vælger du en fil.
 
 * Wikien finder selv toner, taktart, toneart og tempo, også hvis de skifter undervejs. Under ''Transskribér'' kan du rette det hele.
+* Skæve taktarter som 5/8, 7/8, 9/8 og 11/8 findes også. Vælg selv inddelingen, fx 7/8 (2+2+3) eller 7/8 (3+2+2).
+* ''Ny optagelse'' åbner en anden fil. Noderne til den forrige bliver i wikien, og du kan åbne dem igen.
 * Står taktstregerne forkert, så stil optagelsen på et første slag, og tryk ''En takt begynder her''. Eller vælg ''Tryk første slag i hver takt'', og tryk mellemrum, mens musikken spiller.
 * ''Skift fra takt'' giver en ny taktart eller toneart fra den takt, du vælger.
 * Enkelte toner retter du under ''Noder''.
@@ -67,6 +69,8 @@ Put the example above in a note. `tune` is a tune in ABC Music. `src` is an audi
 Leave out `tune`, and the wiki can write the tune as ABC: `<$forge-audio-score src="./recording.mp3"/>`. Without `src` you choose a file.
 
 * The wiki finds the notes, meter, key and speed itself, also when they change along the way. All of it can be corrected under ''Transcribe''.
+* Uneven meters such as 5/8, 7/8, 9/8 and 11/8 are found too. You can choose the division, e.g. 7/8 (2+2+3) or 7/8 (3+2+2).
+* ''New recording'' opens another file. The notes for the previous one stay in the wiki and can be opened again.
 * If the bar lines are wrong, put the recording on a first beat and press ''A bar begins here''. Or choose ''Tap the first beat of every bar'' and press Space while the music plays.
 * ''Change from bar'' gives a new meter or key from the bar you choose.
 * Correct single notes under ''Notes''.
