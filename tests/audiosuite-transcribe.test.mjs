@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {abcModules} from '../scripts/lib/abc-modules.mjs';
+const load=await abcModules(),T=load('$:/plugins/huwiki/audiosuite-abc/transcribe.js'),Align=load('$:/plugins/huwiki/audiosuite-abc/align.js'),ABC=load('$:/plugins/huwiki/abc/vendor/abcjs.js'),Plan=load('$:/plugins/huwiki/abc/repeat-plan.js');
+const run=work=>{let s;while(!(s=work.next()).done);return s.value;};
+const score=abc=>({form:Align.form(Plan.build(ABC,abc,null)),notes:Align.notes(ABC.parseOnly(Align.steady(abc))[0])});
+// Plain plucked tones made from ABC, so the right answer is known.
+function sound(abc,tempo=()=>100){
+ const {form,notes}=score(abc);let t=.4;const bars=form.map((f,i)=>{const start=t;t+=f.length*240/tempo(i+1);return start;});bars.push(t);
+ const time=x=>{let i=0;while(i+1<form.length&&form[i+1].start<=x+1e-6)i++;return bars[i]+(x-form[i].start)/form[i].length*(bars[i+1]-bars[i]);};
+ const out=new Float32Array(Math.ceil((t+.5)*Align.RATE));
+ for(const n of notes){const a=time(n.start),b=time(n.start+n.duration),f=440*2**((n.pitch-69)/12);for(let i=Math.floor(a*Align.RATE);i<b*Align.RATE;i++){const x=i/Align.RATE-a,e=Math.min(1,x/.01)*Math.exp(-x*1.2)*Math.min(1,(b-i/Align.RATE)/.03);for(let h=1;h<6;h++)out[i]+=.2/h*e*Math.sin(2*Math.PI*f*h*x);}}
+ return {samples:out,bars:bars.slice(0,-1)};
+}
+const plain=abc=>score(abc).notes.map(n=>[n.pitch,+n.start.toFixed(3),+n.duration.toFixed(3)].join(' '));
+const head=(m,k,l='1/4')=>`X:1\nM:${m}\nL:${l}\nK:${k}\n`;
+const same=(abc,options={},tempo)=>{const s=sound(abc,tempo),r=T.write(run(T.notes(s.samples)),typeof options==='function'?options(s.bars):options);assert.deepEqual(plain(r.abc),plain(abc),r.abc);assert.ok(!ABC.parseOnly(r.abc)[0].warnings,r.abc);return {...r,real:s.bars};};
+test('a waltz is written with its meter, key and bar times',()=>{const r=same(head('3/4','F')+'F A c|c2 A|B G E|F3|A c f|e2 c|d B G|F3|]\n');assert.match(r.abc,/^M:3\/4$/m);assert.match(r.abc,/^K:F$/m);r.marks.forEach((m,i)=>assert.ok(Math.abs(m.time-r.real[i])<.1));});
+test('a new meter along the way is found',()=>{const r=same(head('4/4','C')+'C E G E|F A c2|G E D C|D2 G2|C E G E|F A c2|G F E D|C4|[M:3/4]c2 G|A2 F|G2 E|D2 G|c2 G|A2 F|G E D|C3|]\n');assert.equal(r.bars.findIndex(b=>b.meter==='3/4'),8);});
+test('a new key along the way is found',()=>{const r=same(head('4/4','C')+'C E G E|F A c2|G E D C|D2 G2|C E G E|F A c2|G F E D|C4|[K:A]A c e c|d f e2|c B A c|B2 e2|A c e c|d f e2|d c B G|A4|]\n');assert.equal(r.bars.findIndex(b=>b.key==='A'),8);});
+test('a sudden new speed is written when the bars are marked',()=>{const r=same(head('4/4','G')+'G B d B|c e d2|B A G B|A2 D2|G B d B|c e d2|B A G A|G4|G B d B|c e d2|B A G B|A2 D2|G B d B|c e d2|B A G A|G4|]\n',bars=>({bars}),b=>b>8?126:92);assert.equal(r.bars.filter(b=>b.bpm).length,1);assert.ok(Math.abs(r.bars[8].bpm-126)<5);});
+test('marked bars tell 6/8 from 3/4',()=>{const r=same(head('6/8','D','1/8')+'D2F A2F|G2B A3|F2A d2A|B2A F3|D2F A2F|GAB A2F|E2F G2E|D3 D3|]\n',bars=>({bars}),()=>160);assert.match(r.abc,/^M:6\/8$/m);});
+test('an upbeat gets a short first bar',()=>{const r=same(head('4/4','G')+'D|G2 B2|A G E D|G2 B2|A3 D|G2 B2|d c A F|G2 E2|D3|]\n');assert.equal(r.marks.length,9);});
+test('one shown beat moves the bar lines',()=>{const s=sound(head('4/4','G')+'G A B G|G A B G|B c d2|B c d2|G D G2|G D G2|]\n'),h=run(T.notes(s.samples)),r=T.write(h,{meter:'4/4',begins:s.bars[1]+.05+240/100/4});assert.ok(r.marks.some(m=>Math.abs(m.time-s.bars[1]-.6)<.1));});
+test('the choices win over what was heard, also along the way',()=>{
+ const h=run(T.notes(sound(head('4/4','C')+'C E G E|F A c2|G E D C|D2 G2|C E G E|F A c2|G F E D|C4|]\n').samples)),r=T.write(h,{meter:'2/4',key:'Eb',smallest:16,changes:[{bar:5,meter:'3/4'},{bar:7,key:'Am'}]});
+ assert.match(r.abc,/^M:2\/4\nL:1\/16$/m);assert.match(r.abc,/^K:Eb$/m);assert.equal(r.bars[4].meter,'3/4');assert.equal(r.bars[6].key,'Am');assert.ok(!ABC.parseOnly(r.abc)[0].warnings);
+ assert.equal(score(r.abc).notes.length,h.notes.length);
+});
+test('the choices are kept as readable lines',()=>{
+ const text='meter: 3/4\nkey: Em\nsmallest: 1/16\ntempo: half\nbegins: 4.2\nbars: 0.22 2.06 3.974\nbar 9: 6/8\nbar 17: 4/4 G';
+ assert.equal(T.format(T.parse(text)),text);assert.deepEqual(T.parse('nonsense\nmeter: 99/1\nbar 0: G\nbar 3: x'),{changes:[]});
+});
+test('silence and a single tone do not break anything',()=>{
+ assert.throws(()=>run(T.notes(new Float32Array(Align.RATE*2))),/silent/);
+ const s=new Float32Array(Align.RATE*2);for(let i=0;i<s.length;i++)s[i]=.3*Math.sin(2*Math.PI*440*i/Align.RATE);
+ const r=T.write(run(T.notes(s)),{});assert.equal(r.count,1);assert.ok(score(r.abc).notes.length>=1);
+});
+test('a written new speed does not change the lengths of the notes',()=>{const a=head('4/4','C')+'C D E F|[Q:1/4=180]G A B c|]\n';assert.equal(Align.steady(a).length,a.length);assert.deepEqual(score(a).notes.map(n=>n.duration),new Array(8).fill(.25));});

@@ -175,7 +175,7 @@
         "name": "AudioSuite ABC",
         "description": "Follow sheet music in a recording · Følg noderne i en optagelse",
         "author": "TiddlyWiki Forge",
-        "version": "0.4.3",
+        "version": "0.5.0",
         "plugin-type": "plugin",
         "dependents": "$:/plugins/NoteStreams/AudioSuite $:/plugins/huwiki/audiosuite-forge $:/plugins/huwiki/abc",
         "requires-reload": "yes",

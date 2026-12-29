@@ -79,3 +79,7 @@
 .forge-score-drop .forge-score-pick{background:#2f6fed;border-color:#2f6fed;color:#fff;font-weight:600}
 .forge-score-over{border-color:#2f6fed;background:rgba(47,111,237,.08)}
 .forge-score-key:not([hidden]){padding:.4em .7em;border-left:4px solid #2f6fed;background:rgba(47,111,237,.08);border-radius:4px}
+.forge-score-number{width:4.5em;min-height:2.2em}
+.forge-score-changes{display:inline-flex;flex-wrap:wrap;gap:.4em}
+.forge-score-edit select{min-height:2.2em}
+.forge-score-tapping .forge-score-edit .forge-score-message{margin:.2em 0}

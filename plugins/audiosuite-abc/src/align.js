@@ -274,6 +274,12 @@ exports.follow=function*(samples,notes,form){
  return best;
 };
 // The played notes of a tune, repeats included, in whole notes.
+// The recording has its own speed. A new [Q:] in the notation would otherwise
+// change the written lengths. Same length of text, so positions are kept.
+exports.steady=function(abc){
+ var key=abc.search(/^K:/m);if(key<0)return abc;
+ return abc.slice(0,key)+abc.slice(key).replace(/\[Q:[^\]\n]*\]/g,function(x){return " ".repeat(x.length);}).replace(/^Q:/gm,"%:");
+};
 exports.notes=function(tune){
  var out=[],sequence=tune.setUpAudio({chordsOff:true});
  sequence.tracks.forEach(function(track,part){track.forEach(function(e){

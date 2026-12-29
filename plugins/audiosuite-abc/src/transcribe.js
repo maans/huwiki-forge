@@ -1,0 +1,476 @@
+/*\
+title: $:/plugins/huwiki/audiosuite-abc/transcribe.js
+type: application/javascript
+module-type: library
+\*/
+(function(){
+"use strict";
+// From a recording to ABC, without a score. Pure functions: no DOM, network or
+// wiki. Samples are mono at Align.RATE. One melody at a time is written down.
+var Align=require("$:/plugins/huwiki/audiosuite-abc/align.js"),RATE=Align.RATE;
+var SIZE=1536,PAD=4096,HOP=128,LOW=43,HIGH=88,FINE=5;
+// ---- 1. Which note sounds when ------------------------------------------
+// Yields progress from 0 to 1. Returns {notes:[{pitch,from,to,level,clear}],
+// tuning, seconds}, with pitch as a MIDI number and times in seconds.
+exports.notes=function*(samples){
+ if(samples.length>RATE*600)throw Error("too-long");
+ var total=Math.max(1,Math.floor(samples.length/HOP)),count=(HIGH-LOW+1)*FINE,i,k,h,p;
+ var win=new Float32Array(SIZE),re=new Float32Array(PAD),im=new Float32Array(PAD),mag=new Float32Array(PAD/2);
+ for(i=0;i<SIZE;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/SIZE);
+ var weights=[1,.75,.55,.4,.3,.22,.16],bins=[];
+ for(p=0;p<count;p++){var hz=440*Math.pow(2,(LOW+(p-2)/FINE-69)/12);bins.push(weights.map(function(w,j){return hz*(j+1)*PAD/RATE;}));}
+ var sal=new Float32Array(total*count),energy=new Float32Array(total),flux=new Float32Array(total),old=new Float32Array(PAD/2),peak=0;
+ for(i=0;i<total;i++){
+  re.fill(0);im.fill(0);var start=i*HOP-SIZE/2,e=0;
+  for(k=0;k<SIZE;k++){var v=samples[start+k]||0;re[k]=v*win[k];e+=v*v*win[k];}
+  energy[i]=Math.sqrt(e/SIZE*2);peak=Math.max(peak,energy[i]);
+  Align.fft(re,im);
+  var rise=0;
+  for(k=1;k<PAD/2;k++){var m=Math.sqrt(re[k]*re[k]+im[k]*im[k]);mag[k]=Math.sqrt(m);var g=Math.log1p(8*m);if(k>8)rise+=Math.max(0,g-old[k]);old[k]=g;}
+  flux[i]=rise;
+  for(p=0;p<count;p++){
+   var sum=0,b=bins[p];
+   for(h=0;h<b.length;h++){var x=b[h],q=Math.floor(x);if(q+1>=mag.length)break;sum+=weights[h]*(mag[q]+(mag[q+1]-mag[q])*(x-q));}
+   // A tone an octave too low has nothing at its odd overtones.
+   var half=bins[p][0],f1=mag[Math.round(half)]||0,f2=mag[Math.round(half*2)]||0,f3=mag[Math.round(half*3)]||0;
+   if(f1+f3<.5*f2)sum*=.72;
+   // A tone an octave too high leaves the real one's own overtones unexplained.
+   var s1=mag[Math.round(half*.5)]||0,s3=mag[Math.round(half*1.5)]||0;
+   if(Math.min(s1,s3)>.45*f1)sum*=.82;
+   sal[i*count+p]=sum;
+  }
+  if(i%60===59)yield .8*i/total;
+ }
+ if(peak<1e-4)throw Error("silent");
+ // The whole recording may be a little high or low. Find that first.
+ var tune=new Float32Array(FINE);
+ for(i=0;i<total;i++)if(energy[i]>peak*.08){var best=0,at=0;for(p=0;p<count;p++)if(sal[i*count+p]>best){best=sal[i*count+p];at=p;}tune[at%FINE]+=energy[i];}
+ // Two neighbouring fifths together, so that a tuning between them is found too.
+ var tuning=0,most=-1;for(k=0;k<FINE;k++){var t=tune[k]+.5*(tune[(k+1)%FINE]+tune[(k+FINE-1)%FINE]);if(t>most){most=t;tuning=k;}}
+ var offset=tuning-2,states=HIGH-LOW+1,S=states+1;
+ var emit=new Float32Array(total*S);
+ for(i=0;i<total;i++){
+  var top=0,mean=0,row=new Float32Array(states);
+  for(k=0;k<states;k++){var c=0;for(var d=-2;d<=2;d++){p=k*FINE+2+offset+d;if(p>=0&&p<count)c=Math.max(c,sal[i*count+p]*(d===0?1:Math.abs(d)===1?.97:.88));}row[k]=c;top=Math.max(top,c);mean+=c/states;}
+  var loud=energy[i]/peak;
+  for(k=0;k<states;k++)emit[i*S+k]=top>0?(row[k]-top)/(top-mean+1e-6):-1;
+  emit[i*S+states]=loud<.03?0.2:loud<.07?-.35:-.9; // silence
+ }
+ yield .85;
+ var path=course(emit,total,S,null);
+ yield .9;
+ // A melody keeps to a range. Prefer that range, so that a bass tone or an
+ // octave below is not taken for the melody.
+ var hist=new Float64Array(states),sum2=0;
+ for(i=0;i<total;i++)if(path[i]<states){hist[path[i]]+=energy[i];sum2+=energy[i];}
+ var mid=0,run=0;while(mid<states-1&&(run+=hist[mid])<sum2*.55)mid++;
+ var prior=new Float32Array(S);for(k=0;k<states;k++)prior[k]=-.045*Math.max(0,Math.abs(k-mid)-6)-(k<mid-9?.25:0);
+ path=course(emit,total,S,prior);
+ yield .95;
+ // Attacks: a clear rise compared with the time around it.
+ var attacks=exports.attacks(flux,energy,peak);
+ var notes=[],from=0;
+ for(i=1;i<=total;i++){
+  var cut=i===total||path[i]!==path[i-1];
+  // The same tone struck again.
+  if(!cut&&path[i]!==states&&attacks[i]&&i-from>10){
+   var low=Infinity;for(k=Math.max(from,i-14);k<=i;k++)low=Math.min(low,energy[k]);
+   var high=0;for(k=i;k<Math.min(total,i+10);k++)high=Math.max(high,energy[k]);
+   cut=high>low*1.35;
+  }
+  if(cut){
+   if(path[i-1]!==states){var level=0,clear=0;for(k=from;k<i;k++){level=Math.max(level,energy[k]);clear-=emit[k*S+path[k]];}
+    var struck=false;for(k=Math.max(0,from-6);k<=Math.min(total-1,from+6);k++)if(attacks[k])struck=true;
+    notes.push({struck:struck,pitch:LOW+path[i-1],from:from*HOP/RATE,to:i*HOP/RATE,level:level/peak,clear:1-clear/(i-from)});}
+   from=i;
+  }
+ }
+ return {notes:exports.tidy(notes),attacks:attacks,flux:flux,step:HOP/RATE,tuning:offset/FINE,seconds:samples.length/RATE};
+};
+// The most likely course: staying is free, moving costs, so that a short
+// disturbance does not become a note.
+function course(emit,total,S,prior){
+ var cost=2.6,back=new Int16Array(total*S),now=new Float64Array(S),next,i,k;
+ for(k=0;k<S;k++)now[k]=emit[k];
+ for(i=1;i<total;i++){
+  var lead=0;for(k=1;k<S;k++)if(now[k]>now[lead])lead=k;
+  next=new Float64Array(S);
+  for(k=0;k<S;k++){var stay=now[k],go=now[lead]-cost;if(stay>=go){next[k]=stay;back[i*S+k]=k;}else{next[k]=go;back[i*S+k]=lead;}next[k]+=emit[i*S+k]+(prior?prior[k]:0);}
+  now=next;
+ }
+ var path=new Int16Array(total),state=0;for(k=1;k<S;k++)if(now[k]>now[state])state=k;
+ for(i=total-1;i>=0;i--){path[i]=state;state=back[i*S+state];}
+ return path;
+}
+exports.attacks=function(flux,energy,peak){
+ var out=new Uint8Array(flux.length),n=flux.length;
+ for(var i=2;i<n-2;i++){
+  if(energy[Math.min(n-1,i+3)]<peak*.05)continue;
+  var sum=0,c=0,top=true;
+  for(var k=Math.max(0,i-26);k<Math.min(n,i+27);k++){sum+=flux[k];c++;if(Math.abs(k-i)<=5&&flux[k]>flux[i])top=false;}
+  if(top&&flux[i]>sum/c*1.5)out[i]=1;
+ }
+ return out;
+};
+// Keys: how well each note of the scale fits, from listening experiments by
+// Krumhansl and Kessler. Returns {root 0-11, minor, scale:[12 booleans]}.
+var MAJOR=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],MINOR=[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+exports.key=function(notes){
+ var h=new Float64Array(12),best=null;notes.forEach(function(n){h[n.pitch%12]+=Math.min(1.5,n.to-n.from);});
+ var last=notes[notes.length-1];if(last)h[last.pitch%12]+=Math.max(.8,h.reduce(function(a,b){return a+b;},0)*.06);
+ [MAJOR,MINOR].forEach(function(profile,minor){for(var r=0;r<12;r++){
+  var mx=0,my=0,xy=0,xx=0,yy=0,i;for(i=0;i<12;i++){mx+=h[i]/12;my+=profile[i]/12;}
+  for(i=0;i<12;i++){var a=h[(i+r)%12]-mx,b=profile[i]-my;xy+=a*b;xx+=a*a;yy+=b*b;}
+  // Tunes most often end on their own key note, and many begin there.
+  var c=xy/Math.sqrt(xx*yy||1);if(last&&last.pitch%12===r)c+=.12+(notes[0].pitch%12===r?.06:0);if(!best||c>best.fit)best={root:r,minor:!!minor,fit:c};
+ }});
+ if(!best)best={root:0,minor:false,fit:0};
+ return best;
+};
+exports.scale=function(key){var steps=key.minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],out=new Array(12).fill(false);steps.forEach(function(s){out[(s+key.root)%12]=true;});return out;};
+// Remove what is too short or weak to be a note, and give a slide between two
+// notes to the note it belongs to.
+exports.tidy=function(notes){
+ var out=[];
+ notes.forEach(function(n){
+  var last=out[out.length-1],short=n.to-n.from<.075;
+  if(n.level<.05)return;
+  if(short){if(last&&n.from-last.to<.03)last.to=n.to;return;}
+  out.push(Object.assign({},n));
+ });
+ // Far weaker than the melody: something in the accompaniment, or an echo.
+ var levels=out.map(function(n){return n.level;}).sort(function(a,b){return a-b;}),usual=levels[levels.length>>1]||0;
+ out=out.filter(function(n){return n.level>=usual*.3;});
+ for(var w=1;w<out.length-1;w++){var o=out[w];if(!o.struck&&o.to-o.from<.3&&o.level<.55*Math.min(out[w-1].level,out[w+1].level)&&Math.abs(o.pitch-out[w-1].pitch)>1){if(o.from-out[w-1].to<.03)out[w-1].to=o.to;out.splice(w--,1);}}
+ var scale=exports.scale(exports.key(out)),again=true;
+ while(again){
+  again=false;
+  for(var i=0;i<out.length;i++){
+   var a=out[i-1],n=out[i],b=out[i+1],length=n.to-n.from;
+   var before=a&&n.from-a.to<.03&&Math.abs(a.pitch-n.pitch)===1&&!n.struck,after=b&&b.from-n.to<.03&&Math.abs(b.pitch-n.pitch)===1&&!b.struck;
+   if(!before&&!after)continue;
+   var strange=!scale[n.pitch%12];
+   if(before&&after&&a.pitch===b.pitch){a.to=b.to;out.splice(i,2);}
+   else if(length<.16||strange){
+    if(after&&(!before||scale[b.pitch%12])){b.from=n.from;b.struck=n.struck;out.splice(i,1);}else if(before){a.to=n.to;out.splice(i,1);}else continue;
+   }else continue;
+   again=true;break;
+  }
+ }
+ return out;
+};
+
+// ---- 2. Where the beats are --------------------------------------------
+// Beats follow the notes that begin. The speed may drift, or change suddenly.
+// slower: 2 finds beats twice as long, .5 half as long.
+exports.beats=function(notes,seconds,slower){
+ var step=.01,n=Math.ceil(seconds/step)+1,env=new Float32Array(n),i,k,j;
+ notes.forEach(function(x){
+  var w=(.5+Math.min(1,x.to-x.from))*(x.struck?1:.75),at=x.from/step;
+  for(var d=-8;d<=8;d++){i=Math.round(at)+d;if(i>=0&&i<n)env[i]+=w*Math.exp(-d*d/18);}
+ });
+ // How well each speed fits around each second, then the calmest course.
+ var periods=[];for(var p=.33;p<=1.05;p*=1.03)periods.push(p/step);
+ var hop=100,wide=450,slots=Math.max(1,Math.ceil(n/hop)),fit=[];
+ for(var s=0;s<slots;s++){
+  var a=Math.max(0,s*hop-wide),b=Math.min(n,s*hop+wide),top=1e-9,row=periods.map(function(P){
+   function auto(lag){lag=Math.round(lag);var v=0;for(var q=a;q+lag<b;q++)v+=env[q]*env[q+lag];return v/(b-a);}
+   var v=(auto(P)+.5*auto(P*2)+.25*auto(P*4)+.35*auto(P/2))*Math.exp(-.5*Math.pow(Math.log2(P*step/.58)/.75,2));top=Math.max(top,v);return v;
+  });
+  fit.push(row.map(function(v){return v/top;}));
+ }
+ var now=fit[0].slice(),trace=[];
+ for(s=1;s<slots;s++){
+  var next=[],from=[];
+  for(k=0;k<periods.length;k++){
+   var best=-1e9,at=k;for(j=0;j<periods.length;j++){var c=now[j]-Math.min(2.2,Math.abs(k-j)*.3);if(c>best){best=c;at=j;}}
+   next.push(best+fit[s][k]);from.push(at);
+  }
+  trace.push(from);now=next;
+ }
+ k=now.indexOf(Math.max.apply(null,now));var course=[k];for(s=slots-2;s>=0;s--){k=trace[s][k];course.unshift(k);}
+ function period(i){return periods[course[Math.min(slots-1,Math.round(i/hop))]]*(slower||1);}
+ // The best chain of beats: each lands on notes and keeps close to the speed.
+ var score=new Float64Array(n),back=new Int32Array(n).fill(-1);
+ for(i=0;i<n;i++){
+  var P=period(i),high=0,where=-1;
+  for(k=Math.round(i-P*1.45);k<=i-P*.62;k++){if(k<0)continue;var l=Math.log((i-k)/P),v=score[k]-14*l*l;if(v>high){high=v;where=k;}}
+  score[i]=high+env[i];back[i]=where;
+ }
+ var end=-1,last=notes.length?notes[notes.length-1].from/step:n;
+ for(i=Math.max(0,Math.round(last-period(last)*.3));i<Math.min(n,last+period(last)*.6);i++)if(end<0||score[i]>score[end])end=i;
+ var beats=[];for(i=end;i>=0;i=back[i])beats.push(i*step);return beats.reverse();
+};
+// Go on with the same speed before and after the beats that were found.
+function extend(beats,from,to){
+ var b=beats.slice(),n=b.length;
+ var a=(b[Math.min(n-1,4)]-b[0])/Math.min(n-1,4),z=(b[n-1]-b[Math.max(0,n-5)])/Math.min(n-1,4),front=0;
+ while(b[0]>from+.12){b.unshift(b[0]-a);front++;}
+ while(b[b.length-1]<to)b.push(b[b.length-1]+z);
+ b.front=front;return b;
+}
+function place(beats,time){
+ var n=beats.length,i=0;while(i<n-2&&beats[i+1]<=time)i++;
+ return i+(time-beats[i])/(beats[i+1]-beats[i]);
+}
+var METERS=exports.METERS={"4/4":{beats:4},"3/4":{beats:3},"2/4":{beats:2},"5/4":{beats:5},"6/4":{beats:6},"6/8":{beats:2,compound:true},"9/8":{beats:3,compound:true},"12/8":{beats:4,compound:true}};
+// How much each beat sounds like the first in a bar: long notes begin there,
+// and few notes last across it.
+function strength(at,count){
+ var v=new Float64Array(count+1);
+ at.forEach(function(n,i){
+  var b=Math.round(n.from);if(b<0||b>count)return;
+  if(Math.abs(n.from-b)<.2)v[b]+=1+Math.min(2,n.to-n.from)+(i===0?1.6:0)+(i===at.length-1?1.5:0);
+  for(var x=Math.ceil(n.from+.3);x<n.to-.3&&x<=count;x++)v[x]-=1.2;
+ });
+ return v;
+}
+// Tunes repeat themselves, most often in whole bars. A passage that returns
+// begins with a bar. Adds to v, and returns how well each lag repeats.
+function repeats(at,count,v){
+ // Only the tone on each beat: small differences between do not matter.
+ var beat=new Array(count).fill(""),lags={},i;
+ at.forEach(function(n){var b=Math.floor(n.from+.12);if(b>=0&&b<count&&!beat[b]&&n.from-b<.3)beat[b]=String(n.pitch);});
+ // A beat inside a long note says so, a rest too.
+ for(i=0;i<count;i++)if(!beat[i])beat[i]="-";
+ for(var lag=2;lag<=32&&lag<count;lag++){
+  var same=0,run=0;
+  for(i=0;i+lag<=count;i++){
+   var hit=i+lag<count&&beat[i]===beat[i+lag];
+   if(hit){run++;if(beat[i]!=="-")same++;}
+   else{if(run>=3&&beat[i-run]!=="-"){var g=Math.min(1.6,run*.3);v[i-run]+=g;v[i-run+lag]+=g;}run=0;}
+  }
+  lags[lag]=same/(count-lag);
+ }
+ return lags;
+}
+// The most likely bar lines. Bars may change length, but only for good reason.
+function barlines(v,sizes,bias){
+ var n=v.length,mean=0,i;for(i=0;i<n;i++)mean+=v[i]/n;
+ var best=[];// best[i][s]: the best course with a bar line at i, after a bar of size s
+ for(i=0;i<n;i++)best.push(sizes.map(function(m,s){
+  var gain=v[i]-mean+(bias?bias[s]:0);
+  if(i<m)return {score:gain-(i?.25:0)-s*.3,from:-1,size:s,start:true};
+  var top=null;
+  best[i-m].forEach(function(b,t){var c=b.score+gain-(t===s?0:4.5);if(!top||c>top.score)top={score:c,from:i-m,was:t,size:s};});
+  return top;
+ }));
+ function course(limit){
+  var end=null;for(var i=Math.max(0,n-1-Math.max.apply(null,sizes));i<n;i++)best[i].forEach(function(b,s){if((!limit||limit(i,s))&&(!end||b.score>end.score))end={score:b.score,i:i,s:s};});
+  var list=[],i2=end.i,s2=end.s,sizesOut=[];
+  while(true){list.unshift(i2);var b=best[i2][s2];if(b.from<0)break;sizesOut.unshift(sizes[s2]);i2=b.from;s2=b.was;}
+  return {score:end.score,lines:list,sizes:sizesOut,after:sizes[end.s]};
+ }
+ return course();
+}
+// ---- 3. Keys -----------------------------------------------------------
+var MAJORS=["C","Db","D","Eb","E","F","F#","G","Ab","A","Bb","B"],MINORS=["Cm","C#m","Dm","Ebm","Em","Fm","F#m","Gm","G#m","Am","Bbm","Bm"];
+exports.KEYS=MAJORS.concat(MINORS);
+exports.keyText=function(key){return (key.minor?MINORS:MAJORS)[key.root];};
+exports.readKey=function(text){var i=exports.KEYS.indexOf(text);return i<0?null:{root:i%12,minor:i>=12};};
+// One key for each bar. A new key needs several bars of evidence.
+exports.keys=function(bars,main){
+ var all=[];for(var i=0;i<24;i++)all.push({root:i%12,minor:i>=12});
+ var logs=all.map(function(k){var pr=k.minor?MINOR:MAJOR,sc=exports.scale(k),sum=0,row=[],p;for(p=0;p<12;p++){row[p]=(sc[p]||k.minor&&p===(k.root+11)%12?1:.16)*pr[(p-k.root+12)%12];sum+=row[p];}return row.map(function(x){return Math.log(x/sum);});});
+ var now=all.map(function(k){return k.root===main.root&&k.minor===main.minor?1.5:0;}),trace=[];
+ bars.forEach(function(h,b){
+  var lead=now.indexOf(Math.max.apply(null,now)),from=[],next=now.map(function(v,k){var jump=now[lead]-7;var use=b&&jump>v?jump:v;from.push(b&&jump>v?lead:k);for(var p=0;p<12;p++)use+=Math.min(4,h[p])*logs[k][p];return use;});
+  trace.push(from);now=next;
+ });
+ var k=now.indexOf(Math.max.apply(null,now)),out=[];for(i=bars.length-1;i>=0;i--){out.unshift(all[k]);k=trace[i][k];}
+ // The same key all the way: then the whole tune decides, with its last note.
+ if(out.every(function(x){return x===out[0];}))return out.map(function(){return main;});
+ return out;
+};
+// ---- 4. Written down ---------------------------------------------------
+// options, all optional: title, meter "3/4", key "Em", smallest 8|16,
+// bars: [times of first beats], begins: a time where some bar begins,
+// slower: 2|.5, changes: [{bar, meter, key}].
+exports.write=function(heard,options){
+ options=options||{};var notes=heard.notes.slice(),i,b;if(!notes.length)throw Error("no-notes");
+ // A recording cut into the first note gives a stump before the real beginning.
+ if(notes[1]&&notes[0].from<.05&&notes[0].to<.35&&notes[0].pitch===notes[1].pitch&&notes[1].struck){notes[1]=Object.assign({},notes[1]);notes.shift();}
+ var first=notes[0].from,end=notes[notes.length-1].to,changes=(options.changes||[]).slice().sort(function(a,b){return a.bar-b.bar;});
+ var wanted=METERS[options.meter]?options.meter:"",marked=(options.bars||[]).length>1,beats,bars=[],sure=1,compound=false;
+ function at(b){return notes.map(function(n){return {from:place(b,n.from),to:place(b,n.to)};});}
+ function off(list,d){var s=0;list.forEach(function(n){var e=n.from*d-Math.round(n.from*d);s+=e*e/d/d;});return Math.sqrt(s/list.length);}
+ function set(k,field){var v="";changes.forEach(function(c){if(c.bar<=k&&c[field])v=c[field];});return v;}
+ var tracked=exports.beats(notes,heard.seconds,options.slower);if(tracked.length<2)tracked=[first,first+.6];
+ // bars: {beat: index of its first beat, meter}
+ if(marked){
+  var times=options.bars.slice().sort(function(a,b){return a-b;}),inside=[];
+  for(i=1;i<times.length;i++)inside.push(notes.filter(function(n){return n.from>=times[i-1]-.05&&n.from<times[i]-.05;}).map(function(n){return Math.max(0,(n.from-times[i-1])/(times[i]-times[i-1]));}));
+  // Which number of beats explains the notes in each marked bar? A bar differs
+  // from its neighbours only for good reason, and the beat keeps its speed.
+  var explain=function(triple,choices){
+   var now=null,trace=[],parts=triple?3:2,names=choices.map(function(m){return triple?{2:"6/8",3:"9/8",4:"12/8"}[m]:m+"/4";});
+   inside.forEach(function(notesIn,x){
+    var T=times[x+1]-times[x],forced=set(x+1,"meter")||wanted,next=[],from=[];
+    choices.forEach(function(m,c){
+     var wrong=0;notesIn.forEach(function(f){var e=f*m*parts-Math.round(f*m*parts);wrong+=Math.min(.18,e*e*4);});
+     // A beat that nobody begins, held over from a note between the beats.
+     var held=0;for(var q=1;q<m;q++){var near=notesIn.filter(function(f){return Math.abs(f*m-q)<.12;}).length,just=notesIn.filter(function(f){return f*m>q-.75&&f*m<q-.2;}).length;if(!near&&just)held+=.35;}
+     var own=held+wrong*4+.5*Math.pow(Math.log2(T/m/(triple?.7:.58))/.6,2)*.35+(m===5?.5:0)+(forced?names[c]===forced?-1000:0:0);
+     if(!now){next.push(own);from.push(0);return;}
+     var best=1e9,at=0;now.forEach(function(v,d){var before=(times[x]-times[x-1])/choices[d],cost=v+own+(d===c?0:.8)+8*Math.min(.25,Math.pow(Math.log(T/m/before),2)*2);if(cost<best){best=cost;at=d;}});
+     next.push(best);from.push(at);
+    });
+    trace.push(from);now=next;
+   });
+   var c=now.indexOf(Math.min.apply(null,now)),out=[],cost=now[c];for(var y=trace.length-1;y>=0;y--){out.unshift(names[c]);c=trace[y][c];}
+   return {cost:cost,list:out};
+  };
+  var base=wanted||"4/4",even=explain(false,[2,3,4,5,6]),triple=explain(true,[2,3,4]),list=(triple.cost+.3<even.cost?triple:even).list;
+  beats=[];times.forEach(function(t,x){bars.push({beat:beats.length,meter:list[x]||set(x+1,"meter")||list[x-1]||base});var stop=times[x+1];if(stop!==undefined)for(var q=0,m=METERS[list[x]].beats;q<m;q++)beats.push(t+(stop-t)*q/m);else beats.push(t);});
+  // Where nothing is marked, go on with the beats that were heard.
+  var gap=(times[times.length-1]-times[times.length-2])/METERS[list[list.length-1]].beats,open=(times[1]-times[0])/METERS[list[0]].beats,head=[];
+  tracked.forEach(function(t){if(t>beats[beats.length-1]+gap*.6&&t>times[times.length-1])beats.push(t);});
+  for(i=tracked.length-1;i>=0;i--)if(tracked[i]<(head[0]===undefined?times[0]:head[0])-open*.6)head.unshift(tracked[i]);
+  beats=head.concat(beats);bars.forEach(function(x){x.beat+=head.length;});
+  beats=extend(beats,first,end);bars.forEach(function(x){x.beat+=beats.front;});
+ }else{
+  beats=extend(tracked,first,end);var pos=at(beats);
+  if(wanted)compound=!!METERS[wanted].compound;else compound=off(pos,3)<off(pos,2)*.6&&off(pos,3)<off(pos,4);
+  var v=strength(pos,beats.length-1),sizes=wanted?[METERS[wanted].beats]:compound?[2,3]:[4,3],lags=repeats(pos.map(function(n,x){return {from:n.from,pitch:notes[x].pitch};}),beats.length-1,v);
+  var bias=sizes.map(function(m){var sum=0;[1,2,4,8].forEach(function(q){sum+=lags[m*q]||0;});return Math.min(1.5,sum*m*.5);});
+  // The person has shown where one bar begins.
+  var shown=options.begins===undefined?-1:Math.max(0,Math.min(v.length-1,Math.round(place(beats,options.begins))));
+  if(shown>=0)v[shown]+=1000;
+  var found=barlines(v,sizes,bias);if(shown>=0)v[shown]-=1000;
+  // How much better than the next best place for the bar lines?
+  var m0=found.sizes[0]||found.after,other=-1e9,mean=v.reduce(function(a,b){return a+b;},0)/v.length;
+  function plain(o,m){var c=0;for(var x=o;x<v.length;x+=m)c+=v[x]-mean;return c;}
+  for(var o=0;o<m0;o++)if((o-found.lines[0])%m0)other=Math.max(other,plain(o,m0));
+  sure=Math.max(0,Math.min(1,(plain(found.lines[0]%m0,m0)-other)/Math.max(1,v.length/m0)/1.2));
+  function name(m){return compound?{2:"6/8",3:"9/8",4:"12/8"}[m]:m+"/4";}
+  if(shown>=0)sure=1;
+  var start=found.lines[0],plan=found.sizes.map(name),tail=wanted||name(found.after);
+  var lead=METERS[wanted||plan[0]||tail].beats;start=((start%lead)+lead)%lead;
+  var x=start,k=1;while(x<beats.length-1||!bars.length){var own=set(k,"meter")||(wanted||plan[k-1]||tail);bars.push({beat:x,meter:own});x+=METERS[own].beats;k++;}
+ }
+ // Bars before and after, until every note has a place.
+ var firstBeat=place(beats,first);
+ if(firstBeat<bars[0].beat-.2){var m1=METERS[bars[0].meter].beats,need=Math.ceil((bars[0].beat-firstBeat-.2)/m1);if(!marked||need>1||true)for(i=0;i<need;i++)bars.unshift({beat:bars[0].beat-m1,meter:bars[0].meter,before:true});}
+ // Ticks: the smallest written length.
+ var pos2=at(beats),simple=!bars.some(function(b){return METERS[b.meter].compound;}),fine=options.smallest?options.smallest===16:simple?off(pos2,4)<off(pos2,2)*.5:false,unit=fine?1/16:1/8;
+ function add(b){var m=METERS[b.meter];b.count=m.beats;b.per=(m.compound?3:2)*(fine?2:1);b.compound=!!m.compound;b.size=b.count*b.per;}
+ bars.forEach(add);
+ // Bars that begin before the first beat of the list need beats too.
+ while(bars[0].beat<0){beats.unshift(2*beats[0]-beats[1]);bars.forEach(function(b){b.beat++;});}
+ var stopBar=bars[bars.length-1];while(stopBar.beat+stopBar.count<place(beats,end)-.15||beats.length<stopBar.beat+stopBar.count+1){
+  if(beats.length<stopBar.beat+stopBar.count+1){beats.push(2*beats[beats.length-1]-beats[beats.length-2]);continue;}
+  stopBar={beat:stopBar.beat+stopBar.count,meter:set(bars.length+1,"meter")||stopBar.meter};add(stopBar);bars.push(stopBar);
+ }
+ var tick=0;bars.forEach(function(b){b.from=tick;tick+=b.size;b.to=tick;});
+ function ticks(t){var p=place(beats,t),b=bars[0];bars.forEach(function(x){if(x.beat<=p+1e-9)b=x;});return b.from+(p-b.beat)*b.per;}
+ var row=[];
+ notes.forEach(function(n){
+  var a=Math.max(0,Math.round(ticks(n.from))),z=Math.max(a+1,Math.round(ticks(n.to))),last=row[row.length-1],size=n.to-n.from;
+  if(last&&a<=last.from){
+   // Two notes at one place: the longer one is the note, the other an ornament.
+   if(size>last.size*1.3&&ticks(n.to)-last.from<=1.4){row.pop();a=last.from;}else if(ticks(n.to)-last.from>1.4){a=last.from+1;z=Math.max(z,a+1);}else return;
+  }
+  row.push({from:a,to:z,size:size,pitch:n.pitch});
+ });
+ row.forEach(function(n,x){var next=row[x+1];if(!next)return;var gap=next.from-n.to;if(gap<0||gap<=(fine?2:1))n.to=next.from;});
+ // The last note rings on. It ends with its bar.
+ var final=row[row.length-1],inBar=bars.find(function(b){return final.from<b.to;});
+ if(final.to>inBar.to&&inBar.to-final.from>=inBar.per)final.to=inBar.to;
+ if(inBar.to>final.to&&(inBar.to-final.to<=inBar.per/2||end>heard.seconds-.12&&inBar.to-final.to<=inBar.size/2))final.to=inBar.to;
+ bars=bars.filter(function(b){return b.from<final.to;});while(bars.length>1&&bars[0].to<=row[0].from)bars.shift();
+ // An upbeat: a first bar that begins later.
+ var quiet=row[0].from-bars[0].from,b0=bars[0];if(quiet>=b0.size/2-.01&&bars.length>1){b0.from+=Math.floor(quiet/b0.per)*b0.per;b0.upbeat=true;}
+ // Keys, bar by bar.
+ var main=options.key&&exports.readKey(options.key)||exports.key(notes),weights=bars.map(function(b){var h=new Float64Array(12);row.forEach(function(n){var d=Math.min(n.to,b.to)-Math.max(n.from,b.from);if(d>0)h[n.pitch%12]+=d*unit*4;});return h;});
+ var keys=options.key?bars.map(function(){return main;}):exports.keys(weights,main);
+ bars.forEach(function(b,x){b.key=exports.readKey(set(x+1,"key"))||keys[x];});
+ function secondsAt(b,t){var p=b.beat+(t-(b.to-b.size))/b.per,q=Math.max(0,Math.min(beats.length-2,Math.floor(p)));return beats[q]+(p-q)*(beats[q+1]-beats[q]);}
+ bars.forEach(function(b){b.time=secondsAt(b,b.from);b.bpm=60/((secondsAt(b,b.to)-secondsAt(b,b.to-b.size))/b.count);});
+ // The speed is written again only when it has clearly changed and stays so.
+ function middle(list){list=list.slice().sort(function(a,b){return a-b;});return list[list.length>>1];}
+ var bpm=middle(bars.slice(0,8).map(function(b){return b.bpm;})),said=bpm;
+ if(bars.length>8)bpm=said=middle(bars.slice(0,4).map(function(b){return b.bpm;}));
+ bars.forEach(function(b,x){if(x<2||x>bars.length-4)return;var ahead=middle(bars.slice(x,x+4).map(function(y){return y.bpm;}));if(Math.abs(Math.log(ahead/said))>.16&&Math.abs(Math.log(b.bpm/said))>.13){said=ahead;b.newBpm=Math.round(ahead);}});
+ var text=spell(row,bars,unit),marks=bars.map(function(b,x){return {time:Math.max(0,Math.round(b.time*1000)/1000),measure:x+1,visit:x};}).filter(function(m,x,all){return !x||m.time>all[x-1].time;});
+ var B=bars[0],speed=function(b,v){return (b.compound?"3/8=":"1/4=")+v;};
+ return {abc:"X:1\nT:"+String(options.title||"Transskription").replace(/[\r\n]+/g," ")+"\nM:"+B.meter+"\nL:1/"+(fine?16:8)+"\nQ:"+speed(B,Math.round(bpm))+"\nK:"+exports.keyText(B.key)+"\n"+text(speed)+"\n",
+  marks:marks,sure:sure,bpm:Math.round(bpm),smallest:fine?16:8,count:row.length,bars:bars.map(function(b){return {meter:b.meter,key:exports.keyText(b.key),time:b.time,bpm:b.newBpm};})};
+};
+var SHARP=["C","^C","D","^D","E","F","^F","G","^G","A","^A","B"],FLAT=["C","_D","D","_E","E","F","_G","G","_A","A","_B","B"];
+function signature(key){
+ var major=(key.root+(key.minor?3:0))%12,fifths=[0,-5,2,-3,4,-1,6,1,-4,3,-2,5][major],acc={};
+ if(key.minor&&key.root===3)fifths=-6;
+ var order=fifths>0?"FCGDAEB":"BEADGCF";for(var i=0;i<Math.abs(fifths);i++)acc[order[i]]=fifths>0?1:-1;
+ return {acc:acc,flat:fifths<0};
+}
+var STEP={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function letter(pitch,sig,state){
+ // A note of the key first, then the sign that fits the key.
+ var pc=pitch%12,choice=null;
+ "CDEFGAB".split("").forEach(function(l){if((STEP[l]+(sig.acc[l]||0)+12)%12===pc)choice={l:l,a:sig.acc[l]||0};});
+ if(!choice){var x=(sig.flat?FLAT:SHARP)[pc];choice={l:x.slice(-1),a:x[0]==="^"?1:x[0]==="_"?-1:0};}
+ var octave=Math.floor((pitch-choice.a)/12)-1,id=choice.l+octave,now=state[id]===undefined?sig.acc[choice.l]||0:state[id],text="";
+ if(now!==choice.a){text=choice.a===1?"^":choice.a===-1?"_":"=";state[id]=choice.a;}
+ return text+(octave>=5?choice.l.toLowerCase()+"'".repeat(octave-5):choice.l+",".repeat(4-octave));
+}
+function spell(row,bars,unit){
+ var fit=[1,2,3,4,6,8,12,16].filter(function(v){var w=v*unit;return w<=1&&[1/16,1/8,3/16,1/4,3/8,1/2,3/4,1].indexOf(w)>=0;}).reverse();
+ // Split a length so that the beats can be read.
+ function pieces(bar,from,to){
+  var out=[],origin=bar.to-bar.size,half=bar.count===4?bar.size/2:0;
+  while(from<to){
+   var rel=from-origin,left=to-from,r=rel%bar.per,max=left;
+   if(r&&left>bar.per-r)max=left===bar.per&&r===bar.per/2&&!bar.compound&&!(half&&rel<half&&rel+left>half)?left:bar.per-r;
+   else if(!r&&half&&rel&&rel<half&&rel+left>half&&left>bar.per)max=half-rel;
+   else if(!r&&bar.compound&&left%bar.per&&left>bar.per)max=left-left%bar.per;
+   var take=fit.find(function(v){return v<=max;});out.push([from,take]);from+=take;
+  }
+  return out;
+ }
+ return function(speed){
+  var i=0,texts=bars.map(function(bar,x){
+   var state={},text="",pos=bar.from,group=null,sig=signature(bar.key),before=bars[x-1],origin=bar.to-bar.size;
+   function add(from,t,short){var beat=Math.floor((from-origin)/bar.per);if(text&&!(short&&group===beat))text+=" ";text+=t;group=short?beat:null;}
+   function rest(a,b){pieces(bar,a,b).forEach(function(p){add(p[0],"z"+(p[1]>1?p[1]:""),false);});}
+   if(before&&before.meter!==bar.meter)text+="[M:"+bar.meter+"]";
+   if(before&&(before.key.root!==bar.key.root||before.key.minor!==bar.key.minor))text+="[K:"+exports.keyText(bar.key)+"]";
+   if(bar.newBpm)text+="[Q:"+speed(bar,bar.newBpm)+"]";
+   while(pos<bar.to){
+    while(i<row.length&&row[i].to<=pos)i++;
+    var n=row[i];
+    if(!n||n.from>=bar.to){rest(pos,bar.to);break;}
+    if(n.from>pos){rest(pos,n.from);pos=n.from;}
+    var stop=Math.min(bar.to,n.to),list=pieces(bar,pos,stop);
+    list.forEach(function(p,j){var tie=j<list.length-1||n.to>bar.to;add(p[0],letter(n.pitch,sig,state)+(p[1]>1?p[1]:"")+(tie?"-":""),p[1]*unit<.2499);});
+    pos=stop;
+   }
+   return text;
+  });
+  var lines=[];for(var b=0;b<texts.length;b+=4)lines.push(texts.slice(b,b+4).join(" | ")+(b+4>=texts.length?" |]":" |"));return lines.join("\n");
+ };
+}
+// The choices as lines that a person can read:
+//   meter: 3/4 | key: Em | smallest: 1/16 | tempo: half | begins: 4.2
+//   bars: 0.22 2.06 3.97 | bar 9: 3/4 Em
+exports.format=function(o){
+ var out=[];if(o.meter)out.push("meter: "+o.meter);if(o.key)out.push("key: "+o.key);if(o.smallest)out.push("smallest: 1/"+o.smallest);
+ if(o.slower)out.push("tempo: "+(o.slower===2?"half":"double"));if(o.begins!==undefined)out.push("begins: "+(+o.begins.toFixed(2)));
+ if(o.bars&&o.bars.length)out.push("bars: "+o.bars.map(function(t){return +t.toFixed(3);}).join(" "));
+ (o.changes||[]).slice().sort(function(a,b){return a.bar-b.bar;}).forEach(function(c){out.push("bar "+c.bar+": "+[c.meter,c.key].filter(Boolean).join(" "));});
+ return out.join("\n");
+};
+exports.parse=function(text){
+ var o={changes:[]};
+ String(text||"").split(/\r?\n/).forEach(function(line){
+  var m=/^\s*(meter|key|smallest|tempo|begins|bars|bar\s+(\d+))\s*:\s*(.*?)\s*$/i.exec(line);if(!m)return;var name=m[1].toLowerCase(),v=m[3];
+  if(name==="meter"&&METERS[v])o.meter=v;
+  else if(name==="key"&&exports.readKey(v))o.key=v;
+  else if(name==="smallest"&&/^1\/(8|16)$/.test(v))o.smallest=Number(v.slice(2));
+  else if(name==="tempo")o.slower=v==="half"?2:v==="double"?.5:undefined;
+  else if(name==="begins"&&Number.isFinite(parseFloat(v)))o.begins=parseFloat(v);
+  else if(name==="bars")o.bars=v.split(/\s+/).map(Number).filter(function(t){return Number.isFinite(t)&&t>=0;}).sort(function(a,b){return a-b;});
+  else if(m[2]){var c={bar:Number(m[2])};v.split(/\s+/).forEach(function(w){if(METERS[w])c.meter=w;else if(exports.readKey(w))c.key=w;});if(c.bar>1&&(c.meter||c.key))o.changes.push(c);}
+ });
+ return o;
+};
+})();

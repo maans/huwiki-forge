@@ -308,6 +308,30 @@ try{
   assert.equal(await s.locator('.forge-score-bar').count(),8);await page.waitForTimeout(300);await picture('other-key');
   await s.getByRole('button',{name:da?'Vis dem, som de er skrevet':'Show it as written'}).click();await page.waitForTimeout(400);assert.match(await firstNote(),/C5/);
 
+  // Write the notes from the sound, correct them, and mark the beats.
+  await frame.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'Transskribér'}));
+  s=wiki.locator('[data-tiddler-title="Transskribér"] .forge-score');await s.locator('.forge-score-write').click();await s.locator('.forge-score-bar').first().waitFor({timeout:30000});
+  {
+   const note='$:/huwiki/abc/recording-sync/Transskrib%C3%A9r',written=async()=>(await fields((await fields(note))['transcribed-tune']))['abc-source'],said=()=>s.locator('.forge-score-edit .forge-score-message').first().innerText();
+   const abc=await written();assert.ok(abc.replace(/\s+/g,' ').includes("A,2 CD E2 GE | D2 CD- D4 | A,2 CD E2 AG | E2 DC- C4 | A2 GE D2 EG | A2 cA G4 | E2 DC D2 CA, | G,2 A,2- A,4 |]"),abc);
+   assert.equal(await s.locator('.forge-score-bar').count(),8);JSON.parse((await fields(note))['repertoire-audio-sync']).forEach((m,i)=>near(m.time,truth['riff-i-a'][i].time,.12,'written bars'));
+   assert.match(await said(),da?/Hørt: 36 toner, 4\/4/:/Heard: 36 notes, 4\/4/);await page.waitForTimeout(400);await picture('transcribe');
+   const pick=async(n,v)=>{const before=await written();await s.locator('.forge-score-edit select').nth(n).selectOption(v);await frame.waitForFunction(([t,b])=>$tw.wiki.getTiddler($tw.wiki.getTiddler(t).fields['transcribed-tune']).fields['abc-source']!==b,[note,before]);await page.waitForTimeout(150);return written();};
+   assert.match(await pick(0,'3/4'),/^M:3\/4$/m);assert.match(await pick(0,'4/4'),/^M:4\/4$/m);assert.match(await pick(1,"Em"),/^K:Em$/m);assert.match(await pick(1,"Am"),/^K:Am$/m);
+   await s.locator('.forge-score-number').fill('5');await s.locator('.forge-score-edit select').nth(4).selectOption('2/4');await s.locator('.forge-score-edit select').nth(5).selectOption('Dm');
+   await s.getByRole('button',{name:da?'Tilføj':'Add',exact:true}).click();await s.locator('.forge-score-changes button').waitFor();assert.match(await written(),/\[M:2\/4\]\[K:Dm\]/);assert.match((await fields(note)).transcribe,/meter: 4\/4\nkey: Am\nbar 5: 2\/4 Dm/);
+   await page.waitForTimeout(300);await picture('transcribe-change');await s.locator('.forge-score-changes button').click();await frame.waitForFunction(()=>!document.querySelector('.forge-score-changes button'));assert.doesNotMatch(await written(),/\[M:/);
+   // Tap four bars with a small error each; the rest follows what is heard.
+   await s.getByRole('button',{name:da?'⏺ Tryk første slag':'⏺ Tap the first beat'}).click();
+   for(let i=0;i<4;i++){await frame.waitForFunction(t=>document.querySelector('.forge-score audio').currentTime>=t,truth['riff-i-a'][i].time,{polling:10,timeout:9000});await page.keyboard.press(' ');}
+   await page.waitForTimeout(200);await picture('transcribe-tap');await page.keyboard.press('Escape');await frame.waitForFunction(t=>/bars: /.test($tw.wiki.getTiddler(t).fields.transcribe||''),note);await page.waitForTimeout(300);
+   assert.ok((await written()).replace(/\s+/g,' ').includes("A,2 CD E2 GE | D2 CD- D4 | A,2 CD E2 AG | E2 DC- C4 | A2 GE D2 EG | A2 cA G4 | E2 DC D2 CA, | G,2 A,2- A,4 |]"),await written());
+   // A note is corrected by hand. Writing again asks first.
+   await s.locator('[data-edit="abc"]').click();await s.locator('.forge-score-abc').fill((await written()).replace('A,2 CD','A,2 C^D'));await s.locator('.forge-score-save').click();assert.ok((await written()).includes('^D'));
+   await s.locator('[data-edit="write"]').click();let asked=0;page.once('dialog',d=>{asked++;return d.dismiss();});await s.locator('.forge-score-edit select').nth(0).selectOption('3/4');await page.waitForTimeout(500);assert.equal(asked,1);assert.ok((await written()).includes('^D'),'own corrections are kept');
+   await s.locator('.forge-score-done').click();
+  }
+
   // Save, reopen from disk without network: timings and sound are inside.
   const download=page.waitForEvent('download');
   await frame.evaluate(()=>$tw.rootWidget.dispatchEvent({type:'tm-save-wiki'}));
@@ -337,7 +361,7 @@ try{
   await beside.locator('.forge-score-message').filter({hasText:da?'Alle 8 takter':'All 8 bars'}).waitFor();
   await saved.context().setOffline(false);await saved.close();
   assert.deepEqual(errors,[]);
-  console.log(lang,width+' px: click, follow, loop, speed, repeats, find, correct, overview, video, YouTube, edit notes and pitch, save and reopen OK','outside requests:',[...new Set(outside.map(x=>new URL(x).hostname))].join(', ')||'none');
+  console.log(lang,width+' px: click, follow, loop, speed, repeats, find, correct, overview, video, YouTube, edit notes and pitch, transcribe, save and reopen OK','outside requests:',[...new Set(outside.map(x=>new URL(x).hostname))].join(', ')||'none');
   await page.close();
  }
 }finally{await browser.close();server.close();await rm(dir,{recursive:true,force:true});}

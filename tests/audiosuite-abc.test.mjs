@@ -69,7 +69,10 @@ test('the edition is assembled from plugins, with its own examples and no networ
  }
  // Only the YouTube module may name another site, and only YouTube's player.
  for(const [title,t] of Object.entries(inside(await json('plugins/audiosuite-abc/dist/plugin.json')))){
-  if(title.endsWith('/readme'))continue;assert.doesNotMatch(t.text,/fetch\(|XMLHttpRequest/);
+  if(title.endsWith('/readme'))continue;assert.doesNotMatch(t.text,/XMLHttpRequest/);
+  // The one file that may be read is the wiki's own recording, from its own site.
+  assert.equal((t.text.match(/fetch\(/g)||[]).length,title.endsWith('/widget.js')?1:0,title);
+  if(title.endsWith('/widget.js'))assert.match(t.text,/url\.origin!==location\.origin\)throw Error\("choose"\);bytes=await\(await fetch\(url\.href\)\)/);
   const sites=t.text.match(/https?:\/\/[\w.-]+/g)||[];assert.ok(sites.every(s=>title.endsWith('/youtube.js')&&/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(s)),title+' '+sites);
  }
  const start=await json('editions/audiosuite/tiddlers/start.json'),titles=new Set([...start.map(t=>t.title),...Object.keys(inside(await json('plugins/audiosuite-examples/dist/plugin.json')))]);
