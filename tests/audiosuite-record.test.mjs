@@ -38,3 +38,8 @@ test('music that began in the count-in keeps the beat of the metronome',()=>{
  // Every note lies between two beats, before the first bar line as well as after.
  const bars=r.abc.split('\n').slice(6).join(' ').split('|');for(const l of bars.slice(1,4))assert.match(l,/^ [A-G] [A-G]2 [A-G]- [A-G] [A-G]2 [A-G]- $/,r.abc);
 });
+test('the sound of a film is matched with the recording',()=>{
+ const music=(rate,late)=>{const s=new Float32Array(rate*6);[.3,.9,1.2,2.1,2.4,3.3,4.4].forEach((t,k)=>{for(let i=0;i<rate*.25;i++){const at=Math.round((t+late)*rate)+i;if(at>=0&&at<s.length)s[at]=.4*Math.exp(-i/rate*9)*Math.sin(i/rate*2*Math.PI*(220+k*30));}});return s;};
+ for(const late of [0,.18,-.12,1.4])assert.ok(Math.abs(R.lag(music(48000,.2),48000,music(44100,.2+late),44100)-late)<.011,String(late));
+ assert.ok(Math.abs(R.lag(new Float32Array(48000),48000,new Float32Array(48000),48000))<=2);
+});

@@ -373,6 +373,18 @@ try{
    const kept=await length();await s.locator('.forge-score-write').click();await s.locator('.forge-score-bar').first().waitFor({timeout:30000});await page.waitForTimeout(500);
    const f=await fields('$:/huwiki/abc/recording-sync/Optag'),abc=(await fields(f['transcribed-tune']))['abc-source'];assert.match(abc,/^M:4\/4$/m);assert.match(abc,/^Q:1\/4=1(19|20|21)$/m);assert.doesNotMatch(abc,/L:1\/16/);{const n=(await frame.evaluate(src=>{const A=$tw.modules.execute('$:/plugins/huwiki/audiosuite-abc/align.js'),ABC=$tw.modules.execute('$:/plugins/huwiki/abc/vendor/abcjs.js');return A.notes(ABC.parseOnly(src)[0]).map(x=>x.duration);},abc)).slice(1,-1);assert.ok(n.length>=6&&n.every(x=>x===.25),abc);}assert.match(f.transcribe,/meter: 4\/4\nbars: /);
    near(await frame.evaluate(()=>document.querySelector('.forge-score audio').duration),kept,.1,'the cut recording');assert.match(await s.locator('.forge-score-from').innerText(),/\.wav/);await picture('record-notes');
+   // Film while playing. The film stays whole and has the notes at the right times.
+   page.on('dialog',d=>d.accept());
+   await s.locator('.forge-score-new .forge-score-mic').click();await box.locator('select').last().selectOption('user');await frame.waitForFunction(()=>document.querySelector('.forge-score-camera')?.videoWidth>0);
+   await s.locator('.forge-score-record').click();await box.filter({hasText:da?/Optager 0:0[1-9]/:/Recording 0:0[1-9]/}).waitFor();assert.equal(await box.locator('select').last().isDisabled(),true);await picture('film');await page.waitForTimeout(6000);await s.locator('.forge-score-record').click();
+   await s.locator('.forge-score-trimmer').waitFor({timeout:20000});await picture('film-cut');assert.equal(await frame.evaluate(()=>!document.querySelector('.forge-score-camera')),true);
+   const [got]=await Promise.all([page.waitForEvent('download'),s.getByRole('button',{name:da?/Hent optagelsen/:/Download the recording/}).click()]);assert.match(got.suggestedFilename(),/^Film .*\.(mp4|webm)$/);
+   await numbers.first().fill('1.5');await numbers.first().blur();
+   await s.locator('.forge-score-write').click();await s.locator('.forge-score-bar').first().waitFor({timeout:30000});await page.waitForTimeout(1200);
+   {const f=await fields('$:/huwiki/abc/recording-sync/Optag'),v=await frame.evaluate(()=>{const v=document.querySelector('.forge-score video');return {duration:v.duration,at:v.currentTime,width:v.videoWidth};});
+    console.log('film',got.suggestedFilename(),JSON.stringify(v),f.transcribe.replace(/\n/g,' | '),(await fields(f['transcribed-tune']))['abc-source'].split('\n').slice(-2).join(' '));
+    assert.ok(Number.isFinite(v.duration)&&v.duration>6&&v.at<.2&&v.width>0);assert.match(f['audio-file'],/^Film /);assert.match(f.transcribe,/meter: 4\/4/);
+    const bars=JSON.parse(f['repertoire-audio-sync']).map(b=>b.time);assert.ok(bars.length>=3,String(bars));near(bars[2]-bars[1],2,.12,'two seconds a bar');assert.ok(bars[0]>=1,'the first bar is short after a cut');await picture('film-notes');}
    // A file can be cut too. A video stays whole, and only the part is written.
    await s.locator('.forge-score-new .forge-score-pick input').setInputFiles({name:'Klip.mp4',mimeType:'video/mp4',buffer:Buffer.from(await frame.evaluate(()=>$tw.wiki.getTiddlerText('Prøvevideo · optagelse')),'base64')});
    await numbers.first().fill('2');await numbers.first().blur();await numbers.nth(1).fill('12');await numbers.nth(1).blur();await s.locator('.forge-score-write').click();await s.locator('.forge-score-bar').first().waitFor({timeout:30000});await page.waitForTimeout(500);

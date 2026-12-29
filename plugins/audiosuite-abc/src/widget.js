@@ -19,7 +19,7 @@ const files=new Map();
 // What was heard in a recording, by note, so that it is only worked out once.
 const heardIn=new Map();
 // Notes where the recorder is open, and the metronome as it was used last.
-const recorderOpen=new Set(),metronome={meter:"4/4",tempo:100,count:"1",sound:"light"};
+const recorderOpen=new Set(),metronome={meter:"4/4",tempo:100,count:"1",sound:"light",mic:"",film:""};
 const TYPES={mp3:"audio/mpeg",wav:"audio/wav",m4a:"audio/mp4",aac:"audio/aac",ogg:"audio/ogg",flac:"audio/flac",webm:"audio/webm",mp4:"video/mp4",m4v:"video/mp4",mov:"video/quicktime"};
 const kind=file=>/^(audio|video)\//.test(file.type)?file.type.split(";")[0]:TYPES[file.name.split(".").pop().toLowerCase()]||"";
 const megabytes=(n,tr)=>(n/1048576).toFixed(1).replace(".",tr(",","."))+" MB";
@@ -113,7 +113,7 @@ AudioScore.prototype.render=function(parent,next){
  if(picked||src&&src===kept&&!link||this.own){
   // Which file this is, and whether it is kept in the wiki.
   const row=el("div","forge-score-tools forge-score-look forge-score-from");row.append(el("span","","🎵 "+this.from),this.filePicker(el,tr("Vælg en anden fil","Choose another file")));
-  if(picked){this.keepButton=button(tr("Gem filen i wikien","Keep the file in the wiki")+" ("+megabytes(picked.size,tr)+")",tr("Ellers skal du vælge den igen, næste gang wikien åbnes","Otherwise you choose it again the next time the wiki is opened"),()=>this.keepFile());row.appendChild(this.keepButton);}
+  if(picked){this.keepButton=button(tr("Gem filen i wikien","Keep the file in the wiki")+" ("+megabytes(picked.size,tr)+")",tr("Ellers skal du vælge den igen, næste gang wikien åbnes","Otherwise you choose it again the next time the wiki is opened"),()=>this.keepFile());row.appendChild(this.keepButton);if(picked.recorded)row.appendChild(button(tr("⬇ Hent filen","⬇ Download the file"),tr("Gem optagelsen på din computer","Save the recording on your computer"),()=>Record.download(picked)));}
   this.fileNote=el("span","forge-score-note","");this.fileNote.setAttribute("role","status");row.appendChild(this.fileNote);box.appendChild(row);
  }
  this.status=el("p","forge-score-status");box.appendChild(this.status);
@@ -179,7 +179,7 @@ AudioScore.prototype.render=function(parent,next){
  else for(const type of ["play","pause","seeking","seeked","loadedmetadata","ratechange","timeupdate"])player.addEventListener(type,()=>{
   if(!this.player)return;
   waveform();
-  if(type==="loadedmetadata"){this.guessOffset();this.offerSpeeds();this.applySpeed();this.measureTimes();this.paint();}
+  if(type==="loadedmetadata"){if(!tube)Record.measure(player);this.guessOffset();this.offerSpeeds();this.applySpeed();this.measureTimes();this.paint();}
   if(type==="play"){this.trouble="";this.brought=null;}
   if(type!=="timeupdate")this.silence();
   this.follow();if(type!=="timeupdate")this.show();if(!player.paused)this.run();
@@ -293,8 +293,12 @@ AudioScore.prototype.useCut=async function(buffer,from,to,name){
  const Context=window.OfflineAudioContext||window.webkitOfflineAudioContext,rate=32000,work=new Context(1,Math.max(1,Math.ceil((to-from)*rate)),rate),source=work.createBufferSource();
  source.buffer=buffer;source.connect(work.destination);source.start(0,from,to-from);const made=await work.startRendering(),cut=Record.cut([made.getChannelData(0)],rate,.0001,made.duration);
  this.cutBuffer=new Context(1,cut.length,rate).createBuffer(1,cut.length,rate);this.cutBuffer.copyToChannel(cut,0);
- const file=new File([Record.wav(cut,rate)],name,{type:"audio/wav"});files.set(this.noteTitle,{file,instead:this.getAttribute("src","").trim()});this.pickedFile=file;this.from=name;
+ const file=new File([Record.wav(cut,rate)],name,{type:"audio/wav"});file.recorded=true;files.set(this.noteTitle,{file,instead:this.getAttribute("src","").trim()});this.pickedFile=file;this.from=name;
  this.wiki.addTiddler(new $tw.Tiddler({title:this.syncTitle},this.wiki.getTiddler(this.syncTitle),{"audio-file":name,"audio-tiddler":undefined}));
+};
+AudioScore.prototype.useFile=function(file){
+ file.recorded=true;files.set(this.noteTitle,{file,instead:this.getAttribute("src","").trim()});this.pickedFile=file;this.from=file.name;
+ this.wiki.addTiddler(new $tw.Tiddler({title:this.syncTitle},this.wiki.getTiddler(this.syncTitle),{"audio-file":file.name,"audio-tiddler":undefined}));
 };
 AudioScore.prototype.openRecorder=function(){if(this.player)this.player.pause();recorderOpen.add(this.noteTitle);this.refreshSelf();};
 AudioScore.prototype.showRecorder=function(box,{el,button}){
@@ -305,10 +309,16 @@ AudioScore.prototype.showRecorder=function(box,{el,button}){
   this.recorder=Record.recorder({el,button,tr,remember:metronome,meters:Object.keys(Transcribe.METERS).map(m=>[m,this.meterLabel(m)]),cancel:leave,done:take=>{
    this.recorder=null;zone.textContent="";
    this.cutter=Record.trimmer({el,button,tr,buffer:take.buffer,range:take.range,done:async(from,to)=>{
+    if(take.film&&!take.unread){// The film stays whole. Only the chosen part is written.
+     this.useFile(take.film);const whole=from<.02&&to>take.buffer.duration-.02;
+     return this.transcribe(zone,say,take.buffer,{range:whole?null:[from,to],grid:take.meter&&{start:take.start,meter:take.meter,tempo:take.tempo}});
+    }
     await this.useCut(take.buffer,from,to,take.name);
     await this.transcribe(zone,say,this.cutBuffer,{grid:take.meter&&{start:take.start-from,meter:take.meter,tempo:take.tempo}});
    }});
-   const row=el("div","forge-score-tools");row.append(button(tr("🎙 Optag igen","🎙 Record again"),"",again),button(tr("Annullér","Cancel"),"",leave));
+   let saved=false;const sure=next=>()=>{if(saved||window.confirm(tr("Optagelsen er ikke gemt. Vil du kassere den?","The recording is not saved. Discard it?")))next();};
+   const row=el("div","forge-score-tools");row.append(button(tr("🎙 Optag igen","🎙 Record again"),"",sure(again)),button(tr("⬇ Hent optagelsen","⬇ Download the recording"),tr("Gem den uklippede optagelse på din computer","Save the uncut recording on your computer"),()=>{saved=true;Record.download(take.film||new File([Record.wav(take.buffer.getChannelData(0),take.buffer.sampleRate)],take.name,{type:"audio/wav"}));}),button(tr("Annullér","Cancel"),"",sure(leave)));
+   if(take.unread)say.textContent=tr("Browseren kan ikke læse lyden i sin egen film. Noderne bliver skrevet ud fra lydoptagelsen, og du kan hente filmen.","The browser cannot read the sound of its own film. The notes are written from the sound recording, and you can download the film.");
    zone.append(el("p","",tr("Klip i begyndelsen og slutningen, hvis der er noget, der ikke skal med.","Cut the beginning and the end if something should not be there.")),this.cutter,say,row);
   }});
   zone.append(this.recorder,el("p","forge-score-help",tr("Spiller du til metronomen, kender wikien taktslagene, også når melodien begynder med en pause eller en optakt. Lyden bliver i din egen browser.","When you play to the metronome, the wiki knows the beats, also when the tune begins with a rest or an upbeat. The sound stays in your own browser.")));

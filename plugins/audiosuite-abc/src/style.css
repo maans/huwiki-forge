@@ -100,6 +100,10 @@
 .forge-score-lamp.forge-score-lit{background:#2f6fed;border-color:#2f6fed;box-shadow:0 0 0 6px rgba(47,111,237,.25)}
 .forge-score-one.forge-score-lit{background:#c8371b;border-color:#c8371b;box-shadow:0 0 0 8px rgba(200,55,27,.25)}
 .forge-score-count{min-height:1.6em;font-size:1.25em;font-weight:600}
+.forge-score-camera{display:block;width:100%;max-width:340px;margin:.6em auto;border-radius:8px;background:#111}
+.forge-score-camera[hidden]{display:none}
+.forge-score-mirror{transform:scaleX(-1)}
+.forge-score-recorder select{max-width:100%}
 .forge-score-level{max-width:340px;height:10px;margin:.5em auto;border-radius:5px;background:#dde2ec;overflow:hidden}
 .forge-score-level span{display:block;width:0;height:100%;background:#2f9e5b}
 .forge-score-level .forge-score-loud{background:#c8371b}

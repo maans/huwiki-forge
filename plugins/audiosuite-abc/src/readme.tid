@@ -22,7 +22,9 @@ Tryk på ''🎙 Optag'' i en note uden `tune`.
 * Vælg taktart, tempo og indtælning. Metronomen er lydløs: Lamperne blinker, og den røde er første slag. Du kan også få klik i indtællingen eller hele vejen. Brug hovedtelefoner til det sidste.
 * Spiller du til metronomen, ved wikien, hvor takterne er, også når melodien begynder med en pause eller en optakt. Vælg ''ingen, spil frit'', hvis du hellere vil spille uden.
 * Bagefter klipper du i begyndelsen og slutningen og trykker ''Skriv noderne''. Du kan også klippe en fil, før noderne bliver skrevet. En video bliver ikke ændret, men kun det valgte stykke bliver til noder.
-* ''Gem filen i wikien'' beholder optagelsen. Et minut fylder ca. 4 MB.
+* ''Billede'': Vælg ''film mig imens'', så bliver du filmet, mens du spiller. Filmen vises bagefter sammen med noderne.
+* ''Vælg mikrofon'' viser de mikrofoner og lydkort, der er sluttet til.
+* ''Hent optagelsen'' gemmer den på din computer. ''Gem filen i wikien'' beholder den i wikien. Et minut fylder ca. 4 MB, og en film ca. 12 MB.
 
 !!! Skriv noderne ud fra lyden
 Udelad `tune`, så kan wikien selv skrive melodien som ABC: `<$forge-audio-score src="./optagelse.mp3"/>`. Uden `src` vælger du en fil.
@@ -79,7 +81,9 @@ Press ''🎙 Record'' in a note without `tune`.
 * Choose meter, tempo and count-in. The metronome is silent: the lamps flash, and the red one is the first beat. You can also have clicks in the count-in or throughout. Use headphones for the latter.
 * When you play to the metronome, the wiki knows where the bars are, also when the tune begins with a rest or an upbeat. Choose ''none, play freely'' if you prefer to play without it.
 * Then cut the beginning and the end and press ''Write the notes''. A file can be cut too before the notes are written. A video is not changed, but only the chosen part becomes notes.
-* ''Keep the file in the wiki'' keeps the recording. One minute takes about 4 MB.
+* ''Picture'': Choose ''film me too'' to be filmed while you play. The film is then shown with the notes.
+* ''Choose the microphone'' lists the microphones and sound cards that are connected.
+* ''Download the recording'' saves it on your computer. ''Keep the file in the wiki'' keeps it in the wiki. One minute takes about 4 MB, and a film about 12 MB.
 
 !!! Write the notes from the sound
 Leave out `tune`, and the wiki can write the tune as ABC: `<$forge-audio-score src="./recording.mp3"/>`. Without `src` you choose a file.
