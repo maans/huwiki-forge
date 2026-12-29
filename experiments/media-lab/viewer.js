@@ -95,19 +95,19 @@ function start(tw,host,bridge,{menu,readRoute=()=>null,link=null,access=null,can
  const NOTE=()=>({
   changed:tr(' er ændret på Drev. Den, der redigerer wikien, skal vælge filen igen.',' changed on Drive. Somebody who edits the wiki must select it again.'),
   failed:tr(': Adgangen kunne ikke bekræftes. Prøv igen.',': Access could not be confirmed. Try again.'),
-  skipped:tr(' blev ikke valgt. Står en fil ikke i Googles vindue, er den ikke delt med dig.',' was not selected. A file missing from the Google window is not shared with you.'),
+  skipped:tr(' blev ikke valgt. Er en fil ikke på listen, er den ikke delt med dig. Sig det til den, der har indsat den.',' was not selected. A file missing from the list is not shared with you. Tell the person who added it.'),
   closed:tr('Googles vindue kunne ikke åbnes. Prøv igen.','The Google window could not be opened. Try again.')});
  const files=n=>n+(n===1?tr(' fil',' file'):tr(' filer',' files'));
  function draw(){
   const items=[];
-  if(access&&state.count)items.push({id:'access',strong:true,label:tr('Giv adgang til ','Give access to ')+files(state.count),detail:names(state.titles),disabled:state.busy,run:()=>{menu.close();tracker.request();}});
+  if(access&&state.count)items.push({id:'access',strong:true,label:files(state.count)+tr(' skal vælges',' to select'),detail:names(state.titles),disabled:state.busy,run:()=>{menu.close();tracker.request();}});
   if(state.unshared.length)items.push({id:'share',strong:true,label:files(state.unshared.length)+tr(' er ikke delt med de andre',state.unshared.length===1?' is not shared with the others':' are not shared with the others'),detail:names(state.unshared),run:()=>{menu.close();for(const t of state.unshared.slice(0,5).reverse())openTiddler(t);}});
-  if(canEdit&&link)items.push({id:'link',label:tr('Tilføj fil fra Drev','Add file from Drive'),run:addFromDrive});
+  if(canEdit&&link)items.push({id:'link',label:tr('Tilføj fil fra Drev','Add file from Drive'),detail:folder&&folder.shared?tr('Filer i wikiens mappe er delt med de andre','Files in the wiki’s folder are shared with the others'):'',run:addFromDrive});
   if(canEdit)items.push({id:'upload',label:tr('Upload fil','Upload file'),disabled:uploading,run:()=>input.click(),
    detail:folder?tr('Til ','To ')+folder.name+(folder.shared?tr(' · delt',' · shared'):''):tr('Du vælger en mappe bagefter','You choose a folder next'),
    side:folder?{label:tr('Skift mappe','Change folder'),run:()=>chooseFolder().catch(e=>menu.notice({error:true,text:e.message}))}:null});
   const open=state.count+state.unshared.length;
-  menu.show(items,open?{count:open,label:[state.count&&files(state.count)+tr(' mangler din adgang',' need your access'),state.unshared.length&&files(state.unshared.length)+tr(' er ikke delt med de andre',' not shared with the others')].filter(Boolean).join(', ')}:null);
+  menu.show(items,open?{count:open,label:[state.count&&files(state.count)+tr(' skal vælges',' to select'),state.unshared.length&&files(state.unshared.length)+tr(' er ikke delt med de andre',' not shared with the others')].filter(Boolean).join(', ')}:null);
  }
  const tracker=access?memberAccess.install({wiki,access,onState(next){
   const note=next.note;
@@ -149,6 +149,6 @@ function start(tw,host,bridge,{menu,readRoute=()=>null,link=null,access=null,can
  }
  // Usable from wikitext as well: <$button message="tm-forge-open-media" param="Title">.
  tw.rootWidget.addEventListener('tm-forge-open-media',e=>{show(e.param);return false;});
- inline.install({tw,store,computePeaks,mountPdf,openLightbox:show,access:tracker});
+ inline.install({tw,store,computePeaks,mountPdf,openLightbox:show,access:tracker,sharedFolder:()=>folder&&folder.shared?folder.name:null});
 }
 module.exports={start,supports};

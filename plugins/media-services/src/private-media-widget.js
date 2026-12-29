@@ -31,22 +31,23 @@ function whenVisible(win,el,run){
  const io=new win.IntersectionObserver(list=>{if(list.some(x=>x.isIntersecting)){io.disconnect();run();}},{rootMargin:'300px'});
  io.observe(el);return ()=>io.disconnect();
 }
-function install({tw,store,computePeaks,openLightbox,mountPdf,access=null}){
+function install({tw,store,computePeaks,openLightbox,mountPdf,access=null,sharedFolder=()=>null}){
  // A quiet text link under the media, not a button that competes with it.
  const quiet=(doc,box,label,run)=>{const b=doc.createElement('button');b.type='button';b.className='forge-media-link';b.textContent=label;b.onclick=run;box.appendChild(b);return b;};
  const drive=ref=>'https://drive.google.com/file/d/'+encodeURIComponent(ref.id)+'/view';
  const hint=(doc,box,text)=>{const p=doc.createElement('p');p.className='forge-media-hint';p.textContent=text;box.appendChild(p);return p;};
  const link=(doc,box,label,href)=>{const a=doc.createElement('a');a.textContent=label;a.href=href;a.target='_blank';a.rel='noopener noreferrer';box.appendChild(a);return a;};
  // Google cannot tell the app whether a file is unshared or only unselected, so
- // both ways forward are offered.
- const offer=(doc,box,tr,ref)=>{
-  box.replaceChildren();const p=hint(doc,box,tr('Du mangler adgang til denne fil.','You need access to this file.'));
-  quiet(doc,p,tr('Giv adgang','Give access'),()=>access.request());
-  link(doc,p,tr('Ikke delt med dig? Bed om den på Drev ↗','Not shared with you? Ask on Drive ↗'),drive(ref));
+ // both cases are explained. Asking happens on Drive's own page, not through the app.
+ const offer=(doc,box,tr,item)=>{
+  box.replaceChildren();quiet(doc,hint(doc,box,tr('Filen skal vælges én gang, før du kan se den.','Select this file once to see it.')),tr('Vælg filen','Select the file'),()=>access.request());
+  const f=(tw.wiki.getTiddler(item.title)||{fields:{}}).fields,who=f.creator||f.modifier||tr('den, der har indsat den','the person who added it');
+  link(doc,hint(doc,box,tr('Er den ikke på listen, er den ikke delt med dig. Sig det til ','If it is not in the list, it is not shared with you. Tell ')+who+'.'),tr('Bed om den på Drev ↗','Ask for it on Drive ↗'),drive(item.ref));
  };
  const shareHint=(doc,box,tr,ref)=>{
   if(!access||!access.isUnshared(ref))return;
-  link(doc,hint(doc,box,tr('Filen er ikke delt med alle, der har wikien.','This file is not shared with everybody who has the wiki.')),tr('Del den på Drev ↗','Share it on Drive ↗'),drive(ref));
+  const home=sharedFolder();
+  link(doc,hint(doc,box,tr('Filen er ikke delt med alle, der har wikien.','This file is not shared with everybody who has the wiki.')+(home?tr(' Læg den i mappen “',' Put it in the folder “')+home+tr('”, så bliver den delt som wikien, eller del den selv.','” to share it like the wiki, or share it yourself.'):'')),tr('Åbn den på Drev ↗','Open it on Drive ↗'),drive(ref));
  };
  const Widget=tw.modules.execute('$:/core/modules/widgets/widget.js').widget;
  function PrivateMedia(node,options){this.initialise(node,options);}
@@ -66,7 +67,7 @@ function install({tw,store,computePeaks,openLightbox,mountPdf,access=null}){
   if(doc.isTiddlyWikiFakeDom){say(tr('Privat fil. Åbn wikien i TiddlyDock for at se den.','Private file. Open the wiki in TiddlyDock to see it.'));return;}
   const win=doc.defaultView;
   if(ref.mime==='application/pdf'){
-   const uri=this.uri;undo.push(whenVisible(win,box,async()=>{if(access){await access.check();if(this.uri!==uri)return;if(access.lacks(ref)){offer(doc,box,tr,ref);return;}}
+   const uri=this.uri;undo.push(whenVisible(win,box,async()=>{if(access){await access.check();if(this.uri!==uri)return;if(access.lacks(ref)){offer(doc,box,tr,item);return;}}
     const view=mountPdf(box,title);undo.push(()=>view.destroy());shareHint(doc,box,tr,ref);}));return;
   }
   const load=()=>{
@@ -83,7 +84,7 @@ function install({tw,store,computePeaks,openLightbox,mountPdf,access=null}){
     if(!access||gone)return;
     await access.check();
     if(gone||!access.lacks(ref))return;
-    offer(doc,box,tr,ref);
+    offer(doc,box,tr,item);
    });
   };
   if(ref.size<=AUTO[kind]){undo.push(whenVisible(win,box,load));return;}
