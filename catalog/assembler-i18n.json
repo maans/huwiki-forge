@@ -967,6 +967,26 @@
         "name": "Lightbox: click images",
         "description": "Click an image in a tiddler to enlarge it. With Danish texts."
       }
+    },
+    "$:/plugins/commons/file-uploads": {
+      "da": {
+        "name": "File Uploads",
+        "description": "Læg store filer uden for wikien, når du trækker dem ind. Af Saq Imtiaz."
+      },
+      "en": {
+        "name": "File Uploads",
+        "description": "Store large files outside the wiki when you drag them in. By Saq Imtiaz."
+      }
+    },
+    "$:/plugins/huwiki/file-uploads": {
+      "da": {
+        "name": "File Uploads: dansk og sikker",
+        "description": "Dansk tekst, og filen bliver i wikien, hvis den ikke kan lægges et andet sted."
+      },
+      "en": {
+        "name": "File Uploads: safeguards",
+        "description": "Danish texts, and the file stays in the wiki if it cannot be stored elsewhere."
+      }
     }
   }
 }
