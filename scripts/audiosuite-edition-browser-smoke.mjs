@@ -342,6 +342,19 @@ try{
    await s.locator('.forge-score-done').click();
   }
 
+  // Notes for a YouTube video, written from the same video as a file.
+  await frame.evaluate(()=>{$tw.wiki.addTiddler({title:'Fra YouTube',text:'<$forge-audio-score src="https://youtu.be/abcdefghijk"/>'});$tw.wiki.addTiddler({title:'$:/StoryList',list:'[[Fra YouTube]]'});});
+  s=wiki.locator('[data-tiddler-title="Fra YouTube"] .forge-score');await s.locator('.forge-score-drop').filter({hasText:'YouTube Studio'}).waitFor();await picture('youtube-file');
+  await s.locator('.forge-score-pick input').setInputFiles({name:'Vores video.mp3',mimeType:'audio/mpeg',buffer:Buffer.from(await frame.evaluate(()=>$tw.wiki.getTiddlerText('Mester Jakob · optagelse')),'base64')});
+  await s.locator('.forge-score-bar').first().waitFor({timeout:30000});await page.waitForTimeout(700);
+  {
+   const f=await fields('$:/huwiki/abc/recording-sync/Fra%20YouTube');assert.equal(f['transcribed-from'],'YouTube abcdefghijk');JSON.parse(f['repertoire-audio-sync']).forEach((m,i)=>near(m.time,truth['mester-jakob'][i].time,.13,'YouTube bars'));
+   assert.equal(f['transcribed-tune'],'Vores video'+(da?' · transskription':' · transcription'));assert.equal(await s.locator('iframe').count(),1);assert.equal(await s.locator('audio').count(),0);
+   assert.equal(await frame.evaluate(()=>$tw.wiki.filterTiddlers('[all[tiddlers]prefix[Vores video]type[audio/mpeg]]').length),0,'the file is not stored');
+   await s.locator('.forge-score-edit select').first().selectOption('2/4');await frame.waitForFunction(()=>document.querySelectorAll('.forge-score-bar').length===16);await picture('youtube-written');
+  }
+  await frame.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'Start'}));await frame.waitForFunction(()=>window.fakeTube.gone);
+
   // Save, reopen from disk without network: timings and sound are inside.
   const download=page.waitForEvent('download');
   await frame.evaluate(()=>$tw.rootWidget.dispatchEvent({type:'tm-save-wiki'}));

@@ -435,7 +435,7 @@
     "edition-id": "audiosuite",
     "name": "AudioSuite · Noder og optagelser",
     "status": "test",
-    "version": "0.5.1",
+    "version": "0.5.2",
     "order": "audiosuite",
     "build-url": "https://forge.måns.dk/assembler/?edition=audiosuite",
     "build-url-da": "https://forge.måns.dk/assembler/?edition=audiosuite&lang=da",

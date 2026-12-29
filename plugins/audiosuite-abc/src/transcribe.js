@@ -8,7 +8,7 @@ module-type: library
 // From a recording to ABC, without a score. Pure functions: no DOM, network or
 // wiki. Samples are mono at Align.RATE. One melody at a time is written down.
 var Align=require("$:/plugins/huwiki/audiosuite-abc/align.js"),RATE=Align.RATE;
-var SIZE=1536,PAD=4096,HOP=128,LOW=43,HIGH=88,FINE=5;
+var SIZE=1200,PAD=4096,HOP=128,LOW=43,HIGH=88,FINE=5;
 // ---- 1. Which note sounds when ------------------------------------------
 // Yields progress from 0 to 1. Returns {notes:[{pitch,from,to,level,clear}],
 // tuning, seconds}, with pitch as a MIDI number and times in seconds.

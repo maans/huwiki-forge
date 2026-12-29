@@ -54,7 +54,7 @@ AudioScore.prototype.render=function(parent,next){
   box.appendChild(zone);return;
  }
  if(!tube&&/^https?:/i.test(src))return fail(tr("Linket er ikke til en enkelt YouTube-video. Kopiér adressen fra selve videoen.","The link is not to a single YouTube video. Copy the address of the video itself."));
- const from=this.from=picked?picked.name:src||(tube?"YouTube "+tube:"");
+ const from=this.from=picked?picked.name:tube?"YouTube "+tube:src;
  if(this.own){
   const f=this.wiki.getTiddler(this.syncTitle)?.fields||{};
   if(f["transcribed-tune"]&&f["transcribed-from"]===from&&tools.getSource(this.wiki,f["transcribed-tune"]))tuneTitle=f["transcribed-tune"];
@@ -216,6 +216,9 @@ AudioScore.prototype.render=function(parent,next){
  },200);
  this.show();
  if(this.player&&this.getVariable("forge-score-edit")==="yes")this.edit("abc");
+ // The file has the video's own times, so its waveform can be shown beside it.
+ const same=this.own&&heardIn.get(this.noteTitle);
+ if(tube&&same&&same.from===this.from&&same.samples&&this.player){this.samples=same.samples;this.peak=Listen.peak(this.samples);this.offset=0;this.paint();this.hear();}
  // Just written: show what was heard and what can be changed.
  if(this.player&&this.own&&heardIn.get(this.noteTitle)?.fresh){heardIn.get(this.noteTitle).fresh=false;this.edit("write");}
 };
@@ -223,18 +226,24 @@ AudioScore.prototype.render=function(parent,next){
 // ---- Write the notes from the recording --------------------------------
 AudioScore.prototype.offerTranscription=function(box,{el,button,tube,src,picked}){
  const tr=this.tr,zone=el("div","forge-score-drop");box.appendChild(zone);
- if(tube){zone.append(el("p","",tr("Noderne kan ikke skrives ud fra YouTube, for wikien må ikke læse lyden derfra. Fjern linket, og vælg en lydfil med samme musik.","The notes cannot be written from YouTube, because the wiki may not read its sound. Remove the link and choose an audio file with the same music.")));return;}
+ // YouTube does not let a page read its sound. The same video as a file does.
+ if(tube)zone.append(el("p","",tr("YouTube giver ikke wikien lov til at læse lyden. Vælg den samme video som fil, eller træk den hertil. Så skriver wikien noderne og viser dem sammen med videoen fra YouTube.","YouTube does not let the wiki read the sound. Choose the same video as a file, or drag it here. The wiki then writes the notes and shows them with the video from YouTube.")),
+  el("p","forge-score-help",tr("Er videoen din egen, kan du hente den i YouTube Studio: Indhold → Menu → Download. Du behøver ikke trække lyden ud, og filen bliver ikke gemt i wikien.","If the video is your own, download it in YouTube Studio: Content → Menu → Download. You need not extract the sound, and the file is not stored in the wiki.")));
  const earlier=this.wiki.filterTiddlers("[all[tiddlers]has[transcribed-state]]").filter(t=>this.wiki.getTiddler(t).fields["transcribed-from"]===this.from).pop();
  const say=this.fileNote=el("p","");say.setAttribute("role","status");
  const start=button(tr("🎼 Skriv noderne ud fra lyden","🎼 Write the notes from the sound"),"",()=>go(),"forge-score-pick forge-score-write");
- zone.append(el("p","","🎵 "+this.from));
+ if(!tube)zone.append(el("p","","🎵 "+this.from));
  if(earlier)zone.appendChild(button(tr("Åbn noderne fra sidst","Open the notes from last time"),earlier,()=>this.openEarlier(earlier)));
+ if(tube){
+  start.hidden=true;const file=this.filePicker(el,tr("📁 Vælg videofilen","📁 Choose the video file"));file.querySelector("input").onchange=event=>{const f=event.target.files[0];event.target.value="";if(f)go(f);};zone.appendChild(file);
+  for(const type of ["dragenter","dragover","dragleave","drop"])zone.addEventListener(type,event=>{event.preventDefault();event.stopPropagation();zone.classList.toggle("forge-score-over",type==="dragenter"||type==="dragover");if(type==="drop"&&event.dataTransfer.files[0])go(event.dataTransfer.files[0]);});
+ }
  zone.append(start,say,el("p","forge-score-help",tr("Wikien skriver én melodistemme. Den passer bedst til sang eller et enkelt instrument. Lyden bliver i din egen browser.","The wiki writes one melody line. It works best with singing or a single instrument. The sound stays in your own browser.")));
- zone.appendChild(this.filePicker(el,picked?tr("Vælg en anden fil","Choose another file"):tr("📁 Vælg din egen fil","📁 Choose your own file")));
- const go=async()=>{
+ if(!tube)zone.appendChild(this.filePicker(el,picked?tr("Vælg en anden fil","Choose another file"):tr("📁 Vælg din egen fil","📁 Choose your own file")));
+ const go=async file=>{
   if(this.busy)return;this.busy=true;start.disabled=true;say.textContent=tr("Læser lyden …","Reading the sound …");
   try{
-   const samples=Listen.mono(await this.decode(src,picked));
+   const samples=Listen.mono(await this.decode(src,file||picked));
    const work=Transcribe.notes(samples);let state,last=performance.now();
    while(!(state=work.next()).done){
     if(performance.now()-last<40)continue;
@@ -243,7 +252,7 @@ AudioScore.prototype.offerTranscription=function(box,{el,button,tube,src,picked}
    }
    if(!zone.isConnected)return;
    if(!state.value.notes.length)throw Error("no-notes");
-   heardIn.set(this.noteTitle,{from:this.from,heard:state.value,fresh:true});
+   heardIn.set(this.noteTitle,{from:this.from,heard:state.value,fresh:true,name:file&&file.name,samples:file&&samples});
    this.writeNotes({changes:[]},true);
   }catch(e){
    start.disabled=false;say.textContent={"silent":tr("Der er ingen lyd i filen.","There is no sound in the file."),"too-long":tr("Optagelsen er over 10 minutter. Klip den kortere først.","The recording is longer than 10 minutes. Shorten it first."),
@@ -271,6 +280,14 @@ AudioScore.prototype.openEarlier=function(title){
  let state;try{state=JSON.parse(this.wiki.getTiddler(title).fields["transcribed-state"]);}catch(e){return;}
  this.putAway();this.takeOut(title,state);this.refreshSelf();
 };
+// The sound of a YouTube video once more, for new choices or a fresh start.
+AudioScore.prototype.fileAgain=async function(file){
+ if(this.busy||!this.writeNote)return;this.busy=true;
+ try{this.writeNote.textContent=this.tr("Læser lyden …","Reading the sound …");this.samples=Listen.mono(await this.decode("",file));this.peak=Listen.peak(this.samples);this.offset=0;heardIn.delete(this.noteTitle);
+  if(await this.listenAgain()){Object.assign(heardIn.get(this.noteTitle),{name:file.name,samples:this.samples});this.writeNotes(this.choices());}
+ }catch(e){this.writeNote.textContent=this.tr("Filen kan ikke læses som lyd. Prøv fx en MP4 eller MP3.","The file cannot be read as audio. Try an MP4 or MP3, for example.");}
+ finally{this.busy=false;}
+};
 AudioScore.prototype.decode=async function(src,picked){
  let bytes;const track=!picked&&this.wiki.getTiddler(src);
  if(picked)bytes=await picked.arrayBuffer();
@@ -283,12 +300,12 @@ AudioScore.prototype.choices=function(){return Transcribe.parse(this.wiki.getTid
 AudioScore.prototype.writeNotes=function(choices,first){
  const tr=this.tr,wiki=this.wiki,f=wiki.getTiddler(this.syncTitle)?.fields||{},store=heardIn.get(this.noteTitle);if(!store||store.from!==this.from)return false;
  let title=!first&&this.tuneTitle;
- if(!title){const base=this.from.replace(/\.[a-z0-9]{2,4}$/i,"").replace(/ · (optagelse|recording)$/,"")+tr(" · transskription"," · transcription");title=base;for(let n=2;wiki.tiddlerExists(title)||wiki.isShadowTiddler(title);n++)title=base+" "+n;}
+ if(!title){const base=(store.name||this.from).replace(/\.[a-z0-9]{2,4}$/i,"").replace(/ · (optagelse|recording)$/,"")+tr(" · transskription"," · transcription");title=base;for(let n=2;wiki.tiddlerExists(title)||wiki.isShadowTiddler(title);n++)title=base+" "+n;}
  else if(this.source!==f["transcribed-abc"]||wiki.getTiddlerText(this.bendTitle(),"")){
   if(!window.confirm(tr("Noderne skrives forfra. Dine egne rettelser i dem forsvinder. Vil du fortsætte?","The notes are written again. Your own corrections in them are lost. Continue?")))return false;
   if(wiki.getTiddlerText(this.bendTitle(),""))this.setBends({});
  }
- const result=Transcribe.write(store.heard,{...choices,title:this.from.replace(/\.[a-z0-9]{2,4}$/i,"")});store.result=result;
+ const result=Transcribe.write(store.heard,{...choices,title:(store.name||this.from).replace(/\.[a-z0-9]{2,4}$/i,"")});store.result=result;
  if(first){this.putAway();this.takeOut(title,{});}
  if(!first){store.past=store.past||[];store.past.push(f.transcribe||"");}
  const old=wiki.getTiddler(title);
@@ -301,6 +318,7 @@ AudioScore.prototype.writeNotes=function(choices,first){
 // Sound that was heard earlier, before the wiki was closed, is read again.
 AudioScore.prototype.listenAgain=async function(){
  const store=heardIn.get(this.noteTitle);if(store&&store.from===this.from)return true;
+ if(!this.samples&&this.player.tube){this.writeNote.textContent=this.tr("Wikien har ikke lyden mere. Vælg videofilen igen under Ny optagelse.","The wiki no longer has the sound. Choose the video file again under New recording.");return false;}
  if(!this.samples){this.writeNote.textContent=this.tr("Optagelsen indlæses stadig. Prøv igen om lidt.","The recording is still loading. Try again shortly.");return false;}
  const work=Transcribe.notes(this.samples);let state,last=performance.now();
  while(!(state=work.next()).done){if(performance.now()-last<40)continue;this.writeNote.textContent=this.tr("Lytter efter tonerne … ","Listening for the notes … ")+Math.round(state.value*100)+" %";await new Promise(done=>setTimeout(done));last=performance.now();if(!this.player)return false;}
@@ -419,6 +437,7 @@ AudioScore.prototype.filePicker=function(el,text){
  input.type="file";input.accept="audio/*,video/*";input.onchange=()=>{const file=input.files[0];input.value="";if(file)this.pick(file);};label.appendChild(input);return label;
 };
 AudioScore.prototype.pick=function(file){
+ if(this.own&&this.player&&this.player.tube&&kind(file)){this.fileAgain(file);return;}
  if(!kind(file)){if(this.fileNote)this.fileNote.textContent=this.tr("Vælg en lydfil eller videofil, fx MP3 eller MP4.","Choose an audio or video file, such as MP3 or MP4.");return;}
  // It takes the place of the recording named in the note, until that is changed.
  files.set(this.noteTitle,{file,instead:this.getAttribute("src","").trim()});

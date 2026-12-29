@@ -25,7 +25,7 @@ Udelad `tune`, så kan wikien selv skrive melodien som ABC: `<$forge-audio-score
 * Står taktstregerne forkert, så stil optagelsen på et første slag, og tryk ''En takt begynder her''. Eller vælg ''Tryk første slag i hver takt'', og tryk mellemrum, mens musikken spiller.
 * ''Skift fra takt'' giver en ny taktart eller toneart fra den takt, du vælger.
 * Enkelte toner retter du under ''Noder''.
-* Resultatet er et udkast med én melodistemme. Lyden fra YouTube kan ikke læses. Brug en lydfil.
+* Resultatet er et udkast med én melodistemme. YouTube lader ikke wikien læse lyden. Indsæt linket, og vælg den samme video som fil. Så hører noderne til YouTube-videoen, og filen gemmes ikke. Dine egne videoer kan du hente i YouTube Studio.
 
 !!! En fil fra din computer
 Udelad `src`, så viser noten knappen ''Vælg en fil''. Filen bliver på din computer. ''Gem filen i wikien'' lægger den i wikien. Ellers vælger du den igen næste gang, og takterne passer stadig.
@@ -74,7 +74,7 @@ Leave out `tune`, and the wiki can write the tune as ABC: `<$forge-audio-score s
 * If the bar lines are wrong, put the recording on a first beat and press ''A bar begins here''. Or choose ''Tap the first beat of every bar'' and press Space while the music plays.
 * ''Change from bar'' gives a new meter or key from the bar you choose.
 * Correct single notes under ''Notes''.
-* The result is a draft with one melody line. The sound of a YouTube video cannot be read. Use an audio file.
+* The result is a draft with one melody line. YouTube does not let the wiki read its sound. Paste the link and choose the same video as a file. The notes then belong to the YouTube video, and the file is not stored. Your own videos can be downloaded in YouTube Studio.
 
 !!! A file from your computer
 Leave out `src`, and the note shows the button ''Choose a file''. The file stays on your computer. ''Keep the file in the wiki'' stores it in the wiki. Otherwise you choose it again next time, and the bars still match.
