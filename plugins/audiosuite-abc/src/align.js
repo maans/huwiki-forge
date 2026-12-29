@@ -57,6 +57,27 @@ exports.at=function(bars,time){
  for(var i=0;i<bars.length;i++)if(time>=bars[i].start-0.001&&time<bars[i].end-0.001)return i;
  return -1;
 };
+// Seconds for a position in whole notes, and the position within one bar.
+exports.time=function(bars,form,at,visit){
+ if(visit===undefined){visit=0;while(visit+1<form.length&&form[visit+1].start<=at+1e-6)visit++;}
+ var bar=bars[visit],f=form[visit];
+ return bar.start+(at-f.start)/f.length*(bar.end-bar.start);
+};
+// Where each written event begins inside its bar, by its place in the source.
+exports.places=function(voices){
+ var out=new Map();
+ voices.forEach(function(voice){voice.measures.forEach(function(m,i){
+  var at=0,triplet=1;
+  m.events.forEach(function(e){
+   if(e.el_type!=="note")return;
+   if(e.startTriplet)triplet=Number(e.tripletMultiplier)||1;
+   var length=(Number(e.duration)||0)*triplet;
+   if(length>0){out.set(e.startChar,{measure:i+1,at:at,length:length});at+=length;}
+   if(e.endTriplet)triplet=1;
+  });
+ });});
+ return out;
+};
 // The played occurrence to use when a written bar is chosen: the next one in
 // time, or the first when there are no more.
 exports.choose=function(bars,measure,after){
@@ -67,7 +88,7 @@ exports.choose=function(bars,measure,after){
 
 // ---- Follow a known score in a recording -------------------------------
 var GAP=3,RATE=11025,SIZE=2048,HOP=512;
-exports.RATE=RATE;
+exports.RATE=RATE;exports.fft=fft;
 function fft(re,im){
  var n=re.length,i,j=0,k,bit;
  for(i=1;i<n;i++){
@@ -229,8 +250,8 @@ exports.follow=function*(samples,notes,form){
 // The played notes of a tune, repeats included, in whole notes.
 exports.notes=function(tune){
  var out=[],sequence=tune.setUpAudio({chordsOff:true});
- sequence.tracks.forEach(function(track){track.forEach(function(e){
-  if(e.cmd==="note"&&Number.isFinite(e.pitch)&&!(e.volume===0))out.push({pitch:e.pitch,start:e.start,duration:e.duration});
+ sequence.tracks.forEach(function(track,part){track.forEach(function(e){
+  if(e.cmd==="note"&&Number.isFinite(e.pitch)&&!(e.volume===0))out.push({pitch:e.pitch,start:e.start,duration:e.duration,part:part});
  });});
  return out;
 };

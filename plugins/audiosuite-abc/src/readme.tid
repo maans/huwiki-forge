@@ -5,6 +5,11 @@ Skriv dette i en note. `tune` er en melodi i ABC Musik, og `src` er en lydfil ve
 <$forge-audio-score tune="Mester Jakob" src="./optagelse.mp3"/>
 ```
 
+* Under hver nodelinje ligger lydbølgen og tonen i samme tidslinje. Den røde streg er det samme øjeblik overalt.
+* Tonekurven viser, hvad der høres. De lyse felter viser, hvad der står i noderne. Er kurven tom, er tonen ikke hørt tydeligt nok.
+* Klik i lydbølgen for at starte præcis dér.
+* Vælg ''Noder'' for at høre noderne i optagelsens tempo, eller ''Begge'' for at høre dem sammen.
+* ''Stort overblik'' bruger hele vinduet. Luk det med Esc.
 * Klik på en takt for at høre den. Klik igen for at høre næste gang, den spilles.
 * Træk hen over flere takter for at vælge et stykke, og brug ''Gentag'' og ''Tempo'' til at øve det.
 * Første gang skal takterne passes til optagelsen. Åbn feltet under noderne, og vælg ''Find takterne automatisk''. Det sker i din egen browser. Der sendes ingen lyd nogen steder.
@@ -15,6 +20,11 @@ Brug én note pr. optagelse. Gem wikien for at beholde ændringerne.
 !! Follow the score in a recording
 Put the example above in a note. `tune` is a tune in ABC Music. `src` is an audio file beside the wiki or an audio tiddler inside it.
 
+* The waveform and pitch lie below every line of music on the same timeline. The red line is the same moment everywhere.
+* The pitch curve shows what is heard. The pale blocks show what is written. An empty curve means the note was not heard clearly enough.
+* Click in the waveform to start exactly there.
+* Choose ''Notes'' to hear the score at the recording's tempo, or ''Both'' to hear them together.
+* ''Large view'' uses the whole window. Close it with Esc.
 * Click a bar to hear it. Click again for the next time it is played.
 * Drag across several bars to select a passage, then practise it with ''Loop'' and ''Speed''.
 * The first time, open the section below the score and choose ''Find the bars automatically''. This runs in your own browser. No audio is sent anywhere.

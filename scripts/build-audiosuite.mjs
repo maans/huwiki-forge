@@ -80,11 +80,12 @@ await pack('audiosuite-forge',{title:addon,name:'AudioSuite Forge',version:'0.2.
 const bridge='$:/plugins/huwiki/audiosuite-abc',parts={};
 const part=(name,text,fields={})=>{const title=bridge+'/'+name;parts[title]={title,text,...fields};};
 part('align.js',await read('audiosuite-abc/src/align.js'),{type:'application/javascript','module-type':'library'});
+part('listen.js',await read('audiosuite-abc/src/listen.js'),{type:'application/javascript','module-type':'library'});
 part('widget.js',await read('audiosuite-abc/src/widget.js'),{type:'application/javascript','module-type':'widget'});
 part('style',await read('audiosuite-abc/src/style.css'),{tags:'$:/tags/Stylesheet'});
 part('readme',await read('audiosuite-abc/src/readme.tid'));
-await pack('audiosuite-abc',{title:bridge,name:'AudioSuite ABC',version:'0.1.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Follow sheet music in a recording · Følg noderne i en optagelse',dependents:id+' '+addon+' $:/plugins/huwiki/abc'},parts);
-// Three short synthetic recordings. No people, samples or existing recordings.
+await pack('audiosuite-abc',{title:bridge,name:'AudioSuite ABC',version:'0.2.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Follow sheet music in a recording · Følg noderne i en optagelse',dependents:id+' '+addon+' $:/plugins/huwiki/abc'},parts);
+// Four short synthetic recordings. No people, samples or existing recordings.
 const examples='$:/plugins/huwiki/audiosuite-examples',demo={};
 const tunes=JSON.parse(await read('audiosuite-examples/src/tunes.json')),titles=JSON.parse(await read('audiosuite-examples/src/notes.json'));
 for(const tune of tunes){
@@ -93,4 +94,4 @@ for(const tune of tunes){
  demo[n.audio]={title:n.audio,type:'audio/mpeg',text:(await readFile(new URL('audiosuite-examples/src/'+tune.id+'.mp3',root))).toString('base64')};
 }
 demo[examples+'/readme']={title:examples+'/readme',text:await read('audiosuite-examples/src/readme.tid')};
-await pack('audiosuite-examples',{title:examples,name:'AudioSuite: Eksempler',version:'0.1.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Three synthetic practice recordings with scores · Tre syntetiske øveoptagelser med noder',dependents:bridge},demo);
+await pack('audiosuite-examples',{title:examples,name:'AudioSuite: Eksempler',version:'0.2.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Four synthetic practice recordings with scores · Fire syntetiske øveoptagelser med noder',dependents:bridge},demo);

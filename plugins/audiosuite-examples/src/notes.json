@@ -1,5 +1,18 @@
 {
- "mester-jakob":{"score":"Mester Jakob · noder","audio":"Mester Jakob · optagelse"},
- "oevevals":{"score":"Øvevals · noder","audio":"Øvevals · optagelse"},
- "riff-i-a":{"score":"Riff i A · noder","audio":"Riff i A · optagelse"}
+ "mester-jakob": {
+  "score": "Mester Jakob · noder",
+  "audio": "Mester Jakob · optagelse"
+ },
+ "oevevals": {
+  "score": "Øvevals · noder",
+  "audio": "Øvevals · optagelse"
+ },
+ "riff-i-a": {
+  "score": "Riff i A · noder",
+  "audio": "Riff i A · optagelse"
+ },
+ "boejede-toner": {
+  "score": "Bøjede toner · noder",
+  "audio": "Bøjede toner · optagelse"
+ }
 }

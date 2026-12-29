@@ -144,5 +144,47 @@
    "measure": 8,
    "visit": 7
   }
+ ],
+ "boejede-toner": [
+  {
+   "time": 0.5,
+   "measure": 1,
+   "visit": 0
+  },
+  {
+   "time": 3.324,
+   "measure": 2,
+   "visit": 1
+  },
+  {
+   "time": 6.083,
+   "measure": 3,
+   "visit": 2
+  },
+  {
+   "time": 8.78,
+   "measure": 4,
+   "visit": 3
+  },
+  {
+   "time": 11.523,
+   "measure": 5,
+   "visit": 4
+  },
+  {
+   "time": 14.432,
+   "measure": 6,
+   "visit": 5
+  },
+  {
+   "time": 17.55,
+   "measure": 7,
+   "visit": 6
+  },
+  {
+   "time": 20.932,
+   "measure": 8,
+   "visit": 7
+  }
  ]
 }

@@ -1021,21 +1021,21 @@
     "$:/plugins/huwiki/audiosuite-abc": {
       "da": {
         "name": "AudioSuite: Følg noderne",
-        "description": "Klik på en takt i ABC-noder, og hør den i optagelsen. Takterne kan findes automatisk."
+        "description": "Se noder, lydbølge og tone lige over hinanden. Klik på en takt, og hør den i optagelsen."
       },
       "en": {
         "name": "AudioSuite: Follow the score",
-        "description": "Click a bar in an ABC score and hear it in the recording. Bars can be found automatically."
+        "description": "See score, waveform and pitch directly above each other. Click a bar to hear it in the recording."
       }
     },
     "$:/plugins/huwiki/audiosuite-examples": {
       "da": {
         "name": "AudioSuite: Eksempler",
-        "description": "Tre korte øveoptagelser med noder."
+        "description": "Fire korte øveoptagelser med noder."
       },
       "en": {
         "name": "AudioSuite: Examples",
-        "description": "Three short practice recordings with scores."
+        "description": "Four short practice recordings with scores."
       }
     }
   }
