@@ -183,7 +183,7 @@ try{
   // YouTube: paste a link, tap, jump, and use a separate file of the performance.
   await frame.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'YouTube-video'}));
   const note=wiki.locator('[data-tiddler-title="YouTube-video"]');
-  await note.locator('.forge-score-problem').waitFor();
+  await note.locator('.forge-score-drop').waitFor();
   await note.locator('input[type=url]').fill('https://youtu.be/abcdefghijk?t=3');
   s=note.locator('.forge-score');await s.locator('.forge-score-bar').first().waitFor();await frame.waitForFunction(()=>window.fakeTube);
   assert.match(await s.locator('iframe').getAttribute('src'),/\/embed\/abcdefghijk\?enablejsapi=1/);
@@ -281,6 +281,19 @@ try{
    await picture('placing');await s.locator('.forge-score-play').click();
   }
   await frame.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'Start'}));
+  // Your own file: choose it, find the bars, keep it in the wiki.
+  await frame.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'[[Din egen optagelse]]'}));
+  s=wiki.locator('[data-tiddler-title="Din egen optagelse"] .forge-score');await s.locator('.forge-score-drop').waitFor();await picture('choose-file');
+  await s.locator('.forge-score-pick input').setInputFiles({name:'noter.txt',mimeType:'text/plain',buffer:Buffer.from('x')});assert.match(await s.locator('.forge-score-problem').innerText(),/MP3/);
+  await s.locator('.forge-score-pick input').setInputFiles({name:'Min sang.mp3',mimeType:'audio/mpeg',buffer:Buffer.from((await frame.evaluate(()=>$tw.wiki.getTiddlerText('Riff i A · optagelse'))),'base64')});
+  await frame.waitForFunction(()=>document.querySelector('.forge-score audio')?.duration>10);assert.equal(await s.locator('.forge-score-bar').count(),8);
+  await s.locator('.forge-score-pencil').click();await s.locator('[data-edit="bars"]').click();await page.waitForTimeout(900);await s.locator('.forge-score-find').click();
+  await s.locator('.forge-score-message').filter({hasText:da?'Alle 8 takter':'All 8 bars'}).waitFor();
+  const own='$:/huwiki/abc/recording-sync/Din%20egen%20optagelse';JSON.parse((await fields(own))['repertoire-audio-sync']).forEach((m,i)=>near(m.time,truth['riff-i-a'][i].time,.12,'own file'));
+  assert.equal((await fields(own))['audio-file'],'Min sang.mp3');
+  await s.getByRole('button',{name:da?/Gem filen i wikien/:/Keep the file/}).click();await s.locator('.forge-score-from .forge-score-note').filter({hasText:da?'ligger nu i wikien':'now in the wiki'}).waitFor();
+  assert.equal((await fields('Min sang.mp3')).type,'audio/mpeg');await picture('own-file');
+
   // Save, reopen from disk without network: timings and sound are inside.
   const download=page.waitForEvent('download');
   await frame.evaluate(()=>$tw.rootWidget.dispatchEvent({type:'tm-save-wiki'}));
@@ -292,6 +305,13 @@ try{
   await saved.waitForFunction(()=>document.querySelector('.forge-score audio')?.duration>1);
   await again.locator('.forge-score-bar[data-measure="6"]').click({position:{x:14,y:45}});
   near(await saved.evaluate(()=>document.querySelector('.forge-score audio').currentTime),r[5].time,.4,'saved wiki');
+  // The kept file is there again, with its bars.
+  await saved.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'[[Din egen optagelse]]'}));
+  await saved.waitForFunction(()=>document.querySelector('[data-tiddler-title="Din egen optagelse"] audio')?.duration>10);assert.match(await saved.locator('.forge-score-from').innerText(),/Min sang\.mp3/);
+  // Without it, the wiki asks for the same file by name.
+  await saved.evaluate(()=>{$tw.wiki.deleteTiddler('Min sang.mp3');$tw.wiki.addTiddler({title:'$:/StoryList',list:''});});await saved.waitForTimeout(600);
+  await saved.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'[[Din egen optagelse]]'}));
+  await saved.locator('.forge-score-drop').filter({hasText:'Min sang.mp3'}).waitFor();
   // An audio file beside the wiki: it plays at once, and is drawn after one choice.
   await writeFile(join(dir,'sang.mp3'),await readFile(join(root,'plugins/audiosuite-examples/src/boejede-toner.mp3')));
   await saved.evaluate(()=>{$tw.wiki.addTiddler({title:'Nabofil',text:'<$forge-audio-score tune="Bøjede toner · noder" src="./sang.mp3"/>'});$tw.wiki.addTiddler({title:'$:/StoryList',list:'Nabofil'});});

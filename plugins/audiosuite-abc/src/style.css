@@ -74,3 +74,7 @@
 .forge-score-tapping .forge-score-edit .forge-score-tools,.forge-score-tapping .forge-score-edit .forge-score-file{display:none}
 .forge-score-strip select{min-height:2.3em}
 @media (min-width:900px){.forge-score-with-video{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);align-content:start}.forge-score-with-video .forge-score-video{grid-row:1 / span 3;align-self:start;max-width:none}}
+.forge-score-drop{margin:.6em 0;padding:1em;border:2px dashed #9fb0d6;border-radius:10px;text-align:center}
+.forge-score-drop p{margin:.4em 0}
+.forge-score-drop .forge-score-pick{background:#2f6fed;border-color:#2f6fed;color:#fff;font-weight:600}
+.forge-score-over{border-color:#2f6fed;background:rgba(47,111,237,.08)}
