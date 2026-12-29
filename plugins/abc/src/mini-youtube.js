@@ -30,20 +30,13 @@ function id(value){
 exports.origin=function(win){
  var origin=String(win.location.origin||"");return /^https?:\/\//.test(origin)?origin:"";
 };
-var named=0;
 exports.identify=function(frame){
  try{
   var win=frame.ownerDocument.defaultView,outer=win.parent;
   if(win.location.protocol!=="blob:"||outer===win||!/^https?:$/.test(outer.location.protocol)||!frame.isConnected)return false;
-  frame.name="forge-youtube-"+(++named)+"-"+Date.now();
-  var link=outer.document.createElement("a");link.href=frame.src;link.target=frame.name;link.referrerPolicy="strict-origin-when-cross-origin";
-  var doc=frame.ownerDocument,typing=doc.hasFocus(),tries=0;
-  outer.document.body.appendChild(link);link.click();link.remove();
-  // The browser gives the opened frame the keyboard a moment later. Return it.
-  if(typing){var timer=win.setInterval(function(){
-   if(!doc.hasFocus()&&outer.document.hasFocus()){var active=doc.activeElement;win.focus();if(active&&active!==doc.body&&active!==frame)active.focus({preventScroll:true});}
-   if(++tries>=30)win.clearInterval(timer);
-  },50);}
+  // The outer page's own function moves the frame, so YouTube is told that page.
+  // Never open it by name: where the name is not found, the whole page is replaced.
+  outer.Function("frame","address","frame.location.replace(address)")(frame.contentWindow,frame.src);
   return true;
  }catch(e){return false;}
 };
