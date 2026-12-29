@@ -15,6 +15,8 @@ const iframe=$('wiki');
 // Always obtain a fresh Edition recipe when opening a public demo. A previously
 // cached manifest can otherwise reintroduce plugins removed from Forge main.
 // Keep bulky media cacheable while refreshing small edition layout fixes.
+// Everything else is checked with the server: unchanged files are not sent again.
+let everythingAgain=false;
 const fetchFreshEditionManifest=(resource,options)=>{
  const url=new URL(resource,location.href);
  const isEditionManifest=/\/editions\/[^/]+\/manifest\.json$/.test(url.pathname);
@@ -41,11 +43,11 @@ const fetchFreshEditionManifest=(resource,options)=>{
  const isTwisterPlugin=/\/plugins\/story-[a-z]+\/dist\/plugin\.json$/.test(url.pathname);
  const isTwisterSeed=/\/editions\/twister\/tiddlers\/seed\.json$/.test(url.pathname);
  const isSitePublisherPlugin=/\/plugins\/site-publisher\/dist\/plugin\.json$/.test(url.pathname);
- if(url.origin===location.origin&&(isEditionManifest||isPluginRegistry||isEditionCatalog||isAssemblerLocale||isAniMusVideoExportPlugin||isTurnAroundVideoExport||isAniMusAudioPlugin||isMuseScoreImporter||isDuoHome||isMusicPackage||isAbcAudioPlugin||isRepertoirePlugin||isSitePublisherPlugin||isAniMusScriptExample||isCutoutEditorPlugin||isTurnAroundLayoutFix||isAniMusCaptionPlugin||isTurnAroundCaptions||isGraphEditionTiddlers||isGraphStudioPlugin||isTwisterPlugin||isTwisterSeed)){
+ if(url.origin===location.origin&&(everythingAgain||isEditionManifest||isPluginRegistry||isEditionCatalog||isAssemblerLocale||isAniMusVideoExportPlugin||isTurnAroundVideoExport||isAniMusAudioPlugin||isMuseScoreImporter||isDuoHome||isMusicPackage||isAbcAudioPlugin||isRepertoirePlugin||isSitePublisherPlugin||isAniMusScriptExample||isCutoutEditorPlugin||isTurnAroundLayoutFix||isAniMusCaptionPlugin||isTurnAroundCaptions||isGraphEditionTiddlers||isGraphStudioPlugin||isTwisterPlugin||isTwisterSeed)){
   url.searchParams.set('_forge_demo',String(Date.now()));
   return fetch(url.href,{...options,cache:'no-store'});
  }
- return fetch(resource,options);
+ return fetch(resource,url.origin===location.origin?{...options,cache:'no-cache'}:options);
 };
 
 let blobUrl;
@@ -66,6 +68,15 @@ function onWikiLoad(){
  catch(_){banner.detachWiki();}
 }
 async function start(){
+ try{await build();}
+ catch(error){
+  // Just after a release, some files can still be the previous ones. Fetch all
+  // of them once more, past every cache, before giving up.
+  if(everythingAgain||!/version mismatch/.test(error?.message||''))throw error;
+  everythingAgain=true;await build();
+ }
+}
+async function build(){
  let editionId=params.get('edition')||'';
  // Fetch the same catalog and compose with the same defaults as Assembler:
  // no extra packages, materials, theme override or user-provided title.

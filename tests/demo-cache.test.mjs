@@ -29,7 +29,7 @@ for(const [id,edition] of [
  ["story-studio","twister-library"],
  ["story-formats","twister"]
 ]) test("a cached "+id+" package cannot conflict with a fresh Forge registry",async()=>{
- const start=source.indexOf("const fetchFreshEditionManifest=");
+ const start=source.indexOf("let everythingAgain=");
  const end=source.indexOf("\n\nlet blobUrl;",start);
  assert.ok(start>=0&&end>start,"locate the actual browser fetch policy");
  const calls=[];
@@ -68,4 +68,20 @@ for(const [id,edition] of [
  await fetchTest(cachedLarge);
  const last=calls.at(-1);
  assert.equal(last.url,cachedLarge,"the fix must not force cache busting for every heavy audio/video plugin");
+ assert.equal(last.options.cache,"no-cache","but the server is asked whether the file has changed");
+ await fetchTest("https://www.youtube.com/iframe_api");
+ assert.equal(calls.at(-1).options?.cache,undefined,"files from other sites are left alone");
+});
+
+test("files from two releases are fetched once more, and other errors are not repeated",async()=>{
+ const start=source.indexOf("async function start(){"),end=source.indexOf("async function build(){");
+ assert.ok(start>=0&&end>start);
+ const run=async errors=>{
+  const context={count:0,errors};
+  await runInNewContext("let everythingAgain=false;"+source.slice(start,end)+"async function build(){count++;const e=errors.shift();if(e)throw Error(e);}\nstart().then(()=>'ok',e=>e.message).then(r=>{result=r;})",context);
+  return [context.result,context.count];
+ };
+ assert.deepEqual(await run(["Bundled/registry version mismatch: x"]),["ok",2]);
+ assert.deepEqual(await run(["Bundled/registry version mismatch: x","Bundled/registry version mismatch: x"]),["Bundled/registry version mismatch: x",2]);
+ assert.deepEqual(await run(["HTTP 404"]),["HTTP 404",1]);
 });
