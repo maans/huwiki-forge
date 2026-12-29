@@ -1,0 +1,5 @@
+# AudioSuite — upstream staging, not a released package
+
+Source supplied by Måns from https://well-noted.github.io/AudioSuite/ on 2026-12-28. Copyright (c) 2026 Thomas E. Tuoti (~well-noted), MIT license; original license and original plugin payload retained. The demo wiki history reports 0.0.3, but the original package lacks version/name/author metadata; the staging build adds those from the history/license and preserves every internal tiddler exactly. No demo songs, recordings, external wiki state, credentials or user data are imported.
+
+Run `node plugins/audiosuite/build.mjs` then `node --test tests/audiosuite-baseline.test.mjs`. The staging output deliberately lives outside `dist/` until the transcription adapter and release gates are satisfied. This upstream baseline still allows direct plaintext-key configuration; **do not enter a key or use it for production Forge AI**. The intended Forge mode will use approved ForgeShare Vault connections instead. See `docs/media-integration-plan.md`.

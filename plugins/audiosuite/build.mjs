@@ -1,0 +1,12 @@
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+const dir=new URL('./',import.meta.url);
+const source=JSON.parse(await readFile(new URL('src/upstream-plugin.json',dir),'utf8'));
+const prefix='$:/plugins/NoteStreams/AudioSuite';
+const tiddlers=JSON.parse(source.text).tiddlers;
+if(source.title!==prefix||source['plugin-type']!=='plugin'||Object.keys(tiddlers).length!==42) throw Error('Unexpected upstream package');
+if(tiddlers[prefix+'/configuration/transcriptions/api-key'].text.trim()) throw Error('Refusing to package a stored credential');
+if(!/0\.0\.3/.test(tiddlers[prefix+'/history'].text)||!/MIT License/.test(tiddlers[prefix+'/license'].text)) throw Error('Missing version or license');
+if(Object.values(tiddlers).some(t=>/^(audio|video)\//.test(t.type||''))) throw Error('Refusing demo media');
+const result={...source,name:'AudioSuite',description:'Podcast and audiobook player, waveform editor and time-coded notes (upstream baseline; transcription not yet Vault-enabled)',author:'Thomas E. Tuoti (~well-noted)',version:'0.0.3',license:'MIT','core-version':'>=5.4.0','requires-reload':'yes',stability:'experimental',demo:'https://well-noted.github.io/AudioSuite/'};
+await mkdir(new URL('staging/',dir),{recursive:true});
+await writeFile(new URL('staging/plugin.json',dir),JSON.stringify(result)+'\n');
