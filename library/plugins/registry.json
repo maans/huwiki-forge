@@ -265,7 +265,7 @@
         "title": "$:/plugins/huwiki/file-uploads",
         "type": "application/json",
         "name": "File Uploads: Forge",
-        "description": "Danish texts; files stay in the wiki unless they are safely stored elsewhere",
+        "description": "Store files next to the wiki or on Google Drive; safeguards and Danish texts",
         "author": "HUWiki",
         "version": "0.1.0",
         "plugin-type": "plugin",

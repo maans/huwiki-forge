@@ -980,12 +980,12 @@
     },
     "$:/plugins/huwiki/file-uploads": {
       "da": {
-        "name": "File Uploads: dansk og sikker",
-        "description": "Dansk tekst, og filen bliver i wikien, hvis den ikke kan lægges et andet sted."
+        "name": "File Uploads: Google Drev og mappe",
+        "description": "Læg filerne på Google Drev eller i wikiens egen mappe. Med dansk tekst og sikringer."
       },
       "en": {
-        "name": "File Uploads: safeguards",
-        "description": "Danish texts, and the file stays in the wiki if it cannot be stored elsewhere."
+        "name": "File Uploads: Google Drive and folder",
+        "description": "Store files on Google Drive or in the wiki's own folder. With safeguards and Danish texts."
       }
     }
   }
