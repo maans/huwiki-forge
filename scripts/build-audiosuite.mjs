@@ -74,7 +74,7 @@ const extras={};
 function add(name,text,fields={}){const title=addon+'/'+name;extras[title]={title,text,...fields};}
 add('widget.js',await read('audiosuite-forge/src/widget.js'),{type:'application/javascript','module-type':'widget'});
 add('readme',await read('audiosuite-forge/src/readme.tid'));
-await pack('audiosuite-forge',{title:addon,name:'AudioSuite Forge',version:'0.1.0',author:'TiddlyWiki Forge',list:'readme',description:'Local audio passages · Lokale lydpassager',dependents:id},extras);
+await pack('audiosuite-forge',{title:addon,name:'AudioSuite Forge',version:'0.1.1',author:'TiddlyWiki Forge',list:'readme',description:'Local audio passages · Lokale lydpassager',dependents:id},extras);
 if(process.argv.includes('--speech-trial')){
  const title='$:/plugins/huwiki/audio-speech-trial',key=title+'/speech.js';
  await pack('forgeshare/experiments/audio',{title,version:'0.0.1',name:'Speech trial',dependents:addon},

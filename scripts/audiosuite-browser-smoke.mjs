@@ -63,4 +63,26 @@ try{
   if(da&&process.argv[2])await writeFile(process.argv[2],html,{flag:'wx'});
   await page.close();
  }
+ // A new note without times, a Danish name in decomposed form, a narrow screen
+ // and a missing neighbour file. file.name is supplied as macOS may report it.
+ const html=await readFile(join(dir,'wiki.html'),'utf8');
+ const page=await browser.newPage({viewport:{width:390,height:800}});
+ page.setDefaultTimeout(6000);
+ await writeFile(join(dir,'ny.html'),html.replace('"start-seconds":"0.125","end-seconds":"2.875"','"x":"y"').replaceAll('./fil.mp3','./blå.mp3'));
+ await page.goto(pathToFileURL(join(dir,'ny.html')).href);
+ const scope=page.locator('[data-tiddler-title="Note"] section').first();
+ await scope.getByText('The audio file was not found',{exact:false}).waitFor();
+ await scope.locator('input[type=file]').setInputFiles({name:'blå.mp3'.normalize('NFD'),mimeType:'audio/mpeg',buffer:await readFile(join(dir,'fil.mp3'))});
+ await scope.locator('.AudioSuite-waveform-editor__readout').filter({hasText:/00:00 → 00:04/}).waitFor();
+ const saved=()=>page.evaluate(()=>$tw.wiki.getTiddler('Note').fields['end-seconds']);
+ assert.equal(await saved(),undefined);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await scope.locator('canvas').first().scrollIntoViewIfNeeded();
+ const box=await scope.locator('canvas').first().boundingBox();
+ await page.mouse.move(box.x+box.width-3,box.y+90);await page.mouse.down();
+ await page.mouse.move(box.x+box.width/2,box.y+90,{steps:6});await page.mouse.up();
+ await page.waitForFunction(()=>$tw.wiki.getTiddler('Note').fields['end-seconds']);
+ assert.ok(Math.abs(Number(await saved())-2)<0.1);
+ console.log('new note, decomposed name, narrow screen, missing file OK');
+ await page.close();
 }finally{await browser.close();await rm(dir,{recursive:true,force:true});}

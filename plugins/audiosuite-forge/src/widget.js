@@ -35,7 +35,7 @@ LocalAudio.prototype.render=function(parent,next){
  const da=this.wiki.getTiddlerText("$:/language","").startsWith("$:/languages/da");
  const tr=(d,e)=>da?d:e;
  const message=doc.createElement("p");message.setAttribute("role","status");box.appendChild(message);
- const title=this.getAttribute("note",this.getVariable("currentTiddler"));
+ const title=this.noteTitle=this.getAttribute("note",this.getVariable("currentTiddler"));
  const source=this.getAttribute("src","");
  const track=this.wiki.getTiddler(source);
  const path=track?track.fields._canonical_uri:source;
@@ -57,14 +57,32 @@ LocalAudio.prototype.render=function(parent,next){
  if(!["file:","http:","https:"].includes(url.protocol)||url.origin!==location.origin)return;
  const player=doc.createElement("audio");this.player=player;
  player.controls=true;player.preload="metadata";player.src=url.href;box.appendChild(player);
+ player.addEventListener("error",()=>{
+  if(this.player!==player)return;
+  message.textContent=this.localUrl?tr("Browseren kan ikke afspille filen. Prøv fx en MP3.","The browser cannot play this file. Try an MP3, for example."):
+   tr("Lydfilen blev ikke fundet, eller den kan ikke afspilles: ","The audio file was not found or cannot be played: ")+name;
+ });
  const region=doc.createElement("div");box.appendChild(region);
  const mount=src=>{
   const attr=value=>({type:"string",value});
   const field=key=>({type:"indirect",textReference:title+"!!"+key});
   const child=this.makeChildWidget({type:"waveform-editor",attributes:{
-   "audio-source":attr(src),tiddler:attr(title),startTime:field("start-seconds"),endTime:field("end-seconds")
+   "audio-source":attr(src),tiddler:attr(title),width:attr(String(Math.min(600,region.clientWidth||600))),startTime:field("start-seconds"),endTime:field("end-seconds")
   },children:[]});
+  // Without an end time in the note, both handles would sit on top of each
+  // other at zero. Show the full recording. Nothing is saved until it is edited.
+  const get=child.getAttribute,view=child._applyDefaultView;
+  child.getAttribute=function(key,fallback){
+   const value=get.call(this,key,fallback);
+   return key==="endTime"&&!Number(value)&&this.duration>0?String(Math.floor(this.duration*1000)/1000):value;
+  };
+  child._applyDefaultView=function(){
+   if(!this.attrEndTime)this.attrEndTime=Number(this.getAttribute("endTime","0"))||0;
+   return view.call(this);
+  };
   this.children=[child];child.render(region,null);
+  // The original draws 600 px wide. Follow narrower screens and rotation.
+  for(const el of [child.domNode,child.canvas,child._minimap])el.style.maxWidth="100%";
   const speech="$:/plugins/huwiki/audio-speech-trial/speech.js";
   if(this.getAttribute("speech")==="yes"&&$tw.modules.titles[speech]){
    require(speech).install({box,child,wiki:this.wiki,title,tr});
@@ -83,7 +101,8 @@ LocalAudio.prototype.render=function(parent,next){
  input.type="file";input.accept="audio/*";label.appendChild(input);box.insertBefore(label,region);
  input.onchange=()=>{
   const file=input.files[0];if(!file)return;
-  if(file.name!==name){message.textContent=tr("Vælg den angivne fil.","Choose the named file.");input.value="";return;}
+  // macOS can report "å" as two characters where the note has one.
+  if(file.name.normalize("NFC")!==name.normalize("NFC")){message.textContent=tr("Vælg den angivne fil.","Choose the named file.");input.value="";return;}
   message.textContent="";label.hidden=true;input.disabled=true;
   this.localUrl=URL.createObjectURL(file);
   player.pause();player.src=this.localUrl;
@@ -92,7 +111,7 @@ LocalAudio.prototype.render=function(parent,next){
 };
 LocalAudio.prototype.refresh=function(changed){
  const attrs=this.computeAttributes();
- if(attrs.src||attrs.speech||attrs.note||changed["$:/language"]||changed[this.getAttribute("src")]){
+ if(attrs.src||attrs.speech||attrs.note||(!this.player&&changed[this.noteTitle])||changed["$:/language"]||changed[this.getAttribute("src")]){
   this.refreshSelf();return true;
  }
  return this.refreshChildren(changed);
