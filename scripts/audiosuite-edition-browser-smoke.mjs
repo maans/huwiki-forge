@@ -294,6 +294,20 @@ try{
   await s.getByRole('button',{name:da?/Gem filen i wikien/:/Keep the file/}).click();await s.locator('.forge-score-from .forge-score-note').filter({hasText:da?'ligger nu i wikien':'now in the wiki'}).waitFor();
   assert.equal((await fields('Min sang.mp3')).type,'audio/mpeg');await picture('own-file');
 
+  // A recording in another key: score and names always agree, in either key.
+  await frame.evaluate(()=>{const n=$tw.wiki.getTiddler('Bøjede toner · noder');$tw.wiki.addTiddler(new $tw.Tiddler(n,{title:'Prøve i C',"abc-source":n.fields['abc-source'].replace('K:G','K:C').replace(/^(G2 .*|d2 .*)$/gm,x=>x.replace(/[A-Ga-g]/g,c=>({G:'c',B:'e',d:'g',A:'d',E:'A',e:'a'})[c]))}));
+   $tw.wiki.addTiddler({title:'Anden toneart',text:'<$forge-audio-score tune="Prøve i C" src="Bøjede toner · optagelse"/>'});});
+  s=await open('Anden toneart');await frame.waitForFunction(()=>document.querySelector('.forge-score audio')?.duration>20);
+  await s.locator('.forge-score-pencil').click();await s.locator('[data-edit="bars"]').click();await page.waitForTimeout(900);await s.locator('.forge-score-find').click();
+  await s.locator('.forge-score-key').filter({hasText:da?'5 halvtoner lavere end noderne (G-dur, ikke C-dur)':'5 semitones lower than written (G major, not C major)'}).waitFor();
+  await s.locator('[data-edit="abc"]').click();
+  const firstNote=async()=>{await tap(s,1);return s.locator('.forge-score-strip strong').innerText();};
+  assert.match(await firstNote(),/C5/);
+  await s.getByRole('button',{name:da?'Vis noderne i G-dur':'Show the score in G major'}).click();await page.waitForTimeout(400);
+  assert.match(await firstNote(),/G4/);assert.match(await s.locator('.forge-score-key').innerText(),da?/vises i G-dur.*skrevet i C-dur/s:/in G major.*written in C major/s);
+  assert.equal(await s.locator('.forge-score-bar').count(),8);await page.waitForTimeout(300);await picture('other-key');
+  await s.getByRole('button',{name:da?'Vis dem, som de er skrevet':'Show it as written'}).click();await page.waitForTimeout(400);assert.match(await firstNote(),/C5/);
+
   // Save, reopen from disk without network: timings and sound are inside.
   const download=page.waitForEvent('download');
   await frame.evaluate(()=>$tw.rootWidget.dispatchEvent({type:'tm-save-wiki'}));

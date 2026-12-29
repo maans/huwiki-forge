@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "audiosuite",
   "name": "AudioSuite · Noder og optagelser",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "coreVersion": "5.4.1",
   "tiddlers": [
     "tiddlers/start.json",

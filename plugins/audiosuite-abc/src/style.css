@@ -78,3 +78,4 @@
 .forge-score-drop p{margin:.4em 0}
 .forge-score-drop .forge-score-pick{background:#2f6fed;border-color:#2f6fed;color:#fff;font-weight:600}
 .forge-score-over{border-color:#2f6fed;background:rgba(47,111,237,.08)}
+.forge-score-key:not([hidden]){padding:.4em .7em;border-left:4px solid #2f6fed;background:rgba(47,111,237,.08);border-radius:4px}

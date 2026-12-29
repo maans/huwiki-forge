@@ -102,6 +102,11 @@ AudioScore.prototype.render=function(parent,next){
   this.fileNote=el("span","forge-score-note","");this.fileNote.setAttribute("role","status");row.appendChild(this.fileNote);box.appendChild(row);
  }
  this.status=el("p","forge-score-status");box.appendChild(this.status);
+ this.keyRow=el("div","forge-score-tools forge-score-key");this.keyRow.hidden=true;this.keyText=el("span");
+ this.keyButton=button("",tr("Ændrer kun visningen. ABC-teksten bliver, som den er.","Changes only what is shown. The ABC text stays as it is."),()=>{
+  this.wiki.addTiddler(new $tw.Tiddler({title:this.syncTitle},this.wiki.getTiddler(this.syncTitle),{"score-key":this.turn()?undefined:"recording"}));
+ });
+ this.keyRow.append(this.keyText,this.keyButton);box.appendChild(this.keyRow);
  this.chooser=el("div","forge-score-chooser");box.appendChild(this.chooser);
  this.paper=el("div","forge-score-paper");box.appendChild(this.paper);
  const help=el("p","forge-score-help",tr("Klik på en takt for at høre den. Træk hen over flere takter for at vælge et stykke. Klik i lydbølgen for at starte præcis dér. Klik på ✏️ Tone for at tegne bend og vibrato. Tonekurven viser, hvad der høres. De lyse felter viser, hvad der står i noderne.","Click a bar to hear it. Drag across several bars to select a passage. Click in the waveform to start exactly there. Click ✏️ Pitch to draw bends and vibrato. The pitch curve shows what is heard. The pale blocks show what is written."));
@@ -203,6 +208,24 @@ AudioScore.prototype.render=function(parent,next){
  if(this.player&&this.getVariable("forge-score-edit")==="yes")this.edit("abc");
 };
 
+// ---- The recording is in another key ------------------------------------
+AudioScore.prototype.turn=function(){return this.wiki.getTiddler(this.syncTitle)?.fields["score-key"]==="recording"?this.shift():0;};
+AudioScore.prototype.keyName=function(steps){
+ let k;try{k=this.ABC.parseOnly(this.source,steps?{visualTranspose:steps}:{})[0].getKeySignature();}catch(e){return "";}
+ if(!k||!/^[A-G]$/.test(k.root))return "";
+ const da=this.tr(true,false),modes=da?{"":"dur",m:"mol",Dor:"dorisk",Mix:"mixolydisk",Phr:"frygisk",Lyd:"lydisk",Loc:"lokrisk"}:{"":"major",m:"minor",Dor:"Dorian",Mix:"Mixolydian",Phr:"Phrygian",Lyd:"Lydian",Loc:"Locrian"};
+ if(!modes[k.mode||""])return "";
+ const root=k.root+({b:"♭","#":"♯"}[k.acc]||k.acc||"");
+ return da?({"B":"H","B♭":"B♭","E♭":"Es","A♭":"As","D♭":"Des","G♭":"Ges","C♭":"Ces","F♯":"Fis","C♯":"Cis","G♯":"Gis","D♯":"Dis","A♯":"Ais"}[root]||root)+"-"+modes[k.mode||""]:root+" "+modes[k.mode||""];
+};
+AudioScore.prototype.showKey=function(){
+ if(!this.keyRow)return;const tr=this.tr,shift=this.shift(),turn=this.turn();this.keyRow.hidden=!shift;if(!shift)return;
+ const now=shift+"/"+turn+"/"+this.source;if(this.keyShown===now)return;this.keyShown=now;
+ const n=Math.abs(shift),written=this.keyName(0),heard=this.keyName(shift),steps=n+(n===1?tr(" halvtone "," semitone "):tr(" halvtoner "," semitones "))+(shift>0?tr("højere","higher"):tr("lavere","lower"));
+ this.keyText.textContent=turn?tr("Noderne vises "+(heard?"i "+heard:steps)+", som optagelsen lyder.","The score is shown "+(heard?"in "+heard:steps)+", as the recording sounds.")+(written?tr(" De er skrevet i "," It is written in ")+written+".":""):
+  tr("Optagelsen lyder "+steps+" end noderne"+(heard?" ("+heard+", ikke "+written+")":"")+". Tonenavnene følger noderne.","The recording sounds "+steps+" than written"+(heard?" ("+heard+", not "+written+")":"")+". The note names follow the score.");
+ this.keyButton.textContent=turn?tr("Vis dem, som de er skrevet","Show it as written"):tr("Vis noderne ","Show the score ")+(heard?tr("i ","in ")+heard:tr("i optagelsens toneart","in the recording's key"));
+};
 // Read the notation. False leaves everything as it was, so that a half-typed
 // line in the editor cannot empty the score.
 AudioScore.prototype.setSource=function(source){
@@ -255,8 +278,10 @@ AudioScore.prototype.draw=function(ABC){
  if(!width)return;
  const doc=this.document,small=width<560,zoom=view.zoom*(small?.85:1),page=doc.createElement("div");paper.appendChild(page);
  const units=width/zoom,preferred=Math.max(1,Math.min(6,Math.round(units/(small?200:205))));
- const tune=ABC.renderAbc(page,this.source,{add_classes:true,oneSvgPerLine:true,staffwidth:Math.max(220,units-24),
+ const turn=this.drawnTurn=this.turn(),options=turn?{visualTranspose:turn}:{};
+ const tune=ABC.renderAbc(page,this.source,{...options,add_classes:true,oneSvgPerLine:true,staffwidth:Math.max(220,units-24),
   paddingleft:12,paddingright:12,paddingtop:4,paddingbottom:4,wrap:{minSpacing:1.4,maxSpacing:2.6,preferredMeasuresPerLine:preferred}})[0];
+ this.flats=false;try{this.flats=(tune.getKeySignature().accidentals||[]).some(a=>a.acc==="flat");}catch(e){}
  for(const svg of page.querySelectorAll("svg")){
   const drawn=svg.getBBox();svg.setAttribute("viewBox",[0,drawn.y-6,units,drawn.height+12].join(" "));
   svg.removeAttribute("height");svg.removeAttribute("width");svg.style.cssText="display:block;width:100%;height:auto";
@@ -401,14 +426,16 @@ AudioScore.prototype.paintPitch=function(c,width,top,size,system,placed){
  system.notes=[];system.toPitch=py=>low+(top+size-6-py)/(size-20)*(high-low);system.toY=y;
  if(editing){c.strokeStyle="#e3e7f0";for(let p=Math.ceil(low);p<=high;p++){c.beginPath();c.moveTo(0,y(p));c.lineTo(width,y(p));c.stroke();}}
  c.lineWidth=1;c.textAlign="left";
- for(let p=Math.ceil(low/12)*12;p<=high;p+=12){c.strokeStyle="#d3d9e6";c.beginPath();c.moveTo(0,y(p));c.lineTo(width,y(p));c.stroke();c.fillStyle="#778";if(y(p)>top+27)c.fillText(Listen.name(p,this.flats),6,y(p)-7);}
+ // Names follow the notes on the page, so that score and curve always agree.
+ const off=shift-this.turn();
+ for(let p=Math.ceil((low-off)/12)*12+off;p<=high;p+=12){c.strokeStyle="#d3d9e6";c.beginPath();c.moveTo(0,y(p));c.lineTo(width,y(p));c.stroke();c.fillStyle="#778";if(y(p)>top+27)c.fillText(Listen.name(p-off,this.flats),6,y(p)-7);}
  const thick=Math.max(4,Math.min(9,(size-20)/(high-low)));
  let last={};
  for(const r of rows){
   const f=this.form[r.visit],from=Align.time(this.bars,this.form,r.n.start,r.visit),to=Align.time(this.bars,this.form,Math.min(r.n.start+r.n.duration,f.start+f.length),r.visit);
   const x0=this.toX(r.bar,r.visit,from)*width,x1=Math.max(x0+3,this.toX(r.bar,r.visit,to)*width-1.5),pitch=r.n.pitch+shift,colour=COLOURS[r.n.part%COLOURS.length];
   c.globalAlpha=.2;c.fillStyle=colour;c.fillRect(x0,y(pitch)-thick/2,x1-x0,thick);c.globalAlpha=1;
-  const name=Listen.name(pitch,this.flats);
+  const name=Listen.name(pitch-off,this.flats);
   if(last[r.n.part]!==name&&x1-x0>22){c.fillStyle=colour;c.fillText(name,x0,Math.max(top+6,y(pitch)-thick/2-7));}
   last[r.n.part]=name;
   const full=Align.time(this.bars,this.form,r.n.start+r.n.duration,r.visit),curve=bends[r.n.key],chosen=editing&&this.chosen===r.n.key;
@@ -859,7 +886,7 @@ AudioScore.prototype.editText=function(){
  this.stripHear=button("🔊",tr("Hør tonen","Hear the note"),()=>this.audition());this.stripHear.setAttribute("aria-label",this.stripHear.title);
  this.stripClear=button(tr("Fjern","Remove"),tr("Fjern bend og vibrato fra tonen","Remove bend and vibrato from the note"),()=>this.setBend(this.chosen,null));
  strip.append(name,this.stripShape,this.stripVibrato,this.stripDraw,this.stripHear,this.stripClear);
- this.editBar.append(strip,area,row);this.showStrip();
+ this.stripKey=el("p","forge-score-note");this.editBar.append(strip,area,row,this.stripKey);this.showStrip();
 };
 AudioScore.prototype.saveText=function(){
  if(this.draft===null)return;const old=this.wiki.getTiddler(this.tuneTitle);if(!old)return;
@@ -893,9 +920,10 @@ AudioScore.prototype.markText=function(){
 AudioScore.prototype.showStrip=function(){
  if(this.editor!=="abc"||!this.stripName)return;
  const n=this.writtenNotes.find(n=>n.key===this.chosen),c=n&&this.bends()[n.key];
- this.stripName.textContent=n?this.tr("Takt ","Bar ")+n.key.split(".")[0]+", "+Listen.name(n.pitch,this.flats)+(c?" "+Bends.sign(c):"")+":":this.tr("Klik på en node for at give den bend eller vibrato.","Click a note to give it a bend or vibrato.");
+ this.stripName.textContent=n?this.tr("Takt ","Bar ")+n.key.split(".")[0]+", "+Listen.name(n.pitch+this.turn(),this.flats)+(c?" "+Bends.sign(c):"")+":":this.tr("Klik på en node for at give den bend eller vibrato.","Click a note to give it a bend or vibrato.");
  for(const x of [this.stripShape,this.stripVibrato,this.stripDraw,this.stripHear,this.stripClear])x.hidden=!n;
  this.stripVibrato.setAttribute("aria-pressed",String(!!(c&&c.vibrato)));this.stripClear.disabled=!c;
+ this.stripKey.textContent=this.turn()?this.tr("ABC-teksten står stadig i ","The ABC text is still in ")+(this.keyName(0)||this.tr("den skrevne toneart","the written key"))+".":"";
 };
 
 // ---- Pitch: draw, move points, vibrato ---------------------------------
@@ -959,7 +987,7 @@ AudioScore.prototype.showPen=function(){
  this.exact.value=Bends.text(c)||(n?"0% 0":"");
  this.takeButton.disabled=!n||!this.heard;this.takeAll.disabled=!this.heard;this.hearButton.disabled=!n;this.clearNote.disabled=!c;
  this.undoBend.disabled=!(this.bendHistory||[]).length;this.deletePoint.disabled=!c||!c.points[this.point];
- this.penNote.textContent=n?tr("Takt ","Bar ")+n.key.split(".")[0]+", "+Listen.name(n.pitch,this.flats)+(c?.points[this.point]?" · "+(c.points[this.point][1]>0?"+":"")+c.points[this.point][1]+" cent"+tr("","s"):""):tr("Klik på en tone herunder.","Click a note below.");
+ this.penNote.textContent=n?tr("Takt ","Bar ")+n.key.split(".")[0]+", "+Listen.name((n.note?n.note.pitch:n.pitch)+this.turn(),this.flats)+(c?.points[this.point]?" · "+(c.points[this.point][1]>0?"+":"")+c.points[this.point][1]+" cent"+tr("","s"):""):tr("Klik på en tone herunder.","Click a note below.");
 };
 // The pitch lane becomes a drawing surface while pitch is edited.
 AudioScore.prototype.pens=function(){
@@ -1060,7 +1088,7 @@ AudioScore.prototype.show=function(){
  this.playButton.textContent=player&&!player.paused?"⏸\uFE0E Pause":passage?tr("▶ Afspil valgte takter","▶ Play selected bars"):tr("▶ Afspil","▶ Play");
  this.wholeButton.disabled=!this.region();
  for(const b of this.listenButtons)b.setAttribute("aria-pressed",String(b.dataset.listen===this.listenTo));
- this.paintOverview();
+ this.paintOverview();this.showKey();
  const at=this.form[Math.max(0,this.pending)],next=this.tapping&&at,placed=this.bars.filter(b=>b.exact).length;
  this.markButton.textContent=at?tr("Takt ","Bar ")+at.measure+tr(" begynder nu"," begins now"):tr("Ingen flere takter","No more bars");
  this.markButton.disabled=!at;this.moveButtons[2].textContent=at?tr("hertil (takt "+at.measure+")","to here (bar "+at.measure+")"):"–";
@@ -1079,7 +1107,7 @@ AudioScore.prototype.refresh=function(changed){
  // New notation keeps the recording open.
  if(this.player&&changed[tune]&&!(this.editor==="abc"&&this.draft)){const next=this.tools.getSource(this.wiki,tune);if(next!==this.source&&this.setSource(next)){this.measureTimes();this.drawScore();this.hear();}}
  if(this.player&&changed[this.bendTitle()]){this.bendCache=null;this.paint();this.signs();this.showPen();this.showStrip();}
- if(this.player&&changed[this.syncTitle]){this.readOrder();this.measureTimes();this.visit=-2;this.paint();this.follow();this.hear();}
+ if(this.player&&changed[this.syncTitle]){this.readOrder();this.measureTimes();this.visit=-2;if(this.turn()!==this.drawnTurn){this.drawScore();this.showPen();this.showStrip();}this.paint();this.follow();this.hear();}
  if(this.player&&(changed[this.syncTitle]||changed[this.noteTitle])){
   const r=this.region();if(this.stopAt&&r)this.stopAt=r.end;
   this.show();if(this.audio.editor&&this.audio.editor._isPlayingRegion)this.run();
