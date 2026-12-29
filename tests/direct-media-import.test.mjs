@@ -24,6 +24,6 @@ const legacy={type:reference.mime,text:'',_canonical_uri:'tiddlydock-media:'+ref
 test('tiddlers from the first test editions are read and converted; unreachable or changed files are left alone',async()=>{
  const wiki=store({Node:legacy});assert.deepEqual(refs.find(wiki,legacy._canonical_uri).ref,reference);const write=f=>wiki.m.set(f.title,f);
  for(const describe of [async()=>{throw Error('HTTP 404');},async()=>({name:'n.pdf',beside:true,reference:{...reference,revision:'b'.repeat(64)}})])assert.deepEqual(await importer.convert({wiki,describe,writeReference:write}),[]);
- assert.deepEqual(await importer.convert({wiki,describe:async()=>({name:'n.pdf',beside:true,reference}),writeReference:write}),['Node']);
+ assert.deepEqual(await importer.convert({wiki,describe:async()=>({name:'n.pdf',beside:true,reference:Object.fromEntries(Object.entries(reference).reverse())}),writeReference:write}),['Node']);
  assert.deepEqual(wiki.m.get('Node'),{title:'Node',caption:'Min',...refs.tiddler(reference,{name:'n.pdf',beside:true})});
 });

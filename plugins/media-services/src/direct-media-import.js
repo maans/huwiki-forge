@@ -58,9 +58,10 @@ async function convert({wiki,describe,writeReference}={}){
  const done=[];
  for(const title of wiki.filterTiddlers('[has[forge-media-ref]!has[draft.of]]')){
   let ref;try{ref=refs.fromTiddler(wiki.getTiddler(title).fields);}catch(_){continue;}
-  let r;try{r=await describe(ref.id);}catch(_){continue;}
+  // The host may return the fields in any order.
+  let r,same;try{r=await describe(ref.id);same=JSON.stringify(refs.validate(r.reference))===JSON.stringify(ref);}catch(_){continue;}
   const now=wiki.getTiddler(title);
-  if(!r||!now||JSON.stringify(r.reference)!==JSON.stringify(ref)||now.fields['forge-media-ref']!==JSON.stringify(ref))continue;
+  if(!same||!now||now.fields['forge-media-ref']!==JSON.stringify(ref))continue;
   const clean={...now.fields};for(const name of refs.OLD)delete clean[name];
   await writeReference({...clean,...refs.tiddler(ref,{name:r.name,beside:r.beside===true,taken:refs.taken(wiki,ref.id)})});
   done.push(title);
