@@ -1,0 +1,112 @@
+(function(){
+"use strict";
+var Widget=require("$:/core/modules/widgets/widget.js").widget;
+var editor="$:/plugins/NoteStreams/AudioSuite/js/waveform-editor/";
+var labels={
+ "🔍 Zoom to Region":"🔍 Zoom ind på udsnit","↔ Full Track":"↔ Hele optagelsen",
+ "▶ Play":"▶ Afspil","🎯 Set Start":"🎯 Sæt start","🎯 Set End":"🎯 Sæt slut",
+ "⏎ Tap to Mark Start":"⏎ Markér start","⏎ Tap to Mark End":"⏎ Markér slut",
+ "🔁 Loop":"🔁 Gentag","⏮ Pre-roll":"⏮ Hør start","⏭ Post-roll":"⏭ Hør slut",
+ "🧲 Snap to Silence":"🧲 Find pause","Loading…":"Indlæser…",
+ "← → nudge · Shift ±5s · S snap":"← → flyt · Skift ±5 s · S find pause",
+ "Vertical zoom (amplitude)":"Lodret zoom","Vertical zoom: amplify quiet sections":"Forstør svage passager",
+ "Play selected region (click waveform play button)":"Afspil det valgte udsnit",
+ "Play audio and tap to set the start time":"Afspil og tryk for at sætte start",
+ "Play audio and tap to set the end time":"Afspil og tryk for at sætte slut",
+ "Toggle loop playback of selected region":"Slå gentagelse til eller fra",
+ "Play 3s before and 2s after start handle":"Hør 3 s før og 2 s efter start",
+ "Play 2s before and 3s after end handle":"Hør 2 s før og 3 s efter slut",
+ "Snap both handles to nearest silence boundaries (S key)":"Flyt begge markører til nærmeste pause (S)"
+};
+function translate(box){
+ for(const el of box.querySelectorAll("button,span,input")){
+  if(el.childElementCount===0&&Object.hasOwn(labels,el.textContent))el.textContent=labels[el.textContent];
+  if(Object.hasOwn(labels,el.title))el.title=labels[el.title];
+ }
+}
+function LocalAudio(tree,options){this.initialise(tree,options);}
+LocalAudio.prototype=Object.create(Widget.prototype);
+LocalAudio.prototype.render=function(parent,next){
+ this.parentDomNode=parent;
+ this.computeAttributes();
+ const doc=this.document,box=doc.createElement("section");
+ parent.insertBefore(box,next);this.domNodes.push(box);
+ if(!$tw.browser||doc!==document)return;
+ const da=this.wiki.getTiddlerText("$:/language","").startsWith("$:/languages/da");
+ const tr=(d,e)=>da?d:e;
+ const message=doc.createElement("p");message.setAttribute("role","status");box.appendChild(message);
+ const title=this.getAttribute("note",this.getVariable("currentTiddler"));
+ const source=this.getAttribute("src","");
+ const track=this.wiki.getTiddler(source);
+ const path=track?track.fields._canonical_uri:source;
+ if(!$tw.modules.titles[editor+"waveform-editor-widget.js"]){
+  message.textContent=tr("Installér AudioSuite og genåbn wikien.","Install AudioSuite and reopen the wiki.");return;
+ }
+ if(!title||title.startsWith("$:/")||!this.wiki.tiddlerExists(title)||title===source){
+  message.textContent=tr("Vælg en eksisterende note til tidskoderne.","Choose an existing note for the timecodes.");return;
+ }
+ let name="";
+ try{name=decodeURIComponent(String(path).slice(2));}catch(e){}
+ if(!String(path).startsWith("./")||!name||/[\\/\x00-\x1f?#]/.test(name)||!/\.(mp3|wav|m4a|ogg|webm|flac|aac)$/i.test(name)){
+  message.textContent=tr("Brug en lydfil ved siden af wikien, fx ./fil.mp3.","Use an audio file beside the wiki, e.g. ./file.mp3.");return;
+ }
+ if(window.tiddlyDockState||window.tiddlyDockMedia||window.__TIDDLYDOCK_CONTEXT__||window.tiddlyDockMediaUpload){
+  message.textContent=tr("Åbn den lokale wiki og lydfilen i samme mappe. Redigering fra Drev kræver en forbindelse til TiddlyDock.","Open the local wiki and audio in the same folder. Drive editing needs a TiddlyDock connection.");return;
+ }
+ const url=new URL(path,location.href);
+ if(!["file:","http:","https:"].includes(url.protocol)||url.origin!==location.origin)return;
+ const player=doc.createElement("audio");this.player=player;
+ player.controls=true;player.preload="metadata";player.src=url.href;box.appendChild(player);
+ const region=doc.createElement("div");box.appendChild(region);
+ const mount=src=>{
+  const attr=value=>({type:"string",value});
+  const field=key=>({type:"indirect",textReference:title+"!!"+key});
+  const child=this.makeChildWidget({type:"waveform-editor",attributes:{
+   "audio-source":attr(src),tiddler:attr(title),startTime:field("start-seconds"),endTime:field("end-seconds")
+  },children:[]});
+  this.children=[child];child.render(region,null);
+  const speech="$:/plugins/huwiki/audio-speech-trial/speech.js";
+  if(this.getAttribute("speech")==="yes"&&$tw.modules.titles[speech]){
+   require(speech).install({box,child,wiki:this.wiki,title,tr});
+  }
+  if(da){
+   translate(region);
+   this.observer=new MutationObserver(()=>translate(region));
+   this.observer.observe(region,{childList:true,subtree:true});
+  }
+ };
+ if(url.protocol!=="file:"){mount(url.href);return;}
+ // A local audio element can play a sibling file. Reading bytes for Web Audio
+ // in a file:// wiki needs a separate user action in ordinary Chrome.
+ const label=doc.createElement("label"),input=doc.createElement("input");
+ label.textContent=tr("Vis bølgeform. Vælg ","Show waveform. Choose ")+name;
+ input.type="file";input.accept="audio/*";label.appendChild(input);box.insertBefore(label,region);
+ input.onchange=()=>{
+  const file=input.files[0];if(!file)return;
+  if(file.name!==name){message.textContent=tr("Vælg den angivne fil.","Choose the named file.");input.value="";return;}
+  message.textContent="";label.hidden=true;input.disabled=true;
+  this.localUrl=URL.createObjectURL(file);
+  player.pause();player.src=this.localUrl;
+  mount(this.localUrl);
+ };
+};
+LocalAudio.prototype.refresh=function(changed){
+ const attrs=this.computeAttributes();
+ if(attrs.src||attrs.speech||attrs.note||changed["$:/language"]||changed[this.getAttribute("src")]){
+  this.refreshSelf();return true;
+ }
+ return this.refreshChildren(changed);
+};
+LocalAudio.prototype.removeChildDomNodes=function(){
+ this.observer?.disconnect();
+ if(this.player){this.player.pause();this.player.removeAttribute("src");this.player.load();this.player=null;}
+ Widget.prototype.removeChildDomNodes.call(this);
+ if(this.localUrl){
+  URL.revokeObjectURL(this.localUrl);
+  const cache=require(editor+"audio-cache.js");
+  delete cache.waveformCache[this.localUrl];
+  this.localUrl=null;
+ }
+};
+exports["forge-audio"]=LocalAudio;
+})();

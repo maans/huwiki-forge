@@ -1,0 +1,11 @@
+!! Lyt og markér et udsnit
+Læg lydfilen ved siden af wikien. Skriv følgende i en gemt note, og erstat filnavnet med dit eget.
+
+```
+<$forge-audio src="./fil.mp3"/>
+```
+
+Brug afspilleren til hele filen. Åbner du wikien fra disken, skal du også vælge lydfilen for at se bølgeformen. Træk markørerne, og vælg ''Afspil'' eller ''Gentag''. Start og slut gemmes i notens felter med millisekunder. Gem wikien for at beholde ændringerne. Brug én note pr. udsnit.
+
+!! Listen and select a passage
+Keep the audio beside the wiki. Put the example above in a saved note and replace the filename. Use the player for the full recording. When opening the wiki from disk, select the same file to show the waveform. Drag the handles and choose ''Play'' or ''Loop''. The note stores start and end times to millisecond precision. Save the wiki to keep your changes. Use one note per passage.
