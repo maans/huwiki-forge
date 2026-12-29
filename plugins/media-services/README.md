@@ -1,24 +1,27 @@
 # Media services — staged experiment / afgrænset prototype
 
-This is a non-distributable source prototype, not an installed plugin or a live Drive integration. No registry or deployment changes. The `uploader` module follows Saq Imtiaz's File Uploads 0.1.8 callback contract (upstream commit `0490adb59b22ca2256c7f833837ebbfe687db1b4`). It fails closed unless an authenticated TiddlyDock bridge reports an explicit destination, edit grant and private resolver.
+Source modules that TiddlyDock's test edition loads around an open wiki. Not an installed plugin, and nothing a wiki depends on: enlarging images, galleries and dragging files in are the wiki's own plugins (Lightbox, File Uploads on Forge).
 
-## Reference v1
+## Addresses
 
-Store only `{version:1, storage:"tiddlydock", id, mime, size, revision}` in `forge-media-ref`, plus legacy `av-file-id` / `av-mime` for compatible resolver migration. Revision is SHA-256 of exact bytes. `tiddlydock-media:<id>` is a proposed logical canonical URI, not a public URL and not a browser-fetchable URL. A private resolver must be implemented in the host and supported by widgets before enabling uploads. The adapter refuses completion when the bridge does not attest readable verified media. Do not put an OAuth token, bearer upload URL, session token, user identity or provider key into any field.
+A media tiddler is an ordinary one: `type`, empty text and `_canonical_uri`.
 
-The prototype considers only explicitly selected `forge-media-pending: yes` tiddlers. Configure File Uploads opt-in and narrow its filter to pending items before use. Default automatic uploads and the prototype are incompatible; do not activate them for existing wikis. Supported safe raster image, audio, video and PDF MIME types are allowlisted; SVG and HTML intentionally excluded. First prototype limit 4 MiB; large/resumable video is a separate task.
+- File in the wiki's own folder: `./name`. A downloaded copy of the wiki shows it when the files lie beside it, without TiddlyDock and offline.
+- File elsewhere on Drive, or a name already used by another file: Google's own address (`drive.google.com/thumbnail?id=…` for images, `…/file/d/…/preview` for the rest). It works for a signed-in person with access. Google does not document the thumbnail address as stable.
 
-`window.tiddlyDockMediaUpload` is a proposed injected, ephemeral host capability, not a stable existing API. It must provide `getStatus()` (canUpload, destinationSelected, privateResolverReady), `uploadConfirmed({title,name,mime,size,revision,blob})` (verified reference with confirmed and readable flags), and `resolve(reference)`. The real host must enforce a signed wiki session, edit checks, user-selected destination, idempotency, exact size/hash/mime, private read access and cancellation/failure behavior. No public links, scope expansion, or fallback to uncontrolled URLs. The same bytes must remain in the original tiddler until upstream verifies unchanged change count and confirmation. A changed tiddler can leave an orphaned uploaded file; report it and never delete unrelated media automatically.
+Three plain fields let TiddlyDock find the same file: `drive-file-id`, `drive-file-size`, `drive-file-sha256`. If somebody points the tiddler at another site, the fields are ignored. Inside TiddlyDock the page cannot read the addresses directly, so the file is fetched from Drive and checked against the size and SHA-256.
+
+Tiddlers from the first test editions (`tiddlydock-media:` and `forge-media-ref`) are still read, and rewritten when somebody with access and edit rights opens the wiki.
+
+## Storage place for File Uploads
+
+With edit rights the test edition offers `window.tiddlyDockMediaUpload` (`label()`, `connect()`, `store({title,name,blob})` → `{address,fields}`). `$:/plugins/huwiki/file-uploads` uses it. The older experimental uploader module is removed.
 
 ## Tests
 
-`node --test tests/media-services.test.mjs tests/audiosuite-baseline.test.mjs`
+`node --test tests/direct-media-import.test.mjs tests/media-access.test.mjs tests/private-media-view.test.mjs tests/repertoire-private-pdf.test.mjs tests/private-pdf-provider.test.mjs`, and the Chrome checks in TiddlyDock's `experiments/`.
 
-Optional integration with actual upstream handler (local source, no external requests):
-
-`node scripts/check-media-uploader-upstream.cjs /path/to/plugins/file-uploads/upload-handler.js`
-
-Tests simulate authenticated host success, errors, and a tiddler changed during upload; the pinned upstream handler is verified by Git blob SHA before execution. They do not prove Google upload, camera permissions, browser rendering, or private Drive resolver support.
+## History
 
 - 2026-12-28: staged `pdf-range.js` as optional PDF.js range transport (no URL/Data fallback, no eager download, bounded requests, guarded render/error/close). Existing Repertoire PDF reader `pdf-score.js` delegates to Drive preview, configured same-origin external PDF viewer or embedded page images; deliberately unchanged. 4 new local unit tests pass (12 Forge unit/static tests total). Actual pinned PDF.js 6.4.299 from Forge InstantWiki vendor (both hashes match) ran in Node with test-only DOM/canvas and modern Map/Uint8Array compatibility shims; synthetic valid 26,215,330-byte PDF with 25 MiB unused stream, 2 pages including text extraction and second-page canvas rendering: 525,218 bytes in 2 requests. This is a local parser test with mock range reader, not a representative scan or actual browser/Drive test; Node emitted standard-font/legacy warnings, Chromium binary unavailable in sandbox. Script `scripts/check-private-pdf-range.mjs` reproduces using existing vendor pair and @napi-rs/canvas. PDF.js can retain already delivered bytes; cache reauthorization cannot revoke previously obtained data. Prototype single logical PDF.js range response cap 32 MiB (not file limit); sub-reads 1 MiB. Next: private reference routing and renderer mount around existing Repertoire pager, actual host integration and browser/device verification, especially modern PDF.js API compatibility on iPad. No production changes or package registry updates.
 
@@ -26,11 +29,9 @@ Tests simulate authenticated host success, errors, and a tiddler changed during 
 
 - 2026-12-28: staged direct large-file import in Forge (`direct-media-import.js`) and TiddlyDock (`LargeMediaBridge.js`). Large File/Blob bypasses binary tiddler/Base64 wiki serialization; chunks are hashed using an injected incremental SHA-256 factory, uploaded using retained in-memory nonce + verified resumable host, and only reference metadata is written after confirmation. No existing title can be overwritten; explicit per-MIME renderer readiness required (PDF only in roundtrip). Four new unit tests pass; 55 combined local tests pass. Cross-repository `scripts/check-private-media-roundtrip.mjs` uses actual prototype server/RPC/range/provider, mock Drive HTTP/Apps Script and Node hash.js 1.1.7 (MIT, test dependency), pinned PDF.js 6.4.299 with Node-only compatibility shims. Synthetic 26,215,330-byte PDF: 26 chunks, one upload session despite lost response, 434-byte serialized tiddler record, separate reopened wiki session, 2,098,082 read bytes in three range requests after reopen, two pages extracted and rendered. Wrong wiki and revoked access rejected. No actual Drive or TiddlyWiki HTML save tested; Node vendor warnings remain. Local direct file UI/browser hash bundle, actual Google Picker + session RPC wiring, nonce recovery on reload, autosave/native Save and live browser/iPad tests remain open. No deployment: existing release builder allowlist excludes experiment files, and existing named test target must not be assumed isolated from users. Establish isolated owner-only test target only after review; no scope/client changes without owner decision. No production changes.
 
-## View, lightbox and AudioSuite (2026-12-28)
+## Modules
 
-`private-media-view.js` exports `mount(host,{wiki,title,bridge,computePeaks})`, `openLightbox({wiki,titles,index,bridge,...})`, `css` and `limits`. `audiosuite-private.js` exports `open(host,{wiki,execute,writeTiddler,src,sourceTitle,regionTitle,...})`. Both are libraries without startup hooks and are used only by `experiments/media-lab/viewer.js`. Nothing is installed in any edition. Tests: `node --test tests/private-media-view.test.mjs`, and the Chrome check in TiddlyDock's `experiments/media-lab`.
-
-`private-media-widget.js` exports `install({tw,store,computePeaks,openLightbox,mountPdf})`. It wraps the media parsers and the image widget for `tiddlydock-media:` addresses only. `private-media-view.js` also exports `createStore({bridge})`, the shared loader. Without a TiddlyDock host the addresses cannot be shown.
+`private-media-widget.js` exports `install({tw,store,mountPdf,access,sharedFolder})` and wraps the media parsers and the image widget for tiddlers with a Drive file. `private-media-view.js` exports the player for audio and video and `createStore({bridge})`, the shared loader.
 
 ## Access for members (`media-access.js`)
 

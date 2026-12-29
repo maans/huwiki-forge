@@ -1,14 +1,15 @@
-// Test host only. All controls and object URLs live outside the wiki store.
+// Test host only. All controls and object URLs live outside the wiki store. Nothing
+// here is a wiki feature: enlarging images, galleries and audio tools are plugins that
+// belong to the wiki, so that they are also there in a downloaded copy.
 const importer=require('../../plugins/media-services/src/direct-media-import');
 const pager=require('../../plugins/media-services/src/repertoire-private-pdf');
 const provider=require('../../plugins/media-services/src/private-pdf-provider');
 const views=require('../../plugins/media-services/src/private-media-view');
-const suite=require('../../plugins/media-services/src/audiosuite-private');
 const inline=require('../../plugins/media-services/src/private-media-widget');
 const memberAccess=require('../../plugins/media-services/src/media-access');
-const suiteModules=require('suite-modules');
-const pdf='application/pdf',limit=views.limits.view,prefix='$:/plugins/NoteStreams/AudioSuite/js/';
-const supports=m=>m===pdf||['image/png','image/jpeg','image/webp','audio/wav','audio/x-wav','audio/mpeg','audio/mp4','video/webm','video/mp4'].includes(m);
+const refs=require('../../plugins/media-services/src/media-reference');
+const pdf='application/pdf',limit=views.limits.view;
+const supports=m=>m===pdf||['image/png','image/jpeg','image/webp','image/gif','audio/wav','audio/x-wav','audio/mpeg','audio/mp4','video/webm','video/mp4'].includes(m);
 // Browsers report Apple's file names with their own types. The container is MP4;
 // a file the browser cannot play still gives a clear message when it is shown.
 const aliases={'video/x-m4v':'video/mp4','audio/x-m4a':'audio/mp4','audio/mp3':'audio/mpeg'};
@@ -23,26 +24,11 @@ function button(parent,label,click){
  const b=node(parent,'button',label);b.type='button';b.onclick=click;return b;
 }
 // `menu` is TiddlyDock's own menu (DockMenu.js). Nothing else is added to the page.
-function start(tw,host,bridge,{menu,readRoute=()=>null,link=null,access=null,canEdit=true}){
+function start(tw,host,bridge,{menu,link=null,access=null,canEdit=true}){
  const wiki=tw.wiki,da=()=>!String(wiki.getTiddlerText('$:/language','')).includes('/en'),tr=(d,e)=>da()?d:e;
- // Runtime modules only: AudioSuite is not written to the test wiki, and its
- // configuration tiddlers (including the API key field) are never installed.
- for(const [title,mod] of Object.entries(suiteModules.modules))
-  if(!tw.modules.titles[title]){
-   // A string definition needs a tiddler of the same name; a function does not.
-   const run=new Function('exports','require','module','$tw',mod.text+'\n//# sourceURL='+encodeURI(title));
-   tw.modules.define(title,mod.type,(info,exports,require)=>{
-    const module={exports};run(exports,require,module,tw);info.exports=module.exports;
-   });
-  }
- const execute=title=>tw.modules.execute(title);
  // created/modified as in the normal editor, so new items show up under Recent.
  const writeTiddler=fields=>wiki.addTiddler(new tw.Tiddler(wiki.getCreationFields(),fields,wiki.getModificationFields()));
- async function computePeaks(buffer){
-  const decoded=await new OfflineAudioContext(1,1,8000).decodeAudioData(buffer);
-  return execute(prefix+'waveform-editor/peaks-generator.js').computePeaksAsync(decoded,1000);
- }
- node(document.head,'style').textContent=views.css+suiteModules.css+`
+ node(document.head,'style').textContent=views.css+`
  .huwrep-book-pdf-frame{display:grid;grid-template-columns:repeat(var(--huwrep-pdf-columns,1),1fr);gap:8px}
  .huwrep-embedded-pdf-page{margin:0}
  `;
@@ -89,7 +75,7 @@ function start(tw,host,bridge,{menu,readRoute=()=>null,link=null,access=null,can
  let folder=null;
  async function chooseFolder(){menu.close();const ok=await host.chooseDestination();if(ok){folder=host.destination();draw();}return ok;}
  const input=node(document.body,'input');input.type='file';input.multiple=true;input.hidden=true;input.id='tiddlydock-media-file';
- input.accept='application/pdf,image/png,image/jpeg,image/webp,audio/wav,audio/mpeg,audio/mp4,video/webm,video/mp4,.m4v,.m4a';
+ input.accept='application/pdf,image/png,image/jpeg,image/webp,image/gif,audio/wav,audio/mpeg,audio/mp4,video/webm,video/mp4,.m4v,.m4a';
  input.onchange=()=>{const files=Array.from(input.files);input.value='';upload(files);};
  let state={count:0,titles:[],busy:false,note:null,unshared:[]};
  const NOTE=()=>({
@@ -129,26 +115,30 @@ function start(tw,host,bridge,{menu,readRoute=()=>null,link=null,access=null,can
   return view;
  }
  const store=views.createStore({bridge});
- function show(name){
-  const titles=wiki.filterTiddlers('[has[forge-media-ref]!has[draft.of]sort[title]]');
-  if(!titles.includes(name))return;
-  views.openLightbox({wiki,titles,index:titles.indexOf(name),store,computePeaks,mountPdf,
-   extras(stage,info){
-    stage.dataset.route=readRoute()||''; // for the automatic checks; not shown
-    if(info.kind!=='audio')return null;
-    const holder=node(stage,'div');let editor=null;
-    const openEditor=button(holder,tr('Redigér udsnit i AudioSuite','Edit region in AudioSuite'),()=>{
-     try{
-      editor=suite.open(node(holder,'div'),{wiki,execute,writeTiddler,src:info.url,sourceTitle:info.title,
-       regionTitle:info.title+' – udsnit',duration:info.media.duration,width:stage.clientWidth-4});
-      info.media.pause();openEditor.disabled=true;
-     }catch(e){node(holder,'p',e.message);}
-    });
-    return {destroy(){editor?.destroy();}};
-   }});
- }
- // Usable from wikitext as well: <$button message="tm-forge-open-media" param="Title">.
- tw.rootWidget.addEventListener('tm-forge-open-media',e=>{show(e.param);return false;});
- inline.install({tw,store,computePeaks,mountPdf,openLightbox:show,access:tracker,sharedFolder:()=>folder&&folder.shared?folder.name:null});
+ inline.install({tw,store,mountPdf,access:tracker,sharedFolder:()=>folder&&folder.shared?folder.name:null});
+ if(!canEdit)return;
+ // A storage place for the File Uploads plugin, when the wiki has it. Files dragged into
+ // the wiki then go to the same folder, one at a time, as files chosen in the menu.
+ let turn=Promise.resolve();
+ window.tiddlyDockMediaUpload=Object.freeze({
+  label:()=>folder?folder.name:'',
+  async connect(){if(!folder&&!await chooseFolder()){const e=Error('No folder chosen');e.name='AbortError';throw e;}},
+  store(item){
+   const mine=turn.then(async()=>{
+    while(uploading)await new Promise(r=>setTimeout(r,200));
+    uploading=true;draw();
+    try{
+     const blob=normalise(new File([item.blob],item.name,{type:item.blob.type}));
+     if(!supports(blob.type)){const e=Error('Type');e.da='Filtypen kan ikke bruges.';e.en='This file type cannot be used.';throw e;}
+     const r=await host.bridge.uploadFile({title:item.title,name:item.name,blob});
+     const {_canonical_uri:address,...fields}=refs.tiddler(r.reference,{name:r.name,beside:r.beside===true,taken:refs.taken(wiki,r.reference.id)});
+     delete fields.text;return {address,fields};
+    }finally{uploading=false;draw();}
+   });
+   turn=mine.catch(()=>{});return mine;
+  }});
+ window.dispatchEvent(new Event('tiddlydock-media'));
+ // The first test editions wrote addresses of their own.
+ if(link&&link.describe)importer.convert({wiki,describe:link.describe,writeReference:writeTiddler}).catch(()=>{});
 }
 module.exports={start,supports};

@@ -6,36 +6,26 @@ module-type: library
 (function(){
 'use strict';
 // Shows private media where TiddlyWiki normally shows media: in the tiddler
-// itself, when transcluded, and for images in [img[...]] and <$image>. Only
-// tiddlydock-media: references are touched; everything else renders as before.
+// itself, when transcluded, and for images in [img[...]] and <$image>. The address in
+// the wiki stays an ordinary one. Inside TiddlyDock it cannot be read directly, so the
+// file is fetched from Drive instead. Every other address renders as before.
+// Enlarging an image is up to the wiki's own plugins.
 const refs=require('$:/plugins/huwiki/media-services/media-reference.js');
 const views=require('$:/plugins/huwiki/media-services/private-media-view.js');
-const PATTERN=/^tiddlydock-media:[A-Za-z0-9_-]{10,200}$/;
-const TYPES=['image/png','image/jpeg','image/webp','image/gif','image/avif','audio/mpeg','audio/mp3','audio/mp4','audio/wav','audio/x-wav','audio/ogg','audio/webm','audio/aac','audio/flac','video/mp4','video/webm','application/pdf'];
+const TYPES=['audio/mpeg','audio/mp3','audio/mp4','audio/wav','audio/x-wav','audio/ogg','audio/webm','audio/aac','audio/flac','video/mp4','video/webm','application/pdf'];
 const MiB=1024*1024;
 // Larger files wait for a click, so opening a tiddler never starts a long download.
-const AUTO={image:25*MiB,audio:12*MiB,video:12*MiB};
-function find(wiki,uri){
- if(!PATTERN.test(uri))throw Error('Invalid private media address');
- let found=null;
- for(const title of wiki.filterTiddlers('[field:_canonical_uri['+uri+']!has[draft.of]] [field:_canonical_uri['+uri+']has[draft.of]]')){
-  const ref=refs.fromTiddler(wiki.getTiddler(title).fields);
-  if(!found)found={title,ref};
-  else if(JSON.stringify(found.ref)!==JSON.stringify(ref))throw Error('Conflicting private media versions');
- }
- if(!found)throw Error('Private media reference missing');
- return found;
-}
+const AUTO={audio:12*MiB,video:12*MiB};
 function whenVisible(win,el,run){
  if(typeof win.IntersectionObserver!=='function'){run();return ()=>{};}
  const io=new win.IntersectionObserver(list=>{if(list.some(x=>x.isIntersecting)){io.disconnect();run();}},{rootMargin:'300px'});
  io.observe(el);return ()=>io.disconnect();
 }
-function install({tw,store,computePeaks,openLightbox,mountPdf,access=null,sharedFolder=()=>null}){
+function install({tw,store,mountPdf,access=null,sharedFolder=()=>null}){
  // A quiet text link under the media, not a button that competes with it.
  const quiet=(doc,box,label,run)=>{const b=doc.createElement('button');b.type='button';b.className='forge-media-link';b.textContent=label;b.onclick=run;box.appendChild(b);return b;};
  const drive=ref=>'https://drive.google.com/file/d/'+encodeURIComponent(ref.id)+'/view';
- const hint=(doc,box,text)=>{const p=doc.createElement('p');p.className='forge-media-hint';p.textContent=text;box.appendChild(p);return p;};
+ const hint=(doc,box,text)=>{const p=doc.createElement('span');p.className='forge-media-hint';p.textContent=text;box.appendChild(p);return p;};
  const link=(doc,box,label,href)=>{const a=doc.createElement('a');a.textContent=label;a.href=href;a.target='_blank';a.rel='noopener noreferrer';box.appendChild(a);return a;};
  // Google cannot tell the app whether a file is unshared or only unselected, so
  // both cases are explained. Asking happens on Drive's own page, not through the app.
@@ -59,8 +49,8 @@ function install({tw,store,computePeaks,openLightbox,mountPdf,access=null,shared
   parent.insertBefore(box,nextSibling);this.domNodes.push(box);
   this.undo=[];this.uri=this.getAttribute('uri','');this.shown=null;
   const say=text=>{const p=doc.createElement('p');p.textContent=text;box.appendChild(p);return p;};
-  let item;
-  try{item=find(wiki,this.uri);}catch(_){say(tr('Mediereferencen er ugyldig eller mangler.','The media reference is invalid or missing.'));return;}
+  const item=refs.find(wiki,this.uri);
+  if(!item){say(tr('Mediereferencen er ugyldig eller mangler.','The media reference is invalid or missing.'));return;}
   this.shown=JSON.stringify(item);
   const {title,ref}=item,kind=ref.mime.split('/')[0],undo=this.undo;
   // Static rendering (export) has no browser document and no access.
@@ -72,12 +62,10 @@ function install({tw,store,computePeaks,openLightbox,mountPdf,access=null,shared
   }
   const load=()=>{
    box.replaceChildren();
-   const view=views.mount(box,{wiki,title,store,computePeaks});undo.push(()=>view.destroy());
+   const view=views.mount(box,{wiki,title,store});undo.push(()=>view.destroy());
    let gone=false;undo.push(()=>{gone=true;});
-   view.ready.then(info=>{
+   view.ready.then(()=>{
     if(gone)return;
-    if(kind==='image')info.media.onclick=()=>openLightbox(title);
-    else quiet(doc,box,kind==='audio'?tr('Redigér udsnit','Edit region'):tr('Vis stort','Show large'),()=>openLightbox(title));
     shareHint(doc,box,tr,ref);
    }).catch(async()=>{
     // Not selected by this person yet: offer that instead of an error.
@@ -89,14 +77,13 @@ function install({tw,store,computePeaks,openLightbox,mountPdf,access=null,shared
   };
   if(ref.size<=AUTO[kind]){undo.push(whenVisible(win,box,load));return;}
   const button=doc.createElement('button');button.type='button';
-  button.textContent=({image:tr('Vis billede','Show image'),audio:tr('Hent lyd','Load audio'),video:tr('Hent video','Load video')})[kind]+' ('+views.amount(ref.size,tr)+')';
+  button.textContent=({audio:tr('Hent lyd','Load audio'),video:tr('Hent video','Load video')})[kind]+' ('+views.amount(ref.size,tr)+')';
   button.className='forge-media-link';button.onclick=load;box.appendChild(button);
  };
  PrivateMedia.prototype.refresh=function(changed){
   if(this.computeAttributes().uri){this.refreshSelf();return true;}
   if(Object.keys(changed).some(t=>{const x=this.wiki.getTiddler(t);return !x||x.fields._canonical_uri===this.uri;})){
-   let now=null;try{now=JSON.stringify(find(this.wiki,this.uri));}catch(_){}
-   if(now!==this.shown){this.refreshSelf();return true;}
+   if(JSON.stringify(refs.find(this.wiki,this.uri))!==this.shown){this.refreshSelf();return true;}
   }
   return false;
  };
@@ -108,7 +95,7 @@ function install({tw,store,computePeaks,openLightbox,mountPdf,access=null,shared
  for(const type of TYPES){
   const Before=tw.Wiki.parsers[type];
   tw.Wiki.parsers[type]=function(type,text,options){
-   if(!text&&options&&PATTERN.test(options._canonical_uri||'')){
+   if(!text&&options&&refs.find(tw.wiki,options._canonical_uri)){
     this.tree=[{type:'forge-private-media',isBlock:!options.parseAsInline,attributes:{uri:{type:'string',value:options._canonical_uri}}}];
     this.source=text;this.type=type;return;
    }
@@ -121,15 +108,26 @@ function install({tw,store,computePeaks,openLightbox,mountPdf,access=null,shared
  image.render=function(parent,nextSibling){
   render.call(this,parent,nextSibling);
   const t=this.wiki.getTiddler(this.imageSource),uri=t&&t.fields._canonical_uri||this.imageSource,img=this.domNodes[this.domNodes.length-1];
-  if(!PATTERN.test(uri||'')||!img||String(img.tagName).toLowerCase()!=='img')return;
+  const item=refs.find(this.wiki,uri);
+  if(!item||!item.ref.mime.startsWith('image/')||!img||String(img.tagName).toLowerCase()!=='img')return;
   img.removeAttribute('src');
   if(this.document.isTiddlyWikiFakeDom)return;
-  const tr=views.language(this.wiki);let url=null,item;
-  const failed=()=>{img.classList.remove('tc-image-loading');img.classList.add('tc-image-error');img.alt=(img.alt?img.alt+' – ':'')+tr('privat billede kunne ikke læses','private image could not be read');};
-  try{item=find(this.wiki,uri);if(!item.ref.mime.startsWith('image/'))throw 0;}catch(_){failed();return;}
+  const tr=views.language(this.wiki),doc=this.document,c=new AbortController(),own=this.imageSource===uri;let url=null;
+  // The image tiddler itself also explains; an image in running text stays an image.
+  const below=run=>{
+   if(!own||!access||!img.parentNode)return;
+   const box=doc.createElement('span');box.className='forge-private-media';run(box);
+   if(box.childNodes.length){img.parentNode.insertBefore(box,img.nextSibling);this.domNodes.push(box);}
+  };
+  const failed=async()=>{
+   img.classList.remove('tc-image-loading');img.classList.add('tc-image-error');img.alt=(img.alt?img.alt+' – ':'')+tr('privat billede kunne ikke læses','private image could not be read');
+   if(!own||!access)return;
+   await access.check();
+   if(!c.signal.aborted&&access.lacks(item.ref))below(box=>offer(doc,box,tr,item));
+  };
   if(!img.alt)img.alt=item.title;
-  const c=new AbortController(),stop=whenVisible(this.document.defaultView,img,()=>{
-   store.load(item.ref,{signal:c.signal}).then(blob=>{if(c.signal.aborted)return;url=URL.createObjectURL(blob);img.src=url;}).catch(()=>{if(!c.signal.aborted)failed();});
+  const stop=whenVisible(doc.defaultView,img,()=>{
+   store.load(item.ref,{signal:c.signal}).then(blob=>{if(c.signal.aborted)return;url=URL.createObjectURL(blob);img.src=url;below(box=>shareHint(doc,box,tr,item.ref));}).catch(()=>{if(!c.signal.aborted)failed();});
   });
   this.forgeRelease=()=>{stop();c.abort();if(url)URL.revokeObjectURL(url);};
  };
@@ -138,9 +136,9 @@ function install({tw,store,computePeaks,openLightbox,mountPdf,access=null,shared
   return remove.call(this);
  };
  // Anything drawn before the host was ready is drawn again, without edits.
- for(const title of tw.wiki.filterTiddlers('[prefix:_canonical_uri[tiddlydock-media:]]')){
+ for(const title of tw.wiki.filterTiddlers(refs.FILTER)){
   tw.wiki.clearCache(title);tw.wiki.enqueueTiddlerEvent(title);
  }
 }
-exports.install=install;exports.find=find;exports.auto=Object.freeze({...AUTO});
+exports.install=install;exports.auto=Object.freeze({...AUTO});
 })();

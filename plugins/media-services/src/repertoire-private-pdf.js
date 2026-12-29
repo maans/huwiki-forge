@@ -7,23 +7,12 @@ module-type: library
 'use strict';
 const refs=require('$:/plugins/huwiki/media-services/media-reference.js');
 const range=require('$:/plugins/huwiki/media-services/pdf-range.js');
-const prefix='tiddlydock-media:';
 // Source routing is explicit. No arbitrary URL, file ID, token or fallback
 // to the legacy iframe when a private source cannot be authorized.
 function resolveReference(wiki,source){
- if(typeof source!=='string'||!/^tiddlydock-media:[A-Za-z0-9_-]{10,200}$/.test(source)||!wiki||typeof wiki.filterTiddlers!=='function')throw Error('Invalid private PDF source');
- const titles=wiki.filterTiddlers('[field:_canonical_uri['+source+']]');
- let match=null;
- for(const title of titles){
-  const t=wiki.getTiddler(title),fields=t&&t.fields;
-  if(!fields||fields.type!=='application/pdf')throw Error('Invalid private PDF tiddler');
-  const ref=refs.fromTiddler(fields);
-  if(ref.mime!=='application/pdf'||refs.uri(ref)!==source)throw Error('Invalid private PDF reference');
-  if(match&&JSON.stringify(match)!==JSON.stringify(ref))throw Error('Conflicting private PDF revisions');
-  match=ref;
- }
- if(!match)throw Error('Private PDF reference missing from wiki');
- return match;
+ const item=refs.find(wiki,source);
+ if(!item||item.ref.mime!=='application/pdf')throw Error('Private PDF reference missing from wiki');
+ return item.ref;
 }
 function mount(host,options){
  options=options||{};
@@ -119,10 +108,10 @@ function mount(host,options){
  }).catch(fail);
  return api;
 }
-// Staged integration seam for Repertoire's existing pdf-score mount. HTTP,
-// Drive previews and embedded PDFs are delegated verbatim to the old mount.
+// Staged integration seam for Repertoire's existing pdf-score mount. addresses
+// that no Drive file in the wiki uses are delegated verbatim to the old mount.
 function route(host,options,legacyMount){
- if(String(options&&options.source||'').startsWith(prefix))return mount(host,options);
+ if(options&&options.wiki&&refs.find(options.wiki,options.source))return mount(host,options);
  return legacyMount(host,options);
 }
 exports.resolveReference=resolveReference;exports.mount=mount;exports.route=route;

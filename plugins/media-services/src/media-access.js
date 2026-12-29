@@ -12,7 +12,7 @@ const refs=require('$:/plugins/huwiki/media-services/media-reference.js');
 // Every valid reference once, with the titles that use it.
 function collect(wiki){
  const found=new Map();
- for(const title of wiki.filterTiddlers('[has[forge-media-ref]!has[draft.of]]')){
+ for(const title of wiki.filterTiddlers(refs.FILTER)){
   let ref;try{ref=refs.fromTiddler(wiki.getTiddler(title).fields);}catch(_){continue;}
   const key=JSON.stringify(ref),item=found.get(key);
   if(item)item.titles.push(title);else found.set(key,{key,ref,titles:[title]});
@@ -76,7 +76,7 @@ function install({wiki,access,onState=()=>{}}){
   if(running){again=true;return running;}
   return running=look().then(()=>{running=null;if(!busy)tell();checkSharing();});
  }
- const onChange=changes=>{if(Object.keys(changes).some(t=>{const x=wiki.getTiddler(t);return x?x.fields['forge-media-ref']:missing.some(m=>m.titles.includes(t));}))check();};
+ const onChange=changes=>{if(Object.keys(changes).some(t=>{const x=wiki.getTiddler(t);return x?x.fields['drive-file-id']||x.fields['forge-media-ref']:missing.some(m=>m.titles.includes(t));}))check();};
  wiki.addEventListener('change',onChange);
  const ready=check();
  return {ready,check,checkSharing,request,isUnshared:ref=>{const key=JSON.stringify(refs.validate(ref));return unshared.some(x=>x.key===key);},lacks:ref=>{const key=JSON.stringify(refs.validate(ref));return missing.some(x=>x.key===key);},destroy(){closed=true;wiki.removeEventListener('change',onChange);}};

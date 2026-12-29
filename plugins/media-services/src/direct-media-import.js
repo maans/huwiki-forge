@@ -21,7 +21,7 @@ async function importFile({wiki,bridge,file,title,writeReference,signal,onProgre
  if(wiki.getTiddler(title))throw Error('Title appeared during upload; original retained, retry requires recovery');
  // This is the only wiki write, after independent host verification. No
  // source bytes, credentials, operation nonce, signed token or public URL.
- const fields={title,type:ref.mime,text:'',_canonical_uri:refs.uri(ref),...refs.fields(ref)};
+ const fields={title,...refs.tiddler(ref,{name:result.name,beside:result.beside===true,taken:refs.taken(wiki,ref.id)})};
  await writeReference(fields);
  return Object.freeze({...fields});
 }
@@ -34,23 +34,40 @@ async function linkFiles({wiki,link,writeReference,onProgress}={}){
  const done=[];
  for(const item of picked){
   if(!item.ok){done.push({status:item.reason,name:item.name});continue;}
-  const ref=refs.validate(item.reference),same=wiki.filterTiddlers('[field:_canonical_uri['+refs.uri(ref)+']!has[draft.of]]');
+  const ref=refs.validate(item.reference),place={name:item.name,beside:item.beside===true,taken:refs.taken(wiki,ref.id)},same=refs.using(wiki,ref.id);
   if(same.length){
    // A changed file gets its new version in the tiddlers that already show it.
    let updated=false;
    for(const title of same){
-    const old=wiki.getTiddler(title).fields,next=refs.fields(ref);
-    if(old['forge-media-ref']!==next['forge-media-ref']){await writeReference({...old,type:ref.mime,...next});updated=true;}
+    const old=wiki.getTiddler(title).fields,next=refs.tiddler(ref,place),clean={...old};
+    for(const name of refs.OLD)delete clean[name];
+    if(refs.isOld(old)||Object.keys(next).some(k=>(old[k]||'')!==next[k])){await writeReference({...clean,...next});updated=true;}
    }
    done.push({status:updated?'updated':'known',name:item.name,title:same[0],sharing:item.sharing});continue;
   }
   const base=item.name.replace(/[\x00-\x1f|\[\]{}]/g,' ').replace(/\s+/g,' ').trim().replace(/^\$:\//,'')||'Fil';
   let title=base;for(let n=2;wiki.getTiddler(title);n++)title=base+' ('+n+')';
-  await writeReference({title,type:ref.mime,text:'',_canonical_uri:refs.uri(ref),...refs.fields(ref)});
+  await writeReference({title,...refs.tiddler(ref,place)});
   done.push({status:'added',name:item.name,title,sharing:item.sharing});
  }
  return done;
 }
+// Tiddlers from the first test editions get an ordinary address. The caller asks the
+// host about each file; what this person cannot open is left for somebody who can.
+async function convert({wiki,describe,writeReference}={}){
+ const done=[];
+ for(const title of wiki.filterTiddlers('[has[forge-media-ref]!has[draft.of]]')){
+  let ref;try{ref=refs.fromTiddler(wiki.getTiddler(title).fields);}catch(_){continue;}
+  let r;try{r=await describe(ref.id);}catch(_){continue;}
+  const now=wiki.getTiddler(title);
+  if(!r||!now||JSON.stringify(r.reference)!==JSON.stringify(ref)||now.fields['forge-media-ref']!==JSON.stringify(ref))continue;
+  const clean={...now.fields};for(const name of refs.OLD)delete clean[name];
+  await writeReference({...clean,...refs.tiddler(ref,{name:r.name,beside:r.beside===true,taken:refs.taken(wiki,ref.id)})});
+  done.push(title);
+ }
+ return done;
+}
+exports.convert=convert;
 exports.linkFiles=linkFiles;
 exports.importFile=importFile;
 })();
