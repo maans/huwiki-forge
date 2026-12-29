@@ -1,0 +1,11 @@
+<div class="forge-score-card-view">
+
+<$forge-audio-score tune=<<currentTiddler>> note=<<currentTiddler>>/>
+
+<$list filter="[<currentTiddler>!search:text:literal[huwiki-repertoire-piece]]" variable="own">
+
+<$transclude mode="block"/>
+
+</$list>
+
+</div>

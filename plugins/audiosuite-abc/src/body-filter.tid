@@ -1,0 +1,1 @@
+[<currentTiddler>has[abc-source]!has[draft.of]] :filter[[$:/state/huwiki/audiosuite/view/]addsuffix<currentTiddler>get[text]else{!!audiosuite-view}match[recording]] :and[then[$:/plugins/huwiki/audiosuite-abc/TuneView]]

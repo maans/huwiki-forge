@@ -1,0 +1,12 @@
+\whitespace trim
+\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>
+\procedure state() $:/state/huwiki/audiosuite/view/
+\function shown() [<state>addsuffix<currentTiddler>get[text]] ~[<currentTiddler>get[audiosuite-view]] ~[[score]]
+<$list filter="[<currentTiddler>has[abc-source]!has[draft.of]]" variable="tune">
+<$list filter="[<currentTiddler>has[repertoire-audio]] ~[<currentTiddler>has[repertoire-youtube]] ~[<shown>match[recording]]" variable="found">
+<div class="forge-score-views">
+<$button set={{{ [<state>addsuffix<currentTiddler>] }}} setTo="score" class={{{ [<shown>!match[recording]then[forge-score-on]] }}}><<phrase "🎼 Noder" "🎼 Score">></$button>
+<$button set={{{ [<state>addsuffix<currentTiddler>] }}} setTo="recording" class={{{ [<shown>match[recording]then[forge-score-on]] }}}><<phrase "🎧 Noder og optagelse" "🎧 Score and recording">></$button>
+</div>
+</$list>
+</$list>

@@ -10,6 +10,13 @@ module-type: library
 //
 // form: [{measure, start, length}] in performed order. measure is one-based,
 // start and length are whole notes. This keeps upbeats and meter changes right.
+// Whether the bars found are about equally long for their written length. Music
+// that is not the same gives bars of any length.
+exports.regular=function(marks,form){
+ const d=[];for(let i=1;i<marks.length;i++){const f=form[marks[i-1].visit];if(f&&f.length)d.push((marks[i].time-marks[i-1].time)/f.length);}
+ if(d.length<6)return false;const m=d.slice().sort((a,b)=>a-b)[d.length>>1];
+ return d.filter(x=>Math.abs(x-m)<m*.12).length>=d.length*.9;
+};
 exports.form=function(plan){
  var at=0;
  return plan.order.map(function(index){

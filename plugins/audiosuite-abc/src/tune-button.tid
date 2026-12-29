@@ -1,0 +1,8 @@
+\whitespace trim
+\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>
+<$list filter="[<currentTiddler>has[abc-source]!has[draft.of]!has[repertoire-audio]!has[repertoire-youtube]]" variable="tune">
+<$button class=<<tv-config-toolbar-class>> tooltip=<<phrase "Se noderne sammen med en optagelse" "See the score with a recording">> set={{{ [[$:/state/huwiki/audiosuite/view/]addsuffix<currentTiddler>] }}} setTo="recording">
+<$list filter="[<tv-config-toolbar-icons>match[yes]]" variable="icon"><svg class="tc-image-button" viewBox="0 0 128 128" width="22pt" height="22pt"><path d="M64 12A52 52 0 0 0 12 64v34a14 14 0 0 0 14 14h8a8 8 0 0 0 8-8V74a8 8 0 0 0-8-8H24v-2a40 40 0 0 1 80 0v2H94a8 8 0 0 0-8 8v30a8 8 0 0 0 8 8h8a14 14 0 0 0 14-14V64a52 52 0 0 0-52-52z"/></svg></$list>
+<$list filter="[<tv-config-toolbar-text>match[yes]]" variable="text"><span class="tc-btn-text"><<phrase "Noder og optagelse" "Score and recording">></span></$list>
+</$button>
+</$list>

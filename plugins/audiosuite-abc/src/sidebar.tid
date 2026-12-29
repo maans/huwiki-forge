@@ -1,0 +1,63 @@
+\whitespace trim
+\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>
+\function audiosuite.tunes() [all[tiddlers+shadows]has[abc-source]!has[draft.of]has[repertoire-audio]] [all[tiddlers+shadows]has[abc-source]!has[draft.of]has[repertoire-youtube]has[repertoire-audio-sync]] +[sort[title]]
+\function audiosuite.videos() [all[tiddlers+shadows]has[abc-source]!has[draft.of]has[repertoire-youtube]!has[repertoire-audio-sync]!has[repertoire-audio]sort[title]]
+\function audiosuite.loose() [all[tiddlers]!is[system]] :filter[get[type]regexp[^(audio|video)/]] :filter[<currentTiddler>!is[blank]] -[all[tiddlers]get[repertoire-audio]] +[sort[title]]
+\function audiosuite.scores() [all[tiddlers]has[abc-source]!has[draft.of]!has[repertoire-audio]sort[title]]
+\procedure audiosuite.ending() \.[A-Za-z0-9]{2,4}$
+\function audiosuite.fits(file) [<file>splitregexp<audiosuite.ending>first[]] :map:flat[all[tiddlers]has[abc-source]prefix<currentTiddler>first[]]
+\function audiosuite.parts() [<currentTiddler>] [<currentTiddler>get[repertoire-audio]is[tiddler]]
+\function audiosuite.everything() [function[audiosuite.tunes]] [function[audiosuite.tunes]get[repertoire-audio]is[tiddler]]
+\procedure join()
+<$action-setfield $tiddler=<<chosen>> repertoire-audio=<<file>> audiosuite-view="recording"/>
+<$action-deletetiddler $tiddler=<<state>>/>
+<$action-deletetiddler $filter="[[$:/state/huwiki/audiosuite/view/]addsuffix<chosen>]"/>
+<$action-navigate $to=<<chosen>>/>
+\end
+
+<div class="forge-score-side">
+
+<$button class="forge-score-side-new" to="AudioSuite · Værksted"><<phrase "🎙 Optag eller transskribér" "🎙 Record or transcribe">></$button>
+
+<h3><<phrase "Numre med optagelse" "Tunes with a recording">></h3>
+
+<ul>
+<$list filter="[function[audiosuite.tunes]]" emptyMessage="""<li><<phrase "Ingen endnu" "None yet">></li>""">
+<li><$text text={{{ [<currentTiddler>get[repertoire-audio]get[type]prefix[video/]then[🎬]] ~[<currentTiddler>has[repertoire-audio]then[🎵]] ~[[📺]] }}}/>&#32;<$link/>&#32;<$button class="tc-btn-invisible" tooltip=<<phrase "Hent nummeret med noder, takter og optagelse som én fil" "Download the tune with score, bars and recording as one file">> aria-label=<<phrase "Hent nummeret" "Download the tune">>><$action-sendmessage $message="tm-download-file" $param="$:/core/templates/exporters/JsonFile" exportFilter={{{ [function[audiosuite.parts]format:titlelist[]join[ ]] }}} filename={{{ [<currentTiddler>addsuffix[.json]] }}}/>⬇</$button></li>
+</$list>
+</ul>
+
+<$list filter="[function[audiosuite.tunes]limit[1]]" variable="any">
+<$button tooltip=<<phrase "Træk filen ind i en anden wiki, så følger alt med" "Drag the file into another wiki, and everything comes along">>><$action-sendmessage $message="tm-download-file" $param="$:/core/templates/exporters/JsonFile" exportFilter={{{ [function[audiosuite.everything]format:titlelist[]join[ ]] }}} filename="AudioSuite.json"/><<phrase "⬇ Hent alle numre" "⬇ Download all tunes">></$button>
+</$list>
+
+<$list filter="[function[audiosuite.videos]limit[1]]" variable="any">
+<details><summary><<phrase "Numre, der kun har YouTube-video" "Tunes with only a YouTube video">></summary>
+<ul>
+<$list filter="[function[audiosuite.videos]]"><li>📺&#32;<$link/></li></$list>
+</ul>
+<p class="forge-score-help"><<phrase "Åbn et nummer, og vælg Noder og optagelse. Når takterne er placeret, står det i listen ovenfor." "Open a tune and choose Score and recording. When the bars are placed, it is in the list above.">></p>
+</details>
+</$list>
+
+<$list filter="[function[audiosuite.loose]limit[1]]" variable="any">
+
+<h3><<phrase "Optagelser uden nummer" "Recordings without a tune">></h3>
+
+<$list filter="[function[audiosuite.loose]]" variable="file">
+<$let state={{{ [[$:/temp/audiosuite/join/]addsuffix<file>] }}} proposal={{{ [function[audiosuite.fits],<file>] }}} chosen={{{ [<state>get[text]] ~[<proposal>] }}}>
+<div class="forge-score-side-loose">
+<$link to=<<file>>/>
+<$select tiddler=<<state>> default=<<proposal>>>
+<option value=""><<phrase "– vælg nummer –" "– choose a tune –">></option>
+<$list filter="[function[audiosuite.scores]]"><option value=<<currentTiddler>>><$text text=<<currentTiddler>>/></option></$list>
+</$select>
+<$button actions=<<join>> disabled={{{ [<chosen>is[blank]then[yes]else[no]] }}}><<phrase "Knyt sammen" "Join">></$button>
+</div>
+</$let>
+</$list>
+</$list>
+
+<p class="forge-score-help"><<phrase "Et nummer kan også få en optagelse på sit eget kort: Åbn det, og vælg 🎧." "A tune can also get a recording on its own card: open it and choose 🎧.">></p>
+
+</div>

@@ -228,6 +228,8 @@ exports.mount=function(host,options){
      else message.textContent=result||"Projektorvinduet kunne ikke åbnes.";
     };
    }
+  }else if(!currentClip.id&&options.ownVideo){
+   var own=el("button",options.ownVideo.label);own.type="button";own.onclick=options.ownVideo.show;host.appendChild(own);
   }else if(!currentClip.id)host.appendChild(el("p","Der er endnu ikke knyttet en YouTube-video til dette nummer."));
 
   var edit=el("details"),summary=el("summary",currentClip.id?"Skift YouTube-video":"Tilføj YouTube-video");edit.appendChild(summary);

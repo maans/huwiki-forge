@@ -8,6 +8,7 @@ module-type: library
 // Makes YouTube's own embedded player behave like an ordinary media element,
 // so the score can follow either. The player stays visible and unchanged. Its
 // sound cannot be read, and is never copied or replaced.
+exports.address=function(id){return "https://www.youtube.com/watch?v="+id;};
 exports.mount=function(host,id,options){
  var doc=host.ownerDocument,win=doc.defaultView,tr=options.tr,events=new EventTarget(),player=null,state=-1,closed=false,rate=1,ready=false;
  var frame=doc.createElement("iframe"),shared=require("$:/plugins/huwiki/abc/mini-youtube.js"),web=shared.origin?shared.origin(win):"";

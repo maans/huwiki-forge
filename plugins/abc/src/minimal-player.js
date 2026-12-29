@@ -247,6 +247,12 @@ exports.mount=function(host,options){
    if(miniMixer&&miniMixer.element.querySelector('[role=tab][id$="-youtube"][aria-selected=true]')){
     miniMixer.stopVideo();miniMixer.selectTab('voices');
    }
+   // While the recording is chosen in the mixer, a note leads to its place there.
+   if(miniMixer&&miniMixer.seekRecording){
+    var performed=performanceModel(),visits=performed&&performed.ok&&performed.entries||[],at=-1;
+    visits.forEach(function(entry,i){if(entry.milliseconds<=onset.milliseconds+.5)at=i;});
+    if(at>=0&&miniMixer.seekRecording(visits[at].bar,at,(onset.milliseconds-visits[at].milliseconds)/visits[at].duration)){recordingEvent=null;follow(eventAt(onset.milliseconds));return true;}
+   }
    if(playIfArmed&&armedStart!==null&&Math.abs(armedStart-onset.milliseconds)<1){
     // Consuming the cue now lets a further click cancel even a pending Play.
     armedStart=null;
@@ -381,6 +387,7 @@ exports.mount=function(host,options){
   for(var i=0;i<events.length&&events[i].milliseconds<=ms+.01;i++)if(events[i].type==='event')hit=events[i];
   return hit;
  }
+ var recordingEvent=null;
  function seekTransport(ms){
   if(!alive()||renderPending||!controller||!audioVisual||!controller.visualObj)return false;
   var model=performanceModel();if(!model||!model.ok||!(model.duration>0))return false;
@@ -564,6 +571,13 @@ exports.mount=function(host,options){
    getConfig:function(){return config;},onVisibilityChange:mixerVisibility,
     getEngineMode:function(){return controller?controller.engineMode():session.engineMode||'auto';},
     onEngineChange:function(mode){if(controller){session.engineMode=controller.setEngineMode(mode);}},
+   // The notes follow a recording by its bar times, not by the speed of the score.
+   onRecordingPosition:function(visit,progress){
+    if(!alive()||controller&&controller.isStarted)return;
+    var model=performanceModel(),entry=model&&model.ok&&model.entries&&model.entries[visit];if(!entry)return;
+    var ms=entry.milliseconds+progress*entry.duration,event=eventAt(ms);
+    if(event&&(event!==recordingEvent||!activeNotes.length)){recordingEvent=event;follow(Object.assign({},event,{milliseconds:ms}));}
+   },
    onRecordingSyncChanged:function(marks){if(chordOverview&&chordOverview.refreshWords)chordOverview.refreshWords(marks);},
    onTogglePlayback:function(){if(controller)controller.play().catch(failure);},
    onTransportState:function(value,video){if(playButton){playButton.classList.toggle('abcjs-pushed',value);playButton.setAttribute('aria-pressed',String(value));playButton.title=(value?'Pause':'Afspil')+(video?' · YouTube':'');}},getPlaying:function(){return !!(controller&&controller.isStarted);},

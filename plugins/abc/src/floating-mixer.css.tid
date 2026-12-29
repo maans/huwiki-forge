@@ -142,6 +142,7 @@ body:has(.tc-show-sidebar-btn) .huwabc-mini-mixer:not(.huwabc-mini-mixer--floati
 .huwabc-mini-recording{display:grid;gap:7px;min-width:0;font:12px/1.35 system-ui,sans-serif}
 .huwabc-mini-recording-caption{font-size:12px;font-weight:650}
 .huwabc-mini-recording-audio{width:100%;height:34px}
+.huwabc-mini-recording-video{height:auto;max-height:46vh;background:#111;border-radius:6px}
 .huwabc-mini-recording-status:empty{display:none}
 .huwabc-mini-recording-status,.huwabc-mini-recording-hint{margin:0;color:#526d62;font-size:11px}
 .huwabc-mini-recording-current{font-size:11px;font-weight:650;color:#275f53}

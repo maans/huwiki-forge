@@ -42,7 +42,7 @@ LocalAudio.prototype.render=function(parent,next){
  if(!$tw.modules.titles[editor+"waveform-editor-widget.js"]){
   message.textContent=tr("Installér AudioSuite og genåbn wikien.","Install AudioSuite and reopen the wiki.");return;
  }
- if(!title||title.startsWith("$:/")||!this.wiki.tiddlerExists(title)||title===source){
+ if(!title||title.startsWith("$:/")||!this.wiki.getTiddler(title)||title===source){
   message.textContent=tr("Vælg en eksisterende note til tidskoderne.","Choose an existing note for the timecodes.");return;
  }
  // A recording can also be kept inside the wiki, as an ordinary audio tiddler.

@@ -85,6 +85,25 @@ function takeIndexAtTime(groups,time){
 function syncTitle(title){
  return '$:/huwiki/abc/recording-sync/'+encodeURIComponent(String(title||''));
 }
+// A recording that lies in the wiki, as sound or video, or that a tiddler points
+// to with _canonical_uri. Each gets one address, made again when it changes.
+var addresses=new Map();
+function media(wiki,title){
+ var t=title&&wiki&&wiki.getTiddler&&wiki.getTiddler(title),f=t&&t.fields,type=String(f&&f.type||'').toLowerCase();
+ if(!f||!/^(audio|video)\//.test(type))return null;
+ var found={title:title,type:type,mediaType:type.split('/')[0],src:String(f._canonical_uri||'').trim()};
+ if(found.src)return /^(?:javascript|data|vbscript):/i.test(found.src)?null:found;
+ if(!f.text)return null;
+ var kept=addresses.get(title);
+ if(!kept||kept.from!==t){
+  if(typeof Blob==='undefined'||typeof URL==='undefined'||!URL.createObjectURL)return null;
+  if(kept)URL.revokeObjectURL(kept.src);
+  try{var raw=atob(String(f.text).replace(/^data:[^,]*,/,'').replace(/\s+/g,'')),bytes=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+   kept={from:t,src:URL.createObjectURL(new Blob([bytes],{type:type}))};addresses.set(title,kept);
+  }catch(error){return null;}
+ }
+ found.src=kept.src;return found;
+}
 function recording(wiki,title){
  var t=resolve(wiki,title),f=t&&t.fields||{};
  // Store timing separately from the score tiddler. Saving a timing mark
@@ -93,11 +112,13 @@ function recording(wiki,title){
  var sidecar=wiki&&wiki.getTiddler&&wiki.getTiddler(syncTitle(f.title||title));
  var overrides=sidecar&&sidecar.fields||{};
  var src=String(f['repertoire-audio']||'').trim();
- if(src&&!/^(?:https:\/\/|\.\/|\/(?!\/))/i.test(src))src='';
+ var asset=src&&media(wiki,src);
+ if(asset)src=asset.src;
+ else if(src&&!/^(?:https:\/\/|\.\/|\/(?!\/))/i.test(src))src='';
  // Optional sibling file in a portable ZIP. The HTTPS source stays canonical.
  var localSrc=String(f['repertoire-audio-local']||'').trim();
  if(localSrc&&!/^\.\/[^/\\?#]+(?:\?[^#]*)?$/.test(localSrc))localSrc='';
- return {src:src,localSrc:localSrc,title:f['repertoire-audio-title']||f.title||title,workTitle:f.title||title,
+ return {src:src,localSrc:localSrc,mediaType:asset?asset.mediaType:'audio',asset:asset?asset.title:'',title:f['repertoire-audio-title']||f.title||title,workTitle:f.title||title,
   sync:cues(overrides['repertoire-audio-sync']!==undefined?overrides['repertoire-audio-sync']:f['repertoire-audio-sync']),
   lyrics:lines(f['repertoire-audio-lyrics']),
   order:readArray(overrides['repertoire-audio-order']!==undefined?overrides['repertoire-audio-order']:f['repertoire-audio-order']),
@@ -230,7 +251,7 @@ function mount(host,options){
   var choice=el('option','',t.label+' · '+stamp(t.start)+'–'+stamp(t.end));choice.value=String(i);takeSelect.appendChild(choice);
  });
  takeLabel.appendChild(takeSelect);if(recordingTakes.length<2)takeLabel.hidden=true;
- var audio=el('audio','huwabc-mini-recording-audio');
+ var audio=el(details.mediaType==='video'?'video':'audio','huwabc-mini-recording-audio'+(details.mediaType==='video'?' huwabc-mini-recording-video':''));
  audio.controls=true;audio.preload='metadata';audio.setAttribute('playsinline','');
  function setAudioSources(){
   // Use sibling audio from an extracted ZIP on file:// pages. Native
@@ -316,6 +337,10 @@ function mount(host,options){
   else currentBar.textContent=bar===null?'Nodefølge: afventer synkpunkter':('Takt '+bar+' · følger '+(currentTake()?currentTake().label:'optagelsen'));
   if(typeof options.onTime==='function')options.onTime(t,bar,clock);
  }
+ // The browser tells the time only four times a second. Notes go faster.
+ var ticking=null,view=doc.defaultView;
+ function ticks(){ticking=null;if(closed||audio.paused||audio.ended)return;update();ticking=view.setTimeout(ticks,50);}
+ if(view)audio.addEventListener('playing',function(){if(ticking===null)ticks();});
  takeSelect.addEventListener('change',function(){switchTake(takeSelect.value,true);});
  function markWord(lineIndex,wordIndex,fromSheet){
   var line=lyrics[lineIndex],word=line&&wordList(line)[wordIndex];
@@ -368,6 +393,7 @@ function mount(host,options){
   });
   b.appendChild(text);buttons.push(b);transcript.appendChild(b);
  });
+ if(!lyrics.length)guide.style.display=transcript.style.display='none';
  if(!lyrics.length)transcript.appendChild(el('p','', 'Der er endnu ingen tidsstemplet sangtekst.'));
  var controls=el('details','huwabc-mini-recording-align');
  var summary=el('summary','', 'Synkronisér ved at tappe');
@@ -693,8 +719,11 @@ function mount(host,options){
   return true;
  }
  function stop(){if(!audio.paused&&typeof audio.pause==='function')audio.pause();}
- function seekToMeasure(measure,play){
-  var time=timeAtMeasure(markersForTake(selectedTake),measure,audio.currentTime||0,taps.getOrder());
+ function seekToMeasure(measure,play,visit,progress){
+  var own=markersForTake(selectedTake),time=timeAtMeasure(own,measure,audio.currentTime||0,taps.getOrder());
+  // One performed bar, not just any bar with that number.
+  var mark=Number.isInteger(visit)&&own.find(function(m){return m.visit===visit&&(m.beat||1)===1;});
+  if(mark){var after=own.find(function(m){return m.visit===visit+1&&(m.beat||1)===1;});time=mark.time+(after&&progress>0?(after.time-mark.time)*Math.min(.999,progress):0);}
   if(time===null)return false;
   audio.currentTime=time;update();if(play)start();return true;
  }
@@ -725,6 +754,7 @@ function mount(host,options){
  };
 }
 exports.recording=recording;
+exports.media=media;
 exports.syncTitle=syncTitle;
 exports.cues=cues;
 exports.wordAtTime=wordAtTime;

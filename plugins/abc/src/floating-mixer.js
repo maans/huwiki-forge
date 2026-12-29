@@ -134,6 +134,7 @@ module-type: library
     var driveRecording=recording&&recording.kind==='drive'?recording:null;
     var mediaTab=hasRecording||driveRecording?'recording':'youtube';
     var separateYoutube=mediaTab==='recording';
+    var ownVideo=hasRecording&&recordingInfo.mediaType==='video',recordingLabel=ownVideo?word('Video','Video'):word('Lydoptagelser','Recordings');
     // The projector tab is a view of the current output, not a change of
     // playback source. Retain the media transport when entering its preview.
     function mediaChoice(){return selectedTab==='projector'?projectorMediaMode:selectedTab;}
@@ -157,6 +158,7 @@ module-type: library
     function recordingTime(seconds,measure,cursor){
       if(!hasRecording)return;
       if(transport&&transport.setMediaBeat)transport.setMediaBeat(mediaChoice()==='recording'?recordingBeat(cursor):null);
+      if(options.onRecordingPosition&&cursor&&Number.isInteger(cursor.visit)&&youtube&&youtube.isPlaying())options.onRecordingPosition(cursor.visit,Math.min(.999999,cursor.progress));
       var scoreRoot=options.host.closest&&options.host.closest('.huwabc-score,.huwrep-book')||options.host;
       // Display the estimated current spoken/sung word on its own lyric line.
       // Saved downbeat-word corrections take priority exactly at their cue.
@@ -293,7 +295,7 @@ module-type: library
     var tabbar = node('div','huwabc-mini-mixer-tabs');tabbar.setAttribute('role','tablist');
     var hasNotation=typeof options.getInstrumentViews==='function'&&typeof options.onInstrumentViewChange==='function';
     var tabNames=['voices','accompaniment','chords'].concat(hasNotation?['notation']:[]).concat(['projector',mediaTab],separateYoutube?['youtube']:[]),tabId='huwabc-mini-'+(++mixerSerial)+'-';
-    var tabLabels=[word('Stemmer','Voices'),word('Akkompagnement','Accompaniment'),word('C7 · Akkorder','C7 · Chords')].concat(hasNotation?[word('Instrumentvisning','Instrument notation')]:[]).concat([word('Projektor','Projector'),separateYoutube?word('Lydoptagelser','Recordings'):'YouTube'],separateYoutube?['YouTube']:[]);
+    var tabLabels=[word('Stemmer','Voices'),word('Akkompagnement','Accompaniment'),word('C7 · Akkorder','C7 · Chords')].concat(hasNotation?[word('Instrumentvisning','Instrument notation')]:[]).concat([word('Projektor','Projector'),separateYoutube?recordingLabel:'YouTube'],separateYoutube?['YouTube']:[]);
     var tabs=tabNames.map(function(name,index){
       var tab=node('button','huwabc-mini-mixer-tab');tab.type='button';tab.id=tabId+name;
       tab.title=tabLabels[index];tab.setAttribute('aria-label',tab.title);tab.setAttribute('role','tab');
@@ -366,6 +368,8 @@ module-type: library
     var youtube=(hasRecording?MiniRecording.mount(youtubeList,{wiki:wiki,title:musicTitle,
       getMeasureCount:function(){return chart.measures.length;},
       getBeatsPerMeasure:function(){
+        var groups=/^M:\s*\(([\d+ ]+)\)\s*\/\s*\d+/m.exec(String(options.getChordSource?options.getChordSource():options.source||''));
+        if(groups)return Math.max(1,Math.min(12,groups[1].split('+').length));
         var meter=/^M:\s*(\d+)\s*\/\s*(\d+)/m.exec(String(options.getChordSource?options.getChordSource():options.source||''));
         return meter?Math.max(1,Math.min(12,Number(meter[1]))):4;
       },
@@ -475,6 +479,7 @@ module-type: library
     }
     function mountVideo(host){
       return MiniYoutube.mount(host,{wiki:wiki,title:musicTitle,
+        ownVideo:ownVideo?{label:word('▶ Vis videoen i wikien','▶ Show the video in the wiki'),show:function(){chooseTab('recording');}}:null,
         onProject:function(clip,time){
           var result=projector.openYoutube(clip,time);
           if(result===true&&(currentlyPlaying||currentlyPreparing)&&options.onStopPlayback)options.onStopPlayback();
@@ -523,7 +528,7 @@ module-type: library
       if(!video&&value&&mediaSelected())chooseTab('voices');
       if(!video)currentlyPlaying=!!value;
       var shown=mediaSelected()?activeMedia().isPlaying():hasRecording&&youtube.isPlaying()||currentlyPlaying;playSymbol.textContent=shown?'⏸':'▶';
-      play.title=word(shown?'Pause':'Afspil',shown?'Pause':'Play')+(mediaSelected()?' · '+(mediaChoice()==='recording'?word('Lydoptagelser','Recordings'):'YouTube'):'');
+      play.title=word(shown?'Pause':'Afspil',shown?'Pause':'Play')+(mediaSelected()?' · '+(mediaChoice()==='recording'?recordingLabel:'YouTube'):'');
       play.setAttribute('aria-label',caption+' · '+play.title);
       play.setAttribute('aria-pressed',String(shown));
       if(options.onTransportState)options.onTransportState(shown,mediaSelected()||hasRecording&&youtube.isPlaying());
@@ -1490,6 +1495,7 @@ module-type: library
       show:show,hide:hide,toggle:toggle,isVisible:isVisible,isFloating:function(){return floating;},updateTransport:updateTransport,refreshPerformance:refreshPerformance,
       tapRecordingWord:function(line,word){return !!(hasRecording&&youtube&&youtube.tapWord&&youtube.tapWord(line,word));},
       isVideoPlaying:function(){return mediaSelected()?activeMedia().isPlaying():hasRecording&&youtube.isPlaying();},
+      seekRecording:function(bar,visit,progress){return !!(hasRecording&&mediaChoice()==='recording'&&youtube.seekToMeasure&&youtube.seekToMeasure(bar,false,visit,progress));},
       stopVideo:function(){youtube.stop();if(videoPlayer)videoPlayer.stop();if(mediaSelected())activeMedia().refresh();},togglePlayback:togglePlayback,toggleNotation:toggleNotation,
       isPlaying:function(){return mediaSelected()?activeMedia().isPlaying():hasRecording&&youtube.isPlaying()||currentlyPlaying;},
       setInlineHost:function(host,keepDetached){inlineHost=host;setDetached(!!keepDetached);layout(manuallyDetached);

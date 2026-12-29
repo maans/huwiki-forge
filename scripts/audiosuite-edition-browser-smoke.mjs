@@ -410,7 +410,39 @@ try{
    await s.locator('.forge-score-edit select').first().selectOption('2/4');await frame.waitForFunction(()=>document.querySelectorAll('.forge-score-bar').length===16);
    near(JSON.parse((await fields('$:/huwiki/abc/recording-sync/Fra%20YouTube'))['repertoire-audio-sync'])[0].time,seen,.6,'still after a new choice');assert.equal((await fields('$:/huwiki/abc/recording-sync/Fra%20YouTube'))['file-offset'],kept);await picture('youtube-written');
   }
+  // Save as a tune with the video on YouTube. The card has everything, and the note is ready again.
+  const card=title=>wiki.locator(`[data-tiddler-title="${title}"]`),keep=async(from,title)=>{await from.locator('.forge-score-save-open').click();await from.locator('.forge-score-save-form input[type=text]').fill(title);};
+  {
+   const bars=JSON.parse((await fields('$:/huwiki/abc/recording-sync/Fra%20YouTube'))['repertoire-audio-sync']);
+   await keep(s,'Vores tube');assert.equal(await s.locator('.forge-score-save-form input[type=radio]').count(),0,'already on YouTube');await s.locator('.forge-score-save-form .forge-score-write').click();await card('Vores tube').locator('iframe').waitFor();await page.waitForTimeout(1000);
+   const f=await fields('Vores tube');assert.match(f['repertoire-youtube'],/abcdefghijk$/);assert.deepEqual(JSON.parse(f['repertoire-audio-sync']),bars);assert.match(f['abc-source'],/^T:Vores tube$/m);assert.match(f['transcribed-state'],/file-offset/);
+   assert.equal((await fields('$:/huwiki/abc/recording-sync/Fra%20YouTube')).title,undefined);
+  }
   await frame.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'Start'}));await frame.waitForFunction(()=>window.fakeTube.gone);
+  // The same with a video in the wiki, and then only what is on the card.
+  await frame.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'Optag'}));s=wiki.locator('[data-tiddler-title="Optag"] .forge-score');await s.locator('.forge-score-bar').first().waitFor();
+  await keep(s,'Mester Jakob · nummer');await s.locator('.forge-score-save-form .forge-score-write').click();await s.locator('.forge-score-problem').filter({hasText:/allerede|already/}).waitFor();await s.locator('.forge-score-save-form input[type=text]').fill('Klippet');await picture('save-tune');
+  await s.locator('.forge-score-save-form .forge-score-write').click();await card('Klippet').locator('.forge-score video').waitFor();await page.waitForTimeout(1000);
+  {
+   const f=await fields('Klippet');assert.equal(f['repertoire-audio'],'Klip.mp4');assert.match(f['transcribed-state'],/from: 2/);const bars=await card('Klippet').locator('.forge-score-bar').count();
+   await frame.evaluate(()=>{$tw.wiki.addTiddler({title:'$:/StoryList',list:'Start'});for(const t of $tw.wiki.filterTiddlers('[prefix[$:/huwiki/abc/recording-sync/Klippet]]'))$tw.wiki.deleteTiddler(t);});await page.waitForTimeout(300);
+   await frame.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'Klippet'}));await card('Klippet').locator('.forge-score-bar').first().waitFor();await page.waitForTimeout(900);
+   assert.equal(await card('Klippet').locator('.forge-score-bar').count(),bars);assert.deepEqual((await fields('Klippet'))['repertoire-audio-sync'],f['repertoire-audio-sync']);assert.equal((await fields('Klippet'))['transcribed-state'],f['transcribed-state']);
+   await card('Klippet').locator('.forge-score-pencil').click();assert.ok(await card('Klippet').locator('.forge-score-place, .forge-score-edit select').count()>1);await picture('tune-card');
+   // Another view of the card, and the mini mixer with the video.
+   await card('Klippet').locator('.forge-score-views button').first().click();await frame.waitForFunction(()=>!document.querySelector('[data-tiddler-title="Klippet"] .forge-score')&&document.querySelector('.huwabc-mini-mixer-tab[title="Video"]'));
+   await frame.evaluate(()=>document.querySelector('.huwabc-mini-mixer-tab[title="Video"]').click());
+   await frame.evaluate(()=>{const v=document.querySelector('.huwabc-mini-mixer video');v.currentTime=5;return v.play();});await frame.waitForFunction(()=>document.querySelector('.huwabc-playing-note'));await picture('tune-mixer');await frame.evaluate(()=>document.querySelector('.huwabc-mini-mixer video').pause());
+   // The side panel lists the tunes, and a download holds only them.
+   await frame.evaluate(()=>[...document.querySelectorAll('.tc-sidebar-lists button')].find(b=>b.textContent==='AudioSuite').click());await frame.waitForFunction(()=>document.querySelector('.forge-score-side'));
+   assert.ok((await frame.evaluate(()=>[...document.querySelectorAll('.forge-score-side li')].map(l=>l.textContent).join())).includes('Klippet'));
+   const down=page.waitForEvent('download');await frame.evaluate(()=>[...document.querySelectorAll('.forge-score-side li')].find(l=>l.textContent.includes('Klippet')).querySelector('button').click());
+   assert.deepEqual(JSON.parse(await readFile(await (await down).path(),'utf8')).map(t=>t.title).sort(),['Klip.mp4','Klippet']);
+   // A recording and notes that lie apart, as after an import, are joined.
+   await frame.evaluate(()=>{const t=$tw.wiki.getTiddler('Klippet').fields;$tw.wiki.addTiddler({title:'Løs.mp4',type:'video/mp4',text:$tw.wiki.getTiddlerText('Klip.mp4')});$tw.wiki.addTiddler({title:'Løs · transskription',tags:'ABC','abc-source':t['abc-source']});});
+   const loose=wiki.locator('.forge-score-side-loose').filter({hasText:'Løs.mp4'});await frame.waitForFunction(()=>[...document.querySelectorAll('.forge-score-side-loose select')].some(x=>x.value==='Løs · transskription'));
+   await frame.evaluate(()=>[...document.querySelectorAll('.forge-score-side-loose')].find(x=>x.textContent.includes('Løs.mp4')).querySelector('button').click());await frame.waitForFunction(()=>$tw.wiki.getTiddler('Løs · transskription').fields['repertoire-audio-sync'],null,{timeout:30000});
+  }
 
   // Save, reopen from disk without network: timings and sound are inside.
   const download=page.waitForEvent('download');

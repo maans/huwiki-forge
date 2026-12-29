@@ -8,7 +8,7 @@ module-type: library
 function audioSource(value){
  var src=String(value||'').trim();
  if(/[\u0000-\u001f\u007f\\]/.test(src))return '';
- return /^https:\/\/[^\s\/?#@]+(?:[\/?#]|$)/i.test(src)||/^\.\//.test(src)||/^\/(?!\/)/.test(src)||/^data:audio\/[a-z0-9.+-]+;base64,[a-z0-9+/=\s]+$/i.test(src)?src:'';
+ return /^https:\/\/[^\s\/?#@]+(?:[\/?#]|$)/i.test(src)||/^\.\//.test(src)||/^\/(?!\/)/.test(src)||/^blob:/.test(src)||/^data:audio\/[a-z0-9.+-]+;base64,[a-z0-9+/=\s]+$/i.test(src)?src:'';
 }
 exports.mount=function(host,options){
  options=options||{};
@@ -61,7 +61,7 @@ exports.mount=function(host,options){
   var src=audioSource(clip.src),local=audioSource(clip.localSrc),win=doc.defaultView||{};
   if(local&&!/^\.\//.test(local))local='';
   if(src||local){
-   media=el('audio','huwrep-recording-audio');media.controls=true;media.preload='none';
+   media=el(clip.mediaType==='video'?'video':'audio',clip.mediaType==='video'?'huwrep-media-single-video':'huwrep-recording-audio');media.controls=true;media.preload='none';
    media.setAttribute('aria-label',title+' · Optagelse');
    var usingLocal=!!(local&&win.location&&win.location.protocol==='file:');
    media.src=usingLocal?local:src||local;openUrl=src||local;
@@ -75,7 +75,7 @@ exports.mount=function(host,options){
  }
  if(media)wrapper.appendChild(media);
  else if(!optimized){status.textContent='Optagelsen kunne ikke åbnes.';status.hidden=false;}
- if(openUrl&&!/^data:/i.test(openUrl)){
+ if(openUrl&&!/^(data|blob):/i.test(openUrl)){
   var link=el('a','huwrep-button huwrep-recording-link','Åbn optagelsen ↗');
   link.href=openUrl;link.target='_blank';link.rel='noopener noreferrer';wrapper.appendChild(link);
  }

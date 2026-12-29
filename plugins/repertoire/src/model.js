@@ -10,6 +10,7 @@ module-type: library
 var KIND="repertoire-kind", ROOT="Repertoire";
 var SongViews={choices:function(){return [];}};
 try{if(typeof require==="function"){var views=require("$:/plugins/huwiki/abc/song-views.js");if(views&&views.choices)SongViews=views;}}catch(ignore){}
+var Recordings=null;try{if(typeof require==="function")Recordings=require("$:/plugins/huwiki/abc/mini-recording.js");}catch(ignore){}
 function normalized(s) {return String(s||"").trim().replace(/\s+/g," ");}
 function all(wiki) {return wiki.allTitles().map(function(title){return wiki.getTiddler(title);}).filter(Boolean);}
 function byKind(wiki,kind) {return all(wiki).filter(function(t){return t.fields[KIND]===kind;});}
@@ -106,7 +107,9 @@ function recording(wiki,value,seen){
  function audio(src){return src?{kind:'audio',src:src,localSrc:local,title:title,openUrl:src,sourceTitle:sourceTitle,versions:nativeVersions()}:null;}
  if(explicit){
   var explicitDrive=driveRecording(explicit);if(explicitDrive)return drive(explicitDrive);var direct=audioSource(explicit);if(direct)return audio(direct);
-  var asset=wiki.getTiddler(explicit),linked=asset&&recording(wiki,asset,seen);
+  var asset=wiki.getTiddler(explicit),own=asset&&Recordings&&Recordings.media&&Recordings.media(wiki,explicit);
+  if(own)return Object.assign(audio(own.src),{mediaType:own.mediaType});
+  var linked=asset&&recording(wiki,asset,seen);
   if(linked)return Object.assign({},linked,{title:String(f['repertoire-audio-title']||linked.title||title),localSrc:local||linked.localSrc||'',versions:linked.kind==='audio'?nativeVersions(linked.versions):versions(linked.id,linked.versions)});
  }
  var mime=String(f['av-mime']||f['attachment-mime']||f.type||'').toLowerCase();

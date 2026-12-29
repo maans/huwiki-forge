@@ -6,6 +6,8 @@ list-before: $:/core/ui/ViewTemplate/body
 \whitespace trim
 <$list filter="[[$:/plugins/huwiki/music]!is[tiddler]]" variable="musicNotInstalled">
 <$list filter="[<currentTiddler>has[abc-source]!has[draft.of]huwiki-abc-needs-reader[]]" variable="abcItem">
+<$list filter="[[$:/state/huwiki/audiosuite/view/]addsuffix<currentTiddler>get[text]else{!!audiosuite-view}!match[recording]] [[$:/plugins/huwiki/audiosuite-abc]!is[tiddler]] +[limit[1]]" variable="scoreView">
 <$huwiki-abc tiddler=<<currentTiddler>>/>
+</$list>
 </$list>
 </$list>

@@ -1,3 +1,14 @@
+!! Numre
+Et nummer er ét kort med noder, optagelse, takter og bends. Resten af wikien bruger det samme kort: ABC Musik, minimixeren, nodebogen, sætlister og jukeboxen.
+
+* Fanebladet ''AudioSuite'' i højre side samler det hele. ''🎙 Optag eller transskribér'' åbner værkstedet.
+* ''💾 Gem som nummer'' lægger det, du har lavet, på et kort med det navn, du vælger. Optagelsen kan ligge i wikien, som en fil i samme mappe eller på YouTube.
+* På et nummer vælger du mellem ''🎼 Noder'' og ''🎧 Noder og optagelse''. Under ''Noder'' afspiller minimixeren optagelsen eller videoen, noderne følger med, og et klik på en node går til stedet.
+* ''Optagelser uden nummer'' er lyd og video i wikien, som ikke hører til et nummer. Vælg nummeret, og tryk ''Knyt sammen''. Wikien finder selv takterne.
+* ''⬇'' henter et nummer med alt som én fil. Træk filen ind i en anden wiki.
+
+Felterne på kortet er `abc-source`, `repertoire-audio` (navnet på optagelsen) eller `repertoire-youtube`, `repertoire-audio-sync` (takterne) og `transcribed-state` (valg og bends).
+
 !! Følg noderne i en optagelse
 Skriv dette i en note. `tune` er en melodi i ABC Musik, og `src` er en lydfil ved siden af wikien eller en lydtiddler i wikien.
 
@@ -60,6 +71,17 @@ Blyanten ''✏️ Redigér'' samler alt det, der kan ændres. Overblikket bliver
 * Har du en lydfil eller videofil med samme indspilning, kan ''Find takterne ud fra en lydfil'' placere takterne. Filen bliver på din computer. Lyden kan ikke hentes fra YouTube selv.
 
 Brug én note pr. optagelse. Gem wikien for at beholde ændringerne.
+
+!! Tunes
+A tune is one card with score, recording, bars and bends. The rest of the wiki uses the same card: ABC Music, the mini mixer, the tune book, set lists and the jukebox.
+
+* The tab ''AudioSuite'' on the right gathers it all. ''🎙 Record or transcribe'' opens the workshop.
+* ''💾 Save as a tune'' puts what you have made on a card with the name you choose. The recording can be in the wiki, a file in the same folder or on YouTube.
+* On a tune, choose ''🎼 Score'' or ''🎧 Score and recording''. Under ''Score'' the mini mixer plays the recording or video, the score follows, and a click on a note goes to its place.
+* ''Recordings without a tune'' are sound and video in the wiki that belong to no tune. Choose the tune and press ''Join''. The wiki finds the bars itself.
+* ''⬇'' downloads a tune with everything as one file. Drag the file into another wiki.
+
+The fields on the card are `abc-source`, `repertoire-audio` (the name of the recording) or `repertoire-youtube`, `repertoire-audio-sync` (the bars) and `transcribed-state` (choices and bends).
 
 !! Follow the score in a recording
 Put the example above in a note. `tune` is a tune in ABC Music. `src` is an audio file beside the wiki or an audio tiddler inside it.
