@@ -937,6 +937,56 @@
         "name": "Twister · English classroom stories",
         "description": "The fourteen classroom stories in English."
       }
+    },
+    "$:/plugins/tiddlywiki/lightbox": {
+      "da": {
+        "name": "Lightbox",
+        "description": "Vis billeder på hele skærmen med zoom og billedtekster. Af Saq Imtiaz."
+      },
+      "en": {
+        "name": "Lightbox",
+        "description": "Show images full screen with zoom and captions. By Saq Imtiaz."
+      }
+    },
+    "$:/plugins/tiddlywiki/photo-gallery": {
+      "da": {
+        "name": "Fotogalleri",
+        "description": "Et galleri med miniaturer. Af Saq Imtiaz."
+      },
+      "en": {
+        "name": "Photo Gallery",
+        "description": "A grid of thumbnails. By Saq Imtiaz."
+      }
+    },
+    "$:/plugins/huwiki/lightbox": {
+      "da": {
+        "name": "Lightbox: klik på billeder",
+        "description": "Klik på et billede i en tiddler for at forstørre det. Med dansk tekst."
+      },
+      "en": {
+        "name": "Lightbox: click images",
+        "description": "Click an image in a tiddler to enlarge it. With Danish texts."
+      }
+    },
+    "$:/plugins/commons/file-uploads": {
+      "da": {
+        "name": "File Uploads",
+        "description": "Læg store filer uden for wikien, når du trækker dem ind. Af Saq Imtiaz."
+      },
+      "en": {
+        "name": "File Uploads",
+        "description": "Store large files outside the wiki when you drag them in. By Saq Imtiaz."
+      }
+    },
+    "$:/plugins/huwiki/file-uploads": {
+      "da": {
+        "name": "File Uploads: Google Drev og mappe",
+        "description": "Læg filerne på Google Drev eller i wikiens egen mappe. Med dansk tekst og sikringer."
+      },
+      "en": {
+        "name": "File Uploads: Google Drive and folder",
+        "description": "Store files on Google Drive or in the wiki's own folder. With safeguards and Danish texts."
+      }
     }
   }
 }
