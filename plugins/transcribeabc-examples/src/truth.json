@@ -1,0 +1,128 @@
+{
+ "canal-walk": [
+  {
+   "time": 0.7,
+   "measure": 1,
+   "visit": 0
+  },
+  {
+   "time": 3.088,
+   "measure": 2,
+   "visit": 1
+  },
+  {
+   "time": 5.453,
+   "measure": 3,
+   "visit": 2
+  },
+  {
+   "time": 7.794,
+   "measure": 4,
+   "visit": 3
+  },
+  {
+   "time": 10.153,
+   "measure": 5,
+   "visit": 4
+  },
+  {
+   "time": 12.571,
+   "measure": 6,
+   "visit": 5
+  },
+  {
+   "time": 15.033,
+   "measure": 7,
+   "visit": 6
+  },
+  {
+   "time": 17.52,
+   "measure": 8,
+   "visit": 7
+  }
+ ],
+ "slow-wave": [
+  {
+   "time": 0.8,
+   "measure": 1,
+   "visit": 0
+  },
+  {
+   "time": 3.111,
+   "measure": 2,
+   "visit": 1
+  },
+  {
+   "time": 6.535,
+   "measure": 3,
+   "visit": 2
+  },
+  {
+   "time": 8.802,
+   "measure": 4,
+   "visit": 3
+  },
+  {
+   "time": 12.327,
+   "measure": 5,
+   "visit": 4
+  },
+  {
+   "time": 14.637,
+   "measure": 6,
+   "visit": 5
+  },
+  {
+   "time": 17.967,
+   "measure": 7,
+   "visit": 6
+  },
+  {
+   "time": 20.471,
+   "measure": 8,
+   "visit": 7
+  }
+ ],
+ "seven-steps": [
+  {
+   "time": 0.5,
+   "measure": 1,
+   "visit": 0
+  },
+  {
+   "time": 2.492,
+   "measure": 2,
+   "visit": 1
+  },
+  {
+   "time": 4.467,
+   "measure": 3,
+   "visit": 2
+  },
+  {
+   "time": 6.426,
+   "measure": 4,
+   "visit": 3
+  },
+  {
+   "time": 8.376,
+   "measure": 5,
+   "visit": 4
+  },
+  {
+   "time": 10.348,
+   "measure": 6,
+   "visit": 5
+  },
+  {
+   "time": 12.346,
+   "measure": 7,
+   "visit": 6
+  },
+  {
+   "time": 14.388,
+   "measure": 8,
+   "visit": 7
+  }
+ ]
+}

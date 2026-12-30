@@ -344,6 +344,25 @@ exports.keys=function(bars,main){
  if(out.every(function(x){return x===out[0];}))return out.map(function(){return main;});
  return out;
 };
+// Beats pressed one after the other, the first on a first beat. How many are
+// there in a bar? Gives {bars: one list of times for each bar, meter}, where
+// meter is only told when the beats are divided in three.
+exports.count=function(heard,times){
+ var last=times.length-1;if(last<4)return null;
+ var notes=heard.notes.filter(function(n){return n.from>times[0]-.15&&n.from<times[last]+.15;});if(notes.length<4)return null;
+ var pos=notes.map(function(n){return {from:place(times,n.from),to:place(times,n.to)};});
+ function off(d){var s=0;pos.forEach(function(n){var e=(n.from*d-Math.round(n.from*d))/d;s+=e*e;});return Math.sqrt(s/pos.length);}
+ var compound=off(3)<off(2)*.6&&off(3)<off(4),v=strength(pos,last),mean=0,best=null;
+ var lags=repeats(pos.map(function(n,x){return {from:n.from,pitch:notes[x].pitch};}),last,v,32);
+ v.forEach(function(x){mean+=x/v.length;});
+ (compound?[2,3]:[4,3]).forEach(function(m){
+  var sum=0,n=0,again=0;for(var x=0;x<=last;x+=m){sum+=v[x]-mean;n++;}
+  [1,2,4,8].forEach(function(q){again+=lags[m*q]||0;});
+  var score=sum/n+Math.min(1.5,again*m*.5)*.5;if(!best||score>best.score+(compound?.5:.05))best={m:m,score:score};
+ });
+ var bars=[];times.forEach(function(t,i){if(i%best.m)bars[bars.length-1].push(t);else bars.push([t]);});
+ return {bars:bars,meter:compound?{2:"6/8",3:"9/8"}[best.m]:""};
+};
 // ---- 4. Written down ---------------------------------------------------
 // options, all optional: title, meter "3/4", key "Em", smallest 8|16,
 // bars: [times of first beats], begins: [{time, at}]: the note at that

@@ -117,7 +117,11 @@ async function updateDescription(){
 }
 async function init(){
  choices=await loadChoices(location.href);editions=choices.editions;
- select.replaceChildren(new Option(words.blank,''));for(const e of editions)select.add(new Option(localName(e),e.id));
+ // The same groups as on the front page. Finished stories and shows come last.
+ select.replaceChildren(new Option(words.blank,''));
+ const visible=editions.filter(e=>!e.home?.hidden).sort((a,b)=>String(a.home?.order||'').localeCompare(String(b.home?.order||''))),section=(label,list)=>{if(!list.length)return;const group=document.createElement('optgroup');group.label=label;for(const e of list)group.append(new Option(localName(e),e.id));select.append(group);};
+ for(const g of choices.groups)section(da?g.nameDa:g.nameEn,visible.filter(e=>e.home?.group===g.id));
+ section(da?'Færdige eksempler':'Finished examples',editions.filter(e=>e.home?.hidden));
  const incoming=new URL(location.href).searchParams.get("edition");
  const requested=editions.find(e=>e.id===incoming||(e.aliases||[]).includes(incoming))?.id;
  if(requested&&editions.some(item=>item.id===requested))select.value=requested;

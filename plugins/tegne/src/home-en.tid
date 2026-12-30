@@ -19,7 +19,7 @@
 <$list filter="[{$:/temp/huwiki/tegne/selected}!is[blank]]" variable="drawing">
 <section class="hu-tegne-editor">
 <header>
-<h2><$text text=<<drawing>>/></h2>
+<h2><$text text={{{ [<drawing>get[huwiki-title-en]] ~[<drawing>] }}}/></h2>
 <div class="hu-tegne-actions">
 <$button><$action-sendmessage $message="hu-tegne-copy" $param=<<drawing>>/>Duplicate</$button>
 <$button class="hu-tegne-publish"><$action-sendmessage $message="tm-huwiki-sitepublisher" $param=<<drawing>>/>Publish drawing</$button>
@@ -40,8 +40,8 @@
 <div class="hu-tegne-grid">
 <$list filter="[tag[HUWiki/Tegning]!has[draft.of]sort[title]]" emptyMessage="""<p>No drawings yet. Choose <strong>New drawing</strong> to begin.</p>""">
 <article class="hu-tegne-card">
-<h3><$text text=<<currentTiddler>>/></h3>
-<p><$view field="hu-description"/></p>
+<h3><$text text={{{ [<currentTiddler>get[huwiki-title-en]] ~[<currentTiddler>] }}}/></h3>
+<p><$text text={{{ [<currentTiddler>get[hu-description-en]] ~[<currentTiddler>get[hu-description]] }}}/></p>
 <div class="hu-tegne-actions">
 <$button class="hu-tegne-primary"><$action-sendmessage $message="hu-tegne-open" $param=<<currentTiddler>>/>Open</$button>
 <$button><$action-sendmessage $message="hu-tegne-copy" $param=<<currentTiddler>>/>Duplicate</$button>

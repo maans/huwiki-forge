@@ -40,6 +40,21 @@ try{
   const wiki=page.frameLocator('#wiki');
   await wiki.locator('.forge-score-bar').first().waitFor({timeout:45000});
   const frame=page.frames().find(f=>f.url().startsWith('blob:'));
+  // The front page of the edition and AudioSuite's own tools: player with notes, one passage, sound buttons.
+  {
+   const show=async title=>{await frame.evaluate(t=>$tw.wiki.addTiddler({title:'$:/StoryList',list:$tw.utils.stringifyList([t])}),title);const c=wiki.locator(`[data-tiddler-title="${title}"]`);await c.waitFor();await page.waitForTimeout(400);return c;},before=await frame.evaluate(()=>$tw.wiki.getTiddlerText('$:/StoryList')||$tw.utils.stringifyList($tw.wiki.getTiddlerList('$:/StoryList')));
+   const missing=await frame.evaluate(()=>$tw.wiki.filterTiddlers('[[Start]links[]]').filter(t=>!/^https:/.test(t)&&!$tw.wiki.tiddlerExists(t)&&!$tw.wiki.isShadowTiddler(t)));assert.deepEqual(missing,[]);
+   let c=await show('Lyt og skriv noter');await c.getByText('00:07.035').click();
+   await frame.waitForFunction(()=>[...document.querySelectorAll('audio')].some(a=>!a.paused&&a.currentTime>7&&a.currentTime<9));
+   await c.getByRole('button',{name:/Capture Note/}).click();await wiki.locator('[contenteditable=true]:visible,textarea:visible').first().fill('Ny note');await page.keyboard.press('Control+Enter');
+   await frame.waitForFunction(()=>$tw.wiki.filterTiddlers('[all[tiddlers]prefix[$:/annotations/]]').some(t=>$tw.wiki.getTiddlerText(t)==='Ny note'));
+   await frame.evaluate(()=>{for(const a of document.querySelectorAll('audio'))a.pause();for(const t of $tw.wiki.filterTiddlers('[all[tiddlers]prefix[$:/annotations/]]'))if($tw.wiki.getTiddlerText(t)==='Ny note')$tw.wiki.deleteTiddler(t);});
+   c=await show('Et udsnit');await c.getByText('00:10.111 → 00:15.166').waitFor();
+   c=await show('Lydknapper');await frame.evaluate(()=>{window.played=[];const play=HTMLMediaElement.prototype.play;window.undoPlay=()=>{HTMLMediaElement.prototype.play=play;};HTMLMediaElement.prototype.play=function(){window.played.push(this);return play.call(this);};});
+   await c.getByRole('button',{name:'▶ A'}).click();await frame.waitForFunction(()=>window.played.some(a=>!a.paused&&a.currentTime>10&&a.currentTime<12));
+   await frame.evaluate(()=>{window.played.forEach(a=>a.pause());window.undoPlay();});
+   assert.ok(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await frame.evaluate(b=>$tw.wiki.addTiddler({title:'$:/StoryList',list:b}),before);
+  }
   // Everything that can be changed is behind the tiddler's own pencil.
   const pencil=async title=>{await putDown();await page.waitForTimeout(150);await frame.evaluate(t=>{const d="Draft of '"+t+"'";$tw.wiki.addTiddler(new $tw.Tiddler($tw.wiki.getTiddler(t),{title:d,'draft.of':t,'draft.title':t}));$tw.wiki.addTiddler({title:'$:/StoryList',list:$tw.utils.stringifyList([d])});},title);const e=wiki.locator(`.tc-tiddler-edit-frame[data-tiddler-title="Draft of '${title}'"] .forge-score`);await e.first().waitFor();return e;};
   const putDown=()=>frame.evaluate(()=>{$tw.wiki.addTiddler({title:'$:/StoryList',list:'Start'});for(const t of $tw.wiki.filterTiddlers('[has[draft.of]]'))$tw.wiki.deleteTiddler(t);});
@@ -435,6 +450,8 @@ try{
     const bars=JSON.parse(f['repertoire-audio-sync']).map(b=>b.time);assert.ok(bars.length>=3,String(bars));near(bars[2]-bars[1],2,.12,'two seconds a bar');assert.ok(bars[0]>=1,'the first bar is short after a cut');await picture('film-notes');}
    // A file can be cut too. A video stays whole, and only the part is written.
    await s.locator('.forge-score-new .forge-score-pick input').setInputFiles({name:'Klip.mp4',mimeType:'video/mp4',buffer:Buffer.from(await frame.evaluate(()=>$tw.wiki.getTiddlerText('Prøvevideo · optagelse')),'base64')});
+   // The cutting tool is drawn again for the new file.
+   await frame.waitForFunction(()=>Number(document.querySelectorAll('.forge-score-trim input')[1]?.value)>20);await page.waitForTimeout(300);
    await numbers.first().fill('2');await numbers.first().blur();await numbers.nth(1).fill('12');await numbers.nth(1).blur();await s.locator('.forge-score-write').click();await s.locator('.forge-score-bar').first().waitFor({timeout:30000});await page.waitForTimeout(500);
    assert.match((await fields('$:/huwiki/abc/recording-sync/Optag')).transcribe,/from: 2\nto: 12/);assert.ok(await frame.evaluate(()=>document.querySelector('.forge-score video').duration>25));assert.ok(await s.locator('.forge-score-bar').count()<=6);
   }

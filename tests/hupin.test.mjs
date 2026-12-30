@@ -17,11 +17,11 @@ async function localFetch(url) {
   return {ok:true,status:200,json:async()=>JSON.parse(data)};
  } catch (_) {return {ok:false,status:404};}
 }
-test("HUPin uses the unchanged OAuthLab plugin package with native widgets",async()=>{
+test("HUPin keeps the OAuthLab plugin package with native widgets, in Danish and English",async()=>{
  const p=await json("plugins/hupin/dist/plugin.json");
  assert.equal(p.title,"$:/plugins/huwiki/hupin");
  assert.equal(p["plugin-type"],"plugin");
- assert.equal(p.version,"0.3.3");
+ assert.equal(p.version,"0.3.4");
  const t=JSON.parse(p.text).tiddlers;
  assert.equal(Object.keys(t).length,7);
  const js=Object.values(t).filter(v=>v.type==="application/javascript");
@@ -58,7 +58,7 @@ test("HUPin demo keeps an editable original SVG and opens ordinary tiddlers from
   for(const coord of spot.points.flat())assert.ok(coord>=0&&coord<=1000);
  }
  const start=seed.find(t=>t.title==="HUPin · Start");
- assert.match(start.text,/^\! Velkommen til HUPin\n\n/);
+ assert.match(start.text,/\n\! Velkommen til HUPin\n\n[\s\S]*<%else%>\n\n\! Welcome to HUPin\n\n/);
  assert.ok(start.text.includes("<$huwiki-hupin-new/>"));
  assert.match(start.text,/PasteUp.*kræver/);
 });
@@ -84,7 +84,7 @@ test("HUPin appears as a standalone plugin, a test Edition and deferred material
  const edition=catalog.editions.find(x=>x.id==="hupin");
  assert.equal(edition.version,"0.1.0-test.1");
  assert.ok(edition.bundledPlugins.includes("hupin"));
- assert.equal(catalog.plugins.find(x=>x.id==="hupin").version,"0.3.3");
+ assert.equal(catalog.plugins.find(x=>x.id==="hupin").version,"0.3.4");
  const items=materials.items.filter(x=>x.id==="hupin"||x.id==="hupin-demo");
  assert.equal(items.length,2);
  for(const item of items) {

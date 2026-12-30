@@ -1,0 +1,114 @@
+[
+  {
+    "title": "$:/SiteTitle",
+    "text": "TranscribeABC"
+  },
+  {
+    "title": "$:/SiteSubtitle",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>Fra optagelse til noder<%else%>From recording to sheet music<%endif%>"
+  },
+  {
+    "title": "$:/theme",
+    "text": "$:/themes/huwiki/modern"
+  },
+  {
+    "title": "$:/DefaultTiddlers",
+    "text": "[[TranscribeABC]]\n[[Canal Walk · finished]]"
+  },
+  {
+    "title": "$:/config/DefaultSidebarTab",
+    "text": "$:/plugins/huwiki/audiosuite-abc/Sidebar"
+  },
+  {
+    "title": "TranscribeABC",
+    "type": "text/vnd.tiddlywiki",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nSpil eller syng en melodi, og få den som noder i ABC. Du kan optage direkte her, vælge en lydfil eller en video, eller bruge dit eget klip fra YouTube. Alt sker i din browser, og lyden sendes ingen steder hen.\n\n! Kom godt i gang\n\n|!Trin |!Det gør du |\n|1. [[Se et færdigt nummer|Canal Walk · finished]] |Klik på en takt, og hør den. Sådan ender det hele. |\n|2. [[Canal Walk]] |Få skrevet dine første noder. Det kræver ét tryk. |\n|3. [[Seven Steps]] |En dans i 7/8. Wikien finder selv den skæve taktart. |\n|4. [[Slow Wave]] |Tempoet svajer. Vis wikien taktslagene ved at trykke med. |\n|5. [[Din første optagelse|Your first recording]] |Syng eller spil selv, og gem dit eget nummer. |\n\n! Når du vil videre\n\n* [[Værkstedet|AudioSuite · Værksted]]: her optager du eller vælger en fil.\n* [[Få et godt resultat|Good results]]: hvad der virker bedst, og hvad du gør, når noget bliver forkert.\n* [[Ret, øv og del|Correct, practise and share]]: pianorulle, bends, øvelse i langsomt tempo og print.\n\n<%else%>\n\nPlay or sing a tune and get it as sheet music in ABC. You can record right here, choose an audio file or a video, or use your own clip from YouTube. Everything happens in your browser, and the sound is sent nowhere.\n\n! Get started\n\n|!Step |!What you do |\n|1. [[See a finished tune|Canal Walk · finished]] |Click a bar and hear it. This is where it all ends up. |\n|2. [[Canal Walk]] |Get your first notes written. It takes one click. |\n|3. [[Seven Steps]] |A dance in 7/8. The wiki finds the uneven meter itself. |\n|4. [[Slow Wave]] |The tempo sways. Show the wiki the beats by pressing along. |\n|5. [[Your first recording]] |Sing or play yourself, and save your own tune. |\n\n! Going further\n\n* [[The workshop|AudioSuite · Værksted]]: record or choose a file here.\n* [[Good results]]: what works best, and what to do when something is wrong.\n* [[Correct, practise and share]]: piano roll, bends, slow practice and print.\n\n<%endif%>\n"
+  },
+  {
+    "title": "Canal Walk",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "Example",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nEn guitarlignende stemme spiller otte takter i et jævnt tempo.\n\n# Tryk på //Skriv noderne//. Efter et øjeblik står melodien på noder.\n# Klik på en takt for at høre den.\n# Skift //Toneart// til Em, og se, hvad der sker med noderne. //Find selv// bringer dig tilbage.\n# Sammenlign med [[facit|Canal Walk · finished]].\n\nNæste trin: [[Seven Steps]]\n\n<%else%>\n\nA guitar-like voice plays eight bars at a steady tempo.\n\n# Press //Write the notes//. After a moment the tune is there as a score.\n# Click a bar to hear it.\n# Change //Key// to Em and see what happens to the score. //Automatic// takes you back.\n# Compare with [[the answer|Canal Walk · finished]].\n\nNext step: [[Seven Steps]]\n\n<%endif%>\n\n<$forge-audio-score src=\"Canal Walk · recording\"/>\n"
+  },
+  {
+    "title": "Seven Steps",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "Example",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nEn dans i 7/8 med grupperne 3+2+2, som er almindelige i musik fra Balkan.\n\n# Tryk på //Skriv noderne//. Linjen //Hørt// fortæller, hvilken taktart wikien fandt.\n# Vælg en anden inddeling under //Taktart//, for eksempel 2+2+3. Bjælkerne og taktslagene flytter sig.\n# Vælg //Find selv// igen, og sammenlign med [[facit|Seven Steps · finished]].\n\nNæste trin: [[Slow Wave]]\n\n<%else%>\n\nA dance in 7/8 with the groups 3+2+2, common in music from the Balkans.\n\n# Press //Write the notes//. The line //Heard// tells you which meter the wiki found.\n# Choose another division under //Meter//, such as 2+2+3. The beams and the beats move.\n# Choose //Automatic// again, and compare with [[the answer|Seven Steps · finished]].\n\nNext step: [[Slow Wave]]\n\n<%endif%>\n\n<$forge-audio-score src=\"Seven Steps · recording\"/>\n"
+  },
+  {
+    "title": "Slow Wave",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "Example",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nHver anden takt er langsommere. Det kan wikien ikke gætte, så det første udkast bliver forkert. Her retter du det.\n\n# Tryk på //Skriv noderne//.\n# Vælg //hvert slag// ud for //Tryk på//, og tryk på //⏺ Tryk alle slag//. Musikken begynder.\n# Tryk mellemrum på hvert slag, eller tryk på den store knap. Begynd på den første tone, og tæl til fire i hver takt.\n# Tryk Esc, når melodien er slut. Så skriver wikien noderne om.\n# Sammenlign med [[facit|Slow Wave · finished]]. //Fjern markeringer// lader dig prøve igen.\n\nNæste trin: [[Din første optagelse|Your first recording]]\n\n<%else%>\n\nEvery other bar is slower. The wiki cannot guess that, so the first draft is wrong. Here you put it right.\n\n# Press //Write the notes//.\n# Choose //every beat// at //Press on//, and press //⏺ Tap every beat//. The music starts.\n# Press Space on every beat, or press the large button. Begin on the first note, and count to four in every bar.\n# Press Esc when the tune ends. The wiki then writes the notes again.\n# Compare with [[the answer|Slow Wave · finished]]. //Remove marks// lets you try again.\n\nNext step: [[Your first recording]]\n\n<%endif%>\n\n<$forge-audio-score src=\"Slow Wave · recording\"/>\n"
+  },
+  {
+    "title": "Canal Walk · finished",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "ABC",
+    "forge-display-name": "Canal Walk · finished",
+    "huwiki-title-da": "Canal Walk · færdig",
+    "huwiki-title-en": "Canal Walk · finished",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nSådan ser et færdigt nummer ud: noder, lyd og tonehøjde over hinanden. Klik på en takt for at høre den, eller tryk //Noder// for at høre noderne i stedet for optagelsen. Prøv så [[Canal Walk]] selv.\n\n<%else%>\n\nThis is a finished tune: score, sound and pitch above each other. Click a bar to hear it, or press //Notes// to hear the score instead of the recording. Then try [[Canal Walk]] yourself.\n\n<%endif%>\n",
+    "abc-source": "X:1\nT:Canal Walk\nM:4/4\nL:1/8\nQ:1/4=100\nK:G\nG4 B2 d2 | cB AG A4 | G4 B2 d2 | e2 d2 B4 |\nc4 e2 d2 | B4 d2 B2 | cB AG A2 F2 | G8 |]\n",
+    "audiosuite-view": "recording",
+    "repertoire-audio": "Canal Walk · recording",
+    "repertoire-audio-sync": "[{\"time\":0.7,\"measure\":1,\"visit\":0},{\"time\":3.09,\"measure\":2,\"visit\":1},{\"time\":5.45,\"measure\":3,\"visit\":2},{\"time\":7.79,\"measure\":4,\"visit\":3},{\"time\":10.15,\"measure\":5,\"visit\":4},{\"time\":12.57,\"measure\":6,\"visit\":5},{\"time\":15.03,\"measure\":7,\"visit\":6},{\"time\":17.52,\"measure\":8,\"visit\":7}]",
+    "repertoire-audio-order": "[1,2,3,4,5,6,7,8]"
+  },
+  {
+    "title": "Seven Steps · finished",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "ABC",
+    "forge-display-name": "Seven Steps · finished",
+    "huwiki-title-da": "Seven Steps · facit",
+    "huwiki-title-en": "Seven Steps · answer",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nFacit til [[Seven Steps]].\n\n<%else%>\n\nThe answer to [[Seven Steps]].\n\n<%endif%>\n",
+    "abc-source": "X:1\nT:Seven Steps\nM:(3+2+2)/8\nL:1/8\nQ:1/8=210\nK:Am\nA2B c2e2 | d2c B2A2 | A2B c2B2 | A3 E4 |\nA2B c2e2 | f2e d2c2 | B2c B2G2 | A3 A4 |]\n",
+    "audiosuite-view": "recording",
+    "repertoire-audio": "Seven Steps · recording",
+    "repertoire-audio-sync": "[{\"time\":0.5,\"measure\":1,\"visit\":0},{\"time\":2.49,\"measure\":2,\"visit\":1},{\"time\":4.47,\"measure\":3,\"visit\":2},{\"time\":6.43,\"measure\":4,\"visit\":3},{\"time\":8.38,\"measure\":5,\"visit\":4},{\"time\":10.35,\"measure\":6,\"visit\":5},{\"time\":12.35,\"measure\":7,\"visit\":6},{\"time\":14.39,\"measure\":8,\"visit\":7}]",
+    "repertoire-audio-order": "[1,2,3,4,5,6,7,8]"
+  },
+  {
+    "title": "Slow Wave · finished",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "ABC",
+    "forge-display-name": "Slow Wave · finished",
+    "huwiki-title-da": "Slow Wave · facit",
+    "huwiki-title-en": "Slow Wave · answer",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nFacit til [[Slow Wave]]. Takterne er ikke lige lange, så optagelsen og noderne følges ad, også når tempoet svajer.\n\n<%else%>\n\nThe answer to [[Slow Wave]]. The bars are not equally long, so recording and score stay together even when the tempo sways.\n\n<%endif%>\n",
+    "abc-source": "X:1\nT:Slow Wave\nM:4/4\nL:1/8\nQ:1/4=88\nK:D\nD2 F2 A2 F2 | G2 E2 E4 | F2 A2 d2 A2 | B2 G2 A4 |\nd2 c2 B2 A2 | B2 A2 G2 E2 | F2 A2 G2 E2 | D8 |]\n",
+    "audiosuite-view": "recording",
+    "repertoire-audio": "Slow Wave · recording",
+    "repertoire-audio-sync": "[{\"time\":0.8,\"measure\":1,\"visit\":0},{\"time\":3.11,\"measure\":2,\"visit\":1},{\"time\":6.54,\"measure\":3,\"visit\":2},{\"time\":8.8,\"measure\":4,\"visit\":3},{\"time\":12.33,\"measure\":5,\"visit\":4},{\"time\":14.64,\"measure\":6,\"visit\":5},{\"time\":17.97,\"measure\":7,\"visit\":6},{\"time\":20.47,\"measure\":8,\"visit\":7}]",
+    "repertoire-audio-order": "[1,2,3,4,5,6,7,8]"
+  },
+  {
+    "title": "Your first recording",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "Example",
+    "forge-display-name": "Your first recording",
+    "huwiki-title-da": "Din første optagelse",
+    "huwiki-title-en": "Your first recording",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nBegynd med noget kort, som du kender godt, for eksempel de første fire takter af //Mester Jakob//.\n\n# Åbn [[værkstedet|AudioSuite · Værksted]], og tryk på //🎙 Optag her//. Giv browseren lov til at bruge mikrofonen.\n# Syng på \"da\", eller spil én tone ad gangen. Tydelige begyndelser på tonerne hjælper mest.\n# Stop, lyt, og klip stilheden fra i begyndelsen og slutningen.\n# Tryk på //Skriv noderne//.\n# Passer noget ikke, så ret det med det samme. [[Få et godt resultat|Good results]] viser hvordan.\n# Tryk på //💾 Gem som nummer//, og giv det et navn. Nu står det under fanebladet //AudioSuite//.\n\nI denne demo forsvinder dine numre, når du lukker siden. Vælg //Tilpas og hent// øverst for at få din egen wiki, eller hent nummeret med //⬇// under fanebladet //AudioSuite//.\n\n<%else%>\n\nBegin with something short that you know well, such as the first four bars of //Frère Jacques//.\n\n# Open [[the workshop|AudioSuite · Værksted]] and press //🎙 Record here//. Allow the browser to use the microphone.\n# Sing on \"da\", or play one note at a time. Clear beginnings of the notes help the most.\n# Stop, listen, and trim the silence at the beginning and the end.\n# Press //Write the notes//.\n# If something does not fit, correct it at once. [[Good results]] shows how.\n# Press //💾 Save as a tune// and give it a name. It is now under the tab //AudioSuite//.\n\nIn this demo your tunes disappear when you close the page. Choose //Customize & download// at the top to get your own wiki, or download the tune with //⬇// under the tab //AudioSuite//.\n\n<%endif%>\n"
+  },
+  {
+    "title": "Good results",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "Guide",
+    "forge-display-name": "Good results",
+    "huwiki-title-da": "Få et godt resultat",
+    "huwiki-title-en": "Good results",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nResultatet er et udkast med én melodistemme. Sang, fløjte, violin, saxofon og enkelttoner på guitar eller klaver går bedst. I en optagelse med akkorder eller flere musikere skriver wikien kun den tydeligste melodi.\n\n! Når du optager\n\n* Spil tæt på mikrofonen i et stille rum.\n* Vælg taktart og tempo, før du optager. Metronomen blinker uden lyd, så den ikke kommer med på optagelsen.\n* Klip begyndelsen og slutningen til, før noderne bliver skrevet.\n\n! Når noget bliver forkert\n\n|!Det ser du |!Det gør du |\n|Taktstregerne står forkert |Klik på den tone, hvor en takt begynder, og vælg //Takten begynder her//. |\n|Taktarten er forkert |Vælg den under //Taktart//. Skifter den undervejs, så brug //Skift fra takt//. |\n|Tempoet svajer |Vælg //hvert slag//, og tryk med. Se [[Slow Wave]]. |\n|Alt er dobbelt så hurtigt eller langsomt |Åbn //Flere valg//, og vælg //Halvt så hurtigt// eller //Dobbelt så hurtigt// under //Taktslag//. |\n|En enkelt tone er forkert |Gem som nummer, klik på blyanten, og ret den i noderne eller pianorullen. |\n\n! YouTube\n\nWikien må ikke læse lyden fra YouTube. Er videoen din egen, så hent den i YouTube Studio, og vælg filen. Indsætter du linket først, hører noderne til YouTube-videoen, og filen bliver ikke gemt.\n\n<%else%>\n\nThe result is a draft with one melody line. Singing, flute, violin, saxophone and single notes on guitar or piano work best. In a recording with chords or several musicians the wiki writes only the clearest melody.\n\n! When you record\n\n* Play close to the microphone in a quiet room.\n* Choose meter and tempo before you record. The metronome flashes without sound, so it is not heard in the recording.\n* Trim the beginning and the end before the notes are written.\n\n! When something is wrong\n\n|!What you see |!What to do |\n|The bar lines are in the wrong place |Click the note where a bar begins, and choose //The bar begins here//. |\n|The meter is wrong |Choose it under //Meter//. If it changes along the way, use //Change from bar//. |\n|The tempo sways |Choose //every beat// and press along. See [[Slow Wave]]. |\n|Everything is twice as fast or slow |Open //More choices// and choose //Half as fast// or //Twice as fast// under //Beat//. |\n|A single note is wrong |Save as a tune, click the pencil, and correct it in the score or the piano roll. |\n\n! YouTube\n\nThe wiki may not read the sound from YouTube. If the video is your own, download it in YouTube Studio and choose the file. If you paste the link first, the notes belong to the YouTube video, and the file is not stored.\n\n<%endif%>\n"
+  },
+  {
+    "title": "Correct, practise and share",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "Guide",
+    "forge-display-name": "Correct, practise and share",
+    "huwiki-title-da": "Ret, øv og del",
+    "huwiki-title-en": "Correct, practise and share",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nEt gemt nummer er ét kort med noder, optagelse og takter. Du finder dine numre under fanebladet //AudioSuite//.\n\n! Ret\n\nKlik på nummerets blyant. Du kan rette i noderne, i pianorullen og i takterne, og tegne bends og vibrato. ✓ gemmer det hele, og ✕ fortryder det hele.\n\n! Øv\n\n* Klik på en takt for at høre den i optagelsen.\n* Træk hen over flere takter, vælg //Gentag//, og sæt tempoet ned.\n* Vælg //Noder// eller //Begge// for at høre noderne sammen med optagelsen.\n\n! Del\n\n* //⬇// under fanebladet //AudioSuite// henter nummeret med alt som én fil. Træk den ind i en anden wiki.\n* Under //🎼 Noder// kan du printe nodearket eller gemme det som PDF.\n* Gem hele wikien med TiddlyWikis egen gemmeknap. Så ligger dine numre i din egen HTML-fil.\n\nVil du samle numrene i en nodebog med sætlister, så tilføj //Repertoire// fra Forge Plugin Library.\n\n<%else%>\n\nA saved tune is one card with score, recording and bars. Your tunes are under the tab //AudioSuite//.\n\n! Correct\n\nClick the tune's pencil. You can change the score, the piano roll and the bars, and draw bends and vibrato. ✓ saves it all, and ✕ undoes it all.\n\n! Practise\n\n* Click a bar to hear it in the recording.\n* Drag across several bars, choose //Loop//, and slow it down.\n* Choose //Notes// or //Both// to hear the score together with the recording.\n\n! Share\n\n* //⬇// under the tab //AudioSuite// downloads the tune with everything as one file. Drag it into another wiki.\n* Under //🎼 Score// you can print the sheet or save it as a PDF.\n* Save the whole wiki with TiddlyWiki's own save button. Your tunes are then in your own HTML file.\n\nTo gather the tunes in a tune book with set lists, add //Repertoire// from the Forge Plugin Library.\n\n<%endif%>\n"
+  }
+]

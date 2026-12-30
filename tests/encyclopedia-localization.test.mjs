@@ -35,7 +35,7 @@ test('Encyclopedia renders Danish and English menus from the wiki language', asy
     'href="#HUWiki%20Community"']);
   assert.doesNotMatch(html, />Home<|>Topics<|>Recently changed<|>Appearance<|placeholder="Search"/);
   query('stjerner');
-  assert.match(render(), /2 resultater for »stjerner«/);
+  assert.match(render(), /4 resultater for »stjerner«/);
   query('qzxqzxqzx');
   assert.match(render(), /Ingen resultater/);
   assert.match(render(), /Prøv et andet ord/);

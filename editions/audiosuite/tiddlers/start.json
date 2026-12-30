@@ -5,7 +5,7 @@
   },
   {
     "title": "$:/SiteSubtitle",
-    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>Noder og optagelser følges ad<%else%>Scores and recordings together<%endif%>"
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>Lyt, skriv og øv med lyd<%else%>Listen, write and practise with sound<%endif%>"
   },
   {
     "title": "$:/theme",
@@ -13,18 +13,145 @@
   },
   {
     "title": "$:/DefaultTiddlers",
-    "text": "[[Start]]\n[[Bøjede toner]]"
+    "text": "[[Start]]\n[[Lyt og skriv noter]]\n[[Mester Jakob · nummer]]"
   },
   {
     "title": "Start",
     "type": "text/vnd.tiddlywiki",
-    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"Noder, lydbølge og tone står lige over hinanden. Klik på en takt, og hør den i optagelsen. Vælg et stykke, gentag det, og sæt tempoet ned, mens du øver.\" \"Score, waveform and pitch stand directly above each other. Click a bar and hear it in the recording. Select a passage, loop it and slow it down while you practise.\">>\n\n! <<phrase \"Prøv selv\" \"Try it\">>\n\n|<<phrase \"Øvelse\" \"Exercise\">> |<<phrase \"Hvad du kan prøve\" \"What to try\">> |h\n|[[Mester Jakob · nummer]] |<<phrase \"Et færdigt nummer. Noder, optagelse og takter ligger på samme kort. Vælg //🎼 Noder//, og afspil det i minimixeren, eller find det under fanebladet //AudioSuite//.\" \"A finished tune. Score, recording and bars are on the same card. Choose //🎼 Score// and play it in the mini mixer, or find it under the tab //AudioSuite//.\">> |\n|[[Bøjede toner]] |<<phrase \"Se tonerne glide og svinge. Klik på blyanten, vælg //Bend og vibrato//, og tegn dit eget bend.\" \"See the notes slide and waver. Click the pencil, choose //Bends and vibrato//, and draw your own bend.\">> |\n|[[Mester Jakob]] |<<phrase \"Alt er klar. Klik på en takt.\" \"Everything is ready. Click a bar.\">> |\n|[[Øvevals]] |<<phrase \"To stemmer og en gentagelse. Takterne er klar.\" \"Two parts and a repeat. The bars are ready.\">> |\n|[[Riff i A]] |<<phrase \"Her skal du selv lade wikien finde takterne.\" \"Here you let the wiki find the bars yourself.\">> |\n|[[Prøvevideo]] |<<phrase \"Tryk takterne ind til en video, også når de spiller noget andet end noderne.\" \"Tap the bars to a video, even when they play something else than the score.\">> |\n|[[YouTube-video]] |<<phrase \"Gør det samme med en video fra YouTube.\" \"Do the same with a video from YouTube.\">> |\n|[[Transskribér]] |<<phrase \"Lad wikien skrive noderne ud fra lyden.\" \"Let the wiki write the notes from the sound.\">> |\n|[[Din egen optagelse]] |<<phrase \"Sådan bruger du din egen musik.\" \"How to use your own music.\">> |\n\n<<phrase \"Optagelserne er lavet af et program. Lyden behandles i din egen browser og sendes ingen steder hen.\" \"The recordings are made by a program. Sound is processed in your own browser and sent nowhere.\">>\n"
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nAudioSuite gør wikien til et sted, hvor du kan lytte, skrive noter, øve og sætte noder til. Lyden behandles i din egen browser og sendes ingen steder hen. Alle eksempler herunder kan spilles og ændres.\n\n! Lyt og skriv\n\n|!Eksempel |!Det kan du prøve |\n|[[Lyt og skriv noter]] |Skriv noter til en optagelse. Klik på et tidspunkt, og hør stedet igen. |\n|[[Et udsnit]] |Vælg det svære sted på lydbølgen, og gentag det. |\n|[[Lydknapper]] |Sæt fire stykker af en melodi i den rigtige rækkefølge. |\n\n! Noder og optagelse sammen\n\n|!Eksempel |!Det kan du prøve |\n|[[Mester Jakob · nummer]] |Et færdigt nummer. Klik på en takt, og hør den. |\n|[[Øvevals]] |To stemmer og en gentagelse. |\n|[[Bøjede toner]] |Se tonerne glide. Klik på blyanten, og tegn dit eget bend. |\n|[[Riff i A]] |Lad wikien finde takterne i optagelsen. |\n\n! Video\n\n|!Eksempel |!Det kan du prøve |\n|[[Prøvevideo]] |Tryk takterne ind, mens videoen spiller. |\n|[[YouTube-video]] |Gør det samme med et link til YouTube. |\n\n! Din egen lyd\n\n* [[Transskribér]]: optag, eller vælg en fil, og få melodien som noder. Editionen //TranscribeABC// viser det trin for trin.\n* [[Din egen optagelse]]: sæt din egen optagelse til dine egne noder.\n\n! Hvem har lavet det?\n\nAudioSuite er lavet af [[Thomas E. Tuoti|https://well-noted.github.io/AudioSuite/]] og kan bruges frit under MIT-licensen. TiddlyWiki Forge har tilføjet noder, video og transskription. Dele, der sendte lyd til en AI-tjeneste, er fjernet. Optagelserne i demoen er lavet af et program.\n\n<%else%>\n\nAudioSuite turns the wiki into a place to listen, take notes, practise and add sheet music. Sound is processed in your own browser and sent nowhere. You can play and change every example below.\n\n! Listen and write\n\n|!Example |!What to try |\n|[[Listen and take notes|Lyt og skriv noter]] |Write notes to a recording. Click a time and hear the place again. |\n|[[One passage|Et udsnit]] |Choose the difficult place in the waveform, and loop it. |\n|[[Sound buttons|Lydknapper]] |Put four parts of a tune in the right order. |\n\n! Score and recording together\n\n|!Example |!What to try |\n|[[Brother John · tune|Mester Jakob · nummer]] |A finished tune. Click a bar and hear it. |\n|[[Practice waltz|Øvevals]] |Two parts and a repeat. |\n|[[Bent notes|Bøjede toner]] |See the notes slide. Click the pencil and draw your own bend. |\n|[[Riff in A|Riff i A]] |Let the wiki find the bars in the recording. |\n\n! Video\n\n|!Example |!What to try |\n|[[Test video|Prøvevideo]] |Tap the bars while the video plays. |\n|[[YouTube-video]] |Do the same with a link to YouTube. |\n\n! Your own sound\n\n* [[Transcribe|Transskribér]]: record or choose a file, and get the tune as notes. The //TranscribeABC// edition shows it step by step.\n* [[Your own recording|Din egen optagelse]]: match your own recording to your own score.\n\n! Who made it?\n\nAudioSuite is made by [[Thomas E. Tuoti|https://well-noted.github.io/AudioSuite/]] and is free to use under the MIT licence. TiddlyWiki Forge has added scores, video and transcription. Parts that sent sound to an AI service are removed. The recordings in the demo are made by a program.\n\n<%endif%>\n",
+    "forge-display-name": "AudioSuite",
+    "huwiki-title-da": "Velkommen til AudioSuite",
+    "huwiki-title-en": "Welcome to AudioSuite"
+  },
+  {
+    "title": "Lyt og skriv noter",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "Demo",
+    "forge-display-name": "Lyt og skriv noter",
+    "huwiki-title-da": "Lyt og skriv noter",
+    "huwiki-title-en": "Listen and take notes",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nSkriv noter til en optagelse, mens du lytter. Hver note husker sit sted.\n\n# Klik på et tidspunkt ved en af noterne. Afspilleren springer derhen.\n# Tryk på afspil, og tryk på //Capture Note//, når du hører noget. Skriv, og gem med Ctrl+Enter.\n# Hold knappen nede for at få et helt stykke med fra start til slut.\n\nDet virker også til foredrag, podcasts og interviews. Knapperne i denne afspiller er på engelsk.\n\n<$podcast-player filter=\"[[Lytteøvelse]]\" srcField=\"src\" persistPosition=\"no\"><$audio-notation tiddler=\"Lytteøvelse\" updateParent=\"no\"/></$podcast-player>\n\n<%else%>\n\nWrite notes to a recording while you listen. Every note remembers its place.\n\n# Click a time beside one of the notes. The player jumps there.\n# Press play, and press //Capture Note// when you hear something. Write, and save with Ctrl+Enter.\n# Hold the button down to keep a whole passage from start to end.\n\nIt also works for lectures, podcasts and interviews.\n\n<$podcast-player filter=\"[[Listening exercise]]\" srcField=\"src\" persistPosition=\"no\"><$audio-notation tiddler=\"Listening exercise\" updateParent=\"no\"/></$podcast-player>\n\n<%endif%>\n"
+  },
+  {
+    "title": "Et udsnit",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "Demo",
+    "forge-display-name": "Et udsnit",
+    "huwiki-title-da": "Et udsnit",
+    "huwiki-title-en": "One passage",
+    "start-seconds": "10.111",
+    "end-seconds": "15.166",
+    "start-timecode": "0:10.111",
+    "end-timecode": "0:15.166",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nGem det svære sted, og øv kun det. Her er takt 5 og 6 af //Mester Jakob// valgt.\n\n# Tryk på //Afspil// eller //Gentag//.\n# Træk i de to markører for at flytte begyndelsen og slutningen. Udsnittet bliver gemt i denne note.\n\n<%else%>\n\nKeep the difficult passage and practise only that. Bars 5 and 6 of //Brother John// are selected here.\n\n# Press //Play// or //Loop//.\n# Drag the two handles to move the beginning and the end. The passage is saved in this note.\n\n<%endif%>\n\n<$forge-audio src=\"Mester Jakob · optagelse\"/>\n"
+  },
+  {
+    "title": "Lydknapper",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "Demo",
+    "forge-display-name": "Lydknapper",
+    "huwiki-title-da": "Lydknapper",
+    "huwiki-title-en": "Sound buttons",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nEn knap kan spille et bestemt stykke af en optagelse. Her er //Mester Jakob// klippet i fire, men rækkefølgen er blandet. Lyt, og find den rigtige.\n\n<%else%>\n\nA button can play a chosen part of a recording. Here //Brother John// is cut in four, but the order is mixed. Listen, and find the right one.\n\n<%endif%>\n\n<$sound-effect tiddler=\"Mester Jakob · optagelse\" startTime=\"10.05\" endTime=\"15.05\"><button class=\"tc-btn-big-green\" type=\"button\">▶ A</button></$sound-effect> <$sound-effect tiddler=\"Mester Jakob · optagelse\" startTime=\"0.55\" endTime=\"5.25\"><button class=\"tc-btn-big-green\" type=\"button\">▶ B</button></$sound-effect> <$sound-effect tiddler=\"Mester Jakob · optagelse\" startTime=\"15.1\" endTime=\"20.2\"><button class=\"tc-btn-big-green\" type=\"button\">▶ C</button></$sound-effect> <$sound-effect tiddler=\"Mester Jakob · optagelse\" startTime=\"5.28\" endTime=\"10.0\"><button class=\"tc-btn-big-green\" type=\"button\">▶ D</button></$sound-effect>\n\n<%if [{$:/language}prefix[$:/languages/da]] %>\n\n<details><summary>Vis svaret</summary>B, D, A, C</details>\n\nKlik på blyanten for at se, hvordan knapperne er lavet. Du kan bruge dem til ordlister, quizzer og fuglestemmer.\n\n<%else%>\n\n<details><summary>Show the answer</summary>B, D, A, C</details>\n\nClick the pencil to see how the buttons are made. Use them for vocabulary, quizzes and bird calls.\n\n<%endif%>\n"
+  },
+  {
+    "title": "Lytteøvelse",
+    "type": "text/vnd.tiddlywiki",
+    "src": "Øvevals · optagelse",
+    "text": ""
+  },
+  {
+    "title": "$:/annotations/Lytteøvelse/1.1-7.0",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "[[Lytteøvelse]] AudioNote",
+    "parent-tiddler": "Lytteøvelse",
+    "audio-source": "Øvevals · optagelse",
+    "start-seconds": "1.1",
+    "end-seconds": "7.0",
+    "start-timecode": "00:01",
+    "end-timecode": "00:07",
+    "indent": "0",
+    "text": "Første del. Melodien stiger, og bassen spiller én tone i hver takt."
+  },
+  {
+    "title": "$:/annotations/Lytteøvelse/7.035-11.5",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "[[Lytteøvelse]] AudioNote",
+    "parent-tiddler": "Lytteøvelse",
+    "audio-source": "Øvevals · optagelse",
+    "start-seconds": "7.035",
+    "end-seconds": "11.5",
+    "start-timecode": "00:07",
+    "end-timecode": "00:11",
+    "indent": "0",
+    "text": "Her kommer det samme igen. Hør, at slutningen er en anden."
+  },
+  {
+    "title": "$:/annotations/Lytteøvelse/11.508-11.508",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "[[Lytteøvelse]] AudioNote",
+    "parent-tiddler": "Lytteøvelse",
+    "audio-source": "Øvevals · optagelse",
+    "start-seconds": "11.508",
+    "end-seconds": "11.508",
+    "start-timecode": "00:11",
+    "end-timecode": "00:11",
+    "indent": "0",
+    "text": "Anden del begynder højere oppe."
+  },
+  {
+    "title": "Listening exercise",
+    "type": "text/vnd.tiddlywiki",
+    "src": "Øvevals · optagelse",
+    "text": ""
+  },
+  {
+    "title": "$:/annotations/Listening exercise/1.1-7.0",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "[[Listening exercise]] AudioNote",
+    "parent-tiddler": "Listening exercise",
+    "audio-source": "Øvevals · optagelse",
+    "start-seconds": "1.1",
+    "end-seconds": "7.0",
+    "start-timecode": "00:01",
+    "end-timecode": "00:07",
+    "indent": "0",
+    "text": "First part. The tune rises, and the bass plays one note in each bar."
+  },
+  {
+    "title": "$:/annotations/Listening exercise/7.035-11.5",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "[[Listening exercise]] AudioNote",
+    "parent-tiddler": "Listening exercise",
+    "audio-source": "Øvevals · optagelse",
+    "start-seconds": "7.035",
+    "end-seconds": "11.5",
+    "start-timecode": "00:07",
+    "end-timecode": "00:11",
+    "indent": "0",
+    "text": "The same again. Hear that the ending is different."
+  },
+  {
+    "title": "$:/annotations/Listening exercise/11.508-11.508",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "[[Listening exercise]] AudioNote",
+    "parent-tiddler": "Listening exercise",
+    "audio-source": "Øvevals · optagelse",
+    "start-seconds": "11.508",
+    "end-seconds": "11.508",
+    "start-timecode": "00:11",
+    "end-timecode": "00:11",
+    "indent": "0",
+    "text": "The second part begins higher up."
   },
   {
     "title": "Bøjede toner",
     "type": "text/vnd.tiddlywiki",
-    "tags": "Øvelser",
-    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"Tonekurven viser, hvordan tonerne glider og svinger. I takt 7 er den anden tone med vilje lidt for lav.\" \"The pitch curve shows how the notes slide and waver. The second note of bar 7 is deliberately a little flat.\">>\n\n<$forge-audio-score tune=\"Bøjede toner · noder\" src=\"Bøjede toner · optagelse\"/>\n"
+    "tags": "Demo",
+    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"Tonekurven viser, hvordan tonerne glider og svinger. I takt 7 er den anden tone med vilje lidt for lav.\" \"The pitch curve shows how the notes slide and waver. The second note of bar 7 is deliberately a little flat.\">>\n\n<$forge-audio-score tune=\"Bøjede toner · noder\" src=\"Bøjede toner · optagelse\"/>\n",
+    "forge-display-name": "Bøjede toner",
+    "huwiki-title-da": "Bøjede toner",
+    "huwiki-title-en": "Bent notes"
   },
   {
     "title": "Mester Jakob · nummer",
@@ -35,52 +162,76 @@
     "repertoire-audio-sync": "[{\"time\":0.6,\"measure\":1,\"visit\":0},{\"time\":2.984,\"measure\":2,\"visit\":1},{\"time\":5.337,\"measure\":3,\"visit\":2},{\"time\":7.66,\"measure\":4,\"visit\":3},{\"time\":10.111,\"measure\":5,\"visit\":4},{\"time\":12.679,\"measure\":6,\"visit\":5},{\"time\":15.166,\"measure\":7,\"visit\":6},{\"time\":17.839,\"measure\":8,\"visit\":7}]",
     "repertoire-audio-order": "[1,2,3,4,5,6,7,8]",
     "audiosuite-view": "recording",
-    "text": ""
+    "text": "",
+    "forge-display-name": "Mester Jakob · nummer",
+    "huwiki-title-da": "Mester Jakob · nummer",
+    "huwiki-title-en": "Brother John · tune"
   },
   {
     "title": "Mester Jakob",
     "type": "text/vnd.tiddlywiki",
-    "tags": "Øvelser",
-    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"Klik på en takt. Træk hen over to takter, og prøv //Gentag//.\" \"Click a bar. Drag across two bars and try //Loop//.\">>\n\n<$forge-audio-score tune=\"Mester Jakob · noder\" src=\"Mester Jakob · optagelse\"/>\n"
+    "tags": "Demo",
+    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"Klik på en takt. Træk hen over to takter, og prøv //Gentag//.\" \"Click a bar. Drag across two bars and try //Loop//.\">>\n\n<$forge-audio-score tune=\"Mester Jakob · noder\" src=\"Mester Jakob · optagelse\"/>\n",
+    "forge-display-name": "Mester Jakob",
+    "huwiki-title-da": "Mester Jakob",
+    "huwiki-title-en": "Brother John"
   },
   {
     "title": "Øvevals",
     "type": "text/vnd.tiddlywiki",
-    "tags": "Øvelser",
-    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"De første tre takter spilles to gange. Klik på den samme takt igen for at høre anden gang.\" \"The first three bars are played twice. Click the same bar again to hear the second time.\">>\n\n<$forge-audio-score tune=\"Øvevals · noder\" src=\"Øvevals · optagelse\"/>\n"
+    "tags": "Demo",
+    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"De første tre takter spilles to gange. Klik på den samme takt igen for at høre anden gang.\" \"The first three bars are played twice. Click the same bar again to hear the second time.\">>\n\n<$forge-audio-score tune=\"Øvevals · noder\" src=\"Øvevals · optagelse\"/>\n",
+    "forge-display-name": "Øvevals",
+    "huwiki-title-da": "Øvevals",
+    "huwiki-title-en": "Practice waltz"
   },
   {
     "title": "Riff i A",
     "type": "text/vnd.tiddlywiki",
-    "tags": "Øvelser",
-    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"Takterne passer ikke endnu. Åbn feltet under noderne, og vælg //Find takterne automatisk//.\" \"The bars do not match yet. Open the section below the score and choose //Find the bars automatically//.\">>\n\n<$forge-audio-score tune=\"Riff i A · noder\" src=\"Riff i A · optagelse\"/>\n"
+    "tags": "Demo",
+    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"Takterne passer ikke endnu. Åbn feltet under noderne, og vælg //Find takterne automatisk//.\" \"The bars do not match yet. Open the section below the score and choose //Find the bars automatically//.\">>\n\n<$forge-audio-score tune=\"Riff i A · noder\" src=\"Riff i A · optagelse\"/>\n",
+    "forge-display-name": "Riff i A",
+    "huwiki-title-da": "Riff i A",
+    "huwiki-title-en": "Riff in A"
   },
   {
     "title": "Prøvevideo",
     "type": "text/vnd.tiddlywiki",
-    "tags": "Øvelser",
-    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"Videoen viser nummeret på den takt, der spilles, så du kan se, om du rammer rigtigt.\" \"The video shows the number of the bar being played, so you can see whether you are right.\">>\n\n# <<phrase \"Åbn feltet under noderne, og tryk på //Tryk takterne ind//. Tryk mellemrum på det første slag i hver takt.\" \"Open the section below the score, and press //Tap the bars//. Press Space on the first beat of every bar.\">>\n# <<phrase \"Efter takt 8 spiller de takt 5–8 en gang til. Det står ikke i noderne. Klik på takt 5, før den begynder, og tryk videre.\" \"After bar 8 they play bars 5–8 once more. The score does not say so. Click bar 5 before it begins, and keep pressing.\">>\n\n<$forge-audio-score tune=\"Riff i A · noder\" src=\"Prøvevideo · optagelse\"/>\n"
+    "tags": "Demo",
+    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"Videoen viser nummeret på den takt, der spilles, så du kan se, om du rammer rigtigt.\" \"The video shows the number of the bar being played, so you can see whether you are right.\">>\n\n# <<phrase \"Åbn feltet under noderne, og tryk på //Tryk takterne ind//. Tryk mellemrum på det første slag i hver takt.\" \"Open the section below the score, and press //Tap the bars//. Press Space on the first beat of every bar.\">>\n# <<phrase \"Efter takt 8 spiller de takt 5–8 en gang til. Det står ikke i noderne. Klik på takt 5, før den begynder, og tryk videre.\" \"After bar 8 they play bars 5–8 once more. The score does not say so. Click bar 5 before it begins, and keep pressing.\">>\n\n<$forge-audio-score tune=\"Riff i A · noder\" src=\"Prøvevideo · optagelse\"/>\n",
+    "forge-display-name": "Prøvevideo",
+    "huwiki-title-da": "Prøvevideo",
+    "huwiki-title-en": "Test video"
   },
   {
     "title": "YouTube-video",
     "type": "text/vnd.tiddlywiki",
-    "tags": "Øvelser",
+    "tags": "Demo",
     "tune": "Mester Jakob · noder",
     "video": "",
-    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"Vælg noderne, og indsæt et link til en video, hvor stykket spilles. Uden link kan du vælge en lydfil eller videofil fra din computer.\" \"Choose the score and paste a link to a video where the piece is played. Without a link you can choose an audio or video file from your computer.\">>\n\n|<<phrase \"Noder\" \"Score\">> |<$select field=\"tune\"><option value=\"\"><<phrase \"– skriv noderne ud fra videoen –\" \"– write the notes from the video –\">></option><$list filter=\"[all[shadows+tiddlers]has[abc-source]sort[title]]\"><option><$text text={{!!title}}/></option></$list></$select> |\n|<<phrase \"Link til videoen\" \"Link to the video\">> |<$edit-text field=\"video\" tag=\"input\" type=\"url\" size=\"45\" placeholder=\"https://www.youtube.com/watch?v=…\"/> |\n\n<$forge-audio-score tune={{!!tune}} src={{!!video}}/>\n\n<<phrase \"Kopiér denne note, hvis du vil have flere videoer. Takterne gemmes sammen med noten.\" \"Clone this note for more videos. The bars are saved with the note.\">>\n"
+    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"Vælg noderne, og indsæt et link til en video, hvor stykket spilles. Uden link kan du vælge en lydfil eller videofil fra din computer.\" \"Choose the score and paste a link to a video where the piece is played. Without a link you can choose an audio or video file from your computer.\">>\n\n|<<phrase \"Noder\" \"Score\">> |<$select field=\"tune\"><option value=\"\"><<phrase \"– skriv noderne ud fra videoen –\" \"– write the notes from the video –\">></option><$list filter=\"[all[shadows+tiddlers]has[abc-source]sort[title]]\"><option><$text text={{!!title}}/></option></$list></$select> |\n|<<phrase \"Link til videoen\" \"Link to the video\">> |<$edit-text field=\"video\" tag=\"input\" type=\"url\" size=\"45\" placeholder=\"https://www.youtube.com/watch?v=…\"/> |\n\n<$forge-audio-score tune={{!!tune}} src={{!!video}}/>\n\n<<phrase \"Kopiér denne note, hvis du vil have flere videoer. Takterne gemmes sammen med noten.\" \"Clone this note for more videos. The bars are saved with the note.\">>\n",
+    "forge-display-name": "YouTube-video",
+    "huwiki-title-da": "YouTube-video",
+    "huwiki-title-en": "YouTube video"
   },
   {
     "title": "Transskribér",
     "type": "text/vnd.tiddlywiki",
-    "tags": "Øvelser",
+    "tags": "Demo",
     "recording": "Riff i A · optagelse",
-    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"Optag dig selv, eller vælg en optagelse, og lad wikien skrive melodien som noder. Du kan bagefter rette både taktart, toneart og de enkelte toner.\" \"Record yourself or choose a recording, and let the wiki write the tune as notes. Afterwards you can correct meter, key and single notes.\">>\n\n|<<phrase \"Optagelse\" \"Recording\">> |<$select field=\"recording\"><option value=\"\"><<phrase \"– min egen fil –\" \"– my own file –\">></option><$list filter=\"[all[shadows+tiddlers]type[audio/mpeg]] [all[shadows+tiddlers]type[audio/mp4]] +[sort[title]]\"><option><$text text={{!!title}}/></option></$list></$select> |\n\n<$forge-audio-score src={{!!recording}}/>\n\n<<phrase \"Resultatet er et udkast. Sang og enkelte instrumenter går bedst. Med akkorder eller flere stemmer skriver wikien kun den tydeligste melodi.\" \"The result is a draft. Singing and single instruments work best. With chords or several parts the wiki writes only the clearest melody.\">>\n"
+    "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"Optag dig selv, eller vælg en optagelse, og lad wikien skrive melodien som noder. Du kan bagefter rette både taktart, toneart og de enkelte toner.\" \"Record yourself or choose a recording, and let the wiki write the tune as notes. Afterwards you can correct meter, key and single notes.\">>\n\n|<<phrase \"Optagelse\" \"Recording\">> |<$select field=\"recording\"><option value=\"\"><<phrase \"– min egen fil –\" \"– my own file –\">></option><$list filter=\"[all[shadows+tiddlers]type[audio/mpeg]] [all[shadows+tiddlers]type[audio/mp4]] +[sort[title]]\"><option><$text text={{!!title}}/></option></$list></$select> |\n\n<$forge-audio-score src={{!!recording}}/>\n\n<<phrase \"Resultatet er et udkast. Sang og enkelte instrumenter går bedst. Med akkorder eller flere stemmer skriver wikien kun den tydeligste melodi.\" \"The result is a draft. Singing and single instruments work best. With chords or several parts the wiki writes only the clearest melody.\">>\n",
+    "forge-display-name": "Transskribér",
+    "huwiki-title-da": "Transskribér",
+    "huwiki-title-en": "Transcribe"
   },
   {
     "title": "Din egen optagelse",
     "type": "text/vnd.tiddlywiki",
     "text": "\\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>\n\n<<phrase \"Vælg noderne og en lydfil eller videofil, hvor stykket spilles. Har du ingen noder, kan wikien skrive dem ud fra lyden.\" \"Choose the score and an audio or video file where the piece is played. Without a score the wiki can write one from the sound.\">>\n\n|<<phrase \"Noder\" \"Score\">> |<$select field=\"tune\"><option value=\"\"><<phrase \"– skriv noderne ud fra lyden –\" \"– write the notes from the sound –\">></option><$list filter=\"[all[shadows+tiddlers]has[abc-source]sort[title]]\"><option><$text text={{!!title}}/></option></$list></$select> |\n\n<$forge-audio-score tune={{!!tune}}/>\n\n# <<phrase \"Åbn feltet under noderne, og tryk på //Find takterne automatisk//.\" \"Open the section below the score, and press //Find the bars automatically//.\">>\n# <<phrase \"Tryk på //Gem filen i wikien//, hvis filen er kort. Ellers vælger du den igen, næste gang du åbner wikien. Takterne huskes.\" \"Press //Keep the file in the wiki// if the file is short. Otherwise choose it again the next time you open the wiki. The bars are remembered.\">>\n\n! <<phrase \"Dine egne noder\" \"Your own score\">>\n\n<<phrase \"Kopiér [[Riff i A · noder]], og skriv din melodi i ABC. Så kan du vælge den i listen ovenfor. Kopiér også denne note, hvis du vil have flere optagelser.\" \"Clone [[Riff i A · noder]] and write your tune in ABC. You can then choose it in the list above. Clone this note too if you want more recordings.\">>\n\n! <<phrase \"Lange optagelser\" \"Long recordings\">>\n\n<<phrase \"Læg filen i samme mappe som en hentet wiki, og skriv linjen herunder i en note. Så åbner den af sig selv.\" \"Put the file in the same folder as a downloaded wiki and write the line below in a note. It then opens by itself.\">>\n\n```\n<$forge-audio-score tune=\"Riff i A · noder\" src=\"./min-optagelse.mp3\"/>\n```\n",
-    "tune": "Riff i A · noder"
+    "tune": "Riff i A · noder",
+    "forge-display-name": "Din egen optagelse",
+    "huwiki-title-da": "Din egen optagelse",
+    "huwiki-title-en": "Your own recording"
   },
   {
     "title": "$:/huwiki/abc/recording-sync/Mester%20Jakob",

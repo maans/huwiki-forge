@@ -635,6 +635,8 @@ AudioScore.prototype.startFree=function(){
  // How many beats there are in a bar: chosen, or heard. T begins a new bar anyway.
  const meter=this.choices().meter||(heardIn.get(this.noteTitle)?.result?.bars?.[0]||{}).meter||"4/4",m=Transcribe.METERS[meter]||{beats:4};
  this.free=[];this.freeBeats=view.press==="bar"?1:Math.max(1,m.odd?(m.groups||[]).length||1:m.beats);
+ // No meter is chosen: then the pressed beats tell how many there are in a bar.
+ this.freeCount=this.freeBeats>1&&!this.choices().meter&&!(this.choices().changes||[]).length&&!m.odd;
  this.tapping=true;this.placeTapButtons();this.stopAt=null;this.loop=false;this.loopButton.setAttribute("aria-pressed","false");this.setRegion(undefined,undefined);
  this.player.currentTime=0;this.writeNote.textContent=this.freeBeats>1?this.tr("Lyt, og tryk mellemrum eller M på hvert slag. Begynd på et første slag. Mister du tællingen, så tryk T på det næste første slag. Tryk Afslut eller Esc, når du er færdig.","Listen, and press Space or M on every beat. Begin on a first beat. If you lose count, press T on the next first beat. Press Finish or Esc when you are done."):
   this.tr("Lyt, og tryk mellemrum, M eller T på det første slag i hver takt. Tryk Afslut eller Esc, når du er færdig. Du behøver ikke tage alle takter.","Listen, and press Space, M or T on the first beat of every bar. Press Finish or Esc when you are done. You need not take every bar.");
@@ -644,6 +646,7 @@ AudioScore.prototype.startFree=function(){
 AudioScore.prototype.freeTap=function(what){
  const time=Math.round(this.player.currentTime*1000)/1000,bar=this.free[this.free.length-1],last=bar&&bar[bar.length-1];
  if(last!==undefined&&time-last<(this.freeBeats>1?.15:.25))return;
+ if(bar&&what==="bar")this.freeCount=false;
  if(!bar||what==="bar"||what!=="beat"&&bar.length>=this.freeBeats)this.free.push([time]);else bar.push(time);
  this.show();
 };
@@ -653,8 +656,9 @@ AudioScore.prototype.stopFree=function(){
  const off=this.fileOffset(),list=[];
  bars.forEach((bar,b)=>bar.forEach((time,i)=>list.push({bar:b,at:list.length,time})));
  if(beats){const times=Align.even(list);list.forEach((x,i)=>{x.time=times[i];});}
- const pressed=bars.map((bar,b)=>list.filter(x=>x.bar===b).map(x=>Math.round((x.time-off)*1000)/1000).filter(t=>t>=0)).filter(bar=>bar.length);
- this.change(o=>{delete o.beats;delete o.bars;if(beats)o.beats=pressed;else o.bars=pressed.map(bar=>bar[0]);delete o.begins;delete o.from;delete o.slower;});
+ let pressed=bars.map((bar,b)=>list.filter(x=>x.bar===b).map(x=>Math.round((x.time-off)*1000)/1000).filter(t=>t>=0)).filter(bar=>bar.length);
+ const heard=heardIn.get(this.noteTitle)?.heard,counted=this.freeCount&&heard&&Transcribe.count(heard,pressed.flat());if(counted)pressed=counted.bars;
+ this.change(o=>{delete o.beats;delete o.bars;if(counted&&counted.meter)o.meter=counted.meter;if(beats)o.beats=pressed;else o.bars=pressed.map(bar=>bar[0]);delete o.begins;delete o.from;delete o.slower;});
 };
 // ---- The recording is in another key ------------------------------------
 // F sharp in G minor, although the key has flats.
@@ -1635,7 +1639,7 @@ AudioScore.prototype.show=function(){
  this.tapButton.setAttribute("aria-pressed",String(!!this.tapping));this.tapHelp.hidden=!this.tapping;this.markButton.classList.toggle("forge-score-big",!!this.tapping);
  for(const b of this.rects)b.rect.classList.toggle("forge-score-next",!!next&&b.measure===at.measure);
  if(this.pressPick)this.pressPick.disabled=!!this.tapping;
- if(this.free){const bar=this.free[this.free.length-1],inside=bar&&bar.length<this.freeBeats;this.markButton.textContent=inside?tr("Takt ","Bar ")+this.free.length+tr(", slag ",", beat ")+(bar.length+1)+tr(" nu"," now"):tr("Takt ","Bar ")+(this.free.length+1)+tr(" begynder nu"," begins now");this.markButton.disabled=false;for(const b of this.rects)b.rect.classList.remove("forge-score-next");}
+ if(this.free){const bar=this.free[this.free.length-1],inside=bar&&bar.length<this.freeBeats;this.markButton.textContent=this.freeCount?tr("Slag ","Beat ")+(this.free.flat().length+1)+tr(" nu"," now"):inside?tr("Takt ","Bar ")+this.free.length+tr(", slag ",", beat ")+(bar.length+1)+tr(" nu"," now"):tr("Takt ","Bar ")+(this.free.length+1)+tr(" begynder nu"," begins now");this.markButton.disabled=false;for(const b of this.rects)b.rect.classList.remove("forge-score-next");}
  this.undoButton.disabled=this.free?!this.free.length:!this.history.length;this.resetButton.disabled=!placed;
  if(!this.message.textContent&&this.canPlace)this.message.textContent=placed?tr(placed+" af "+this.form.length+" takter er placeret.",placed+" of "+this.form.length+" bars are placed."):tr("Ingen takter er placeret endnu.","No bars are placed yet.");
  this.showStatus();

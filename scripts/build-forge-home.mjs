@@ -20,7 +20,7 @@ export async function editionIndex(){
   "card-icon":"$:/huwiki/forge/card-icon/"+e.id,
   "label-da":e.home?.labelDa||e.name,
   "label-en":e.home?.labelEn||e.name,
-  "home-hidden":e.home?.hidden?"yes":"no",
+  "home-hidden":e.home?.hidden?"yes":"no",group:e.home?.group||"",
   "edition-id":e.id,name:e.name,status:e.status,version:e.version||"",order:e.home?.order||e.id,
   "build-url":"https://forge.måns.dk/assembler/?edition="+encodeURIComponent(e.id),
   "build-url-da":"https://forge.måns.dk/assembler/?edition="+encodeURIComponent(e.id)+"&lang=da",
@@ -32,6 +32,13 @@ export async function editionIndex(){
   "heading-da":e.home?.headingDa||e.name,"heading-en":e.home?.headingEn||e.name,
   "description-da":e.home?.descriptionDa||e.description,"description-en":e.home?.descriptionEn||e.description
  }));
+}
+// The front page and the builder show the same groups, in the catalog's order.
+export async function editionGroups(){
+ const catalog=JSON.parse(await readFile(path.join(root,"catalog/editions.json"),"utf8")),ids=new Set(catalog.groups.map(g=>g.id));
+ for(const e of catalog.editions)if(!ids.has(e.home?.group))throw Error(e.id+" needs a group from the catalog");
+ return catalog.groups.map((g,i)=>({title:"$:/huwiki/forge/edition-group/"+g.id,tags:"$:/huwiki/forge/edition-group",text:"","group-id":g.id,order:String(i+1),
+  "name-da":g.nameDa,"name-en":g.nameEn,"description-da":g.descriptionDa,"description-en":g.descriptionEn}));
 }
 // Featured plugins use the existing native library registry, never a second catalog.
 export async function featuredPlugins(){
@@ -51,6 +58,7 @@ async function localFetch(url){
   return {ok:false,status:403};
  try {
   if(parsed.pathname===prefix+"editions/forge/tiddlers/edition-index.json")return {ok:true,status:200,json:editionIndex};
+  if(parsed.pathname===prefix+"editions/forge/tiddlers/edition-groups.json")return {ok:true,status:200,json:editionGroups};
   if(parsed.pathname===prefix+"editions/forge/tiddlers/featured-plugins.json")return {ok:true,status:200,json:featuredPlugins};
   const data=await readFile(path.join(root,parsed.pathname.slice(prefix.length)),"utf8");
   return {ok:true,status:200,json:async()=>JSON.parse(data)};
@@ -69,17 +77,21 @@ export async function buildForgeHome(){
 async function main(){
  const html=await buildForgeHome();
  const index=JSON.stringify(await editionIndex(),null,2)+"\n";
+ const groups=JSON.stringify(await editionGroups(),null,2)+"\n";
+ const groupsPath=path.join(root,"editions/forge/tiddlers/edition-groups.json");
  const featured=JSON.stringify(await featuredPlugins(),null,2)+"\n";
  const featuredPath=path.join(root,"editions/forge/tiddlers/featured-plugins.json");
  const indexPath=path.join(root,"editions/forge/tiddlers/edition-index.json");
  if(process.argv.includes("--check")){
   if(await readFile(path.join(root,"index.html"),"utf8")!==html)throw Error("Stale index.html: run node scripts/build-forge-home.mjs");
   if(await readFile(indexPath,"utf8")!==index)throw Error("Stale Edition cards: run node scripts/build-forge-home.mjs");
+  if(await readFile(groupsPath,"utf8")!==groups)throw Error("Stale Edition groups: run node scripts/build-forge-home.mjs");
   if(await readFile(featuredPath,"utf8")!==featured)throw Error("Stale featured plugins: run node scripts/build-forge-home.mjs");
   console.log("Public Forge wiki matches its sources");
   return;
  }
  await writeFile(indexPath,index);
+ await writeFile(groupsPath,groups);
  await writeFile(featuredPath,featured);
  await writeFile(path.join(root,"index.html"),html);
  console.log("Built public Forge TiddlyWiki:",Buffer.byteLength(html),"bytes");

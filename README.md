@@ -24,7 +24,10 @@ All Editions are **test versions**; a working automated test does not mean every
 | --- | --- |
 | **Demo** | A small wiki for trying editing and saving. |
 | **[Twister](editions/twister/README.md)** | Write, map, play and publish branching stories; discover and import stories in the [library](docs/twister-library.md), with optional Twine/Twee exchange. Working name. |
+| **TranscribeABC** | Turn a recording into an editable ABC score, with examples and answers. |
+| **AudioSuite** | Timed notes, waveform passages, sound buttons and scores that follow a recording. |
 | **HUPedia** | Editable articles, fact boxes and bilingual article views. |
+| **Encyclopedia** | Topics, search and a glossary in Télumire's theme, for non-commercial use. |
 | **Music** | ABC notation, playback, a mixer, teaching examples and MuseScore-to-ABC import. |
 | **AI** | OpenAI, Claude, Gemini and local models; manual sessions or approved ForgeShare Vault, including screenshot analysis. |
 | **CutOut / Drawing / Slideshow** | Scenes, drawings and presentations. Some device and import/export workflows are still being tested. |

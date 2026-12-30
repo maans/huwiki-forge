@@ -1,5 +1,49 @@
 {
   "schemaVersion": 1,
+  "groups": [
+    {
+      "id": "music",
+      "nameDa": "Musik",
+      "nameEn": "Music",
+      "descriptionDa": "Skriv noder, øv, og få en optagelse som noder.",
+      "descriptionEn": "Write scores, practise, and turn a recording into notes."
+    },
+    {
+      "id": "bands",
+      "nameDa": "Nodebøger og orkestre",
+      "nameEn": "Tune books and bands",
+      "descriptionDa": "Saml bandets numre og sætlister, eller spil fra en færdig nodebog.",
+      "descriptionEn": "Gather your band’s tunes and set lists, or play from a finished tune book."
+    },
+    {
+      "id": "stories",
+      "nameDa": "Historier og film",
+      "nameEn": "Stories and film",
+      "descriptionDa": "Fortæl med valg, figurer, billeder og lyd.",
+      "descriptionEn": "Tell stories with choices, characters, pictures and sound."
+    },
+    {
+      "id": "drawing",
+      "nameDa": "Tegn og klip",
+      "nameEn": "Draw and cut out",
+      "descriptionDa": "Skitser, dukker og klikbare billeder.",
+      "descriptionEn": "Sketches, puppets and clickable pictures."
+    },
+    {
+      "id": "knowledge",
+      "nameDa": "Viden og idéer",
+      "nameEn": "Knowledge and ideas",
+      "descriptionDa": "Saml det, du ved, forbind det, og tænk videre.",
+      "descriptionEn": "Collect what you know, connect it, and think further."
+    },
+    {
+      "id": "start",
+      "nameDa": "Udgiv og kom i gang",
+      "nameEn": "Publish and get started",
+      "descriptionDa": "En butik, en tom wiki eller din egen udgave af forsiden.",
+      "descriptionEn": "A shop, a plain wiki, or your own version of the front page."
+    }
+  ],
   "editions": [
     {
       "id": "forge",
@@ -13,9 +57,10 @@
         "headingEn": "Make the Forge homepage your own",
         "descriptionDa": "Gem din egen kopi af forsiden, skriv velkomsten om, og prøv at ændre noderne i Forge-jinglen.",
         "descriptionEn": "Save your own copy of this page, rewrite the welcome message and try changing the notes in the Forge jingle.",
-        "order": "06",
+        "order": "06.03",
         "labelDa": "TiddlyWiki Forge",
-        "labelEn": "TiddlyWiki Forge"
+        "labelEn": "TiddlyWiki Forge",
+        "group": "start"
       }
     },
     {
@@ -30,7 +75,8 @@
         "headingEn": "Map your ideas",
         "descriptionDa": "Forbind personer, emner og noter på et kort. Følg en forbindelse, eller åbn en note direkte fra kortet.",
         "descriptionEn": "Connect people, topics and notes on a map. Follow a connection or open a note directly from the map.",
-        "order": "01.5"
+        "order": "05.03",
+        "group": "knowledge"
       }
     },
     {
@@ -48,7 +94,8 @@
         "headingEn": "Write a story with choices",
         "descriptionDa": "Skriv scener, forbind dem med valg, og udgiv en spilbar historie. Brug også præsentationer fra din wiki.",
         "descriptionEn": "Write scenes, connect them with choices and publish a playable story. Include presentations from your wiki.",
-        "order": "01.6"
+        "order": "03.01",
+        "group": "stories"
       }
     },
     {
@@ -62,7 +109,8 @@
         "headingDa": "Quack of Duckness",
         "headingEn": "Quack of Duckness",
         "descriptionDa": "En kort, humoristisk historie om en and. Historien er på engelsk og har to slutninger.",
-        "descriptionEn": "A short, humorous duck adventure in English, with two endings."
+        "descriptionEn": "A short, humorous duck adventure in English, with two endings.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -77,7 +125,8 @@
         "headingDa": "Histoire de couloirs",
         "headingEn": "Histoire de couloirs",
         "descriptionDa": "En kort fransk historie med to korridorer. Teksttilpasning: ét eksternt foto er udeladt; historietekst og valg er bevaret.",
-        "descriptionEn": "A short French story with two corridors. Text adaptation: one external photograph is omitted; story text and choices are retained."
+        "descriptionEn": "A short French story with two corridors. Text adaptation: one external photograph is omitted; story text and choices are retained.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -92,7 +141,8 @@
         "headingDa": "De ekstra 5.000 kroner",
         "headingEn": "De ekstra 5.000 kroner",
         "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -107,7 +157,8 @@
         "headingDa": "The Extra 5,000 Kroner",
         "headingEn": "The Extra 5,000 Kroner",
         "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -122,7 +173,8 @@
         "headingDa": "Min ven søger jobbet",
         "headingEn": "Min ven søger jobbet",
         "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -137,7 +189,8 @@
         "headingDa": "My Friend Wants the Job",
         "headingEn": "My Friend Wants the Job",
         "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -152,7 +205,8 @@
         "headingDa": "På vej til ulykken",
         "headingEn": "På vej til ulykken",
         "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -167,7 +221,8 @@
         "headingDa": "On the Way to the Accident",
         "headingEn": "On the Way to the Accident",
         "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -179,13 +234,14 @@
       "manifest": "../editions/twister-let/manifest.json",
       "description": "A small, faster Danish Twister with the classroom dilemmas and the complete writing studio.",
       "home": {
-        "order": "01.605",
+        "order": "03.03",
         "labelDa": "Twister",
         "labelEn": "Twister",
         "headingDa": "Twister Let · Dilemmaer til klassen",
         "headingEn": "Twister Light · Classroom dilemmas",
         "descriptionDa": "Den hurtige udgave: 14 historier til klassen, og værktøjet til at skrive jeres egne.",
-        "descriptionEn": "The fast edition, in Danish: 14 classroom stories and the tools to write your own."
+        "descriptionEn": "The fast edition, in Danish: 14 classroom stories and the tools to write your own.",
+        "group": "stories"
       }
     },
     {
@@ -195,13 +251,14 @@
       "manifest": "../editions/twister-library/manifest.json",
       "description": "Open the same independent Twister writing studio at its searchable story library.",
       "home": {
-        "order": "01.61",
+        "order": "03.02",
         "labelDa": "Twister",
         "labelEn": "Twister",
         "headingDa": "Twister · Historiebibliotek",
         "headingEn": "Twister · Story library",
         "descriptionDa": "Søg i kataloget, gem historier til senere, og importér en kopi i dit eget værksted.",
-        "descriptionEn": "Search the catalog, save stories for later, and import a copy into your writing studio."
+        "descriptionEn": "Search the catalog, save stories for later, and import a copy into your writing studio.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -217,7 +274,8 @@
         "headingEn": "Build your own encyclopedia",
         "descriptionDa": "Skriv artikler med faktabokse og kilder. Knyt beslægtede emner sammen, så læseren kan gå på opdagelse.",
         "descriptionEn": "Write articles with fact boxes and sources. Link related topics so readers can explore one article from another.",
-        "order": "01"
+        "order": "05.01",
+        "group": "knowledge"
       }
     },
     {
@@ -235,8 +293,27 @@
         "headingEn": "Sketch an idea",
         "descriptionDa": "Tegn en skitse eller et diagram med Excalidraw. Gem tegningen i wikien, og tegn videre, når idéen ændrer sig.",
         "descriptionEn": "Draw a sketch or diagram with Excalidraw. Save it in your wiki and keep drawing as the idea develops.",
-        "order": "03",
-        "labelEn": "Drawing Edition"
+        "order": "04.01",
+        "labelEn": "Drawing Edition",
+        "group": "drawing"
+      }
+    },
+    {
+      "id": "transcribeabc",
+      "name": "TranscribeABC Edition",
+      "version": "0.1.0",
+      "status": "test",
+      "manifest": "../editions/transcribeabc/manifest.json",
+      "description": "Record, or choose an audio file or a video, and get the melody as an editable ABC score with its recording. Everything runs in the browser, without AI services.",
+      "home": {
+        "labelDa": "TranscribeABC",
+        "labelEn": "TranscribeABC",
+        "headingDa": "Få en optagelse som noder",
+        "headingEn": "Turn a recording into sheet music",
+        "descriptionDa": "Spil, syng eller vælg en lydfil eller video. Wikien skriver melodien som noder, som du kan rette, øve med og printe. Lyden forlader ikke din browser.",
+        "descriptionEn": "Play, sing or choose an audio file or video. The wiki writes the tune as notes you can correct, practise with and print. The sound never leaves your browser.",
+        "order": "01.01",
+        "group": "music"
       }
     },
     {
@@ -256,8 +333,9 @@
         "headingEn": "Write and play music",
         "descriptionDa": "Slå akkorder op, lav tabulatur og spil med. Skriv selv noder i ABC, eller hent dem fra MuseScore.",
         "descriptionEn": "Look up chords, write tablature and play along. Create ABC scores or import them from MuseScore.",
-        "order": "02",
-        "labelEn": "Music Edition"
+        "order": "01.03",
+        "labelEn": "Music Edition",
+        "group": "music"
       }
     },
     {
@@ -274,24 +352,26 @@
         "headingEn": "Practise tunes with AbcMusicStudio",
         "descriptionDa": "Redigér ABC i din egen wiki, og prøv noder og afspilning i Jean-Yves Mengants indlejrede øveafspiller. Vælg engelsk, dansk eller fransk i wikien.",
         "descriptionEn": "Edit ABC in your own wiki and try scores and playback with Jean-Yves Mengant’s embedded practice player. Switch between English, Danish and French in the wiki.",
-        "order": "02.1"
+        "order": "01.04",
+        "group": "music"
       }
     },
     {
       "id": "audiosuite",
-      "name": "AudioSuite · Noder og optagelser",
-      "version": "0.8.0",
+      "name": "AudioSuite Edition",
+      "version": "0.9.0",
       "status": "test",
       "manifest": "../editions/audiosuite/manifest.json",
-      "description": "Click a bar in an ABC score to hear it in a recording; loop and slow down passages. Bars can be found automatically in the browser, without AI services.",
+      "description": "Timed notes to recordings, passages on a waveform, sound buttons, and ABC scores that follow a recording or a video. Everything runs in the browser, without AI services.",
       "home": {
-        "hidden": true,
         "labelDa": "AudioSuite",
         "labelEn": "AudioSuite",
-        "headingDa": "Øv med noder og optagelse",
-        "headingEn": "Practise with score and recording",
-        "descriptionDa": "Klik på en takt, og hør den i optagelsen. Gentag et stykke, og sæt tempoet ned.",
-        "descriptionEn": "Click a bar and hear it in the recording. Loop a passage and slow it down."
+        "headingDa": "Arbejd med lyd i wikien",
+        "headingEn": "Work with sound in your wiki",
+        "descriptionDa": "Skriv noter, mens du lytter, gentag svære steder på lydbølgen, og lad noderne følge optagelsen. Med øvestykker, du kan prøve med det samme.",
+        "descriptionEn": "Take notes while you listen, loop difficult places in the waveform, and let the score follow the recording. With practice pieces to try right away.",
+        "group": "music",
+        "order": "01.02"
       }
     },
     {
@@ -306,7 +386,8 @@
         "headingEn": "Create your orchestra",
         "descriptionDa": "Giv orkestret en forside, importér egne noder, og byg den første sætliste.",
         "descriptionEn": "Customize the orchestra’s front page, import your scores and build your first set list.",
-        "order": "02.1"
+        "order": "02.01",
+        "group": "bands"
       }
     },
     {
@@ -325,10 +406,11 @@
         "headingDa": "Spil efter orkestrets nodebog",
         "headingEn": "Play from the band’s tune book",
         "descriptionDa": "Find en melodi fra Silba Ätnos repertoire, øv din stemme, eller bladr gennem sætlisten, mens I spiller.",
-        "descriptionEn": "Find a tune from Silba Ätno’s repertoire, practise your part or turn through the set list as the band plays.",
-        "order": "02.2",
+        "descriptionEn": "Find a tune from Silba Ätno’s repertoire, practise your part or turn through the set list as the band plays. The band’s own texts are in Danish.",
+        "order": "02.02",
         "labelDa": "Silba Ätno Repertoire",
-        "labelEn": "Silba Ätno Repertoire"
+        "labelEn": "Silba Ätno Repertoire",
+        "group": "bands"
       },
       "aliases": [
         "silva-ethno-repertoire"
@@ -350,8 +432,9 @@
         "headingDa": "Spil balkanmusik som duo",
         "headingEn": "Play Balkan music as a duo",
         "descriptionDa": "Spil fire melodier fra duoens repertoire med noder i klingende toneart, greb til capo og stemmer til sopran- og sopraninosax.",
-        "descriptionEn": "Play four tunes from the duo’s repertoire with concert-pitch scores, capo chord shapes and parts for soprano and sopranino sax.",
-        "order": "02.21"
+        "descriptionEn": "Play four tunes from the duo’s repertoire with concert-pitch scores, capo chord shapes and parts for soprano and sopranino sax. The band’s own texts are in Danish.",
+        "order": "02.03",
+        "group": "bands"
       }
     },
     {
@@ -366,7 +449,8 @@
         "headingEn": "Make an animated film",
         "descriptionDa": "Vælg en startscene, eller byg din egen. Giv figurerne bevægelse og replikker, og sæt musik til handlingen.",
         "descriptionEn": "Pick a starter scene or build your own. Bring characters to life with movement and dialogue, then add music.",
-        "order": "02.4"
+        "order": "03.04",
+        "group": "stories"
       }
     },
     {
@@ -381,8 +465,9 @@
         "headingEn": "Explore Plato’s cave as a musical",
         "descriptionDa": "Se den animerede forestilling, og prøv selv at ændre kamera, figurer eller musik i en scene.",
         "descriptionEn": "Watch the animated musical, then try changing the camera, characters or music in a scene of your choice.",
-        "order": "02.41",
-        "hidden": true
+        "order": "03.06",
+        "hidden": true,
+        "group": "stories"
       }
     },
     {
@@ -397,8 +482,9 @@
         "headingEn": "When is it still the same ship?",
         "descriptionDa": "Følg Mara, Pip og Ione i en musical om Theseus’ skib. Åbn scenerne, og redigér din egen udgave.",
         "descriptionEn": "Follow Mara, Pip and Ione through a musical about the ship of Theseus. Open the scenes and edit your own version.",
-        "order": "02.42",
-        "hidden": true
+        "order": "03.07",
+        "hidden": true,
+        "group": "stories"
       }
     },
     {
@@ -413,7 +499,8 @@
         "headingEn": "Work with AI in your wiki",
         "descriptionDa": "Stil spørgsmål, få hjælp til et udkast, eller tal om et billede. Vælg en onlinetjeneste eller din egen lokale model.",
         "descriptionEn": "Ask questions, work on a draft or discuss an image. Choose an online service or use a model on your computer.",
-        "order": "02.5"
+        "order": "05.04",
+        "group": "knowledge"
       }
     },
     {
@@ -431,7 +518,8 @@
         "headingEn": "Make pictures and maps clickable",
         "descriptionDa": "Sæt nåle på et kort eller et billede. Lad hver nål åbne en tekst om det, man ser.",
         "descriptionEn": "Place pins on a map or picture. Let each pin open a note about the place or detail it marks.",
-        "order": "04"
+        "order": "04.03",
+        "group": "drawing"
       }
     },
     {
@@ -445,24 +533,30 @@
         "headingEn": "Standard TiddlyWiki with Forge Plugin Library",
         "descriptionDa": "En almindelig TiddlyWiki med Forge Plugin Library tilføjet. Vælg og installer selv de plugins, du vil bruge.",
         "descriptionEn": "A standard TiddlyWiki with Forge Plugin Library added. Choose and install the plugins you want to use.",
-        "order": "05",
+        "order": "06.01",
         "labelDa": "Grundwiki",
-        "labelEn": "Starter wiki"
+        "labelEn": "Starter wiki",
+        "group": "start"
       },
       "version": "0.0.2"
     },
     {
       "id": "encyclopedia",
-      "name": "Encyclopedia · Forge-demo",
-      "description": "Try Télumire’s Encyclopedia theme in a small standalone wiki. Demo content is in Danish.",
+      "name": "Encyclopedia Edition",
+      "description": "A reference work with topics, search, a glossary and article lists, in Télumire’s Encyclopedia theme. For non-commercial use. Danish and English.",
       "status": "test",
       "manifest": "../editions/encyclopedia/manifest.json",
       "home": {
-        "hidden": true,
-        "labelDa": "Encyclopedia-demo",
-        "labelEn": "Encyclopedia demo"
+        "labelDa": "Encyclopedia",
+        "labelEn": "Encyclopedia",
+        "group": "knowledge",
+        "order": "05.02",
+        "headingDa": "Saml din viden i emner",
+        "headingEn": "Arrange your knowledge by topic",
+        "descriptionDa": "En rolig læsevisning med menu, søgning, emner og ordliste. Temaet er lavet af Télumire og må ikke bruges kommercielt.",
+        "descriptionEn": "A calm reading view with a menu, search, topics and a glossary. The theme is made by Télumire and may not be used commercially."
       },
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "id": "cutout",
@@ -476,7 +570,8 @@
         "headingEn": "Build a cutout puppet",
         "descriptionDa": "Tegn hoved, krop og lemmer, og sæt dem sammen til en dukke. Flyt delene, og spil en scene.",
         "descriptionEn": "Draw a head, body and limbs, then assemble them into a puppet. Move the pieces to act out a scene.",
-        "order": "07"
+        "order": "04.02",
+        "group": "drawing"
       }
     },
     {
@@ -491,7 +586,8 @@
         "headingEn": "Tell a story in pictures and words",
         "descriptionDa": "Sæt billeder og tekst fra din wiki sammen til en præsentation eller plakat. Vis den på skærmen, eller gem en PDF.",
         "descriptionEn": "Arrange pictures and text from your wiki into a presentation or poster. Show it on screen or save a PDF.",
-        "order": "08"
+        "order": "03.05",
+        "group": "stories"
       }
     },
     {
@@ -506,7 +602,8 @@
         "headingEn": "Create an online shop window",
         "descriptionDa": "Vælg en skabelon, vis dine varer, og tilføj en bestillingsformular, så kunderne kan sende dig deres ordre.",
         "descriptionEn": "Choose a template, display your products and add an order form so customers can send their orders to you.",
-        "order": "09"
+        "order": "06.02",
+        "group": "start"
       }
     },
     {
@@ -521,7 +618,8 @@
         "headingDa": "Dirigér et tændstikorkester",
         "headingEn": "Conduct a stick orchestra",
         "descriptionDa": "Se tændstikfigurerne spille sammen, og åbn scenen for at ændre musikernes bevægelser i takt med musikken.",
-        "descriptionEn": "Watch the stick figures play together, then open the scene to change how the musicians move to the music."
+        "descriptionEn": "Watch the stick figures play together, then open the scene to change how the musicians move to the music.",
+        "group": "stories"
       }
     },
     {
@@ -536,7 +634,8 @@
         "headingDa": "Sæt Fyrtøjet på scenen",
         "headingEn": "Stage The Tinderbox",
         "descriptionDa": "Se eventyret som animeret forestilling. Åbn en scene, og prøv din egen iscenesættelse med figurer og musik.",
-        "descriptionEn": "Watch the fairy tale as an animated show. Open a scene and try staging it yourself with characters and music."
+        "descriptionEn": "Watch the fairy tale as an animated show. Open a scene and try staging it yourself with characters and music.",
+        "group": "stories"
       }
     },
     {
@@ -551,7 +650,8 @@
         "headingDa": "Fortæl en historie i havnen",
         "headingEn": "Tell a story in the harbour",
         "descriptionDa": "Brug den græske havn som kulisse. Vælg dine figurer, og giv dem deres første bevægelser på scenen.",
-        "descriptionEn": "Use the Greek harbour as your backdrop. Choose your characters and give them their first movements on stage."
+        "descriptionEn": "Use the Greek harbour as your backdrop. Choose your characters and give them their first movements on stage.",
+        "group": "stories"
       }
     },
     {
@@ -565,7 +665,8 @@
         "headingDa": "Robin Hood – pengenes pris",
         "headingEn": "Robin Hood – pengenes pris",
         "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -580,7 +681,8 @@
         "headingDa": "Robin Hood – The Price of a Gift",
         "headingEn": "Robin Hood – The Price of a Gift",
         "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -595,7 +697,8 @@
         "headingDa": "Den sidste pille",
         "headingEn": "Den sidste pille",
         "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -610,7 +713,8 @@
         "headingDa": "The Last Pill",
         "headingEn": "The Last Pill",
         "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -625,7 +729,8 @@
         "headingDa": "Hvem bliver i båden?",
         "headingEn": "Hvem bliver i båden?",
         "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -640,7 +745,8 @@
         "headingDa": "Who Stays in the Boat?",
         "headingEn": "Who Stays in the Boat?",
         "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -655,7 +761,8 @@
         "headingDa": "Den sjette patient",
         "headingEn": "Den sjette patient",
         "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -670,7 +777,8 @@
         "headingDa": "The Sixth Patient",
         "headingEn": "The Sixth Patient",
         "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -685,7 +793,8 @@
         "headingDa": "Dommen og datteren",
         "headingEn": "Dommen og datteren",
         "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -700,7 +809,8 @@
         "headingDa": "The Verdict and the Daughter",
         "headingEn": "The Verdict and the Daughter",
         "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -715,7 +825,8 @@
         "headingDa": "Under vagtens tvang",
         "headingEn": "Under vagtens tvang",
         "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -730,7 +841,8 @@
         "headingDa": "Under the Guard’s Coercion",
         "headingEn": "Under the Guard’s Coercion",
         "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -745,7 +857,8 @@
         "headingDa": "Et ønske, et ansvar",
         "headingEn": "Et ønske, et ansvar",
         "descriptionDa": "Redigér historien i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     },
@@ -760,7 +873,8 @@
         "headingDa": "A Wish, a Responsibility",
         "headingEn": "A Wish, a Responsibility",
         "descriptionDa": "Redigér den engelske historie i Twister, og gem hele wikien med dine ændringer.",
-        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes."
+        "descriptionEn": "Edit the English story in Twister and save the complete wiki with your changes.",
+        "group": "stories"
       },
       "status": "test"
     }
@@ -801,7 +915,7 @@
     {
       "id": "hupin",
       "name": "HUPin",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "description": "Image/SVG hotspots with optional PasteUp; no Google service required for core use / Billedpins og klikbare områder",
       "file": "../plugins/hupin/dist/plugin.json",
       "status": "test"

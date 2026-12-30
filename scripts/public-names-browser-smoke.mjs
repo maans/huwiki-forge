@@ -34,6 +34,7 @@ try{
   assert.equal(await page.locator('.huw-forge-home').getAttribute('aria-label'),'TiddlyWiki Forge');
   const selected=await page.evaluate(()=>$tw.wiki.getTiddlerList('$:/StoryList'));
   for(const title of selected.filter(t=>t.startsWith('HUWiki '))){const heading=await page.locator('[data-tiddler-title='+JSON.stringify(title)+'] .tc-titlebar').innerText();assert.doesNotMatch(heading,/HUWiki/i,edition.id+' visible title '+title);assert.ok(await page.evaluate(t=>!!$tw.wiki.getTiddler(t),title));}
+  await page.locator('.tc-sidebar-header [data-tab-title="$:/core/ui/SideBar/Open"]').click();
   assert.doesNotMatch(await page.locator('.tc-sidebar-tab-open').innerText(),/HUWiki/);
   if(edition.id==='music'){
    const start=page.locator('.tc-sidebar-tab-open a[href="#HUWiki%20Musik%20%E2%80%93%20Start"]');await start.click();assert.ok(await page.evaluate(()=>$tw.wiki.getTiddlerList('$:/StoryList').includes('HUWiki Musik – Start')));

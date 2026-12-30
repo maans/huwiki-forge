@@ -1,5 +1,5 @@
 // Makes the synthetic practice recordings and their exact bar times.
-// node scripts/make-audiosuite-examples.mjs   (needs ffmpeg)
+// node scripts/make-audiosuite-examples.mjs [transcribeabc-examples]   (needs ffmpeg)
 // The tunes are a traditional round and two exercises written for Forge. No
 // recordings, samples or voices of real people are used.
 import {readFile,writeFile,mkdtemp,rm} from 'node:fs/promises';
@@ -7,7 +7,7 @@ import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {abcModules} from './lib/abc-modules.mjs';
-const root=new URL('../plugins/audiosuite-examples/src/',import.meta.url),RATE=44100;
+const root=new URL('../plugins/'+(process.argv[2]==='transcribeabc-examples'?process.argv[2]:'audiosuite-examples')+'/src/',import.meta.url),RATE=44100;
 const load=await abcModules(),ABC=load('$:/plugins/huwiki/abc/vendor/abcjs.js'),Plan=load('$:/plugins/huwiki/abc/repeat-plan.js');
 const Align=load('$:/plugins/huwiki/audiosuite-abc/align.js');
 let seed=1;const random=()=>{seed=(seed*16807)%2147483647;return seed/2147483647*2-1;};

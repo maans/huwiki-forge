@@ -59,7 +59,7 @@ test("Vendor Excalidraw and React remain real self-contained plugins with their 
 });
 test("HUWiki Tegne standalone studio stays bilingual via the native $:/language without a custom selector",async()=>{
  const studio=edition.tiddlers.find(x=>x.title===base);
- assert.equal(studio.version,"1.1.2-test.1");
+ assert.equal(studio.version,"1.1.2-test.2");
  assert.equal(studio.dependents,"$:/plugins/itw/tw-excalidraw $:/plugins/linonetwo/tw-react");
  const t=JSON.parse(studio.text).tiddlers;
  assert.equal(t[base+"/style.css"].type,"text/css");

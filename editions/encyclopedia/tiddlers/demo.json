@@ -1,11 +1,11 @@
 [
   {
     "title": "$:/SiteTitle",
-    "text": "Encyclopedia · Forge-demo"
+    "text": "Encyclopedia"
   },
   {
     "title": "$:/SiteSubtitle",
-    "text": "En lille TiddlyWiki med Encyclopedia som aktivt tema"
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>Et opslagsværk i TiddlyWiki<%else%>A reference work in TiddlyWiki<%endif%>"
   },
   {
     "title": "$:/DefaultTiddlers",
@@ -32,38 +32,112 @@
     "text": "Encyclopedia · Forge"
   },
   {
+    "title": "$:/themes/theophile.dev/encyclopedia/config/glossaries",
+    "text": "Ordliste"
+  },
+  {
     "title": "Velkommen",
-    "text": "Prøv Encyclopedia-temaet i denne lille wiki. Åbn ''☰''-menuen, hvis menuen er foldet sammen. Søg efter ''nattehimlen'', eller åbn [[Stjernehimlen]] for at se, hvordan temaet viser artikler under et emne. Prøv også måneikonet øverst, eller se [[Menu og redigering]].\n\n!! Ophav\n\n[[Télumire|https://encyclopedia-theme.tiddlyhost.com/]] har lavet Encyclopedia-temaet med udgangspunkt i designet til [[Forberedt af Niels Rasmussen|https://forberedt-dk.tiddlyhost.com/#Forside]].\n\nTemaet deles til ikke-kommerciel brug. Se [[temaets kreditering og licens|Encyclopedia · ophav]].\n\n[[Byg din egen wiki i Forge Assembler|https://forge.xn--mns-ula.dk/assembler/]]"
+    "forge-display-name": "Velkommen",
+    "huwiki-title-da": "Velkommen",
+    "huwiki-title-en": "Welcome",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nEncyclopedia er et tema, der får en wiki til at ligne et opslagsværk. Menuen til venstre samler emner og søgning, og hver artikel får sin plads under et emne.\n\n!! Kom godt i gang\n\n|!Trin |!Det gør du |\n|1. [[Stjernehimlen]] |Åbn et emne, og vælg en artikel. Linjen øverst i artiklen fører dig tilbage. |\n|2. Søg |Skriv ''nattehimlen'' i søgefeltet. Er menuen foldet sammen, så åbn den med ''☰''. |\n|3. Skift farver |Tryk på måneikonet øverst, eller vælg ''Udseende'' i menuen. |\n|4. [[Din første artikel]] |Lav en artikel, og læg den under et emne. |\n|5. [[Bokse, ord og indhold]] |Se de færdige byggesten, og kopiér dem. |\n\n!! Ophav\n\n[[Télumire|https://encyclopedia-theme.tiddlyhost.com/]] har lavet temaet med udgangspunkt i designet til [[Forberedt af Niels Rasmussen|https://forberedt-dk.tiddlyhost.com/#Forside]]. Det må ikke bruges kommercielt. Læs [[kreditering og licens|Encyclopedia · ophav]].\n\n[[Byg din egen wiki i Forge|https://forge.xn--mns-ula.dk/assembler/?edition=encyclopedia&lang=da]]\n\n<%else%>\n\nEncyclopedia is a theme that makes a wiki look like a reference work. The menu on the left holds topics and search, and every article has its place under a topic.\n\n!! Get started\n\n|!Step |!What you do |\n|1. [[The night sky|Stjernehimlen]] |Open a topic and choose an article. The line at the top of the article takes you back. |\n|2. Search |Write ''night sky'' in the search box. If the menu is folded away, open it with ''☰''. |\n|3. Change colours |Press the moon at the top, or choose ''Appearance'' in the menu. |\n|4. [[Your first article|Din første artikel]] |Make an article and place it under a topic. |\n|5. [[Boxes, words and contents|Bokse, ord og indhold]] |See the ready-made building blocks and copy them. |\n\n!! Credits\n\n[[Télumire|https://encyclopedia-theme.tiddlyhost.com/]] made the theme from the design of [[Forberedt (Prepared) by Niels Rasmussen|https://forberedt-dk.tiddlyhost.com/#Forside]]. It may not be used commercially. Read the [[credits and licence|Encyclopedia · ophav]].\n\n[[Build your own wiki in Forge|https://forge.xn--mns-ula.dk/assembler/?edition=encyclopedia&lang=en]]\n\n<%endif%>\n"
   },
   {
     "title": "Encyclopedia · ophav",
+    "forge-display-name": "Encyclopedia · ophav",
+    "huwiki-title-da": "Encyclopedia · ophav",
+    "huwiki-title-en": "Encyclopedia · credits",
     "text": "{{$:/themes/theophile.dev/encyclopedia/credits}}"
   },
   {
     "title": "Stjernehimlen",
     "tags": "Topic",
-    "text": "To korte eksempelartikler om at finde vej på nattehimlen.\n\n<<topic-index>>"
+    "forge-display-name": "Stjernehimlen",
+    "huwiki-title-da": "Stjernehimlen",
+    "huwiki-title-en": "The night sky",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nTo korte artikler om at finde vej på nattehimlen.\n\n<%else%>\n\nTwo short articles about finding your way in the night sky.\n\n<%endif%>\n\n<<topic-index>>\n"
   },
   {
     "title": "Find Karlsvognen",
     "topic": "Stjernehimlen",
     "subtopic": "Find vej",
+    "subtopic-en": "Find your way",
+    "forge-display-name": "Find Karlsvognen",
+    "huwiki-title-da": "Find Karlsvognen",
+    "huwiki-title-en": "Find the Big Dipper",
     "order": "1",
-    "keywords": "nattehimlen stjerner",
+    "series": "Stjernehimlen",
+    "series-order": "1",
+    "keywords": "nattehimlen stjerner night sky stars",
     "summary": "Find de syv stjerner i Karlsvognen.",
-    "text": "Karlsvognen består af syv tydelige stjerner i Store Bjørn. Fire danner vognens kasse, og tre danner stangen.\n\nFortsæt til [[Find Nordstjernen]]."
+    "summary-en": "Find the seven stars of the Big Dipper.",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nKarlsvognen består af syv tydelige stjerner i Store Bjørn. Fire danner vognens kasse, og tre danner stangen.\n\nFortsæt til [[Find Nordstjernen]].\n\n<%else%>\n\nThe Big Dipper is seven bright stars in the Great Bear. Four form the bowl, and three form the handle.\n\nContinue to [[Find the North Star|Find Nordstjernen]].\n\n<%endif%>\n"
   },
   {
     "title": "Find Nordstjernen",
     "topic": "Stjernehimlen",
     "subtopic": "Find vej",
+    "subtopic-en": "Find your way",
+    "forge-display-name": "Find Nordstjernen",
+    "huwiki-title-da": "Find Nordstjernen",
+    "huwiki-title-en": "Find the North Star",
     "order": "2",
-    "keywords": "nattehimlen stjerner",
+    "series": "Stjernehimlen",
+    "series-order": "2",
+    "keywords": "nattehimlen stjerner night sky stars",
     "summary": "Brug Karlsvognens yderste stjerner til at finde nord.",
-    "text": "Følg linjen fra den nederste til den øverste af de to stjerner yderst i Karlsvognens kasse. Forlæng linjen omtrent fem gange afstanden mellem de to stjerner, så rammer du tæt på Nordstjernen."
+    "summary-en": "Use the outer stars of the Big Dipper to find north.",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nFølg linjen fra den nederste til den øverste af de to stjerner yderst i Karlsvognens kasse. Forlæng linjen omtrent fem gange afstanden mellem de to stjerner, så rammer du tæt på Nordstjernen.\n\n<%else%>\n\nFollow the line from the lower to the upper of the two outer stars in the bowl of the Big Dipper. Extend the line about five times the distance between the two stars, and you arrive close to the North Star.\n\n<%endif%>\n"
+  },
+  {
+    "title": "Skriv selv",
+    "tags": "Topic",
+    "forge-display-name": "Skriv selv",
+    "huwiki-title-da": "Skriv selv",
+    "huwiki-title-en": "Write your own",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nSådan laver du dine egne artikler.\n\n<%else%>\n\nHow to make your own articles.\n\n<%endif%>\n\n<<topic-index>>\n"
+  },
+  {
+    "title": "Din første artikel",
+    "topic": "Skriv selv",
+    "forge-display-name": "Din første artikel",
+    "huwiki-title-da": "Din første artikel",
+    "huwiki-title-en": "Your first article",
+    "order": "1",
+    "keywords": "emne felt redigering topic field editing",
+    "summary": "Fra tom side til en artikel i menuen.",
+    "summary-en": "From an empty page to an article in the menu.",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\n# Åbn sidepanelet med tandhjulet øverst til højre, og tryk på ''+''.\n# Giv artiklen en titel, og skriv din tekst.\n# Tilføj feltet ''topic'' nederst, og skriv ''Stjernehimlen''. Nu hører artiklen til det emne.\n# Tryk på fluebenet. Åbn [[Stjernehimlen]], og find din artikel på listen.\n\n!! Et nyt emne\n\nLav en side med emnets navn, og giv den mærkatet ''Topic''. Skriv `<<topic-index>>` i teksten, så viser siden alle artikler under emnet.\n\n!! Andre felter\n\n|!Felt |!Det gør det |\n|`subtopic` |Samler artikler under en overskrift på emnets side |\n|`summary` |En kort beskrivelse i lister og søgning |\n|`keywords` |Ekstra ord, som søgningen også finder |\n|`order` |Et tal, der bestemmer rækkefølgen |\n\n<%else%>\n\n# Open the sidebar with the gear at the top right, and press ''+''.\n# Give the article a title, and write your text.\n# Add the field ''topic'' at the bottom, and write ''Stjernehimlen'', which is the real name of the topic //The night sky//. The article now belongs to that topic.\n# Press the tick. Open [[The night sky|Stjernehimlen]] and find your article in the list.\n\n!! A new topic\n\nMake a page with the name of the topic and tag it ''Topic''. Write `<<topic-index>>` in the text, and the page shows every article under the topic.\n\n!! Other fields\n\n|!Field |!What it does |\n|`subtopic` |Gathers articles under a heading on the page of the topic |\n|`summary` |A short description in lists and search |\n|`keywords` |Extra words that the search also finds |\n|`order` |A number that decides the order |\n\n<%endif%>\n"
+  },
+  {
+    "title": "Bokse, ord og indhold",
+    "topic": "Skriv selv",
+    "forge-display-name": "Bokse, ord og indhold",
+    "huwiki-title-da": "Bokse, ord og indhold",
+    "huwiki-title-en": "Boxes, words and contents",
+    "order": "2",
+    "keywords": "boks ordliste box glossary",
+    "summary": "Færdige byggesten, du kan kopiere.",
+    "summary-en": "Ready-made building blocks to copy.",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nKlik på blyanten for at se, hvordan siden er skrevet.\n\n!! En boks\n\n<div class=\"enc-box-info\">\n\nGodt at vide\n\nVent cirka 20 minutter i mørke, før du ser op. Så kan dine øjne se flere stjerner.\n\n</div>\n\nBrug `enc-box-warning` til en advarsel og `enc-box-danger` til noget farligt.\n\n!! Et ord, der bliver forklaret\n\nEt stjernebillede <<gloss \"stjernebillede\">> er lettere at huske end enkelte stjerner. Tryk på den lille pil. Forklaringen står i [[ordlisten|Ordliste]].\n\n<%else%>\n\nClick the pencil to see how the page is written.\n\n!! A box\n\n<div class=\"enc-box-info\">\n\nGood to know\n\nWait about 20 minutes in the dark before you look up. Your eyes can then see more stars.\n\n</div>\n\nUse `enc-box-warning` for a warning and `enc-box-danger` for something dangerous.\n\n!! A word with an explanation\n\nA constellation <<gloss \"constellation\">> is easier to remember than single stars. Press the small arrow. The explanation is in the [[glossary|Ordliste]].\n\n<%endif%>\n"
+  },
+  {
+    "title": "Ordliste",
+    "forge-display-name": "Ordliste",
+    "huwiki-title-da": "Ordliste",
+    "huwiki-title-en": "Glossary",
+    "text": "''stjernebillede''\nEn gruppe stjerner, som mennesker har givet et navn og en figur.\n\n''constellation''\nA group of stars that people have given a name and a shape.\n"
   },
   {
     "title": "Menu og redigering",
-    "text": "!! På iPad\n\n* ''☰'' åbner venstremenuen på en smal skærm. Her kan du søge og finde emner.\n* ''Tandhjulet'' øverst til højre viser eller skjuler TiddlyWikis højre sidepanel.\n* ''Blyanten'' på en artikel åbner redigering.\n\n!! Genveje og ophav\n\nNiels Rasmussens [[Forberedt|https://forberedt-dk.tiddlyhost.com/#Forside]] har sin egen opsætning af sidepanel og redigeringsværktøjer. Her kan du prøve de tilsvarende funktioner med Encyclopedia-temaets knapper. Har du et tastatur tilsluttet, finder du wikiens genveje i ''Kontrolpanel → Tastaturgenveje''.\n\n[[Til forsiden|Velkommen]]"
+    "topic": "Skriv selv",
+    "forge-display-name": "Menu og redigering",
+    "huwiki-title-da": "Menu og redigering",
+    "huwiki-title-en": "Menu and editing",
+    "order": "3",
+    "keywords": "ipad genveje shortcuts",
+    "summary": "Knapperne på computer, telefon og iPad.",
+    "summary-en": "The buttons on a computer, phone and iPad.",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\n* ''☰'' åbner menuen på en smal skærm. Her kan du søge og finde emner.\n* ''Tandhjulet'' øverst til højre viser eller skjuler TiddlyWikis sidepanel.\n* ''Blyanten'' på en artikel åbner redigering.\n* Tastaturgenveje finder du i ''Kontrolpanel → Tastaturgenveje''.\n\n[[Til forsiden|Velkommen]]\n\n<%else%>\n\n* ''☰'' opens the menu on a narrow screen. Search and find topics here.\n* ''The gear'' at the top right shows or hides the sidebar of TiddlyWiki.\n* ''The pencil'' on an article opens it for editing.\n* Keyboard shortcuts are in ''Control Panel → Keyboard Shortcuts''.\n\n[[Go to the front page|Velkommen]]\n\n<%endif%>\n"
   }
 ]

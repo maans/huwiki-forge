@@ -448,22 +448,32 @@
     },
     "audiosuite": {
       "da": {
-        "name": "AudioSuite · Noder og optagelser",
-        "description": "Klik på en takt, og hør den i optagelsen. Gentag et stykke, og sæt tempoet ned."
+        "name": "AudioSuite Edition",
+        "description": "Noter til optagelser, udsnit på lydbølgen, lydknapper og noder, der følger lyden."
       },
       "en": {
-        "name": "AudioSuite · Scores and recordings",
-        "description": "Click a bar and hear it in the recording. Loop a passage and slow it down."
+        "name": "AudioSuite Edition",
+        "description": "Notes to recordings, passages on a waveform, sound buttons and scores that follow the sound."
       }
     },
     "encyclopedia": {
       "da": {
-        "name": "Encyclopedia · Forge-demo",
-        "description": "Prøv Télumires Encyclopedia-tema i en lille, selvstændig wiki."
+        "name": "Encyclopedia Edition",
+        "description": "Et opslagsværk med emner, søgning og ordliste i Télumires Encyclopedia-tema."
       },
       "en": {
-        "name": "Encyclopedia · Forge demo",
-        "description": "Try Télumire’s Encyclopedia theme in a small standalone wiki. The demo content is in Danish."
+        "name": "Encyclopedia Edition",
+        "description": "A reference work with topics, search and a glossary in Télumire’s Encyclopedia theme."
+      }
+    },
+    "transcribeabc": {
+      "da": {
+        "name": "TranscribeABC",
+        "description": "Få en optagelse som noder. Optag selv, eller vælg en lydfil eller video."
+      },
+      "en": {
+        "name": "TranscribeABC",
+        "description": "Turn a recording into sheet music. Record yourself, or choose an audio file or video."
       }
     }
   },
@@ -1056,6 +1066,16 @@
       "en": {
         "name": "Encyclopedia theme",
         "description": "Télumire’s theme, which shapes the wiki like an encyclopedia."
+      }
+    },
+    "$:/plugins/huwiki/transcribeabc-examples": {
+      "da": {
+        "name": "TranscribeABC: Eksempler",
+        "description": "Tre korte optagelser at skrive noder ud fra."
+      },
+      "en": {
+        "name": "TranscribeABC: Examples",
+        "description": "Three short recordings to write notes from."
       }
     }
   }

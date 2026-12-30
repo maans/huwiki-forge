@@ -56,7 +56,7 @@ try {
  for(const edition of catalog.editions.filter(edition=>edition.home?.hidden))assert.equal(await page.locator(`[data-edition="${edition.id}"]`).count(),0,'Show cards belong in AniMus');
  assert.equal(await page.locator('.forge-card[data-edition]').count(),visibleEditions.length);
  assert.equal(await page.getByRole('button',{name:'show sidebar',exact:true}).isVisible(),true);
- const columns=await page.locator('.forge-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+ const columns=await page.locator('.forge-grid').first().evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
  assert.equal(columns,3,'Three Edition cards across at 1440px');
  assert.equal(await page.getByRole('link',{name:'Forge your own wiki ↗',exact:true}).getAttribute('href'),'https://forge.måns.dk/assembler/?lang=en');
  assert.equal(await page.getByRole('link',{name:'Open InstantWiki ↗',exact:true}).getAttribute('href'),'https://forge.måns.dk/instantwiki/');

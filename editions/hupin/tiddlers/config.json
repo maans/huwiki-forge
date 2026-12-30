@@ -5,7 +5,7 @@
   },
   {
     "title": "$:/SiteSubtitle",
-    "text": "Klikbare billeder, SVG og kort"
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>Klikbare billeder, SVG og kort<%else%>Clickable pictures, SVG and maps<%endif%>"
   },
   {
     "title": "$:/DefaultTiddlers",

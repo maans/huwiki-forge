@@ -65,7 +65,7 @@ async function main(){
     throw Error("Selecting a drawing triggered a TiddlyWiki filter error");
 
 
-  const action=page.locator(".hu-tegne-card").filter({hasText:"Farvefigurer"}).locator("button").first();
+  const action=page.locator(".hu-tegne-card").filter({hasText:/Farvefigurer|Colour shapes/}).locator("button").first();
   await action.click({timeout:30000});
   await page.locator(".hu-tegne-editor").waitFor({timeout:30000});
   await page.waitForFunction(()=>document.querySelector(".hu-tegne-editor .excalidraw"),null,{timeout:60000});

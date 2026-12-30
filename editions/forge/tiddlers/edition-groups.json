@@ -1,0 +1,68 @@
+[
+  {
+    "title": "$:/huwiki/forge/edition-group/music",
+    "tags": "$:/huwiki/forge/edition-group",
+    "text": "",
+    "group-id": "music",
+    "order": "1",
+    "name-da": "Musik",
+    "name-en": "Music",
+    "description-da": "Skriv noder, øv, og få en optagelse som noder.",
+    "description-en": "Write scores, practise, and turn a recording into notes."
+  },
+  {
+    "title": "$:/huwiki/forge/edition-group/bands",
+    "tags": "$:/huwiki/forge/edition-group",
+    "text": "",
+    "group-id": "bands",
+    "order": "2",
+    "name-da": "Nodebøger og orkestre",
+    "name-en": "Tune books and bands",
+    "description-da": "Saml bandets numre og sætlister, eller spil fra en færdig nodebog.",
+    "description-en": "Gather your band’s tunes and set lists, or play from a finished tune book."
+  },
+  {
+    "title": "$:/huwiki/forge/edition-group/stories",
+    "tags": "$:/huwiki/forge/edition-group",
+    "text": "",
+    "group-id": "stories",
+    "order": "3",
+    "name-da": "Historier og film",
+    "name-en": "Stories and film",
+    "description-da": "Fortæl med valg, figurer, billeder og lyd.",
+    "description-en": "Tell stories with choices, characters, pictures and sound."
+  },
+  {
+    "title": "$:/huwiki/forge/edition-group/drawing",
+    "tags": "$:/huwiki/forge/edition-group",
+    "text": "",
+    "group-id": "drawing",
+    "order": "4",
+    "name-da": "Tegn og klip",
+    "name-en": "Draw and cut out",
+    "description-da": "Skitser, dukker og klikbare billeder.",
+    "description-en": "Sketches, puppets and clickable pictures."
+  },
+  {
+    "title": "$:/huwiki/forge/edition-group/knowledge",
+    "tags": "$:/huwiki/forge/edition-group",
+    "text": "",
+    "group-id": "knowledge",
+    "order": "5",
+    "name-da": "Viden og idéer",
+    "name-en": "Knowledge and ideas",
+    "description-da": "Saml det, du ved, forbind det, og tænk videre.",
+    "description-en": "Collect what you know, connect it, and think further."
+  },
+  {
+    "title": "$:/huwiki/forge/edition-group/start",
+    "tags": "$:/huwiki/forge/edition-group",
+    "text": "",
+    "group-id": "start",
+    "order": "6",
+    "name-da": "Udgiv og kom i gang",
+    "name-en": "Publish and get started",
+    "description-da": "En butik, en tom wiki eller din egen udgave af forsiden.",
+    "description-en": "A shop, a plain wiki, or your own version of the front page."
+  }
+]

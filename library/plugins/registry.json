@@ -159,7 +159,7 @@
         "name": "AudioSuite",
         "description": "Playback, waveform editing and timed notes. Local build without AI.",
         "author": "Thomas E. Tuoti (~well-noted)",
-        "version": "0.0.3-forge.1",
+        "version": "0.0.3-forge.2",
         "plugin-type": "plugin",
         "requires-reload": "yes",
         "stability": "experimental",
@@ -175,7 +175,7 @@
         "name": "AudioSuite ABC",
         "description": "Follow sheet music in a recording · Følg noderne i en optagelse",
         "author": "TiddlyWiki Forge",
-        "version": "0.8.0",
+        "version": "0.8.2",
         "plugin-type": "plugin",
         "dependents": "$:/plugins/NoteStreams/AudioSuite $:/plugins/huwiki/audiosuite-forge $:/plugins/huwiki/abc",
         "requires-reload": "yes",
@@ -414,9 +414,9 @@
         "title": "$:/plugins/huwiki/hupin",
         "type": "application/json",
         "name": "HUPin",
-        "description": "Præcise pins og klikområder på billeder, SVG, PasteUp og geografiske kort. Kompatibel med ældre BilledLink-projekter.",
+        "description": "Præcise pins og klikområder på billeder, SVG, PasteUp og geografiske kort. Kompatibel med ældre BilledLink-projekter. / Precise pins and clickable areas on pictures, SVG, PasteUp and maps, in English and Danish.",
         "author": "HUWiki",
-        "version": "0.3.3",
+        "version": "0.3.4",
         "plugin-type": "plugin"
       },
       "path": "../../plugins/hupin/dist/plugin.json"
@@ -695,7 +695,7 @@
         "name": "Tegne",
         "description": "Standalone Excalidraw studio, Danish/English, local saves / Selvstændigt tegneatelier",
         "author": "HUWiki",
-        "version": "1.1.2-test.1",
+        "version": "1.1.2-test.2",
         "plugin-type": "plugin",
         "dependents": "$:/plugins/itw/tw-excalidraw $:/plugins/linonetwo/tw-react",
         "requires-reload": "yes",
@@ -714,6 +714,23 @@
         "plugin-type": "plugin"
       },
       "path": "../../plugins/forge-demo/dist/plugin.json"
+    },
+    {
+      "fields": {
+        "title": "$:/plugins/huwiki/transcribeabc-examples",
+        "type": "application/json",
+        "name": "TranscribeABC: Examples",
+        "description": "Three short recordings to write notes from · Tre korte optagelser at skrive noder ud fra",
+        "author": "TiddlyWiki Forge",
+        "version": "0.1.0",
+        "plugin-type": "plugin",
+        "dependents": "$:/plugins/huwiki/audiosuite-abc",
+        "requires-reload": "yes",
+        "stability": "experimental",
+        "license": "MIT",
+        "core-version": ">=5.4.0"
+      },
+      "path": "../../plugins/transcribeabc-examples/dist/plugin.json"
     },
     {
       "fields": {
@@ -794,7 +811,7 @@
         "name": "Encyclopedia",
         "description": "Wikipedia-like layout with a fixed top bar, a left menu with search, and helpers for notes and articles",
         "author": "Télumire",
-        "version": "1.0.3+forge.2",
+        "version": "1.0.3+forge.3",
         "plugin-type": "theme",
         "dependents": "$:/themes/tiddlywiki/snowwhite $:/themes/tiddlywiki/vanilla",
         "stability": "STABILITY_1_EXPERIMENTAL",

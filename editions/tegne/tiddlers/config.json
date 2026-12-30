@@ -5,10 +5,10 @@
   },
   {
     "title": "$:/SiteTitle",
-    "text": "Tegne"
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>Tegne<%else%>Drawing<%endif%>"
   },
   {
     "title": "$:/SiteSubtitle",
-    "text": "Vektortegninger i en selvstændig TiddlyWiki"
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>Vektortegninger i en selvstændig TiddlyWiki<%else%>Vector drawings in a wiki of your own<%endif%>"
   }
 ]

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {abcModules} from '../scripts/lib/abc-modules.mjs';
 const load=await abcModules(),T=load('$:/plugins/huwiki/audiosuite-abc/transcribe.js'),Align=load('$:/plugins/huwiki/audiosuite-abc/align.js'),ABC=load('$:/plugins/huwiki/abc/vendor/abcjs.js'),Plan=load('$:/plugins/huwiki/abc/repeat-plan.js');
 const run=work=>{let s;while(!(s=work.next()).done);return s.value;};
@@ -82,4 +83,14 @@ test('beats pressed by a person explain a tempo that sways, also when they are n
  const waltz=head('3/4','F')+'F A c|c2 A|B G E|F3|A c f|e2 c|d B G|F3|]\n';assert.match(same(waltz,bars=>({beats:bars.map((t,i)=>[0,1,2].map(q=>t+q*.6))})).abc,/^M:3\/4$/m);
  const s=sound(UNEVEN['(2+2+3)/8'][0],()=>140),e=60/140/2,r=T.write(run(T.notes(s.samples)),{meter:'(2+2+3)/8',beats:s.bars.map(t=>[t,t+2*e,t+4*e])});assert.deepEqual(plain(r.abc),plain(UNEVEN['(2+2+3)/8'][0]),r.abc);
  const text='meter: 4/4\nbeats: 0.4 1 1.6 2.2 | 2.8 3.4';assert.equal(T.format(T.parse(text)),text);
+});
+test('beats pressed without counting bars tell the meter themselves',()=>{
+ const tunes=JSON.parse(readFileSync(new URL('../plugins/transcribeabc-examples/src/tunes.json',import.meta.url),'utf8'));
+ const cases=[[tunes.find(t=>t.id==='slow-wave').abc,4,''],[tunes.find(t=>t.id==='canal-walk').abc,4,''],[head('3/4','F')+'F A c|c2 A|B G E|F3|A c f|e2 c|d B G|F3|]\n',3,''],[head('4/4','C')+'C E G E|F A c2|G E D C|D2 G2|C E G E|F A c2|G F E D|C4|]\n',4,''],[head('3/4','G')+'G2 B|d2 B|c B A|B3|G2 B|d2 e|d B A|G3|]\n',3,''],[head('6/8','D','1/8')+'D2F A2F|G2B A3|F2A d2A|B2A F3|D2F A2F|GAB A2F|E2F G2E|D3 D3|]\n',2,'6/8'],[head('9/8','G','1/8')+'G2B d2B A3|G2B d2e d3|G2B d2B A2G|E2F G2A B3|G2B d2B A3|G2B d2e d3|e2d B2G A2F|G3 G3 G3|]\n',3,'9/8']];
+ for(const [abc,n,meter] of cases){
+  const tempo=b=>meter?160:b%2?104:72,s=sound(abc,tempo),length=score(abc).form[0].length,beats=[];
+  s.bars.forEach((t,i)=>{const next=s.bars[i+1]??t+length*240/tempo(i+1);for(let q=0;q<n;q++)beats.push(t+(next-t)*q/n+((i*7+q*5)%9-4)*.005);});
+  const heard=run(T.notes(s.samples)),r=T.count(heard,beats);assert.equal(r.bars[0].length,n,abc);assert.equal(r.meter,meter,abc);
+  assert.deepEqual(plain(T.write(heard,{beats:r.bars,...(meter?{meter}:{})}).abc),plain(abc),abc);
+ }
 });

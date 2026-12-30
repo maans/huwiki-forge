@@ -38,7 +38,10 @@ exports.formatTime = function(totalSeconds) {
     var fraction = ms % 1000 ? "." + String(ms % 1000).padStart(3, "0") : "";
     totalSeconds = ms / 1000;`)
  .replaceAll('+ pad(seconds);','+ pad(seconds) + fraction;')
- .replace("pointer.charAt(0) === '/'","pointer.charAt(0) === '/' || pointer.indexOf('./') === 0");
+ .replace("pointer.charAt(0) === '/'","pointer.charAt(0) === '/' || pointer.indexOf('./') === 0")
+ // The field may also name a recording that is kept inside the wiki.
+ .replace("if(pf.url) return pf.url;","if(pf.url) return pf.url;\n                if(String(pf.type || '').indexOf('audio/') === 0 && pf.text) return 'data:' + pf.type + ';base64,' + pf.text;");
+assert(utils.text.includes("pf.type + ';base64,'"),'the recording inside the wiki is found');
 // Avoid logging track addresses, entire tiddlers or capture payloads.
 const service=items[id+'/js/audio-service.js'];
 service.text=service.text
@@ -62,7 +65,7 @@ assert.doesNotMatch(JSON.stringify(items),/api\.openai|api-key|Bearer |Transcrip
 const common={type:'application/json','plugin-type':'plugin','core-version':'>=5.4.0','requires-reload':'yes',stability:'experimental'};
 async function pack(dir,fields,tiddlers){
  for(const t of Object.values(tiddlers)){
-  assert(dir==='audiosuite-examples'||!/^(audio|video)\//.test(t.type||''));
+  assert(['audiosuite-examples','transcribeabc-examples'].includes(dir)||!/^(audio|video)\//.test(t.type||''));
   if(t['module-type'])new Script(t.text,{filename:t.title});
  }
  const out=new URL(dir+'/dist/',root);
@@ -70,7 +73,7 @@ async function pack(dir,fields,tiddlers){
  if(process.argv.includes('--check')){assert.equal(await readFile(target,'utf8'),next,dir+' is stale');return;}
  await mkdir(out,{recursive:true});await writeFile(target,next);
 }
-await pack('audiosuite',{...base,name:'AudioSuite',version:'0.0.3-forge.1',author:'Thomas E. Tuoti (~well-noted)',license:'MIT',description:'Playback, waveform editing and timed notes. Local build without AI.'},items);
+await pack('audiosuite',{...base,name:'AudioSuite',version:'0.0.3-forge.2',author:'Thomas E. Tuoti (~well-noted)',license:'MIT',description:'Playback, waveform editing and timed notes. Local build without AI.'},items);
 const extras={};
 function add(name,text,fields={}){const title=addon+'/'+name;extras[title]={title,text,...fields};}
 add('widget.js',await read('audiosuite-forge/src/widget.js'),{type:'application/javascript','module-type':'widget'});
@@ -97,9 +100,9 @@ part('TuneTabs',await read('audiosuite-abc/src/tune-tabs.tid'),{tags:'$:/tags/Vi
 part('BodyFilter',await read('audiosuite-abc/src/body-filter.tid'),{tags:'$:/tags/ViewTemplateBodyFilter','list-before':''});
 part('TuneButton',await read('audiosuite-abc/src/tune-button.tid'),{tags:'$:/tags/ViewToolbar',caption:'🎧 Noder og optagelse · Score and recording',description:'Se noderne sammen med en optagelse · See the score with a recording'});
 part('Sidebar',await read('audiosuite-abc/src/sidebar.tid'),{tags:'$:/tags/SideBar',caption:'AudioSuite','list-after':'$:/plugins/huwiki/abc/Sidebar'});
-parts['AudioSuite · Værksted']={title:'AudioSuite · Værksted',text:await read('audiosuite-abc/src/workshop.tid')};
+parts['AudioSuite · Værksted']={title:'AudioSuite · Værksted','forge-display-name':'AudioSuite · Værksted','huwiki-title-da':'AudioSuite · Værksted','huwiki-title-en':'AudioSuite · Workshop',text:await read('audiosuite-abc/src/workshop.tid')};
 part('readme',await read('audiosuite-abc/src/readme.tid'));
-await pack('audiosuite-abc',{title:bridge,name:'AudioSuite ABC',version:'0.8.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Follow sheet music in a recording · Følg noderne i en optagelse',dependents:id+' '+addon+' $:/plugins/huwiki/abc'},parts);
+await pack('audiosuite-abc',{title:bridge,name:'AudioSuite ABC',version:'0.8.2',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Follow sheet music in a recording · Følg noderne i en optagelse',dependents:id+' '+addon+' $:/plugins/huwiki/abc'},parts);
 // Four short synthetic recordings. No people, samples or existing recordings.
 const examples='$:/plugins/huwiki/audiosuite-examples',demo={};
 const tunes=JSON.parse(await read('audiosuite-examples/src/tunes.json')),titles=JSON.parse(await read('audiosuite-examples/src/notes.json'));
@@ -110,3 +113,14 @@ for(const tune of tunes){
 }
 demo[examples+'/readme']={title:examples+'/readme',text:await read('audiosuite-examples/src/readme.tid')};
 await pack('audiosuite-examples',{title:examples,name:'AudioSuite: Eksempler',version:'0.3.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Four synthetic recordings and a video with scores · Fire syntetiske optagelser og en video med noder',dependents:bridge},demo);
+// Three recordings made for the TranscribeABC Edition. The score of each is
+// kept in src, so that a test can compare it with what the wiki writes.
+{
+ const own='$:/plugins/huwiki/transcribeabc-examples',sounds={};
+ for(const tune of JSON.parse(await read('transcribeabc-examples/src/tunes.json'))){
+  const title=/^T:(.*)$/m.exec(tune.abc)[1]+' · recording';
+  sounds[title]={title,type:'audio/mpeg',text:(await readFile(new URL('transcribeabc-examples/src/'+tune.id+'.mp3',root))).toString('base64')};
+ }
+ sounds[own+'/readme']={title:own+'/readme',text:await read('transcribeabc-examples/src/readme.tid')};
+ await pack('transcribeabc-examples',{title:own,name:'TranscribeABC: Examples',version:'0.1.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Three short recordings to write notes from · Tre korte optagelser at skrive noder ud fra',dependents:bridge},sounds);
+}

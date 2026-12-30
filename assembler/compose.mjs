@@ -32,7 +32,7 @@ export async function loadChoices(base,fetcher=fetch){
  }));
  const seen=new Set();for(const p of packages){if(seen.has(p.title))throw Error('Duplicate registry title: '+p.title);seen.add(p.title);}
  const content=materials.items.filter(m=>m.kind==='tiddler-collection').map(m=>({...m,url:sameOriginUrl(m.source,materialsUrl,[path('editions/')])}));
- return {root:root.href,editions,packages,content};
+ return {root:root.href,groups:catalog.groups||[],editions,packages,content};
 }
 /**
  * Keep the selection dependency-safe in the direction of the dependency.
