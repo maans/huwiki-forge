@@ -362,7 +362,7 @@
         "name": "ForgeShare",
         "description": "Tailscale collaboration / Tailscale-samarbejde",
         "author": "HUWiki",
-        "version": "0.1.19",
+        "version": "0.1.20",
         "plugin-type": "plugin",
         "core-version": ">=5.4.1"
       },
