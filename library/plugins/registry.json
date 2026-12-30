@@ -22,9 +22,9 @@
         "title": "$:/plugins/huwiki/ai",
         "type": "application/json",
         "name": "AI Forge",
-        "description": "AI Forge 0.5.0: OpenAI, Claude, Google Gemini, LM Studio or Ollama; manual browser connections or approved ForgeShare Vault; screenshot analysis and local media",
+        "description": "AI Forge 0.5.1: OpenAI, Claude, Google Gemini, LM Studio or Ollama; manual browser connections or approved ForgeShare Vault; screenshot analysis and local media",
         "author": "HUWiki",
-        "version": "0.5.0",
+        "version": "0.5.1",
         "plugin-type": "plugin"
       },
       "path": "../../plugins/ai/dist/plugin.json"
