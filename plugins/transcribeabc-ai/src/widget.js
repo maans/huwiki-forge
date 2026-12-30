@@ -12,6 +12,8 @@ const Voices=require("$:/plugins/huwiki/transcribeabc-ai/voices.js"),Connection=
 const Align=require("$:/plugins/huwiki/audiosuite-abc/align.js"),Listen=require("$:/plugins/huwiki/audiosuite-abc/listen.js");
 // What is going on for each tune. It is kept while the wiki redraws the card.
 const BARS=4,jobs=new Map(),open=new Set(),chosen={voices:3,smallest:8,by:"ai",care:"fast"};
+// Gemini, and OpenAI from GPT-6. OpenAI's earlier small models do not think unasked.
+const thinks=c=>!!c&&c.vault&&(c.provider==="gemini"||c.provider==="openai"&&Number((/^gpt-(\d+)/.exec(c.model)||[])[1])>=6);
 function VoicesWidget(tree,options){this.initialise(tree,options);}
 VoicesWidget.prototype=Object.create(Widget.prototype);
 VoicesWidget.prototype.render=function(parent,next){
@@ -40,7 +42,7 @@ VoicesWidget.prototype.draw=function(){
  pick(tr("Stemmer","Voices"),[["2",tr("2: melodi og bas","2: melody and bass")],["3",tr("3: melodi, midte og bas","3: melody, middle and bass")],["4",tr("4: sopran, alt, tenor og bas","4: soprano, alto, tenor and bass")]],chosen.voices,v=>{chosen.voices=Number(v);});
  pick(tr("Mindste node","Smallest note"),[["8","1/8"],["16","1/16"]],chosen.smallest,v=>{chosen.smallest=Number(v);});
  pick(tr("Fordelt af","Sorted by"),[["ai",tr("din AI","your AI")],["wiki",tr("wikien selv, uden AI","the wiki itself, without AI")]],chosen.by,v=>{chosen.by=v;this.draw();});
- // Only Gemini decides for itself how long to think when nobody says so.
+ // For models that think longer of their own accord when nobody asks for less.
  const care=pick(tr("Tænketid","Thinking time"),[["fast",tr("kort: hurtigt","short: quick")],["long",tr("lang: grundigt","long: thorough")]],chosen.care,v=>{chosen.care=v;}).parentNode;care.hidden=true;
  panel.appendChild(row);
  const who=el("p","forge-voices-help");panel.appendChild(who);
@@ -58,7 +60,7 @@ VoicesWidget.prototype.draw=function(){
  write.disabled=true;
  const alive=()=>who.isConnected;
  const look=async()=>{
-  const c=await Connection.current();if(!alive())return true;this.found=c;write.disabled=!c||!!state.job;join.hidden=true;care.hidden=!c||c.provider!=="gemini"||!c.vault;
+  const c=await Connection.current();if(!alive())return true;this.found=c;write.disabled=!c||!!state.job;join.hidden=true;care.hidden=!thinks(c);
   // Another AI is chosen: the old one is not to go on.
   if(state.job&&c&&state.job.ai&&state.job.ai!==Connection.key(c))state.job.stop();
   if(c)who.textContent="✓ "+c.name+" · "+c.model+". "+tr("Din AI får en liste over de toner, wikien hører, ikke lyden. ","Your AI is given a list of the notes the wiki hears, not the sound. ")+(Progress.slow(c.provider)?tr("Den kører på din egen computer og koster ikke noget, men er langsommere.","It runs on your own computer and costs nothing, but is slower."):tr("Det kan koste lidt af din API-saldo.","It may cost a little API credit."));
@@ -93,7 +95,7 @@ VoicesWidget.prototype.prepare=function(){
 // alone: this once without the AI.
 VoicesWidget.prototype.work=async function(alone){
  const tr=this.tr,tune=this.tune,state=jobs.get(tune),use=chosen.by==="ai"&&!alone,ai=use?this.found:null;if(!state||state.job||use&&!ai)return;
- const job=state.job=Progress.job(this.wiki,tune),say=text=>{job.text=text;},rest=()=>job.race(new Promise(done=>setTimeout(done)));job.slow=!!ai&&Progress.slow(ai.provider);job.ai=Connection.key(ai);job.thorough=!!ai&&ai.vault&&ai.provider==="gemini"&&chosen.care==="long";state.failed=null;state.said="";
+ const job=state.job=Progress.job(this.wiki,tune),say=text=>{job.text=text;},rest=()=>job.race(new Promise(done=>setTimeout(done)));job.slow=!!ai&&Progress.slow(ai.provider);job.ai=Connection.key(ai);job.thorough=thinks(ai)&&chosen.care==="long";state.failed=null;state.said="";
  say(tr("Læser lyden …","Reading the sound …"));state.redraw();let finish=null;
  try{
   const known=this.prepare();known.fitted=new Set();known.thorough=job.thorough;const {ABC,form,lengths,info}=known,fields=this.wiki.getTiddler(tune).fields;
