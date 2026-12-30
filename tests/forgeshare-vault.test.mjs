@@ -215,7 +215,7 @@ test('an older, narrower approval works until it is replaced by the new one',asy
  const {vault,get}=await fixture(t),a=await vault.saveConnection({name:'A',provider:'lmstudio',serverUrl:'http://127.0.0.1:1',model:'m',secret:''}),b=await vault.saveConnection({name:'B',provider:'ollama',serverUrl:'http://127.0.0.1:2',model:'m',secret:''});
  const old=await vault.pair('wiki-one','Chrome');await vault.approve(old.id,[a.id],['wiki-one']);
  const more=await vault.pair('wiki-one','Chrome',old.token);assert.equal(more.token,old.token);assert.equal((await vault.call('wiki-one',old.token,'connections')).connections.length,1);
- await vault.askOwner(more.id,async(k,m,c)=>c[0],en=>en);assert.equal(get().grants.length,1);
+ await vault.askOwner(more.id,async(k,m,c)=>c?.[0],en=>en);assert.equal(get().grants.length,1);
  assert.deepEqual((await vault.call('wiki-one',old.token,'connections')).connections.map(c=>c.id),[a.id,b.id]);assert.equal((await vault.call('wiki-one',old.token,'library')).entries.length,1);
 });
 test('a no is a no, and is followed by quiet',async t=>{
@@ -269,7 +269,7 @@ test('every one of the owner’s devices can use every AI without being asked, a
  assert.equal((await post('pair',device('maans@example.com','100.64.0.2'),{label:'Safari · iPad'})).body.approved,true);assert.equal(get().grants.length,0);
  // Another person asks once, for all of that person's devices.
  assert.equal((await post('connections',device('anne@example.com','100.64.0.9'))).status,403);const asked=await post('pair',device('anne@example.com','100.64.0.9'),{label:'Safari · iPad'});assert.equal(asked.headers['set-cookie'],undefined);
- const seen=[];await vault.askOwner((await vault.pending())[0].id,async(k,m,c)=>{seen.push(m);return c[0];},en=>en);assert.match(seen[0],/anne@example\.com · Safari · iPad/);
+ const seen=[];await vault.askOwner((await vault.pending())[0].id,async(k,m,c)=>{seen.push(m);return c?.[0];},en=>en);assert.match(seen[0],/anne@example\.com · Safari · iPad/);
  assert.equal((await post('connections',device('anne@example.com','100.64.0.77'))).status,200);assert.equal((await post('connections',device('eve@example.com','100.64.0.9'))).status,403);assert.equal((await post('connections',device('','100.64.0.9'))).status,403);
  // Home network and Funnel give no such trust.
  trust=null;assert.equal((await post('connections',device('maans@example.com','100.64.0.2'))).status,403);assert.equal((await post('connections',{Origin:local})).status,403);
