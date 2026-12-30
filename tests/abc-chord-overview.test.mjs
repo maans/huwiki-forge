@@ -253,3 +253,12 @@ test("unsynced user-recording lyrics display separately when the recording has n
  assert.equal(host.querySelectorAll(".huwabc-chord-overview-lyricline").length,0);
  view.destroy();
 });
+
+// The bass chart was squeezed into the column for part names in every wiki but
+// the Music edition, which alone had the styles for it.
+test("ABC Musik itself brings the styles for the bass chart",async()=>{
+ const plugin=JSON.parse(await readFile(path.join(root,"plugins/abc/dist/plugin.json"),"utf8")),sheet=JSON.parse(plugin.text).tiddlers["$:/plugins/huwiki/abc/chord-sheets.css"];
+ assert.equal(sheet.tags,"$:/tags/Stylesheet");assert.equal(sheet.type,"text/css");
+ assert.match(sheet.text,/\.huwabc-bass-chart \.huwabc-chord-overview-row\{display:block;width:100%/);
+ assert.match(sheet.text,/\.huwabc-chord-overview-row:not\(:has\(>\.huwabc-chord-overview-part\)\)/);
+});
