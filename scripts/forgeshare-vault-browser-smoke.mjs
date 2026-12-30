@@ -20,6 +20,8 @@ try{
  const server=startWiki({wiki,port,allowAnonymous:true,boot:require.resolve('tiddlywiki/boot/boot.js'),bridge:{root,wikiId:'wiki-one',vault}});child=server.child;await server.ready;
  browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true});const context=await browser.newContext(),page=await context.newPage();
  const origin='http://127.0.0.1:'+port;await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+ // Somebody Tailscale does not name has to ask.
+ await context.setExtraHTTPHeaders({'x-forwarded-for':'100.64.0.9'});
  await page.goto(origin);await page.waitForFunction(()=>!!window.$tw?.wiki);await page.getByRole('button',{name:'Forbind til ForgeShare',exact:true}).waitFor();
  page.on('dialog',d=>d.accept());
  await page.getByRole('button',{name:'Forbind til ForgeShare',exact:true}).click();
@@ -30,5 +32,7 @@ try{
  await page.evaluate(()=>{$tw.wiki.addTiddler({title:'AI connection test',text:'<$huwiki-ai-connection-status/>'});$tw.wiki.setText('$:/StoryList','list',undefined,['AI connection test']);});
  const panel=page.locator('.huw-ai-connection-status');await panel.getByRole('button',{name:'Test AI-svar',exact:true}).waitFor();await panel.getByRole('button',{name:'Test AI-svar',exact:true}).click();await panel.getByText('✓ AI svarede: Svar med æ, ø og å',{exact:true}).waitFor();
  await vault.revoke(saved.grants[0].id);const denied=await page.evaluate(async()=>{try{await $tw.modules.execute('$:/plugins/huwiki/ai/forgeshare.js').rpc('huPrivateVaultList');return false;}catch{return true;}});assert.equal(denied,true);
+ // The computer itself belongs to the owner, and is not asked anything.
+ await context.setExtraHTTPHeaders({});const mine=await page.evaluate(()=>$tw.modules.execute('$:/plugins/huwiki/ai/forgeshare.js').call('connections'));assert.equal(mine.owner,true);assert.equal(mine.connections[0].name,'Min AI');assert.equal((await vault.pending()).length,0);
  console.log('PASS: real wiki pairing, scoped live library, AI plugin model/chat request, HttpOnly approval and revocation.');
 }finally{if(browser)await browser.close();if(child)await stopChild(child);await rm(root,{recursive:true,force:true});}
