@@ -12,7 +12,7 @@ import {Vault} from '../plugins/forgeshare/helper/Vault.mjs';
 import {installBridge} from '../plugins/forgeshare/helper/Bridge.mjs';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const root=fileURLToPath(new URL('../',import.meta.url)),pictures=process.argv[2];
-let wiki='',approved=true,more=false,trouble=null;const asked=[];
+let wiki='',approved=true,more=false,trouble=null;const asked=[],efforts=[];
 const answer=['[["\\"G\\"B4 d4","[DG]8","G,4 D,4"],["\\"Am\\"c4 \\"D\\"A4","[EA]4 [DF]4","A,,4 D,4"],["\\"G\\"B2 c2 d2 B2","[DG]8","G,4 B,,4"],["\\"D\\"A8","[DF]8","D,4 D,4"],["\\"C\\"e4 \\"G\\"d4","[EG]4 [DG]4","C,4 G,,4"],["\\"C\\"c4 \\"G\\"B4","[EG]4 [DG]4","C,4 G,4"],["\\"D\\"A2 B2 c2 A2","[DF]8","D,4 D,4"],["\\"G\\"G8","[B,D]8","G,,8"]]'].map(x=>JSON.parse(x))[0];
 // The same in the form that is asked for. The older form, ABC, is still read.
 const names=[["B4:4 D5:4","D4+G4:8","G3:4 D3:4"],["C5:4 A4:4","E4+A4:4 D4+F#4:4","A2:4 D3:4"],["B4:2 C5:2 D5:2 B4:2","D4+G4:8","G3:4 B2:4"],["A4:8","D4+F#4:8","D3:4 D3:4"],["E5:4 D5:4","E4+G4:4 D4+G4:4","C3:4 G2:4"],["C5:4 B4:4","E4+G4:4 D4+G4:4","C3:4 G3:4"],["A4:2 B4:2 C5:2 A4:2","D4+F#4:8","D3:4 D3:4"],["G4:8","B3+D4:8","G2:8"]];
@@ -31,7 +31,7 @@ const server=createServer(async(req,res)=>{
  if(path.startsWith('/_forgeshare/')&&approved==='locked'){res.statusCode=502;return send({error:'Choose Always Allow. / Vælg Tillad altid.'});}
  if(path.startsWith('/_forgeshare/')&&!approved){res.statusCode=403;return send({error:'x'});}
  if(path==='/_forgeshare/bridge/connections')return send({...(trouble?{perMinute:30}:{}),connections:[{id:'c1',name:'Min Gemini',provider:'gemini',model:'test-model',hasKey:true},...(more?[{id:'c2',name:'OpenAI',provider:'openai',model:'other',hasKey:true}]:[])]});
- if(path==='/_forgeshare/bridge/generate'){const x=JSON.parse(body);assert.equal(x.consent,true);if(trouble)return trouble(x.messages,send,res);return send({ok:true,content:model(x.messages)});}
+ if(path==='/_forgeshare/bridge/generate'){const x=JSON.parse(body);assert.equal(x.consent,true);efforts.push(x.effort);if(trouble)return trouble(x.messages,send,res);return send({ok:true,content:model(x.messages)});}
  try{const file=await readFile(join(root,normalize(path)));res.setHeader('Content-Type',{'.json':'application/json','.html':'text/html'}[extname(path)]||'application/octet-stream');res.end(file);}catch{res.writeHead(404);res.end();}
 });
 await new Promise(done=>server.listen(0,'127.0.0.1',done));
@@ -139,6 +139,10 @@ try{
   assert.equal(turns,4);assert.match(good['abc-source'],/\[V:1\] "G"B4 d4 \| "G"c4 A4 /);assert.match(good['abc-source'],/A2 B2 c2 A2 \| /);assert.match(good.text,/I takt 7 passede længden ikke helt/);assert.doesNotMatch(good.text,/⚠/);
   // Only rests, also when asked again: that is not a result.
   trouble=(m,send)=>send({ok:true,content:JSON.stringify({bars:span(m).map(b=>({bar:b,voices:['z8','z8','z8']}))})});await star.click();await voices.getByRole('button',{name:'Skriv stemmerne'}).waitFor();await page.waitForFunction(()=>!document.querySelector('[data-tiddler-title="Two Lamps"] .forge-voices-write:not([hidden])').disabled);await press('Skriv stemmerne');await voices.getByText(/kunne ikke løse opgaven/).waitFor();
+  // Long thinking is a choice for Gemini. It is told on the card.
+  trouble=null;more=false;await page.reload();if(!await voices.count())await star.click();await voices.getByText(/✓ Min Gemini/).waitFor();const care=voices.locator('label',{hasText:'Tænketid'});assert.equal(await care.isVisible(),true);
+  for(const [value,want,said] of [['long',undefined,/, lang tænketid\)/],['fast','low',/test-model\)\./]]){efforts.length=0;if(!await voices.count())await star.click();await voices.getByText(/✓ Min Gemini/).waitFor();await care.locator('select').selectOption(value);const before=await cards();await press('Skriv stemmerne');await page.waitForFunction(n=>$tw.wiki.filterTiddlers('[has[voices-from]!title[Two Lamps · answer]]').length>n,before);
+   assert.ok(efforts.length&&efforts.every(e=>e===want),String(efforts));assert.match(await page.evaluate(()=>$tw.wiki.getTiddlerText($tw.wiki.filterTiddlers('[has[voices-from]!title[Two Lamps · answer]!sort[modified]limit[1]]')[0])),said);}
   // The Mac asks for the keychain: the panel says so, and goes on by itself.
   approved='locked';await page.reload();await star.click();await voices.getByText('Vælg Tillad altid.').waitFor();await card.locator('.huw-ai-work-text').getByText('Vælg Tillad altid.').waitFor({state:'attached'});approved=true;await voices.getByText(/✓ /).waitFor();assert.equal(await voices.getByRole('button',{name:'Skriv stemmerne'}).isEnabled(),true);
   trouble=null;assert.deepEqual(errors,[]);console.log('PASS progress, stop, and four ways to fail');await page.close();

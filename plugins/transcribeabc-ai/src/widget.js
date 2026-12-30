@@ -11,7 +11,7 @@ const Widget=require("$:/core/modules/widgets/widget.js").widget;
 const Voices=require("$:/plugins/huwiki/transcribeabc-ai/voices.js"),Connection=require("$:/plugins/huwiki/transcribeabc-ai/connection.js"),Progress=require("$:/plugins/huwiki/transcribeabc-ai/progress.js");
 const Align=require("$:/plugins/huwiki/audiosuite-abc/align.js"),Listen=require("$:/plugins/huwiki/audiosuite-abc/listen.js");
 // What is going on for each tune. It is kept while the wiki redraws the card.
-const BARS=4,jobs=new Map(),open=new Set(),chosen={voices:3,smallest:8,by:"ai"};
+const BARS=4,jobs=new Map(),open=new Set(),chosen={voices:3,smallest:8,by:"ai",care:"fast"};
 function VoicesWidget(tree,options){this.initialise(tree,options);}
 VoicesWidget.prototype=Object.create(Widget.prototype);
 VoicesWidget.prototype.render=function(parent,next){
@@ -40,6 +40,8 @@ VoicesWidget.prototype.draw=function(){
  pick(tr("Stemmer","Voices"),[["2",tr("2: melodi og bas","2: melody and bass")],["3",tr("3: melodi, midte og bas","3: melody, middle and bass")],["4",tr("4: sopran, alt, tenor og bas","4: soprano, alto, tenor and bass")]],chosen.voices,v=>{chosen.voices=Number(v);});
  pick(tr("Mindste node","Smallest note"),[["8","1/8"],["16","1/16"]],chosen.smallest,v=>{chosen.smallest=Number(v);});
  pick(tr("Fordelt af","Sorted by"),[["ai",tr("din AI","your AI")],["wiki",tr("wikien selv, uden AI","the wiki itself, without AI")]],chosen.by,v=>{chosen.by=v;this.draw();});
+ // Only Gemini decides for itself how long to think when nobody says so.
+ const care=pick(tr("Tænketid","Thinking time"),[["fast",tr("kort: hurtigt","short: quick")],["long",tr("lang: grundigt","long: thorough")]],chosen.care,v=>{chosen.care=v;}).parentNode;care.hidden=true;
  panel.appendChild(row);
  const who=el("p","forge-voices-help");panel.appendChild(who);
  const write=button(tr("Skriv stemmerne","Write the voices"),"forge-voices-write",()=>this.work()),links=el("div","forge-voices-row");links.appendChild(write);panel.appendChild(links);
@@ -56,7 +58,7 @@ VoicesWidget.prototype.draw=function(){
  write.disabled=true;
  const alive=()=>who.isConnected;
  const look=async()=>{
-  const c=await Connection.current();if(!alive())return true;this.found=c;write.disabled=!c||!!state.job;join.hidden=true;
+  const c=await Connection.current();if(!alive())return true;this.found=c;write.disabled=!c||!!state.job;join.hidden=true;care.hidden=!c||c.provider!=="gemini"||!c.vault;
   // Another AI is chosen: the old one is not to go on.
   if(state.job&&c&&state.job.ai&&state.job.ai!==Connection.key(c))state.job.stop();
   if(c)who.textContent="✓ "+c.name+" · "+c.model+". "+tr("Din AI får en liste over de toner, wikien hører, ikke lyden. ","Your AI is given a list of the notes the wiki hears, not the sound. ")+(Progress.slow(c.provider)?tr("Den kører på din egen computer og koster ikke noget, men er langsommere.","It runs on your own computer and costs nothing, but is slower."):tr("Det kan koste lidt af din API-saldo.","It may cost a little API credit."));
@@ -91,10 +93,10 @@ VoicesWidget.prototype.prepare=function(){
 // alone: this once without the AI.
 VoicesWidget.prototype.work=async function(alone){
  const tr=this.tr,tune=this.tune,state=jobs.get(tune),use=chosen.by==="ai"&&!alone,ai=use?this.found:null;if(!state||state.job||use&&!ai)return;
- const job=state.job=Progress.job(this.wiki,tune),say=text=>{job.text=text;},rest=()=>job.race(new Promise(done=>setTimeout(done)));job.slow=!!ai&&Progress.slow(ai.provider);job.ai=Connection.key(ai);state.failed=null;state.said="";
+ const job=state.job=Progress.job(this.wiki,tune),say=text=>{job.text=text;},rest=()=>job.race(new Promise(done=>setTimeout(done)));job.slow=!!ai&&Progress.slow(ai.provider);job.ai=Connection.key(ai);job.thorough=!!ai&&ai.vault&&ai.provider==="gemini"&&chosen.care==="long";state.failed=null;state.said="";
  say(tr("Læser lyden …","Reading the sound …"));state.redraw();let finish=null;
  try{
-  const known=this.prepare();known.fitted=new Set();const {ABC,form,lengths,info}=known,fields=this.wiki.getTiddler(tune).fields;
+  const known=this.prepare();known.fitted=new Set();known.thorough=job.thorough;const {ABC,form,lengths,info}=known,fields=this.wiki.getTiddler(tune).fields;
   const player=require("$:/plugins/huwiki/audiosuite-abc/widget.js")["forge-audio-score"].prototype,samples=Listen.mono(await job.race(player.decode.call(this,String(fields["repertoire-audio"]).trim())));
   const bars=Align.bars(known.marks,form,2.4,samples.length/Align.RATE).map((b,i)=>({...b,length:form[i].length}));
   const work=Voices.listen(samples);let step,last=performance.now();
@@ -129,7 +131,7 @@ VoicesWidget.prototype.work=async function(alone){
 VoicesWidget.prototype.ask=async function(ai,known,cells,from,to,result,kept,say,job){
  const {ABC,info,fitted}=known,tr=this.tr,n=info.voices,where=tr("takt ","bars ")+(from+1)+"–"+to+tr(" af "," of ")+cells.length;
  const sorting=ai.model+tr(" fordeler tonerne: "," sorts the notes: ")+where+" …";
- const send=async messages=>{await job.race(Connection.turn(ai,s=>say(tr("Venter ","Waiting ")+s+tr(" sekunder, før ForgeShare tager imod igen …"," seconds until ForgeShare accepts more …"))));say(sorting);try{return await job.race(ai.ask(messages,{signal:job.signal,effort:"low",halted:()=>job.halted,go:()=>say(sorting),wait:()=>say(tr("Venter på, at ForgeShare bliver færdig med det forrige svar …","Waiting for ForgeShare to finish the previous answer …"))}));}catch(e){if(e.message!=="stopped")e.asked=true;throw e;}};
+ const send=async messages=>{await job.race(Connection.turn(ai,s=>say(tr("Venter ","Waiting ")+s+tr(" sekunder, før ForgeShare tager imod igen …"," seconds until ForgeShare accepts more …"))));say(sorting);try{return await job.race(ai.ask(messages,{signal:job.signal,effort:job.thorough?undefined:"low",halted:()=>job.halted,go:()=>say(sorting),wait:()=>say(tr("Venter på, at ForgeShare bliver færdig med det forrige svar …","Waiting for ForgeShare to finish the previous answer …"))}));}catch(e){if(e.message!=="stopped")e.asked=true;throw e;}};
  const messages=Voices.question(info,cells,from,to);let bars,answer;
  try{answer=await send(messages);bars=Voices.read(answer,n,info.key);}
  catch(e){
@@ -160,7 +162,7 @@ VoicesWidget.prototype.newTitle=function(info){
 };
 VoicesWidget.prototype.keep=function(known,made,bars,kept,ai){
  const tr=this.tr,wiki=this.wiki,before=wiki.getTiddler(this.tune).fields,{title,abc,check}=made,list=l=>l.join(", ");
- const text=[tr("Et udkast skrevet ud fra optagelsen til ","A draft written from the recording of ")+"[["+this.tune+"]]"+tr(" af "," by ")+(ai?ai.name+" ("+ai.model+")":tr("wikien selv, uden AI","the wiki itself, without AI"))+".","",
+ const text=[tr("Et udkast skrevet ud fra optagelsen til ","A draft written from the recording of ")+"[["+this.tune+"]]"+tr(" af "," by ")+(ai?ai.name+" ("+ai.model+(known.thorough?tr(", lang tænketid",", long thinking time"):"")+")":tr("wikien selv, uden AI","the wiki itself, without AI"))+".","",
   "* "+tr(check.heard+" af "+check.notes+" toner kan høres i optagelsen."+(check.doubt.length?" Se efter i takt "+list(check.doubt)+".":""),check.heard+" of "+check.notes+" notes can be heard in the recording."+(check.doubt.length?" Look at bar "+list(check.doubt)+".":"")),
   "* "+tr("Kontrollen finder toner, der er for meget. Den kan ikke se, om en tone mangler. Lyt derfor selv, især efter melodien.","The check finds notes that should not be there. It cannot see whether a note is missing. So listen yourself, above all for the melody.")];
  if(known.fitted.size)text.splice(2,0,"* "+tr("I takt "+list([...known.fitted])+" passede længden ikke helt, så wikien har rettet den til. Se efter dér.","In bar "+list([...known.fitted])+" the length was a little off, so the wiki made it fit. Look there."));
