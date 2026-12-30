@@ -23,7 +23,7 @@ try{
   await wiki.locator('[data-tiddler-title="Velkommen"]').waitFor({timeout:60000});
   const frame=page.frames().find(f=>f.url().startsWith('blob:')),shown=()=>frame.evaluate(()=>document.body.innerText),danish=/[æøåÆØÅ]|\b(og|ikke|eller|Find vej|Søg)\b/;
   const read=async(title,has)=>{await frame.evaluate(t=>{$tw.wiki.addTiddler({title:'$:/StoryList',list:$tw.utils.stringifyList([t])});$tw.wiki.addTiddler({title:'$:/HistoryList','current-tiddler':t});},title);await wiki.locator(`[data-tiddler-title="${title}"]`).waitFor();await page.waitForTimeout(500);const text=await shown();for(const x of has)assert.ok(text.includes(x),title+' '+x+'\n'+text);if(!da)assert.doesNotMatch(text.replace(/Télumire|''Stjernehimlen''|Stjernehimlen, which/g,''),danish,title);assert.ok(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),title+' fits');return text;};
-  await read('Velkommen',[da?'Kom godt i gang':'Get started']);await picture('start');
+  await read('Velkommen',[da?'Kom godt i gang':'Get started']);assert.equal(await wiki.locator('.enc-menu a[href="#HUWiki%20Community"]').first().textContent(),da?'TiddlyWiki-fællesskabet':'TiddlyWiki Community');await picture('start');
   await read('Stjernehimlen',da?['Find vej','Find Karlsvognen','Find de syv stjerner']:['Find your way','Find the Big Dipper','Find the seven stars']);await picture('topic');
   await read('Find Nordstjernen',da?['Stjernehimlen','Find vej','Find Karlsvognen']:['The night sky','Find your way','Find the Big Dipper']);
   await read('Din første artikel',[da?'Et nyt emne':'A new topic']);await read('Menu og redigering',[]);

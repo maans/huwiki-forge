@@ -36,6 +36,13 @@
     "text": "Ordliste"
   },
   {
+    "title": "$:/themes/theophile.dev/encyclopedia/menu/navigation",
+    "tags": "$:/tags/EncyclopediaMenu",
+    "caption": "Navigation",
+    "caption-da": "Navigation",
+    "text": "<<menu-home>>\n<<menu-list \"[[HUWiki Community]]\">>"
+  },
+  {
     "title": "Velkommen",
     "forge-display-name": "Velkommen",
     "huwiki-title-da": "Velkommen",
