@@ -34,9 +34,10 @@ with tempfile.TemporaryDirectory(prefix='forgeshare-build-') as tmp:
     # The keychain remembers this one file. It is made once and then reused byte
     # for byte, so that an update of ForgeShare does not ask the owner again.
     vault=native/'known-good/ForgeShareVault'
-    if not vault.exists():
-        shutil.copy2(native/'known-good/ForgeShare',vault);vault.chmod(0o755)
-        subprocess.run(['codesign','--force','--sign','-','--identifier','org.huwiki.ForgeShare.vault',str(vault)],check=True)
+    # Made on 30 December 2026 from known-good/ForgeShare with
+    # codesign --force --sign - --identifier org.huwiki.ForgeShare.vault
+    if hashlib.sha256(vault.read_bytes()).hexdigest()!='2bbd39367e3a9ba8ca6929781714875d7bc610ffecf5ccbb4e853f78d943deab':
+        raise RuntimeError('ForgeShareVault changed; every Mac owner would be asked for the keychain again.')
     subprocess.run(['codesign','--verify','--strict',str(vault)],check=True)
     # Seal the complete app, including its current helper. Ad-hoc signing
     # enables Apple Silicon execution but provides no verified publisher.
