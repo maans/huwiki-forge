@@ -508,7 +508,7 @@
     {
       "id": "ai",
       "name": "AI Edition",
-      "description": "AI Forge 0.5.0 with OpenAI, Claude and Google Gemini, local LM Studio/Ollama, approved ForgeShare Vault and screenshot analysis.",
+      "description": "AI Forge 0.5.1 with OpenAI, Claude and Google Gemini, local LM Studio/Ollama, approved ForgeShare Vault and screenshot analysis.",
       "status": "test",
       "manifest": "../editions/ai/manifest.json",
       "version": "0.5.0",
