@@ -1,5 +1,5 @@
 <%if [{$:/language}prefix[$:/languages/da]] %>
-Skriver flere stemmer ud fra en optagelse. Åbn et nummer med noder, optagelse og takter, og vælg //✨ Flere stemmer//.
+Skriver flere stemmer ud fra en optagelse. Åbn et nummer med noder, optagelse og takter, og tryk på ✨ øverst på kortet.
 
 # Wikien måler i din egen browser, hvilke toner der lyder i hver takt.
 # Din AI fordeler tonerne i 2, 3 eller 4 stemmer. Den får listen over toner, ikke lyden.
@@ -9,7 +9,7 @@ Resultatet er et nyt kort og et udkast, som du kan rette. Forbindelsen vælger d
 
 Det er et forsøg. Klaver, guitar og andre toner med tydelige anslag går bedst. Trommer, sang med tekst og et helt band går dårligt. Triolnoder bliver ikke fundet.
 <%else%>
-Writes several voices from a recording. Open a tune that has a score, a recording and bars, and choose //✨ More voices//.
+Writes several voices from a recording. Open a tune that has a score, a recording and bars, and press ✨ at the top of the card.
 
 # The wiki measures in your own browser which notes sound in every bar.
 # Your AI sorts the notes into 2, 3 or 4 voices. It is given the list of notes, not the sound.

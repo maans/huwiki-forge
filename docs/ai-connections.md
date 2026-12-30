@@ -1,8 +1,8 @@
 # AI connections — current test behavior
 
-AI Edition uses **AI Forge 0.5.1** for text conversations and screenshot analysis with compatible models. Connections are **optional**: the wiki can still be opened and edited without an AI provider.
+AI Edition uses **AI Forge 0.6.0** for text conversations and screenshot analysis with compatible models. Connections are **optional**: the wiki can still be opened and edited without an AI provider.
 
-**Current plugin metadata:** `plugins/ai/plugin-info.json` identifies version **0.5.1**. This document describes the available test modes; it is no longer just the pre-implementation design proposal.
+**Current plugin metadata:** `plugins/ai/plugin-info.json` identifies version **0.6.0**. This document describes the available test modes; it is no longer just the pre-implementation design proposal.
 
 ## How to use it
 
@@ -21,7 +21,7 @@ For more detail, see the [step-by-step AI plugin guide](../plugins/ai/README.md)
 | Do cloud providers always work from a local HTML file? | **No.** Browser CORS rules and provider policies may prevent requests. |
 | Does ForgeShare put a private key into the wiki? | **No.** The Vault holds the key in the separate helper; the browser gets approved metadata and responses. |
 | Is Gemini available through ForgeShare Vault? | **Yes, in helper 0.1.20.** Configure an API key from Google AI Studio and approve the selected wiki/device. Live-provider acceptance is still pending. |
-| Is screenshot analysis supported? | **Yes, in the 0.5.1 plugin with 0.1.20 helper**, for compatible vision models; automated adapter/media tests pass. Real Mac/iPad/Tailscale/Gemma 4 acceptance is pending. Image **generation** through Vault is not implemented. |
+| Is screenshot analysis supported? | **Yes, in the 0.6.0 plugin with 0.1.20 helper**, for compatible vision models; automated adapter/media tests pass. Real Mac/iPad/Tailscale/Gemma 4 acceptance is pending. Image **generation** through Vault is not implemented. |
 | Is AI connection setup synchronized across devices? | **No automatic cross-device secret synchronization.** Configure or approve each relevant client. |
 
 Manual browser connections use official HTTPS provider hosts for cloud APIs and optional user-supplied local API URLs. Same-page JavaScript and browser extensions may see manually entered keys. If a provider blocks cross-origin requests, Forge does not secretly bypass CORS or forward all users' keys through a shared server.

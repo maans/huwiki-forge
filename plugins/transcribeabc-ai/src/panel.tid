@@ -1,5 +1,7 @@
 <$list filter="[<currentTiddler>has[abc-source]has[repertoire-audio]has[repertoire-audio-sync]!has[draft.of]!has[voices-from]]" variable="tune">
+<$list filter="[all[shadows+tiddlers]match[$:/plugins/huwiki/ai/work-panel]count[]match[0]]" variable="ignore">
 
 <$forge-ai-voices tune=<<currentTiddler>>/>
 
+</$list>
 </$list>
