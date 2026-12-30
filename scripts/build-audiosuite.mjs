@@ -102,7 +102,7 @@ part('TuneButton',await read('audiosuite-abc/src/tune-button.tid'),{tags:'$:/tag
 part('Sidebar',await read('audiosuite-abc/src/sidebar.tid'),{tags:'$:/tags/SideBar',caption:'AudioSuite','list-after':'$:/plugins/huwiki/abc/Sidebar'});
 parts['AudioSuite · Værksted']={title:'AudioSuite · Værksted','forge-display-name':'AudioSuite · Værksted','huwiki-title-da':'AudioSuite · Værksted','huwiki-title-en':'AudioSuite · Workshop',text:await read('audiosuite-abc/src/workshop.tid')};
 part('readme',await read('audiosuite-abc/src/readme.tid'));
-await pack('audiosuite-abc',{title:bridge,name:'AudioSuite ABC',version:'0.12.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Follow sheet music in a recording · Følg noderne i en optagelse',dependents:id+' '+addon+' $:/plugins/huwiki/abc'},parts);
+await pack('audiosuite-abc',{title:bridge,name:'AudioSuite ABC',version:'0.12.1',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Follow sheet music in a recording · Følg noderne i en optagelse',dependents:id+' '+addon+' $:/plugins/huwiki/abc'},parts);
 // Four short synthetic recordings. No people, samples or existing recordings.
 const examples='$:/plugins/huwiki/audiosuite-examples',demo={};
 const tunes=JSON.parse(await read('audiosuite-examples/src/tunes.json')),titles=JSON.parse(await read('audiosuite-examples/src/notes.json'));

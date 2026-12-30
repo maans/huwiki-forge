@@ -727,11 +727,13 @@ function spell(row,bars,unit){
 // Puts the symbols into one bar of ABC. at: units from the beginning of the bar.
 // A note that is held across a change is tied, so that the symbol stands right.
 exports.symbols=function(text,list){
+ // Three thirds are not quite one to a computer.
+ function whole(n){return Math.abs(n-Math.round(n))<1e-6?Math.round(n):n;}
  var pos=0,i=0,three=0,times=1;list=list.slice().sort(function(a,b){return a.at-b.at;});
  function size(n){return n>1?String(n):"";}
- return text.replace(/\[[A-Za-z]:[^\]]*\]|\((\d)(?::(\d*))?(?::(\d*))?|([\^_=]*[A-Ga-gz][,']*)(\d*)(-?)/g,function(whole,p,q,r,note,length,tie){
-  if(p){three=Number(r||p);times=(Number(q)||(p==="3"?2:p==="2"?3:Number(p)))/Number(p);return whole;}
-  if(!note)return whole;var n=Number(length||1),time=three?n*times:n,end=pos+time,out="",here=pos;
+ return text.replace(/\[[A-Za-z]:[^\]]*\]|\((\d)(?::(\d*))?(?::(\d*))?|([\^_=]*[A-Ga-gz][,']*)(\d*)(-?)/g,function(all,p,q,r,note,length,tie){
+  if(p){three=Number(r||p);times=(Number(q)||(p==="3"?2:p==="2"?3:Number(p)))/Number(p);return all;}
+  if(!note)return all;var n=Number(length||1),time=three?n*times:n,end=whole(pos+time),out="",here=pos;
   while(i<list.length&&list[i].at<end-1e-6){
    // Inside a triplet the symbol stands on the note itself.
    var c=list[i++],cut=three?here:Math.max(here,c.at);if(cut>here){out+=note+size(cut-here)+(note[0]==="z"?" ":"-");here=cut;}
