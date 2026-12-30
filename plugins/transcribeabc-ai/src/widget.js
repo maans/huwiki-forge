@@ -6,7 +6,7 @@ module-type: widget
 (function(){
 "use strict";
 // <$forge-ai-voices tune="..."/>: more voices for a tune that has a recording
-// and bar times. The tune itself is never changed. The result is a new card.
+// and bar times. open="yes" leaves out the button that unfolds it. The tune itself is never changed. The result is a new card.
 const Widget=require("$:/core/modules/widgets/widget.js").widget;
 const Voices=require("$:/plugins/huwiki/transcribeabc-ai/voices.js"),Connection=require("$:/plugins/huwiki/transcribeabc-ai/connection.js");
 const Align=require("$:/plugins/huwiki/audiosuite-abc/align.js"),Listen=require("$:/plugins/huwiki/audiosuite-abc/listen.js");
@@ -27,8 +27,12 @@ VoicesWidget.prototype.draw=function(){
  this.tune=this.getAttribute("tune",this.getVariable("currentTiddler"));box.textContent="";
  const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
  const button=(text,cls,action)=>{const b=el("button","forge-voices-button "+cls,text);b.type="button";b.onclick=action;return b;};
- const toggle=button(tr("✨ Flere stemmer","✨ More voices"),"forge-voices-open",()=>{if(this.busy)return;open.has(this.tune)?open.delete(this.tune):open.add(this.tune);this.draw();});
- toggle.setAttribute("aria-expanded",String(open.has(this.tune)));box.appendChild(toggle);if(!open.has(this.tune))return;
+ // Behind ✨ in the toolbar the panel is already open.
+ if(this.getAttribute("open")==="yes")box.appendChild(el("h3","forge-voices-title",tr("Flere stemmer","More voices")));
+ else{
+  const toggle=button(tr("✨ Flere stemmer","✨ More voices"),"forge-voices-open",()=>{if(this.busy)return;open.has(this.tune)?open.delete(this.tune):open.add(this.tune);this.draw();});
+  toggle.setAttribute("aria-expanded",String(open.has(this.tune)));box.appendChild(toggle);if(!open.has(this.tune))return;
+ }
  const panel=el("div","forge-voices-panel");box.appendChild(panel);
  panel.appendChild(el("p","",tr("Wikien lytter efter alle toner i optagelsen, takt for takt. Din AI fordeler dem i stemmer. Du får et nyt kort, og dette nummer bliver ikke ændret.","The wiki listens for every note in the recording, bar by bar. Your AI sorts them into voices. You get a new card, and this tune is not changed.")));
  const row=el("div","forge-voices-row"),pick=(label,list,value,set)=>{const l=el("label","",label+" "),s=el("select");for(const [v,t] of list){const o=el("option","",t);o.value=v;s.appendChild(o);}s.value=String(value);s.onchange=()=>set(s.value);l.appendChild(s);row.appendChild(l);return s;};
@@ -119,10 +123,11 @@ VoicesWidget.prototype.keep=function(known,cells,bars,result,kept,ai){
  const tr=this.tr,{ABC,info,lengths}=known,wiki=this.wiki,before=wiki.getTiddler(this.tune).fields;let title=this.tune+" · "+info.voices+tr(" stemmer"," voices");const base=title;for(let n=2;wiki.tiddlerExists(title)||wiki.isShadowTiddler(title);n++)title=base+" "+n;
  const abc=Voices.score({...info,title},result,lengths),check=Voices.check(Align.notes(ABC.parseOnly(abc)[0]),cells,lengths,info.smallest),list=l=>l.join(", ");
  const text=[tr("Et udkast skrevet ud fra optagelsen til ","A draft written from the recording of ")+"[["+this.tune+"]]"+tr(" af "," by ")+(ai?ai.name+" ("+ai.model+")":tr("wikien selv, uden AI","the wiki itself, without AI"))+".","",
-  "* "+tr(check.heard+" af "+check.notes+" toner kan høres i optagelsen."+(check.doubt.length?" Se efter i takt "+list(check.doubt)+".":""),check.heard+" of "+check.notes+" notes can be heard in the recording."+(check.doubt.length?" Look at bar "+list(check.doubt)+".":""))];
+  "* "+tr(check.heard+" af "+check.notes+" toner kan høres i optagelsen."+(check.doubt.length?" Se efter i takt "+list(check.doubt)+".":""),check.heard+" of "+check.notes+" notes can be heard in the recording."+(check.doubt.length?" Look at bar "+list(check.doubt)+".":"")),
+  "* "+tr("Kontrollen finder toner, der er for meget. Den kan ikke se, om en tone mangler. Lyt derfor selv, især efter melodien.","The check finds notes that should not be there. It cannot see whether a note is missing. So listen yourself, above all for the melody.")];
  if(kept.length)text.push("* "+tr("AI'ens svar passede ikke i takt "+list(kept)+". Dér står wikiens eget udkast.","The AI's answer did not fit in bar "+list(kept)+". The wiki's own draft is there."));
  wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(),{title,tags:["ABC"],type:"text/vnd.tiddlywiki",text:text.join("\n"),"abc-source":abc,"repertoire-audio":before["repertoire-audio"],"repertoire-audio-sync":JSON.stringify(bars.map((b,i)=>({time:Math.round(b.start*1000)/1000,measure:i+1,visit:i}))),"audiosuite-view":"recording","voices-from":this.tune,"voices-by":ai?ai.provider+" "+ai.model:"wiki"},wiki.getModificationFields()));
- open.delete(this.tune);this.dispatchEvent({type:"tm-navigate",navigateTo:title});this.draw();
+ open.delete(this.tune);wiki.deleteTiddler("$:/temp/huwiki/ai/work/"+this.tune);this.dispatchEvent({type:"tm-navigate",navigateTo:title});if(this.box.isConnected)this.draw();
 };
 exports["forge-ai-voices"]=VoicesWidget;
 })();

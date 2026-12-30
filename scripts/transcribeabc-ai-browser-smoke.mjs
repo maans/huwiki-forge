@@ -47,8 +47,8 @@ try{
   const card=t=>page.locator(`[data-tiddler-title="${t}"]`),shot=async name=>{if(pictures)await page.screenshot({path:join(pictures,`voices-${lang}-${way}-${name}.png`),fullPage:true});};
   await card('Two Lamps').locator('.forge-score-bar').first().waitFor();
   assert.equal(await card('Two Lamps · answer').count(),0);await shot('start');
-  await card('Two Lamps').getByRole('button',{name:da?/Flere stemmer/:/More voices/}).click();
-  const panel=card('Two Lamps').locator('.forge-voices-panel');
+  await card('Two Lamps').getByRole('button',{name:da?/Arbejd med denne tiddler/:/Work on this tiddler/}).click();
+  const panel=card('Two Lamps').locator('.forge-voices-panel');assert.equal(await page.getByText('work-panel').count(),0);assert.equal(await card('Two Lamps').locator('.forge-voices').count(),1);
   if(way==='none')await panel.locator('select').nth(2).selectOption('wiki');else await panel.getByText(way==='vault'?/Min Gemini · test-model/:/LM Studio · local-test/).waitFor();
   await shot('panel');await panel.getByRole('button',{name:da?'Skriv stemmerne':'Write the voices'}).click();
   const title='Two Lamps · 3 '+(da?'stemmer':'voices');await card(title).locator('.forge-score-bar').first().waitFor({timeout:60000}).catch(async e=>{throw Error('no card: '+await panel.innerText()+' '+errors);});
@@ -82,7 +82,7 @@ try{
   const both=async origin=>{await page.goto(origin);await page.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'[[HUWiki AI · Forbindelser]] [[Two Lamps]]'}));},status=page.locator('.huw-ai-connection-status').first(),lamps=page.locator('[data-tiddler-title="Two Lamps"]'),shot=async n=>{if(pictures)await status.screenshot({path:join(pictures,'simple-'+n+'.png')});};
   const list=status.locator('select').first(),options=()=>list.locator('option').allTextContents();
   await both(await open());const start=status.getByRole('button',{name:"Brug mine AI'er fra ForgeShare"});await start.waitFor();await shot('1-start');assert.equal(await status.locator('input[type=password]').isVisible(),false);
-  await lamps.getByRole('button',{name:/Flere stemmer/}).click();await lamps.getByRole('button',{name:"Brug mine AI'er fra ForgeShare"}).waitFor();
+  await lamps.getByRole('button',{name:/Arbejd med denne tiddler/}).click();await lamps.locator('.forge-voices').getByRole('button',{name:"Brug mine AI'er fra ForgeShare"}).waitFor();
   // One press in the wiki, one press in ForgeShare.
   await start.click();await status.getByText(/Tryk Tillad/).waitFor();await shot('2-waiting');assert.equal(questions.length,1);assert.match(questions[0],/“TranscribeABC AI” i Chrome · Linux/);answerNow();
   await list.waitFor();assert.deepEqual(await options(),['✓ Google Gemini','Egen nøgle eller egen server …']);await status.locator('select').nth(1).locator('option',{hasText:'gemini-4-hydrogen'}).waitFor({state:'attached'});await shot('3-ready');
@@ -96,12 +96,12 @@ try{
   const choice=await page.evaluate(()=>$tw.wiki.getTiddler('$:/config/huwiki/ai/choice').fields.text);assert.doesNotMatch(choice,/private/);
   wiki=assembleHtml(core,[...(await composeWiki({choices,editionId:'transcribeabc-ai',language:'da-DK'})).tiddlers,{title:'$:/config/huwiki/ai/choice',type:'application/json',text:choice}]);
   await both(await open());await list.waitFor();assert.equal(await list.locator('option:checked').textContent(),'✓ OpenAI');assert.equal(await status.locator('select').nth(1).inputValue(),'gpt-5.4-mini');assert.equal(questions.length,1);
-  await lamps.getByRole('button',{name:/Flere stemmer/}).click();await lamps.getByText(/OpenAI · gpt-5.4-mini/).waitFor();outbound.length=0;await lamps.getByRole('button',{name:'Skriv stemmerne'}).click();
+  await lamps.getByRole('button',{name:/Arbejd med denne tiddler/}).click();await lamps.locator('.forge-voices').getByText(/OpenAI · gpt-5.4-mini/).waitFor();outbound.length=0;await lamps.getByRole('button',{name:'Skriv stemmerne'}).click();
   await page.locator('[data-tiddler-title="Two Lamps · 3 stemmer"] .forge-score-bar').first().waitFor({timeout:60000});assert.ok(outbound.every(u=>u.startsWith('https://api.openai.com/')));
   assert.deepEqual(dialogs,[]);assert.deepEqual(errors,[]);assert.doesNotMatch(await page.content(),/gem-private|open-private/);
   // On the owner's own devices there is nothing to press at all.
   mine=true;const fresh=await browser.newContext(),own=await fresh.newPage();own.setDefaultTimeout(20000);await own.goto(await open());await own.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'[[Two Lamps]]'}));
-  await own.getByRole('button',{name:/Flere stemmer/}).click();await own.getByText(/✓ OpenAI · gpt-5.4-mini/).waitFor();assert.equal(await own.getByRole('button',{name:'Skriv stemmerne'}).isEnabled(),true);assert.equal(questions.length,1);await fresh.close();
+  await own.locator('[data-tiddler-title="Two Lamps"]').getByRole('button',{name:/Arbejd med denne tiddler/}).click();await own.locator('.forge-voices').getByText(/✓ OpenAI · gpt-5.4-mini/).waitFor();assert.equal(await own.getByRole('button',{name:'Skriv stemmerne'}).isEnabled(),true);assert.equal(questions.length,1);await fresh.close();
   console.log('PASS real ForgeShare vault: one approval, two AIs, new address, no dialogs, and none at all on own devices');for(const s of servers){s.close();s.closeAllConnections();}await context.close();
  }
  {

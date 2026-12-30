@@ -1,10 +1,10 @@
 {
   "title": "$:/plugins/huwiki/ai/send-to-chat",
   "tags": "$:/tags/ViewToolbar",
-  "caption": "Spørg AI",
-  "description": "Åbn denne tiddler som kladde i HUWiki AI Chat",
+  "caption": "✨ Arbejd med AI",
+  "description": "Ret, forkort, oversæt eller spørg om denne tiddler",
   "list-after": "$:/core/ui/Buttons/edit",
-  "text": "<%if [<currentTiddler>!is[system]] %>\n<$button class=\"tc-btn-invisible\" tooltip={{{ [huwiki-ai-label[301]] }}}>\n  <$action-setfield $tiddler=\"$:/temp/huwiki/ai/chat-source\" text=<<currentTiddler>>/>\n  <$action-setfield $tiddler=\"$:/temp/huwiki/ai/chat-draft\" text={{{ [<currentTiddler>get[text]] }}}/>\n  <$action-navigate $to=\"HUWiki AI · Chatbibliotek\"/>\n  <span class=\"huw-ai-action-icon\">✦</span>\n</$button>\n<%endif%>\n",
-  "ai-ui-caption-en": "Ask AI",
-  "ai-ui-description-en": "Open this tiddler as a draft in HUWiki AI Chat"
+  "ai-ui-caption-en": "✨ Work with AI",
+  "ai-ui-description-en": "Correct, shorten, translate or ask about this tiddler",
+  "text": "<$list filter=\"[<currentTiddler>!is[system]!has[plugin-type]!has[draft.of]]\" variable=\"ignore\">\n<%if [{!!type}match[]] [{!!type}match[text/vnd.tiddlywiki]] [{!!type}match[text/plain]] [{!!type}match[text/markdown]] [{!!type}match[text/x-markdown]] %>\n<$let state={{{ [[$:/temp/huwiki/ai/work/]addsuffix<currentTiddler>] }}} hint={{{ [{$:/language}prefix[$:/languages/da]then[Arbejd med denne tiddler med AI]else[Work on this tiddler with AI]] }}}>\n<%if [<state>get[text]match[open]] %>\n<$button class=\"tc-btn-invisible tc-selected\" tooltip=<<hint>> aria-label=<<hint>> aria-expanded=\"true\"><$action-deletetiddler $tiddler=<<state>>/><span class=\"huw-ai-work-icon\">✨</span></$button>\n<%else%>\n<$button class=\"tc-btn-invisible\" tooltip=<<hint>> aria-label=<<hint>> aria-expanded=\"false\"><$action-setfield $tiddler=<<state>> text=\"open\"/><span class=\"huw-ai-work-icon\">✨</span></$button>\n<%endif%>\n</$let>\n<%endif%>\n</$list>\n"
 }

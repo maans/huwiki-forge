@@ -8,3 +8,5 @@
 .forge-voices-row select{font:inherit;max-width:100%;min-height:36px}
 .forge-voices-help{opacity:.85}
 .forge-voices-say:empty{display:none}
+.forge-voices-title{margin:.4em 0;font-size:1.15em}
+.huw-ai-work .forge-voices-panel{border:0;padding:0;margin:0}
