@@ -2,6 +2,7 @@
  {
   "id": "two-lamps",
   "seed": 71,
+  "lead_reed": 0.3,
   "lead": 0.6,
   "abc": "X:1\nT:Two Lamps\nC:Forge\nM:4/4\nL:1/8\nQ:1/4=92\n%%score { (1 2) | 3 }\nV:1 clef=treble\nV:2 clef=treble\nV:3 clef=bass\nK:G\n[V:1] B4 d4 | c4 A4 | B2 c2 d2 B2 | A8 |\n[V:2] [DG]8 | [EA]4 [DF]4 | [DG]8 | [DF]8 |\n[V:3] G,4 D,4 | A,,4 D,4 | G,4 B,,4 | D,4 D,4 |\n[V:1] e4 d4 | c4 B4 | A2 B2 c2 A2 | G8 |]\n[V:2] [EG]4 [DG]4 | [EG]4 [DG]4 | [DF]8 | [B,D]8 |]\n[V:3] C,4 G,,4 | C,4 G,4 | D,4 D,4 | G,,8 |]\n",
   "tempo": [

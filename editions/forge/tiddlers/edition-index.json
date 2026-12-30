@@ -401,7 +401,7 @@
     "edition-id": "transcribeabc",
     "name": "TranscribeABC Edition",
     "status": "test",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "order": "01.01",
     "build-url": "https://forge.måns.dk/assembler/?edition=transcribeabc",
     "build-url-da": "https://forge.måns.dk/assembler/?edition=transcribeabc&lang=da",
@@ -412,8 +412,8 @@
     "demo-url-en": "https://forge.måns.dk/demo/?edition=transcribeabc&lang=en",
     "heading-da": "Få en optagelse som noder",
     "heading-en": "Turn a recording into sheet music",
-    "description-da": "Spil, syng eller vælg en lydfil eller video. Wikien skriver melodien som noder, som du kan rette, øve med og printe. Lyden forlader ikke din browser.",
-    "description-en": "Play, sing or choose an audio file or video. The wiki writes the tune as notes you can correct, practise with and print. The sound never leaves your browser."
+    "description-da": "Spil, syng eller vælg en lydfil eller video. Wikien skriver melodi, becifring og bas, som du kan rette, øve med og printe. Lyden forlader ikke din browser.",
+    "description-en": "Play, sing or choose an audio file or video. The wiki writes melody, chord symbols and bass that you can correct, practise with and print. The sound never leaves your browser."
   },
   {
     "title": "$:/huwiki/forge/edition/transcribeabc-ai",
@@ -427,7 +427,7 @@
     "edition-id": "transcribeabc-ai",
     "name": "TranscribeABC AI Edition",
     "status": "test",
-    "version": "0.3.1",
+    "version": "0.4.0",
     "order": "01.015",
     "build-url": "https://forge.måns.dk/assembler/?edition=transcribeabc-ai",
     "build-url-da": "https://forge.måns.dk/assembler/?edition=transcribeabc-ai&lang=da",
@@ -438,8 +438,8 @@
     "demo-url-en": "https://forge.måns.dk/demo/?edition=transcribeabc-ai&lang=en",
     "heading-da": "Få flere stemmer ud af en optagelse",
     "heading-en": "Get several voices from a recording",
-    "description-da": "Et forsøg. Wikien hører tonerne, og din egen AI fordeler dem i stemmer. Lyden forlader ikke din browser.",
-    "description-en": "An experiment. The wiki hears the notes, and your own AI sorts them into voices. The sound never leaves your browser."
+    "description-da": "Wikien skriver selv melodi, bas og becifring. Et forsøg lader din egen AI fordele tonerne i flere stemmer. Lyden forlader ikke din browser.",
+    "description-en": "The wiki writes melody, bass and chord symbols itself. An experiment lets your own AI sort the notes into several voices. The sound never leaves your browser."
   },
   {
     "title": "$:/huwiki/forge/edition/music",

@@ -175,7 +175,7 @@
         "name": "AudioSuite ABC",
         "description": "Follow sheet music in a recording · Følg noderne i en optagelse",
         "author": "TiddlyWiki Forge",
-        "version": "0.8.2",
+        "version": "0.9.0",
         "plugin-type": "plugin",
         "dependents": "$:/plugins/NoteStreams/AudioSuite $:/plugins/huwiki/audiosuite-forge $:/plugins/huwiki/abc",
         "requires-reload": "yes",
@@ -461,6 +461,23 @@
     },
     {
       "fields": {
+        "title": "$:/plugins/huwiki/leadsheet",
+        "type": "application/json",
+        "name": "Lead Sheet",
+        "description": "Melody, bass and chord symbols from a recording, without AI services · Melodi, bas og becifring fra en optagelse, uden AI-tjenester",
+        "author": "TiddlyWiki Forge",
+        "version": "0.1.0",
+        "plugin-type": "plugin",
+        "dependents": "$:/plugins/huwiki/audiosuite-abc",
+        "requires-reload": "yes",
+        "stability": "experimental",
+        "license": "MIT, Apache-2.0 (Basic Pitch)",
+        "core-version": ">=5.4.0"
+      },
+      "path": "../../plugins/leadsheet/dist/plugin.json"
+    },
+    {
+      "fields": {
         "title": "$:/plugins/tiddlywiki/lightbox",
         "type": "application/json",
         "name": "Lightbox",
@@ -722,7 +739,7 @@
         "name": "TranscribeABC AI",
         "description": "Several voices from a recording, with your own AI · Flere stemmer fra en optagelse, med din egen AI",
         "author": "TiddlyWiki Forge",
-        "version": "0.3.1",
+        "version": "0.4.0",
         "plugin-type": "plugin",
         "dependents": "$:/plugins/huwiki/audiosuite-abc $:/plugins/huwiki/ai",
         "requires-reload": "yes",
@@ -737,9 +754,9 @@
         "title": "$:/plugins/huwiki/transcribeabc-examples",
         "type": "application/json",
         "name": "TranscribeABC: Examples",
-        "description": "Three short recordings to write notes from · Tre korte optagelser at skrive noder ud fra",
+        "description": "Four short recordings to write notes from · Fire korte optagelser at skrive noder ud fra",
         "author": "TiddlyWiki Forge",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "plugin-type": "plugin",
         "dependents": "$:/plugins/huwiki/audiosuite-abc",
         "requires-reload": "yes",

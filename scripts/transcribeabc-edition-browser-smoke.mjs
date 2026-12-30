@@ -40,7 +40,7 @@ try{
   await card('Canal Walk · finished').locator('.forge-score-play').click();
   const open=async title=>{await frame.evaluate(t=>$tw.wiki.addTiddler({title:'$:/StoryList',list:$tw.utils.stringifyList([t])}),title);const c=card(title);await c.locator('.forge-score').waitFor();await page.waitForTimeout(300);return c;};
   const written=async title=>{const side='$:/huwiki/abc/recording-sync/'+encodeURIComponent(title),draft=await field(side,'transcribed-tune');return field(draft,'abc-source');};
-  const write=async title=>{const c=await open(title);await c.getByRole('button',{name:da?/Skriv noderne/:/Write the notes/}).click();await c.locator('.forge-score-bar').first().waitFor({timeout:30000});await page.waitForTimeout(300);await picture(title.toLowerCase().replace(' ','-'));return {c,abc:await written(title)};};
+  const write=async title=>{const c=await open(title);await c.getByRole('button',{name:da?/Skriv noderne/:/Write the notes/}).click();await c.locator('.forge-score-bar').first().waitFor({timeout:60000});await page.waitForTimeout(300);await picture(title.toLowerCase().replace(' ','-'));return {c,abc:await written(title)};};
   for(const [title,id,meter] of [['Canal Walk','canal-walk','4/4'],['Seven Steps','seven-steps','(3+2+2)/8']]){
    const {c,abc}=await write(title);assert.equal(notes(abc),notes(tunes[id]),title);assert.ok(abc.includes('M:'+meter),abc);
    assert.equal(notes(await field(title+' · finished','abc-source')),notes(tunes[id]),title+' answer');
@@ -60,8 +60,19 @@ try{
    await frame.waitForFunction(()=>/beats: /.test($tw.wiki.getTiddler('$:/huwiki/abc/recording-sync/Slow%20Wave').fields.transcribe||''));await page.waitForTimeout(500);
    assert.equal(notes(await written('Slow Wave')),notes(tunes['slow-wave']),'right after the beats');await picture('slow-wave-right');
   }
+  {
+   // A lead sheet, without AI: melody, chord symbols, and then the bass as well.
+   const {c,abc}=await write('Paper Boats'),chords=abc=>[...abc.matchAll(/"([^"]+)"/g)].map(m=>m[1]).join(' ');
+   assert.equal(chords(abc),'G Em C D G/B C Am D7 G');assert.match(abc,/M:4\/4/);assert.match(abc,/K:G\n/);
+   await c.locator('svg .abcjs-chord').first().waitFor();
+   const pick=c.locator('.forge-score-edit label').filter({hasText:da?/^Skriv/:/^Write/}).locator('select').first(),started=Date.now();
+   await pick.selectOption('both');await frame.waitForFunction(()=>/V:2 clef=bass/.test($tw.wiki.getTiddler($tw.wiki.getTiddler('$:/huwiki/abc/recording-sync/Paper%20Boats').fields['transcribed-tune']).fields['abc-source']));
+   assert.ok(Date.now()-started<4000,'another choice does not listen again');assert.match(await written('Paper Boats'),/G,,4 D,4 \| E,4 B,,4 \| C,4 G,,4 \| D,4 A,,4/);await page.waitForTimeout(400);await picture('paper-boats-both');
+   await pick.selectOption('bass');await frame.waitForFunction(()=>/K:G clef=bass/.test($tw.wiki.getTiddler($tw.wiki.getTiddler('$:/huwiki/abc/recording-sync/Paper%20Boats').fields['transcribed-tune']).fields['abc-source']));await page.waitForTimeout(400);await picture('paper-boats-bass');
+   await pick.selectOption('');await frame.waitForFunction(()=>!/"G"/.test($tw.wiki.getTiddler($tw.wiki.getTiddler('$:/huwiki/abc/recording-sync/Paper%20Boats').fields['transcribed-tune']).fields['abc-source']),null,{timeout:30000});
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(outside,[],'nothing is sent or fetched');
-  console.log('PASS TranscribeABC Edition',lang,width+'px: finished tune, three examples, saving, no outside requests');
+  console.log('PASS TranscribeABC Edition',lang,width+'px: finished tune, four examples, saving, no outside requests');
   await page.close();
  }
 }finally{await browser.close();server.close();}

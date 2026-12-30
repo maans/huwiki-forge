@@ -9,7 +9,7 @@ module-type: widget
 // and bar times. open="yes" leaves out the button that unfolds it. The tune itself is never changed. The result is a new card.
 const Widget=require("$:/core/modules/widgets/widget.js").widget;
 const Voices=require("$:/plugins/huwiki/transcribeabc-ai/voices.js"),Connection=require("$:/plugins/huwiki/transcribeabc-ai/connection.js"),Progress=require("$:/plugins/huwiki/transcribeabc-ai/progress.js");
-const Align=require("$:/plugins/huwiki/audiosuite-abc/align.js"),Listen=require("$:/plugins/huwiki/audiosuite-abc/listen.js");
+const Transcribe=require("$:/plugins/huwiki/audiosuite-abc/transcribe.js"),Align=require("$:/plugins/huwiki/audiosuite-abc/align.js"),Listen=require("$:/plugins/huwiki/audiosuite-abc/listen.js");
 // What is going on for each tune. It is kept while the wiki redraws the card.
 const BARS=4,jobs=new Map(),open=new Set(),chosen={voices:3,smallest:8,by:"ai",care:"fast"};
 // Gemini, and OpenAI from GPT-6. OpenAI's earlier small models do not think unasked.
@@ -89,8 +89,9 @@ VoicesWidget.prototype.prepare=function(){
  if(Align.downbeats(marks,form).length<2)throw Error("no-bars-marked");
  const line=(name,otherwise)=>{const m=new RegExp("^"+name+":\\s*(.*?)\\s*(?:%.*)?$","m").exec(fields["abc-source"]);return m&&m[1]||otherwise;};
  const key=/^([A-G][#b]?)\s*(m(?:in|aj|ix)?[a-z]*|dor[a-z]*|phr[a-z]*|lyd[a-z]*|loc[a-z]*|aeo[a-z]*|ion[a-z]*)?/i.exec(line("K","C"))||["","C",""];
- return {ABC,form,marks,notes:Align.perform(Align.notes(ABC.parseOnly(source)[0]),written,form),lengths:form.map(f=>f.length),info:{key:key[1]+(key[2]||""),meter:line("M","4/4"),tempo:line("Q",""),smallest:chosen.smallest,voices:chosen.voices,
-  labels:{2:[this.tr("Melodi","Melody"),this.tr("Bas","Bass")],3:[this.tr("Melodi","Melody"),this.tr("Midte","Middle"),this.tr("Bas","Bass")],4:[this.tr("Sopran","Soprano"),this.tr("Alt","Alto"),this.tr("Tenor","Tenor"),this.tr("Bas","Bass")]}[chosen.voices]}};
+ const parsed=ABC.parseOnly(source)[0],named=!Transcribe.readSymbols?[]:Transcribe.readSymbols(parsed,written,chosen.smallest),chords=form.map(f=>named[written.findIndex(w=>w.measure===f.measure)]||[]);
+ return {ABC,form,marks,chords,notes:Align.perform(Align.notes(parsed),written,form),lengths:form.map(f=>f.length),info:{key:key[1]+(key[2]||""),meter:line("M","4/4"),tempo:line("Q",""),smallest:chosen.smallest,voices:chosen.voices,
+  chords,labels:{2:[this.tr("Melodi","Melody"),this.tr("Bas","Bass")],3:[this.tr("Melodi","Melody"),this.tr("Midte","Middle"),this.tr("Bas","Bass")],4:[this.tr("Sopran","Soprano"),this.tr("Alt","Alto"),this.tr("Tenor","Tenor"),this.tr("Bas","Bass")]}[chosen.voices]}};
 };
 // alone: this once without the AI.
 VoicesWidget.prototype.work=async function(alone){
@@ -101,9 +102,12 @@ VoicesWidget.prototype.work=async function(alone){
   const known=this.prepare();known.fitted=new Set();known.thorough=job.thorough;const {ABC,form,lengths,info}=known,fields=this.wiki.getTiddler(tune).fields;
   const player=require("$:/plugins/huwiki/audiosuite-abc/widget.js")["forge-audio-score"].prototype,samples=Listen.mono(await job.race(player.decode.call(this,String(fields["repertoire-audio"]).trim())));
   const bars=Align.bars(known.marks,form,2.4,samples.length/Align.RATE).map((b,i)=>({...b,length:form[i].length}));
-  const work=Voices.listen(samples);let step,last=performance.now();
-  while(!(step=work.next()).done){if(performance.now()-last<40)continue;say(tr("Lytter efter alle toner … ","Listening for every note … ")+Math.round(step.value*100)+" %");await rest();last=performance.now();}
-  const cells=Voices.cells(step.value,bars,info.smallest),draft=Voices.draft(cells,info.voices,info.key),result=draft.slice(),kept=[];
+  // Lead Sheet hears single notes better, when it is installed.
+  const ear="$:/plugins/huwiki/leadsheet/ear.js",Ear=$tw.modules.titles[ear]?require(ear):null,parts=Ear?2:1;let last=performance.now();
+  const hear=async(work,part)=>{let step;while(!(step=work.next()).done){if(performance.now()-last<40)continue;say(tr("Lytter efter alle toner … ","Listening for every note … ")+Math.round((part+step.value)/parts*100)+" %");await rest();last=performance.now();}return step.value;};
+  let cells=Voices.cells(await hear(Voices.listen(samples),0),bars,info.smallest);
+  if(Ear)try{cells=Voices.gather(await hear(Ear.listen(samples,0),1),bars,info.smallest,cells);}catch(e){if(e.message!=="no-notes")throw e;}
+  const draft=Voices.draft(cells,info.voices,info.key),result=draft.slice(),kept=[];
   if(ai){
    info.melody=Voices.melody(known.notes,form,info.key,info.smallest);job.total=bars.length;
    // A model on one's own computer is given less at a time, so something happens.
@@ -114,6 +118,8 @@ VoicesWidget.prototype.work=async function(alone){
     if(kept.length===to&&to>=Math.min(BARS,bars.length))throw Error("gave-up");
    }
   }
+  // A bar that got no chord symbols keeps those that are on the tune.
+  for(let b=0;b<result.length;b++)if(known.chords[b]?.length&&!result[b][0].includes('"'))result[b]=result[b].map((text,v)=>v?text:Transcribe.symbols(text,known.chords[b]));
   const made=this.made(known,cells,result);finish=widget=>widget.keep(known,made,bars,kept,ai);
   const right=bars.length-kept.length,sure=made.check.heard/Math.max(1,made.check.notes);
   if(ai&&(right*2<bars.length||sure<.6)){

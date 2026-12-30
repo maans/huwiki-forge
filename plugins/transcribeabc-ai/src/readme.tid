@@ -7,6 +7,8 @@ Skriver flere stemmer ud fra en optagelse. Åbn et nummer med noder, optagelse o
 
 Resultatet er et nyt kort og et udkast, som du kan rette. Forbindelsen vælger du under [[AI-forbindelser|HUWiki AI · Forbindelser]]: ForgeShare eller din egen nøgle. Du kan også lade wikien fordele tonerne selv, uden AI.
 
+Med pluginet //Lead Sheet// hører wikien tonerne bedre. Det skriver også melodi, bas og becifring uden AI. Prøv det først, når du bare vil have et leadsheet.
+
 Det er et forsøg. Klaver, guitar og andre toner med tydelige anslag går bedst. Trommer, sang med tekst og et helt band går dårligt. Triolnoder bliver ikke fundet.
 <%else%>
 Writes several voices from a recording. Open a tune that has a score, a recording and bars, and press ✨ at the top of the card.
@@ -16,6 +18,8 @@ Writes several voices from a recording. Open a tune that has a score, a recordin
 # The wiki checks that every bar has the right length, and compares the score with the recording again.
 
 The result is a new card and a draft that you can correct. Choose the connection under [[AI connections|HUWiki AI · Forbindelser]]: ForgeShare or your own key. You can also let the wiki sort the notes itself, without AI.
+
+With the plugin //Lead Sheet// the wiki hears the notes better. It also writes melody, bass and chord symbols without AI. Try that first if all you want is a lead sheet.
 
 This is an experiment. Piano, guitar and other notes with clear beginnings work best. Drums, singing with words and a whole band work poorly. Triplets are not found.
 <%endif%>

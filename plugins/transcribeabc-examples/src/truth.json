@@ -124,5 +124,47 @@
    "measure": 8,
    "visit": 7
   }
+ ],
+ "paper-boats": [
+  {
+   "time": 0.6,
+   "measure": 1,
+   "visit": 0
+  },
+  {
+   "time": 3.09,
+   "measure": 2,
+   "visit": 1
+  },
+  {
+   "time": 5.561,
+   "measure": 3,
+   "visit": 2
+  },
+  {
+   "time": 8.014,
+   "measure": 4,
+   "visit": 3
+  },
+  {
+   "time": 10.447,
+   "measure": 5,
+   "visit": 4
+  },
+  {
+   "time": 12.892,
+   "measure": 6,
+   "visit": 5
+  },
+  {
+   "time": 15.379,
+   "measure": 7,
+   "visit": 6
+  },
+  {
+   "time": 17.91,
+   "measure": 8,
+   "visit": 7
+  }
  ]
 }

@@ -301,17 +301,17 @@
     {
       "id": "transcribeabc",
       "name": "TranscribeABC Edition",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "status": "test",
       "manifest": "../editions/transcribeabc/manifest.json",
-      "description": "Record, or choose an audio file or a video, and get the melody as an editable ABC score with its recording. Everything runs in the browser, without AI services.",
+      "description": "Record, or choose an audio file or a video, and get a lead sheet: melody, chord symbols and bass as an editable ABC score with its recording. Everything runs in the browser, without AI services.",
       "home": {
         "labelDa": "TranscribeABC",
         "labelEn": "TranscribeABC",
         "headingDa": "Få en optagelse som noder",
         "headingEn": "Turn a recording into sheet music",
-        "descriptionDa": "Spil, syng eller vælg en lydfil eller video. Wikien skriver melodien som noder, som du kan rette, øve med og printe. Lyden forlader ikke din browser.",
-        "descriptionEn": "Play, sing or choose an audio file or video. The wiki writes the tune as notes you can correct, practise with and print. The sound never leaves your browser.",
+        "descriptionDa": "Spil, syng eller vælg en lydfil eller video. Wikien skriver melodi, becifring og bas, som du kan rette, øve med og printe. Lyden forlader ikke din browser.",
+        "descriptionEn": "Play, sing or choose an audio file or video. The wiki writes melody, chord symbols and bass that you can correct, practise with and print. The sound never leaves your browser.",
         "order": "01.01",
         "group": "music"
       }
@@ -319,17 +319,17 @@
     {
       "id": "transcribeabc-ai",
       "name": "TranscribeABC AI Edition",
-      "version": "0.3.1",
+      "version": "0.4.0",
       "status": "test",
       "manifest": "../editions/transcribeabc-ai/manifest.json",
-      "description": "Proof of concept: several voices from one recording, sorted by your own AI connection. The sound itself is not sent.",
+      "description": "Lead sheets from a recording without AI, and an experiment: several voices sorted by your own AI connection. The sound itself is not sent.",
       "home": {
         "labelDa": "TranscribeABC AI",
         "labelEn": "TranscribeABC AI",
         "headingDa": "Få flere stemmer ud af en optagelse",
         "headingEn": "Get several voices from a recording",
-        "descriptionDa": "Et forsøg. Wikien hører tonerne, og din egen AI fordeler dem i stemmer. Lyden forlader ikke din browser.",
-        "descriptionEn": "An experiment. The wiki hears the notes, and your own AI sorts them into voices. The sound never leaves your browser.",
+        "descriptionDa": "Wikien skriver selv melodi, bas og becifring. Et forsøg lader din egen AI fordele tonerne i flere stemmer. Lyden forlader ikke din browser.",
+        "descriptionEn": "The wiki writes melody, bass and chord symbols itself. An experiment lets your own AI sort the notes into several voices. The sound never leaves your browser.",
         "order": "01.015",
         "group": "music"
       }

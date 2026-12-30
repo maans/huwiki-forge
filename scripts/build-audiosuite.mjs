@@ -102,7 +102,7 @@ part('TuneButton',await read('audiosuite-abc/src/tune-button.tid'),{tags:'$:/tag
 part('Sidebar',await read('audiosuite-abc/src/sidebar.tid'),{tags:'$:/tags/SideBar',caption:'AudioSuite','list-after':'$:/plugins/huwiki/abc/Sidebar'});
 parts['AudioSuite · Værksted']={title:'AudioSuite · Værksted','forge-display-name':'AudioSuite · Værksted','huwiki-title-da':'AudioSuite · Værksted','huwiki-title-en':'AudioSuite · Workshop',text:await read('audiosuite-abc/src/workshop.tid')};
 part('readme',await read('audiosuite-abc/src/readme.tid'));
-await pack('audiosuite-abc',{title:bridge,name:'AudioSuite ABC',version:'0.8.2',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Follow sheet music in a recording · Følg noderne i en optagelse',dependents:id+' '+addon+' $:/plugins/huwiki/abc'},parts);
+await pack('audiosuite-abc',{title:bridge,name:'AudioSuite ABC',version:'0.9.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Follow sheet music in a recording · Følg noderne i en optagelse',dependents:id+' '+addon+' $:/plugins/huwiki/abc'},parts);
 // Four short synthetic recordings. No people, samples or existing recordings.
 const examples='$:/plugins/huwiki/audiosuite-examples',demo={};
 const tunes=JSON.parse(await read('audiosuite-examples/src/tunes.json')),titles=JSON.parse(await read('audiosuite-examples/src/notes.json'));
@@ -113,7 +113,7 @@ for(const tune of tunes){
 }
 demo[examples+'/readme']={title:examples+'/readme',text:await read('audiosuite-examples/src/readme.tid')};
 await pack('audiosuite-examples',{title:examples,name:'AudioSuite: Eksempler',version:'0.3.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Four synthetic recordings and a video with scores · Fire syntetiske optagelser og en video med noder',dependents:bridge},demo);
-// Three recordings made for the TranscribeABC Edition. The score of each is
+// Four recordings made for the TranscribeABC Edition. The score of each is
 // kept in src, so that a test can compare it with what the wiki writes.
 {
  const own='$:/plugins/huwiki/transcribeabc-examples',sounds={};
@@ -122,5 +122,5 @@ await pack('audiosuite-examples',{title:examples,name:'AudioSuite: Eksempler',ve
   sounds[title]={title,type:'audio/mpeg',text:(await readFile(new URL('transcribeabc-examples/src/'+tune.id+'.mp3',root))).toString('base64')};
  }
  sounds[own+'/readme']={title:own+'/readme',text:await read('transcribeabc-examples/src/readme.tid')};
- await pack('transcribeabc-examples',{title:own,name:'TranscribeABC: Examples',version:'0.1.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Three short recordings to write notes from · Tre korte optagelser at skrive noder ud fra',dependents:bridge},sounds);
+ await pack('transcribeabc-examples',{title:own,name:'TranscribeABC: Examples',version:'0.2.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Four short recordings to write notes from · Fire korte optagelser at skrive noder ud fra',dependents:bridge},sounds);
 }

@@ -45,7 +45,9 @@ for(const tune of list){
  const time=at=>{const x=at/step,i=Math.floor(x);return grid[i]+(grid[i+1]-grid[i])*(x-i);};
  const out=new Float32Array(Math.ceil((time(total)+1.2)*RATE));
  if(tune.reed)notes.forEach((n,i)=>reed(out,time(n.start)+.004,(time(n.start+n.duration)-time(n.start))*.94,n.pitch,.3,tune.reed[i]?.bend,tune.reed[i]?.vibrato));
- else for(const n of notes)pluck(out,time(n.start)+random()*.006,time(n.start+n.duration)-time(n.start),n.pitch,n.pitch<55?.5:.42);
+ // The first voice can be sustained above plucked ones: a melody with accompaniment.
+ else for(const n of notes)if(tune.lead_reed&&!n.part&&!n.voice)reed(out,time(n.start)+.004,(time(n.start+n.duration)-time(n.start))*.94,n.pitch,tune.lead_reed);
+ else pluck(out,time(n.start)+random()*.006,time(n.start+n.duration)-time(n.start),n.pitch,n.pitch<55?.5:.42);
  for(let i=0;i<out.length;i++)out[i]+=random()*.0012;
  const peak=out.reduce((a,b)=>Math.max(a,Math.abs(b)),0),pcm=Buffer.alloc(out.length*2);
  out.forEach((v,i)=>pcm.writeInt16LE(Math.round(v/peak*.8*32767),i*2));

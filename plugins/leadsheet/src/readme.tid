@@ -1,0 +1,37 @@
+<%if [{$:/language}prefix[$:/languages/da]] %>
+Skriver melodi, bas og becifring ud fra en optagelse. Det sker i din egen browser, uden AI-tjeneste, nøgle eller internet.
+
+# Åbn [[værkstedet|AudioSuite · Værksted]], og optag, eller vælg en fil.
+# Vælg under ''Skriv'', hvad du vil have: ''Melodi og becifring'', ''Bas og becifring'', ''Melodi, bas og becifring'' eller ''Kun én stemme''.
+# Tryk på ''Skriv noderne''. Wikien finder selv tempo, takter og toneart.
+# Du kan skifte valget bagefter under ''Skriv''. Så skriver wikien noderne om med det samme.
+
+Resultatet er et udkast. Lyt, og ret det, du ikke er enig i. Står taktstregerne forkert, så klik på den tone, hvor en takt begynder, og vælg ''Takten begynder her''.
+
+!! Hvad går godt og dårligt
+* Klaver, guitar, harmonika og små besætninger med en tydelig melodi går bedst.
+* Er der kun én stemme i optagelsen, skriver wikien ingen becifring.
+* Dur, mol og septimakkorder er sikrest. Der er højst to akkorder i hver takt.
+* Kirkeorgel, tæt klang, trommer og et helt band går dårligt. Trioler bliver ikke fundet.
+
+!! Sådan virker det
+En lille, trænet lyttemodel finder de toner, der lyder samtidig. Det er [[Basic Pitch|https://github.com/spotify/basic-pitch]] fra Spotify, som er fri software. Den ligger i dette plugin og fylder under 200 kB. Regler i wikien vælger derefter melodien og bassen og navngiver akkorderne.
+<%else%>
+Writes melody, bass and chord symbols from a recording. It happens in your own browser, with no AI service, key or internet.
+
+# Open [[the workshop|AudioSuite · Værksted]] and record, or choose a file.
+# Under ''Write'', choose what you want: ''Melody and chords'', ''Bass and chords'', ''Melody, bass and chords'' or ''One voice only''.
+# Press ''Write the notes''. The wiki finds tempo, bars and key itself.
+# You can change the choice afterwards under ''Write''. The wiki then rewrites the notes at once.
+
+The result is a draft. Listen, and correct what you disagree with. If the bar lines are wrong, click the note where a bar begins and choose ''The bar begins here''.
+
+!! What works well and what does not
+* Piano, guitar, accordion and small groups with a clear melody work best.
+* If there is only one voice in the recording, the wiki writes no chord symbols.
+* Major, minor and seventh chords are the most reliable. There are at most two chords in a bar.
+* Church organ, dense sound, drums and a whole band work poorly. Triplets are not found.
+
+!! How it works
+A small, trained listening model finds the notes that sound at the same time. It is [[Basic Pitch|https://github.com/spotify/basic-pitch]] by Spotify, which is free software. It is part of this plugin and takes up less than 200 kB. Rules in the wiki then choose the melody and the bass and name the chords.
+<%endif%>
