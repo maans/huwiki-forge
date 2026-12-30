@@ -10,7 +10,7 @@ using System.Windows.Forms;
 using System.Reflection;
 using System.Security.Cryptography;
 [assembly: AssemblyTitle("ForgeShare")]
-[assembly: AssemblyVersion("0.1.19.0")]
+[assembly: AssemblyVersion("0.1.20.0")]
 
 class Session {
     public Process Process; public string Name, Url = "", OwnerUrl = "", Id="", Mode="", Access=""; public bool Stopping, Local, OpenWhenReady, Failed;
@@ -320,6 +320,10 @@ class ForgeShare : Form {
         UI(()=>{
             string result=null;
             try {
+                // A question can come while the window is closed or minimized.
+                if(!Visible)Show();
+                if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;
+                Activate();
                 if(message.Length<=8192)
                     result=ShowNativeDialog(kind,message,initial,T("Annuller","Cancel"),this);
             }catch {}

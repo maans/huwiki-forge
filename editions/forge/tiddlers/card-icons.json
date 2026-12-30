@@ -248,5 +248,10 @@
     "title": "$:/huwiki/forge/card-icon/transcribeabc",
     "type": "text/vnd.tiddlywiki",
     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M2.5 12v1M5 8.500v8M7.500 5.500v14M10 9.500v6M12.500 12h2.500m-1.200-1.500L15.200 12l-1.400 1.500M20.500 5.500v10.500\"/><ellipse cx=\"18.600\" cy=\"16.500\" rx=\"2\" ry=\"1.500\"/></svg>"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/transcribeabc-ai",
+    "type": "text/vnd.tiddlywiki",
+    "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M2.5 12v1M5 8.500v8M7.500 5.500v14M10 9.500v6M12.500 12h2.500m-1.200-1.500L15.200 12l-1.400 1.500M20.500 5.500v10.500\"/><ellipse cx=\"18.600\" cy=\"16.500\" rx=\"2\" ry=\"1.500\"/><path d=\"M20 1.500v3M18.500 3h3\"/></svg>"
   }
 ]

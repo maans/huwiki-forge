@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,rm,mkdir,writeFile,symlink,readFile} from 'node:fs/promises';
 import os from 'node:os';import path from 'node:path';import {createServer} from 'node:http';
-import {Vault,systemStore,invitation,decodeImageAttachment} from '../plugins/forgeshare/helper/Vault.mjs';
-import {installBridge} from '../plugins/forgeshare/helper/Bridge.mjs';
+import {Vault,systemStore,invitation,decodeImageAttachment,vaultDialog,bestModel} from '../plugins/forgeshare/helper/Vault.mjs';
+import {installBridge,visitor} from '../plugins/forgeshare/helper/Bridge.mjs';
 import {startSite} from '../plugins/forgeshare/helper/Site.mjs';
 import {configureLogin,loginFile} from '../plugins/forgeshare/helper/Startup.mjs';
 import {acquireLock,addLibraryEntry,listLibrary,registerWiki,startWiki,stopChild} from '../plugins/forgeshare/helper/ForgeShare.mjs';
@@ -26,7 +26,7 @@ test('vault does not allow browser-chosen URLs or arbitrary secret retrieval; ap
  const pair=await vault.pair('wiki-one','Phone');await vault.approve((await vault.pending())[0].id,[c.id],[]);
  await assert.rejects(vault.call('wiki-one',pair.token,'password'));
  await vault.call('wiki-one',pair.token,'models',{connectionId:c.id,url:'http://attacker.invalid'});assert.equal(calls[0].url,'https://api.openai.com/v1/models');
- vault.now=()=>Date.now()+31*86400000;await assert.rejects(vault.call('wiki-one',pair.token,'connections'));
+ vault.now=()=>Date.now()+366*86400000;await assert.rejects(vault.call('wiki-one',pair.token,'connections'));
 });
 test('same-origin bridge blocks cross-origin requests and keeps approval token in HttpOnly cookie',async t=>{
  const {vault}=await fixture(t),server=createServer((req,res)=>res.end('wiki'));await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>{server.close(r);server.closeAllConnections();}));
@@ -193,4 +193,91 @@ test('bridge accepts bounded image posts larger than previous 512 KiB and reject
  const rejected=await fetch(origin+'/_forgeshare/bridge/generate',{method:'POST',headers:{...headers,Cookie:cookie},
    body:JSON.stringify({connectionId:c.id,padding:'x'.repeat(7*1024*1024)})});
  assert.equal(rejected.status,413);
+});
+
+// One answer is enough: for every AI, for later ones, after a restart, and
+// without losing anything when a wiki asks again.
+test('one approval covers every AI, also those added later, and asking again takes nothing away',async t=>{
+ const {vault,get}=await fixture(t),asked=[];vault.platform='linux';const first=await vault.saveConnection({name:'LM',provider:'lmstudio',serverUrl:'http://127.0.0.1:1234',model:'m',secret:''});
+ const pair=await vault.pair('wiki-one','Chrome · Mac');await assert.rejects(vault.call('wiki-one',pair.token,'connections'));
+ assert.equal(await vault.askOwner(pair.id,async(kind,message,choices)=>{asked.push([kind,message,choices]);return choices[0];},(en,da)=>da),true);
+ assert.equal(asked.length,1);assert.match(asked[0][1],/“Notes” i Chrome · Mac/);assert.ok(asked[0][1].includes(pair.code));assert.deepEqual(asked[0][2],['Tillad']);
+ assert.deepEqual((await vault.call('wiki-one',pair.token,'connections')).connections.map(c=>c.id),[first.id]);
+ const later=await vault.saveConnection({name:'OpenAI',provider:'openai',model:'x',secret:'key'});
+ assert.deepEqual((await vault.call('wiki-one',pair.token,'connections')).connections.map(c=>c.id),[first.id,later.id]);
+ const again=await vault.pair('wiki-one','Chrome · Mac',pair.token);assert.equal(again.approved,true);assert.equal(again.token,pair.token);assert.equal((await vault.pending()).length,0);
+ // Other wikis and other browsers still have to ask.
+ await assert.rejects(vault.call('wiki-two',pair.token,'connections'));await assert.rejects(vault.call('wiki-one','0'.repeat(64),'connections'));
+ assert.equal((await vault.call('wiki-one',pair.token,'library')).entries.length,0,'the wiki overview is not included');
+ await vault.revoke(get().grants[0].id);await assert.rejects(vault.call('wiki-one',pair.token,'connections'));
+});
+test('an older, narrower approval works until it is replaced by the new one',async t=>{
+ const {vault,get}=await fixture(t),a=await vault.saveConnection({name:'A',provider:'lmstudio',serverUrl:'http://127.0.0.1:1',model:'m',secret:''}),b=await vault.saveConnection({name:'B',provider:'ollama',serverUrl:'http://127.0.0.1:2',model:'m',secret:''});
+ const old=await vault.pair('wiki-one','Chrome');await vault.approve(old.id,[a.id],['wiki-one']);
+ const more=await vault.pair('wiki-one','Chrome',old.token);assert.equal(more.token,old.token);assert.equal((await vault.call('wiki-one',old.token,'connections')).connections.length,1);
+ await vault.askOwner(more.id,async(k,m,c)=>c?.[0],en=>en);assert.equal(get().grants.length,1);
+ assert.deepEqual((await vault.call('wiki-one',old.token,'connections')).connections.map(c=>c.id),[a.id,b.id]);assert.equal((await vault.call('wiki-one',old.token,'library')).entries.length,1);
+});
+test('a no is a no, and is followed by quiet',async t=>{
+ const {vault}=await fixture(t);let asked=0;const no=async()=>{asked++;throw Object.assign(Error('Cancelled'),{cancelled:true});};
+ const p=await vault.pair('wiki-one','Phone');assert.equal(await vault.askOwner(p.id,no,en=>en),false);assert.equal((await vault.pending()).length,0);await assert.rejects(vault.call('wiki-one',p.token,'connections'));
+ const q=await vault.pair('wiki-one','Phone');assert.equal(await vault.askOwner(q.id,no,en=>en),false);assert.equal(asked,1);
+});
+test('an AI is added with its key alone, and a new key replaces the old one',async t=>{
+ const {vault,get}=await fixture(t),said=[];
+ vault.fetcher=async(url,o)=>{assert.ok(url.startsWith('https://api.anthropic.com/v1/')||url.startsWith('https://generativelanguage.googleapis.com/'));if(url.includes('anthropic')){if(o.headers['x-api-key']==='bad')return new Response('no',{status:401});assert.equal(o.headers['anthropic-version'],'2023-06-01');assert.equal(o.headers.Authorization,undefined);return new Response(JSON.stringify(url.includes('/models')?{data:[{id:'claude-opus-9'},{id:'claude-sonnet-9'}]}:{content:[{type:'thinking',thinking:'hm'},{type:'text',text:'Hej'}]}));}
+  return new Response(JSON.stringify({models:['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.6-flash','gemini-9-flash-image'].map(name=>({name:'models/'+name}))}));};
+ const ask=(...answers)=>async(kind,message)=>{if(kind==='info'){said.push(message);return '';}return answers.shift();};
+ await assert.rejects(vaultDialog(vault,ask('Tilføj en AI','Claude','bad'),(en,da)=>da),/godtog ikke nøglen/);assert.equal(get().connections,undefined);
+ await vaultDialog(vault,ask('Tilføj en AI','Claude',' first '),(en,da)=>da);await vaultDialog(vault,ask('Tilføj en AI','Claude','second'),(en,da)=>da);await vaultDialog(vault,ask('Tilføj en AI','Google Gemini','gem-key'),(en,da)=>da);
+ assert.deepEqual(get().connections.map(c=>[c.name,c.model,c.secret]),[['Claude','claude-sonnet-9','second'],['Google Gemini','gemini-3.8-flash','gem-key']]);assert.match(said[0],/Claude er klar med claude-sonnet-9/);
+ const c=get().connections[0],reply=await vault.request(c,'generate',{consent:true,messages:[{role:'system',content:'kort'},{role:'user',content:'Hej'}]});assert.equal(reply.content,'Hej');
+ assert.equal(bestModel('openai',['gpt-5.4','gpt-5.4-mini','gpt-6-luna','gpt-6-luna-audio']),'gpt-6-luna');
+});
+test('the approval outlives a new address, and the page is told why an AI did not answer',async t=>{
+ const {vault}=await fixture(t),servers=[];const c=await vault.saveConnection({name:'OpenAI',provider:'openai',model:'m',secret:'private-key'});
+ const open=async()=>{const server=createServer((q,r)=>r.end('wiki'));await new Promise(r=>server.listen(0,'127.0.0.1',r));servers.push(server);const origin='http://127.0.0.1:'+server.address().port;
+  installBridge(server,async(op,token,input)=>{if(op==='pair')return vault.pair('wiki-one',input.label,token);try{return await vault.call('wiki-one',token,op,input);}catch(e){throw Object.assign(e,{known:/HTTP 429/.test(e.message)});}},{origins:()=>[origin],name:()=>'abcdef0123456789'});
+  return (op,body={},cookie='')=>fetch(origin+'/_forgeshare/bridge/'+op,{method:'POST',headers:{'Content-Type':'application/json','X-ForgeShare':'1',Origin:origin,Cookie:cookie},body:JSON.stringify(body)});};
+ t.after(()=>servers.forEach(s=>{s.close();s.closeAllConnections();}));
+ const one=await open(),paired=await one('pair',{label:'Chrome'}),cookie=paired.headers.get('set-cookie').split(';')[0];assert.match(cookie,/^ForgeShareAccess-abcdef0123456789=/);await vault.approve((await vault.pending())[0].id,'all',[]);
+ const two=await open();assert.equal((await two('connections',{},cookie)).status,200);
+ vault.fetcher=async()=>new Response('raw private-key',{status:429});const failed=await two('generate',{connectionId:c.id,consent:true,messages:[{role:'user',content:'x'}]},cookie),text=await failed.text();
+ assert.equal(failed.status,502);assert.match(text,/Saldoen er brugt/);assert.ok(!text.includes('private-key'));
+});
+// The owner's own devices are known from Tailscale. Nobody else can say so.
+const OWN={login:'Maans@Example.com',local:'http://127.0.0.1:8123'},serve={'x-forwarded-for':'100.64.0.2','x-forwarded-proto':'https',host:'mac.test.ts.net:21005',origin:'https://mac.test.ts.net:21005'};
+test('only Tailscale and this computer itself can speak for the owner',()=>{
+ assert.deepEqual(visitor({...serve,'tailscale-user-login':'maans@example.com'},OWN),{owner:true});
+ assert.deepEqual(visitor({...serve,'tailscale-user-login':'Anne@example.com'},OWN),{login:'anne@example.com'});
+ assert.deepEqual(visitor({origin:OWN.local,host:'127.0.0.1:8123'},OWN),{owner:true});
+ // A forged origin through Tailscale, a tagged device, a home network and Funnel.
+ assert.deepEqual(visitor({...serve,origin:OWN.local,host:'127.0.0.1:8123'},OWN),{});assert.deepEqual(visitor(serve,OWN),{});
+ assert.deepEqual(visitor({...serve,'tailscale-user-login':'maans@example.com'},null),{});assert.deepEqual(visitor({origin:OWN.local,host:'127.0.0.1:8123'},null),{});
+ assert.deepEqual(visitor({...serve,'tailscale-user-login':'x@example.com'},{login:'',local:OWN.local}),{login:'x@example.com'});assert.deepEqual(visitor({origin:'https://evil.example',host:'127.0.0.1:8123'},OWN),{});
+});
+test('every one of the owner’s devices can use every AI without being asked, and a wiki can be closed',async t=>{
+ const {vault,get}=await fixture(t);const a=await vault.saveConnection({name:'A',provider:'lmstudio',serverUrl:'http://127.0.0.1:1234',model:'m',secret:''});
+ const server=createServer((q,r)=>r.end('wiki'));await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{server.close();server.closeAllConnections();});
+ const local='http://127.0.0.1:'+server.address().port,far='https://mac.test.ts.net:21005';let trust={login:'maans@example.com',local};
+ installBridge(server,async(op,token,input,who)=>op==='pair'?vault.pair('wiki-one',input.label,token,{who}):vault.call('wiki-one',token,op,input,who),{origins:()=>[local,far],trust:()=>trust});
+ // fetch may not set Origin's host, so the raw request is made here.
+ const {request}=await import('node:http');const post=(op,headers,body={})=>new Promise((resolve,reject)=>{const q=request(local+'/_forgeshare/bridge/'+op,{method:'POST',headers:{'Content-Type':'application/json','X-ForgeShare':'1',...headers}},r=>{let s='';r.on('data',c=>s+=c);r.on('end',()=>resolve({status:r.statusCode,headers:r.headers,body:JSON.parse(s)}));});q.on('error',reject);q.end(JSON.stringify(body));});
+ const device=(login,ip)=>({Origin:far,Host:'mac.test.ts.net:21005','X-Forwarded-For':ip,'X-Forwarded-Proto':'https',...(login?{'Tailscale-User-Login':login}:{})});
+ for(const h of [device('maans@example.com','100.64.0.2'),device('maans@example.com','100.64.0.3'),{Origin:local}]){const r=await post('connections',h);assert.equal(r.status,200);assert.equal(r.body.owner,true);assert.deepEqual(r.body.connections.map(c=>c.id),[a.id]);}
+ assert.equal((await post('generate',device('maans@example.com','100.64.0.4'),{connectionId:a.id,consent:true,messages:[{role:'user',content:'x'}]})).status,200);
+ assert.equal((await post('pair',device('maans@example.com','100.64.0.2'),{label:'Safari · iPad'})).body.approved,true);assert.equal(get().grants.length,0);
+ // Another person asks once, for all of that person's devices.
+ assert.equal((await post('connections',device('anne@example.com','100.64.0.9'))).status,403);const asked=await post('pair',device('anne@example.com','100.64.0.9'),{label:'Safari · iPad'});assert.equal(asked.headers['set-cookie'],undefined);
+ const seen=[];await vault.askOwner((await vault.pending())[0].id,async(k,m,c)=>{seen.push(m);return c?.[0];},en=>en);assert.match(seen[0],/anne@example\.com · Safari · iPad/);
+ assert.equal((await post('connections',device('anne@example.com','100.64.0.77'))).status,200);assert.equal((await post('connections',device('eve@example.com','100.64.0.9'))).status,403);assert.equal((await post('connections',device('','100.64.0.9'))).status,403);
+ // Home network and Funnel give no such trust.
+ trust=null;assert.equal((await post('connections',device('maans@example.com','100.64.0.2'))).status,403);assert.equal((await post('connections',{Origin:local})).status,403);
+ trust={login:'maans@example.com',local};const answers=['Vælg, hvilke wikier der må bruge AI','✓ må bruge AI: Notes'];await vaultDialog(vault,async kind=>kind==='info'?'':answers.shift(),(en,da)=>da);
+ assert.deepEqual(get().closed,['wiki-one']);assert.equal((await post('connections',device('maans@example.com','100.64.0.2'))).status,403);
+});
+test('on Windows the question has a plain OK and Cancel, and OK allows',async t=>{
+ const {vault}=await fixture(t);vault.platform='win32';await vault.saveConnection({name:'A',provider:'lmstudio',serverUrl:'http://127.0.0.1:1234',model:'m',secret:''});const p=await vault.pair('wiki-one','Edge · Windows'),seen=[];
+ assert.equal(await vault.askOwner(p.id,async(kind,message)=>{seen.push([kind,message]);return '';},(en,da)=>da),true);
+ assert.equal(seen[0][0],'confirm');assert.match(seen[0][1],/OK = Tillad/);assert.doesNotMatch(seen[0][1],/[^\r]\n/);assert.equal((await vault.call('wiki-one',p.token,'connections')).connections.length,1);
 });

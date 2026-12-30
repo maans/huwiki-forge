@@ -8,7 +8,12 @@ exports.call=function(operation,input){
 };
 exports.danish=function(wiki){return /(?:da-DK|huwiki-da|Dansk)/i.test(wiki.getTiddlerText('$:/language',''));};
 exports.pair=function(){
- var da=exports.danish($tw.wiki),label=window.prompt(da?'Navn på denne enhed eller person':'Name this device or person');
- if(!label)return Promise.resolve();
- return exports.call('pair',{label:label}).then(function(data){window.alert((da?'Åbn Nøgleboks i ForgeShare, vælg Godkend en enhed, og kontrollér denne kode: ':'Open Vault in ForgeShare, choose Approve a device and match this code: ')+data.code);});
+ var da=exports.danish($tw.wiki),ua=String(window.navigator.userAgent||''),touch=window.navigator.maxTouchPoints>1;
+ var browser=/Edg\//.test(ua)?'Edge':/Firefox|FxiOS/.test(ua)?'Firefox':/Chrome|CriOS/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Browser';
+ var system=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||/Macintosh/.test(ua)&&touch?'iPad':/Macintosh/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':/Android/.test(ua)?'Android':/Linux/.test(ua)?'Linux':'';
+ return exports.call('pair',{label:browser+(system?' · '+system:''),library:true}).then(function(data){
+  if(data.approved)return '';
+  return data.shown?(da?'Tryk Tillad i det vindue, ForgeShare viser på din computer. Tryk så på Opdatér oversigt.':'Press Allow in the window that ForgeShare shows on your computer. Then press Refresh overview.')
+   :(da?'Åbn ForgeShare → Forbindelser → Åbn nøgleboks, og svar wikien. Koden er ':'Open ForgeShare → Connections → Open vault, and answer the wiki. The code is ')+data.code;
+ });
 };

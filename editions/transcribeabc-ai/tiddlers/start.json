@@ -1,0 +1,51 @@
+[
+  {
+    "title": "$:/SiteTitle",
+    "text": "TranscribeABC AI"
+  },
+  {
+    "title": "$:/SiteSubtitle",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>Fra optagelse til flere stemmer<%else%>From recording to several voices<%endif%>"
+  },
+  {
+    "title": "$:/theme",
+    "text": "$:/themes/huwiki/modern"
+  },
+  {
+    "title": "$:/DefaultTiddlers",
+    "text": "[[TranscribeABC AI]]\n[[Two Lamps]]"
+  },
+  {
+    "title": "$:/config/DefaultSidebarTab",
+    "text": "$:/plugins/huwiki/audiosuite-abc/Sidebar"
+  },
+  {
+    "title": "TranscribeABC AI",
+    "type": "text/vnd.tiddlywiki",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nEt forsøg: Få en optagelse med flere toner på én gang som noder i 2, 3 eller 4 stemmer. Wikien lytter i din egen browser, og din egen AI fordeler tonerne. AI'en får en liste over de toner, wikien har hørt, men ikke lyden.\n\n! Prøv det\n\n# Vælg en AI under [[AI-forbindelser|HUWiki AI · Forbindelser]]. Brug ForgeShare, eller indtast din egen nøgle.\n# Gå til [[Two Lamps]], og tryk på //✨ Flere stemmer//.\n# Tryk på //Skriv stemmerne//. Du får et nyt kort med noder, der følger optagelsen.\n# Sammenlign med [[facit|Two Lamps · answer]].\n\nHar du ingen AI ved hånden, så vælg //wikien selv, uden AI// under //Fordelt af//. Det giver et groft udkast.\n\n! Din egen optagelse\n\n# Åbn [[værkstedet|AudioSuite · Værksted]], og optag, eller vælg en fil. Wikien skriver én stemme og finder takterne.\n# Kontrollér, at taktstregerne står rigtigt. Alle stemmer bygger på dem.\n# Tryk på //💾 Gem som nummer//, og vælg //✨ Flere stemmer// på det nye kort.\n\nBegynd med noget kort på klaver eller guitar. Et helt band, trommer og trioler går dårligt.\n\n<%else%>\n\nAn experiment: get a recording with several notes at once as a score in 2, 3 or 4 voices. The wiki listens in your own browser, and your own AI sorts the notes. The AI is given a list of the notes the wiki has heard, but not the sound.\n\n! Try it\n\n# Choose an AI under [[AI connections|HUWiki AI · Forbindelser]]. Use ForgeShare, or enter your own key.\n# Go to [[Two Lamps]] and press //✨ More voices//.\n# Press //Write the voices//. You get a new card with a score that follows the recording.\n# Compare with [[the answer|Two Lamps · answer]].\n\nIf you have no AI at hand, choose //the wiki itself, without AI// under //Sorted by//. It gives a rough draft.\n\n! Your own recording\n\n# Open [[the workshop|AudioSuite · Værksted]] and record, or choose a file. The wiki writes one voice and finds the bars.\n# Check that the bar lines are in the right place. All voices are built on them.\n# Press //💾 Save as a tune//, and choose //✨ More voices// on the new card.\n\nBegin with something short on piano or guitar. A whole band, drums and triplets work poorly.\n\n<%endif%>\n"
+  },
+  {
+    "title": "Two Lamps",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "ABC",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nOtte takter for tre stemmer, skrevet til Forge og spillet af et program. Her står kun den ene stemme, som værkstedet hørte: bassen. Tryk på //✨ Flere stemmer// for at få resten.\n\n<%else%>\n\nEight bars for three voices, written for Forge and played by a program. Only the one voice that the workshop heard is here: the bass. Press //✨ More voices// to get the rest.\n\n<%endif%>\n",
+    "abc-source": "X:1\nT:Two Lamps\nM:4/4\nL:1/8\nQ:1/4=92\nK:G clef=bass\nG,4 D,4 | A,,4 D,4 | G,4 B,,4 | D,4 D,4 |\nC,4 G,,4 | C,4 G,4 | D,4 D,4 | G,,8 |]\n",
+    "audiosuite-view": "recording",
+    "repertoire-audio": "Two Lamps · recording",
+    "repertoire-audio-sync": "[{\"time\":0.6,\"measure\":1,\"visit\":0},{\"time\":3.195,\"measure\":2,\"visit\":1},{\"time\":5.762,\"measure\":3,\"visit\":2},{\"time\":8.301,\"measure\":4,\"visit\":3},{\"time\":10.855,\"measure\":5,\"visit\":4},{\"time\":13.463,\"measure\":6,\"visit\":5},{\"time\":16.122,\"measure\":7,\"visit\":6},{\"time\":18.827,\"measure\":8,\"visit\":7}]"
+  },
+  {
+    "title": "Two Lamps · answer",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "ABC",
+    "forge-display-name": "Two Lamps · answer",
+    "huwiki-title-da": "Two Lamps · facit",
+    "huwiki-title-en": "Two Lamps · answer",
+    "voices-from": "Two Lamps",
+    "text": "<%if [{$:/language}prefix[$:/languages/da]] %>\n\nFacit til [[Two Lamps]].\n\n<%else%>\n\nThe answer to [[Two Lamps]].\n\n<%endif%>\n",
+    "abc-source": "X:1\nT:Two Lamps\nC:Forge\nM:4/4\nL:1/8\nQ:1/4=92\n%%score { (1 2) | 3 }\nV:1 clef=treble\nV:2 clef=treble\nV:3 clef=bass\nK:G\n[V:1] B4 d4 | c4 A4 | B2 c2 d2 B2 | A8 |\n[V:2] [DG]8 | [EA]4 [DF]4 | [DG]8 | [DF]8 |\n[V:3] G,4 D,4 | A,,4 D,4 | G,4 B,,4 | D,4 D,4 |\n[V:1] e4 d4 | c4 B4 | A2 B2 c2 A2 | G8 |]\n[V:2] [EG]4 [DG]4 | [EG]4 [DG]4 | [DF]8 | [B,D]8 |]\n[V:3] C,4 G,,4 | C,4 G,4 | D,4 D,4 | G,,8 |]\n",
+    "audiosuite-view": "recording",
+    "repertoire-audio": "Two Lamps · recording",
+    "repertoire-audio-sync": "[{\"time\":0.6,\"measure\":1,\"visit\":0},{\"time\":3.195,\"measure\":2,\"visit\":1},{\"time\":5.762,\"measure\":3,\"visit\":2},{\"time\":8.301,\"measure\":4,\"visit\":3},{\"time\":10.855,\"measure\":5,\"visit\":4},{\"time\":13.463,\"measure\":6,\"visit\":5},{\"time\":16.122,\"measure\":7,\"visit\":6},{\"time\":18.827,\"measure\":8,\"visit\":7}]"
+  }
+]

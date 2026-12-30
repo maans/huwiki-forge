@@ -22,9 +22,9 @@
         "title": "$:/plugins/huwiki/ai",
         "type": "application/json",
         "name": "AI Forge",
-        "description": "AI Forge 0.4.2: OpenAI, Claude, Google Gemini, LM Studio or Ollama; manual browser connections or approved ForgeShare Vault; screenshot analysis and local media",
+        "description": "AI Forge 0.5.0: OpenAI, Claude, Google Gemini, LM Studio or Ollama; manual browser connections or approved ForgeShare Vault; screenshot analysis and local media",
         "author": "HUWiki",
-        "version": "0.4.2",
+        "version": "0.5.0",
         "plugin-type": "plugin"
       },
       "path": "../../plugins/ai/dist/plugin.json"
@@ -362,7 +362,7 @@
         "name": "ForgeShare",
         "description": "Tailscale collaboration / Tailscale-samarbejde",
         "author": "HUWiki",
-        "version": "0.1.19",
+        "version": "0.1.20",
         "plugin-type": "plugin",
         "core-version": ">=5.4.1"
       },
@@ -714,6 +714,23 @@
         "plugin-type": "plugin"
       },
       "path": "../../plugins/forge-demo/dist/plugin.json"
+    },
+    {
+      "fields": {
+        "title": "$:/plugins/huwiki/transcribeabc-ai",
+        "type": "application/json",
+        "name": "TranscribeABC AI",
+        "description": "Several voices from a recording, with your own AI · Flere stemmer fra en optagelse, med din egen AI",
+        "author": "TiddlyWiki Forge",
+        "version": "0.2.0",
+        "plugin-type": "plugin",
+        "dependents": "$:/plugins/huwiki/audiosuite-abc $:/plugins/huwiki/ai",
+        "requires-reload": "yes",
+        "stability": "experimental",
+        "license": "MIT",
+        "core-version": ">=5.4.0"
+      },
+      "path": "../../plugins/transcribeabc-ai/dist/plugin.json"
     },
     {
       "fields": {

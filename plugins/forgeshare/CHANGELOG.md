@@ -1,3 +1,14 @@
+# ForgeShare 0.1.20 — your AIs on all your own devices
+
+- Your own devices need no approval. Tailscale tells ForgeShare who is asking, so the wikis in your library can use your AI connections on every device that is signed in to Tailscale as you, and on the computer itself. A wiki can be closed for AI in the vault.
+- Other people ask with one press. ForgeShare shows a window on the owner's computer, and one press on Allow is enough. No name to write, no list to tick, no trip to the vault.
+- The approval covers every AI connection in the vault, also those added later. It lasts a year, or until it is removed. It is for one wiki and one person, on all of that person's devices. Without a Tailscale login, on a home network and through Funnel it is for one browser. Keys never leave ForgeShare.
+- The approval survives a restart and a new address. Earlier the browser's cookie was named after the port and was lost with it.
+- Asking again never takes away access that a browser already has. After a no, ForgeShare stays quiet for a minute.
+- Adding Google Gemini, OpenAI or Claude takes only the key. ForgeShare checks it and chooses a model, which can be changed in the wiki. A new key replaces the old one for the same service.
+- Answers may be up to 16,000 tokens (8,192 from local servers) and take four minutes, so that models that think first can finish. The page is told whether the key, the credit or the model was the problem.
+- Thirty questions a minute for each approval, earlier ten.
+
 # ForgeShare 0.1.19 — Gemini, screenshot analysis and four platform packages
 
 - Approved Google Gemini API-key connections in Vault (no HUWiki OAuth) and multi-provider image analysis via the helper.

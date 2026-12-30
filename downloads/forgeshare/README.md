@@ -1,4 +1,4 @@
-# ForgeShare 0.1.19 — Mac, Windows and Linux beta downloads
+# ForgeShare 0.1.20 — Mac, Windows and Linux beta downloads
 
 [English](#english) · [Dansk](#dansk)
 
@@ -9,12 +9,12 @@
 **Physical acceptance, 16 November 2026:** The regular Windows 0.1.19 EXE was opened by the project owner without administrator elevation (following a first-run unsigned-app confirmation). Chrome on an iPad reached a HUPedia server wiki over private Tailscale, and tiddlers saved from Windows and iPad appeared on the other device. This verifies shared editing of one server wiki, not sync between independent HTML files.
 
 
-**ForgeShare 0.1.19 test packages (16 November 2026).** Choose the archive for your computer; each is a standalone download, not part of the TiddlyWiki plugin JSON.
+**ForgeShare 0.1.20 test packages (30 December 2026).** Choose the archive for your computer; each is a standalone download, not part of the TiddlyWiki plugin JSON.
 
-- [Mac app — ForgeShare 0.1.19](./ForgeShare-mac-0.1.19-test.zip)
-- [Windows app (.exe) — ForgeShare 0.1.19](./ForgeShare-windows-0.1.19-test.zip)
-- [Windows Node Edition (no ForgeShare.exe) — ForgeShare 0.1.19](./ForgeShare-windows-node-0.1.19-test.zip)
-- [Linux — ForgeShare 0.1.19](./ForgeShare-linux-0.1.19-test.zip)
+- [Mac app — ForgeShare 0.1.20](./ForgeShare-mac-0.1.20-test.zip)
+- [Windows app (.exe) — ForgeShare 0.1.20](./ForgeShare-windows-0.1.20-test.zip)
+- [Windows Node Edition (no ForgeShare.exe) — ForgeShare 0.1.20](./ForgeShare-windows-node-0.1.20-test.zip)
+- [Linux — ForgeShare 0.1.20](./ForgeShare-linux-0.1.20-test.zip)
 
 Install a supported Node.js version (20 or later) from [nodejs.org](https://nodejs.org/en/download). Extract the ZIP **completely** and keep its files together. For Mac, open `ForgeShare.app`; for Windows choose `ForgeShare.exe` or `Start-ForgeShare.cmd` from the Node edition. On Linux, launch `Start-ForgeShare.sh` and install Zenity and a Secret Service implementation. Tailscale is optional for local Open, but required for private tailnet sharing.
 
@@ -33,12 +33,12 @@ Install a supported Node.js version (20 or later) from [nodejs.org](https://node
 **Praktisk afprøvet 16. november 2026:** Den almindelige Windows 0.1.19-EXE blev startet uden administratorrettigheder efter godkendelse af en usigneret app. Chrome på iPad åbnede HUPedia via privat Tailscale, og tiddlere gemt på både Windows og iPad blev vist på den anden enhed. Det er fælles redigering i én serverwiki, ikke synkronisering af separate HTML-filer.
 
 
-**ForgeShare 0.1.19 – testpakker til Mac, Windows og Linux (16. november 2026).** Hver ZIP-fil hentes for sig og ligger ikke længere som indlejret program i pluginbibliotekets JSON.
+**ForgeShare 0.1.20 – testpakker til Mac, Windows og Linux (30. december 2026).** Hver ZIP-fil hentes for sig og ligger ikke længere som indlejret program i pluginbibliotekets JSON.
 
-- [Mac-app – ForgeShare 0.1.19](./ForgeShare-mac-0.1.19-test.zip)
-- [Windows-app (.exe) – ForgeShare 0.1.19](./ForgeShare-windows-0.1.19-test.zip)
-- [Windows Node Edition (uden ForgeShare.exe) – ForgeShare 0.1.19](./ForgeShare-windows-node-0.1.19-test.zip)
-- [Linux – ForgeShare 0.1.19](./ForgeShare-linux-0.1.19-test.zip)
+- [Mac-app – ForgeShare 0.1.20](./ForgeShare-mac-0.1.20-test.zip)
+- [Windows-app (.exe) – ForgeShare 0.1.20](./ForgeShare-windows-0.1.20-test.zip)
+- [Windows Node Edition (uden ForgeShare.exe) – ForgeShare 0.1.20](./ForgeShare-windows-node-0.1.20-test.zip)
+- [Linux – ForgeShare 0.1.20](./ForgeShare-linux-0.1.20-test.zip)
 
 Installér først [Node.js](https://nodejs.org/en/download), version 20 eller nyere. Pak hele ZIP-filen ud, og hold filerne samlet. På Mac åbnes `ForgeShare.app`; på Windows vælges `ForgeShare.exe` eller `Start-ForgeShare.cmd` i Node-udgaven. På Linux bruges `Start-ForgeShare.sh` sammen med Zenity og Secret Service. Tailscale er valgfri til lokal Åbn, men kræves ved deling over dit private Tailscale-net.
 
