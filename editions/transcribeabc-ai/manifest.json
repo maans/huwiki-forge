@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "transcribeabc-ai",
+  "name": "TranscribeABC AI Edition",
+  "version": "0.1.0",
+  "coreVersion": "5.4.1",
+  "tiddlers": [
+    "tiddlers/start.json",
+    "../shared/libraries.json"
+  ],
+  "plugins": [
+    "../../themes/modern/dist/theme.json",
+    "../../languages/da-DK/plugin.json",
+    "../../plugins/abc/dist/plugin.json",
+    "../../plugins/audiosuite/dist/plugin.json",
+    "../../plugins/audiosuite-forge/dist/plugin.json",
+    "../../plugins/audiosuite-abc/dist/plugin.json",
+    "../../plugins/ai/dist/plugin.json",
+    "../../plugins/forgeshare/dist/plugin.json",
+    "../../plugins/transcribeabc-ai/dist/plugin.json"
+  ]
+}

@@ -717,6 +717,23 @@
     },
     {
       "fields": {
+        "title": "$:/plugins/huwiki/transcribeabc-ai",
+        "type": "application/json",
+        "name": "TranscribeABC AI",
+        "description": "Several voices from a recording, with your own AI · Flere stemmer fra en optagelse, med din egen AI",
+        "author": "TiddlyWiki Forge",
+        "version": "0.1.0",
+        "plugin-type": "plugin",
+        "dependents": "$:/plugins/huwiki/audiosuite-abc $:/plugins/huwiki/ai",
+        "requires-reload": "yes",
+        "stability": "experimental",
+        "license": "MIT",
+        "core-version": ">=5.4.0"
+      },
+      "path": "../../plugins/transcribeabc-ai/dist/plugin.json"
+    },
+    {
+      "fields": {
         "title": "$:/plugins/huwiki/transcribeabc-examples",
         "type": "application/json",
         "name": "TranscribeABC: Examples",

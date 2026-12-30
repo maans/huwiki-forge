@@ -1,0 +1,10 @@
+\rules only filteredtranscludeinline transcludeinline macrodef macrocallinline macrocallblock
+.forge-voices{margin:.8em 0;max-width:1500px}
+.forge-voices-button{font:inherit;min-height:40px;padding:.4em .9em;border:1px solid <<colour table-border>>;border-radius:8px;background:transparent;color:<<colour foreground>>;cursor:pointer}
+.forge-voices-button:disabled{opacity:.5;cursor:default}
+.forge-voices-write{background:#1d2f5f;border-color:#1d2f5f;color:#fff}
+.forge-voices-panel{margin-top:.6em;padding:.4em 1em 1em;border:1px solid <<colour table-border>>;border-radius:10px}
+.forge-voices-row{display:flex;flex-wrap:wrap;gap:.6em 1.2em;align-items:center}
+.forge-voices-row select{font:inherit;max-width:100%;min-height:36px}
+.forge-voices-help{opacity:.85}
+.forge-voices-say:empty{display:none}

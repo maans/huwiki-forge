@@ -317,6 +317,24 @@
       }
     },
     {
+      "id": "transcribeabc-ai",
+      "name": "TranscribeABC AI Edition",
+      "version": "0.1.0",
+      "status": "test",
+      "manifest": "../editions/transcribeabc-ai/manifest.json",
+      "description": "Proof of concept: several voices from one recording, sorted by your own AI connection. The sound itself is not sent.",
+      "home": {
+        "labelDa": "TranscribeABC AI",
+        "labelEn": "TranscribeABC AI",
+        "headingDa": "Få flere stemmer ud af en optagelse",
+        "headingEn": "Get several voices from a recording",
+        "descriptionDa": "Et forsøg. Wikien hører tonerne, og din egen AI fordeler dem i stemmer. Lyden forlader ikke din browser.",
+        "descriptionEn": "An experiment. The wiki hears the notes, and your own AI sorts them into voices. The sound never leaves your browser.",
+        "order": "01.015",
+        "group": "music"
+      }
+    },
+    {
       "id": "music",
       "name": "Musik Edition",
       "description": "ABC scores, chord shapes, progressions and tablature with playback, a mini mixer, MuseScore import and teaching collections",

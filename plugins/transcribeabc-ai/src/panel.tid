@@ -1,0 +1,5 @@
+<$list filter="[<currentTiddler>has[abc-source]has[repertoire-audio]has[repertoire-audio-sync]!has[draft.of]!has[voices-from]]" variable="tune">
+
+<$forge-ai-voices tune=<<currentTiddler>>/>
+
+</$list>

@@ -1,0 +1,44 @@
+{
+ "two-lamps": [
+  {
+   "time": 0.6,
+   "measure": 1,
+   "visit": 0
+  },
+  {
+   "time": 3.195,
+   "measure": 2,
+   "visit": 1
+  },
+  {
+   "time": 5.762,
+   "measure": 3,
+   "visit": 2
+  },
+  {
+   "time": 8.301,
+   "measure": 4,
+   "visit": 3
+  },
+  {
+   "time": 10.855,
+   "measure": 5,
+   "visit": 4
+  },
+  {
+   "time": 13.463,
+   "measure": 6,
+   "visit": 5
+  },
+  {
+   "time": 16.122,
+   "measure": 7,
+   "visit": 6
+  },
+  {
+   "time": 18.827,
+   "measure": 8,
+   "visit": 7
+  }
+ ]
+}

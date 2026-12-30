@@ -475,6 +475,16 @@
         "name": "TranscribeABC",
         "description": "Turn a recording into sheet music. Record yourself, or choose an audio file or video."
       }
+    },
+    "transcribeabc-ai": {
+      "da": {
+        "name": "TranscribeABC AI",
+        "description": "Et forsøg: flere stemmer fra en optagelse, fordelt af din egen AI."
+      },
+      "en": {
+        "name": "TranscribeABC AI",
+        "description": "An experiment: several voices from a recording, sorted by your own AI."
+      }
     }
   },
   "packages": {
@@ -1076,6 +1086,16 @@
       "en": {
         "name": "TranscribeABC: Examples",
         "description": "Three short recordings to write notes from."
+      }
+    },
+    "$:/plugins/huwiki/transcribeabc-ai": {
+      "da": {
+        "name": "TranscribeABC AI",
+        "description": "Flere stemmer fra en optagelse, med din egen AI."
+      },
+      "en": {
+        "name": "TranscribeABC AI",
+        "description": "Several voices from a recording, with your own AI."
       }
     }
   }
