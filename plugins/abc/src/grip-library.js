@@ -57,7 +57,7 @@ function service(wiki){
 }
 function alternatives(instrument,h,previous,library){
  if(!h||!G.profiles[instrument])return [];
- var p=G.profiles[instrument],saved=library?library.matching(instrument,h).map(function(e){return Object.assign({},e.shape,{label:e.label,id:e.id,preferred:e.preferred});}):[],auto=p.tuning?G.stringGrips(h,p,12):G.pianoCandidates(h);
+ var p=G.profiles[instrument],saved=library?library.matching(instrument,h).map(function(e){return Object.assign({},e.shape,{label:e.label,id:e.id,preferred:e.preferred});}):[],auto=p.tuning?G.standardGrips(h,p).concat(G.stringGrips(h,p,12)):G.pianoCandidates(h);
  function dist(a,b){if(!a)return b.cost||b.local||0;if(p.tuning)return b.frets.reduce(function(n,f,i){var old=a.frets[i];return n+(old<0||f<0?(old===f?0:2):Math.abs(old-f));},0)+(b.cost||0)*.05;return G.distance(a,b)+(b.local||0)*.1;}
  var all=saved.concat(auto).sort(function(a,b){return dist(previous,a)-dist(previous,b);}),seen=new Set();return all.filter(function(g){var k=JSON.stringify(p.tuning?g.frets:[g.bass,g.right]);if(seen.has(k))return false;seen.add(k);return true;}).slice(0,8);
 }

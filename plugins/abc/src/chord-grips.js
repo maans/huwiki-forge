@@ -5,7 +5,7 @@ module-type: library
 \*/
 (function(){
 'use strict';
-var Chart=require('$:/plugins/huwiki/abc/chord-chart.js');
+var Chart=require('$:/plugins/huwiki/abc/chord-chart.js'),Standard=require('$:/plugins/huwiki/abc/standard-grips.js');
 var N=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'],R={C:0,D:2,E:4,F:5,G:7,A:9,B:11,H:11};
 function pc(n){return (n%12+12)%12;}
 function uniq(a){return Array.from(new Set(a));}
@@ -34,7 +34,7 @@ function parse(name){
  var pcs=intervals.map(function(n){return pc(root+n);}),essential=intervals.filter(function(n){return n!==7||q==='5';}).map(function(n){return pc(root+n);});
  return {name:String(name),root:root,bass:bass,slash:!!m[3],quality:q,pcs:pcs,essential:essential};
 }
-function shift(h,n){return Object.assign({},h,{root:pc(h.root+n),bass:pc(h.bass+n),pcs:h.pcs.map(function(x){return pc(x+n);}),essential:h.essential.map(function(x){return pc(x+n);}),name:N[pc(h.root+n)]+h.quality+(h.slash?'/'+N[pc(h.bass+n)]:'')});}
+function shift(h,n){if(!pc(n))return h;return Object.assign({},h,{root:pc(h.root+n),bass:pc(h.bass+n),pcs:h.pcs.map(function(x){return pc(x+n);}),essential:h.essential.map(function(x){return pc(x+n);}),name:N[pc(h.root+n)]+h.quality+(h.slash?'/'+N[pc(h.bass+n)]:'')});}
 var profiles={
  guitar:{da:'Guitar',en:'Guitar',tuning:[40,45,50,55,59,64],labels:['E','A','D','G','B','E']},
  ukulele:{da:'Ukulele · High G',en:'Ukulele · high G',tuning:[67,60,64,69],labels:['G','C','E','A']},
@@ -74,7 +74,15 @@ function stringGrips(h,profile,limit){
  }
  return Array.from(best.values()).sort(function(a,b){return a.cost-b.cost;}).slice(0,limit||8);
 }
-function stringGrip(h,profile){return stringGrips(h,profile,1)[0]||null;}
+function idOf(profile){return Object.keys(profiles).find(function(id){return profiles[id]===profile;});}
+// What players normally use. A chord that is in no library is worked out.
+function standardGrips(h,profile){return h&&profile&&profile.tuning?Standard.find(idOf(profile),h,profile.tuning):[];}
+function stringGrip(h,profile){return standardGrips(h,profile)[0]||stringGrips(h,profile,1)[0]||null;}
+// The chord in root position, as it is first learnt on the piano.
+function pianoRoot(h){
+ var c=pianoCandidates(h).filter(function(c){return pc(c.right[0])===h.root;}).sort(function(a,b){return Math.abs(a.right[0]-60)-Math.abs(b.right[0]-60)||Math.abs(a.bass-43)-Math.abs(b.bass-43);});
+ return c[0]||null;
+}
 function pianoCandidates(h){
  if(!h)return [];
  // Right-hand triads and extended inversions within a comfortable range.
@@ -115,46 +123,67 @@ function pianoPlan(harmonies,preferred){
  }
  harmonies.forEach(function(h,i){var locked=preferred&&preferred[i],c=locked?[Object.assign({local:0},locked)]:pianoCandidates(h);if(!c.length){solve();output[i]=null;}else group.push({i:i,c:c});});solve();return output;
 }
-function drawGrip(d,g,p,english){
+// A note is written as in its chord: E7 has a G#, not an Ab.
+function spell(h,p){
+ var m=/^([A-G])([#b♯♭]?)/.exec(h&&h.name||'');if(!m)return N[p];
+ var i=pc(p-h.root),aug=h.pcs.includes(pc(h.root+4))&&!h.pcs.includes(pc(h.root+7)),step=[0,1,1,2,2,3,4,4,aug?4:5,5,6,6][i],letter='CDEFGAB'[('CDEFGAB'.indexOf(m[1])+step)%7];
+ var off=(p-[0,2,4,5,7,9,11]['CDEFGAB'.indexOf(letter)]+18)%12-6;return Math.abs(off)>1?N[p]:letter+(off===1?'#':off===-1?'b':'');
+}
+function drawGrip(d,g,p,english,h){
+ var label=function(n){return spell(h,n);};
  var tr=function(a,b){return english?b:a;};
  function svg(tag,attrs){var n=d.createElementNS('http://www.w3.org/2000/svg',tag);Object.keys(attrs||{}).forEach(function(k){n.setAttribute(k,attrs[k]);});return n;}
  function svgText(s,x,y,t,fs){var n=svg('text',{x:x,y:y,'font-size':fs||11,'text-anchor':'middle',fill:'currentColor'});n.textContent=t;s.appendChild(n);}
- function strings(g,p){var s=svg('svg',{viewBox:'0 0 160 152',width:'100%',role:'img','aria-label':g.frets.map(function(x){return x<0?'x':x;}).join(' ')}),x=function(i){return 27+i*(110/(p.tuning.length-1));};
-  for(var i=0;i<p.tuning.length;i++){s.appendChild(svg('line',{x1:x(i),x2:x(i),y1:25,y2:121,stroke:'currentColor','stroke-width':1}));svgText(s,x(i),143,p.labels[i],10);if(g.frets[i]<=0)svgText(s,x(i),17,g.frets[i]<0?'×':'○',17);else {var y=25+(g.frets[i]-g.base+.5)*24;s.appendChild(svg('circle',{cx:x(i),cy:y,r:6.5,fill:'#23746a'}));if(g.fingers&&g.fingers[i]&&g.fingers[i]!=='0'){var n=svg('text',{x:x(i),y:y+3,'font-size':9,'text-anchor':'middle',fill:'white'});n.textContent=g.fingers[i];s.appendChild(n);}}}
-  for(var f=0;f<=4;f++)s.appendChild(svg('line',{x1:27,x2:137,y1:25+24*f,y2:25+24*f,stroke:'currentColor','stroke-width':f===0&&g.base===1?4:1}));
+ function strings(g,p){var hi=Math.max.apply(null,g.frets),rows=Math.max(4,hi-g.base+1),step=96/rows,s=svg('svg',{viewBox:'0 0 160 152',width:'100%',role:'img','aria-label':g.frets.map(function(x){return x<0?'x':x;}).join(' ')}),x=function(i){return 27+i*(110/(p.tuning.length-1));},bars=[];
+  // One finger across several strings is drawn as a bar.
+  ['1','2','3','4'].forEach(function(n){var at=(g.fingers||[]).map(function(v,i){return v===n?i:-1;}).filter(function(i){return i>=0;});if(at.length<2||at.some(function(i){return g.frets[i]!==g.frets[at[0]];}))return;
+   bars.push(svg('line',{x1:x(at[0]),x2:x(at[at.length-1]),y1:25+(g.frets[at[0]]-g.base+.5)*step,y2:25+(g.frets[at[0]]-g.base+.5)*step,stroke:'#23746a','stroke-width':9,'stroke-linecap':'round'}));});
+  for(var i=0;i<p.tuning.length;i++){s.appendChild(svg('line',{x1:x(i),x2:x(i),y1:25,y2:121,stroke:'currentColor','stroke-width':1}));svgText(s,x(i),143,p.labels[i],10);if(g.frets[i]<=0)svgText(s,x(i),17,g.frets[i]<0?'×':'○',17);else {var y=25+(g.frets[i]-g.base+.5)*step;s.appendChild(svg('circle',{cx:x(i),cy:y,r:6.5,fill:'#23746a'}));if(g.fingers&&g.fingers[i]&&g.fingers[i]!=='0'){var n=svg('text',{x:x(i),y:y+3,'font-size':9,'text-anchor':'middle',fill:'white'});n.textContent=g.fingers[i];s.appendChild(n);}}}
+  for(var f=0;f<=rows;f++)s.appendChild(svg('line',{x1:27,x2:137,y1:25+step*f,y2:25+step*f,stroke:'currentColor','stroke-width':f===0&&g.base===1?4:1}));
+  var dot=s.querySelector('circle');bars.forEach(function(b){s.insertBefore(b,dot);});
   if(g.base>1)svgText(s,13,39,g.base,11);return s;
  }
- function piano(g){var start=36,end=84,white=[0,2,4,5,7,9,11],s=svg('svg',{viewBox:'0 0 319 100',width:'100%',role:'img','aria-label':tr('Klaver: ','Piano: ')+g.right.map(function(n){return N[pc(n)]+(Math.floor(n/12)-1);}).join(' ')}),pos=0,blacks=[];
-  for(var n=start;n<=end;n++){if(white.includes(pc(n))){s.appendChild(svg('rect',{x:pos*11,y:7,width:11,height:70,rx:1,stroke:'#777',fill:g.right.includes(n)?'#55a994':g.bass===n?'#dca650':'white'}));if(g.right.includes(n)||g.bass===n)svgText(s,pos*11+5.5,72,N[pc(n)],8);pos++;}else blacks.push({n:n,x:pos*11-3.5});}
-  blacks.forEach(function(b){s.appendChild(svg('rect',{x:b.x,y:7,width:7,height:42,rx:1,fill:g.right.includes(b.n)?'#55a994':g.bass===b.n?'#dca650':'#282828'}));});svgText(s,159,93,tr('Bas: ','Bass: ')+N[pc(g.bass)]+(Math.floor(g.bass/12)-1),12);return s;
+ function piano(g){var start=36,end=84,white=[0,2,4,5,7,9,11],s=svg('svg',{viewBox:'0 0 319 100',width:'100%',role:'img','aria-label':tr('Klaver: ','Piano: ')+g.right.map(function(n){return label(pc(n))+(Math.floor(n/12)-1);}).join(' ')}),pos=0,blacks=[];
+  for(var n=start;n<=end;n++){if(white.includes(pc(n))){s.appendChild(svg('rect',{x:pos*11,y:7,width:11,height:70,rx:1,stroke:'#777',fill:g.right.includes(n)?'#55a994':g.bass===n?'#dca650':'white'}));if(g.right.includes(n)||g.bass===n)svgText(s,pos*11+5.5,72,label(pc(n)),8);pos++;}else blacks.push({n:n,x:pos*11-3.5});}
+  blacks.forEach(function(b){s.appendChild(svg('rect',{x:b.x,y:7,width:7,height:42,rx:1,fill:g.right.includes(b.n)?'#55a994':g.bass===b.n?'#dca650':'#282828'}));});svgText(s,159,93,tr('Bas: ','Bass: ')+label(pc(g.bass))+(Math.floor(g.bass/12)-1),12);return s;
  }
  return p.tuning?strings(g,p):piano(g);
 }
 function mount(host,options){
  var d=host.ownerDocument,english=options.language==='en',tr=function(a,b){return english?b:a;};
  function el(tag,cls,label){var n=d.createElement(tag);if(cls)n.className=cls;if(label!==undefined)n.textContent=label;return n;}
- var root=el('section','huwabc-grips'),style=el('style');style.textContent='.huwabc-grips{padding:10px;display:grid;gap:12px}.huwabc-grips-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.huwabc-grips-tools select{font:inherit;max-width:100%;padding:6px;border:1px solid #999;border-radius:5px;background:var(--background-color,#fff);color:inherit}.huwabc-grips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.huwabc-grip{border:1px solid #9998;border-radius:7px;padding:8px;text-align:center;min-width:0;break-inside:avoid}.huwabc-grip strong{display:block;font-size:1.15em}.huwabc-grip small{display:block}.huwabc-grip.is-active{outline:3px solid #23746a;background:#23746a1a}.huwabc-grip svg{display:block;max-height:160px;margin:auto}.huwabc-grips-current{font-size:1.1em;font-weight:600}.huwabc-grips-print{font:inherit;padding:5px 9px}';
+ var root=el('section','huwabc-grips'),style=el('style');style.textContent='.huwabc-grips{padding:10px;display:grid;gap:12px}.huwabc-grips-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.huwabc-grips-tools select{font:inherit;max-width:100%;padding:6px;border:1px solid #999;border-radius:5px;background:var(--background-color,#fff);color:inherit}.huwabc-grips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.huwabc-grip{border:1px solid #9998;border-radius:7px;padding:8px;text-align:center;min-width:0;break-inside:avoid}.huwabc-grip strong{display:block;font-size:1.15em}.huwabc-grip small{display:block}.huwabc-grip.is-active{outline:3px solid #23746a;background:#23746a1a}.huwabc-grip svg{display:block;max-height:160px;margin:auto}.huwabc-grip-more{font:inherit;font-size:.78em;margin-top:4px;padding:4px 8px;border:1px solid #9998;border-radius:6px;background:transparent;color:inherit;cursor:pointer}@media print{.huwabc-grip-more{display:none}}.huwabc-grips-current{font-size:1.1em;font-weight:600}.huwabc-grips-print{font:inherit;padding:5px 9px}';
  root.appendChild(style);var toolbar=el('div','huwabc-grips-tools'),select=el('select'),capo=el('select'),label=el('label','',tr('Instrument','Instrument'));
  select.setAttribute('aria-label',label.textContent);label.appendChild(select);toolbar.appendChild(label);
  Object.keys(profiles).forEach(function(id){var opt=el('option','',profiles[id][english?'en':'da']);opt.value=id;select.appendChild(opt);});
  var capoLabel=el('label','','Capo');capo.setAttribute('aria-label','Capo');capoLabel.appendChild(capo);toolbar.appendChild(capoLabel);
  for(var c=0;c<=8;c++){var op=el('option','',c?'Capo '+c:tr('Uden capo','No capo'));op.value=c;capo.appendChild(op);}
+ // Root position is what one learns first. The other follows the nearest notes.
+ var pianoLabel=el('label','',tr('Leje','Position')),pianoStyle=el('select');pianoStyle.setAttribute('aria-label',pianoLabel.textContent);pianoLabel.appendChild(pianoStyle);toolbar.appendChild(pianoLabel);
+ [['root',tr('Grundstilling','Root position')],['near',tr('Korteste vej mellem akkorderne','Shortest way between chords')]].forEach(function(x){var o=el('option','',x[1]);o.value=x[0];pianoStyle.appendChild(o);});
  var print=el('button','huwabc-grips-print',tr('Udskriv greb','Print grips'));print.type='button';toolbar.appendChild(print);root.appendChild(toolbar);
  var current=el('div','huwabc-grips-current'),grid=el('div','huwabc-grips-grid');current.setAttribute('aria-live','polite');root.appendChild(current);root.appendChild(grid);host.appendChild(root);
- var chart=Chart.extract(options.ABC,options.source,0),shiftSound=Number(options.soundingShift)||0,buttons=[],eventNames=[],active=null,lastEvent=null,state=options.state||{};
+ var chart=Chart.extract(options.ABC,options.source,0),shiftSound=Number(options.soundingShift)||0,buttons=[],eventNames=[],active=null,lastEvent=null,state=options.state||{};state.grips=state.grips||{};pianoStyle.value=state.piano==='near'?'near':'root';
  select.value=profiles[state.instrument]?state.instrument:'guitar';capo.value=String(Number.isInteger(state.capo)?state.capo:Math.max(0,Math.min(8,Number(options.capo)||0)));
  function clear(){if(active)active.classList.remove('is-active');active=null;current.textContent='';}
  function follow(event){lastEvent=event;var i=Chart.atEvent(chart,event),target=buttons[i];clear();if(target){active=target;target.classList.add('is-active');current.textContent=tr('Aktuel akkord: ','Current chord: ')+eventNames[i];}else current.textContent='';return target||null;}
+ // Another way to play the same chord.
+ function more(node,id,count,shape){
+  var at=(state.grips[id]||0)%count,b=el('button','huwabc-grip-more',tr('Andet greb ','Another grip ')+(at+1)+'/'+count);b.type='button';b.setAttribute('aria-label',tr('Vis et andet greb til ','Show another grip for ')+shape);
+  b.addEventListener('click',function(){state.grips[id]=(at+1)%count;render();var again=Array.from(grid.querySelectorAll('.huwabc-grip-more')).find(function(x){return x.getAttribute('aria-label')===b.getAttribute('aria-label');});if(again)again.focus();});
+  node.appendChild(b);
+ }
  function render(){
-  state.instrument=select.value;state.capo=Number(capo.value);capoLabel.hidden=select.value!=='guitar';var profile=profiles[select.value],isPiano=select.value==='piano',capoShift=select.value==='guitar'?state.capo:0;
+  state.piano=pianoStyle.value;pianoLabel.hidden=select.value!=='piano';state.instrument=select.value;state.capo=Number(capo.value);capoLabel.hidden=select.value!=='guitar';var profile=profiles[select.value],isPiano=select.value==='piano',capoShift=select.value==='guitar'?state.capo:0;
   var harmonies=chart.chords.map(function(c){var h=parse(c.name);return h?shift(h,shiftSound-capoShift):null;}),sounds=chart.chords.map(function(c){var h=parse(c.name);return h?shift(h,shiftSound).name:c.name;});
-  var library=options.library,preferred=harmonies.map(function(h){return library&&library.preferred(select.value,h);}),plan=isPiano?pianoPlan(harmonies,preferred):null,cache=new Map(),cards=new Map();grid.textContent='';buttons=[];eventNames=[];clear();
+  var library=options.library,preferred=harmonies.map(function(h){return library&&library.preferred(select.value,h);}),plan=isPiano?pianoStyle.value==='root'?harmonies.map(function(h,i){return preferred[i]||h&&(pianoRoot(h)||pianoPlan([h])[0]);}):pianoPlan(harmonies,preferred):null,choices=new Map(),cache=new Map(),cards=new Map();grid.textContent='';buttons=[];eventNames=[];clear();
   harmonies.forEach(function(h,i){
    var original=chart.chords[i].name,shape=h?h.name:original,key=h?JSON.stringify([h.root,h.bass,h.slash,h.pcs]):'unknown:'+original,g;
-   if(isPiano)g=plan[i];else if(cache.has(key))g=cache.get(key);else{g=preferred[i]||stringGrip(h,profile);cache.set(key,g);}
+   if(isPiano)g=plan[i];else if(cache.has(key))g=cache.get(key);else{var list=standardGrips(h,profile),mine=preferred[i];if(mine)list=[mine].concat(list.filter(function(x){return x.frets.join()!==mine.frets.join();}));g=list.length?list[(state.grips[select.value+key]||0)%list.length]:stringGrip(h,profile);cache.set(key,g);choices.set(key,list.length);}
    var cardKey=shape+'|'+JSON.stringify(g),node=cards.get(cardKey);eventNames[i]=shape+(capoShift?' ('+tr('klinger ','sounds ')+sounds[i]+')':'');
    if(!node){node=el('article','huwabc-grip');node.appendChild(el('strong','',shape));if(capoShift)node.appendChild(el('small','',tr('Klinger ','Sounds ')+sounds[i]));
-    if(g){node.appendChild(drawGrip(d,g,profile,english));if(g.label)node.appendChild(el('small','',g.label));if(g.missing.length)node.appendChild(el('small','',tr('Udeladt: ','Omitted: ')+g.missing.map(function(p){return N[p];}).join(', ')));}
+    if(g){node.appendChild(drawGrip(d,g,profile,english,h));if(g.label)node.appendChild(el('small','',g.label));var out=g.missing.filter(function(p){return !g.standard||h.essential.includes(p)&&p!==h.root;});if(out.length)node.appendChild(el('small','',tr('Udeladt: ','Omitted: ')+out.map(function(p){return spell(h,p);}).join(', ')));
+     if(choices.get(key)>1)more(node,select.value+key,choices.get(key),shape);}
     else node.appendChild(el('small','',h?tr('Intet sikkert greb fundet','No reliable grip found'):(/^N\.?C\.?$/i.test(original)?tr('Ingen akkord','No chord'):tr('Ikke understøttet akkord','Unsupported chord'))));
     grid.appendChild(node);cards.set(cardKey,node);}
    buttons.push(node);
@@ -163,8 +192,8 @@ function mount(host,options){
   if(lastEvent)follow(lastEvent);
  }
  function openPrint(){var w=d.defaultView.open('','_blank');if(!w)return false;w.document.title=options.title||tr('Akkordgreb','Chord grips');var css=w.document.createElement('style');css.textContent=style.textContent+' .huwabc-grips-grid{grid-template-columns:repeat(4,1fr)} .huwabc-grip.is-active{outline:none;background:none}';w.document.head.appendChild(css);var h=w.document.createElement('h1');h.textContent=w.document.title;w.document.body.appendChild(h);var sub=w.document.createElement('p');sub.textContent=profiles[select.value][english?'en':'da']+(select.value==='guitar'&&Number(capo.value)?' · Capo '+capo.value:'');w.document.body.appendChild(sub);w.document.body.appendChild(w.document.importNode(grid,true));w.print();return true;}
- select.addEventListener('change',render);capo.addEventListener('change',render);print.addEventListener('click',openPrint);render();
+ select.addEventListener('change',render);capo.addEventListener('change',render);pianoStyle.addEventListener('change',render);print.addEventListener('click',openPrint);render();
  return {root:root,model:{chart:chart,annotationMode:true},follow:follow,clear:clear,refreshLibrary:render,openPrint:openPrint,destroy:function(){root.remove();}};
 }
-exports.drawGrip=drawGrip;exports.stringGrips=stringGrips;exports.pianoCandidates=pianoCandidates;exports.parse=parse;exports.shift=shift;exports.profiles=profiles;exports.stringGrip=stringGrip;exports.pianoPlan=pianoPlan;exports.distance=distance;exports.mount=mount;
+exports.drawGrip=drawGrip;exports.standardGrips=standardGrips;exports.pianoRoot=pianoRoot;exports.spell=spell;exports.stringGrips=stringGrips;exports.pianoCandidates=pianoCandidates;exports.parse=parse;exports.shift=shift;exports.profiles=profiles;exports.stringGrip=stringGrip;exports.pianoPlan=pianoPlan;exports.distance=distance;exports.mount=mount;
 })();
