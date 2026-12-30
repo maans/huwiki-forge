@@ -17,16 +17,16 @@ jobs:
           node-version: 22
       - run: node scripts/build-forgeshare-portable.mjs
       - run: |
-          unzip -l downloads/forgeshare/ForgeShare-windows-node-0.1.21-test.zip
-          unzip -l downloads/forgeshare/ForgeShare-linux-0.1.21-test.zip
+          unzip -l downloads/forgeshare/ForgeShare-windows-node-0.1.22-test.zip
+          unzip -l downloads/forgeshare/ForgeShare-linux-0.1.22-test.zip
           node --check plugins/forgeshare/helper/ForgeShare.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: ForgeShare-0.1.21-Windows-Node-and-Linux
+          name: ForgeShare-0.1.22-Windows-Node-and-Linux
           retention-days: 30
           path: |
-            downloads/forgeshare/ForgeShare-windows-node-0.1.21-test.zip
-            downloads/forgeshare/ForgeShare-linux-0.1.21-test.zip
+            downloads/forgeshare/ForgeShare-windows-node-0.1.22-test.zip
+            downloads/forgeshare/ForgeShare-linux-0.1.22-test.zip
   windows-native:
     runs-on: windows-latest
     steps:
@@ -39,7 +39,7 @@ jobs:
       - run: node scripts/build-forgeshare-portable.mjs --windows-native
       - shell: pwsh
         run: |
-          $package = 'downloads/forgeshare/ForgeShare-windows-0.1.21-test.zip'
+          $package = 'downloads/forgeshare/ForgeShare-windows-0.1.22-test.zip'
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $z = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $package).Path)
           try {
@@ -48,6 +48,6 @@ jobs:
           } finally {$z.Dispose()}
       - uses: actions/upload-artifact@v4
         with:
-          name: ForgeShare-0.1.21-Windows-Native
+          name: ForgeShare-0.1.22-Windows-Native
           retention-days: 30
-          path: downloads/forgeshare/ForgeShare-windows-0.1.21-test.zip
+          path: downloads/forgeshare/ForgeShare-windows-0.1.22-test.zip

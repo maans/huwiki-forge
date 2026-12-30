@@ -20,8 +20,8 @@ For more detail, see the [step-by-step AI plugin guide](../plugins/ai/README.md)
 | Can the wiki read saved Chrome passwords automatically? | **No.** A password manager may offer autofill, but the wiki cannot access its password store. |
 | Do cloud providers always work from a local HTML file? | **No.** Browser CORS rules and provider policies may prevent requests. |
 | Does ForgeShare put a private key into the wiki? | **No.** The Vault holds the key in the separate helper; the browser gets approved metadata and responses. |
-| Is Gemini available through ForgeShare Vault? | **Yes, in helper 0.1.21.** Configure an API key from Google AI Studio and approve the selected wiki/device. Live-provider acceptance is still pending. |
-| Is screenshot analysis supported? | **Yes, in the 0.6.1 plugin with 0.1.21 helper**, for compatible vision models; automated adapter/media tests pass. Real Mac/iPad/Tailscale/Gemma 4 acceptance is pending. Image **generation** through Vault is not implemented. |
+| Is Gemini available through ForgeShare Vault? | **Yes, in helper 0.1.22.** Configure an API key from Google AI Studio and approve the selected wiki/device. Live-provider acceptance is still pending. |
+| Is screenshot analysis supported? | **Yes, in the 0.6.1 plugin with 0.1.22 helper**, for compatible vision models; automated adapter/media tests pass. Real Mac/iPad/Tailscale/Gemma 4 acceptance is pending. Image **generation** through Vault is not implemented. |
 | Is AI connection setup synchronized across devices? | **No automatic cross-device secret synchronization.** Configure or approve each relevant client. |
 
 Manual browser connections use official HTTPS provider hosts for cloud APIs and optional user-supplied local API URLs. Same-page JavaScript and browser extensions may see manually entered keys. If a provider blocks cross-origin requests, Forge does not secretly bypass CORS or forward all users' keys through a shared server.

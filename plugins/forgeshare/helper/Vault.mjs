@@ -2,6 +2,7 @@
 import {execFile} from 'node:child_process';
 import {randomBytes,randomUUID,createHash} from 'node:crypto';
 import {mkdir,readFile,writeFile,rename,rm,readdir,stat} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const hash=s=>createHash('sha256').update(s).digest('hex');
@@ -44,13 +45,19 @@ function validatedImages(value){
   return result;
 }
 const mediaIdPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export function privateCommand(command,args,input='',missingOK=false) {
+export function privateCommand(command,args,input='',missingOK=false,timeout=30000) {
   return new Promise((resolve,reject)=>{
-    const child=execFile(command,args,{windowsHide:true,maxBuffer:1048576,timeout:30000},(error,stdout,stderr)=>error && !(missingOK && error.code===1 && !stdout && !stderr)?reject(Error('The system password store is unavailable. / Styresystemets nøgleboks er ikke tilgængelig.')):resolve(stdout));
+    const child=execFile(command,args,{windowsHide:true,maxBuffer:1048576,timeout},(error,stdout,stderr)=>error && !(missingOK && error.code===1 && !stdout && !stderr)?reject(Error('The system password store is unavailable. / Styresystemets nøgleboks er ikke tilgængelig.')):resolve(stdout));
     child.stdin.on('error',()=>{});child.stdin.end(input);
   });
 }
-export function systemStore({platform=process.platform,native=process.env.FORGESHARE_NATIVE,run=privateCommand}={}) {
+// On a Mac the keychain remembers which program it allowed. The app itself is
+// new in every version, so a small program that never changes opens it.
+export function keychainProgram(native,platform=process.platform,exists=existsSync) {
+  if(platform!=='darwin'||!native||!path.isAbsolute(native))return native;
+  const helper=path.join(path.dirname(native),'../Helpers/ForgeShareVault');return exists(helper)?helper:native;
+}
+export function systemStore({platform=process.platform,native=keychainProgram(process.env.FORGESHARE_NATIVE),run=privateCommand}={}) {
   const perform=async(action,input)=>{
     if(platform==='linux')return run('secret-tool',action==='read'?['lookup','application','org.huwiki.ForgeShare','account','vault-v1']:['store','--label=ForgeShare','application','org.huwiki.ForgeShare','account','vault-v1'],input,action==='read');
     if(platform==='win32' && (!native || !path.isAbsolute(native))) {
@@ -60,7 +67,9 @@ export function systemStore({platform=process.platform,native=process.env.FORGES
       return run('powershell.exe',['-NoProfile','-NonInteractive','-File',script,action],input);
     }
     if(!native || !path.isAbsolute(native))throw Error('Open the ForgeShare app to use the vault. / Åbn ForgeShare-appen for at bruge nøgleboksen.');
-    return run(native,['--vault',action],input);
+    // The Mac may ask for the password of the keychain first. Somebody has to
+    // find it and type it, so the question is not taken away after half a minute.
+    return platform==='darwin'?run(native,['--vault',action],input,false,900000):run(native,['--vault',action],input);
   };
   return {async read(){const text=await perform('read');return text.trim()?JSON.parse(text):{};},async write(data){await perform('write',JSON.stringify(data));}};
 }
@@ -74,10 +83,28 @@ export function validateConnection(input) {
   if(input.provider==='claude'&&!input.secret.trim())throw Error('Claude needs an API key from the Claude Console / Claude kræver en API-nøgle fra Claude Console.');
   return {id:input.id||randomUUID(),name:input.name.trim(),provider:input.provider,serverUrl:url.origin,model:input.model,secret:input.secret.trim()};
 }
+const LOCKED='The Mac asks whether ForgeShare may open the keychain. Write the password you log in with, and choose Always Allow. / Mac’en spørger, om ForgeShare må åbne nøgleringen. Skriv den kode, du logger ind på Mac’en med, og vælg Tillad altid.';
+const lockedError=()=>Object.assign(Error(LOCKED),{locked:true});
 export class Vault {
-  constructor({root,lock,store=systemStore(),library,now=Date.now,fetcher=fetch}) {Object.assign(this,{root,lock,store,library,now,fetcher});this.inFlight=new Set();this.attempts=[];this.asking=false;this.quietUntil=0;}
-  async read(){const data=await this.store.read();if(Object.keys(data).length===0)return empty();if(data.version!==1||!Array.isArray(data.connections)||!Array.isArray(data.grants))throw Error('Unknown vault format');return data;}
-  async change(fn){const release=await this.lock(this.root,'vault');try{const data=await this.read(),result=await fn(data);await this.store.write(data);return result;}finally{await release();}}
+  // remember: keep what was read until some ForgeShare process changes the vault.
+  // patience: how long a wiki waits while the system asks the owner for permission.
+  constructor({root,lock,store=systemStore(),library,now=Date.now,fetcher=fetch,remember=false,patience=0}) {Object.assign(this,{root,lock,store,library,now,fetcher,remember,patience});this.kept=null;this.reading=null;this.refused=0;this.inFlight=new Set();this.attempts=[];this.asking=false;this.quietUntil=0;}
+  async stamp(){try{return await readFile(path.join(this.root,'vault-changed'),'utf8');}catch{return '';}}
+  // Wikis ask again and again. All of them wait for the same answer, a no is
+  // respected for two minutes, and nothing is asked twice without a reason.
+  async read(){
+    if(!this.remember)return this.open();
+    const stamp=await this.stamp();if(this.kept?.stamp===stamp)return structuredClone(this.kept.data);
+    if(!this.reading){
+      if(this.refused>this.now())throw lockedError();
+      this.reading=this.open().then(data=>{this.kept={stamp,data};return data;},error=>{this.refused=this.now()+120000;throw error;}).finally(()=>{this.reading=null;});
+      this.reading.catch(()=>{});
+    }
+    let timer;const wait=this.patience?[new Promise((done,fail)=>{timer=setTimeout(()=>fail(lockedError()),this.patience);})]:[];
+    try{return structuredClone(await Promise.race([this.reading,...wait]));}finally{clearTimeout(timer);}
+  }
+  async open(){const data=await this.store.read();if(Object.keys(data).length===0)return empty();if(data.version!==1||!Array.isArray(data.connections)||!Array.isArray(data.grants))throw Error('Unknown vault format');return data;}
+  async change(fn){const release=await this.lock(this.root,'vault');try{const data=await this.open(),result=await fn(data);await this.store.write(data);await writeFile(path.join(this.root,'vault-changed'),randomUUID(),{mode:0o600});return result;}finally{await release();}}
   async saveConnection(input){const c=validateConnection(input);return this.change(d=>{d.connections=d.connections.filter(e=>e.id!==c.id);d.connections.push(c);return publicConnection(c);});}
   async pending(){try {return JSON.parse(await readFile(path.join(this.root,'access-requests.json'),'utf8')).filter(p=>p.expires>this.now());}catch(e){if(e.code==='ENOENT')return [];throw e;}}
   async changePending(fn){const release=await this.lock(this.root,'requests');try {const p=await this.pending(),result=await fn(p);const file=path.join(this.root,'access-requests.json'),tmp=file+'.'+randomUUID();await writeFile(tmp,JSON.stringify(p),{mode:0o600,flag:'wx'});await rename(tmp,file);return result;}finally{await release();}}

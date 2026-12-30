@@ -73,6 +73,7 @@ export async function build() {
   const packages = {
     mac: [
       {name:app+'MacOS/ForgeShare',text:await binary('ForgeShare'),executable:true},
+      {name:app+'Helpers/ForgeShareVault',text:await readFile(path.join(root,'native/known-good/ForgeShareVault')),executable:true},
       {name:app+'Info.plist',text:await read('native/macos/Info.plist')},
       {name:app+'Resources/ForgeShare.icns',text:await binary('ForgeShare.icns')},
       {name:app+'_CodeSignature/CodeResources',text:await binary('CodeResources')},
@@ -102,10 +103,10 @@ export async function build() {
     // Keep the plugin library as plain JSON/TiddlyWiki content, never an EXE/ZIP
     // encoded into a plugin. Downloads are separate, versioned artifacts.
     tiddlers[title] = {title, type: 'text/plain', text:
-      'https://forge.måns.dk/downloads/forgeshare/ForgeShare-' + platform + '-0.1.21-test.zip'};
+      'https://forge.måns.dk/downloads/forgeshare/ForgeShare-' + platform + '-0.1.22-test.zip'};
   }
   return {plugin: {title: base, name: 'ForgeShare', description: 'Tailscale collaboration / Tailscale-samarbejde',
-    author: 'HUWiki', version: '0.1.21', list: 'readme', 'plugin-type': 'plugin', type: 'application/json',
+    author: 'HUWiki', version: '0.1.22', list: 'readme', 'plugin-type': 'plugin', type: 'application/json',
     'core-version': '>=5.4.1', 'studio-category': 'Collaboration', 'studio-tags': 'Tailscale Node.js offline',
     'studio-source-titles': Object.keys(tiddlers).map(x => '[[' + x + ']]').join(' '),
     text: JSON.stringify({tiddlers})}, downloads};

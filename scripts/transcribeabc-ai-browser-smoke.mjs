@@ -28,6 +28,7 @@ const server=createServer(async(req,res)=>{
  const send=data=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(data));};
  if(path==='/wiki.html'){res.setHeader('Content-Type','text/html;charset=utf-8');return res.end(wiki);}
  if(path==='/_forgeshare/bridge/pair')return send({code:'AB12CD34'});
+ if(path.startsWith('/_forgeshare/')&&approved==='locked'){res.statusCode=502;return send({error:'Choose Always Allow. / Vælg Tillad altid.'});}
  if(path.startsWith('/_forgeshare/')&&!approved){res.statusCode=403;return send({error:'x'});}
  if(path==='/_forgeshare/bridge/connections')return send({...(trouble?{perMinute:30}:{}),connections:[{id:'c1',name:'Min Gemini',provider:'gemini',model:'test-model',hasKey:true},...(more?[{id:'c2',name:'OpenAI',provider:'openai',model:'other',hasKey:true}]:[])]});
  if(path==='/_forgeshare/bridge/generate'){const x=JSON.parse(body);assert.equal(x.consent,true);if(trouble)return trouble(x.messages,send,res);return send({ok:true,content:model(x.messages)});}
@@ -138,6 +139,8 @@ try{
   assert.equal(turns,4);assert.match(good['abc-source'],/\[V:1\] "G"B4 d4 \| "G"c4 A4 /);assert.match(good['abc-source'],/A2 B2 c2 A2 \| /);assert.match(good.text,/I takt 7 passede længden ikke helt/);assert.doesNotMatch(good.text,/⚠/);
   // Only rests, also when asked again: that is not a result.
   trouble=(m,send)=>send({ok:true,content:JSON.stringify({bars:span(m).map(b=>({bar:b,voices:['z8','z8','z8']}))})});await star.click();await voices.getByRole('button',{name:'Skriv stemmerne'}).waitFor();await page.waitForFunction(()=>!document.querySelector('[data-tiddler-title="Two Lamps"] .forge-voices-write:not([hidden])').disabled);await press('Skriv stemmerne');await voices.getByText(/kunne ikke løse opgaven/).waitFor();
+  // The Mac asks for the keychain: the panel says so, and goes on by itself.
+  approved='locked';await page.reload();await star.click();await voices.getByText('Vælg Tillad altid.').waitFor();await card.locator('.huw-ai-work-text').getByText('Vælg Tillad altid.').waitFor({state:'attached'});approved=true;await voices.getByText(/✓ /).waitFor();assert.equal(await voices.getByRole('button',{name:'Skriv stemmerne'}).isEnabled(),true);
   trouble=null;assert.deepEqual(errors,[]);console.log('PASS progress, stop, and four ways to fail');await page.close();
  }
  {

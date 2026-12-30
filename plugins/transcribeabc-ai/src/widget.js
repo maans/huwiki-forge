@@ -68,11 +68,11 @@ VoicesWidget.prototype.draw=function(){
  });join.hidden=true;links.insertBefore(join,write);
  const explain=async()=>{
   const now=await Connection.state();if(!alive())return;join.hidden=now!=="ask";
-  who.textContent=now==="ask"?tr("Wikien kan bruge de AI'er, du har i ForgeShare. Du giver lov én gang. Nøglerne bliver i ForgeShare.","The wiki can use the AIs you have in ForgeShare. You allow it once. The keys stay in ForgeShare.")
+  who.textContent=now.startsWith("say ")?now.slice(4):now==="ask"?tr("Wikien kan bruge de AI'er, du har i ForgeShare. Du giver lov én gang. Nøglerne bliver i ForgeShare.","The wiki can use the AIs you have in ForgeShare. You allow it once. The keys stay in ForgeShare.")
    :now==="empty"?tr("Der er ingen AI i ForgeShare endnu. Vælg Forbindelser → Åbn nøgleboks → Tilføj en AI. Så er den klar her.","There is no AI in ForgeShare yet. Choose Connections → Open vault → Add an AI. It is then ready here.")
    :tr("Der er ingen AI-forbindelse endnu. Åbn wikien fra ForgeShare, eller vælg en AI under Skift AI.","There is no AI connection yet. Open the wiki from ForgeShare, or choose an AI under Change AI.");
   // An AI that is added meanwhile is noticed.
-  if(now==="empty")while(alive()){await new Promise(done=>setTimeout(done,4000));if(!alive()||await look())return;}
+  if(now==="empty"||now.startsWith("say "))while(alive()){await new Promise(done=>setTimeout(done,4000));if(!alive()||await look())return;}
  };
  look().then(found=>{if(!found)explain();});Connection.watch(alive,look);
 };

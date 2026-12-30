@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,rm,mkdir,writeFile,symlink,readFile} from 'node:fs/promises';
 import os from 'node:os';import path from 'node:path';import {createServer} from 'node:http';
-import {Vault,systemStore,invitation,decodeImageAttachment,vaultDialog,bestModel} from '../plugins/forgeshare/helper/Vault.mjs';
+import {Vault,systemStore,invitation,decodeImageAttachment,vaultDialog,bestModel,keychainProgram,privateCommand} from '../plugins/forgeshare/helper/Vault.mjs';
 import {installBridge,visitor} from '../plugins/forgeshare/helper/Bridge.mjs';
 import {startSite} from '../plugins/forgeshare/helper/Site.mjs';
 import {configureLogin,loginFile} from '../plugins/forgeshare/helper/Startup.mjs';
@@ -304,4 +304,23 @@ test('Stop goes the whole way: from the page, through the wiki’s own process, 
  const ask=fetch('http://127.0.0.1:'+address.port+'/_forgeshare/bridge/generate',{method:'POST',signal:leave.signal,headers:{'Content-Type':'application/json','X-ForgeShare':'1',Origin:origin,Cookie:cookie},body:JSON.stringify({connectionId:slow.id,consent:true,messages:[{role:'user',content:'x'}]})});ask.catch(()=>{});
  await Promise.race([started,ask.then(async r=>{throw Error(r.status+' '+await r.text());})]);assert.equal(vault.inFlight.size,1);leave.abort();
  for(let i=0;i<100&&(!ended||vault.inFlight.size);i++)await new Promise(r=>setTimeout(r,20));assert.equal(ended,1);assert.equal(vault.inFlight.size,0);
+});
+test('the keychain is asked once, for as long as it takes, and a no gives peace',async t=>{
+ const root=await mkdtemp(path.join(os.tmpdir(),'forgeshare-ask-'));t.after(()=>rm(root,{recursive:true,force:true}));
+ let asked=0,answer,now=Date.now(),saved={version:1,connections:[],grants:[]};const store={read:()=>{asked++;return new Promise((yes,no)=>{answer={yes:()=>yes(structuredClone(saved)),no:()=>no(Error('denied'))};});},write:async v=>{saved=v;}};
+ const wiki=new Vault({root,lock:acquireLock,store,library:async()=>({entries:[]}),remember:true,patience:30,now:()=>now});
+ // Every device that asks meanwhile is told what to do, and waits for the same question.
+ for(let i=0;i<3;i++)await assert.rejects(wiki.read(),e=>e.locked&&/Tillad altid/.test(e.message));assert.equal(asked,1);
+ answer.yes();await new Promise(r=>setTimeout(r,5));await wiki.read();await wiki.read();assert.equal(asked,1);
+ // Another ForgeShare process changes the vault: then it is read again.
+ const dialog=new Vault({root,lock:acquireLock,store:{read:async()=>structuredClone(saved),write:async v=>{saved=v;}},library:async()=>({entries:[]})});await dialog.saveConnection({name:'A',provider:'openai',model:'m',secret:'k'});
+ const again=wiki.read();await new Promise(r=>setTimeout(r,10));answer.yes();assert.equal((await again).connections.length,1);assert.equal(asked,2);
+ await dialog.saveConnection({name:'B',provider:'openai',model:'m',secret:'k'});const refused=wiki.read();await new Promise(r=>setTimeout(r,10));answer.no();await assert.rejects(refused);await assert.rejects(wiki.read(),e=>e.locked);assert.equal(asked,3);
+ now+=121000;const later=wiki.read();await new Promise(r=>setTimeout(r,10));answer.yes();await later;assert.equal(asked,4);
+});
+test('the Mac keychain is opened by the file that never changes, and is given time',async()=>{
+ const native=path.resolve('/Applications/ForgeShare.app/Contents/MacOS/ForgeShare'),helper=path.join(path.dirname(native),'../Helpers/ForgeShareVault');
+ assert.equal(keychainProgram(native,'darwin',f=>f===helper),helper);assert.equal(keychainProgram(native,'darwin',()=>false),native);assert.equal(keychainProgram(native,'win32',()=>true),native);
+ const calls=[];await systemStore({platform:'darwin',native,run:async(...a)=>{calls.push(a);return '{}';}}).read();assert.ok(calls[0][4]>=600000);
+ assert.equal(await privateCommand(process.execPath,['-e','process.stdout.write("ok")'],'',false,900000),'ok');
 });

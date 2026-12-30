@@ -35,6 +35,21 @@ jobs:
           ditto -x -k plugins/forgeshare/dist/ForgeShare-mac.zip "$RUNNER_TEMP/ForgeShare-native"
           codesign --verify --strict "$RUNNER_TEMP/ForgeShare-native/ForgeShare.app"
           "$RUNNER_TEMP/ForgeShare-native/ForgeShare.app/Contents/MacOS/ForgeShare" --self-test
+      # What one version stored, the next one reads without a question.
+      - name: The keychain is not asked again after an update
+        timeout-minutes: 2
+        run: |
+          OLD="$RUNNER_TEMP/ForgeShare-native/ForgeShare.app"; NEW="$RUNNER_TEMP/ForgeShare-next/ForgeShare.app"
+          mkdir -p "$RUNNER_TEMP/ForgeShare-next"; ditto "$OLD" "$NEW"
+          /usr/libexec/PlistBuddy -c 'Set :CFBundleShortVersionString 9.9.9' "$NEW/Contents/Info.plist"
+          codesign --force --sign - "$NEW"; codesign --verify --strict "$NEW"
+          cmp "$OLD/Contents/Helpers/ForgeShareVault" "$NEW/Contents/Helpers/ForgeShareVault"
+          security create-keychain -p test forgeshare-test.keychain; security unlock-keychain -p test forgeshare-test.keychain
+          BEFORE=$(security default-keychain | tr -d ' "'); security default-keychain -s forgeshare-test.keychain; security list-keychains -d user -s forgeshare-test.keychain "$BEFORE"
+          printf '{"version":1,"test":"æøå"}' | "$OLD/Contents/Helpers/ForgeShareVault" --vault write
+          GOT=$(perl -e 'alarm 20; exec @ARGV' "$NEW/Contents/Helpers/ForgeShareVault" --vault read)
+          security default-keychain -s "$BEFORE"; security delete-keychain forgeshare-test.keychain
+          test "$GOT" = '{"version":1,"test":"æøå"}'
       # Test the *real* app lifecycle, not only the UI-free --self-test.
       - name: Launch main window in macOS session
         run: |
@@ -48,13 +63,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ForgeShare-0.1.21-test-builds
+          name: ForgeShare-0.1.22-test-builds
           retention-days: 14
           path: |
             plugins/forgeshare/dist/
             plugins/forgeshare/native/compiled/ForgeShare
             plugins/forgeshare/native/compiled/ForgeShare.icns
             plugins/forgeshare/native/compiled/CodeResources
+            plugins/forgeshare/native/known-good/ForgeShareVault
             plugins/forgeshare/native/compiled/mac.json
             plugins/forgeshare/native/compiled/ForgeShare.exe
             plugins/forgeshare/native/compiled/windows.json
@@ -69,11 +85,12 @@ jobs:
           node-version: 22
       - uses: actions/download-artifact@v4
         with:
-          name: ForgeShare-0.1.21-test-builds
+          name: ForgeShare-0.1.22-test-builds
           path: .forgeshare-tested
       - run: |
           cp -R .forgeshare-tested/dist/. plugins/forgeshare/dist/
           cp -R .forgeshare-tested/native/compiled/. plugins/forgeshare/native/compiled/
+          cp .forgeshare-tested/native/known-good/ForgeShareVault plugins/forgeshare/native/known-good/
           node scripts/build-forgeshare.mjs --check
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
       - run: node scripts/forgeshare-browser-smoke.mjs
@@ -121,25 +138,27 @@ jobs:
           node-version: 22
       - uses: actions/download-artifact@v4
         with:
-          name: ForgeShare-0.1.21-test-builds
+          name: ForgeShare-0.1.22-test-builds
           path: .forgeshare-tested
       - name: Verify and commit tested bundles to draft branch
         run: |
           set -euo pipefail
           cp -R .forgeshare-tested/dist/. plugins/forgeshare/dist/
           cp -R .forgeshare-tested/native/compiled/. plugins/forgeshare/native/compiled/
+          cp .forgeshare-tested/native/known-good/ForgeShareVault plugins/forgeshare/native/known-good/
           node scripts/build-forgeshare.mjs --check
           # Publish separate, versioned downloads (the TiddlyWiki plugin stays JSON-only).
           mkdir -p downloads/forgeshare
           for platform in mac windows windows-node linux; do
-            cp "plugins/forgeshare/dist/ForgeShare-${platform}.zip" "downloads/forgeshare/ForgeShare-${platform}-0.1.21-test.zip"
+            cp "plugins/forgeshare/dist/ForgeShare-${platform}.zip" "downloads/forgeshare/ForgeShare-${platform}-0.1.22-test.zip"
           done
           # Rebuild native plugin registry from the actual verified bundles.
           node scripts/build-forge-plugin-library.mjs
           # Keep Forge home cards/version metadata matched to the registry.
           node scripts/build-forge-home.mjs
           node scripts/build-forge-home.mjs --check
-          git add plugins/forgeshare/dist plugins/forgeshare/native/compiled downloads/forgeshare library/plugins/registry.json catalog/editions.json index.html editions/forge/tiddlers/edition-index.json editions/forge/tiddlers/featured-plugins.json
+          chmod 755 plugins/forgeshare/native/known-good/ForgeShareVault
+          git add plugins/forgeshare/dist plugins/forgeshare/native/known-good plugins/forgeshare/native/compiled downloads/forgeshare library/plugins/registry.json catalog/editions.json index.html editions/forge/tiddlers/edition-index.json editions/forge/tiddlers/featured-plugins.json
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Sync validated ForgeShare test bundles'
           git push origin HEAD:forgeshare-0121

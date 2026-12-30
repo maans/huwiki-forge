@@ -1,3 +1,10 @@
+# ForgeShare 0.1.22 — the Mac asks once
+
+- A new version made the Mac ask for the password of the keychain, took the question away after thirty seconds and asked again for every open wiki. Now each running wiki asks once, the question waits, and a no is respected for two minutes.
+- The keychain is opened by a small program that is the same file in every version. *Always Allow* therefore holds after the next update.
+- Meanwhile the wiki tells what to do, and goes on by itself.
+- The vault is read again only when it has changed.
+
 # ForgeShare 0.1.21 — a slow AI holds nobody up
 
 - Each AI has its own queue. While a local model works, the same wiki can ask another AI at once.

@@ -31,11 +31,19 @@ with tempfile.TemporaryDirectory(prefix='forgeshare-build-') as tmp:
         subprocess.run(['lipo','-create',str(tmp/'arm64'),str(tmp/'x86_64'),'-output',str(out/'ForgeShare')],check=True)
         subprocess.run(['xcrun','swift',str(native/'macos/Icon.swift'),str(tmp/'ForgeShare.iconset')],check=True)
         subprocess.run(['iconutil','-c','icns',str(tmp/'ForgeShare.iconset'),'-o',str(out/'ForgeShare.icns')],check=True)
+    # The keychain remembers this one file. It is made once and then reused byte
+    # for byte, so that an update of ForgeShare does not ask the owner again.
+    vault=native/'known-good/ForgeShareVault'
+    if not vault.exists():
+        shutil.copy2(native/'known-good/ForgeShare',vault);vault.chmod(0o755)
+        subprocess.run(['codesign','--force','--sign','-','--identifier','org.huwiki.ForgeShare.vault',str(vault)],check=True)
+    subprocess.run(['codesign','--verify','--strict',str(vault)],check=True)
     # Seal the complete app, including its current helper. Ad-hoc signing
     # enables Apple Silicon execution but provides no verified publisher.
     app=tmp/'ForgeShare.app';contents=app/'Contents'
-    (contents/'MacOS').mkdir(parents=True);(contents/'Resources').mkdir()
+    (contents/'MacOS').mkdir(parents=True);(contents/'Resources').mkdir();(contents/'Helpers').mkdir()
     shutil.copy2(out/'ForgeShare',contents/'MacOS/ForgeShare')
+    shutil.copy2(vault,contents/'Helpers/ForgeShareVault');(contents/'Helpers/ForgeShareVault').chmod(0o755)
     shutil.copy2(out/'ForgeShare.icns',contents/'Resources/ForgeShare.icns')
     shutil.copy2(native/'macos/Info.plist',contents/'Info.plist')
     shutil.copy2(native.parent/'helper/ForgeShare.mjs',contents/'Resources/ForgeShare.mjs')
@@ -46,6 +54,7 @@ with tempfile.TemporaryDirectory(prefix='forgeshare-build-') as tmp:
     subprocess.run(['codesign','--force','--sign','-',str(app)],check=True)
     subprocess.run(['codesign','--verify','--strict',str(app)],check=True)
     subprocess.run([str(contents/'MacOS/ForgeShare'),'--self-test'],check=True)
+    assert (contents/'Helpers/ForgeShareVault').read_bytes()==vault.read_bytes()
     shutil.copy2(contents/'MacOS/ForgeShare',out/'ForgeShare')
     shutil.copy2(contents/'_CodeSignature/CodeResources',out/'CodeResources')
 subprocess.run(['node',str(root/'scripts/native-manifest.mjs'),'mac'],check=True)

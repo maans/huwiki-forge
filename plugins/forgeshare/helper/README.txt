@@ -1,4 +1,4 @@
-ForgeShare 0.1.21 — testudgave / test release
+ForgeShare 0.1.22 — testudgave / test release
 
 DANSK
 Ny Windows Node-udgave: Start-ForgeShare.cmd kræver Node.js 20+ og PowerShell 5.1 med tilladelse til signeret/autoriseret lokal scriptskørsel. Den anvender Windows DPAPI til nøgleboksen og kræver ingen ForgeShare.exe.

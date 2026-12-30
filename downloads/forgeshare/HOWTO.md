@@ -1,14 +1,14 @@
-# ForgeShare 0.1.21 — installation guide / installationsvejledning
+# ForgeShare 0.1.22 — installation guide / installationsvejledning
 
 [English](#english) · [Dansk](#dansk)
 
-This guide covers the **0.1.21 test version**. ForgeShare is a separate helper application; importing the AI Forge or ForgeShare plugin into TiddlyWiki does not install the helper.
+This guide covers the **0.1.22 test version**. ForgeShare is a separate helper application; importing the AI Forge or ForgeShare plugin into TiddlyWiki does not install the helper.
 
 ## English
 
 ### Download and start ForgeShare
 
-1. Download ForgeShare **0.1.21** from the [official project downloads](README.md), choosing **Windows native EXE**, **Windows Node Edition**, **Mac** or **Linux**. Avoid unverified third-party copies.
+1. Download ForgeShare **0.1.22** from the [official project downloads](README.md), choosing **Windows native EXE**, **Windows Node Edition**, **Mac** or **Linux**. Avoid unverified third-party copies.
 2. Install [Node.js 20 or later](https://nodejs.org/en/download) on the computer hosting the wiki. **Extract the entire ZIP** into a normal folder; do not run the program directly inside the archive.
 3. **Windows native:** Double-click `ForgeShare.exe` as a normal user. **Run as administrator** was not needed on the Windows PC used for physical acceptance.
 4. **Windows Node Edition:** Double-click `Start-ForgeShare.cmd`. This package has no `ForgeShare.exe` and uses installed Node.js plus PowerShell/Windows DPAPI for the Vault. This variant still needs physical acceptance testing.
@@ -37,7 +37,7 @@ Official instructions: [Microsoft on SmartScreen](https://learn.microsoft.com/en
 
 ## Dansk
 
-Denne vejledning gælder testudgaven **0.1.21**. ForgeShare er et separat hjælpeprogram, ikke noget der installeres ved at importere AI Forge- eller ForgeShare-pluginet i TiddlyWiki.
+Denne vejledning gælder testudgaven **0.1.22**. ForgeShare er et separat hjælpeprogram, ikke noget der installeres ved at importere AI Forge- eller ForgeShare-pluginet i TiddlyWiki.
 
 ### Hent og åbn ForgeShare
 
