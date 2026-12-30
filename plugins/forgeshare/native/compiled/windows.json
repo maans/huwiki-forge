@@ -1,10 +1,10 @@
 {
   "platform": "windows",
   "sources": {
-    "windows/ForgeShare.cs": "81d8fe6de58f43bed70439a1767df4827763060ba61a78856ae00857563d318b",
+    "windows/ForgeShare.cs": "9563d0e89b0ab5fee024fb75e2edaa23084f8db61a8675cca1f11729bccb6b95",
     "windows/build.ps1": "02e45fb985bb2269f311fa9085da8a657660576478042630cad4ad5628ec5101"
   },
   "artifacts": {
-    "ForgeShare.exe": "c078f11d03baefe15e398c070f0c517060c4fc358ddf22cd7f7e68c2ad84eb2c"
+    "ForgeShare.exe": "3238b682be043a73174ca9e547942a955d96e86dc979fe1023a1ef4adea3bb90"
   }
 }
