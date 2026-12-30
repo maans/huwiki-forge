@@ -125,7 +125,10 @@ export class Vault {
       const item=(await this.pending()).find(e=>e.id===id);if(!item)return false;
       const library=await this.library(),wiki=library.entries.find(e=>e.id===item.wikiId)?.name||'?';
       const yes=t('Allow','Tillad'),more=t('Allow, and show my wiki overview','Tillad, og vis min wikioversigt');
-      const picked=await ask('choice',t(`“${wiki}” in ${item.label} wants to use your AI connections.\n\nThe keys stay in ForgeShare. Use may cost API credit. You only need to answer once.\n\nCode: ${item.code}`,`“${wiki}” i ${item.label} vil bruge dine AI-forbindelser.\n\nNøglerne bliver i ForgeShare. Brugen kan koste af din API-saldo. Du skal kun svare én gang.\n\nKode: ${item.code}`),item.library?[more,yes]:[yes]);
+      // Windows shows choices as a list, where Allow would first have to be marked.
+      // With one possible answer, OK and Cancel are plainer.
+      const windows=(this.platform||process.platform)==='win32',put=async(text,choices)=>{if(!windows||choices.length>1)return ask('choice',text,choices);await ask('confirm',(text+'\n\n'+t('OK = Allow','OK = Tillad')).replace(/\n/g,'\r\n'));return choices[0];};
+      const picked=await put(t(`“${wiki}” in ${item.label} wants to use your AI connections.\n\nThe keys stay in ForgeShare. Use may cost API credit. You only need to answer once.\n\nCode: ${item.code}`,`“${wiki}” i ${item.label} vil bruge dine AI-forbindelser.\n\nNøglerne bliver i ForgeShare. Brugen kan koste af din API-saldo. Du skal kun svare én gang.\n\nKode: ${item.code}`),item.library?[more,yes]:[yes]);
       if(picked!==yes&&picked!==more){this.quietUntil=this.now()+60000;await this.refuse(id);return false;}
       await this.approve(id,'all',picked===more?library.entries.map(e=>e.id):[]);return true;
     }catch(e){this.quietUntil=this.now()+60000;if(e.cancelled){await this.refuse(id);return false;}throw e;}

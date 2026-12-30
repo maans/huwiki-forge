@@ -198,7 +198,7 @@ test('bridge accepts bounded image posts larger than previous 512 KiB and reject
 // One answer is enough: for every AI, for later ones, after a restart, and
 // without losing anything when a wiki asks again.
 test('one approval covers every AI, also those added later, and asking again takes nothing away',async t=>{
- const {vault,get}=await fixture(t),asked=[];const first=await vault.saveConnection({name:'LM',provider:'lmstudio',serverUrl:'http://127.0.0.1:1234',model:'m',secret:''});
+ const {vault,get}=await fixture(t),asked=[];vault.platform='linux';const first=await vault.saveConnection({name:'LM',provider:'lmstudio',serverUrl:'http://127.0.0.1:1234',model:'m',secret:''});
  const pair=await vault.pair('wiki-one','Chrome · Mac');await assert.rejects(vault.call('wiki-one',pair.token,'connections'));
  assert.equal(await vault.askOwner(pair.id,async(kind,message,choices)=>{asked.push([kind,message,choices]);return choices[0];},(en,da)=>da),true);
  assert.equal(asked.length,1);assert.match(asked[0][1],/“Notes” i Chrome · Mac/);assert.ok(asked[0][1].includes(pair.code));assert.deepEqual(asked[0][2],['Tillad']);
@@ -275,4 +275,9 @@ test('every one of the owner’s devices can use every AI without being asked, a
  trust=null;assert.equal((await post('connections',device('maans@example.com','100.64.0.2'))).status,403);assert.equal((await post('connections',{Origin:local})).status,403);
  trust={login:'maans@example.com',local};const answers=['Vælg, hvilke wikier der må bruge AI','✓ må bruge AI: Notes'];await vaultDialog(vault,async kind=>kind==='info'?'':answers.shift(),(en,da)=>da);
  assert.deepEqual(get().closed,['wiki-one']);assert.equal((await post('connections',device('maans@example.com','100.64.0.2'))).status,403);
+});
+test('on Windows the question has a plain OK and Cancel, and OK allows',async t=>{
+ const {vault}=await fixture(t);vault.platform='win32';await vault.saveConnection({name:'A',provider:'lmstudio',serverUrl:'http://127.0.0.1:1234',model:'m',secret:''});const p=await vault.pair('wiki-one','Edge · Windows'),seen=[];
+ assert.equal(await vault.askOwner(p.id,async(kind,message)=>{seen.push([kind,message]);return '';},(en,da)=>da),true);
+ assert.equal(seen[0][0],'confirm');assert.match(seen[0][1],/OK = Tillad/);assert.doesNotMatch(seen[0][1],/[^\r]\n/);assert.equal((await vault.call('wiki-one',p.token,'connections')).connections.length,1);
 });

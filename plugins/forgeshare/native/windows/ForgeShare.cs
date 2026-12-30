@@ -320,6 +320,10 @@ class ForgeShare : Form {
         UI(()=>{
             string result=null;
             try {
+                // A question can come while the window is closed or minimized.
+                if(!Visible)Show();
+                if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;
+                Activate();
                 if(message.Length<=8192)
                     result=ShowNativeDialog(kind,message,initial,T("Annuller","Cancel"),this);
             }catch {}
