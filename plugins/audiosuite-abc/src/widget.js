@@ -164,6 +164,10 @@ AudioScore.prototype.render=function(parent,next){
  smaller.setAttribute("aria-label",smaller.title);larger.setAttribute("aria-label",larger.title);
  this.largeButton=button(tr("⛶ Stort overblik","⛶ Large view"),"",()=>this.large(!this.isLarge));
  look.append(smaller,larger,this.largeButton);
+ // The choices behind the notes are under the pencil. This goes straight there.
+ if(this.card&&!this.draftMode&&!this.canEdit&&/"transcribed-abc"/.test(this.wiki.getTiddler(this.noteTitle)?.fields["transcribed-state"]||""))look.append(button(tr("🎙 Rytme, swing og form","🎙 Rhythm, swing and form"),tr("Åbner redigering, hvor du kan ændre, hvordan noderne er skrevet","Opens the editor, where you can change how the notes are written"),()=>{
+  tools.set(this.noteTitle,"write");if(this.isLarge)this.large(false);this.dispatchEvent({type:"tm-edit-tiddler",tiddlerTitle:this.noteTitle,navigateFromTitle:this.noteTitle});
+ },"forge-score-rewrite"));
  if(picked||src&&src===kept&&!link||this.own){
   // Which file this is, and whether it is kept in the wiki.
   const row=el("div","forge-score-tools forge-score-look forge-score-from");row.append(el("span","","🎵 "+this.from),this.filePicker(el,tr("Vælg en anden fil","Choose another file")));
@@ -473,7 +477,7 @@ AudioScore.prototype.writeNotes=function(choices,first){
   if(!window.confirm(tr("Noderne skrives forfra. Dine egne rettelser i dem forsvinder. Vil du fortsætte?","The notes are written again. Your own corrections in them are lost. Continue?")))return false;
   if(wiki.getTiddlerText(this.bendTitle(),""))this.setBends({});
  }
- const sheet=choices.what&&Ear&&store.sheet,options={...choices,title:this.card?this.noteTitle:(store.name||this.from).replace(/\.[a-z0-9]{2,4}$/i,"")},result=sheet?Ear.write(sheet,options,Transcribe):Transcribe.write(store.heard,options);store.result=result;
+ const sheet=choices.what&&Ear&&store.sheet,options={...choices,title:this.card?(/^T:\s*(.*)$/m.exec(this.source||"")?.[1]||wiki.getTiddler(this.noteTitle)?.fields["draft.title"]||this.noteTitle):(store.name||this.from).replace(/\.[a-z0-9]{2,4}$/i,"")},result=sheet?Ear.write(sheet,options,Transcribe):Transcribe.write(store.heard,options);store.result=result;
  if(first){this.putAway();this.takeOut(title,{});}
  if(!first){store.past=store.past||[];store.past.push(f.transcribe||"");}
  const old=wiki.getTiddler(title),offset=first?0:this.fileOffset();
