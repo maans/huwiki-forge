@@ -58,3 +58,10 @@ test('bends without a regular waver do not become vibrato',()=>{
   const row=[];for(let t=0;t<=1;t+=.01)row.push([t,60+f(t)/100]);const c=B.fromHeard(row,60,0,1);assert.ok(!c||!c.vibrato);
  }
 });
+test('every note has its name, also after repeats and an ending for several times',()=>{
+ const abc='X:1\nM:4/4\nL:1/4\nK:C\nV:1\nCDEF|:GABc|[1-3cBAG:|[4[M:2/4]EF|:[M:4/4]c4:|C4|]\nV:2\nC,4|:G,4|[1-3A,4:|[4[M:2/4]E,2|:[M:4/4]C4:|C,4|]';
+ const plan=Plan.build(ABC,abc,null),sheet=Align.sheet(plan),form=Align.form(plan),notes=B.keys(Align.once(ABC.parseOnly(abc)[0]),sheet);
+ assert.ok(notes.every(n=>n.key));assert.equal(sheet.length,6);assert.ok(form.length>10);
+ const bar=visit=>Align.perform(notes,sheet,form).filter(n=>!n.part&&n.start>=form[visit].start-1e-6&&n.start<form[visit].start+form[visit].length-1e-6).map(n=>n.pitch);
+ const want={1:[60,62,64,65],2:[67,69,71,72],3:[72,71,69,67],4:[64,65],5:[72],6:[60]};form.forEach((f,i)=>assert.deepEqual(bar(i),want[f.measure],'visit '+i+', bar '+f.measure));
+});

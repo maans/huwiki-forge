@@ -609,10 +609,10 @@ AudioScore.prototype.setSource=function(source){
  try{
   plan=this.Plan.build(this.ABC,source,null);tune=this.ABC.parseOnly(source)[0];
   if(!plan.order.length)return false;
-  voices=this.Plan.collect(tune).voices;notes=Align.notes(this.ABC.parseOnly(Align.steady(source))[0]);
+  voices=this.Plan.collect(tune).voices;notes=Align.once(this.ABC.parseOnly(Align.steady(source))[0]);
  }catch(e){return false;}
- this.source=source;this.plan=plan;this.writtenForm=Align.form(plan);
- this.places=Align.places(voices);this.writtenNotes=Bends.keys(notes,this.writtenForm);
+ this.source=source;this.plan=plan;this.writtenForm=Align.form(plan);this.sheet=Align.sheet(plan);
+ this.places=Align.places(voices);this.writtenNotes=Bends.keys(notes,this.sheet).filter(n=>n.key);
  this.warnings=(tune.warnings||[]).map(x=>String(x).replace(/<[^>]*>/g,""));
  let bpm=0;try{bpm=tune.getBpm();}catch(e){}
  let beat=.25;try{beat=tune.getBeatLength()||.25;}catch(e){}
@@ -933,7 +933,7 @@ AudioScore.prototype.readOrder=function(){
  if(f&&f["audio-order"]==="played")try{order=JSON.parse(f["repertoire-audio-order"]);}catch(e){}
  this.custom=Align.validOrder(order,this.plan);
  this.form=this.custom?Align.played(this.plan,order):this.writtenForm;
- this.played=Align.perform(this.writtenNotes,this.writtenForm,this.form);
+ this.played=Align.perform(this.writtenNotes,this.sheet,this.form);
 };
 AudioScore.prototype.measureTimes=function(){
  const duration=this.player&&Number.isFinite(this.player.duration)?this.player.duration:0;
@@ -1240,7 +1240,7 @@ AudioScore.prototype.edit=function(what){
 };
 // The key of a note head in the score, and the head's place among the parts.
 AudioScore.prototype.keyOf=function(head){
- const bar=this.writtenForm.find(b=>b.measure===head.measure);if(!bar)return null;
+ const bar=this.sheet.find(b=>b.measure===head.measure);if(!bar)return null;
  const part=this.heads.filter(h=>h.measure===head.measure&&Math.abs(h.from-head.from)<1e-4).indexOf(head);
  const notes=this.writtenNotes.filter(n=>Number(n.key.split(".")[0])===head.measure&&Math.abs(n.start-bar.start-head.from)<1e-4);
  return (notes.find(n=>(n.part||0)===part)||notes[0]||{}).key||null;
@@ -1372,7 +1372,7 @@ AudioScore.prototype.signs=function(){
  // One written head per key. Tied continuations are not played again.
  for(const n of this.writtenNotes){
   const text=Bends.sign(bends[n.key]);if(!text||parts[n.key])continue;parts[n.key]=true;
-  const measure=Number(n.key.split(".")[0]),bar=this.writtenForm.find(f=>f.measure===measure),at=n.start-bar.start;
+  const measure=Number(n.key.split(".")[0]),bar=this.sheet.find(f=>f.measure===measure),at=n.start-bar.start;
   const same=ordered.filter(h=>h.measure===measure&&Math.abs(h.from-at)<1e-4),h=same[Math.min(same.length-1,n.part||0)];if(!h)continue;
   const s=this.el("span","forge-score-sign",text);s.style.left=h.x*100+"%";s.style.top=Math.max(18,h.y-17)+"px";h.system.holder.appendChild(s);
  }

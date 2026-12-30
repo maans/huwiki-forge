@@ -13,15 +13,16 @@ try{
   const url=pathToFileURL(path.join(root,'editions/silba-atno-repertoire/index.html')).href;
   // The old URL must continue opening the same single, neutral library piece.
   await page.goto(url+'#'+encodeURIComponent('SilbaÄtno · Purim Niggun'));
-  const score=page.locator('.huwabc-standalone[data-huwabc-title="Purim Niggun"]');await score.locator('svg').first().waitFor();
+  const score=page.locator('.tc-tiddler-frame[data-tiddler-title="Purim Niggun"] .huwrep-book');await score.locator('svg .abcjs-note').first().waitFor();
   assert.equal(await page.evaluate(()=>$tw.wiki.tiddlerExists('SilbaÄtno · Purim Niggun')),false);
   const source=await page.evaluate(()=>$tw.wiki.getTiddler('Purim Niggun').fields['abc-source']);
-  const button=score.locator('.huwabc-mini-open');
+  // The card opens in the reader, where Play brings the mixer.
+  const button=score.locator('.abcjs-midi-start');
   for(const state of ['normal','scrolled','hidden']){
    await page.evaluate(state=>{
     $tw.wiki.setText('$:/state/sidebar','text',null,state==='hidden'?'no':'yes');
     if(state==='scrolled'){
-     const button=document.querySelector('.huwabc-mini-open');window.scrollTo(0,Math.max(0,button.getBoundingClientRect().top+window.scrollY-65));
+     const button=document.querySelector('.huwrep-book .abcjs-midi-start');window.scrollTo(0,Math.max(0,button.getBoundingClientRect().top+window.scrollY-65));
     }else window.scrollTo(0,0);
    },state);
    await button.tap();
@@ -31,13 +32,12 @@ try{
     const r=panel.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=0&&r.top>=0&&r.right<=size.width+2&&r.bottom<=size.height+2;
    },size,{timeout:5000});
    const rect=await panel.boundingBox();assert.ok(rect&&rect.x>=0&&rect.y>=0&&rect.x+rect.width<=size.width+2&&rect.y+rect.height<=size.height+2,JSON.stringify({engineName,size,state,rect}));
-   assert.equal(await button.getAttribute('aria-expanded'),'true');
    await panel.getByRole('tab',{name:/^(Stemmer|Voices)$/}).tap();
    await panel.locator('.huwabc-mini-mixer-mode--cycle').first().tap();
    await panel.getByRole('tab',{name:/^(Akkompagnement|Accompaniment)$/}).tap();
    assert.ok(await panel.locator('.huwabc-mini-mixer-reverb').isVisible());
    await page.screenshot({path:path.join(out,size.name+'-'+state+'.png')});
-   await panel.locator('.huwabc-mini-mixer-close').tap();assert.equal(await button.getAttribute('aria-expanded'),'false');
+   await panel.locator('.huwabc-mini-mixer-close').tap();await panel.waitFor({state:'hidden'});
   }
   assert.equal(await page.evaluate(()=>$tw.wiki.getTiddler('Purim Niggun').fields['abc-source']),source);
   assert.deepEqual(errors,[]);console.log(engineName,size.name,'normal view: mixer visible in normal/scrolled/hidden-sidebar cases; controls and unchanged source passed');

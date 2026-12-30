@@ -287,6 +287,15 @@ exports.steady=function(abc){
  var key=abc.search(/^K:/m);if(key<0)return abc;
  return abc.slice(0,key)+abc.slice(key).replace(/\[Q:[^\]\n]*\]/g,function(x){return " ".repeat(x.length);}).replace(/^Q:/gm,"%:");
 };
+// Every written bar once, in the order on the page. The notes are read from this,
+// for the player's own way through repeats and endings is not always the plan's.
+exports.sheet=function(plan){return exports.form({written:plan.written,order:plan.written.map(function(b,i){return i;})});};
+exports.once=function(tune){
+ (tune.lines||[]).forEach(function(line){(line.staff||[]).forEach(function(staff){(staff.voices||[]).forEach(function(voice){voice.forEach(function(e){
+  if(e.el_type!=="bar")return;if(/repeat/.test(e.type))e.type="bar_thin";delete e.startEnding;delete e.endEnding;
+ });});});});
+ return exports.notes(tune);
+};
 exports.notes=function(tune){
  var out=[],sequence=tune.setUpAudio({chordsOff:true});
  sequence.tracks.forEach(function(track,part){track.forEach(function(e){

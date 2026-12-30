@@ -315,6 +315,16 @@ try{
   assert.equal(await s.locator('.forge-score-bar').count(),8);await page.waitForTimeout(300);await picture('other-key');
   await s.getByRole('button',{name:da?'Vis dem, som de er skrevet':'Show it as written'}).click();await page.waitForTimeout(400);assert.match(await firstNote(),/C5/);
 
+  // Repeats and endings: every note can be clicked, in the view and with each tool open.
+  await frame.evaluate(()=>{const n=$tw.wiki.getTiddler('Bøjede toner · noder');$tw.wiki.addTiddler(new $tw.Tiddler(n,{title:'Med gentagelser',"abc-source":'X:1\nT:Med gentagelser\nM:4/4\nL:1/4\nQ:1/4=100\nK:C\nV:1\nCDEF|:GABc|[1-3cBAG:|[4[M:2/4]EF|:[M:4/4]c4:|C4|]\nV:2\nC,4|:G,4|[1-3A,4:|[4[M:2/4]E,2|:[M:4/4]C4:|C,4|]'}));
+   $tw.wiki.addTiddler({title:'Gentagelser',text:'<$forge-audio-score tune="Med gentagelser" src="Bøjede toner · optagelse"/>'});});
+  s=await open('Gentagelser');await s.locator('.abcjs-note').first().waitFor();const quiet=errors.length;
+  for(const tool of [null,'abc','pitch','bars']){
+   if(tool==='abc')await s.locator('.forge-score-pencil').click();if(tool)await s.locator('[data-edit="'+tool+'"]').click();
+   const n=await s.evaluate(el=>{const notes=[...el.querySelectorAll('.abcjs-note')];for(const e of notes){const r=e.getBoundingClientRect(),o={bubbles:true,cancelable:true,composed:true,clientX:r.x+r.width/2,clientY:r.y+r.height-4,pointerId:1,button:0,isPrimary:true};for(const k of ['pointerdown','pointerup','click'])e.dispatchEvent(new (k==='click'?MouseEvent:PointerEvent)(k,o));}return notes.length;});
+   assert.ok(n>=20,'notes to click: '+n);await page.waitForTimeout(100);assert.deepEqual(errors.slice(quiet),[],'clicking notes with '+(tool||'no tool')+' open');
+  }
+
   // Write the notes from the sound, correct them, and mark the beats.
   await frame.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'Transskribér'}));
   s=wiki.locator('[data-tiddler-title="Transskribér"] .forge-score');await s.locator('.forge-score-write').click();await s.locator('.forge-score-bar').first().waitFor({timeout:30000});
