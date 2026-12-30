@@ -557,9 +557,6 @@ Book.prototype.setFullscreen=function(active,requestNative){
   mark=Array.from(viewport.querySelectorAll('.huwabc-annotation-song-row,.huwabc-chord-overview-row')).find(function(n){return n.offsetHeight&&n.getBoundingClientRect().bottom>top+3;});
  }
  host.classList.toggle("huwrep-book-fullscreen",active);
- var exitRow=host.querySelector('.huwrep-fullscreen-exit-row');
- if(exitRow)exitRow.style.display=active?'flex':'none';
-
  if(mark){
   var delta=Math.min(0,mark.getBoundingClientRect().top-top),win=this._win;
   function restore(){
@@ -957,11 +954,6 @@ Book.prototype.draw=function(){
  var titleItems=externalSongs?externalSongs.items:repertoirePicker?Array.from(new Set(this.titleChoices(all).concat((wiki.filterTiddlers?wiki.filterTiddlers('[field:repertoire-kind[piece]] [tag[RepertoireMelodi]] [has[esb-filer]] [tag[Musik]has[abc-source]]'):[]).filter(function(id){var t=wiki.getTiddler(id);return id.indexOf('$:/')!==0&&t&&!t.fields['draft.of']&&!t.fields['repertoire-work-title'];})))).sort(function(a,b){return shortName(wiki,a).localeCompare(shortName(wiki,b),'da');}):all;
  var titleIndex=externalSongs?externalSongs.activeIndex:repertoirePicker?titleItems.indexOf(this.pieceTitle):index;
  var pickerLabel=repertoirePicker?'Vælg nummer i repertoiret':'Vælg nummer i sættet';
- var exitRow=el(doc,'div','huwrep-fullscreen-exit-row');
- exitRow.style.cssText='display:'+(host.classList.contains('huwrep-book-fullscreen')?'flex':'none')+';flex:0 0 auto;justify-content:flex-end;align-items:center;padding:4px 8px;box-sizing:border-box;min-height:44px;background:#edf5f0;z-index:151';
- var exitButton=btn(doc,'✕ Luk fuldskærm',function(event){event.preventDefault();event.stopPropagation();self.setFullscreen(false);},'huwrep-fullscreen-exit');
- exitButton.style.cssText='min-height:40px;padding:4px 12px;white-space:nowrap;touch-action:manipulation';
- exitRow.appendChild(exitButton);host.appendChild(exitRow);
  var toolbar=this._toolbar=el(doc,"header","huwrep-book-header huwrep-compact-header");host.appendChild(toolbar);
  var home='MusikWiki – Start',current=this.getVariable?this.getVariable('currentTiddler'):this.activeItem;
  var history=wiki.getTiddlerData&&wiki.getTiddlerData('$:/HistoryList',[])||[];

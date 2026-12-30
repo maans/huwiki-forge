@@ -61,6 +61,8 @@ try{
  const original=await page.evaluate(title=>$tw.wiki.getTiddler(title)?.fields['abc-source'],heading);
  assert.ok(original,'Acceptance uses the existing original score');
  if(!await book.evaluate(el=>el.classList.contains('huwrep-book-fullscreen')))await book.locator('.huwrep-book-fullscreen-button').click();
+ // One way out, in the toolbar. A second button took a whole row from the music.
+ assert.equal(await book.getByRole('button',{name:/Luk fuldskærm/}).count(),1);assert.equal(await book.locator('.huwrep-book-fullscreen-button').isVisible(),true);
  const layout=await book.evaluate(el=>{const r=el.getBoundingClientRect(),h=el.querySelector('.huwrep-book-header').getBoundingClientRect(),s=el.querySelector('.huwrep-book-stage').getBoundingClientRect();return {width:r.width,height:r.height,header:h.height,gap:s.top-h.bottom,nested:el.querySelectorAll('.huwabc-reader-active').length};});
  assert.ok(Math.abs(layout.width-1180)<3&&Math.abs(layout.height-820)<3,JSON.stringify(layout));
  assert.ok(layout.header<=52&&Math.abs(layout.gap)<=2,'The book owns one compact toolbar');

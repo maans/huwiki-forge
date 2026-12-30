@@ -1,5 +1,5 @@
 {
-  "version": "0.3.52",
+  "version": "0.3.53",
   "description": "Repertoire, optagelser, nodebog, stiknoder, stemmer og PDF / Repertoire, recordings, tune book, cue sheets, parts and PDF",
   "modified": "20261226014500000",
   "dependents": "$:/plugins/huwiki/abc"
