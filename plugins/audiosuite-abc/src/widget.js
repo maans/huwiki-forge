@@ -14,7 +14,7 @@ const Bends=require("$:/plugins/huwiki/audiosuite-abc/bends.js");
 const Silent=require("$:/plugins/huwiki/audiosuite-abc/silent.js");
 const COLOURS=["#1f5fd0","#b4540a","#1c7a4f","#7a3fb0"];
 // Choices about the view last until the page is reloaded.
-const view={press:"bar",sound:true,pitch:true,loud:false,follow:true,zoom:1};
+const view={what:"lead",press:"bar",sound:true,pitch:true,loud:false,follow:true,zoom:1};
 // Files chosen on the computer, by note. They last until the wiki is closed.
 const files=new Map();
 // What was heard in a recording, by note, so that it is only worked out once.
@@ -29,6 +29,8 @@ const megabytes=(n,tr)=>(n/1048576).toFixed(1).replace(".",tr(",","."))+" MB";
 function optional(name){return $tw.modules.titles[name]?require(name):null;}
 function AudioScore(tree,options){this.initialise(tree,options);}
 AudioScore.prototype=Object.create(Widget.prototype);
+// Lead Sheet hears several notes at once. Without it the workshop writes one voice.
+const Ear=optional("$:/plugins/huwiki/leadsheet/ear.js");
 require("$:/plugins/huwiki/audiosuite-abc/roll-view.js").install(AudioScore.prototype,{COLOURS});
 // The tune's own pencil: one row of tools. The score editor is ABC Musik's own.
 AudioScore.prototype.showTools=function(box,{el,button}){
@@ -308,7 +310,13 @@ AudioScore.prototype.offerTranscription=function(box,{el,button,tube,src,picked}
   const file=this.filePicker(el,tr("📁 Vælg videofilen","📁 Choose the video file"));file.querySelector("input").onchange=event=>{const f=event.target.files[0];event.target.value="";if(f)open(f);};zone.appendChild(file);
   for(const type of ["dragenter","dragover","dragleave","drop"])zone.addEventListener(type,event=>{event.preventDefault();event.stopPropagation();zone.classList.toggle("forge-score-over",type==="dragenter"||type==="dragover");if(type==="drop"&&event.dataTransfer.files[0])open(event.dataTransfer.files[0]);});
  }
- zone.append(place,say,el("p","forge-score-help",tr("Wikien skriver én melodistemme. Den passer bedst til sang eller et enkelt instrument. Lyden bliver i din egen browser.","The wiki writes one melody line. It works best with singing or a single instrument. The sound stays in your own browser.")));
+ if(Ear){
+  // What is to be written. A tiddler can ask for something else: write="voice".
+  const own=this.getAttribute("write","");if(this.what===undefined)this.what=own?own==="voice"?"":own:view.what;
+  const l=el("label","forge-score-press",tr("Skriv ","Write ")),pick=el("select","forge-score-what");for(const [v,t] of this.writings()){const o=el("option","",t);o.value=v;pick.appendChild(o);}
+  pick.value=this.what;pick.onchange=()=>{this.what=view.what=pick.value;};l.appendChild(pick);const tools=el("div","forge-score-tools");tools.appendChild(l);zone.append(tools);
+ }
+ zone.append(place,say,el("p","forge-score-help",Ear?tr("Becifringen er et udkast. Vælg Kun én stemme til sang eller et enkelt instrument. Lyden bliver i din egen browser.","The chord symbols are a draft. Choose One voice only for singing or a single instrument. The sound stays in your own browser."):tr("Wikien skriver én melodistemme. Den passer bedst til sang eller et enkelt instrument. Lyden bliver i din egen browser.","The wiki writes one melody line. It works best with singing or a single instrument. The sound stays in your own browser.")));
  if(!tube)zone.append(this.filePicker(el,picked?tr("Vælg en anden fil","Choose another file"):tr("📁 Vælg din egen fil","📁 Choose your own file")),button(tr("🎙 Optag her","🎙 Record here"),"",()=>this.openRecorder()));
  // First the whole recording, so that it can be cut. Then the notes.
  const open=async file=>{
@@ -329,23 +337,37 @@ AudioScore.prototype.offerTranscription=function(box,{el,button,tube,src,picked}
  };
  if(!tube)open();
 };
+// Listens for what is to be written: one voice, or a lead sheet. Both are kept,
+// so that another choice is written at once. say shows how far it is.
+AudioScore.prototype.hearFor=async function(store,what,samples,from,say,alive){
+ const kind=what&&Ear?"sheet":"voice";
+ if(!store[kind]){
+  const work=kind==="sheet"?Ear.listen(samples,from):Transcribe.notes(samples);let state,last=performance.now();
+  while(!(state=work.next()).done){
+   if(performance.now()-last<40)continue;
+   say.textContent=(kind==="sheet"?this.tr("Lytter efter melodi, bas og akkorder … ","Listening for melody, bass and chords … "):this.tr("Lytter efter tonerne … ","Listening for the notes … "))+Math.round(state.value*100)+" %";
+   await new Promise(done=>setTimeout(done));last=performance.now();if(!alive())return false;
+  }
+  if(kind==="voice"&&from)for(const n of state.value.notes){n.from+=from;n.to+=from;}
+  store[kind]=state.value;
+ }
+ store.heard=kind==="sheet"?Ear.heard(store.sheet,what):store.voice;return true;
+};
+// lead: melody and chords. bass: bass and chords. both. "": one voice.
+AudioScore.prototype.writings=function(){const tr=this.tr;return [["lead",tr("Melodi og becifring","Melody and chords")],["bass",tr("Bas og becifring","Bass and chords")],["both",tr("Melodi, bas og becifring","Melody, bass and chords")],["",tr("Kun én stemme","One voice only")]];};
 // Hear the notes and write them. range: only this part of a video. grid: the
 // metronome that was used.
 AudioScore.prototype.transcribe=async function(zone,say,buffer,{range,file,grid}){
  const tr=this.tr;if(this.busy)return;this.busy=true;const write=zone.querySelector(".forge-score-write");if(write)write.disabled=true;
  try{
   const samples=Listen.mono(buffer),from=range?range[0]:0,part=range?samples.slice(Math.round(range[0]*Align.RATE),Math.round(range[1]*Align.RATE)):samples;
-  const work=Transcribe.notes(part);let state,last=performance.now();
-  while(!(state=work.next()).done){
-   if(performance.now()-last<40)continue;
-   say.textContent=tr("Lytter efter tonerne … ","Listening for the notes … ")+Math.round(state.value*100)+" %";
-   await new Promise(done=>setTimeout(done));last=performance.now();if(!zone.isConnected)return;
-  }
-  const heard=state.value;if(!heard.notes.length)throw Error("no-notes");
-  if(range){for(const n of heard.notes){n.from+=from;n.to+=from;}heard.seconds=samples.length/Align.RATE;}
-  const choices={changes:[]};if(range){choices.from=range[0];choices.to=range[1];}
+  const what=Ear?this.what??view.what:"",store={from:this.from,fresh:true,name:file&&file.name,samples:file&&samples};
+  if(!await this.hearFor(store,what,part,from,say,()=>zone.isConnected))return;
+  const heard=store.heard;if(!heard.notes.length)throw Error("no-notes");
+  if(range)heard.seconds=samples.length/Align.RATE;
+  const choices={changes:[]};if(what)choices.what=what;if(range){choices.from=range[0];choices.to=range[1];}
   if(grid){choices.meter=grid.meter;choices.bars=Record.bars(grid.start,Record.meter(grid.meter,grid.tempo),heard.notes,heard.notes[heard.notes.length-1].to).bars;}
-  heardIn.set(this.noteTitle,{from:this.from,heard,fresh:true,name:file&&file.name,samples:file&&samples});
+  heardIn.set(this.noteTitle,store);
   recorderOpen.delete(this.noteTitle);this.writeNotes(choices,true);
  }catch(e){
   if(write)write.disabled=false;say.textContent={"silent":tr("Der er ingen lyd i filen.","There is no sound in the file."),"too-long":tr("Stykket er over 10 minutter. Klip det kortere.","The passage is longer than 10 minutes. Cut it shorter."),
@@ -434,7 +456,7 @@ AudioScore.prototype.writeNotes=function(choices,first){
   if(!window.confirm(tr("Noderne skrives forfra. Dine egne rettelser i dem forsvinder. Vil du fortsætte?","The notes are written again. Your own corrections in them are lost. Continue?")))return false;
   if(wiki.getTiddlerText(this.bendTitle(),""))this.setBends({});
  }
- const result=Transcribe.write(store.heard,{...choices,title:this.card?this.noteTitle:(store.name||this.from).replace(/\.[a-z0-9]{2,4}$/i,"")});store.result=result;
+ const sheet=choices.what&&Ear&&store.sheet,options={...choices,title:this.card?this.noteTitle:(store.name||this.from).replace(/\.[a-z0-9]{2,4}$/i,"")},result=sheet?Ear.write(sheet,options,Transcribe):Transcribe.write(store.heard,options);store.result=result;
  if(first){this.putAway();this.takeOut(title,{});}
  if(!first){store.past=store.past||[];store.past.push(f.transcribe||"");}
  const old=wiki.getTiddler(title),offset=first?0:this.fileOffset();
@@ -537,17 +559,18 @@ AudioScore.prototype.saveTune=async function(title,place,video){
  this.refreshSelf();
 };
 // Sound that was heard earlier, before the wiki was closed, is read again.
-AudioScore.prototype.listenAgain=async function(){
- const store=heardIn.get(this.noteTitle);if(store&&store.from===this.from)return true;
- if(!this.samples&&this.player.tube){this.writeNote.textContent=this.tr("Wikien har ikke lyden mere. Vælg videofilen igen under Ny fil.","The wiki no longer has the sound. Choose the video file again under New file.");return false;}
- if(!this.samples){this.writeNote.textContent=this.tr("Optagelsen indlæses stadig. Prøv igen om lidt.","The recording is still loading. Try again shortly.");return false;}
- const work=Transcribe.notes(this.samples);let state,last=performance.now();
- while(!(state=work.next()).done){if(performance.now()-last<40)continue;this.writeNote.textContent=this.tr("Lytter efter tonerne … ","Listening for the notes … ")+Math.round(state.value*100)+" %";await new Promise(done=>setTimeout(done));last=performance.now();if(!this.player)return false;}
- heardIn.set(this.noteTitle,{from:this.from,heard:state.value});return true;
+AudioScore.prototype.listenAgain=async function(choices){
+ const o=choices||this.choices(),what=o.what&&Ear?o.what:"";let store=heardIn.get(this.noteTitle);if(store&&store.from!==this.from)store=null;
+ if(store&&store[what?"sheet":"voice"])return this.hearFor(store,what);
+ const samples=store?.samples||this.samples;
+ if(!samples&&this.player.tube){this.writeNote.textContent=this.tr("Wikien har ikke lyden mere. Vælg videofilen igen under Ny fil.","The wiki no longer has the sound. Choose the video file again under New file.");return false;}
+ if(!samples){this.writeNote.textContent=this.tr("Optagelsen indlæses stadig. Prøv igen om lidt.","The recording is still loading. Try again shortly.");return false;}
+ store=store||{from:this.from};if(!await this.hearFor(store,what,samples,0,this.writeNote,()=>!!this.player))return false;
+ heardIn.set(this.noteTitle,store);return true;
 };
 AudioScore.prototype.change=async function(change){
  if(this.busy)return;this.busy=true;
- try{if(await this.listenAgain()){const o=this.choices();change(o);this.writeNotes(o);}}catch(e){this.writeNote.textContent=this.tr("Noderne kunne ikke skrives.","The notes could not be written.");}
+ try{const o=this.choices();change(o);if(await this.listenAgain(o))this.writeNotes(o);}catch(e){this.writeNote.textContent=e.message==="no-notes"?this.tr("Der blev ikke hørt nogen tydelige toner til det valg.","No clear notes were heard for that choice."):this.tr("Noderne kunne ikke skrives.","The notes could not be written.");}
  finally{this.busy=false;if(this.editor==="write")this.showWriting();}
 };
 AudioScore.prototype.keyLabel=function(key){
@@ -565,6 +588,7 @@ AudioScore.prototype.editWriting=function(){
  this.writeKey=select(tr("Toneart","Key"),[["",auto],...keys],v=>this.change(o=>{o.key=v||undefined;}));
  this.writeSmallest=select(tr("Mindste node","Smallest note"),[["",auto],["8","1/8"],["16","1/16"]],v=>this.change(o=>{o.smallest=Number(v)||undefined;}));
  this.writeTempo=select(tr("Taktslag","Beat"),[["",auto],["2",tr("Halvt så hurtigt","Half as fast")],["0.5",tr("Dobbelt så hurtigt","Twice as fast")]],v=>this.change(o=>{o.slower=Number(v)||undefined;delete o.bars;delete o.beats;}));
+ if(Ear){this.writeWhat=select(tr("Skriv","Write"),this.writings(),v=>this.change(o=>{o.what=v||undefined;}));row.append(this.writeWhat);}
  row.append(this.writeMeter,this.writeKey);const fine=el("div","forge-score-tools");fine.append(this.writeSmallest,this.writeTempo);
  const second=el("div","forge-score-tools");
  this.freeButton=button(tr("⏺ Tryk første slag i hver takt","⏺ Tap the first beat of every bar"),tr("Optagelsen spilles fra begyndelsen. Tryk mellemrum på det første slag i hver takt.","The recording plays from the beginning. Press Space on the first beat of every bar."),()=>this.startFree());
@@ -604,13 +628,14 @@ AudioScore.prototype.editWriting=function(){
 AudioScore.prototype.showWriting=function(){
  if(this.editor!=="write"||!this.writeNote)return;
  const tr=this.tr,o=this.choices(),store=heardIn.get(this.noteTitle),result=store&&store.from===this.from&&store.result;
+ if(this.writeWhat)this.writeWhat.select.value=o.what||"";
  this.writeMeter.select.value=o.meter||"";this.writeKey.select.value=o.key||"";this.writeSmallest.select.value=o.smallest||"";this.writeTempo.select.value=o.slower||"";
  this.forgetButton.disabled=!o.bars&&!o.beats&&!o.begins&&o.from===undefined;this.showPlace();this.showOffset();this.backButton.disabled=!store?.past?.length;
  if(result){
   // What was found, also where it changes along the way.
   const parts=[],a=result.bars[0];parts.push(this.meterLabel(a.meter)+", "+this.keyLabel(a.key)+tr(", ca. ",", about ")+result.bpm+(result.unit==="1/8"?tr(" ottendedele i minuttet"," quavers a minute"):tr(" slag i minuttet"," beats a minute")));
   result.bars.forEach((b,i)=>{if(!i)return;const p=result.bars[i-1],c=[];if(b.meter!==p.meter)c.push(this.meterLabel(b.meter));if(b.key!==p.key)c.push(this.keyLabel(b.key));if(b.bpm)c.push(b.bpm+tr(" slag i minuttet"," beats a minute"));if(c.length&&parts.length<7)parts.push(tr("fra takt ","from bar ")+(i+1)+": "+c.join(", "));});
-  this.writeNote.textContent=tr("Hørt: ","Heard: ")+result.count+tr(" toner, "," notes, ")+parts.join("; ")+"."+(result.sure<.3?" "+tr("Jeg er i tvivl om, hvor takterne begynder. Lyt, og markér første slag, hvis stregerne står forkert.","I am in doubt about where the bars begin. Listen, and mark the first beat if the lines are wrong."):"");
+  this.writeNote.textContent=tr("Hørt: ","Heard: ")+result.count+tr(" toner, "," notes, ")+parts.join("; ")+"."+(result.alone?" "+tr("Der er næsten kun én stemme i optagelsen, så der er ingen becifring.","There is hardly more than one voice in the recording, so there are no chord symbols."):"")+(result.sure<.3?" "+tr("Jeg er i tvivl om, hvor takterne begynder. Lyt, og markér første slag, hvis stregerne står forkert.","I am in doubt about where the bars begin. Listen, and mark the first beat if the lines are wrong."):"");
  }else this.writeNote.textContent=tr("Vælg en ændring, så lytter wikien igen og skriver noderne om.","Choose a change, and the wiki listens again and rewrites the notes.");
  this.changeList.textContent="";for(const c of o.changes){const b=this.button(tr("Takt ","Bar ")+c.bar+": "+[c.meter&&this.meterLabel(c.meter),c.key&&this.keyLabel(c.key)].filter(Boolean).join(", ")+" ✕",tr("Fjern skiftet","Remove the change"),()=>this.change(x=>{x.changes=x.changes.filter(y=>y.bar!==c.bar);}));this.changeList.appendChild(b);}
 };

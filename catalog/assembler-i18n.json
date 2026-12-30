@@ -469,11 +469,11 @@
     "transcribeabc": {
       "da": {
         "name": "TranscribeABC",
-        "description": "Få en optagelse som noder. Optag selv, eller vælg en lydfil eller video."
+        "description": "Få en optagelse som noder med melodi, becifring og bas. Optag selv, eller vælg en lydfil eller video."
       },
       "en": {
         "name": "TranscribeABC",
-        "description": "Turn a recording into sheet music. Record yourself, or choose an audio file or video."
+        "description": "Turn a recording into sheet music with melody, chords and bass. Record yourself, or choose an audio file or video."
       }
     },
     "transcribeabc-ai": {
@@ -1086,6 +1086,16 @@
       "en": {
         "name": "TranscribeABC: Examples",
         "description": "Three short recordings to write notes from."
+      }
+    },
+    "$:/plugins/huwiki/leadsheet": {
+      "da": {
+        "name": "Lead Sheet: Melodi og becifring",
+        "description": "Skriver melodi, bas og becifring ud fra en optagelse. Uden AI-tjeneste. Bruges sammen med AudioSuite: Følg noderne."
+      },
+      "en": {
+        "name": "Lead Sheet: Melody and chords",
+        "description": "Writes melody, bass and chord symbols from a recording. No AI service. Used with AudioSuite: Follow the score."
       }
     },
     "$:/plugins/huwiki/transcribeabc-ai": {

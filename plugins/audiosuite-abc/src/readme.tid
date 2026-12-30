@@ -47,7 +47,7 @@ Udelad `tune`, så kan wikien selv skrive melodien som ABC: `<$forge-audio-score
 * Wikien følger selv et tempo, der falder, stiger eller skifter. Svajer det fra takt til takt, så vælg ''hvert slag'' og tryk med. Begynd på et første slag.
 * ''Skift fra takt'' giver en ny taktart eller toneart fra den takt, du vælger.
 * Enkelte toner retter du under ''Noder''.
-* Resultatet er et udkast med én melodistemme. YouTube lader ikke wikien læse lyden. Indsæt linket, og vælg den samme video som fil. Så hører noderne til YouTube-videoen, og filen gemmes ikke. Er noget klippet af filen, finder wikien selv forskellen. Du kan rette den, mens videoen spiller. Dine egne videoer kan du hente i YouTube Studio.
+* Resultatet er et udkast med én melodistemme. Med pluginet //Lead Sheet// fra Forge kan wikien også skrive becifring og bas. Så vælger du under ''Skriv''. YouTube lader ikke wikien læse lyden. Indsæt linket, og vælg den samme video som fil. Så hører noderne til YouTube-videoen, og filen gemmes ikke. Er noget klippet af filen, finder wikien selv forskellen. Du kan rette den, mens videoen spiller. Dine egne videoer kan du hente i YouTube Studio.
 
 !!! En fil fra din computer
 Udelad `src`, så viser noten knappen ''Vælg en fil''. Filen bliver på din computer. ''Gem filen i wikien'' lægger den i wikien. Ellers vælger du den igen næste gang, og takterne passer stadig.
@@ -129,7 +129,7 @@ Leave out `tune`, and the wiki can write the tune as ABC: `<$forge-audio-score s
 * The wiki follows a tempo that falls, rises or changes. If it sways from bar to bar, choose ''every beat'' and press along. Begin on a first beat.
 * ''Change from bar'' gives a new meter or key from the bar you choose.
 * Correct single notes under ''Notes''.
-* The result is a draft with one melody line. YouTube does not let the wiki read its sound. Paste the link and choose the same video as a file. The notes then belong to the YouTube video, and the file is not stored. If something was cut from the file, the wiki finds the difference itself. You can correct it while the video plays. Your own videos can be downloaded in YouTube Studio.
+* The result is a draft with one melody line. With the plugin //Lead Sheet// from Forge the wiki can also write chord symbols and bass. You then choose under ''Write''. YouTube does not let the wiki read its sound. Paste the link and choose the same video as a file. The notes then belong to the YouTube video, and the file is not stored. If something was cut from the file, the wiki finds the difference itself. You can correct it while the video plays. Your own videos can be downloaded in YouTube Studio.
 
 !!! A file from your computer
 Leave out `src`, and the note shows the button ''Choose a file''. The file stays on your computer. ''Keep the file in the wiki'' stores it in the wiki. Otherwise you choose it again next time, and the bars still match.

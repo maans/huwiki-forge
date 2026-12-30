@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "transcribeabc",
   "name": "TranscribeABC Edition",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "coreVersion": "5.4.1",
   "tiddlers": [
     "tiddlers/start.json",
@@ -15,6 +15,7 @@
     "../../plugins/audiosuite/dist/plugin.json",
     "../../plugins/audiosuite-forge/dist/plugin.json",
     "../../plugins/audiosuite-abc/dist/plugin.json",
+    "../../plugins/leadsheet/dist/plugin.json",
     "../../plugins/transcribeabc-examples/dist/plugin.json"
   ]
 }
