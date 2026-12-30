@@ -13,7 +13,7 @@ const server=createServer(async(req,res)=>{
  const path=decodeURIComponent(new URL(req.url,'http://x').pathname);let body='';for await(const c of req)body+=c;const send=d=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(d));};
  if(path==='/wiki.html'){res.setHeader('Content-Type','text/html;charset=utf-8');return res.end(wiki);}
  if(path==='/_forgeshare/bridge/connections')return send({perMinute:30,connections:[{id:'c1',name:'Google Gemini',provider:'gemini',model:'test-model',hasKey:true}]});
- if(path==='/_forgeshare/bridge/generate'){const x=JSON.parse(body);asked.push(x);return send({ok:true,content:reply(x.messages.at(-1).content)});}
+ if(path==='/_forgeshare/bridge/generate'){const x=JSON.parse(body);asked.push(x);const said=await reply(x.messages.at(-1).content);if(said===null){res.statusCode=502;return send({error:'The AI is resting. / AI’en holder pause.'});}return send({ok:true,content:said});}
  try{res.end(await readFile(join(root,normalize(path))));}catch{res.writeHead(404);res.end();}
 });
 await new Promise(done=>server.listen(0,'127.0.0.1',done));
@@ -44,6 +44,10 @@ try{
   reply=()=>'{"tags":["Tur","Møder","Blues","$:/x"]}';await press('Notat',t('Foreslå tags','Suggest tags'));await card('Notat').locator('.huw-ai-work-tag').nth(1).waitFor();await shot('4-tags');await card('Notat').locator('.huw-ai-work-tag input').nth(1).uncheck();await press('Notat',t('Tilføj tags','Add tags'));assert.deepEqual(await page.evaluate(()=>$tw.wiki.getTiddler('Notat').fields.tags.slice()),['Møder','Tur']);
   reply=q=>/Hvad mangler/.test(q)?'ANSWER\nEn dato.':'CHANGE\nNy tekst';await card('Notat').locator('textarea').first().fill('Hvad mangler?');await press('Notat',t('Spørg','Ask'));await card('Notat').getByText('En dato.').waitFor();assert.equal(await text('Notat'),'andet');await shot('5-answer');
   await star('Tom').click();await card('Tom').getByText(/✓ Google/).waitFor();assert.equal(await card('Tom').getByRole('button',{name:t('Forkort','Shorten')}).count(),0);await card('Tom').locator('textarea').first().fill('Skriv noget');await press('Tom',t('Spørg','Ask'));await press('Tom',t('Indsæt teksten','Insert the text'));assert.equal(await text('Tom'),'Ny tekst');
+  // Work is shown, can be stopped, and a failure is told with a way on.
+  let release;reply=()=>new Promise(done=>{release=()=>done('sent svar');});const now=await text('Notat');await press('Notat',t('Ret stavefejl','Correct spelling'));await card('Notat').getByText(t('test-model arbejder …','test-model is working …')).waitFor();await page.waitForTimeout(500);await shot('6-working');await press('Notat','Stop');await card('Notat').getByText(t('Stoppet. Intet er ændret.','Stopped. Nothing is changed.')).waitFor();release();
+  reply=()=>null;await press('Notat',t('Ret stavefejl','Correct spelling'));await card('Notat').getByText(t('⚠ test-model kunne ikke løse opgaven.','⚠ test-model could not do it.')).waitFor();await card('Notat').getByText(t(/holder pause/,/is resting/)).waitFor();await shot('7-failed');
+  reply=()=>'andet, rettet';await press('Notat',t('Prøv igen','Try again'));await card('Notat').locator('.huw-ai-work-diff ins').first().waitFor();assert.equal(await text('Notat'),now);await press('Notat',t('Kassér','Discard'));
   // Translated into a new tiddler; the old one stays.
   reply=()=>'other';await press('Notat',t('Oversæt til','Translate to'));await press('Notat',t('Gem som ny tiddler','Keep as a new tiddler'));await page.waitForFunction(()=>$tw.wiki.getTiddlers().some(t=>/^Notat · /.test(t)));assert.equal(await text('Notat'),'andet');
   const before=asked.length;await star('Privat').click();await card('Privat').getByText(t(/holdt uden for AI/,/kept away from AI/)).waitFor();assert.equal(asked.length,before);assert.doesNotMatch(JSON.stringify(asked),/hemmeligt/);

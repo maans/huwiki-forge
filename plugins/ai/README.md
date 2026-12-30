@@ -73,3 +73,5 @@ The plugin library now advertises **AI Forge 0.6.0**. Its standalone AI Edition 
 ✨ opens a panel at the top of the tiddler: correct, clarify, shorten, translate, suggest tags, or a wish or question of your own. The AI makes a proposal. The tiddler is changed only when the reader presses **Replace the text**, and **Undo** is there until the page is reloaded. Links, macros and transclusions that have disappeared are pointed out. A tiddler with the field `ai-exclude: yes` is never sent.
 
 Another plugin can add its own tool to the panel: a tiddler tagged `$:/tags/HUWiki/AI/Tiddler`, with a filter in the field `ai-when` that says which tiddlers it is for. TranscribeABC AI adds *More voices* in this way.
+
+While the AI works, the panel shows what it is doing, how long it has taken, and a **Stop** button, and ✨ pulses in the toolbar. When the AI cannot do it, the panel says so, gives the reason and offers a way on. `progress.js` holds this for other tools.
