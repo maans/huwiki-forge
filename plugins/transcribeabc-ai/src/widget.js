@@ -48,7 +48,7 @@ VoicesWidget.prototype.draw=function(){
  if(state.job)Progress.show(doc,panel,state.job,tr);
  else if(state.said)this.say.textContent=state.said;
  if(state.failed)Progress.failed(doc,panel,{...state.failed,actions:[...(state.failed.keep?[[tr("Gem udkastet alligevel","Keep the draft anyway"),()=>{const keep=state.failed.keep;state.failed=null;keep(this);}]]:[]),
-  [tr("Prøv igen","Try again"),()=>{if(chosen.by!=="ai"||this.found)this.work();},true],[tr("Skift AI","Change AI"),()=>this.dispatchEvent({type:"tm-navigate",navigateTo:"HUWiki AI · Forbindelser"})],[tr("Lad wikien selv skrive et udkast","Let the wiki write a draft itself"),()=>{chosen.by="wiki";state.failed=null;this.draw();this.work();}]]});
+  [tr("Prøv igen","Try again"),()=>{if(chosen.by!=="ai"||this.found)this.work();},true],[tr("Skift AI","Change AI"),()=>this.dispatchEvent({type:"tm-navigate",navigateTo:"HUWiki AI · Forbindelser"})],[tr("Lad wikien selv skrive et udkast","Let the wiki write a draft itself"),()=>this.work(true)]]});
  write.disabled=!!state.job;
  if(chosen.by==="wiki"){who.textContent=tr("Et groft udkast: den øverste tone bliver melodi og den nederste bas. Intet forlader din browser.","A rough draft: the highest note becomes the melody and the lowest the bass. Nothing leaves your browser.");return;}
  links.appendChild(button(tr("Skift AI","Change AI"),"",()=>this.dispatchEvent({type:"tm-navigate",navigateTo:"HUWiki AI · Forbindelser"})));
@@ -57,6 +57,8 @@ VoicesWidget.prototype.draw=function(){
  const alive=()=>who.isConnected;
  const look=async()=>{
   const c=await Connection.current();if(!alive())return true;this.found=c;write.disabled=!c||!!state.job;join.hidden=true;
+  // Another AI is chosen: the old one is not to go on.
+  if(state.job&&c&&state.job.ai&&state.job.ai!==Connection.key(c))state.job.stop();
   if(c)who.textContent="✓ "+c.name+" · "+c.model+". "+tr("Din AI får en liste over de toner, wikien hører, ikke lyden. ","Your AI is given a list of the notes the wiki hears, not the sound. ")+(Progress.slow(c.provider)?tr("Den kører på din egen computer og koster ikke noget, men er langsommere.","It runs on your own computer and costs nothing, but is slower."):tr("Det kan koste lidt af din API-saldo.","It may cost a little API credit."));
   return !!c;
  };
@@ -72,7 +74,7 @@ VoicesWidget.prototype.draw=function(){
   // An AI that is added meanwhile is noticed.
   if(now==="empty")while(alive()){await new Promise(done=>setTimeout(done,4000));if(!alive()||await look())return;}
  };
- look().then(found=>{if(!found)explain();});
+ look().then(found=>{if(!found)explain();});Connection.watch(alive,look);
 };
 // Everything known about the tune before the listening begins.
 VoicesWidget.prototype.prepare=function(){
@@ -86,9 +88,10 @@ VoicesWidget.prototype.prepare=function(){
  return {ABC,form,marks,notes:Align.perform(Align.notes(ABC.parseOnly(source)[0]),written,form),lengths:form.map(f=>f.length),info:{key:key[1]+(key[2]||""),meter:line("M","4/4"),tempo:line("Q",""),smallest:chosen.smallest,voices:chosen.voices,
   labels:{2:[this.tr("Melodi","Melody"),this.tr("Bas","Bass")],3:[this.tr("Melodi","Melody"),this.tr("Midte","Middle"),this.tr("Bas","Bass")],4:[this.tr("Sopran","Soprano"),this.tr("Alt","Alto"),this.tr("Tenor","Tenor"),this.tr("Bas","Bass")]}[chosen.voices]}};
 };
-VoicesWidget.prototype.work=async function(){
- const tr=this.tr,tune=this.tune,state=jobs.get(tune),ai=chosen.by==="ai"?this.found:null;if(!state||state.job||chosen.by==="ai"&&!ai)return;
- const job=state.job=Progress.job(this.wiki,tune),say=text=>{job.text=text;},rest=()=>job.race(new Promise(done=>setTimeout(done)));job.slow=!!ai&&Progress.slow(ai.provider);state.failed=null;state.said="";
+// alone: this once without the AI.
+VoicesWidget.prototype.work=async function(alone){
+ const tr=this.tr,tune=this.tune,state=jobs.get(tune),use=chosen.by==="ai"&&!alone,ai=use?this.found:null;if(!state||state.job||use&&!ai)return;
+ const job=state.job=Progress.job(this.wiki,tune),say=text=>{job.text=text;},rest=()=>job.race(new Promise(done=>setTimeout(done)));job.slow=!!ai&&Progress.slow(ai.provider);job.ai=Connection.key(ai);state.failed=null;state.said="";
  say(tr("Læser lyden …","Reading the sound …"));state.redraw();let finish=null;
  try{
   const known=this.prepare(),{ABC,form,lengths,info}=known,fields=this.wiki.getTiddler(tune).fields;
@@ -125,7 +128,8 @@ VoicesWidget.prototype.work=async function(){
 // still wrong is taken from the wiki's own draft, and the card says so.
 VoicesWidget.prototype.ask=async function(ai,known,cells,from,to,result,kept,say,job){
  const {ABC,info}=known,tr=this.tr,n=info.voices,where=tr("takt ","bars ")+(from+1)+"–"+to+tr(" af "," of ")+cells.length;
- const send=async messages=>{await job.race(Connection.turn(ai,s=>say(tr("Venter ","Waiting ")+s+tr(" sekunder, før ForgeShare tager imod igen …"," seconds until ForgeShare accepts more …"))));say(ai.model+tr(" fordeler tonerne: "," sorts the notes: ")+where+" …");try{return await job.race(ai.ask(messages));}catch(e){if(e.message!=="stopped")e.asked=true;throw e;}};
+ const sorting=ai.model+tr(" fordeler tonerne: "," sorts the notes: ")+where+" …";
+ const send=async messages=>{await job.race(Connection.turn(ai,s=>say(tr("Venter ","Waiting ")+s+tr(" sekunder, før ForgeShare tager imod igen …"," seconds until ForgeShare accepts more …"))));say(sorting);try{return await job.race(ai.ask(messages,{halted:()=>job.halted,go:()=>say(sorting),wait:()=>say(tr("Venter på, at ForgeShare bliver færdig med det forrige svar …","Waiting for ForgeShare to finish the previous answer …"))}));}catch(e){if(e.message!=="stopped")e.asked=true;throw e;}};
  const messages=Voices.question(info,cells,from,to);let bars,answer;
  try{answer=await send(messages);bars=Voices.read(answer,n);}
  catch(e){

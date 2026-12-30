@@ -122,6 +122,12 @@ try{
   trouble=(m,send)=>{const x=JSON.parse(model(m).replace(/```(json)?/g,''));x.bars.forEach(b=>{if(b.bar>3)b.voices[2]='c';});send({ok:true,content:JSON.stringify(x)});};await press('Prøv igen');await voices.getByText('Kun 2 af 8 takter blev brugbare.').or(voices.getByText('Kun 3 af 8 takter blev brugbare.')).waitFor();await shot('4-partly');assert.equal(await cards(),0);
   await press('Gem udkastet alligevel');await page.locator('[data-tiddler-title="Two Lamps · 3 stemmer"] .forge-score-bar').first().waitFor();assert.match(await page.evaluate(()=>$tw.wiki.getTiddlerText('Two Lamps · 3 stemmer')),/⚠ AI'en klarede [23] af 8 takter/);
   trouble=(m,send)=>send({ok:true,content:'nej'});await star.click();await voices.getByText(/✓ Min Gemini/).waitFor();await press('Skriv stemmerne');await press('Lad wikien selv skrive et udkast');await page.locator('[data-tiddler-title="Two Lamps · 3 stemmer 2"] .forge-score-bar').first().waitFor();
+  // Another AI is chosen while the first one works. ForgeShare is still busy with it for a while.
+  more=true;let busy=true;const by=[];trouble=(m,send,res)=>{by.push(m);if(by.length===1)return new Promise(()=>{});if(busy){res.statusCode=502;return send({error:'Wait for the previous answer / Vent på det forrige svar'});}return send({ok:true,content:model(m)});};
+  await star.click();await voices.getByText(/✓ Min Gemini/).waitFor();await press('Skriv stemmerne');await voices.getByText(/test-model fordeler tonerne/).waitFor();
+  await page.evaluate(()=>{const k='huwiki-ai-settings-v0.1',s=JSON.parse(localStorage.getItem(k)||'{}');s.connectionMode='vault';s.vaultId='c2';localStorage.setItem(k,JSON.stringify(s));window.dispatchEvent(new Event('huwiki-ai-connection-change'));});
+  await voices.getByText(/✓ OpenAI · other/).waitFor();await voices.getByText(/Stoppet/).waitFor();assert.equal(await voices.getByRole('button',{name:'Skriv stemmerne'}).isEnabled(),true);
+  await press('Skriv stemmerne');await voices.getByText(/Venter på, at ForgeShare bliver færdig/).waitFor();await shot('5-waiting');busy=false;await page.locator('[data-tiddler-title="Two Lamps · 3 stemmer 3"] .forge-score-bar').first().waitFor();assert.match(await page.evaluate(()=>$tw.wiki.getTiddlerText('Two Lamps · 3 stemmer 3')),/OpenAI \(other\)/);more=false;
   trouble=null;assert.deepEqual(errors,[]);console.log('PASS progress, stop, and four ways to fail');await page.close();
  }
  {
