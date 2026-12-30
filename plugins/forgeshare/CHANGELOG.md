@@ -4,6 +4,8 @@
 - The keychain is opened by a small program that is the same file in every version. *Always Allow* therefore holds after the next update.
 - Meanwhile the wiki tells what to do, and goes on by itself.
 - The vault is read again only when it has changed.
+- An iPad no longer hangs up while a model thinks: ForgeShare gives a sign of life every ten seconds.
+- A wiki can ask for short thinking. Gemini then answers sooner, and OpenAI's small models, which otherwise do not think at all, think a little.
 
 # ForgeShare 0.1.21 — a slow AI holds nobody up
 

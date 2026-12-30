@@ -324,3 +324,20 @@ test('the Mac keychain is opened by the file that never changes, and is given ti
  const calls=[];await systemStore({platform:'darwin',native,run:async(...a)=>{calls.push(a);return '{}';}}).read();assert.ok(calls[0][4]>=600000);
  assert.equal(await privateCommand(process.execPath,['-e','process.stdout.write("ok")'],'',false,900000),'ok');
 });
+test('a model may think for a long time: the line is kept open, and an error still gets through',async t=>{
+ const server=createServer((q,r)=>r.end('wiki'));await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{server.close();server.closeAllConnections();});const local='http://127.0.0.1:'+server.address().port;let fail=false;
+ installBridge(server,async()=>{await new Promise(r=>setTimeout(r,130));if(fail)throw Object.assign(Error('No credit / Ingen saldo'),{known:true});return {ok:true,content:'æøå'};},{origins:()=>[local],beat:30});
+ const ask=(wait,op='generate')=>fetch(local+'/_forgeshare/bridge/'+op,{method:'POST',headers:{'Content-Type':'application/json','X-ForgeShare':'1',Origin:local,...(wait?{'X-ForgeShare-Wait':'1'}:{})},body:'{}'});
+ const begun=Date.now(),kept=await ask(true);assert.ok(Date.now()-begun<110,'the first sign comes before the answer');const text=await kept.text();assert.match(text,/^( \n){2,}\{/);assert.equal(JSON.parse(text).content,'æøå');
+ fail=true;const told=await ask(true);assert.equal(told.status,200);assert.deepEqual(await told.json(),{error:'No credit / Ingen saldo'});
+ // An older wiki, and other questions, get the status as before.
+ assert.equal((await ask(false)).status,502);assert.equal((await ask(true,'models')).status,502);
+});
+test('short thinking is asked for in each model’s own way, and left out when it is not understood',async t=>{
+ const {vault}=await fixture(t),bodies=[];let refuse=false;
+ vault.fetcher=async(url,o)=>{const b=JSON.parse(o.body);bodies.push(b);if(refuse&&(b.reasoning_effort||b.generationConfig?.thinkingConfig))return new Response('{}',{status:400});return new Response(JSON.stringify(url.includes('googleapis')?{candidates:[{content:{parts:[{text:'Hej'}]}}]}:{choices:[{message:{content:'Hej'}}]}));};
+ const ask=async(provider,model,effort)=>{bodies.length=0;assert.equal((await vault.request({provider,model,secret:'k',name:'x',serverUrl:'http://127.0.0.1:1'},'generate',{consent:true,effort,messages:[{role:'user',content:'x'}]})).content,'Hej');return bodies.at(-1);};
+ assert.deepEqual((await ask('gemini','gemini-3.8-flash','low')).generationConfig.thinkingConfig,{thinkingLevel:'low'});assert.deepEqual((await ask('gemini','gemini-2.5-flash','low')).generationConfig.thinkingConfig,{thinkingBudget:1024});
+ assert.equal((await ask('gemini','gemini-3.8-flash')).generationConfig.thinkingConfig,undefined);assert.equal((await ask('openai','gpt-5.4-mini','low')).reasoning_effort,'low');assert.equal((await ask('openai','gpt-4.1-mini','low')).reasoning_effort,undefined);assert.equal((await ask('lmstudio','gemma','low')).reasoning_effort,undefined);
+ refuse=true;assert.equal((await ask('openai','gpt-5.4-mini','low')).reasoning_effort,undefined);assert.equal(bodies.length,2);assert.equal((await ask('gemini','gemini-3.8-flash','low')).generationConfig.thinkingConfig,undefined);
+});

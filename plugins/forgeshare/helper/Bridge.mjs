@@ -11,16 +11,17 @@ export function visitor(headers,trust) {
   if(typeof login==='string'&&login&&headers['x-forwarded-for'])return trust.login&&login.toLowerCase()===trust.login.toLowerCase()?{owner:true}:{login:login.toLowerCase().slice(0,200)};
   return !forwarded&&trust.local&&headers.origin===trust.local&&headers.host===new URL(trust.local).host?{owner:true}:{};
 }
-export function installBridge(server,invoke,{origins=()=>[],name=()=>'',trust=()=>null}={}) {
+export function installBridge(server,invoke,{origins=()=>[],name=()=>'',trust=()=>null,beat=10000}={}) {
   const previous=server.listeners('request');server.removeAllListeners('request');
   const attempts=[];
   server.on('request',async(req,res)=>{
     if(!req.url.startsWith(bridgePath)){for(const handler of previous)handler.call(server,req,res);return;}
-    const send=(status,data,headers={})=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(data));};
+    let beating;
+    const send=(status,data,headers={})=>{clearInterval(beating);if(res.headersSent){res.end(JSON.stringify(data));return;}res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(data));};
     const origin=req.headers.origin,byPort='ForgeShareAccess-'+server.address().port+'=',cookieName=name()?'ForgeShareAccess-'+name()+'=':byPort;
     if(req.method!=='POST'||req.headers['x-forgeshare']!=='1'||req.headers['content-type']!=='application/json'||!origins().includes(origin)||req.headers['sec-fetch-site']==='cross-site')return send(403,{error:'Same-origin request required'});
     // The reader pressed Stop or left the page: nobody waits for the answer.
-    const gone=new AbortController();res.on('close',()=>{if(!res.writableEnded)gone.abort();});
+    const gone=new AbortController();res.on('close',()=>{clearInterval(beating);if(!res.writableEnded)gone.abort();});
     try {
       const operation=req.url.slice(bridgePath.length);
       const maxBytes=['generate','media-save'].includes(operation)?6*1024*1024:524288;
@@ -40,6 +41,12 @@ export function installBridge(server,invoke,{origins=()=>[],name=()=>'',trust=()
         if(!result.token)return send(200,{approved:!!result.approved,shown:!!result.shown,code:result.code});
         return send(200,{code:result.code,approved:!!result.approved,shown:!!result.shown},{'Set-Cookie':`${cookieName}${result.token}; Path=/_forgeshare/bridge/; HttpOnly; SameSite=Strict; Max-Age=31536000${origin.startsWith('https:')?'; Secure':''}`});
       }
+      // An iPad hangs up when nothing is heard for a minute, and a model may think
+      // for longer. Blank space before the JSON keeps the line open. From then on
+      // an error can only be told in the text, so the page has to ask for this.
+      if(operation==='generate'&&req.headers['x-forgeshare-wait']==='1')beating=setInterval(()=>{
+        if(!res.headersSent)res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.write(' \n');
+      },beat);
       const result=await invoke(operation,token,input,who,gone.signal);if(!gone.signal.aborted)send(200,result);
     }catch(error) {
       if(gone.signal.aborted)return;

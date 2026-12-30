@@ -231,7 +231,7 @@ export class Vault {
       const messages=input.messages.map(m=>{if(!['user','assistant','system'].includes(m.role)||typeof m.content!=='string'||m.content.length>100000)throw Error('Invalid message');return {role:m.role,content:m.content};});
       const images=validatedImages(input.images);
       if(images.length && !messages.some(m=>m.role==='user'))throw Error('Image requires a user message / Billedet kræver en brugerbesked');
-      const model=input.model||c.model;
+      const model=input.model||c.model,short=input.effort==='low';
       if(!limited(model,200)||!model)throw Error('Choose a model / Vælg en model');
       if(gemini){
         modelId=String(model).replace(/^models\//,'');
@@ -244,6 +244,8 @@ export class Vault {
           contents[last].parts.push(...images.map(im=>({inline_data:{mime_type:im.mimeType,data:im.data}})));
         }
         body={contents,generationConfig:{maxOutputTokens:ANSWER_TOKENS}};
+        // Gemini 3 and later take a level, 2.5 a number of tokens.
+        const version=Number(/^gemini-(\d+(?:\.\d+)?)/.exec(modelId)?.[1]);if(short&&version>=2.5)body.generationConfig.thinkingConfig=version>=3?{thinkingLevel:'low'}:{thinkingBudget:1024};
         if(system)body.systemInstruction={parts:[{text:system}]};
       }else if(claude){
         const system=messages.filter(m=>m.role==='system').map(m=>m.content).join('\n\n'),rest=messages.filter(m=>m.role!=='system');
@@ -251,7 +253,7 @@ export class Vault {
         if(images.length){const last=rest.findLastIndex(m=>m.role==='user');rest[last].content=[...images.map(im=>({type:'image',source:{type:'base64',media_type:im.mimeType,data:im.data}})),{type:'text',text:rest[last].content}];}
         body={model,max_tokens:ANSWER_TOKENS,messages:rest,...(system?{system}:{})};
       }else{
-        body={model,messages,stream:false,...(!ollama?{...(c.provider==='openai'?{max_completion_tokens:ANSWER_TOKENS}:{max_tokens:LOCAL_TOKENS})}:{options:{num_predict:LOCAL_TOKENS}})};
+        body={model,messages,stream:false,...(!ollama?{...(c.provider==='openai'?{max_completion_tokens:ANSWER_TOKENS,...(short&&/^(?:gpt-[5-9]|o\d)/.test(model)?{reasoning_effort:'low'}:{})}:{max_tokens:LOCAL_TOKENS})}:{options:{num_predict:LOCAL_TOKENS}})};
         if(images.length){
           const last=body.messages.findLastIndex(m=>m.role==='user');
           if(ollama)body.messages[last].images=images.map(im=>im.data);
@@ -301,7 +303,12 @@ export class Vault {
       }
       const endpoint=gemini?'/v1beta/models/'+encodeURIComponent(modelId)+':generateContent':
         operation==='models'?(ollama?'/api/tags':claude?'/v1/models?limit=100':'/v1/models'):(ollama?'/api/chat':claude?'/v1/messages':'/v1/chat/completions');
-      const data=await fetchJson(endpoint,body);
+      let data;try{data=await fetchJson(endpoint,body);}
+      catch(error){
+        // A model that does not know the wish about thinking is asked without it.
+        if(error.message!=='upstream:400'||!(body?.reasoning_effort||body?.generationConfig?.thinkingConfig))throw error;
+        delete body.reasoning_effort;delete body.generationConfig?.thinkingConfig;data=await fetchJson(endpoint,body);
+      }
       if(operation==='models')return {ok:true,models:(ollama?data.models:data.data||[]).map(m=>String(ollama?m.name:m.id).split(c.secret||'\u0000').join('[private]')).slice(0,500)};
       const content=gemini?(data.candidates?.[0]?.content?.parts||[]).filter(p=>typeof p.text==='string').map(p=>p.text).join('\n'):
         claude?(data.content||[]).filter(p=>p.type==='text').map(p=>p.text).join('\n'):ollama?data.message?.content:data.choices?.[0]?.message?.content;
