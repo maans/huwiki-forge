@@ -455,6 +455,16 @@
         "name": "AudioSuite · Scores and recordings",
         "description": "Click a bar and hear it in the recording. Loop a passage and slow it down."
       }
+    },
+    "encyclopedia": {
+      "da": {
+        "name": "Encyclopedia · Forge-demo",
+        "description": "Prøv Télumires Encyclopedia-tema i en lille, selvstændig wiki."
+      },
+      "en": {
+        "name": "Encyclopedia · Forge demo",
+        "description": "Try Télumire’s Encyclopedia theme in a small standalone wiki. The demo content is in Danish."
+      }
     }
   },
   "packages": {
@@ -1036,6 +1046,16 @@
       "en": {
         "name": "AudioSuite: Examples",
         "description": "Four short practice recordings with scores."
+      }
+    },
+    "$:/themes/theophile.dev/encyclopedia": {
+      "da": {
+        "name": "Encyclopedia-tema",
+        "description": "Télumires tema, der giver wikien form som et opslagsværk."
+      },
+      "en": {
+        "name": "Encyclopedia theme",
+        "description": "Télumire’s theme, which shapes the wiki like an encyclopedia."
       }
     }
   }

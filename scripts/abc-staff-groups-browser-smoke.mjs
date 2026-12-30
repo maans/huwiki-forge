@@ -59,19 +59,23 @@ try{
  }
  await page.setViewportSize({width:1180,height:850});
  await page.evaluate(()=>groupBook._score._minimalPlayer.openMixer());
- const mini=page.locator('.huwabc-mini-mixer--floating');await mini.waitFor();
+ const mini=page.locator('.huwabc-mini-mixer');await mini.waitFor();
+ // It opens in the side panel. Detached, it can be moved and resized.
+ if(!await mini.evaluate(n=>n.classList.contains('huwabc-mini-mixer--floating')))await mini.locator('.huwabc-mini-mixer-detach').click();
+ await page.locator('.huwabc-mini-mixer--floating').waitFor();
+ if(!await mini.locator('.huwabc-mini-mixer-tabs').isVisible())await mini.locator('.huwabc-mini-mixer-title').click();
  assert.equal(await mini.locator('.huwabc-mini-mixer-list:not(.huwabc-mini-mixer-backing)').evaluate(n=>n.firstElementChild.classList.contains('huwabc-staff-groups')),true);
  await mini.locator('.huwabc-staff-groups > summary').click();assert.equal(await mini.locator('.huwabc-staff-group-row').count(),3);
  assert.ok(await mini.locator('.huwabc-staff-group-row').first().evaluate(n=>{const a=n.getBoundingClientRect(),b=n.closest('.huwabc-mini-mixer').getBoundingClientRect();return a.top>=b.top&&a.bottom<=b.bottom;}),'first group is inside mixer viewport');
  await mini.evaluate(n=>n.style.height='500px');
- await mini.locator('.huwabc-mini-mixer-title').click();assert.ok(await mini.evaluate(n=>n.getBoundingClientRect().height)<70,'resized mixer collapses to header');
+ await mini.locator('.huwabc-mini-mixer-title').click();assert.ok(await mini.evaluate(n=>n.getBoundingClientRect().height)<130,'resized mixer collapses to its header and position');
  await mini.locator('.huwabc-mini-mixer-title').click();assert.ok(await mini.evaluate(n=>n.getBoundingClientRect().height)>=499,'expanded mixer restores resized height');
- // A short, resized mixer scrolls only its selected tab; all five tabs remain reachable.
+ // A short, resized mixer scrolls only its selected tab; all six tabs remain reachable.
  await mini.evaluate(n=>n.style.height='260px');
  const tabsTop=await mini.locator('.huwabc-mini-mixer-tabs').evaluate(n=>n.getBoundingClientRect().top);
  await mini.locator('.huwabc-mini-mixer-list:not(.huwabc-mini-mixer-backing)').evaluate(n=>n.scrollTop=n.scrollHeight);
  assert.ok(Math.abs(await mini.locator('.huwabc-mini-mixer-tabs').evaluate(n=>n.getBoundingClientRect().top)-tabsTop)<1,'tabs stay fixed when voices scroll');
- assert.equal(await mini.getByRole('tab').count(),5);
+ assert.equal(await mini.getByRole('tab').count(),6);
  assert.equal(await mini.getByRole('tab',{name:'Instrumentvisning',exact:true}).isVisible(),true);
  await mini.getByRole('tab',{name:'C7 · Akkorder',exact:true}).click();
  assert.ok(await mini.getByRole('tab').evaluateAll(nodes=>nodes.every(n=>{const a=n.getBoundingClientRect(),b=n.closest('.huwabc-mini-mixer').getBoundingClientRect();return a.top>=b.top&&a.bottom<=b.bottom&&a.width>0;})),'every tab remains visible in chord view');

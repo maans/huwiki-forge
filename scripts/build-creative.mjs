@@ -31,7 +31,14 @@ for(const name of ['pasteup','theatre','cutout-excalidraw']){
  if(name==='theatre'){const rows=JSON.parse(p.text).tiddlers;nativeVariants(rows,'$:/plugins/huwiki/theatre/readme',await readFile('plugins/theatre/src/readme-en.txt','utf8'),'$:/plugins/huwiki/theatre/Native');p.text=JSON.stringify({tiddlers:rows});p.version='0.6.1-test.1';p.dependents+=' $:/plugins/huwiki/pasteup';p.name='HUWiki Teater / Theatre';p.description='Forestillinger med PasteUp og CutOut / Performances with PasteUp and CutOut';}
  if(name==='cutout-excalidraw'){p.name='CutOut ↔ Excalidraw';p.description='Redigerbare tegninger til CutOut / Editable drawings for CutOut';p.version='0.1.0-test.1';}
  if(name==='pasteup'){const rows=JSON.parse(p.text).tiddlers,dict=JSON.parse(await readFile('plugins/pasteup/src/strings.json','utf8'));
- const originalRows={...rows},prefix='$:/plugins/huwiki/pasteup/',enginePrefix=prefix+'Engine';
+ const prefix='$:/plugins/huwiki/pasteup/',enginePrefix=prefix+'Engine';
+ // Forge's own corrections of the original engine: the toolbox stays in view, and
+ // an item without an action does not look like something to click.
+ const correct=(suffix,...changes)=>{const t=rows[enginePrefix+suffix];for(const [from,to] of changes){if(t.text.split(from).length!==2)throw Error('PasteUp source changed: '+from);t.text=t.text.replace(from,()=>to);}};
+ correct('',['<$let fieldW="calc(<<W>>','<$let cursor={{{ [<actions>match[]then[cursor:default]] }}} fieldW="calc(<<W>>'],['style="text-align:inherit;font-size:','style="text-align:inherit;$(cursor)$;font-size:']);
+ correct('/Edit',['<div class="tt-pasteup-tools tt-pasteup-tools-frame tt-shadowbox">','<div class="tt-pasteup-tools tt-pasteup-tools-frame tt-shadowbox" style="position:sticky;top:0;z-index:501;">']);
+ correct('/View',['<<controls>><<editdata>><<toolbox>>','<<controls>><<editdata>>\n<div class="huw-pasteup-board" style="display:flow-root;"><<toolbox>>'],['readOnly=view_readonly/>@@\n<div style="clear:both;"/>','readOnly=view_readonly/>@@\n</div>']);
+ const originalRows={...rows};
  for(const lang of ['da','en'])for(const [title,t]of Object.entries(originalRows))if(title.startsWith(enginePrefix)){
   const local=prefix+'Native/'+lang+title.slice(prefix.length-1),text=lang==='en'?translateSource(t.text||'',dict,Object.keys(originalRows)):t.text||'';
   rows[local]={title:local,type:t.type||'text/vnd.tiddlywiki',text:text.replace('[all[tiddlers+shadows]prefix['+enginePrefix+']]', '[all[tiddlers+shadows]prefix['+prefix+'Native/'+lang+'/Engine]]')};
@@ -48,7 +55,7 @@ for(const name of ['pasteup','theatre','cutout-excalidraw']){
  .replace('"Min retroplakat"','label("Min retroplakat","My retro poster")').replace('"Min TWingo-plade"','label("Min TWingo-plade","My TWingo board")')
  .replace('"TWingo-eksemplet mangler: "','label("TWingo-eksemplet mangler: ","Missing TWingo example: ")').replace('"Retroplakat-skabelonen mangler "','label("Retroplakat-skabelonen mangler ","Missing retro poster template: ")').replace('"TWingo-skabelonen mangler "','label("TWingo-skabelonen mangler ","Missing TWingo template: ")');
  p.description='Plakater og interaktive plader / Posters and interactive boards · native Dansk / English';
- p.text=JSON.stringify({tiddlers:rows});p.version='0.1.8-test.1';}
+ p.text=JSON.stringify({tiddlers:rows});p.version='0.1.9-test.1';}
  await emit(`plugins/${name}/dist/plugin.json`,p);
 }
 const pages=await original('cutout-pages');delete pages['$:/config/itw/tw-excalidraw/Language'];

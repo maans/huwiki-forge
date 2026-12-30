@@ -30,6 +30,7 @@ jobs:
       - run: node scripts/build-repertoire-plugin.mjs
       - run: node scripts/build-repertoire-plugin.mjs --check
       - run: node scripts/build-forge-plugin-library.mjs
+      - run: node scripts/publish-silba-etno-site.mjs
       - run: node --test tests/repertoire-cues.test.mjs tests/repertoire-edition.test.mjs tests/abc-cue-print.test.mjs
       - run: node scripts/assemble-silba-etno-repertoire.mjs
       - run: node scripts/repertoire-cues-browser-smoke.mjs

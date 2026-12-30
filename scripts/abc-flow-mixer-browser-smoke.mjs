@@ -85,11 +85,12 @@ try{
  assert.equal(await sound.textContent(),'Bass');
  const levels=await bass.locator('input[type=range]').inputValue(),mode=await bass.locator('.huwabc-mini-mixer-mode').textContent();
  await sound.click();const programs=page.getByRole('listbox',{name:'Instrumentlyd · Bass',exact:true});
- assert.equal(await programs.inputValue(),'32','Opens on the acoustic bass sound');
- await programs.press('ArrowDown');assert.equal(await programs.inputValue(),'33');
- await programs.press('Escape');await sound.click();
- assert.equal(await programs.inputValue(),'32','Escape leaves the playing sound unchanged');
- await programs.press('ArrowDown');await programs.press('Enter');
+ const chosen=()=>programs.locator('[role=option][aria-selected=true]').getAttribute('data-value'),focused=()=>page.evaluate(()=>document.activeElement.dataset.value);
+ assert.equal(await chosen(),'32','Opens on the acoustic bass sound');assert.equal(await focused(),'32');
+ await page.keyboard.press('ArrowDown');assert.equal(await focused(),'33');
+ await page.keyboard.press('Escape');await sound.click();
+ assert.equal(await chosen(),'32','Escape leaves the playing sound unchanged');
+ await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
  await page.waitForFunction(()=>window.renderedPrograms.includes(33));
  const saved=await page.evaluate(()=>JSON.parse($tw.wiki.getTiddlerText('I Left My Heart in San Francisco — mixerindstillinger')).voices.BASS);
  assert.equal(saved.instrument,33);assert.equal(saved.volume,Number(levels));

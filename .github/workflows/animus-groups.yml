@@ -49,7 +49,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets/animus editions/theseus-ship/manifest.json editions/theseus-ship/tiddlers/production-pages-*.json plugins/musical/dist/plugin.json library/plugins/registry.json index.html editions/forge/tiddlers/edition-index.json editions/forge/tiddlers/featured-plugins.json
+          git add assets/animus editions/theseus-ship/manifest.json editions/theseus-ship/tiddlers/production-pages-*.json plugins/musical/dist/plugin.json library/plugins/registry.json catalog/editions.json index.html editions/forge/tiddlers/edition-index.json editions/forge/tiddlers/featured-plugins.json
           git diff --cached --quiet || git commit -m 'Build grouped AniMus editor, separate show cards and reusable production materials'
           git push origin HEAD:${{ github.ref_name }}
       - uses: actions/upload-artifact@v4

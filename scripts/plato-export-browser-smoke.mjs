@@ -83,7 +83,7 @@ try{
  manifest=await (await manifestResponse).json();
  await page.locator('#wiki').waitFor({state:'visible',timeout:90000});
  assert.equal(await page.locator('#status').innerText(),'Demo klar');
- assert.equal(await page.locator('#customize').getAttribute('href'),'../assembler/?edition=turn-around&lang=da');
+ assert.equal(await page.locator('#customize').evaluate(link=>link.href),base+'/assembler/?edition=turn-around&lang=da');
  wiki=await (await page.locator('#wiki').elementHandle()).contentFrame();assert.ok(wiki,'canonical demo creates its wiki iframe');
  await wiki.waitForFunction(()=>window.$tw?.wiki&&document.querySelector('.plato-player')?._platoPlayer);
  for(const path of ['/demo/demo.mjs','/assembler/compose.mjs','/catalog/editions.json','/library/plugins/registry.json',

@@ -36,7 +36,7 @@ try{
  assert.equal(await page.locator(".huw-music-media-abc>.huw-music-section-label")
   .evaluate(el=>getComputedStyle(el).display),"none","No redundant ABC heading");
  const sourceBefore=await page.evaluate(()=>$tw.wiki.getTiddler('Låt från Dalarne').fields['abc-source']);
- const reveal=article.getByRole('button',{name:'Vis betjening'});
+ const reveal=article.getByRole('button',{name:'Vis afspilning og nodeværktøjer'});
  await reveal.waitFor({state:'visible'});
  await reveal.click();
  assert.ok(await article.getByRole('button',{name:'Udskriv',exact:true}).isVisible(),'The compact toolbar retains printing');
@@ -57,7 +57,7 @@ try{
  await page.getByRole("link",{name:"Åbn nodebogen"}).click();
  const book=page.locator('.huwrep-book').first();
  await book.locator('.huwabc-page-shell').waitFor();
- const heading=await book.locator('.huwrep-book-heading h2').textContent();
+ const heading=await book.locator('.huwrep-song-title-text').first().textContent();
  const original=await page.evaluate(title=>$tw.wiki.getTiddler(title)?.fields['abc-source'],heading);
  assert.ok(original,'Acceptance uses the existing original score');
  if(!await book.evaluate(el=>el.classList.contains('huwrep-book-fullscreen')))await book.locator('.huwrep-book-fullscreen-button').click();
@@ -68,12 +68,12 @@ try{
  await page.evaluate(title=>$tw.wiki.addTiddler(new $tw.Tiddler($tw.wiki.getTiddler(title),{'repertoire-youtube':'https://www.youtube.com/watch?v=8UNtQpMMSEM'})),heading);
  await book.locator('.huwrep-session-settings>summary').click();
  await book.locator('.huwrep-book-source').selectOption('youtube');
- const video=page.locator('iframe.huwabc-mini-youtube-frame');
- assert.equal(await video.count(),0,'Selecting the video source does not start playback');
+ const video=page.locator('iframe.huwrep-youtube-frame');
+ await video.waitFor({state:'attached'});
+ assert.doesNotMatch(await video.getAttribute('src'),/autoplay=1/,'Selecting the video source does not start playback');
  await book.getByRole('button',{name:'Afspil · YouTube',exact:true}).click();
  await video.waitFor({state:'attached'});
  assert.equal(await book.locator('.huwabc-score').count(),0,'No hidden ABC player continues behind YouTube');
- assert.match(await video.getAttribute('src'),/autoplay=0/);
  assert.ok(await book.evaluate(el=>el.classList.contains('huwrep-book-fullscreen')),'View changes preserve fullscreen');
  await book.locator('.huwrep-session-settings>summary').click();
  await book.locator('.huwrep-book-source').selectOption('');

@@ -72,6 +72,6 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets/animus plugins/animus-starter-kenney plugins/animus-theme-greek-harbour plugins/musical/dist/plugin.json library/plugins/registry.json index.html editions/forge/tiddlers/edition-index.json editions/forge/tiddlers/featured-plugins.json
+          git add assets/animus plugins/animus-starter-kenney plugins/animus-theme-greek-harbour plugins/musical/dist/plugin.json library/plugins/registry.json catalog/editions.json index.html editions/forge/tiddlers/edition-index.json editions/forge/tiddlers/featured-plugins.json
           git diff --cached --quiet || git commit -m 'Build reviewed AniMus material catalogue and reusable starter scenes'
           git push origin HEAD:${{ github.ref_name }}

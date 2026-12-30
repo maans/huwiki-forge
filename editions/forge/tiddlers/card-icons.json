@@ -233,5 +233,15 @@
     "title": "$:/huwiki/forge/card-icon/twister-dilemma-doedshjaelp-en",
     "type": "text/vnd.tiddlywiki",
     "text": "{{$:/huwiki/forge/card-icon/twister}}"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/audiosuite",
+    "type": "text/vnd.tiddlywiki",
+    "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M9 9V4l7-1.5v5\"/><circle cx=\"7.2\" cy=\"9.4\" r=\"1.8\"/><circle cx=\"14.2\" cy=\"7.9\" r=\"1.8\"/><path d=\"M3 18h1.5M7 16v4M10 14v8M13 16.5v3M16 14.5v7M19 16.5v3M21 18h.5\"/></svg>"
+  },
+  {
+    "title": "$:/huwiki/forge/card-icon/encyclopedia",
+    "type": "text/vnd.tiddlywiki",
+    "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 6c-2-1.6-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13C17 4 14 4.4 12 6zM12 6v13M7 8.5h2M7 11.5h2M15 8.5h2M15 11.5h2\"/></svg>"
   }
 ]

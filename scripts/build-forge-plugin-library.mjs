@@ -46,6 +46,16 @@ async function main(){
  const target=path.join(root,"library/plugins/registry.json");
  await mkdir(path.dirname(target),{recursive:true});
  await writeFile(target,JSON.stringify(registry,null,2)+"\n");
+ // The catalog shows the versions that are really there.
+ const list=path.join(root,"catalog/editions.json");let text=await readFile(list,"utf8");
+ for(const entry of JSON.parse(text).plugins||[]){
+  const version=registry.items.find(row=>path.posix.join("library/plugins",row.path)===path.posix.join("catalog",entry.file))?.fields.version;
+  if(!version||version===entry.version)continue;
+  const at=text.indexOf('"id": "'+entry.id+'"',text.indexOf('"plugins"')),was='"version": "'+entry.version+'"',place=text.indexOf(was,at);
+  if(at<0||place<0)throw Error("Catalog entry not found: "+entry.id);
+  text=text.slice(0,place)+'"version": "'+version+'"'+text.slice(place+was.length);
+ }
+ if(text!==await readFile(list,"utf8")){JSON.parse(text);await writeFile(list,text);}
  console.log("Forge Plugin Library:",registry.items.length,"plugins/themes indexed");
  for(const row of registry.items)console.log(row.fields.title,row.fields.version,row.path);
 }

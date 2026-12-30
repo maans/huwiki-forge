@@ -38,7 +38,9 @@ try{
   const customerFile=path.join(dir,'customer-'+language+'.html');await customer.saveAs(customerFile);const html=await readFile(customerFile,'utf8');assert.doesNotMatch(html,/PRIVATE-SHEET|"checks"|\$:\/plugins/);assert.match(html,/55[,.]00/);
   const customerPage=await context.newPage();await customerPage.goto(pathToFileURL(customerFile).href);assert.equal(await customerPage.locator('a.button').first().getAttribute('href'),'https://docs.google.com/forms/d/e/TEST/viewform');
   await ui.getByRole('button',{name:t('Vis kode til Google Sites','Show code for Google Sites'),exact:true}).click();const fragment=await ui.getByLabel(t('Kode til Google Sites','Code for Google Sites'),{exact:true}).inputValue();assert.match(fragment,/<style>/);assert.doesNotMatch(fragment,/PRIVATE-SHEET/);
-  const embed=await context.newPage();await embed.setContent('<iframe sandbox="allow-popups allow-popups-to-escape-sandbox" style="width:100%;height:800px"></iframe>');await embed.locator('iframe').evaluate((el,html)=>el.srcdoc=html,fragment);await embed.frameLocator('iframe').getByRole('heading',{name:t('Prøvebutik','Test shop'),exact:true}).waitFor();
+  // Like Google Sites, the frame stands on a real page. Chrome 15x crashes when a sandboxed srcdoc frame is put on about:blank.
+  const host=path.join(dir,'host-'+language+'.html');await writeFile(host,'<!doctype html><iframe sandbox="allow-popups allow-popups-to-escape-sandbox" style="width:100%;height:800px"></iframe>');
+  const embed=await context.newPage();await embed.goto(pathToFileURL(host).href);await embed.locator('iframe').evaluate((el,html)=>el.srcdoc=html,fragment);await embed.frameLocator('iframe').getByRole('heading',{name:t('Prøvebutik','Test shop'),exact:true}).waitFor();
   assert.equal(await embed.frameLocator('iframe').locator('a.button').first().getAttribute('target'),'_blank');
   await ui.getByRole('checkbox').first().check();
   const [saved]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:t('gem ændringer','save changes'),exact:true}).click()]);const savedFile=path.join(dir,'saved-'+language+'.html');await saved.saveAs(savedFile);

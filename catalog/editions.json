@@ -785,7 +785,7 @@
     {
       "id": "pdf-publisher",
       "name": "PDF Publisher",
-      "version": "0.2.9-test.2",
+      "version": "0.2.22",
       "description": "Create PDF publications and page overview, localized with TiddlyWiki / PDF-udgivelse og sideoversigt",
       "file": "../plugins/print-article/dist/plugin.json",
       "status": "test"
@@ -793,7 +793,7 @@
     {
       "id": "musescore-import",
       "name": "MuseScore → ABC Importer",
-      "version": "0.1.7",
+      "version": "0.1.15",
       "description": "Independent MusicXML/MuseScore to ABC importer; automatically included in Music Edition; preview and native TiddlyWiki import",
       "file": "../plugins/musescore-import/dist/plugin.json",
       "status": "test"
@@ -809,7 +809,7 @@
     {
       "id": "cutout",
       "name": "CutOut",
-      "version": "0.6.2-test.5",
+      "version": "0.6.2-test.6",
       "description": "Offline animation workshop · Dukker, animationer og lokal ZIP · Test",
       "file": "../plugins/cutout/dist/plugin.json",
       "status": "test"
@@ -873,7 +873,7 @@
     {
       "id": "musescore-bank-akustisk-elektrisk",
       "name": "Akustisk Elektrisk · Nodearkiv",
-      "version": "0.1.0",
+      "version": "0.1.2",
       "description": "Search original MuseScore files; select versions, preview and import with MuseScore → ABC / Søg i originalfiler, vælg version, forhåndsvis og importér",
       "file": "../plugins/musescore-bank-akustisk-elektrisk/dist/plugin.json",
       "status": "test"
@@ -881,7 +881,7 @@
     {
       "id": "musescore-bank-silba-atno",
       "name": "Silba Ätno · Nodearkiv",
-      "version": "0.1.0",
+      "version": "0.1.2",
       "description": "Search original MuseScore files; select versions, preview and import with MuseScore → ABC / Søg i originalfiler, vælg version, forhåndsvis og importér",
       "file": "../plugins/musescore-bank-silba-atno/dist/plugin.json",
       "status": "test"
@@ -889,7 +889,7 @@
     {
       "id": "story-studio",
       "name": "Twister · Story Studio",
-      "version": "0.2.0",
+      "version": "0.6.0",
       "description": "Independent story writing, graph, reader, publication, offline discovery library and Twine exchange.",
       "file": "../plugins/story-studio/dist/plugin.json",
       "status": "test"

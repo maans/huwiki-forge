@@ -9,15 +9,15 @@ async function json(path) {
 }
 
 const cases=[
-  {id:"site-publisher",path:"plugins/site-publisher/dist/plugin.json",title:"$:/plugins/huwiki/site-publisher",version:"0.1.19-test.2"},
-  {id:"pdf-publisher",path:"plugins/print-article/dist/plugin.json",title:"$:/plugins/huwiki/print-article",version:"0.2.10-test.1"}
+  {id:"site-publisher",path:"plugins/site-publisher/dist/plugin.json",title:"$:/plugins/huwiki/site-publisher"},
+  {id:"pdf-publisher",path:"plugins/print-article/dist/plugin.json",title:"$:/plugins/huwiki/print-article"}
 ];
 
 for (const row of cases) {
   test(row.id + " is a valid standalone MIT-licensed TiddlyWiki plugin without mandatory Google endpoints", async () => {
     const plugin=await json(row.path);
     assert.equal(plugin.title,row.title);
-    assert.equal(plugin.version,row.version);
+    assert.match(plugin.version,/^\d+\.\d+\.\d+/);
     assert.equal(plugin.license,"MIT");
     assert.equal(plugin["plugin-type"],"plugin");
     assert.equal(plugin.type,"application/json");
@@ -119,12 +119,10 @@ test("Publisher toolbar descriptions follow TiddlyWiki language without an extra
   }
 });
 
-test("both Publisher versions match catalog metadata",async()=>{
+test("every plugin in the catalog is listed with the version that is really there",async()=>{
   const catalog=await json("catalog/editions.json");
-  for(const row of cases) {
-    const entry=catalog.plugins.find(p=>p.id===row.id);
-    assert.equal(entry?.version,row.version);
-  }
+  for(const row of cases)assert.ok(catalog.plugins.some(p=>p.id===row.id),row.id);
+  for(const entry of catalog.plugins)assert.equal(entry.version,(await json(entry.file.replace(/^\.\.\//,""))).version,entry.id);
 });
 
 test("SitePublisher exported HTML has a touch-accessible, always-recoverable focus mode", async()=>{

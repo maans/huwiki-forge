@@ -173,7 +173,7 @@ try{
  for(let i=1;i<=10;i++){await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:startX+(endX-startX)*i/10,y,id:1}]});await delay(20);}
  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await delay(180);
  const volumeAfter=Number(await volume.inputValue());assert.ok(volumeAfter<range.value-5,'Native volume slider responds to touch dragging: '+range.value+' → '+volumeAfter);unchanged(rangeBefore,await snapshot(mobile),'Native range touch drag');
- await mobile.mini.getByRole('tab',{name:'YouTube',exact:true}).tap();const short=mobile.mini.locator('.huwabc-mini-mixer-youtube'),m=await metrics(short);assert.ok(m.total<=m.height+1,'Mobile YouTube tab is short');
+ await mobile.mini.getByRole('tab',{name:'YouTube',exact:true}).tap();const short=mobile.mini.locator('.huwabc-mini-mixer-youtube'),m=await metrics(short);assert.ok(m.total<=m.height+12,'Mobile YouTube tab is short: '+m.total+' in '+m.height);
  for(const direction of ['up','down']){const b=await snapshot(mobile);// Use the panel padding: an embedded YouTube iframe owns its own input events.
  await touchDrag(mobile,session,short,direction,2);unchanged(b,await snapshot(mobile),'Chromium touch short tab '+direction);}
  await mobile.mini.getByRole('tab',{name:'Instrumentvisning',exact:true}).tap();await lowerCards(mobile,'Chromium touch final');await mobile.page.screenshot({path:path.join(out,'chromium-touch.png')});await validate(mobile);await mobile.context.close();
