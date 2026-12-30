@@ -81,20 +81,24 @@ export class Vault {
   async saveConnection(input){const c=validateConnection(input);return this.change(d=>{d.connections=d.connections.filter(e=>e.id!==c.id);d.connections.push(c);return publicConnection(c);});}
   async pending(){try {return JSON.parse(await readFile(path.join(this.root,'access-requests.json'),'utf8')).filter(p=>p.expires>this.now());}catch(e){if(e.code==='ENOENT')return [];throw e;}}
   async changePending(fn){const release=await this.lock(this.root,'requests');try {const p=await this.pending(),result=await fn(p);const file=path.join(this.root,'access-requests.json'),tmp=file+'.'+randomUUID();await writeFile(tmp,JSON.stringify(p),{mode:0o600,flag:'wx'});await rename(tmp,file);return result;}finally{await release();}}
-  // One approval is for one wiki in one browser. It covers every AI connection in
+  // The owner's own devices need no approval. For another person that Tailscale
+  // knows, one approval is for one wiki on all of that person's devices, and for
+  // anybody else for one wiki in one browser. It covers every AI connection in
   // the vault, also those added later, until it is removed there.
-  async pair(wikiId,label,existingToken,{library=false}={}){
+  async pair(wikiId,label,existingToken,{library=false,who={}}={}){
     if(!limited(label,80)||!label.trim())throw Error('Name this device / Navngiv denne enhed');
     const entries=(await this.library()).entries;if(!entries.some(e=>e.id===wikiId))throw Error('Unknown wiki');
-    const known=/^[a-f0-9]{64}$/.test(existingToken||'')?(await this.read()).grants.find(g=>g.wikiId===wikiId&&g.hash===hash(existingToken)&&g.expires>this.now()):null;
-    if(known?.allConnections&&!(library&&!known.wikiIds.length))return {token:existingToken,approved:true};
+    const data=await this.read();
+    if(who.owner){if(data.closed?.includes(wikiId))throw Error('Closed for AI in ForgeShare / Lukket for AI i ForgeShare');return {approved:true};}
+    const person=who.login?hash('tailscale:'+who.login):'',mine=person||hash(existingToken||''),known=person||/^[a-f0-9]{64}$/.test(existingToken||'')?data.grants.find(g=>g.wikiId===wikiId&&g.hash===mine&&g.expires>this.now()):null;
+    if(known?.allConnections&&!(library&&!known.wikiIds.length))return {...(person?{}:{token:existingToken}),approved:true};
     return this.changePending(p=>{
-      const old=p.find(e=>e.wikiId===wikiId && e.hash===hash(existingToken||''));
-      if(old){old.library=old.library||library;return {token:existingToken,code:old.code,id:old.id};}
+      const old=p.find(e=>e.wikiId===wikiId && e.hash===mine);
+      if(old){old.library=old.library||library;return {...(person?{}:{token:existingToken}),code:old.code,id:old.id};}
       if(p.length>=20)throw Error('Too many requests. / For mange anmodninger.');
-      // Asking for more never takes away the access a browser already has.
-      const token=known?existingToken:randomBytes(32).toString('hex'),code=randomBytes(4).toString('hex').toUpperCase(),id=randomUUID();
-      p.push({id,wikiId,label:label.trim(),hash:hash(token),code,library,expires:this.now()+600000});return {token,code,id};
+      // Asking for more never takes away the access somebody already has.
+      const token=person?undefined:known?existingToken:randomBytes(32).toString('hex'),code=randomBytes(4).toString('hex').toUpperCase(),id=randomUUID();
+      p.push({id,wikiId,label:((who.login?who.login+' · ':'')+label.trim()).slice(0,200),hash:person||hash(token),code,library,expires:this.now()+600000});return {...(token?{token}:{}),code,id};
     });
   }
   async approve(id,connectionIds,wikiIds){
@@ -156,15 +160,22 @@ export class Vault {
     const image=decodeImageAttachment({mimeType:meta.mimeType,data:bytes.toString('base64')});
     return {ok:true,id,mimeType:meta.mimeType,data:image.data,bytes:bytes.length};
   }
-  async grant(wikiId,token){
-    if(!/^[a-f0-9]{64}$/.test(token||''))throw Error('Approval required / Godkendelse kræves');
-    const d=await this.read(),g=d.grants.find(g=>g.wikiId===wikiId&&g.hash===hash(token)&&g.expires>this.now());
+  async grant(wikiId,token,who={}){
+    const d=await this.read();
+    if(who.owner){
+      // A wiki in the owner's own library, on one of the owner's own devices.
+      const entries=(await this.library()).entries;
+      if(entries.some(e=>e.id===wikiId)&&!d.closed?.includes(wikiId))return {d,g:{id:'owner-'+wikiId,wikiId,owner:true,allConnections:true,connectionIds:[],wikiIds:entries.map(e=>e.id)}};
+      throw Error('Approval required / Godkendelse kræves');
+    }
+    const keys=[...(who.login?[hash('tailscale:'+who.login)]:[]),...(/^[a-f0-9]{64}$/.test(token||'')?[hash(token)]:[])];
+    const g=d.grants.find(g=>g.wikiId===wikiId&&keys.includes(g.hash)&&g.expires>this.now());
     if(!g)throw Error('Approval required / Godkendelse kræves');return {d,g};
   }
-  async call(wikiId,token,operation,input={}) {
-    const {d,g}=await this.grant(wikiId,token);
+  async call(wikiId,token,operation,input={},who={}) {
+    const {d,g}=await this.grant(wikiId,token,who);
     const allowed=d.connections.filter(c=>g.allConnections||g.connectionIds.includes(c.id));
-    if(operation==='connections')return {connections:allowed.map(publicConnection),all:!!g.allConnections,perMinute:RATE};
+    if(operation==='connections')return {connections:allowed.map(publicConnection),all:!!g.allConnections,owner:!!g.owner,perMinute:RATE};
     if(operation==='library')return {entries:(await this.library()).entries.filter(e=>g.wikiIds.includes(e.id)).map(e=>({id:e.id,name:e.name,description:e.description,kind:e.kind,url:e.shareUrl||'',addressIsLastKnown:true,hasLogin:!!d.wikiLogins[e.id]}))};
     if(operation==='media-get')return this.loadMedia(wikiId,input);
     if(operation==='media-save'){
@@ -287,9 +298,9 @@ export function bestModel(provider,models){
   return models.find(m=>!/embed/i.test(m))||'';
 }
 export async function vaultDialog(vault,ask,t){
-  const add=t('Add an AI','Tilføj en AI'),password=t('Save another password','Gem en anden adgangskode'),approve=t('Answer a wiki that asks for access','Svar en wiki, der beder om adgang'),manage=t('Remove an AI or an access','Fjern en AI eller en adgang');
+  const add=t('Add an AI','Tilføj en AI'),password=t('Save another password','Gem en anden adgangskode'),approve=t('Answer a wiki that asks for access','Svar en wiki, der beder om adgang'),manage=t('Remove an AI or an access','Fjern en AI eller en adgang'),which=t('Choose which wikis may use AI','Vælg, hvilke wikier der må bruge AI');
   const waiting=await vault.pending(),saved=await vault.read(),names=saved.connections.map(c=>c.name+(c.model?' ('+c.model+')':''));
-  const action=await ask('choice',t('Your AIs: ','Dine AI’er: ')+(names.join(', ')||t('none yet','ingen endnu'))+'\n\n'+t('The keys stay on this computer.','Nøglerne bliver på denne computer.'),[...(waiting.length?[approve]:[]),add,manage,password]);
+  const action=await ask('choice',t('Your AIs: ','Dine AI’er: ')+(names.join(', ')||t('none yet','ingen endnu'))+'\n\n'+t('The wikis in your library can use them on all your own devices. Others must ask. The keys stay on this computer.','Wikierne i dit bibliotek kan bruge dem på alle dine egne enheder. Andre skal spørge. Nøglerne bliver på denne computer.'),[...(waiting.length?[approve]:[]),add,which,manage,password]);
   if(action===add){
     const providers=['Google Gemini','OpenAI','Claude','LM Studio','Ollama',t('Another AI server','En anden AI-server')];
     const picked=await ask('choice',t('Which AI?','Hvilken AI?'),providers),index=providers.indexOf(picked);if(index<0)return;
@@ -313,6 +324,12 @@ export async function vaultDialog(vault,ask,t){
     if(!limited(name)||!name.trim()||typeof secret!=='string'||!secret||secret.length>8192)throw Error(t('Enter a name and password','Indtast navn og adgangskode'));
     await vault.change(d=>{d.passwords.push({id:randomUUID(),name:name.trim(),secret});});
     await ask('info',t('Stored privately. Passwords are never returned to a wiki.','Gemt privat. Adgangskoder udleveres aldrig til en wiki.'));
+  }else if(action===which){
+    const entries=(await vault.library()).entries.filter(e=>e.kind!=='site'),closed=saved.closed||[],mark=e=>(closed.includes(e.id)?t('✕ closed for AI: ','✕ lukket for AI: '):t('✓ may use AI: ','✓ må bruge AI: '))+e.name,labels=entries.map((e,i)=>mark(e)+(entries.some((x,j)=>j!==i&&x.name===e.name)?' · '+e.id.slice(0,8):''));
+    if(!entries.length)return ask('info',t('Your library is empty.','Dit bibliotek er tomt.'));
+    const e=entries[labels.indexOf(await ask('choice',t('Choose a wiki to change it','Vælg en wiki for at ændre den'),labels))];if(!e)return;
+    await vault.change(d=>{const now=new Set(d.closed||[]);if(now.has(e.id))now.delete(e.id);else now.add(e.id);d.closed=[...now];});
+    await ask('info',closed.includes(e.id)?t(`“${e.name}” may use your AIs again.`,`“${e.name}” må bruge dine AI’er igen.`):t(`“${e.name}” is closed for AI on your devices. Access you have given others is removed separately.`,`“${e.name}” er lukket for AI på dine enheder. Adgang, du har givet andre, fjernes for sig.`));
   }else if(action===approve){
     const library=await vault.library(),labels=waiting.map(p=>(library.entries.find(e=>e.id===p.wikiId)?.name||'?')+' · '+p.label+' · '+p.code);
     const p=waiting.length===1?waiting[0]:waiting[labels.indexOf(await ask('choice',t('Which one?','Hvilken?'),labels))];if(!p)return;

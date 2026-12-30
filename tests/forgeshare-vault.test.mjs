@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,rm,mkdir,writeFile,symlink,readFile} from 'node:fs/promises';
 import os from 'node:os';import path from 'node:path';import {createServer} from 'node:http';
 import {Vault,systemStore,invitation,decodeImageAttachment,vaultDialog,bestModel} from '../plugins/forgeshare/helper/Vault.mjs';
-import {installBridge} from '../plugins/forgeshare/helper/Bridge.mjs';
+import {installBridge,visitor} from '../plugins/forgeshare/helper/Bridge.mjs';
 import {startSite} from '../plugins/forgeshare/helper/Site.mjs';
 import {configureLogin,loginFile} from '../plugins/forgeshare/helper/Startup.mjs';
 import {acquireLock,addLibraryEntry,listLibrary,registerWiki,startWiki,stopChild} from '../plugins/forgeshare/helper/ForgeShare.mjs';
@@ -244,4 +244,35 @@ test('the approval outlives a new address, and the page is told why an AI did no
  const two=await open();assert.equal((await two('connections',{},cookie)).status,200);
  vault.fetcher=async()=>new Response('raw private-key',{status:429});const failed=await two('generate',{connectionId:c.id,consent:true,messages:[{role:'user',content:'x'}]},cookie),text=await failed.text();
  assert.equal(failed.status,502);assert.match(text,/Saldoen er brugt/);assert.ok(!text.includes('private-key'));
+});
+// The owner's own devices are known from Tailscale. Nobody else can say so.
+const OWN={login:'Maans@Example.com',local:'http://127.0.0.1:8123'},serve={'x-forwarded-for':'100.64.0.2','x-forwarded-proto':'https',host:'mac.test.ts.net:21005',origin:'https://mac.test.ts.net:21005'};
+test('only Tailscale and this computer itself can speak for the owner',()=>{
+ assert.deepEqual(visitor({...serve,'tailscale-user-login':'maans@example.com'},OWN),{owner:true});
+ assert.deepEqual(visitor({...serve,'tailscale-user-login':'Anne@example.com'},OWN),{login:'anne@example.com'});
+ assert.deepEqual(visitor({origin:OWN.local,host:'127.0.0.1:8123'},OWN),{owner:true});
+ // A forged origin through Tailscale, a tagged device, a home network and Funnel.
+ assert.deepEqual(visitor({...serve,origin:OWN.local,host:'127.0.0.1:8123'},OWN),{});assert.deepEqual(visitor(serve,OWN),{});
+ assert.deepEqual(visitor({...serve,'tailscale-user-login':'maans@example.com'},null),{});assert.deepEqual(visitor({origin:OWN.local,host:'127.0.0.1:8123'},null),{});
+ assert.deepEqual(visitor({...serve,'tailscale-user-login':'x@example.com'},{login:'',local:OWN.local}),{login:'x@example.com'});assert.deepEqual(visitor({origin:'https://evil.example',host:'127.0.0.1:8123'},OWN),{});
+});
+test('every one of the owner’s devices can use every AI without being asked, and a wiki can be closed',async t=>{
+ const {vault,get}=await fixture(t);const a=await vault.saveConnection({name:'A',provider:'lmstudio',serverUrl:'http://127.0.0.1:1234',model:'m',secret:''});
+ const server=createServer((q,r)=>r.end('wiki'));await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{server.close();server.closeAllConnections();});
+ const local='http://127.0.0.1:'+server.address().port,far='https://mac.test.ts.net:21005';let trust={login:'maans@example.com',local};
+ installBridge(server,async(op,token,input,who)=>op==='pair'?vault.pair('wiki-one',input.label,token,{who}):vault.call('wiki-one',token,op,input,who),{origins:()=>[local,far],trust:()=>trust});
+ // fetch may not set Origin's host, so the raw request is made here.
+ const {request}=await import('node:http');const post=(op,headers,body={})=>new Promise((resolve,reject)=>{const q=request(local+'/_forgeshare/bridge/'+op,{method:'POST',headers:{'Content-Type':'application/json','X-ForgeShare':'1',...headers}},r=>{let s='';r.on('data',c=>s+=c);r.on('end',()=>resolve({status:r.statusCode,headers:r.headers,body:JSON.parse(s)}));});q.on('error',reject);q.end(JSON.stringify(body));});
+ const device=(login,ip)=>({Origin:far,Host:'mac.test.ts.net:21005','X-Forwarded-For':ip,'X-Forwarded-Proto':'https',...(login?{'Tailscale-User-Login':login}:{})});
+ for(const h of [device('maans@example.com','100.64.0.2'),device('maans@example.com','100.64.0.3'),{Origin:local}]){const r=await post('connections',h);assert.equal(r.status,200);assert.equal(r.body.owner,true);assert.deepEqual(r.body.connections.map(c=>c.id),[a.id]);}
+ assert.equal((await post('generate',device('maans@example.com','100.64.0.4'),{connectionId:a.id,consent:true,messages:[{role:'user',content:'x'}]})).status,200);
+ assert.equal((await post('pair',device('maans@example.com','100.64.0.2'),{label:'Safari · iPad'})).body.approved,true);assert.equal(get().grants.length,0);
+ // Another person asks once, for all of that person's devices.
+ assert.equal((await post('connections',device('anne@example.com','100.64.0.9'))).status,403);const asked=await post('pair',device('anne@example.com','100.64.0.9'),{label:'Safari · iPad'});assert.equal(asked.headers['set-cookie'],undefined);
+ const seen=[];await vault.askOwner((await vault.pending())[0].id,async(k,m,c)=>{seen.push(m);return c[0];},en=>en);assert.match(seen[0],/anne@example\.com · Safari · iPad/);
+ assert.equal((await post('connections',device('anne@example.com','100.64.0.77'))).status,200);assert.equal((await post('connections',device('eve@example.com','100.64.0.9'))).status,403);assert.equal((await post('connections',device('','100.64.0.9'))).status,403);
+ // Home network and Funnel give no such trust.
+ trust=null;assert.equal((await post('connections',device('maans@example.com','100.64.0.2'))).status,403);assert.equal((await post('connections',{Origin:local})).status,403);
+ trust={login:'maans@example.com',local};const answers=['Vælg, hvilke wikier der må bruge AI','✓ må bruge AI: Notes'];await vaultDialog(vault,async kind=>kind==='info'?'':answers.shift(),(en,da)=>da);
+ assert.deepEqual(get().closed,['wiki-one']);assert.equal((await post('connections',device('maans@example.com','100.64.0.2'))).status,403);
 });

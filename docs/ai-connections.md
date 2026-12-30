@@ -7,7 +7,7 @@ AI Edition uses **AI Forge 0.5.0** for text conversations and screenshot analysi
 ## How to use it
 
 - **Manual connection, no ForgeShare required:** In the AI Edition connection controls choose OpenAI, Claude, Gemini, LM Studio or Ollama. Enter the model, optional local server URL and required API key. Test with a short chat message. The key lasts only in the open browser tab; reload or **Forget key** clears it.
-- **ForgeShare Vault:** Install the separate [Mac, Windows or Linux helper](../downloads/forgeshare/README.md), add an AI in its vault, and open the wiki through it. Press *Use my AIs from ForgeShare* in the wiki, and *Allow* in the window that ForgeShare shows. The approval is for that wiki in that browser. It covers all AI connections, also later ones, until it is removed in the vault. The helper sends the requests.
+- **ForgeShare Vault:** Install the separate [Mac, Windows or Linux helper](../downloads/forgeshare/README.md), add an AI in its vault, and open the wiki through it. On the owner's own devices, signed in to Tailscale with the same login, the AIs are ready at once. Other people press *Use my AIs from ForgeShare* in the wiki, and the owner presses *Allow* in the window that ForgeShare shows. One approval covers all AI connections, also later ones, on all of that person's devices, until it is removed in the vault. On a home network and through Funnel there is no Tailscale login, and the approval is for one browser. The helper sends the requests.
 
 For more detail, see the [step-by-step AI plugin guide](../plugins/ai/README.md).
 

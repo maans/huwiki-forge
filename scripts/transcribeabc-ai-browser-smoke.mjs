@@ -69,14 +69,14 @@ try{
  }
  {
   // The real vault and bridge of ForgeShare, with simulated AI services.
-  let saved={};const outbound=[],questions=[];let answerNow=null;
+  let saved={},mine=false;const outbound=[],questions=[];let answerNow=null;
   const vault=new Vault({root:await mkdtemp(join(tmpdir(),'voices-vault-')),lock:async()=>()=>{},store:{read:async()=>structuredClone(saved),write:async v=>{saved=structuredClone(v);}},library:async()=>({entries:[{id:'w1',name:'TranscribeABC AI',kind:'folder'}]}),
    fetcher:async(url,o)=>{outbound.push(url);const j=x=>new Response(JSON.stringify(x));if(/models(\?|$)/.test(url))return j(url.includes('googleapis')?{models:[{name:'models/gemini-3.8-flash'},{name:'models/gemini-4-hydrogen'}]}:{data:[{id:'gpt-6-luna'},{id:'gpt-5.4-mini'}]});
     const body=JSON.parse(o.body);return j(url.includes('googleapis')?{candidates:[{content:{parts:[{text:model([{content:body.contents.at(-1).parts[0].text}])}]}}]}:{choices:[{message:{content:model(body.messages)}}]});}});
   await vault.saveConnection({name:'Google Gemini',provider:'gemini',model:'gemini-3.8-flash',secret:'gem-private'});
   const ask=(kind,message,choices)=>new Promise(done=>{questions.push(message);answerNow=()=>done(choices[0]);}),t=(en,da)=>da,servers=[];
   const open=async()=>{const own=createServer((q,r)=>{r.setHeader('Content-Type','text/html;charset=utf-8');r.end(wiki);});await new Promise(done=>own.listen(0,'127.0.0.1',done));servers.push(own);const origin='http://127.0.0.1:'+own.address().port;
-   installBridge(own,async(op,token,input)=>{if(op!=='pair')return vault.call('w1',token,op,input);const {id,...r}=await vault.pair('w1',input.label,token);if(id)vault.askOwner(id,ask,t);return {...r,shown:!!id};},{origins:()=>[origin],name:()=>'0123456789abcdef'});return origin;};
+   installBridge(own,async(op,token,input,who)=>{if(op!=='pair')return vault.call('w1',token,op,input,who);const {id,...r}=await vault.pair('w1',input.label,token);if(id)vault.askOwner(id,ask,t);return {...r,shown:!!id};},{origins:()=>[origin],name:()=>'0123456789abcdef',trust:()=>mine?{login:'',local:origin}:null});return origin;};
   wiki=assembleHtml(core,(await composeWiki({choices,editionId:'transcribeabc-ai',language:'da-DK'})).tiddlers);
   const context=await browser.newContext({viewport:{width:1280,height:1100}}),page=await context.newPage(),dialogs=[],errors=[];page.on('dialog',d=>{if(d.type()!=='beforeunload')dialogs.push(d.message());d.accept();});page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(20000);
   const both=async origin=>{await page.goto(origin);await page.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'[[HUWiki AI · Forbindelser]] [[Two Lamps]]'}));},status=page.locator('.huw-ai-connection-status').first(),lamps=page.locator('[data-tiddler-title="Two Lamps"]'),shot=async n=>{if(pictures)await status.screenshot({path:join(pictures,'simple-'+n+'.png')});};
@@ -99,7 +99,10 @@ try{
   await lamps.getByRole('button',{name:/Flere stemmer/}).click();await lamps.getByText(/OpenAI · gpt-5.4-mini/).waitFor();outbound.length=0;await lamps.getByRole('button',{name:'Skriv stemmerne'}).click();
   await page.locator('[data-tiddler-title="Two Lamps · 3 stemmer"] .forge-score-bar').first().waitFor({timeout:60000});assert.ok(outbound.every(u=>u.startsWith('https://api.openai.com/')));
   assert.deepEqual(dialogs,[]);assert.deepEqual(errors,[]);assert.doesNotMatch(await page.content(),/gem-private|open-private/);
-  console.log('PASS real ForgeShare vault: one approval, two AIs, new address, no dialogs');for(const s of servers){s.close();s.closeAllConnections();}await context.close();
+  // On the owner's own devices there is nothing to press at all.
+  mine=true;const fresh=await browser.newContext(),own=await fresh.newPage();own.setDefaultTimeout(20000);await own.goto(await open());await own.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'[[Two Lamps]]'}));
+  await own.getByRole('button',{name:/Flere stemmer/}).click();await own.getByText(/✓ OpenAI · gpt-5.4-mini/).waitFor();assert.equal(await own.getByRole('button',{name:'Skriv stemmerne'}).isEnabled(),true);assert.equal(questions.length,1);await fresh.close();
+  console.log('PASS real ForgeShare vault: one approval, two AIs, new address, no dialogs, and none at all on own devices');for(const s of servers){s.close();s.closeAllConnections();}await context.close();
  }
  {
   // An ordinary file, without ForgeShare: the same list, with one's own key.

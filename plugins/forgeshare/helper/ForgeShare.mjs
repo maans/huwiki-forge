@@ -517,8 +517,8 @@ export function startWiki({boot, wiki, credentials, port = 8080,allowAnonymous=f
       if(message?.type!=='bridge')return;
       const reply=data=>{if(child.connected)child.send({type:'bridge-result',id:message.id,...data});};
       try{
-        if(message.operation!=='pair')return reply({result:await vault.call(bridge.wikiId,message.token,message.operation,message.input)});
-        const {id,...result}=await vault.pair(bridge.wikiId,message.input.label,message.token,{library:message.input.library===true}),shown=!!(bridge.ask&&id&&!vault.asking&&vault.quietUntil<=Date.now());
+        if(message.operation!=='pair')return reply({result:await vault.call(bridge.wikiId,message.token,message.operation,message.input,message.who)});
+        const {id,...result}=await vault.pair(bridge.wikiId,message.input.label,message.token,{library:message.input.library===true,who:message.who}),shown=!!(bridge.ask&&id&&!vault.asking&&vault.quietUntil<=Date.now());
         reply({result:{...result,shown}});
         // The owner answers on this computer. The wiki notices the answer itself.
         if(shown)vault.askOwner(id,bridge.ask,ui).catch(()=>{});
@@ -534,7 +534,7 @@ export function startWiki({boot, wiki, credentials, port = 8080,allowAnonymous=f
     const exitEvent = () => done(Error(ui('Wiki stopped before listening', 'Wikien stoppede før opstart.')));
     child.on('message', message); child.once('error', errorEvent); child.once('exit', exitEvent);
   });
-  return {child,ready:ready.then(address=>{if(bridge)child.send({type:'bridge-origins',name:bridgeName(bridge),origins:bridge.origins||[`http://${lanHost||'127.0.0.1'}:${port}`]});return address;})};
+  return {child,ready:ready.then(address=>{if(bridge)child.send({type:'bridge-origins',name:bridgeName(bridge),trust:lanHost||codeRoles?null:{login:bridge.login||'',local:`http://127.0.0.1:${port}`},origins:bridge.origins||[`http://${lanHost||'127.0.0.1'}:${port}`]});return address;})};
 }
 const ownedServeGroups = new WeakSet();
 const stoppingChildren = new WeakMap();
@@ -635,6 +635,10 @@ export async function startSession(options, deps = {}) {
   };
   try {
     if(options.funnel && (!options.codeRoles || options.allowAnonymous || !options.credentials || !funnelPorts.includes(httpsPort)))throw Error('Funnel requires protected code access');
+    // Requests from the owner's own Tailscale login come from the owner's own
+    // devices. A tagged computer has no person behind it.
+    const self=status.Self||{},tagged=!!self.Tags?.length;
+    if(options.bridge&&!options.funnel&&!tagged)options.bridge.login=status.User?.[self.UserID]?.LoginName||'';
     if(options.bridge)options.bridge.origins=[`http://127.0.0.1:${port}`,new URL(`https://${hostname}:${httpsPort}`).origin];
     const started = startServer(options); server = started.child;
     const address = await started.ready;
