@@ -94,7 +94,7 @@ VoicesWidget.prototype.work=async function(alone){
  const job=state.job=Progress.job(this.wiki,tune),say=text=>{job.text=text;},rest=()=>job.race(new Promise(done=>setTimeout(done)));job.slow=!!ai&&Progress.slow(ai.provider);job.ai=Connection.key(ai);state.failed=null;state.said="";
  say(tr("Læser lyden …","Reading the sound …"));state.redraw();let finish=null;
  try{
-  const known=this.prepare(),{ABC,form,lengths,info}=known,fields=this.wiki.getTiddler(tune).fields;
+  const known=this.prepare();known.fitted=new Set();const {ABC,form,lengths,info}=known,fields=this.wiki.getTiddler(tune).fields;
   const player=require("$:/plugins/huwiki/audiosuite-abc/widget.js")["forge-audio-score"].prototype,samples=Listen.mono(await job.race(player.decode.call(this,String(fields["repertoire-audio"]).trim())));
   const bars=Align.bars(known.marks,form,2.4,samples.length/Align.RATE).map((b,i)=>({...b,length:form[i].length}));
   const work=Voices.listen(samples);let step,last=performance.now();
@@ -127,11 +127,11 @@ VoicesWidget.prototype.work=async function(alone){
 // Four bars at a time. Bars with a wrong length are sent back once. What is
 // still wrong is taken from the wiki's own draft, and the card says so.
 VoicesWidget.prototype.ask=async function(ai,known,cells,from,to,result,kept,say,job){
- const {ABC,info}=known,tr=this.tr,n=info.voices,where=tr("takt ","bars ")+(from+1)+"–"+to+tr(" af "," of ")+cells.length;
+ const {ABC,info,fitted}=known,tr=this.tr,n=info.voices,where=tr("takt ","bars ")+(from+1)+"–"+to+tr(" af "," of ")+cells.length;
  const sorting=ai.model+tr(" fordeler tonerne: "," sorts the notes: ")+where+" …";
  const send=async messages=>{await job.race(Connection.turn(ai,s=>say(tr("Venter ","Waiting ")+s+tr(" sekunder, før ForgeShare tager imod igen …"," seconds until ForgeShare accepts more …"))));say(sorting);try{return await job.race(ai.ask(messages,{halted:()=>job.halted,go:()=>say(sorting),wait:()=>say(tr("Venter på, at ForgeShare bliver færdig med det forrige svar …","Waiting for ForgeShare to finish the previous answer …"))}));}catch(e){if(e.message!=="stopped")e.asked=true;throw e;}};
  const messages=Voices.question(info,cells,from,to);let bars,answer;
- try{answer=await send(messages);bars=Voices.read(answer,n);}
+ try{answer=await send(messages);bars=Voices.read(answer,n,info.key);}
  catch(e){
   if(e.message==="stopped"||e.asked&&e.message!=="empty"&&!(ai.vault&&to-from===BARS))throw e;
   // A single bar that cannot be read is written by the wiki instead. When not
@@ -139,12 +139,15 @@ VoicesWidget.prototype.ask=async function(ai,known,cells,from,to,result,kept,say
   if(to-from<2){if(kept.length===from)throw Error("gave-up");kept.push(from+1);return;}
   const middle=from+Math.ceil((to-from)/2);await this.ask(ai,known,cells,from,middle,result,kept,say,job);return this.ask(ai,known,cells,middle,to,result,kept,say,job);
  }
- let wrong=Voices.problems(ABC,bars,cells,from,to,n,info.smallest);
+ const judge=()=>{const lengths=Voices.problems(ABC,bars,cells,from,to,n,info.smallest),off=new Set(lengths.map(p=>p.bar));return [...lengths,...Voices.content(ABC,bars,cells,from,to,info.key,info.smallest).filter(p=>!off.has(p.bar))];};
+ let wrong=judge();
  if(wrong.length){
-  try{const again=Voices.read(await send([...messages,{role:"assistant",content:String(answer)},{role:"user",content:Voices.correction(wrong)}]),n);for(const b of new Set(wrong.map(p=>p.bar)))if(again[b])bars[b]=again[b];}catch(e){if(e.message==="stopped")throw e;}
-  wrong=Voices.problems(ABC,bars,cells,from,to,n,info.smallest);
+  try{const again=Voices.read(await send([...messages,{role:"assistant",content:String(answer)},{role:"user",content:Voices.correction(wrong)}]),n,info.key);for(const b of new Set(wrong.map(p=>p.bar)))if(again[b])bars[b]=again[b];}catch(e){if(e.message==="stopped")throw e;}
+  // What is only a little too long or short is made to fit, and the card says so.
+  for(const p of judge())if(!p.kind&&bars[p.bar]){const text=Voices.fit(ABC,bars[p.bar][p.voice],p.wanted,info.key,info.smallest);if(text){bars[p.bar][p.voice]=text;fitted.add(p.bar+1);}}
+  wrong=judge();
  }
- const bad=new Set(wrong.map(p=>p.bar));for(let b=from;b<to;b++)if(bad.has(b))kept.push(b+1);else result[b]=bars[b];
+ const bad=new Set(wrong.map(p=>p.bar));for(let b=from;b<to;b++)if(bad.has(b)){kept.push(b+1);fitted.delete(b+1);}else result[b]=bars[b];
 };
 // The finished score, and how well it fits the sound.
 VoicesWidget.prototype.made=function(known,cells,result){
@@ -160,6 +163,7 @@ VoicesWidget.prototype.keep=function(known,made,bars,kept,ai){
  const text=[tr("Et udkast skrevet ud fra optagelsen til ","A draft written from the recording of ")+"[["+this.tune+"]]"+tr(" af "," by ")+(ai?ai.name+" ("+ai.model+")":tr("wikien selv, uden AI","the wiki itself, without AI"))+".","",
   "* "+tr(check.heard+" af "+check.notes+" toner kan høres i optagelsen."+(check.doubt.length?" Se efter i takt "+list(check.doubt)+".":""),check.heard+" of "+check.notes+" notes can be heard in the recording."+(check.doubt.length?" Look at bar "+list(check.doubt)+".":"")),
   "* "+tr("Kontrollen finder toner, der er for meget. Den kan ikke se, om en tone mangler. Lyt derfor selv, især efter melodien.","The check finds notes that should not be there. It cannot see whether a note is missing. So listen yourself, above all for the melody.")];
+ if(known.fitted.size)text.splice(2,0,"* "+tr("I takt "+list([...known.fitted])+" passede længden ikke helt, så wikien har rettet den til. Se efter dér.","In bar "+list([...known.fitted])+" the length was a little off, so the wiki made it fit. Look there."));
  if(kept.length)text.splice(2,0,"* "+tr("⚠ AI'en klarede "+(bars.length-kept.length)+" af "+bars.length+" takter. I takt "+list(kept)+" står wikiens eget udkast.","⚠ The AI managed "+(bars.length-kept.length)+" of "+bars.length+" bars. The wiki's own draft is in bar "+list(kept)+"."));
  wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(),{title,tags:["ABC"],type:"text/vnd.tiddlywiki",text:text.join("\n"),"abc-source":abc,"repertoire-audio":before["repertoire-audio"],"repertoire-audio-sync":JSON.stringify(bars.map((b,i)=>({time:Math.round(b.start*1000)/1000,measure:i+1,visit:i}))),"audiosuite-view":"recording","voices-from":this.tune,"voices-by":ai?ai.provider+" "+ai.model:"wiki"},wiki.getModificationFields()));
  open.delete(this.tune);wiki.deleteTiddler("$:/temp/huwiki/ai/work/"+this.tune);this.dispatchEvent({type:"tm-navigate",navigateTo:title});

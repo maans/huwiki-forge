@@ -24,6 +24,15 @@ test('wrong lengths are found, and the score is compared with the sound',()=>{
  const bars=V.draft(cells,3,'G').slice();bars[2]=['c2','z8','A,8'];assert.deepEqual(V.problems(ABC,bars,cells,0,8,3,8).map(p=>[p.bar,p.voice,p.units]),[[2,0,2]]);assert.match(V.correction(V.problems(ABC,bars,cells,0,8,3,8)),/bar 3, voice 1: lasts 2 units, must last 8/);
  assert.ok(V.check(notes,cells,lengths,8).heard>=notes.length*.95);assert.deepEqual(V.check([{pitch:73,start:2,duration:.5}],cells,lengths,8).doubt,[3]);
 });
+test('notes with lengths become ABC, whatever the key, and an empty or guessed bar is found',()=>{
+ assert.equal(V.spell('B4:4 D5:2 -:2','G'),'B4 d2 z2');assert.equal(V.spell('D4+F#4:8','G'),'[DF]8');assert.equal(V.spell('Bb3:4 B3:4','F'),'B,4 =B,4');assert.equal(V.spell('B4 d4','G'),null);assert.equal(V.spell('B4:0','G'),null);
+ const bars=V.read('{"bars":[{"bar":1,"chords":[["G",1],["D",5],["<b>",3]],"voices":["B4:4 D5:4","D4+G4:8","G3:4 D3:4"]},{"bar":2,"voices":["-:8","-:8","z8"]},{"bar":3,"voices":["C#6:8","C#6:8","Eb2:8"]}]}',3,'G');
+ assert.deepEqual(bars[0],['"G"B4 "D"d4','[DG]8','G,4 D,4']);assert.deepEqual(V.problems(ABC,bars,cells,0,3,3,8),[]);
+ const found=V.content(ABC,bars,cells,0,3,'G',8);assert.deepEqual(found,[{bar:1,kind:'silent'},{bar:2,kind:'guess'}]);assert.match(V.correction(found),/bar 2: is empty, but notes were heard/);
+ assert.deepEqual(V.content(ABC,V.draft(cells,3,'G'),cells,0,8,'G',8),[]);
+ assert.equal(V.fit(ABC,'B4 d2',8,'G',8),'B4 d4');assert.equal(V.fit(ABC,'B4 d6',8,'G',8),'B4 d4');assert.equal(V.fit(ABC,'B2',8,'G',8),null);
+ for(const key of ['G','Eb','F#m','C'])for(let p=40;p<85;p++)assert.equal(Align.notes(ABC.parseOnly('X:1\nL:1/8\nK:'+key+'\n'+V.spell(V.plain(p,key)+':8',key)+'|\n')[0])[0].pitch,p,key+' '+p);
+});
 test('the package is built, and the edition leaves TranscribeABC itself without AI',()=>{
  execFileSync(process.execPath,['scripts/build-transcribeabc-ai.mjs','--check'],{cwd:at('.')});
  assert.doesNotMatch(readFileSync(at('editions/transcribeabc/manifest.json'),'utf8'),/plugins\/ai\/|transcribeabc-ai/);

@@ -14,9 +14,12 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const root=fileURLToPath(new URL('../',import.meta.url)),pictures=process.argv[2];
 let wiki='',approved=true,more=false,trouble=null;const asked=[];
 const answer=['[["\\"G\\"B4 d4","[DG]8","G,4 D,4"],["\\"Am\\"c4 \\"D\\"A4","[EA]4 [DF]4","A,,4 D,4"],["\\"G\\"B2 c2 d2 B2","[DG]8","G,4 B,,4"],["\\"D\\"A8","[DF]8","D,4 D,4"],["\\"C\\"e4 \\"G\\"d4","[EG]4 [DG]4","C,4 G,,4"],["\\"C\\"c4 \\"G\\"B4","[EG]4 [DG]4","C,4 G,4"],["\\"D\\"A2 B2 c2 A2","[DF]8","D,4 D,4"],["\\"G\\"G8","[B,D]8","G,,8"]]'].map(x=>JSON.parse(x))[0];
+// The same in the form that is asked for. The older form, ABC, is still read.
+const names=[["B4:4 D5:4","D4+G4:8","G3:4 D3:4"],["C5:4 A4:4","E4+A4:4 D4+F#4:4","A2:4 D3:4"],["B4:2 C5:2 D5:2 B4:2","D4+G4:8","G3:4 B2:4"],["A4:8","D4+F#4:8","D3:4 D3:4"],["E5:4 D5:4","E4+G4:4 D4+G4:4","C3:4 G2:4"],["C5:4 B4:4","E4+G4:4 D4+G4:4","C3:4 G3:4"],["A4:2 B4:2 C5:2 A4:2","D4+F#4:8","D3:4 D3:4"],["G4:8","B3+D4:8","G2:8"]];
+const plain=bar=>({bar,chords:[["G",1]],voices:names[bar-1]});
 // Bar 2 is too short the first time, and bar 7 every time.
 function model(messages){
- asked.push(messages);const last=messages.at(-1).content,again=/right length/.test(last);
+ asked.push(messages);const last=messages.at(-1).content,again=/not right yet/.test(last);
  const bars=again?[...last.matchAll(/^bar (\d+), voice/gm)].map(m=>+m[1]):(([a,b])=>Array.from({length:b-a+1},(x,i)=>a+i))(/Write bars (\d+) to (\d+)/.exec(last).slice(1).map(Number));
  return '```json\n'+JSON.stringify({bars:bars.map(bar=>({bar,voices:answer[bar-1].map((v,i)=>i===0&&(bar===7||bar===2&&!again)?'c2':v)}))})+'\n```';
 }
@@ -128,6 +131,13 @@ try{
   await page.evaluate(()=>{const k='huwiki-ai-settings-v0.1',s=JSON.parse(localStorage.getItem(k)||'{}');s.connectionMode='vault';s.vaultId='c2';localStorage.setItem(k,JSON.stringify(s));window.dispatchEvent(new Event('huwiki-ai-connection-change'));});
   await voices.getByText(/✓ OpenAI · other/).waitFor();await voices.getByText(/Stoppet/).waitFor();assert.equal(await voices.getByRole('button',{name:'Skriv stemmerne'}).isEnabled(),true);
   await press('Skriv stemmerne');await voices.getByText(/Venter på, at ForgeShare bliver færdig/).waitFor();await shot('5-waiting');busy=false;await page.locator('[data-tiddler-title="Two Lamps · 3 stemmer 3"] .forge-score-bar').first().waitFor();assert.match(await page.evaluate(()=>$tw.wiki.getTiddlerText('Two Lamps · 3 stemmer 3')),/OpenAI \(other\)/);more=false;
+  // Rests of the right length are no answer when the wiki hears notes. Asked again, it writes them. One bar is a unit short, and is made to fit.
+  const span=m=>{const r=/Write bars (\d+) to (\d+)/.exec(m[1].content);return Array.from({length:r[2]-r[1]+1},(x,i)=>Number(r[1])+i);};let turns=0;
+  trouble=(m,send)=>{turns++;const again=m.length>2,bars=span(m).map(b=>again||b>4?plain(b):{bar:b,voices:['-:8','-:8','-:8']});for(const b of bars)if(b.bar===7)b.voices=['A4:2 B4:2 C5:2 A4:1',...b.voices.slice(1)];send({ok:true,content:JSON.stringify({bars})});};
+  await star.click();await voices.getByText(/✓ OpenAI/).or(voices.getByText(/✓ Min Gemini/)).waitFor();await press('Skriv stemmerne');await page.locator('[data-tiddler-title="Two Lamps · 3 stemmer 4"] .forge-score-bar').first().waitFor();const good=await page.evaluate(()=>({...$tw.wiki.getTiddler('Two Lamps · 3 stemmer 4').fields}));
+  assert.equal(turns,4);assert.match(good['abc-source'],/\[V:1\] "G"B4 d4 \| "G"c4 A4 /);assert.match(good['abc-source'],/A2 B2 c2 A2 \| /);assert.match(good.text,/I takt 7 passede længden ikke helt/);assert.doesNotMatch(good.text,/⚠/);
+  // Only rests, also when asked again: that is not a result.
+  trouble=(m,send)=>send({ok:true,content:JSON.stringify({bars:span(m).map(b=>({bar:b,voices:['z8','z8','z8']}))})});await star.click();await voices.getByRole('button',{name:'Skriv stemmerne'}).waitFor();await page.waitForFunction(()=>!document.querySelector('[data-tiddler-title="Two Lamps"] .forge-voices-write:not([hidden])').disabled);await press('Skriv stemmerne');await voices.getByText(/kunne ikke løse opgaven/).waitFor();
   trouble=null;assert.deepEqual(errors,[]);console.log('PASS progress, stop, and four ways to fail');await page.close();
  }
  {
