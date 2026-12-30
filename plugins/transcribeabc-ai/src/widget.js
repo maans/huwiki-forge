@@ -129,7 +129,7 @@ VoicesWidget.prototype.work=async function(alone){
 VoicesWidget.prototype.ask=async function(ai,known,cells,from,to,result,kept,say,job){
  const {ABC,info,fitted}=known,tr=this.tr,n=info.voices,where=tr("takt ","bars ")+(from+1)+"–"+to+tr(" af "," of ")+cells.length;
  const sorting=ai.model+tr(" fordeler tonerne: "," sorts the notes: ")+where+" …";
- const send=async messages=>{await job.race(Connection.turn(ai,s=>say(tr("Venter ","Waiting ")+s+tr(" sekunder, før ForgeShare tager imod igen …"," seconds until ForgeShare accepts more …"))));say(sorting);try{return await job.race(ai.ask(messages,{halted:()=>job.halted,go:()=>say(sorting),wait:()=>say(tr("Venter på, at ForgeShare bliver færdig med det forrige svar …","Waiting for ForgeShare to finish the previous answer …"))}));}catch(e){if(e.message!=="stopped")e.asked=true;throw e;}};
+ const send=async messages=>{await job.race(Connection.turn(ai,s=>say(tr("Venter ","Waiting ")+s+tr(" sekunder, før ForgeShare tager imod igen …"," seconds until ForgeShare accepts more …"))));say(sorting);try{return await job.race(ai.ask(messages,{signal:job.signal,halted:()=>job.halted,go:()=>say(sorting),wait:()=>say(tr("Venter på, at ForgeShare bliver færdig med det forrige svar …","Waiting for ForgeShare to finish the previous answer …"))}));}catch(e){if(e.message!=="stopped")e.asked=true;throw e;}};
  const messages=Voices.question(info,cells,from,to);let bars,answer;
  try{answer=await send(messages);bars=Voices.read(answer,n,info.key);}
  catch(e){

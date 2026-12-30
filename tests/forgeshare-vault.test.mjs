@@ -281,3 +281,27 @@ test('on Windows the question has a plain OK and Cancel, and OK allows',async t=
  assert.equal(await vault.askOwner(p.id,async(kind,message)=>{seen.push([kind,message]);return '';},(en,da)=>da),true);
  assert.equal(seen[0][0],'confirm');assert.match(seen[0][1],/OK = Tillad/);assert.doesNotMatch(seen[0][1],/[^\r]\n/);assert.equal((await vault.call('wiki-one',p.token,'connections')).connections.length,1);
 });
+test('a slow AI holds up no other, and a question that is stopped ends at the AI too',async t=>{
+ const {vault}=await fixture(t),slow=await vault.saveConnection({name:'Slow',provider:'lmstudio',serverUrl:'http://127.0.0.1:1234',model:'m',secret:''}),quick=await vault.saveConnection({name:'Quick',provider:'openai',model:'m',secret:'k'});
+ let ended=0,begun;const started=new Promise(r=>{begun=r;});
+ vault.fetcher=(url,o)=>url.startsWith('http://127.0.0.1')?new Promise((done,fail)=>{o.signal.addEventListener('abort',()=>{ended++;fail(o.signal.reason);});begun();}):Promise.resolve(new Response(JSON.stringify({choices:[{message:{content:'Hej'}}]})));
+ const server=createServer((q,r)=>r.end('wiki'));await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{server.close();server.closeAllConnections();});const local='http://127.0.0.1:'+server.address().port;
+ installBridge(server,(op,token,input,who,signal)=>vault.call('wiki-one',token,op,input,who,signal),{origins:()=>[local],trust:()=>({login:'',local})});
+ const ask=(id,signal)=>fetch(local+'/_forgeshare/bridge/generate',{method:'POST',signal,headers:{'Content-Type':'application/json','X-ForgeShare':'1',Origin:local},body:JSON.stringify({connectionId:id,consent:true,messages:[{role:'user',content:'x'}]})});
+ const leave=new AbortController(),first=ask(slow.id,leave.signal);first.catch(()=>{});await started;
+ assert.equal((await (await ask(quick.id)).json()).content,'Hej');await assert.rejects(vault.call('wiki-one','', 'generate',{connectionId:slow.id,consent:true,messages:[{role:'user',content:'x'}]},{owner:true}),/previous answer/);
+ leave.abort();await assert.rejects(first);for(let i=0;i<50&&!ended;i++)await new Promise(r=>setTimeout(r,20));assert.equal(ended,1);await new Promise(r=>setTimeout(r,20));assert.equal(vault.inFlight.size,0);
+});
+test('Stop goes the whole way: from the page, through the wiki’s own process, to the AI',async t=>{
+ const {vault}=await fixture(t),dir=await mkdtemp(path.join(os.tmpdir(),'forgeshare-stop-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+ // Stands in for TiddlyWiki: a server, and the one hook that the helper uses.
+ const boot=path.join(dir,'boot.cjs');await writeFile(boot,"exports.TiddlyWiki=()=>{const hooks=[];return {hooks:{addHook:(n,f)=>hooks.push(f)},boot:{boot(){const s=require('node:http').createServer((q,r)=>r.end('wiki'));hooks.forEach(f=>f({},s));s.listen(0,'127.0.0.1');}}};};");
+ const slow=await vault.saveConnection({name:'Slow',provider:'ollama',serverUrl:'http://127.0.0.1:11434',model:'m',secret:''});let ended=0,begun;const started=new Promise(r=>{begun=r;});
+ vault.fetcher=(url,o)=>new Promise((done,fail)=>{o.signal.addEventListener('abort',()=>{ended++;fail(o.signal.reason);});begun();});
+ const pair=await vault.pair('wiki-one','Chrome');await vault.approve(pair.id,'all',[]);
+ const origin='http://wiki.test',run=startWiki({boot,wiki:dir,port:0,allowAnonymous:true,bridge:{wikiId:'wiki-one',vault,origins:[origin]}});t.after(()=>run.child.kill());const address=await run.ready;
+ const cookie=['ForgeShareAccess-'+address.port+'='+pair.token].join(''),leave=new AbortController();
+ const ask=fetch('http://127.0.0.1:'+address.port+'/_forgeshare/bridge/generate',{method:'POST',signal:leave.signal,headers:{'Content-Type':'application/json','X-ForgeShare':'1',Origin:origin,Cookie:cookie},body:JSON.stringify({connectionId:slow.id,consent:true,messages:[{role:'user',content:'x'}]})});ask.catch(()=>{});
+ await Promise.race([started,ask.then(async r=>{throw Error(r.status+' '+await r.text());})]);assert.equal(vault.inFlight.size,1);leave.abort();
+ for(let i=0;i<100&&(!ended||vault.inFlight.size);i++)await new Promise(r=>setTimeout(r,20));assert.equal(ended,1);assert.equal(vault.inFlight.size,0);
+});

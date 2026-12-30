@@ -64,7 +64,7 @@ test('actual TW renderer selects Danish and English, preserves block headings an
     assert.match(html, /<h[12][^>]*>/); assert.doesNotMatch(html, /Filter error|Missing closing/);
     for (const name of ['mac', 'windows', 'windows-node', 'linux']) {
       assert.ok(html.includes(`download="ForgeShare-${name}.zip"`));
-      assert.ok(html.includes('https://forge.måns.dk/downloads/forgeshare/ForgeShare-'+name+'-0.1.20-test.zip'));
+      assert.ok(html.includes('https://forge.måns.dk/downloads/forgeshare/ForgeShare-'+name+'-0.1.21-test.zip'));
       assert.ok(!html.includes('data:application/zip;base64,'));
     }
     assert.ok(html.includes('https://nodejs.org/en/download'));
@@ -152,7 +152,7 @@ test('all downloadable ZIP files embed the reviewed helper and all required modu
   const source = await read('plugins/forgeshare/helper/ForgeShare.mjs');
   for (const platform of ['mac', 'windows', 'windows-node', 'linux']) {
     const bytes = await readFile(new URL('../plugins/forgeshare/dist/ForgeShare-' + platform + '.zip', import.meta.url));
-    assert.equal(shadows[base + '/download/' + platform].text,'https://forge.måns.dk/downloads/forgeshare/ForgeShare-'+platform+'-0.1.20-test.zip');
+    assert.equal(shadows[base + '/download/' + platform].text,'https://forge.måns.dk/downloads/forgeshare/ForgeShare-'+platform+'-0.1.21-test.zip');
     assert.equal(bytes.readUInt32LE(), 0x04034b50);
     const count = bytes.readUInt16LE(bytes.length - 22 + 10); assert.equal(count, platform==='mac'?12:platform==='linux'?9:10);
     let offset = 0; const files = {};
@@ -197,7 +197,7 @@ test('all downloadable ZIP files embed the reviewed helper and all required modu
 test('plugin assembles into pinned standalone HTML with external versioned downloads', async () => {
   const html = assembleHtml(await read('core/empty.html'), [plugin]);
   assert.ok(html.includes('"title":"' + base + '"'));
-  assert.ok(html.includes('ForgeShare-mac-0.1.20-test.zip'));
+  assert.ok(html.includes('ForgeShare-mac-0.1.21-test.zip'));
   assert.ok(!html.includes('data:application/zip;base64,'));
   assert.ok(!Object.values(shadows).some(t => t['module-type'] === 'startup'));
 });

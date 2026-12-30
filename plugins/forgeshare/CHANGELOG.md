@@ -1,3 +1,8 @@
+# ForgeShare 0.1.21 — a slow AI holds nobody up
+
+- Each AI has its own queue. While a local model works, the same wiki can ask another AI at once.
+- Stop means stop. When the reader presses Stop, chooses another AI or closes the page, ForgeShare breaks off the question, so a model on the computer does not go on working for nothing.
+
 # ForgeShare 0.1.20 — your AIs on all your own devices
 
 - Your own devices need no approval. Tailscale tells ForgeShare who is asking, so the wikis in your library can use your AI connections on every device that is signed in to Tailscale as you, and on the computer itself. A wiki can be closed for AI in the vault.

@@ -175,7 +175,7 @@ export class Vault {
     const g=d.grants.find(g=>g.wikiId===wikiId&&keys.includes(g.hash)&&g.expires>this.now());
     if(!g)throw Error('Approval required / Godkendelse kræves');return {d,g};
   }
-  async call(wikiId,token,operation,input={},who={}) {
+  async call(wikiId,token,operation,input={},who={},signal) {
     const {d,g}=await this.grant(wikiId,token,who);
     const allowed=d.connections.filter(c=>g.allConnections||g.connectionIds.includes(c.id));
     if(operation==='connections')return {connections:allowed.map(publicConnection),all:!!g.allConnections,owner:!!g.owner,perMinute:RATE};
@@ -190,12 +190,14 @@ export class Vault {
     }
     if(!['models','generate'].includes(operation))throw Error('Unknown operation');
     const c=allowed.find(c=>c.id===input.connectionId);if(!c)throw Error('Connection not approved / Forbindelsen er ikke godkendt');
-    if(this.inFlight.has(g.id))throw Error('Wait for the previous answer / Vent på det forrige svar');
+    // One question at a time to each AI, so a slow one does not hold up the others.
+    const line=[g.id,c.id,operation].join(' ');
+    if(this.inFlight.has(line))throw Error('Wait for the previous answer / Vent på det forrige svar');
     this.attempts=this.attempts.filter(a=>a.time>this.now()-60000);if(this.attempts.filter(a=>a.id===g.id).length>=RATE)throw Error('Please wait a minute / Vent et minut');
-    this.attempts.push({id:g.id,time:this.now()});this.inFlight.add(g.id);
-    try{return await this.request(c,operation,input);}finally{this.inFlight.delete(g.id);}
+    this.attempts.push({id:g.id,time:this.now()});this.inFlight.add(line);
+    try{return await this.request(c,operation,input,signal);}finally{this.inFlight.delete(line);}
   }
-  async request(c,operation,input){
+  async request(c,operation,input,signal){
     const ollama=c.provider==='ollama',gemini=c.provider==='gemini',claude=c.provider==='claude';let body,modelId='';
     if(operation==='generate'){
       if(input.consent!==true||!Array.isArray(input.messages)||input.messages.length>100||!input.messages.length)throw Error('Confirm before sending / Bekræft før afsendelse');
@@ -240,7 +242,7 @@ export class Vault {
     else if(claude){headers['x-api-key']=c.secret;headers['anthropic-version']='2023-06-01';}
     else if(c.secret)headers.Authorization='Bearer '+c.secret;
     const fetchJson=async(endpoint,payload)=>{
-      const response=await this.fetcher(server+endpoint,{method:payload?'POST':'GET',headers,body:payload?JSON.stringify(payload):undefined,redirect:'error',signal:AbortSignal.timeout(240000)});
+      const response=await this.fetcher(server+endpoint,{method:payload?'POST':'GET',headers,body:payload?JSON.stringify(payload):undefined,redirect:'error',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(240000)]):AbortSignal.timeout(240000)});
       if(!response.ok)throw Error('upstream:'+response.status);
       let chunks=[],size=0;
       for await(const chunk of response.body){chunks.push(Buffer.from(chunk));size+=chunk.length;if(size>2097152)throw Error('large response');}
@@ -279,6 +281,7 @@ export class Vault {
       if(typeof content!=='string'||!content.trim())throw Error('missing content');
       return {ok:true,content:c.secret?content.split(c.secret).join('[private]'):content};
     }catch(error){
+      if(signal?.aborted)throw Error('Stopped / Stoppet');
       if(gemini&&/^upstream:(401|403)$/.test(error.message||''))throw Error('Gemini rejected the API key or access (HTTP '+error.message.split(':')[1]+') / Gemini afviste API-nøgle eller adgang.');
       if(gemini&&error.message==='upstream:429')throw Error('Gemini quota or rate limit (HTTP 429) / Grænse for Gemini-kald eller kvote.');
       if(gemini&&error.message==='upstream:404')throw Error('Gemini model not found (HTTP 404) / Gemini-modellen findes ikke.');

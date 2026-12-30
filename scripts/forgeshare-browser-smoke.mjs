@@ -34,7 +34,7 @@ try {
  // Browser downloads refer to separate versioned ZIP files, never embedded base64.
  for(const platform of ['mac','windows','windows-node','linux']) {
   const href=await panel.locator(`[download="ForgeShare-${platform}.zip"]`).getAttribute('href');
-  assert.equal(href,`https://forge.måns.dk/downloads/forgeshare/ForgeShare-${platform}-0.1.20-test.zip`);
+  assert.equal(href,`https://forge.måns.dk/downloads/forgeshare/ForgeShare-${platform}-0.1.21-test.zip`);
   assert.ok((await readFile(path.join(root,`plugins/forgeshare/dist/ForgeShare-${platform}.zip`))).length>100);
  }
  await page.setViewportSize({width:390,height:844});
