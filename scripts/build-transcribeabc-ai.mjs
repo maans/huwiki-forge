@@ -11,7 +11,7 @@ add('style',await read('style.css'),{tags:'$:/tags/Stylesheet'});
 add('readme',await read('readme.tid'));
 const sound='Two Lamps · recording';
 tiddlers[sound]={title:sound,type:'audio/mpeg',text:(await readFile(new URL('src/two-lamps.mp3',root))).toString('base64')};
-const next=JSON.stringify({title:id,name:'TranscribeABC AI',version:'0.1.2',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Several voices from a recording, with your own AI · Flere stemmer fra en optagelse, med din egen AI',dependents:'$:/plugins/huwiki/audiosuite-abc $:/plugins/huwiki/ai',type:'application/json','plugin-type':'plugin','core-version':'>=5.4.0','requires-reload':'yes',stability:'experimental',text:JSON.stringify({tiddlers})})+'\n';
+const next=JSON.stringify({title:id,name:'TranscribeABC AI',version:'0.2.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Several voices from a recording, with your own AI · Flere stemmer fra en optagelse, med din egen AI',dependents:'$:/plugins/huwiki/audiosuite-abc $:/plugins/huwiki/ai',type:'application/json','plugin-type':'plugin','core-version':'>=5.4.0','requires-reload':'yes',stability:'experimental',text:JSON.stringify({tiddlers})})+'\n';
 const target=new URL('dist/plugin.json',root);
 if(process.argv.includes('--check'))assert.equal(await readFile(target,'utf8'),next,'transcribeabc-ai is stale');
 else{await mkdir(new URL('dist/',root),{recursive:true});await writeFile(target,next);}

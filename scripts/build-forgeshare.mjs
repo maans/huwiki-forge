@@ -102,10 +102,10 @@ export async function build() {
     // Keep the plugin library as plain JSON/TiddlyWiki content, never an EXE/ZIP
     // encoded into a plugin. Downloads are separate, versioned artifacts.
     tiddlers[title] = {title, type: 'text/plain', text:
-      'https://forge.måns.dk/downloads/forgeshare/ForgeShare-' + platform + '-0.1.19-test.zip'};
+      'https://forge.måns.dk/downloads/forgeshare/ForgeShare-' + platform + '-0.1.20-test.zip'};
   }
   return {plugin: {title: base, name: 'ForgeShare', description: 'Tailscale collaboration / Tailscale-samarbejde',
-    author: 'HUWiki', version: '0.1.19', list: 'readme', 'plugin-type': 'plugin', type: 'application/json',
+    author: 'HUWiki', version: '0.1.20', list: 'readme', 'plugin-type': 'plugin', type: 'application/json',
     'core-version': '>=5.4.1', 'studio-category': 'Collaboration', 'studio-tags': 'Tailscale Node.js offline',
     'studio-source-titles': Object.keys(tiddlers).map(x => '[[' + x + ']]').join(' '),
     text: JSON.stringify({tiddlers})}, downloads};

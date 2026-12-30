@@ -7,7 +7,7 @@ import {zip} from './build-forgeshare.mjs';
 const root=fileURLToPath(new URL('../plugins/forgeshare/',import.meta.url));
 const read=(p)=>readFile(path.join(root,p));
 const native=process.argv.includes('--windows-native');
-const name='0.1.19-test';
+const name='0.1.20-test';
 const share=(p,bytes,executable=false)=>({name:p,text:bytes,executable});
 const sources={
   'windows-node':[

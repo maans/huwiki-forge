@@ -1,9 +1,9 @@
-# ForgeShare 0.1.19 test release
+# ForgeShare 0.1.20 test release
 
 **Physical acceptance (16 November 2026):** The native Windows EXE was tested with an iPad over private Tailscale; tiddlers created and saved on either device appeared on the other. It also ran as a normal Windows user, after the required approval of the unsigned app. This establishes Windows↔iPad shared-server editing, not independent-wiki synchronization. See the [bilingual first-run HOWTO](../../downloads/forgeshare/HOWTO.md). The previous Defender detection remains unresolved; do not override an antivirus malware block. Public Funnel, Windows Node Edition and live Gemma 4 vision are not yet physically verified.
 
 
-The ForgeShare plugin and helper have the same version **0.1.19**, available in a small TiddlyWiki plugin and four *separate* downloads for Mac, Windows, Windows Node-only and Linux. [Bilingual downloads and installation guide](../../downloads/forgeshare/README.md).
+The ForgeShare plugin and helper have the same version **0.1.20**, available in a small TiddlyWiki plugin and four *separate* downloads for Mac, Windows, Windows Node-only and Linux. [Bilingual downloads and installation guide](../../downloads/forgeshare/README.md).
 
 Gemini, OpenAI, LM Studio (including vision models), and Ollama are available through the approved Vault; image input is supported using AI Forge 0.4.2. Image files saved in the helper's local media store do not travel in HTML wiki backups. Gemini needs a Google AI Studio API key and no HUWiki OAuth grant.
 
@@ -13,7 +13,7 @@ The Windows Node-only edition includes a CMD launcher and a PowerShell 5.1 DPAPI
 
 # ForgeShare / Tailscale-samarbejde
 
-Optional, standalone TiddlyWiki 5 plugin, `0.1.19`. Adds a nontechnical Danish/English guide, official prerequisite download links, and locally downloadable helpers. Nothing is installed, shared or started by importing the plugin. It uses native `$:/language` (Danish, English fallback), with no extra language control. It uses the selected language plugin’s `name` metadata, the standard Danish ID and the existing HUWiki Danish ID (`$:/languages/huwiki-da-DK`). Native information tabs include `da-DK/readme`, `en-GB/readme` and the `HUWiki Dansk/readme` alias, plus a standalone fallback. These readmes remain readable directly from plugin JSON without unpacked shadows.
+Optional, standalone TiddlyWiki 5 plugin, `0.1.20`. Adds a nontechnical Danish/English guide, official prerequisite download links, and locally downloadable helpers. Nothing is installed, shared or started by importing the plugin. It uses native `$:/language` (Danish, English fallback), with no extra language control. It uses the selected language plugin’s `name` metadata, the standard Danish ID and the existing HUWiki Danish ID (`$:/languages/huwiki-da-DK`). Native information tabs include `da-DK/readme`, `en-GB/readme` and the `HUWiki Dansk/readme` alias, plus a standalone fallback. These readmes remain readable directly from plugin JSON without unpacked shadows.
 
 Import `dist/plugin.json`, save and reload, then open **Control Panel → ForgeShare** or the plugin readme. Forge's **Extra plugins** catalog lists it as an optional test package; no Edition includes it automatically. HTML/offline use and native savers remain available.
 

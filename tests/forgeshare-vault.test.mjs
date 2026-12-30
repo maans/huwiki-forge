@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,rm,mkdir,writeFile,symlink,readFile} from 'node:fs/promises';
 import os from 'node:os';import path from 'node:path';import {createServer} from 'node:http';
-import {Vault,systemStore,invitation,decodeImageAttachment} from '../plugins/forgeshare/helper/Vault.mjs';
+import {Vault,systemStore,invitation,decodeImageAttachment,vaultDialog,bestModel} from '../plugins/forgeshare/helper/Vault.mjs';
 import {installBridge} from '../plugins/forgeshare/helper/Bridge.mjs';
 import {startSite} from '../plugins/forgeshare/helper/Site.mjs';
 import {configureLogin,loginFile} from '../plugins/forgeshare/helper/Startup.mjs';
@@ -26,7 +26,7 @@ test('vault does not allow browser-chosen URLs or arbitrary secret retrieval; ap
  const pair=await vault.pair('wiki-one','Phone');await vault.approve((await vault.pending())[0].id,[c.id],[]);
  await assert.rejects(vault.call('wiki-one',pair.token,'password'));
  await vault.call('wiki-one',pair.token,'models',{connectionId:c.id,url:'http://attacker.invalid'});assert.equal(calls[0].url,'https://api.openai.com/v1/models');
- vault.now=()=>Date.now()+31*86400000;await assert.rejects(vault.call('wiki-one',pair.token,'connections'));
+ vault.now=()=>Date.now()+366*86400000;await assert.rejects(vault.call('wiki-one',pair.token,'connections'));
 });
 test('same-origin bridge blocks cross-origin requests and keeps approval token in HttpOnly cookie',async t=>{
  const {vault}=await fixture(t),server=createServer((req,res)=>res.end('wiki'));await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>{server.close(r);server.closeAllConnections();}));
@@ -193,4 +193,55 @@ test('bridge accepts bounded image posts larger than previous 512 KiB and reject
  const rejected=await fetch(origin+'/_forgeshare/bridge/generate',{method:'POST',headers:{...headers,Cookie:cookie},
    body:JSON.stringify({connectionId:c.id,padding:'x'.repeat(7*1024*1024)})});
  assert.equal(rejected.status,413);
+});
+
+// One answer is enough: for every AI, for later ones, after a restart, and
+// without losing anything when a wiki asks again.
+test('one approval covers every AI, also those added later, and asking again takes nothing away',async t=>{
+ const {vault,get}=await fixture(t),asked=[];const first=await vault.saveConnection({name:'LM',provider:'lmstudio',serverUrl:'http://127.0.0.1:1234',model:'m',secret:''});
+ const pair=await vault.pair('wiki-one','Chrome · Mac');await assert.rejects(vault.call('wiki-one',pair.token,'connections'));
+ assert.equal(await vault.askOwner(pair.id,async(kind,message,choices)=>{asked.push([kind,message,choices]);return choices[0];},(en,da)=>da),true);
+ assert.equal(asked.length,1);assert.match(asked[0][1],/“Notes” i Chrome · Mac/);assert.ok(asked[0][1].includes(pair.code));assert.deepEqual(asked[0][2],['Tillad']);
+ assert.deepEqual((await vault.call('wiki-one',pair.token,'connections')).connections.map(c=>c.id),[first.id]);
+ const later=await vault.saveConnection({name:'OpenAI',provider:'openai',model:'x',secret:'key'});
+ assert.deepEqual((await vault.call('wiki-one',pair.token,'connections')).connections.map(c=>c.id),[first.id,later.id]);
+ const again=await vault.pair('wiki-one','Chrome · Mac',pair.token);assert.equal(again.approved,true);assert.equal(again.token,pair.token);assert.equal((await vault.pending()).length,0);
+ // Other wikis and other browsers still have to ask.
+ await assert.rejects(vault.call('wiki-two',pair.token,'connections'));await assert.rejects(vault.call('wiki-one','0'.repeat(64),'connections'));
+ assert.equal((await vault.call('wiki-one',pair.token,'library')).entries.length,0,'the wiki overview is not included');
+ await vault.revoke(get().grants[0].id);await assert.rejects(vault.call('wiki-one',pair.token,'connections'));
+});
+test('an older, narrower approval works until it is replaced by the new one',async t=>{
+ const {vault,get}=await fixture(t),a=await vault.saveConnection({name:'A',provider:'lmstudio',serverUrl:'http://127.0.0.1:1',model:'m',secret:''}),b=await vault.saveConnection({name:'B',provider:'ollama',serverUrl:'http://127.0.0.1:2',model:'m',secret:''});
+ const old=await vault.pair('wiki-one','Chrome');await vault.approve(old.id,[a.id],['wiki-one']);
+ const more=await vault.pair('wiki-one','Chrome',old.token);assert.equal(more.token,old.token);assert.equal((await vault.call('wiki-one',old.token,'connections')).connections.length,1);
+ await vault.askOwner(more.id,async(k,m,c)=>c[0],en=>en);assert.equal(get().grants.length,1);
+ assert.deepEqual((await vault.call('wiki-one',old.token,'connections')).connections.map(c=>c.id),[a.id,b.id]);assert.equal((await vault.call('wiki-one',old.token,'library')).entries.length,1);
+});
+test('a no is a no, and is followed by quiet',async t=>{
+ const {vault}=await fixture(t);let asked=0;const no=async()=>{asked++;throw Object.assign(Error('Cancelled'),{cancelled:true});};
+ const p=await vault.pair('wiki-one','Phone');assert.equal(await vault.askOwner(p.id,no,en=>en),false);assert.equal((await vault.pending()).length,0);await assert.rejects(vault.call('wiki-one',p.token,'connections'));
+ const q=await vault.pair('wiki-one','Phone');assert.equal(await vault.askOwner(q.id,no,en=>en),false);assert.equal(asked,1);
+});
+test('an AI is added with its key alone, and a new key replaces the old one',async t=>{
+ const {vault,get}=await fixture(t),said=[];
+ vault.fetcher=async(url,o)=>{assert.ok(url.startsWith('https://api.anthropic.com/v1/')||url.startsWith('https://generativelanguage.googleapis.com/'));if(url.includes('anthropic')){if(o.headers['x-api-key']==='bad')return new Response('no',{status:401});assert.equal(o.headers['anthropic-version'],'2023-06-01');assert.equal(o.headers.Authorization,undefined);return new Response(JSON.stringify(url.includes('/models')?{data:[{id:'claude-opus-9'},{id:'claude-sonnet-9'}]}:{content:[{type:'thinking',thinking:'hm'},{type:'text',text:'Hej'}]}));}
+  return new Response(JSON.stringify({models:['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.6-flash','gemini-9-flash-image'].map(name=>({name:'models/'+name}))}));};
+ const ask=(...answers)=>async(kind,message)=>{if(kind==='info'){said.push(message);return '';}return answers.shift();};
+ await assert.rejects(vaultDialog(vault,ask('Tilføj en AI','Claude','bad'),(en,da)=>da),/godtog ikke nøglen/);assert.equal(get().connections,undefined);
+ await vaultDialog(vault,ask('Tilføj en AI','Claude',' first '),(en,da)=>da);await vaultDialog(vault,ask('Tilføj en AI','Claude','second'),(en,da)=>da);await vaultDialog(vault,ask('Tilføj en AI','Google Gemini','gem-key'),(en,da)=>da);
+ assert.deepEqual(get().connections.map(c=>[c.name,c.model,c.secret]),[['Claude','claude-sonnet-9','second'],['Google Gemini','gemini-3.8-flash','gem-key']]);assert.match(said[0],/Claude er klar med claude-sonnet-9/);
+ const c=get().connections[0],reply=await vault.request(c,'generate',{consent:true,messages:[{role:'system',content:'kort'},{role:'user',content:'Hej'}]});assert.equal(reply.content,'Hej');
+ assert.equal(bestModel('openai',['gpt-5.4','gpt-5.4-mini','gpt-6-luna','gpt-6-luna-audio']),'gpt-6-luna');
+});
+test('the approval outlives a new address, and the page is told why an AI did not answer',async t=>{
+ const {vault}=await fixture(t),servers=[];const c=await vault.saveConnection({name:'OpenAI',provider:'openai',model:'m',secret:'private-key'});
+ const open=async()=>{const server=createServer((q,r)=>r.end('wiki'));await new Promise(r=>server.listen(0,'127.0.0.1',r));servers.push(server);const origin='http://127.0.0.1:'+server.address().port;
+  installBridge(server,async(op,token,input)=>{if(op==='pair')return vault.pair('wiki-one',input.label,token);try{return await vault.call('wiki-one',token,op,input);}catch(e){throw Object.assign(e,{known:/HTTP 429/.test(e.message)});}},{origins:()=>[origin],name:()=>'abcdef0123456789'});
+  return (op,body={},cookie='')=>fetch(origin+'/_forgeshare/bridge/'+op,{method:'POST',headers:{'Content-Type':'application/json','X-ForgeShare':'1',Origin:origin,Cookie:cookie},body:JSON.stringify(body)});};
+ t.after(()=>servers.forEach(s=>{s.close();s.closeAllConnections();}));
+ const one=await open(),paired=await one('pair',{label:'Chrome'}),cookie=paired.headers.get('set-cookie').split(';')[0];assert.match(cookie,/^ForgeShareAccess-abcdef0123456789=/);await vault.approve((await vault.pending())[0].id,'all',[]);
+ const two=await open();assert.equal((await two('connections',{},cookie)).status,200);
+ vault.fetcher=async()=>new Response('raw private-key',{status:429});const failed=await two('generate',{connectionId:c.id,consent:true,messages:[{role:'user',content:'x'}]},cookie),text=await failed.text();
+ assert.equal(failed.status,502);assert.match(text,/Saldoen er brugt/);assert.ok(!text.includes('private-key'));
 });

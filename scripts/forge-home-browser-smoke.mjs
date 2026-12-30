@@ -43,12 +43,12 @@ try {
  assert.equal(await shareCard.evaluate(el=>getComputedStyle(el).alignSelf),'start','The short card should not stretch to the height of the neighbouring Edition card');
  assert.doesNotMatch(await page.locator('.forge-footer').innerText(),/Windows 0\.1\.19/,'Internal test history should not appear in the public footer');
  for(const [platform,minBytes,signature] of [['mac',500000,'ForgeShare.app/Contents/MacOS/ForgeShare'],['windows',100000,'ForgeShare.exe']]){
-  const bytes=await readFile(path.join(root,'downloads/forgeshare/ForgeShare-'+platform+'-0.1.19-test.zip'));
+  const bytes=await readFile(path.join(root,'downloads/forgeshare/ForgeShare-'+platform+'-0.1.20-test.zip'));
   assert.ok(bytes.length>minBytes&&bytes.subarray(0,4).equals(Buffer.from([80,75,3,4])),'Public '+platform+' download must be a ZIP');
   assert.ok(bytes.includes(Buffer.from(signature)),'Public '+platform+' ZIP must contain the launcher');
  }
  const guide=await readFile(path.join(root,'downloads/forgeshare/HOWTO.md'),'utf8');
- assert.ok(guide.includes('0.1.19')&&guide.includes('Flere oplysninger')&&guide.includes('Open Anyway'),'HOWTO covers the version, Windows and Mac first-run approval');
+ assert.ok(guide.includes('0.1.20')&&guide.includes('Flere oplysninger')&&guide.includes('Open Anyway'),'HOWTO covers the version, Windows and Mac first-run approval');
  await checkCardPresentation(page);
  await page.locator('[data-edition="demo"]').getByRole('heading',{name:'Standard TiddlyWiki with Forge Plugin Library'}).waitFor();
  const catalog=JSON.parse(await readFile(path.join(root,'catalog/editions.json'),'utf8'));

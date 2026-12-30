@@ -40,23 +40,28 @@ VoicesWidget.prototype.draw=function(){
  const write=button(tr("Skriv stemmerne","Write the voices"),"forge-voices-write",()=>this.work(write)),links=el("div","forge-voices-row");links.appendChild(write);panel.appendChild(links);
  this.say=el("p","forge-voices-say");this.say.setAttribute("role","status");panel.appendChild(this.say);
  if(chosen.by==="wiki"){who.textContent=tr("Et groft udkast: den øverste tone bliver melodi og den nederste bas. Intet forlader din browser.","A rough draft: the highest note becomes the melody and the lowest the bass. Nothing leaves your browser.");return;}
- links.appendChild(button(tr("AI-forbindelser","AI connections"),"",()=>this.dispatchEvent({type:"tm-navigate",navigateTo:"HUWiki AI · Forbindelser"})));
+ links.appendChild(button(tr("Skift AI","Change AI"),"",()=>this.dispatchEvent({type:"tm-navigate",navigateTo:"HUWiki AI · Forbindelser"})));
  who.textContent=tr("Ser efter din AI-forbindelse …","Looking for your AI connection …");
  write.disabled=true;
+ const alive=()=>who.isConnected;
  const look=async()=>{
-  const c=await Connection.current();if(!who.isConnected)return true;this.found=c;write.disabled=!c;
-  if(c){who.textContent="✓ "+c.name+" · "+c.model+" · "+(c.vault?tr("gennem ForgeShare","through ForgeShare"):c.provider==="lmstudio"||c.provider==="ollama"?tr("på din egen computer","on your own computer"):tr("med din egen nøgle","with your own key"))+". "+tr("Kun listen over hørte toner sendes, ikke lyden.","Only the list of heard notes is sent, not the sound.");join.hidden=true;}
+  const c=await Connection.current();if(!alive())return true;this.found=c;write.disabled=!c||this.busy;join.hidden=true;
+  if(c)who.textContent="✓ "+c.name+" · "+c.model+". "+tr("Din AI får en liste over de toner, wikien hører, ikke lyden. Det kan koste lidt af din API-saldo.","Your AI is given a list of the notes the wiki hears, not the sound. It may cost a little API credit.");
   return !!c;
  };
- const join=button(tr("Forbind til ForgeShare","Connect to ForgeShare"),"",async()=>{
-  try{await Connection.pair();}catch(e){this.say.textContent=e.message;return;}
-  who.textContent=tr("Venter på dig: Gå til ForgeShare → Forbindelser → Åbn nøgleboks → Godkend en enhed. Vælg koden, og sæt kryds ved den AI, wikien må bruge.","Waiting for you: Go to ForgeShare → Connections → Open vault → Approve a device. Choose the code, and tick the AI the wiki may use.");
-  for(let i=0;i<150&&!(await look());i++)await new Promise(done=>setTimeout(done,4000));
+ const join=button(tr("Brug mine AI'er fra ForgeShare","Use my AIs from ForgeShare"),"forge-voices-write",async()=>{
+  join.hidden=true;try{await Connection.join(text=>{who.textContent=text;},alive);}catch(e){this.say.textContent=e.message;join.hidden=false;return;}
+  if(!await look()&&alive())explain();
  });join.hidden=true;links.insertBefore(join,write);
- look().then(async found=>{
-  if(found)return;const near=await Connection.unapproved();if(!who.isConnected)return;join.hidden=!near;
-  who.textContent=near?tr("Wikien er åbnet gennem ForgeShare, men er ikke godkendt til din AI endnu. Nøglen bliver i ForgeShare.","The wiki was opened through ForgeShare, but is not approved for your AI yet. The key stays in ForgeShare."):tr("Der er ingen AI-forbindelse endnu. Åbn wikien fra ForgeShare, eller vælg en AI under AI-forbindelser.","There is no AI connection yet. Open the wiki from ForgeShare, or choose an AI under AI connections.");
- });
+ const explain=async()=>{
+  const state=await Connection.state();if(!alive())return;join.hidden=state!=="ask";
+  who.textContent=state==="ask"?tr("Wikien kan bruge de AI'er, du har i ForgeShare. Du giver lov én gang. Nøglerne bliver i ForgeShare.","The wiki can use the AIs you have in ForgeShare. You allow it once. The keys stay in ForgeShare.")
+   :state==="empty"?tr("Der er ingen AI i ForgeShare endnu. Vælg Forbindelser → Åbn nøgleboks → Tilføj en AI. Så er den klar her.","There is no AI in ForgeShare yet. Choose Connections → Open vault → Add an AI. It is then ready here.")
+   :tr("Der er ingen AI-forbindelse endnu. Åbn wikien fra ForgeShare, eller vælg en AI under Skift AI.","There is no AI connection yet. Open the wiki from ForgeShare, or choose an AI under Change AI.");
+  // An AI that is added meanwhile is noticed.
+  if(state==="empty")while(alive()){await new Promise(done=>setTimeout(done,4000));if(!alive()||await look())return;}
+ };
+ look().then(found=>{if(!found)explain();});
 };
 // Everything known about the tune before the listening begins.
 VoicesWidget.prototype.prepare=function(){
@@ -75,7 +80,6 @@ VoicesWidget.prototype.work=async function(write){
  this.busy=true;write.disabled=true;
  try{
   const known=this.prepare(),{ABC,form,lengths,info}=known,fields=this.wiki.getTiddler(this.tune).fields;
-  if(ai&&!Connection.approve(ai,{da:"En liste over de toner, wikien har hørt i "+form.length+" takter, sendes i "+Math.ceil(form.length/BARS)+" eller flere spørgsmål. Lyden sendes ikke. Det kan bruge af din API-saldo.",en:"A list of the notes the wiki has heard in "+form.length+" bars is sent in "+Math.ceil(form.length/BARS)+" or more questions. The sound is not sent. It may use your API credit."}))return;
   say(tr("Læser lyden …","Reading the sound …"));
   const player=require("$:/plugins/huwiki/audiosuite-abc/widget.js")["forge-audio-score"].prototype,samples=Listen.mono(await player.decode.call(this,String(fields["repertoire-audio"]).trim()));
   const bars=Align.bars(known.marks,form,2.4,samples.length/Align.RATE).map((b,i)=>({...b,length:form[i].length}));
@@ -90,7 +94,7 @@ VoicesWidget.prototype.work=async function(write){
  }catch(e){
   const text={"too-long":tr("Optagelsen er over 5 minutter. Klip den kortere.","The recording is longer than 5 minutes. Cut it shorter."),silent:tr("Der er ingen lyd i optagelsen.","There is no sound in the recording."),choose:tr("Wikien må ikke læse lyden herfra. Gem optagelsen i wikien først.","The wiki may not read the sound from there. Keep the recording in the wiki first."),
    "no-bars-marked":tr("Vis først wikien, hvor takterne er i optagelsen.","First show the wiki where the bars are in the recording."),"not-json":tr("AI'en svarede ikke med noder. Prøv igen, eller vælg en større model.","The AI did not answer with notes. Try again, or choose a larger model."),"no-bars":tr("AI'en svarede ikke med noder. Prøv igen, eller vælg en større model.","The AI did not answer with notes. Try again, or choose a larger model.")}[e.message];
-  say(text||(e.asked?tr("AI'en svarede ikke: ","The AI did not answer: "):tr("Stemmerne kunne ikke skrives: ","The voices could not be written: "))+e.message+(e.asked&&ai.vault?tr(" ForgeShare giver plads til korte svar, så en model, der tænker længe, kan løbe tør. Prøv en hurtig model."," ForgeShare leaves room for short answers, so a model that thinks for long may run out. Try a fast model."):""));
+  say(text||(e.asked?tr("AI'en svarede ikke: ","The AI did not answer: "):tr("Stemmerne kunne ikke skrives: ","The voices could not be written: "))+e.message);
  }finally{this.busy=false;write.disabled=false;}
 };
 // Four bars at a time. Bars with a wrong length are sent back once. What is

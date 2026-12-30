@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ForgeShare 0.1.19 — optional local helper. Explicit local actions; no unsolicited browser launch or shell evaluation.
+// ForgeShare 0.1.20 — optional local helper. Explicit local actions; no unsolicited browser launch or shell evaluation.
 import {validateSite,siteWorker} from './Site.mjs';
 import {configureLogin} from './Startup.mjs';
 import {Vault,vaultDialog,invitation,privateCommand} from './Vault.mjs';
@@ -140,11 +140,11 @@ export async function startCodeGateway({port,origin,readerCode,editorCode,reader
       const upstream=httpRequest({host:'127.0.0.1',port,path:req.url,method:req.method,headers},response=>{
         const output={...response.headers,'cache-control':'no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff','content-security-policy':"frame-ancestors 'none'"};
         for(const key of ['set-cookie','www-authenticate','access-control-allow-origin','access-control-allow-credentials','connection','transfer-encoding'])delete output[key];
-        if(isBridge && response.headers['set-cookie'])output['set-cookie']=response.headers['set-cookie'].filter(c=>/^ForgeShareAccess-[0-9]+=/.test(c));
+        if(isBridge && response.headers['set-cookie'])output['set-cookie']=response.headers['set-cookie'].filter(c=>/^ForgeShareAccess-[0-9a-f]+=/.test(c));
         res.writeHead(response.statusCode,output);response.pipe(res);
       });
       upstream.on('error',()=>{if(!res.headersSent)send(502);else res.destroy();});
-      upstream.setTimeout(30000,()=>upstream.destroy());req.on('aborted',()=>upstream.destroy());res.on('close',()=>upstream.destroy());req.pipe(upstream);
+      upstream.setTimeout(isBridge?250000:30000,()=>upstream.destroy());req.on('aborted',()=>upstream.destroy());res.on('close',()=>upstream.destroy());req.pipe(upstream);
     } catch {if(!res.headersSent)send(400);else res.destroy();}
   };
   const publicServer=createServer(handler(false)),ownerServer=createServer(handler(true));
@@ -505,14 +505,25 @@ export async function validateRuntime(folder) {
   await access(path.join(root, 'boot/boot.js'));
   return {boot: path.join(root, 'boot/boot.js'), version: pkg.version};
 }
+const bridgeName=bridge=>createHash('sha256').update(String(bridge.wikiId)).digest('hex').slice(0,16);
+// Explanations written by the vault itself, in both languages. Approval and
+// anything unexpected stays a plain refusal.
+const knownProblem=error=>/ \/ /.test(error?.message||'')&&!/Approval required|not approved/.test(error.message)?error.message.slice(0,300):true;
 export function startWiki({boot, wiki, credentials, port = 8080,allowAnonymous=false,lanHost,codeRoles=false,bridge,kind}) {
   const child = fork(self, kind==='site'?['--site-worker',JSON.stringify({wiki,credentials,port,allowAnonymous,lanHost})]:['--worker', boot, ...serverArgs(wiki, credentials, port,{allowAnonymous,lanHost,codeRoles})], {stdio: ['ignore', quiet ? 'ignore' : 'inherit', quiet ? 'ignore' : 'inherit', 'ipc']});
   if(bridge){
     const vault=bridge.vault||createVault(bridge.root);
     child.on('message',async message=>{
       if(message?.type!=='bridge')return;
-      try{const result=message.operation==='pair'?await vault.pair(bridge.wikiId,message.input.label,message.token):await vault.call(bridge.wikiId,message.token,message.operation,message.input);if(child.connected)child.send({type:'bridge-result',id:message.id,result});}
-      catch{if(child.connected)child.send({type:'bridge-result',id:message.id,error:true});}
+      const reply=data=>{if(child.connected)child.send({type:'bridge-result',id:message.id,...data});};
+      try{
+        if(message.operation!=='pair')return reply({result:await vault.call(bridge.wikiId,message.token,message.operation,message.input)});
+        const {id,...result}=await vault.pair(bridge.wikiId,message.input.label,message.token,{library:message.input.library===true}),shown=!!(bridge.ask&&id&&!vault.asking&&vault.quietUntil<=Date.now());
+        reply({result:{...result,shown}});
+        // The owner answers on this computer. The wiki notices the answer itself.
+        if(shown)vault.askOwner(id,bridge.ask,ui).catch(()=>{});
+      }
+      catch(error){reply({error:message.operation==='generate'||message.operation==='models'?knownProblem(error):true});}
     });
   }
   const ready = new Promise((resolve, reject) => {
@@ -523,7 +534,7 @@ export function startWiki({boot, wiki, credentials, port = 8080,allowAnonymous=f
     const exitEvent = () => done(Error(ui('Wiki stopped before listening', 'Wikien stoppede før opstart.')));
     child.on('message', message); child.once('error', errorEvent); child.once('exit', exitEvent);
   });
-  return {child,ready:ready.then(address=>{if(bridge)child.send({type:'bridge-origins',origins:bridge.origins||[`http://${lanHost||'127.0.0.1'}:${port}`]});return address;})};
+  return {child,ready:ready.then(address=>{if(bridge)child.send({type:'bridge-origins',name:bridgeName(bridge),origins:bridge.origins||[`http://${lanHost||'127.0.0.1'}:${port}`]});return address;})};
 }
 const ownedServeGroups = new WeakSet();
 const stoppingChildren = new WeakMap();
@@ -630,7 +641,7 @@ export async function startSession(options, deps = {}) {
     if (closed || address.address !== '127.0.0.1' || address.port !== port) throw Error(ui('Unexpected server address', 'Uventet serveradresse.'));
     if (await probe() !== (options.allowAnonymous===true?200:401)) fail('The wiki does not match the selected login setting. Sharing refused.', 'Wikien følger ikke det valgte loginvalg. Deling afvist.');
     if(options.funnel)gateway=await startCodeGateway({port,bridge:!!options.bridge,site:options.kind==='site',origin:`https://${hostname}:${httpsPort}`,...options.codeAccess,language:uiLanguage});
-    if(gateway && options.bridge && server.connected)server.send({type:'bridge-origins',origins:[...options.bridge.origins,new URL(gateway.ownerUrl).origin]});
+    if(gateway && options.bridge && server.connected)server.send({type:'bridge-origins',name:bridgeName(options.bridge),origins:[...options.bridge.origins,new URL(gateway.ownerUrl).origin]});
     const targetPort=gateway?.port||port;
     // Recheck immediately before Serve. No --yes: concurrent changes cannot be silently approved.
     const current = validateServe(await readJSON(options.tailscale, ['serve', 'status', '--json']), true, httpsPort);
@@ -1583,7 +1594,7 @@ export async function guiMain(deps = {}) {
     const note=mode==='lan'?'\n\n'+ui('For your trusted home network. This connection uses HTTP, without encryption.', 'Til dit eget betroede hjemmenetværk. Forbindelsen bruger HTTP uden kryptering.'):mode==='tailscale'?ui('\n\nAccess is controlled in Tailscale.','\n\nAdgangen styres i Tailscale.'):'';
     if(!startup && !quick)await ask('confirm',`Start “${displayName}”?\n${network}\n\n${accessText}${note}`);
     if (interrupted) return;
-    session = await startNamedSession(profile, {...files, boot: runtime.boot, tailscale, root, localOnly,lanHost,allowAnonymous,funnel:mode==='funnel',codeRoles:mode==='funnel',codeAccess,bridge:libraryId && libraryEntry?.kind!=='site'?{root,wikiId:libraryId}:undefined}, {
+    session = await startNamedSession(profile, {...files, boot: runtime.boot, tailscale, root, localOnly,lanHost,allowAnonymous,funnel:mode==='funnel',codeRoles:mode==='funnel',codeAccess,bridge:libraryId && libraryEntry?.kind!=='site'?{root,wikiId:libraryId,ask:(kind,message,initial)=>(deps.dialog||dialog)(kind,message,initial)}:undefined}, {
       ...deps,
       startWiki: options => { const value = startWiki(options); children.add(value.child); if (interrupted) void stopChild(value.child); return value; },
       spawn: (...args) => { const child = spawn(...args); children.add(child); if (interrupted) void stopChild(child); return child; }

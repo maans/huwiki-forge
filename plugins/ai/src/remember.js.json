@@ -1,0 +1,6 @@
+{
+  "title": "$:/plugins/huwiki/ai/remember.js",
+  "type": "application/javascript",
+  "module-type": "startup",
+  "text": "/*\\\ntitle: $:/plugins/huwiki/ai/remember.js\ntype: application/javascript\nmodule-type: startup\n\\*/\n// The chosen AI and model, when this browser does not know them. Never a key.\nexports.name=\"huwiki-ai-remember\";exports.platforms=[\"browser\"];exports.after=[\"load-modules\"];exports.synchronous=true;\nexports.startup=function(){\n try{\n  var key=\"huwiki-ai-settings-v0.1\",now=JSON.parse(window.localStorage.getItem(key)||\"{}\"),kept=JSON.parse($tw.wiki.getTiddlerText(\"$:/config/huwiki/ai/choice\",\"{}\"));\n  if(now.vaultId||now._manualChosen||kept.mode===\"manual\"||typeof kept.vaultId!==\"string\")return;\n  now.vaultId=kept.vaultId;now.connectionMode=\"vault\";now.vaultModels=Object.assign({},kept.vaultModels,now.vaultModels);window.localStorage.setItem(key,JSON.stringify(now));\n }catch(e){}\n};\n"
+}

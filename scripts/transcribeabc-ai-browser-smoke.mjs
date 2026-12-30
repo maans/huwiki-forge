@@ -8,6 +8,8 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {assembleHtml} from '../assembler/assemble.mjs';
 import {loadChoices,composeWiki} from '../assembler/compose.mjs';
+import {Vault} from '../plugins/forgeshare/helper/Vault.mjs';
+import {installBridge} from '../plugins/forgeshare/helper/Bridge.mjs';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const root=fileURLToPath(new URL('../',import.meta.url)),pictures=process.argv[2];
 let wiki='',approved=true,more=false;const asked=[];
@@ -55,7 +57,7 @@ try{
   const count=await page.evaluate(abc=>$tw.modules.execute('$:/plugins/huwiki/abc/vendor/abcjs.js').parseOnly(abc)[0].warnings||[],fields['abc-source']);assert.deepEqual(count,[]);
   if(way==='none'){assert.equal(asked.length,0);assert.equal(asks.length,0);}
   else{
-   assert.equal(asks.length,1,'asked before anything is sent');assert.equal(asked.length,4,'two questions, two corrections');
+   assert.equal(asks.length,0,'one press is enough');assert.equal(asked.length,4,'two questions, two corrections');
    assert.ok(!JSON.stringify(asked).includes('SUQz')&&JSON.stringify(asked).length<60000,'no sound is sent');
    assert.match(fields['abc-source'],/\[V:1\] "G"B4 d4 \| "Am"c4 "D"A4/);assert.match(fields.text,da?/passede ikke i takt 7/:/did not fit in bar 7/);assert.match(fields.text,/Two Lamps/);
    const heard=/(\d+) (?:af|of) (\d+) (?:toner|notes)/.exec(fields.text);assert.ok(heard[1]/heard[2]>.9,fields.text);
@@ -66,31 +68,44 @@ try{
   console.log('PASS',lang,width,way,'·',fields.text.replace(/\n+/g,' '));await page.close();
  }
  {
-  // Opened through ForgeShare, but not approved: no key field, and it goes on by itself.
-  approved=false;const page=await browser.newPage({viewport:{width:1280,height:1100}}),seen=[];page.on('dialog',d=>{seen.push(d.message());d.accept('Mac');});page.setDefaultTimeout(20000);
-  wiki=assembleHtml(core,(await composeWiki({choices,editionId:'transcribeabc-ai',language:'da-DK'})).tiddlers);await page.goto(base+'/wiki.html');
-  await page.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'[[HUWiki AI · Forbindelser]] [[Two Lamps]]'}));
-  const status=page.locator('.huw-ai-connection-status').first();await status.getByText(/åbnet gennem ForgeShare/).waitFor();assert.equal(await status.locator('input[type=password]').isVisible(),false,'no key is asked for');
-  const lamps=page.locator('[data-tiddler-title="Two Lamps"]');await lamps.getByRole('button',{name:/Flere stemmer/}).click();const link=lamps.getByRole('button',{name:'Forbind til ForgeShare'});await link.waitFor();
-  assert.equal(await lamps.getByRole('button',{name:'Skriv stemmerne'}).isDisabled(),true);await link.click();await lamps.getByText(/Venter på dig/).waitFor();assert.match(seen.at(-1),/AB12CD34/);
-  if(pictures)await page.screenshot({path:join(pictures,'voices-pairing.png'),fullPage:true});
-  await status.getByRole('button',{name:'Forbind til ForgeShare'}).click();await status.getByText(/Venter på dig/).waitFor();approved=true;
-  await lamps.getByText(/Min Gemini · test-model/).waitFor();assert.equal(await lamps.getByRole('button',{name:'Skriv stemmerne'}).isEnabled(),true);await status.getByText(/Valgt model: test-model/).waitFor();
-  // The list tells which AI is ready through ForgeShare, and every other can still be used.
-  const list=status.locator('select').first(),shot=async n=>{if(pictures)await status.screenshot({path:join(pictures,'choice-'+n+'.png')});};
-  assert.deepEqual(await list.locator('optgroup').first().locator('option').allTextContents(),['✓ Google Gemini · Min Gemini']);assert.equal(await list.locator('optgroup').nth(1).locator('option').count(),5);
-  await status.getByText('✓ Understøttet af ForgeShare.').waitFor();assert.equal(await status.locator('input[type=password]').count(),0);await shot('forgeshare');
-  await list.selectOption('own:claude');await status.getByText(/kan ikke gemme en nøgle til Claude/).waitFor();assert.equal(await status.locator('input[type=password]').isVisible(),true);await shot('own-key');
-  await list.selectOption('own:openai');await status.getByText(/ikke fået adgang til OpenAI/).waitFor();assert.equal(await status.locator('input[type=password]').isVisible(),false);await shot('give-access');
-  approved=false;await status.getByRole('button',{name:'Giv adgang i ForgeShare'}).click();await status.getByText(/Venter på dig/).waitFor();more=true;approved=true;await status.getByText('✓ Understøttet af ForgeShare.').waitFor();assert.match(await list.locator('option:checked').textContent(),/✓ OpenAI/);
-  await list.selectOption('own:gemini');await status.getByText('✓ ForgeShare har allerede en forbindelse til Google Gemini.').waitFor();await status.getByRole('button',{name:'Brug ForgeShare'}).click();await status.getByText('✓ Understøttet af ForgeShare.').waitFor();
-  console.log('PASS ForgeShare: asks for approval, waits, and uses the connection without a key');await page.close();
+  // The real vault and bridge of ForgeShare, with simulated AI services.
+  let saved={};const outbound=[],questions=[];let answerNow=null;
+  const vault=new Vault({root:await mkdtemp(join(tmpdir(),'voices-vault-')),lock:async()=>()=>{},store:{read:async()=>structuredClone(saved),write:async v=>{saved=structuredClone(v);}},library:async()=>({entries:[{id:'w1',name:'TranscribeABC AI',kind:'folder'}]}),
+   fetcher:async(url,o)=>{outbound.push(url);const j=x=>new Response(JSON.stringify(x));if(/models(\?|$)/.test(url))return j(url.includes('googleapis')?{models:[{name:'models/gemini-3.8-flash'},{name:'models/gemini-4-hydrogen'}]}:{data:[{id:'gpt-6-luna'},{id:'gpt-5.4-mini'}]});
+    const body=JSON.parse(o.body);return j(url.includes('googleapis')?{candidates:[{content:{parts:[{text:model([{content:body.contents.at(-1).parts[0].text}])}]}}]}:{choices:[{message:{content:model(body.messages)}}]});}});
+  await vault.saveConnection({name:'Google Gemini',provider:'gemini',model:'gemini-3.8-flash',secret:'gem-private'});
+  const ask=(kind,message,choices)=>new Promise(done=>{questions.push(message);answerNow=()=>done(choices[0]);}),t=(en,da)=>da,servers=[];
+  const open=async()=>{const own=createServer((q,r)=>{r.setHeader('Content-Type','text/html;charset=utf-8');r.end(wiki);});await new Promise(done=>own.listen(0,'127.0.0.1',done));servers.push(own);const origin='http://127.0.0.1:'+own.address().port;
+   installBridge(own,async(op,token,input)=>{if(op!=='pair')return vault.call('w1',token,op,input);const {id,...r}=await vault.pair('w1',input.label,token);if(id)vault.askOwner(id,ask,t);return {...r,shown:!!id};},{origins:()=>[origin],name:()=>'0123456789abcdef'});return origin;};
+  wiki=assembleHtml(core,(await composeWiki({choices,editionId:'transcribeabc-ai',language:'da-DK'})).tiddlers);
+  const context=await browser.newContext({viewport:{width:1280,height:1100}}),page=await context.newPage(),dialogs=[],errors=[];page.on('dialog',d=>{if(d.type()!=='beforeunload')dialogs.push(d.message());d.accept();});page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(20000);
+  const both=async origin=>{await page.goto(origin);await page.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'[[HUWiki AI · Forbindelser]] [[Two Lamps]]'}));},status=page.locator('.huw-ai-connection-status').first(),lamps=page.locator('[data-tiddler-title="Two Lamps"]'),shot=async n=>{if(pictures)await status.screenshot({path:join(pictures,'simple-'+n+'.png')});};
+  const list=status.locator('select').first(),options=()=>list.locator('option').allTextContents();
+  await both(await open());const start=status.getByRole('button',{name:"Brug mine AI'er fra ForgeShare"});await start.waitFor();await shot('1-start');assert.equal(await status.locator('input[type=password]').isVisible(),false);
+  await lamps.getByRole('button',{name:/Flere stemmer/}).click();await lamps.getByRole('button',{name:"Brug mine AI'er fra ForgeShare"}).waitFor();
+  // One press in the wiki, one press in ForgeShare.
+  await start.click();await status.getByText(/Tryk Tillad/).waitFor();await shot('2-waiting');assert.equal(questions.length,1);assert.match(questions[0],/“TranscribeABC AI” i Chrome · Linux/);answerNow();
+  await list.waitFor();assert.deepEqual(await options(),['✓ Google Gemini','Egen nøgle eller egen server …']);await status.locator('select').nth(1).locator('option',{hasText:'gemini-4-hydrogen'}).waitFor({state:'attached'});await shot('3-ready');
+  // A new AI in ForgeShare turns up by itself, and changing between them asks nothing.
+  await vault.saveConnection({name:'OpenAI',provider:'openai',model:'gpt-6-luna',secret:'open-private'});await list.locator('option',{hasText:'OpenAI'}).waitFor({state:'attached'});
+  for(const [name,m] of [['OpenAI','gpt-6-luna'],['Google Gemini','gemini-3.8-flash'],['OpenAI','gpt-6-luna']]){await list.selectOption({label:'✓ '+name});await page.waitForFunction(m=>document.querySelectorAll('.huw-ai-connection-status select')[1]?.value===m,m);}
+  await status.locator('select').nth(1).locator('option',{hasText:'gpt-5.4-mini'}).waitFor({state:'attached'});await status.locator('select').nth(1).selectOption('gpt-5.4-mini');
+  await list.selectOption('own');assert.equal(await status.locator('input[type=password]').isVisible(),true);await shot('4-own-key');await list.selectOption({label:'✓ OpenAI'});await shot('5-openai');
+  assert.equal(questions.length,1,'one question in all');assert.equal(saved.grants.length,1);
+  // Another address after a restart: still allowed, and the choice is remembered in the wiki.
+  const choice=await page.evaluate(()=>$tw.wiki.getTiddler('$:/config/huwiki/ai/choice').fields.text);assert.doesNotMatch(choice,/private/);
+  wiki=assembleHtml(core,[...(await composeWiki({choices,editionId:'transcribeabc-ai',language:'da-DK'})).tiddlers,{title:'$:/config/huwiki/ai/choice',type:'application/json',text:choice}]);
+  await both(await open());await list.waitFor();assert.equal(await list.locator('option:checked').textContent(),'✓ OpenAI');assert.equal(await status.locator('select').nth(1).inputValue(),'gpt-5.4-mini');assert.equal(questions.length,1);
+  await lamps.getByRole('button',{name:/Flere stemmer/}).click();await lamps.getByText(/OpenAI · gpt-5.4-mini/).waitFor();outbound.length=0;await lamps.getByRole('button',{name:'Skriv stemmerne'}).click();
+  await page.locator('[data-tiddler-title="Two Lamps · 3 stemmer"] .forge-score-bar').first().waitFor({timeout:60000});assert.ok(outbound.every(u=>u.startsWith('https://api.openai.com/')));
+  assert.deepEqual(dialogs,[]);assert.deepEqual(errors,[]);assert.doesNotMatch(await page.content(),/gem-private|open-private/);
+  console.log('PASS real ForgeShare vault: one approval, two AIs, new address, no dialogs');for(const s of servers){s.close();s.closeAllConnections();}await context.close();
  }
  {
   // An ordinary file, without ForgeShare: the same list, with one's own key.
   const page=await browser.newPage(),file=join(await mkdtemp(join(tmpdir(),'voices-')),'wiki.html');await writeFile(file,wiki);page.setDefaultTimeout(20000);await page.goto('file://'+file);
   await page.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'[[HUWiki AI · Forbindelser]]'}));const status=page.locator('.huw-ai-connection-status').first();
-  await status.getByText(/Åbn wikien gennem ForgeShare/).waitFor();assert.equal(await status.locator('optgroup').count(),1);assert.equal(await status.locator('input[type=password]').isVisible(),true);
+  await status.locator('input[type=password]').waitFor();assert.equal(await status.locator('input[type=password]').isVisible(),true);
   if(pictures)await status.screenshot({path:join(pictures,'choice-file.png')});console.log('PASS without ForgeShare: own key');await page.close();
  }
 }finally{await browser.close();server.close();}
