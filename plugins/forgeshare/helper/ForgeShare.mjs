@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ForgeShare 0.1.20 — optional local helper. Explicit local actions; no unsolicited browser launch or shell evaluation.
+// ForgeShare 0.1.22 — optional local helper. Explicit local actions; no unsolicited browser launch or shell evaluation.
 import {validateSite,siteWorker} from './Site.mjs';
 import {configureLogin} from './Startup.mjs';
 import {Vault,vaultDialog,invitation,privateCommand} from './Vault.mjs';
@@ -512,18 +512,23 @@ const knownProblem=error=>/ \/ /.test(error?.message||'')&&!/Approval required|n
 export function startWiki({boot, wiki, credentials, port = 8080,allowAnonymous=false,lanHost,codeRoles=false,bridge,kind}) {
   const child = fork(self, kind==='site'?['--site-worker',JSON.stringify({wiki,credentials,port,allowAnonymous,lanHost})]:['--worker', boot, ...serverArgs(wiki, credentials, port,{allowAnonymous,lanHost,codeRoles})], {stdio: ['ignore', quiet ? 'ignore' : 'inherit', quiet ? 'ignore' : 'inherit', 'ipc']});
   if(bridge){
-    const vault=bridge.vault||createVault(bridge.root);
+    const vault=bridge.vault||createVault(bridge.root,{remember:true,patience:4000}),running=new Map();
+    child.once('exit',()=>{for(const c of running.values())c.abort();});
     child.on('message',async message=>{
+      if(message?.type==='bridge-stop')return running.get(message.id)?.abort();
       if(message?.type!=='bridge')return;
       const reply=data=>{if(child.connected)child.send({type:'bridge-result',id:message.id,...data});};
       try{
-        if(message.operation!=='pair')return reply({result:await vault.call(bridge.wikiId,message.token,message.operation,message.input,message.who)});
+        if(message.operation!=='pair'){
+          const stop=new AbortController();running.set(message.id,stop);
+          try{return reply({result:await vault.call(bridge.wikiId,message.token,message.operation,message.input,message.who,stop.signal)});}finally{running.delete(message.id);}
+        }
         const {id,...result}=await vault.pair(bridge.wikiId,message.input.label,message.token,{library:message.input.library===true,who:message.who}),shown=!!(bridge.ask&&id&&!vault.asking&&vault.quietUntil<=Date.now());
         reply({result:{...result,shown}});
         // The owner answers on this computer. The wiki notices the answer itself.
         if(shown)vault.askOwner(id,bridge.ask,ui).catch(()=>{});
       }
-      catch(error){reply({error:message.operation==='generate'||message.operation==='models'?knownProblem(error):true});}
+      catch(error){reply({error:error?.locked||message.operation==='generate'||message.operation==='models'?knownProblem(error):true});}
     });
   }
   const ready = new Promise((resolve, reject) => {
@@ -1629,7 +1634,7 @@ export async function guiMain(deps = {}) {
   }
 }
 
-function createVault(root){return new Vault({root,lock:acquireLock,library:()=>listLibrary(root)});}
+function createVault(root,options={}){return new Vault({root,lock:acquireLock,library:()=>listLibrary(root),...options});}
 async function saveSessionCodes(root,id,codes,ask){
   if(!id)return;
   const yes=ui('Save codes in vault','Gem koder i nøgleboksen'),no=ui('Only this time','Kun denne gang');

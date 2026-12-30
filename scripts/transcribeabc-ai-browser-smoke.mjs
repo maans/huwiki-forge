@@ -12,7 +12,7 @@ import {Vault} from '../plugins/forgeshare/helper/Vault.mjs';
 import {installBridge} from '../plugins/forgeshare/helper/Bridge.mjs';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const root=fileURLToPath(new URL('../',import.meta.url)),pictures=process.argv[2];
-let wiki='',approved=true,more=false,trouble=null;const asked=[];
+let wiki='',approved=true,more=false,trouble=null;const asked=[],efforts=[];
 const answer=['[["\\"G\\"B4 d4","[DG]8","G,4 D,4"],["\\"Am\\"c4 \\"D\\"A4","[EA]4 [DF]4","A,,4 D,4"],["\\"G\\"B2 c2 d2 B2","[DG]8","G,4 B,,4"],["\\"D\\"A8","[DF]8","D,4 D,4"],["\\"C\\"e4 \\"G\\"d4","[EG]4 [DG]4","C,4 G,,4"],["\\"C\\"c4 \\"G\\"B4","[EG]4 [DG]4","C,4 G,4"],["\\"D\\"A2 B2 c2 A2","[DF]8","D,4 D,4"],["\\"G\\"G8","[B,D]8","G,,8"]]'].map(x=>JSON.parse(x))[0];
 // The same in the form that is asked for. The older form, ABC, is still read.
 const names=[["B4:4 D5:4","D4+G4:8","G3:4 D3:4"],["C5:4 A4:4","E4+A4:4 D4+F#4:4","A2:4 D3:4"],["B4:2 C5:2 D5:2 B4:2","D4+G4:8","G3:4 B2:4"],["A4:8","D4+F#4:8","D3:4 D3:4"],["E5:4 D5:4","E4+G4:4 D4+G4:4","C3:4 G2:4"],["C5:4 B4:4","E4+G4:4 D4+G4:4","C3:4 G3:4"],["A4:2 B4:2 C5:2 A4:2","D4+F#4:8","D3:4 D3:4"],["G4:8","B3+D4:8","G2:8"]];
@@ -28,9 +28,10 @@ const server=createServer(async(req,res)=>{
  const send=data=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(data));};
  if(path==='/wiki.html'){res.setHeader('Content-Type','text/html;charset=utf-8');return res.end(wiki);}
  if(path==='/_forgeshare/bridge/pair')return send({code:'AB12CD34'});
+ if(path.startsWith('/_forgeshare/')&&approved==='locked'){res.statusCode=502;return send({error:'Choose Always Allow. / Vælg Tillad altid.'});}
  if(path.startsWith('/_forgeshare/')&&!approved){res.statusCode=403;return send({error:'x'});}
  if(path==='/_forgeshare/bridge/connections')return send({...(trouble?{perMinute:30}:{}),connections:[{id:'c1',name:'Min Gemini',provider:'gemini',model:'test-model',hasKey:true},...(more?[{id:'c2',name:'OpenAI',provider:'openai',model:'other',hasKey:true}]:[])]});
- if(path==='/_forgeshare/bridge/generate'){const x=JSON.parse(body);assert.equal(x.consent,true);if(trouble)return trouble(x.messages,send,res);return send({ok:true,content:model(x.messages)});}
+ if(path==='/_forgeshare/bridge/generate'){const x=JSON.parse(body);assert.equal(x.consent,true);efforts.push(x.effort);if(trouble)return trouble(x.messages,send,res);return send({ok:true,content:model(x.messages)});}
  try{const file=await readFile(join(root,normalize(path)));res.setHeader('Content-Type',{'.json':'application/json','.html':'text/html'}[extname(path)]||'application/octet-stream');res.end(file);}catch{res.writeHead(404);res.end();}
 });
 await new Promise(done=>server.listen(0,'127.0.0.1',done));
@@ -99,7 +100,7 @@ try{
   const choice=await page.evaluate(()=>$tw.wiki.getTiddler('$:/config/huwiki/ai/choice').fields.text);assert.doesNotMatch(choice,/private/);
   wiki=assembleHtml(core,[...(await composeWiki({choices,editionId:'transcribeabc-ai',language:'da-DK'})).tiddlers,{title:'$:/config/huwiki/ai/choice',type:'application/json',text:choice}]);
   await both(await open());await list.waitFor();assert.equal(await list.locator('option:checked').textContent(),'✓ OpenAI');assert.equal(await status.locator('select').nth(1).inputValue(),'gpt-5.4-mini');assert.equal(questions.length,1);
-  await lamps.getByRole('button',{name:/Arbejd med denne tiddler/}).click();await lamps.locator('.forge-voices').getByText(/OpenAI · gpt-5.4-mini/).waitFor();outbound.length=0;await lamps.getByRole('button',{name:'Skriv stemmerne'}).click();
+  await lamps.getByRole('button',{name:/Arbejd med denne tiddler/}).click();await lamps.locator('.forge-voices').getByText(/OpenAI · gpt-5.4-mini/).waitFor();assert.equal(await lamps.locator('label',{hasText:'Tænketid'}).isVisible(),false,'gpt-5.4-mini does not think unasked');await status.locator('select').nth(1).selectOption('gpt-6-luna');await lamps.locator('.forge-voices').getByText(/OpenAI · gpt-6-luna/).waitFor();assert.equal(await lamps.locator('label',{hasText:'Tænketid'}).isVisible(),true);await status.locator('select').nth(1).selectOption('gpt-5.4-mini');await lamps.locator('.forge-voices').getByText(/OpenAI · gpt-5.4-mini/).waitFor();outbound.length=0;await lamps.getByRole('button',{name:'Skriv stemmerne'}).click();
   await page.locator('[data-tiddler-title="Two Lamps · 3 stemmer"] .forge-score-bar').first().waitFor({timeout:60000});assert.ok(outbound.every(u=>u.startsWith('https://api.openai.com/')));
   assert.deepEqual(dialogs,[]);assert.deepEqual(errors,[]);assert.doesNotMatch(await page.content(),/gem-private|open-private/);
   // On the owner's own devices there is nothing to press at all.
@@ -112,15 +113,15 @@ try{
   wiki=assembleHtml(core,(await composeWiki({choices,editionId:'transcribeabc-ai',language:'da-DK'})).tiddlers);
   const page=await browser.newPage({viewport:{width:1024,height:1000}}),errors=[];page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());await page.goto(base+'/wiki.html');
   const card=page.locator('[data-tiddler-title="Two Lamps"]'),voices=card.locator('.forge-voices'),star=card.getByRole('button',{name:/Arbejd med denne tiddler/}),press=n=>voices.getByRole('button',{name:n,exact:true}).click(),shot=async n=>{if(pictures)await card.locator('.huw-ai-work').screenshot({path:join(pictures,'job-'+n+'.png')});},cards=()=>page.evaluate(()=>$tw.wiki.filterTiddlers('[has[voices-from]!title[Two Lamps · answer]]').length);
-  let release;trouble=(m,send)=>new Promise(done=>{release=()=>{send({ok:true,content:model(m)});done();};});
+  let release,left=0;trouble=(m,send,res)=>new Promise(done=>{res.on('close',()=>{if(!res.writableEnded)left++;});release=()=>{send({ok:true,content:model(m)});done();};});
   await star.click();await voices.getByText(/✓ Min Gemini/).waitFor();await press('Skriv stemmerne');await voices.getByText(/test-model fordeler tonerne: takt 1–4 af 8/).waitFor();
   assert.equal(await voices.getByRole('button',{name:'Skriv stemmerne'}).isEnabled(),false);assert.equal(await card.locator('.huw-ai-work-busy').count(),1);await page.waitForTimeout(1500);assert.match(await voices.locator('.huw-ai-progress-time').textContent(),/0:0[1-9]/);await shot('1-working');
   // Closed and opened again: the same work is shown.
   await star.click();await voices.waitFor({state:'detached'});assert.equal(await card.locator('.huw-ai-work-busy').count(),1);await star.click();await voices.getByText(/takt 1–4 af 8/).waitFor();release();await voices.getByText(/takt 5–8 af 8/).waitFor().catch(async()=>{release();await voices.getByText(/takt 5–8 af 8/).waitFor();});assert.equal(await voices.locator('.huw-ai-progress-fill').evaluate(n=>n.style.width),'50%');await shot('2-half');
-  await press('Stop');await voices.getByText('Stoppet. Der er ikke lavet noget kort.').waitFor();release();assert.equal(await cards(),0);assert.equal(await card.locator('.huw-ai-work-busy').count(),0);
+  await press('Stop');await voices.getByText('Stoppet. Der er ikke lavet noget kort.').waitFor();for(let i=0;i<40&&!left;i++)await page.waitForTimeout(50);assert.equal(left,1,'the question is broken off');release();assert.equal(await cards(),0);assert.equal(await card.locator('.huw-ai-work-busy').count(),0);
   let times=0;trouble=(m,send)=>{times++;send({ok:true,content:'Beklager, det kan jeg ikke.'});};await press('Skriv stemmerne');await voices.getByText('⚠ test-model kunne ikke løse opgaven.').waitFor();assert.equal(times,3,'gives up soon');await shot('3-failed');assert.equal(await cards(),0);
   trouble=(m,send,res)=>{res.statusCode=502;send({error:'The balance is used. / Saldoen er brugt.'});};await press('Prøv igen');await voices.getByText('Saldoen er brugt.').waitFor();assert.equal(await cards(),0);
-  trouble=(m,send,res)=>res.destroy();await press('Prøv igen');await voices.getByText(/Der er ingen forbindelse/).waitFor();
+  trouble=(m,send,res)=>res.destroy();await press('Prøv igen');await voices.getByText(/Forbindelsen blev afbrudt/).waitFor();
   // Three good bars of eight: no card unless the reader wants it.
   trouble=(m,send)=>{const x=JSON.parse(model(m).replace(/```(json)?/g,''));x.bars.forEach(b=>{if(b.bar>3)b.voices[2]='c';});send({ok:true,content:JSON.stringify(x)});};await press('Prøv igen');await voices.getByText('Kun 2 af 8 takter blev brugbare.').or(voices.getByText('Kun 3 af 8 takter blev brugbare.')).waitFor();await shot('4-partly');assert.equal(await cards(),0);
   await press('Gem udkastet alligevel');await page.locator('[data-tiddler-title="Two Lamps · 3 stemmer"] .forge-score-bar').first().waitFor();assert.match(await page.evaluate(()=>$tw.wiki.getTiddlerText('Two Lamps · 3 stemmer')),/⚠ AI'en klarede [23] af 8 takter/);
@@ -138,6 +139,12 @@ try{
   assert.equal(turns,4);assert.match(good['abc-source'],/\[V:1\] "G"B4 d4 \| "G"c4 A4 /);assert.match(good['abc-source'],/A2 B2 c2 A2 \| /);assert.match(good.text,/I takt 7 passede længden ikke helt/);assert.doesNotMatch(good.text,/⚠/);
   // Only rests, also when asked again: that is not a result.
   trouble=(m,send)=>send({ok:true,content:JSON.stringify({bars:span(m).map(b=>({bar:b,voices:['z8','z8','z8']}))})});await star.click();await voices.getByRole('button',{name:'Skriv stemmerne'}).waitFor();await page.waitForFunction(()=>!document.querySelector('[data-tiddler-title="Two Lamps"] .forge-voices-write:not([hidden])').disabled);await press('Skriv stemmerne');await voices.getByText(/kunne ikke løse opgaven/).waitFor();
+  // Long thinking is a choice for Gemini. It is told on the card.
+  trouble=null;more=false;await page.reload();if(!await voices.count())await star.click();await voices.getByText(/✓ Min Gemini/).waitFor();const care=voices.locator('label',{hasText:'Tænketid'});assert.equal(await care.isVisible(),true);
+  for(const [value,want,said] of [['long',undefined,/, lang tænketid\)/],['fast','low',/test-model\)\./]]){efforts.length=0;if(!await voices.count())await star.click();await voices.getByText(/✓ Min Gemini/).waitFor();await care.locator('select').selectOption(value);const before=await cards();await press('Skriv stemmerne');await page.waitForFunction(n=>$tw.wiki.filterTiddlers('[has[voices-from]!title[Two Lamps · answer]]').length>n,before);
+   assert.ok(efforts.length&&efforts.every(e=>e===want),String(efforts));assert.match(await page.evaluate(()=>$tw.wiki.getTiddlerText($tw.wiki.filterTiddlers('[has[voices-from]!title[Two Lamps · answer]!sort[modified]limit[1]]')[0])),said);}
+  // The Mac asks for the keychain: the panel says so, and goes on by itself.
+  approved='locked';await page.reload();await star.click();await voices.getByText('Vælg Tillad altid.').waitFor();await card.locator('.huw-ai-work-text').getByText('Vælg Tillad altid.').waitFor({state:'attached'});approved=true;await voices.getByText(/✓ /).waitFor();assert.equal(await voices.getByRole('button',{name:'Skriv stemmerne'}).isEnabled(),true);
   trouble=null;assert.deepEqual(errors,[]);console.log('PASS progress, stop, and four ways to fail');await page.close();
  }
  {

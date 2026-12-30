@@ -1,3 +1,17 @@
+# ForgeShare 0.1.22 — the Mac asks once
+
+- A new version made the Mac ask for the password of the keychain, took the question away after thirty seconds and asked again for every open wiki. Now each running wiki asks once, the question waits, and a no is respected for two minutes.
+- The keychain is opened by a small program that is the same file in every version. *Always Allow* therefore holds after the next update.
+- Meanwhile the wiki tells what to do, and goes on by itself.
+- The vault is read again only when it has changed.
+- An iPad no longer hangs up while a model thinks: ForgeShare gives a sign of life every ten seconds.
+- A wiki can ask for short thinking. Gemini then answers sooner, and OpenAI's small models, which otherwise do not think at all, think a little.
+
+# ForgeShare 0.1.21 — a slow AI holds nobody up
+
+- Each AI has its own queue. While a local model works, the same wiki can ask another AI at once.
+- Stop means stop. When the reader presses Stop, chooses another AI or closes the page, ForgeShare breaks off the question, so a model on the computer does not go on working for nothing.
+
 # ForgeShare 0.1.20 — your AIs on all your own devices
 
 - Your own devices need no approval. Tailscale tells ForgeShare who is asking, so the wikis in your library can use your AI connections on every device that is signed in to Tailscale as you, and on the computer itself. A wiki can be closed for AI in the vault.

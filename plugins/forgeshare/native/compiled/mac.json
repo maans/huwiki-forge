@@ -3,20 +3,21 @@
   "sources": {
     "macos/ForgeShare.swift": "75798e067accafaf77ac4d24d3e9acb30725d28394de250e646dadb4999b1b1b",
     "macos/Icon.swift": "e7a372a3807a9d5cf7c79b9225752f309282bb8c71b3982964635a5025ab192c",
-    "macos/Info.plist": "34328dbbab1ce76d48837e758a061417aedfc7be5e511a170fa082b3853542d0",
+    "macos/Info.plist": "87318557a14bf9be49302eaf599c980482bdac5198dd25696d4d8cca939cc40b",
     "known-good/ForgeShare": "f5b93529f1966fc93b02af3cc1228bb993d8e623b9e7c5225a0db51727bb3493",
     "known-good/ForgeShare.icns": "f0c2c6854267bb0af6ea4377305fdd5c310de005bf906118aa6f6aa68e958cb2",
-    "../helper/ForgeShare.mjs": "79b5c8b8d81041fdab83dda20646b45f1b079fda0e503bdd6f7cd5ec563d9712",
-    "../helper/Vault.mjs": "a251ba836be213176f848bd70e2e2e56b2067e235e0ea379a0b016000713ac7a",
-    "../helper/Bridge.mjs": "c23d2d5afb2240cbbe8b3c2194a4d8f8b1e0ab7a45c2bb938575240d0873341d",
+    "known-good/ForgeShareVault": "2bbd39367e3a9ba8ca6929781714875d7bc610ffecf5ccbb4e853f78d943deab",
+    "../helper/ForgeShare.mjs": "19eaa9fd2c089fd5c2c0073cd685fb13a6ea2c534cbca65fc2d6687f96d25849",
+    "../helper/Vault.mjs": "8a607cea85744a9261c7442ceb7b7eca16cbd478899a0fb92e2508ec7cf53498",
+    "../helper/Bridge.mjs": "f570fe084dbb77bf3c2efdda0ecf14783b5b5682cb9190e56565bc9011d27803",
     "../helper/Startup.mjs": "fbb3bb2787bb2953fad681adfd78c68b1e582a78a177fb8916c0ada804fe54a4",
     "../helper/Site.mjs": "a1f9cea8eadae7b45ba2a170c42ec6c4f814e99f6c38381125798b3e6d3f184e",
     "../helper/help-da.html": "0564eea8480cc3ef7edcd0002b7c81954e52242c765e5ff6d1a93451c1760d16",
     "../helper/help-en.html": "98409eb4fbcd9ad8f476d99d0fa6fd8749ebffde90608122833afd0d85c92b80"
   },
   "artifacts": {
-    "ForgeShare": "9ab30356d32adf8bd7b92ed74a0f32d66c7b3c72aa4246cba575b30bb489c08a",
+    "ForgeShare": "3a9cdbb70e200f4b3615c14b34269aafb7582e0e176dc7a100e65eca8364d802",
     "ForgeShare.icns": "f0c2c6854267bb0af6ea4377305fdd5c310de005bf906118aa6f6aa68e958cb2",
-    "CodeResources": "378fc039bd1c9d7ba6f4addd2f61dfd832a6f220f17b36f68aed37dc8f767f98"
+    "CodeResources": "99688b21e2bf11c81761da4fb77254f087a1c8c6813e3a3e6f903f97d86c02fa"
   }
 }

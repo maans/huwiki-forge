@@ -10,3 +10,4 @@
 .forge-voices-say:empty{display:none}
 .forge-voices-title{margin:.4em 0;font-size:1.15em}
 .huw-ai-work .forge-voices-panel{border:0;padding:0;margin:0}
+.forge-voices-row label[hidden]{display:none}

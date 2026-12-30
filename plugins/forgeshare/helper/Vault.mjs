@@ -2,6 +2,7 @@
 import {execFile} from 'node:child_process';
 import {randomBytes,randomUUID,createHash} from 'node:crypto';
 import {mkdir,readFile,writeFile,rename,rm,readdir,stat} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const hash=s=>createHash('sha256').update(s).digest('hex');
@@ -44,13 +45,19 @@ function validatedImages(value){
   return result;
 }
 const mediaIdPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export function privateCommand(command,args,input='',missingOK=false) {
+export function privateCommand(command,args,input='',missingOK=false,timeout=30000) {
   return new Promise((resolve,reject)=>{
-    const child=execFile(command,args,{windowsHide:true,maxBuffer:1048576,timeout:30000},(error,stdout,stderr)=>error && !(missingOK && error.code===1 && !stdout && !stderr)?reject(Error('The system password store is unavailable. / Styresystemets nøgleboks er ikke tilgængelig.')):resolve(stdout));
+    const child=execFile(command,args,{windowsHide:true,maxBuffer:1048576,timeout},(error,stdout,stderr)=>error && !(missingOK && error.code===1 && !stdout && !stderr)?reject(Error('The system password store is unavailable. / Styresystemets nøgleboks er ikke tilgængelig.')):resolve(stdout));
     child.stdin.on('error',()=>{});child.stdin.end(input);
   });
 }
-export function systemStore({platform=process.platform,native=process.env.FORGESHARE_NATIVE,run=privateCommand}={}) {
+// On a Mac the keychain remembers which program it allowed. The app itself is
+// new in every version, so a small program that never changes opens it.
+export function keychainProgram(native,platform=process.platform,exists=existsSync) {
+  if(platform!=='darwin'||!native||!path.isAbsolute(native))return native;
+  const helper=path.join(path.dirname(native),'../Helpers/ForgeShareVault');return exists(helper)?helper:native;
+}
+export function systemStore({platform=process.platform,native=keychainProgram(process.env.FORGESHARE_NATIVE),run=privateCommand}={}) {
   const perform=async(action,input)=>{
     if(platform==='linux')return run('secret-tool',action==='read'?['lookup','application','org.huwiki.ForgeShare','account','vault-v1']:['store','--label=ForgeShare','application','org.huwiki.ForgeShare','account','vault-v1'],input,action==='read');
     if(platform==='win32' && (!native || !path.isAbsolute(native))) {
@@ -60,7 +67,9 @@ export function systemStore({platform=process.platform,native=process.env.FORGES
       return run('powershell.exe',['-NoProfile','-NonInteractive','-File',script,action],input);
     }
     if(!native || !path.isAbsolute(native))throw Error('Open the ForgeShare app to use the vault. / Åbn ForgeShare-appen for at bruge nøgleboksen.');
-    return run(native,['--vault',action],input);
+    // The Mac may ask for the password of the keychain first. Somebody has to
+    // find it and type it, so the question is not taken away after half a minute.
+    return platform==='darwin'?run(native,['--vault',action],input,false,900000):run(native,['--vault',action],input);
   };
   return {async read(){const text=await perform('read');return text.trim()?JSON.parse(text):{};},async write(data){await perform('write',JSON.stringify(data));}};
 }
@@ -74,10 +83,28 @@ export function validateConnection(input) {
   if(input.provider==='claude'&&!input.secret.trim())throw Error('Claude needs an API key from the Claude Console / Claude kræver en API-nøgle fra Claude Console.');
   return {id:input.id||randomUUID(),name:input.name.trim(),provider:input.provider,serverUrl:url.origin,model:input.model,secret:input.secret.trim()};
 }
+const LOCKED='The Mac asks whether ForgeShare may open the keychain. Write the password you log in with, and choose Always Allow. / Mac’en spørger, om ForgeShare må åbne nøgleringen. Skriv den kode, du logger ind på Mac’en med, og vælg Tillad altid.';
+const lockedError=()=>Object.assign(Error(LOCKED),{locked:true});
 export class Vault {
-  constructor({root,lock,store=systemStore(),library,now=Date.now,fetcher=fetch}) {Object.assign(this,{root,lock,store,library,now,fetcher});this.inFlight=new Set();this.attempts=[];this.asking=false;this.quietUntil=0;}
-  async read(){const data=await this.store.read();if(Object.keys(data).length===0)return empty();if(data.version!==1||!Array.isArray(data.connections)||!Array.isArray(data.grants))throw Error('Unknown vault format');return data;}
-  async change(fn){const release=await this.lock(this.root,'vault');try{const data=await this.read(),result=await fn(data);await this.store.write(data);return result;}finally{await release();}}
+  // remember: keep what was read until some ForgeShare process changes the vault.
+  // patience: how long a wiki waits while the system asks the owner for permission.
+  constructor({root,lock,store=systemStore(),library,now=Date.now,fetcher=fetch,remember=false,patience=0}) {Object.assign(this,{root,lock,store,library,now,fetcher,remember,patience});this.kept=null;this.reading=null;this.refused=0;this.inFlight=new Set();this.attempts=[];this.asking=false;this.quietUntil=0;}
+  async stamp(){try{return await readFile(path.join(this.root,'vault-changed'),'utf8');}catch{return '';}}
+  // Wikis ask again and again. All of them wait for the same answer, a no is
+  // respected for two minutes, and nothing is asked twice without a reason.
+  async read(){
+    if(!this.remember)return this.open();
+    const stamp=await this.stamp();if(this.kept?.stamp===stamp)return structuredClone(this.kept.data);
+    if(!this.reading){
+      if(this.refused>this.now())throw lockedError();
+      this.reading=this.open().then(data=>{this.kept={stamp,data};return data;},error=>{this.refused=this.now()+120000;throw error;}).finally(()=>{this.reading=null;});
+      this.reading.catch(()=>{});
+    }
+    let timer;const wait=this.patience?[new Promise((done,fail)=>{timer=setTimeout(()=>fail(lockedError()),this.patience);})]:[];
+    try{return structuredClone(await Promise.race([this.reading,...wait]));}finally{clearTimeout(timer);}
+  }
+  async open(){const data=await this.store.read();if(Object.keys(data).length===0)return empty();if(data.version!==1||!Array.isArray(data.connections)||!Array.isArray(data.grants))throw Error('Unknown vault format');return data;}
+  async change(fn){const release=await this.lock(this.root,'vault');try{const data=await this.open(),result=await fn(data);await this.store.write(data);await writeFile(path.join(this.root,'vault-changed'),randomUUID(),{mode:0o600});return result;}finally{await release();}}
   async saveConnection(input){const c=validateConnection(input);return this.change(d=>{d.connections=d.connections.filter(e=>e.id!==c.id);d.connections.push(c);return publicConnection(c);});}
   async pending(){try {return JSON.parse(await readFile(path.join(this.root,'access-requests.json'),'utf8')).filter(p=>p.expires>this.now());}catch(e){if(e.code==='ENOENT')return [];throw e;}}
   async changePending(fn){const release=await this.lock(this.root,'requests');try {const p=await this.pending(),result=await fn(p);const file=path.join(this.root,'access-requests.json'),tmp=file+'.'+randomUUID();await writeFile(tmp,JSON.stringify(p),{mode:0o600,flag:'wx'});await rename(tmp,file);return result;}finally{await release();}}
@@ -175,7 +202,7 @@ export class Vault {
     const g=d.grants.find(g=>g.wikiId===wikiId&&keys.includes(g.hash)&&g.expires>this.now());
     if(!g)throw Error('Approval required / Godkendelse kræves');return {d,g};
   }
-  async call(wikiId,token,operation,input={},who={}) {
+  async call(wikiId,token,operation,input={},who={},signal) {
     const {d,g}=await this.grant(wikiId,token,who);
     const allowed=d.connections.filter(c=>g.allConnections||g.connectionIds.includes(c.id));
     if(operation==='connections')return {connections:allowed.map(publicConnection),all:!!g.allConnections,owner:!!g.owner,perMinute:RATE};
@@ -190,19 +217,21 @@ export class Vault {
     }
     if(!['models','generate'].includes(operation))throw Error('Unknown operation');
     const c=allowed.find(c=>c.id===input.connectionId);if(!c)throw Error('Connection not approved / Forbindelsen er ikke godkendt');
-    if(this.inFlight.has(g.id))throw Error('Wait for the previous answer / Vent på det forrige svar');
+    // One question at a time to each AI, so a slow one does not hold up the others.
+    const line=[g.id,c.id,operation].join(' ');
+    if(this.inFlight.has(line))throw Error('Wait for the previous answer / Vent på det forrige svar');
     this.attempts=this.attempts.filter(a=>a.time>this.now()-60000);if(this.attempts.filter(a=>a.id===g.id).length>=RATE)throw Error('Please wait a minute / Vent et minut');
-    this.attempts.push({id:g.id,time:this.now()});this.inFlight.add(g.id);
-    try{return await this.request(c,operation,input);}finally{this.inFlight.delete(g.id);}
+    this.attempts.push({id:g.id,time:this.now()});this.inFlight.add(line);
+    try{return await this.request(c,operation,input,signal);}finally{this.inFlight.delete(line);}
   }
-  async request(c,operation,input){
+  async request(c,operation,input,signal){
     const ollama=c.provider==='ollama',gemini=c.provider==='gemini',claude=c.provider==='claude';let body,modelId='';
     if(operation==='generate'){
       if(input.consent!==true||!Array.isArray(input.messages)||input.messages.length>100||!input.messages.length)throw Error('Confirm before sending / Bekræft før afsendelse');
       const messages=input.messages.map(m=>{if(!['user','assistant','system'].includes(m.role)||typeof m.content!=='string'||m.content.length>100000)throw Error('Invalid message');return {role:m.role,content:m.content};});
       const images=validatedImages(input.images);
       if(images.length && !messages.some(m=>m.role==='user'))throw Error('Image requires a user message / Billedet kræver en brugerbesked');
-      const model=input.model||c.model;
+      const model=input.model||c.model,short=input.effort==='low';
       if(!limited(model,200)||!model)throw Error('Choose a model / Vælg en model');
       if(gemini){
         modelId=String(model).replace(/^models\//,'');
@@ -215,6 +244,8 @@ export class Vault {
           contents[last].parts.push(...images.map(im=>({inline_data:{mime_type:im.mimeType,data:im.data}})));
         }
         body={contents,generationConfig:{maxOutputTokens:ANSWER_TOKENS}};
+        // Gemini 3 and later take a level, 2.5 a number of tokens.
+        const version=Number(/^gemini-(\d+(?:\.\d+)?)/.exec(modelId)?.[1]);if(short&&version>=2.5)body.generationConfig.thinkingConfig=version>=3?{thinkingLevel:'low'}:{thinkingBudget:1024};
         if(system)body.systemInstruction={parts:[{text:system}]};
       }else if(claude){
         const system=messages.filter(m=>m.role==='system').map(m=>m.content).join('\n\n'),rest=messages.filter(m=>m.role!=='system');
@@ -222,7 +253,7 @@ export class Vault {
         if(images.length){const last=rest.findLastIndex(m=>m.role==='user');rest[last].content=[...images.map(im=>({type:'image',source:{type:'base64',media_type:im.mimeType,data:im.data}})),{type:'text',text:rest[last].content}];}
         body={model,max_tokens:ANSWER_TOKENS,messages:rest,...(system?{system}:{})};
       }else{
-        body={model,messages,stream:false,...(!ollama?{...(c.provider==='openai'?{max_completion_tokens:ANSWER_TOKENS}:{max_tokens:LOCAL_TOKENS})}:{options:{num_predict:LOCAL_TOKENS}})};
+        body={model,messages,stream:false,...(!ollama?{...(c.provider==='openai'?{max_completion_tokens:ANSWER_TOKENS,...(short&&/^(?:gpt-[5-9]|o\d)/.test(model)?{reasoning_effort:'low'}:{})}:{max_tokens:LOCAL_TOKENS})}:{options:{num_predict:LOCAL_TOKENS}})};
         if(images.length){
           const last=body.messages.findLastIndex(m=>m.role==='user');
           if(ollama)body.messages[last].images=images.map(im=>im.data);
@@ -240,7 +271,7 @@ export class Vault {
     else if(claude){headers['x-api-key']=c.secret;headers['anthropic-version']='2023-06-01';}
     else if(c.secret)headers.Authorization='Bearer '+c.secret;
     const fetchJson=async(endpoint,payload)=>{
-      const response=await this.fetcher(server+endpoint,{method:payload?'POST':'GET',headers,body:payload?JSON.stringify(payload):undefined,redirect:'error',signal:AbortSignal.timeout(240000)});
+      const response=await this.fetcher(server+endpoint,{method:payload?'POST':'GET',headers,body:payload?JSON.stringify(payload):undefined,redirect:'error',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(240000)]):AbortSignal.timeout(240000)});
       if(!response.ok)throw Error('upstream:'+response.status);
       let chunks=[],size=0;
       for await(const chunk of response.body){chunks.push(Buffer.from(chunk));size+=chunk.length;if(size>2097152)throw Error('large response');}
@@ -272,13 +303,19 @@ export class Vault {
       }
       const endpoint=gemini?'/v1beta/models/'+encodeURIComponent(modelId)+':generateContent':
         operation==='models'?(ollama?'/api/tags':claude?'/v1/models?limit=100':'/v1/models'):(ollama?'/api/chat':claude?'/v1/messages':'/v1/chat/completions');
-      const data=await fetchJson(endpoint,body);
+      let data;try{data=await fetchJson(endpoint,body);}
+      catch(error){
+        // A model that does not know the wish about thinking is asked without it.
+        if(error.message!=='upstream:400'||!(body?.reasoning_effort||body?.generationConfig?.thinkingConfig))throw error;
+        delete body.reasoning_effort;delete body.generationConfig?.thinkingConfig;data=await fetchJson(endpoint,body);
+      }
       if(operation==='models')return {ok:true,models:(ollama?data.models:data.data||[]).map(m=>String(ollama?m.name:m.id).split(c.secret||'\u0000').join('[private]')).slice(0,500)};
       const content=gemini?(data.candidates?.[0]?.content?.parts||[]).filter(p=>typeof p.text==='string').map(p=>p.text).join('\n'):
         claude?(data.content||[]).filter(p=>p.type==='text').map(p=>p.text).join('\n'):ollama?data.message?.content:data.choices?.[0]?.message?.content;
       if(typeof content!=='string'||!content.trim())throw Error('missing content');
       return {ok:true,content:c.secret?content.split(c.secret).join('[private]'):content};
     }catch(error){
+      if(signal?.aborted)throw Error('Stopped / Stoppet');
       if(gemini&&/^upstream:(401|403)$/.test(error.message||''))throw Error('Gemini rejected the API key or access (HTTP '+error.message.split(':')[1]+') / Gemini afviste API-nøgle eller adgang.');
       if(gemini&&error.message==='upstream:429')throw Error('Gemini quota or rate limit (HTTP 429) / Grænse for Gemini-kald eller kvote.');
       if(gemini&&error.message==='upstream:404')throw Error('Gemini model not found (HTTP 404) / Gemini-modellen findes ikke.');

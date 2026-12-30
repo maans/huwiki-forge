@@ -6,7 +6,7 @@
 	<dict>
 		<key>Resources/Bridge.mjs</key>
 		<data>
-		H1c6HKf+9nUOS+Ds9cuSSu7OkJ8=
+		l1ETaxp4iwKJoA4eqdJ/YYwpwjQ=
 		</data>
 		<key>Resources/ForgeShare.icns</key>
 		<data>
@@ -14,7 +14,7 @@
 		</data>
 		<key>Resources/ForgeShare.mjs</key>
 		<data>
-		R05IqdbclYpktrmfdCrIHK7Sg3k=
+		BGhh7VzdRm7QlZK3xzwO93qG2Iw=
 		</data>
 		<key>Resources/Site.mjs</key>
 		<data>
@@ -26,7 +26,7 @@
 		</data>
 		<key>Resources/Vault.mjs</key>
 		<data>
-		o+bgPOaBDd9vnwkOk8v2eELsByg=
+		78J17A7BJetmUAcKL8mEePwK+pE=
 		</data>
 		<key>Resources/help-da.html</key>
 		<data>
@@ -39,11 +39,20 @@
 	</dict>
 	<key>files2</key>
 	<dict>
+		<key>Helpers/ForgeShareVault</key>
+		<dict>
+			<key>cdhash</key>
+			<data>
+			5ekOsdhMvr+oh+N7ZaeJ+PY818g=
+			</data>
+			<key>requirement</key>
+			<string>cdhash H"e5e90eb1d84cbebfa887e37b65a789f8f63cd7c8" or cdhash H"9038f9f80765d4db16a88dd2040cc70b06474e21"</string>
+		</dict>
 		<key>Resources/Bridge.mjs</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			wj0tWvsiQMu+izwhlKTY+LHgq3pFwruThXUkDQhzNB0=
+			9XD+CE27d788Lv3aDs8UeDtbVoLLkZDlZWW8kBHSeAM=
 			</data>
 		</dict>
 		<key>Resources/ForgeShare.icns</key>
@@ -57,7 +66,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			ebXIuNgQQf2rg92iBka0XxsHn9oOUDvdb3zV7FY9lxI=
+			Geqp/SwIn9XCwAc81oX7E6bqLFNMvKZfwtZof5bSWEk=
 			</data>
 		</dict>
 		<key>Resources/Site.mjs</key>
@@ -78,7 +87,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			olG6g2viExdvhIvXDi4uVrIGfiNeDqN5oLAWAAcTrHo=
+			imB86oV0SpJhx0Qs63t+yhbL1HiJmg+5LiUI7Hz1NJg=
 			</data>
 		</dict>
 		<key>Resources/help-da.html</key>

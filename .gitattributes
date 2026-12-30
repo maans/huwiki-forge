@@ -14,3 +14,4 @@ plugins/forgeshare/native/known-good/*.icns binary
 
 # Preserve vendored Twine HTML and its upstream whitespace.
 fixtures/twine-library/*.html binary
+plugins/forgeshare/native/known-good/ForgeShareVault binary

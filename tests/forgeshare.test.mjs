@@ -64,7 +64,7 @@ test('actual TW renderer selects Danish and English, preserves block headings an
     assert.match(html, /<h[12][^>]*>/); assert.doesNotMatch(html, /Filter error|Missing closing/);
     for (const name of ['mac', 'windows', 'windows-node', 'linux']) {
       assert.ok(html.includes(`download="ForgeShare-${name}.zip"`));
-      assert.ok(html.includes('https://forge.måns.dk/downloads/forgeshare/ForgeShare-'+name+'-0.1.20-test.zip'));
+      assert.ok(html.includes('https://forge.måns.dk/downloads/forgeshare/ForgeShare-'+name+'-0.1.22-test.zip'));
       assert.ok(!html.includes('data:application/zip;base64,'));
     }
     assert.ok(html.includes('https://nodejs.org/en/download'));
@@ -152,9 +152,9 @@ test('all downloadable ZIP files embed the reviewed helper and all required modu
   const source = await read('plugins/forgeshare/helper/ForgeShare.mjs');
   for (const platform of ['mac', 'windows', 'windows-node', 'linux']) {
     const bytes = await readFile(new URL('../plugins/forgeshare/dist/ForgeShare-' + platform + '.zip', import.meta.url));
-    assert.equal(shadows[base + '/download/' + platform].text,'https://forge.måns.dk/downloads/forgeshare/ForgeShare-'+platform+'-0.1.20-test.zip');
+    assert.equal(shadows[base + '/download/' + platform].text,'https://forge.måns.dk/downloads/forgeshare/ForgeShare-'+platform+'-0.1.22-test.zip');
     assert.equal(bytes.readUInt32LE(), 0x04034b50);
-    const count = bytes.readUInt16LE(bytes.length - 22 + 10); assert.equal(count, platform==='mac'?12:platform==='linux'?9:10);
+    const count = bytes.readUInt16LE(bytes.length - 22 + 10); assert.equal(count, platform==='mac'?13:platform==='linux'?9:10);
     let offset = 0; const files = {};
     while (bytes.readUInt32LE(offset) === 0x04034b50) {
       const size = bytes.readUInt32LE(offset + 18), length = bytes.readUInt16LE(offset + 26);
@@ -174,7 +174,7 @@ test('all downloadable ZIP files embed the reviewed helper and all required modu
       assert.equal(bytes.readUInt32LE(entry), 0x02014b50);
       const length = bytes.readUInt16LE(entry + 28);
       const name = bytes.subarray(entry + 46, entry + 46 + length).toString();
-      if ((name.startsWith('Start-') && !name.endsWith('.cmd')) || name.endsWith('/MacOS/ForgeShare'))
+      if ((name.startsWith('Start-') && !name.endsWith('.cmd')) || name.endsWith('/MacOS/ForgeShare') || name.endsWith('/Helpers/ForgeShareVault'))
         assert.equal((bytes.readUInt32LE(entry + 38) >>> 16) & 0o777, 0o755);
       entry += 46 + length + bytes.readUInt16LE(entry + 30) + bytes.readUInt16LE(entry + 32);
     }
@@ -183,6 +183,7 @@ test('all downloadable ZIP files embed the reviewed helper and all required modu
     else assert.ok(!Object.keys(files).some(name=>/\.(cmd|command)$/.test(name)));
     if(platform==='mac') {
       assert.equal(files['ForgeShare.app/Contents/MacOS/ForgeShare'].readUInt32BE(),0xcafebabe,'Universal Mac executable');
+      assert.ok(files['ForgeShare.app/Contents/Helpers/ForgeShareVault'].equals(await readFile(new URL('../plugins/forgeshare/native/known-good/ForgeShareVault',import.meta.url))),'the keychain knows this file from the last version');
       assert.equal(files['ForgeShare.app/Contents/Resources/ForgeShare.icns'].subarray(0,4).toString(),'icns');
     }
     if(platform==='windows'||platform==='windows-node') assert.ok(files['VaultWindows.ps1']);
@@ -197,7 +198,7 @@ test('all downloadable ZIP files embed the reviewed helper and all required modu
 test('plugin assembles into pinned standalone HTML with external versioned downloads', async () => {
   const html = assembleHtml(await read('core/empty.html'), [plugin]);
   assert.ok(html.includes('"title":"' + base + '"'));
-  assert.ok(html.includes('ForgeShare-mac-0.1.20-test.zip'));
+  assert.ok(html.includes('ForgeShare-mac-0.1.22-test.zip'));
   assert.ok(!html.includes('data:application/zip;base64,'));
   assert.ok(!Object.values(shadows).some(t => t['module-type'] === 'startup'));
 });
