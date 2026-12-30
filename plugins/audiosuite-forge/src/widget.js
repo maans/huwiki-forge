@@ -45,13 +45,14 @@ LocalAudio.prototype.render=function(parent,next){
  if(!title||title.startsWith("$:/")||!this.wiki.getTiddler(title)||title===source){
   message.textContent=tr("Vælg en eksisterende note til tidskoderne.","Choose an existing note for the timecodes.");return;
  }
+ // Beside the wiki, or in the folder "files" of a wiki on a server.
  // A recording can also be kept inside the wiki, as an ordinary audio tiddler.
  // Another widget may hand over a file that the person has just chosen.
  const picked=this.getAttribute("src","")===""&&this.parentWidget&&this.parentWidget.pickedFile;
  const inside=!!picked||!!(track&&!path&&/^(audio|video)\//.test(track.fields.type||"")&&track.fields.text);
  let name=picked?picked.name:inside?source:"";
- if(!inside)try{name=decodeURIComponent(String(path).slice(2));}catch(e){}
- if(!inside&&(!String(path).startsWith("./")||!name||/[\\/\x00-\x1f?#]/.test(name)||!/\.(mp3|wav|m4a|ogg|webm|flac|aac|mp4|m4v|mov)$/i.test(name))){
+ if(!inside)try{name=decodeURIComponent((/^(?:\.\/)?(?:files\/)?([^\/]+)$/.exec(String(path))||[])[1]||"");}catch(e){}
+ if(!inside&&(!/^(\.\/|files\/)/.test(String(path))||!name||/[\\/\x00-\x1f?#]/.test(name)||!/\.(mp3|wav|m4a|ogg|webm|flac|aac|mp4|m4v|mov)$/i.test(name))){
   message.textContent=tr("Brug en lydfil ved siden af wikien, fx ./fil.mp3.","Use an audio file beside the wiki, e.g. ./file.mp3.");return;
  }
  if(!inside&&(window.tiddlyDockState||window.tiddlyDockMedia||window.__TIDDLYDOCK_CONTEXT__||window.tiddlyDockMediaUpload)){

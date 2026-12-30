@@ -498,12 +498,15 @@ exports.write=function(heard,options){
  // One late note does not call for semiquavers. Several do.
  function between(d){var n=pos2.filter(function(x){return Math.abs(x.from*d-Math.round(x.from*d))>.3;}).length;return n>=2&&n>=pos2.length*.05;}
  var pos2=at(beats),simple=!bars.some(function(b){return METERS[b.meter].compound;}),fine=options.smallest?options.smallest===16:mode==="cells"?between(1)&&off(pos2,2)<off(pos2,1)*.45:simple?between(2)&&off(pos2,4)<off(pos2,2)*.5:false,unit=fine?1/16:1/8;
+ // Swing, triplets and semiquavers: every beat gets its own division.
+ var rich=simple&&mode==="beats"&&options.smallest!==8?exports.rhythm(pos2,options):simple&&mode==="beats"?exports.rhythm(pos2,Object.assign({},options,{sixteenths:false})):null;
+ if(rich){fine=false;unit=1/48;}var scale=rich?6:fine?2:1;
  function add(b){
   var m=METERS[b.meter],groups=m.groups;
   if(!groups){ // "7/8" without a division: the one that suits the notes
    var h=new Array(m.cells).fill(0),first0=bars[0].beat;pos2.forEach(function(n){var q=Math.round(n.from)-first0;h[((q%m.cells)+m.cells)%m.cells]+=Math.min(3,n.to-n.from);});groups=METERS[divide(m.cells,h).name].groups;}
-  b.count=m[mode];b.compound=!!m.compound;b.odd=m.odd;b.per=mode==="cells"?(fine?2:1):(m.compound?3:2)*(fine?2:1);b.size=b.count*b.per;
-  b.groups=groups.map(function(g){return g*(fine?2:1);});b.beatsIn=m.odd?m.cells:m.beats;
+  b.count=m[mode];b.compound=!!m.compound;b.odd=m.odd;b.per=mode==="cells"?(fine?2:1):(m.compound?3:2)*scale;b.size=b.count*b.per;
+  b.groups=groups.map(function(g){return g*(mode==="cells"?fine?2:1:scale);});b.beatsIn=m.odd?m.cells:m.beats;
  }
  bars.forEach(add);
  // Bars that begin before the first beat of the list need beats too.
@@ -515,7 +518,12 @@ exports.write=function(heard,options){
  var tick=0;bars.forEach(function(b){b.from=tick;tick+=b.size;b.to=tick;});
  function ticks(t){var p=place(beats,t),b=bars[0];bars.forEach(function(x){if(x.beat<=p+1e-9)b=x;});return b.from+(p-b.beat)*b.per;}
  var row=[];
- notes.forEach(function(n){
+ if(rich){
+  var lift=function(p){var b=bars[0];bars.forEach(function(x){if(x.beat<=p+1e-9)b=x;});return b.from+(p-b.beat)*12;};
+  exports.divided(at(beats),notes,rich).forEach(function(n){row.push({from:Math.max(0,lift(n.from)),to:lift(n.to),size:n.size,pitch:n.pitch});});
+  row=row.filter(function(n){return n.to>n.from;});
+  var threes={};Object.keys(rich.grids).forEach(function(k){if(rich.grids[k]===3)threes[lift(Number(k))]=true;});
+ }else notes.forEach(function(n){
   var a=Math.max(0,Math.round(ticks(n.from))),z=Math.max(a+1,Math.round(ticks(n.to))),last=row[row.length-1],size=n.to-n.from;
   if(last&&a<=last.from){
    // Two notes at one place: the longer one is the note, the other an ornament.
@@ -523,7 +531,7 @@ exports.write=function(heard,options){
   }
   row.push({from:a,to:z,size:size,pitch:n.pitch});
  });
- row.forEach(function(n,x){var next=row[x+1];if(!next)return;var gap=next.from-n.to;if(gap<0||gap<=(fine?2:1))n.to=next.from;});
+ row.forEach(function(n,x){var next=row[x+1];if(!next)return;var gap=next.from-n.to;if(gap<0||!rich&&gap<=(fine?2:1))n.to=next.from;});
  // The last note rings on. It ends with its bar.
  var final=row[row.length-1],inBar=bars.find(function(b){return final.from<b.to;});
  var one=inBar.groups[inBar.groups.length-1];
@@ -546,10 +554,18 @@ exports.write=function(heard,options){
  var bpm=middle(bars.slice(0,8).map(function(b){return b.bpm;})),said=bpm;
  if(bars.length>8)bpm=said=middle(bars.slice(0,4).map(function(b){return b.bpm;}));
  bars.forEach(function(b,x){if(x<2||x>bars.length-4)return;var ahead=middle(bars.slice(x,x+4).map(function(y){return y.bpm;}));if(Math.abs(Math.log(ahead/said))>.16&&Math.abs(Math.log(b.bpm/said))>.13){said=ahead;b.newBpm=Math.round(ahead);}});
- var text=spell(row,bars,unit),marks=bars.map(function(b,x){return {time:Math.max(0,Math.round(b.time*1000)/1000),measure:x+1,visit:x};}).filter(function(m,x,all){return !x||m.time>all[x-1].time;});
+ // Is a semiquaver needed anywhere? Then the unit is a semiquaver.
+ if(rich)fine=options.unit===16||options.unit!==8&&row.some(function(n){return [n.from,n.to].some(function(t){return !threes[Math.floor(t/12)*12]&&t%6;});});
+ var text=rich?spellBeats(row,bars,threes,fine):spell(row,bars,unit),marks=bars.map(function(b,x){return {time:Math.max(0,Math.round(b.time*1000)/1000),measure:x+1,visit:x};}).filter(function(m,x,all){return !x||m.time>all[x-1].time;});
+ // Beats that are not even inside their bar get a mark of their own.
+ var inner=[];if(mode==="beats")bars.forEach(function(b,x){
+  if(b.upbeat||!marks[x]||marks[x].measure!==x+1)return;var t0=beats[b.beat],t1=beats[b.beat+b.count];if(!(t1>t0))return;
+  var list=[];for(var q=1;q<b.count;q++)list.push(beats[b.beat+q]);if(!list.some(function(t,q){return Math.abs(t-t0-(t1-t0)*(q+1)/b.count)>.07;}))return;
+  list.forEach(function(t,q){inner.push({time:Math.round(t*1000)/1000,measure:x+1,visit:x,beat:q+2,part:(q+1)/b.count});});
+ });
  var B=bars[0],speed=function(b,v){return (b.odd?"1/8=":b.compound?"3/8=":"1/4=")+v;};
  return {abc:"X:1\nT:"+String(options.title||"Transskription").replace(/[\r\n]+/g," ")+"\nM:"+B.meter+"\nL:1/"+(fine?16:8)+"\nQ:"+speed(B,Math.round(bpm))+"\nK:"+exports.keyText(B.key)+"\n"+text(speed)+"\n",
-  marks:marks,sure:sure,bpm:Math.round(bpm),unit:B.odd?"1/8":B.compound?"3/8":"1/4",smallest:fine?16:8,count:row.length,bars:bars.map(function(b){return {meter:b.meter,key:exports.keyText(b.key),time:b.time,bpm:b.newBpm};})};
+  marks:marks,inner:inner,swing:rich&&rich.swing?Math.max(50,Math.min(75,Math.round(rich.at*100))):0,triplets:rich?Object.keys(rich.grids).filter(function(k){return rich.grids[k]===3;}).length:0,sure:sure,bpm:Math.round(bpm),unit:B.odd?"1/8":B.compound?"3/8":"1/4",smallest:fine?16:8,count:row.length,bars:bars.map(function(b){return {meter:b.meter,key:exports.keyText(b.key),time:b.time,bpm:b.newBpm};})};
 };
 var SHARP=["C","^C","D","^D","E","F","^F","G","^G","A","^A","B"],FLAT=["C","_D","D","_E","E","F","_G","G","_A","A","_B","B"];
 function signature(key){
@@ -570,6 +586,96 @@ function letter(pitch,sig,state){
  var octave=Math.floor((pitch-choice.a)/12)-1,id=choice.l+octave,now=state[id]===undefined?sig.acc[choice.l]||0:state[id],text="";
  if(now!==choice.a){text=choice.a===1?"^":choice.a===-1?"_":"=";state[id]=choice.a;}
  return text+(octave>=5?choice.l.toLowerCase()+"'".repeat(octave-5):choice.l+",".repeat(4-octave));
+}
+// ---- swing, triplets and semiquavers ----
+// at: where each note begins and ends, in beats. Finds out whether the quavers
+// swing, and which beats are divided in three or four. null: plain quavers will
+// do. grids: {beat: 2, 3 or 4}. at: where the second quaver falls, .5 to .75.
+exports.rhythm=function(pos,options){
+ var beats={},grids={},all=0,threes=0,k;
+ pos.forEach(function(n){var b=Math.floor(n.from+.14),f=n.from-b;(beats[b]=beats[b]||[]).push(f);});
+ var single=[];for(k in beats){all++;var inside=beats[k].filter(function(f){return f>.2;});if(inside.length===1&&inside[0]>.3&&inside[0]<.82)single.push(inside[0]);}
+ single.sort(function(a,b){return a-b;});
+ var middle=single[single.length>>1],swung=single.filter(function(f){return f>.555&&f<.76;}).length;
+ var swing=options.rhythm==="swing"||options.rhythm!=="straight"&&single.length>=8&&middle>.565&&middle<.74&&swung>=single.length*.55;
+ var place=swing?Math.max(.56,Math.min(.72,middle&&middle>.55?middle:.64)):.5;
+ var sixteenths=options.sixteenths!==false;
+ for(k in beats){
+  var fs=beats[k],best=null;
+  [[2,[0,place],0],[3,[0,1/3,2/3],.02],[4,swing?[0,place/2,place,(1+place)/2]:[0,.25,.5,.75],options.smallest===16?.02:.045]].forEach(function(g){
+   if(g[0]===3&&options.triplets===false||g[0]===4&&!sixteenths)return;
+   var cost=g[2],used={},inner=0;
+   fs.forEach(function(f){var near=0;g[1].forEach(function(x,i){if(Math.abs(x-f)<Math.abs(g[1][near]-f))near=i;});var d=g[1][near]-f;cost+=d*d;if(used[near])cost+=.05;else if(near)inner++;used[near]=true;});
+   if(g[0]===3&&inner<2)cost+=.03;if(g[0]===4&&!used[1]&&!used[3])cost+=.05;
+   if(!best||cost<best.cost)best={grid:g[0],cost:cost,inner:inner};
+  });
+  if(best.grid===3&&best.inner===2)threes++;grids[k]=best.grid;
+ }
+ if(!swing&&options.triplets!==true&&!(options.triplets!==false&&threes>=2&&threes>=all*.03))return null;
+ return {swing:swing,at:place,grids:grids};
+};
+// The notes on those grids, in beats with twelfths.
+exports.divided=function(pos,notes,rich){
+ var steps={2:[0,rich.at],3:[0,1/3,2/3],4:rich.swing?[0,rich.at/2,rich.at,(1+rich.at)/2]:[0,.25,.5,.75]},out=[];
+ function lay(p,early){var b=Math.floor(p+early),f=p-b,g=rich.grids[b]||2,near=0,s=steps[g].concat(1);s.forEach(function(x,i){if(Math.abs(x-f)<Math.abs(s[near]-f))near=i;});return b*12+near*12/g;}
+ pos.forEach(function(p,i){
+  var a=lay(p.from,.14),z=lay(p.to,0),size=notes[i].to-notes[i].from,last=out[out.length-1];
+  if(last&&a<=last.a){if(size>last.size*1.3){a=last.a;out.pop();}else return;}
+  out.push({a:a,z:Math.max(z,a),size:size,pitch:notes[i].pitch});
+ });
+ out.forEach(function(n,i){
+  var next=out[i+1],b=Math.floor(n.a/12),g=rich.grids[b]||2,least=n.a+12/g;
+  if(n.z<least)n.z=least;
+  // A short gap is only the way it was played.
+  if(next&&(n.z>next.a||next.a-n.z<=6))n.z=next.a;
+ });
+ return out.map(function(n){return {from:n.a/12,to:n.z/12,size:n.size,pitch:n.pitch};});
+};
+// row and bars in twelfths of a beat. threes: beats that are written as triplets.
+function spellBeats(row,bars,threes,fine){
+ var one=fine?1:2; // semiquavers in a unit
+ function long(n){return n===1?"":String(n);}
+ function pieces(bar,from,to){
+  var out=[],zero=bar.to-bar.size,half=bar.count===4?bar.size/2:0,fit=[48,36,24,18,12,9,6,3];
+  while(from<to){
+   var rel=from-zero,left=to-from,r=rel%12,max=left;
+   if(r)max=left===12&&r===6&&!(half&&rel<half&&rel+left>half)?12:Math.min(left,12-r);
+   else if(half&&rel&&rel<half&&rel+left>half&&left>12)max=half-rel;
+   var take=fit.find(function(v){return v<=max&&(!r||v<=12);});
+   if(!fine&&take%6)take=6;out.push([from,take]);from+=take;
+  }
+  return out;
+ }
+ return function(speed){
+  var i=0,texts=bars.map(function(bar,x){
+   var state={},text="",sig=signature(bar.key),before=bars[x-1],origin=bar.to-bar.size,group=null,events=[],pos=bar.from;
+   function add(from,t,short){var beat=Math.floor((from-origin)/12);if(text&&!(short&&group===beat))text+=" ";text+=t;group=short?beat:null;}
+   if(before&&before.meter!==bar.meter)text+="[M:"+bar.meter+"]";
+   if(before&&(before.key.root!==bar.key.root||before.key.minor!==bar.key.minor))text+="[K:"+exports.keyText(bar.key)+"]";
+   if(bar.newBpm)text+="[Q:"+speed(bar,bar.newBpm)+"]";
+   while(pos<bar.to){
+    while(i<row.length&&row[i].to<=pos)i++;var n=row[i];
+    if(!n||n.from>=bar.to){events.push([pos,bar.to,null]);break;}
+    if(n.from>pos){events.push([pos,n.from,null]);pos=n.from;}
+    var stop=Math.min(bar.to,n.to);events.push([pos,stop,n]);pos=stop;
+   }
+   function put(e,from,length,short,front){var n=e[2],tie=n&&(from+length<e[1]||n.to>e[1]&&n.to>from+length);return (front||"")+(n?letter(n.pitch,sig,state):"z")+short+(tie?"-":"");}
+   events.forEach(function(e){
+    var a=e[0];
+    while(a<e[1]){
+     var beat=Math.floor(a/12)*12;
+     if(threes[beat]&&events.some(function(y){return y[0]>beat&&y[0]<beat+12||y[1]>beat&&y[1]<beat+12;})){
+      var z=Math.min(e[1],beat+12),parts=events.filter(function(y){return y[0]<beat+12&&y[1]>beat;}).length,slots=(z-a)/4;
+      add(a,put(e,a,z-a,long(slots*(fine?2:1)),a===beat?parts===3?"(3":"(3:2:"+parts:""),true);a=z;continue;
+     }
+     var to=a;while(to<e[1]){var b=Math.floor(to/12)*12;if(to>a&&threes[b]&&events.some(function(y){return y[0]>b&&y[0]<b+12||y[1]>b&&y[1]<b+12;}))break;to=Math.min(e[1],b+12);}
+     pieces(bar,a,to).forEach(function(p){add(p[0],put(e,p[0],p[1],long(p[1]/3/one)),!!e[2]&&p[1]<12);});a=to;
+    }
+   });
+   return text;
+  });
+  var lines=[];for(var b=0;b<texts.length;b+=4)lines.push(texts.slice(b,b+4).join(" | ")+(b+4>=texts.length?" |]":" |"));return lines.join("\n");
+ };
 }
 function spell(row,bars,unit){
  var fit=[1,2,3,4,6,8,12,16].filter(function(v){var w=v*unit;return w<=1&&[1/16,1/8,3/16,1/4,3/8,1/2,3/4,1].indexOf(w)>=0;}).reverse();
@@ -621,25 +727,35 @@ function spell(row,bars,unit){
 // Puts the symbols into one bar of ABC. at: units from the beginning of the bar.
 // A note that is held across a change is tied, so that the symbol stands right.
 exports.symbols=function(text,list){
- var pos=0,i=0;list=list.slice().sort(function(a,b){return a.at-b.at;});
+ var pos=0,i=0,three=0,times=1;list=list.slice().sort(function(a,b){return a.at-b.at;});
  function size(n){return n>1?String(n):"";}
- return text.replace(/\[[A-Za-z]:[^\]]*\]|([\^_=]*[A-Ga-gz][,']*)(\d*)(-?)/g,function(whole,note,length,tie){
-  if(!note)return whole;var n=Number(length||1),end=pos+n,out="",here=pos;
-  while(i<list.length&&list[i].at<end){
-   var c=list[i++],cut=Math.max(here,c.at);if(cut>here){out+=note+size(cut-here)+(note[0]==="z"?" ":"-");here=cut;}
+ return text.replace(/\[[A-Za-z]:[^\]]*\]|\((\d)(?::(\d*))?(?::(\d*))?|([\^_=]*[A-Ga-gz][,']*)(\d*)(-?)/g,function(whole,p,q,r,note,length,tie){
+  if(p){three=Number(r||p);times=(Number(q)||(p==="3"?2:p==="2"?3:Number(p)))/Number(p);return whole;}
+  if(!note)return whole;var n=Number(length||1),time=three?n*times:n,end=pos+time,out="",here=pos;
+  while(i<list.length&&list[i].at<end-1e-6){
+   // Inside a triplet the symbol stands on the note itself.
+   var c=list[i++],cut=three?here:Math.max(here,c.at);if(cut>here){out+=note+size(cut-here)+(note[0]==="z"?" ":"-");here=cut;}
    out+="\""+c.text+"\"";
   }
-  pos=end;return out+note.replace(out&&here>end-n?/^[\^_=]+/:/$^/,"")+size(end-here)+tie;
+  var left=three?n:end-here;pos=end;if(three)three--;return out+note.replace(out&&here>end-time?/^[\^_=]+/:/$^/,"")+size(left)+tie;
  });
+};
+// How many units a bar lasts, with triplets.
+exports.units=function(text){
+ var sum=0,three=0,times=1;text.replace(/\[[A-Za-z]:[^\]]*\]|"[^"]*"/g,"").replace(/\((\d)(?::(\d*))?(?::(\d*))?|[A-Ga-gz][,']*(\d*)/g,function(x,p,q,r,n){
+  if(p){three=Number(r||p);times=(Number(q)||(p==="3"?2:p==="2"?3:Number(p)))/Number(p);return x;}
+  sum+=Number(n||1)*(three?times:1);if(three)three--;return x;
+ });
+ return Math.round(sum*1000)/1000;
 };
 // Reads the chord symbols of the first voice back: a list for every bar of form,
 // [{at, text}] in units of 1/smallest.
 exports.readSymbols=function(tune,form,smallest){
- var out=form.map(function(){return [];}),now=0;
+ var out=form.map(function(){return [];}),now=0,times=1;
  (tune.lines||[]).forEach(function(line){var voice=line.staff&&line.staff[0].voices[0];(voice||[]).forEach(function(e){
-  if(e.el_type!=="note")return;
+  if(e.el_type!=="note")return;if(e.startTriplet)times=Number(e.tripletMultiplier)||1;
   (e.chord||[]).forEach(function(c){if(c.position!=="default")return;for(var i=0;i<form.length;i++)if(now>=form[i].start-1e-6&&now<form[i].start+form[i].length-1e-6)out[i].push({at:Math.round((now-form[i].start)*smallest),text:String(c.name).split("\n")[0].replace(/♯/g,"#").replace(/♭/g,"b").replace(/["\\]/g,"")});});
-  now+=e.duration||0;
+  now+=(e.duration||0)*times;if(e.endTriplet)times=1;
  });});
  return out;
 };
@@ -647,11 +763,12 @@ exports.readSymbols=function(tune,form,smallest){
 //   write: lead  (lead, bass or both, with chord symbols. Needs Lead Sheet)
 //   form: blues  (twelve bars, with write)
 //   meter: 3/4 | key: Em | smallest: 1/16 | tempo: half | from: 5.6 | to: 62
+//   rhythm: swing  (or straight) | triplets: yes  (or no)
 //   begins: 0.44, 5.6 on 3  (the note at 5.6 s is the third quaver of its bar)
 //   beats: 0.4 1 1.6 2.2 | 2.8 3.4 4 4.6  (one press for each beat)
 //   bars: 0.22 2.06 3.97 | bar 9: 3/4 Em
 exports.format=function(o){
- var out=[];if(o.what)out.push("write: "+o.what);if(o.form)out.push("form: "+o.form);if(o.meter)out.push("meter: "+o.meter);if(o.key)out.push("key: "+o.key);if(o.smallest)out.push("smallest: 1/"+o.smallest);
+ var out=[];if(o.what)out.push("write: "+o.what);if(o.form)out.push("form: "+o.form);if(o.meter)out.push("meter: "+o.meter);if(o.key)out.push("key: "+o.key);if(o.rhythm)out.push("rhythm: "+o.rhythm);if(o.triplets!==undefined)out.push("triplets: "+(o.triplets?"yes":"no"));if(o.smallest)out.push("smallest: 1/"+o.smallest);
  if(o.slower)out.push("tempo: "+(o.slower===2?"half":"double"));if(o.begins&&o.begins.length)out.push("begins: "+o.begins.map(function(b){return +b.time.toFixed(2)+(b.at!==1?" on "+b.at:"");}).join(", "));
  if(o.from!==undefined)out.push("from: "+(+o.from.toFixed(2)));if(o.to!==undefined)out.push("to: "+(+o.to.toFixed(2)));
  if(o.beats&&o.beats.length)out.push("beats: "+o.beats.map(function(l){return l.map(function(t){return +t.toFixed(3);}).join(" ");}).join(" | "));
@@ -662,11 +779,13 @@ exports.format=function(o){
 exports.parse=function(text){
  var o={changes:[]};
  String(text||"").split(/\r?\n/).forEach(function(line){
-  var m=/^\s*(write|form|meter|key|smallest|tempo|begins|from|to|bars|beats|bar\s+(\d+))\s*:\s*(.*?)\s*$/i.exec(line);if(!m)return;var name=m[1].toLowerCase(),v=m[3];
+  var m=/^\s*(write|form|meter|key|rhythm|triplets|smallest|tempo|begins|from|to|bars|beats|bar\s+(\d+))\s*:\s*(.*?)\s*$/i.exec(line);if(!m)return;var name=m[1].toLowerCase(),v=m[3];
   if(name==="write"&&/^(lead|bass|both)$/.test(v))o.what=v;
   else if(name==="form"&&v==="blues")o.form=v;
   else if(name==="meter"&&METERS[v])o.meter=v;
   else if(name==="key"&&exports.readKey(v))o.key=v;
+  else if(name==="rhythm"&&/^(swing|straight)$/.test(v))o.rhythm=v;
+  else if(name==="triplets"&&/^(yes|no)$/.test(v))o.triplets=v==="yes";
   else if(name==="smallest"&&/^1\/(8|16)$/.test(v))o.smallest=Number(v.slice(2));
   else if(name==="tempo")o.slower=v==="half"?2:v==="double"?.5:undefined;
   else if(name==="begins"){var list=v.split(",").map(function(x){var m2=/^\s*(\d+(?:\.\d+)?)(?:\s+on\s+(\d+(?:\.5)?))?\s*$/.exec(x);return m2&&{time:Number(m2[1]),at:Number(m2[2]||1)};}).filter(Boolean);if(list.length)o.begins=list;}

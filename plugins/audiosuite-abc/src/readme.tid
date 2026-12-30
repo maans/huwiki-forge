@@ -2,7 +2,7 @@
 Et nummer er ét kort med noder, optagelse, takter og bends. Resten af wikien bruger det samme kort: ABC Musik, minimixeren, nodebogen, sætlister og jukeboxen.
 
 * Fanebladet ''AudioSuite'' i højre side samler det hele. ''🎙 Optag eller transskribér'' åbner værkstedet.
-* ''💾 Gem som nummer'' lægger det, du har lavet, på et kort med det navn, du vælger. Optagelsen kan ligge i wikien, som en fil i samme mappe eller på YouTube.
+* ''💾 Gem som nummer'' lægger det, du har lavet, på et kort med det navn, du vælger. Optagelsen kan ligge i wikien, som en fil i samme mappe (i undermappen `files`, når wikien kører på en server) eller på YouTube.
 * På et nummer vælger du mellem ''🎼 Noder'' og ''🎧 Noder og optagelse''. Under ''Noder'' afspiller minimixeren optagelsen eller videoen, noderne følger med, og et klik på en node går til stedet.
 * ''Optagelser uden nummer'' er lyd og video i wikien, som ikke hører til et nummer. Vælg nummeret, og tryk ''Knyt sammen''. Wikien finder selv takterne.
 * ''⬇'' henter et nummer med alt som én fil. Træk filen ind i en anden wiki.
@@ -88,7 +88,7 @@ Brug én note pr. optagelse. Gem wikien for at beholde ændringerne.
 A tune is one card with score, recording, bars and bends. The rest of the wiki uses the same card: ABC Music, the mini mixer, the tune book, set lists and the jukebox.
 
 * The tab ''AudioSuite'' on the right gathers it all. ''🎙 Record or transcribe'' opens the workshop.
-* ''💾 Save as a tune'' puts what you have made on a card with the name you choose. The recording can be in the wiki, a file in the same folder or on YouTube.
+* ''💾 Save as a tune'' puts what you have made on a card with the name you choose. The recording can be in the wiki, a file in the same folder (in its subfolder `files` when the wiki runs on a server) or on YouTube.
 * On a tune, choose ''🎼 Score'' or ''🎧 Score and recording''. Under ''Score'' the mini mixer plays the recording or video, the score follows, and a click on a note goes to its place.
 * ''Recordings without a tune'' are sound and video in the wiki that belong to no tune. Choose the tune and press ''Join''. The wiki finds the bars itself.
 * ''⬇'' downloads a tune with everything as one file. Drag the file into another wiki.

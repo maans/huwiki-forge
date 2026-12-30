@@ -55,7 +55,22 @@ const count=r=>r.form.places.join();
 test('a blues is written from its form, with swing and a tempo that is held back',()=>{
  const r=Lead.write(Lead.hear(run(Hear.listen(weights,Hear.twice(sound(bluesNotes,60))))),{what:'both',form:'blues'},Transcribe);assert.match(r.abc,/^K:E$/m);assert.equal(ABC.parseOnly(r.abc)[0].warnings,undefined);
  const want=[...Array(12).keys()].join();assert.equal(count(r),want+','+want);const downs=bluesBeats.filter((t,i)=>i%4===0),near=downs.filter(t=>r.marks.some(m=>Math.abs(m.time-t)<.08)).length;assert.ok(near>=22,near+' of 24');
- const first=n=>r.chords.filter(c=>c.bar===n&&!c.at).map(c=>c.text)[0];assert.equal(first(9),'F#m7');assert.equal(first(10),'B7');assert.equal(first(11),'E7');
+ const first=n=>r.chords.filter(c=>c.bar===n&&!c.at).map(c=>c.text)[0];assert.equal(first(9),'F#m7');assert.equal(first(10),'B7');assert.equal(first(11),'E7');assert.ok(r.swing>=58&&r.swing<=70,String(r.swing));
+});
+test('swing, triplets and semiquavers are written beat by beat',()=>{
+ // Four bars at 100: swung quavers, a triplet in every second bar, semiquavers in the third.
+ const d=.6,list=[],put=(b,parts,ps)=>parts.forEach((p,i)=>list.push({struck:true,pitch:ps[i%ps.length],from:1+(b+p)*d,to:1+(b+(parts[i+1]??1))*d-.02,level:.6,clear:1}));
+ for(let bar=0;bar<8;bar++)for(let q=0;q<4;q++)put(bar*4+q,bar%2&&q===1?[0,1/3,2/3]:bar%3===2&&q===2?[0,.25,.5,.75]:q===3?[0]:[0,.65],[64+q,67+q,71+q]);
+ const heard={notes:list,seconds:22},bars=[...Array(9).keys()].map(i=>1+i*4*d),write=o=>Transcribe.write(heard,{bars,meter:'4/4',key:'C',...o});
+ const r=write({}),tune=ABC.parseOnly(r.abc)[0];assert.equal(tune.warnings,undefined);assert.ok(Math.abs(r.swing-65)<=2,String(r.swing));assert.equal(r.triplets,4);assert.equal((r.abc.match(/\(3/g)||[]).length,4);
+ const starts=Align.notes(tune).map(n=>n.start);assert.equal(starts.length,list.length);assert.ok(starts.some(s=>Math.abs(s*12-Math.round(s*12))<1e-3&&Math.abs(s*16-Math.round(s*16))>.1));
+ for(const b of r.abc.split('\n').slice(6).join(' ').replace('|]','').split('|').filter(x=>x.trim()))assert.equal(Transcribe.units(b),r.smallest,b);
+ assert.equal(write({rhythm:'straight',triplets:false}).swing,0);assert.doesNotMatch(write({rhythm:'swing',triplets:false}).abc,/\(3/);assert.equal(write({rhythm:'swing',smallest:8}).smallest,8);
+ const o=Transcribe.parse('rhythm: swing\ntriplets: no');assert.deepEqual([o.rhythm,o.triplets],['swing',false]);assert.equal(Transcribe.format(o),'rhythm: swing\ntriplets: no');
+ assert.equal(Transcribe.symbols('(3ABc d2 e4',[{at:0,text:'G'},{at:4,text:'D'}]),'(3"G"ABc d2 "D"e4');
+ // The second quaver is played late, and a triplet stays even.
+ const form=[{start:0,length:1,measure:1}],line=Align.swing([{start:0,end:4}],form,65,[{start:0},{start:.125},{start:.25},{start:.25+1/12},{start:.25+1/6}]);
+ assert.ok(Math.abs(Align.time(line,form,.125)-.65)<1e-6);assert.ok(Math.abs(Align.time(line,form,.25+1/12)-4/3)<1e-6);assert.ok(Math.abs(Align.time(line,form,.625)-2.65)<1e-6);assert.ok(Math.abs(Align.time(line,form,.75)-3)<1e-6);
 });
 test('an instrument between two keys is moved onto them, and a wrong speed is seen',()=>{
  mine['$:/plugins/huwiki/audiosuite-abc/align.js']=Align;globalThis.$tw={wiki:{getTiddlerText:()=>read('plugins/leadsheet/src/basic-pitch-weights.txt')}};

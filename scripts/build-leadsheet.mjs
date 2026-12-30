@@ -14,7 +14,7 @@ assert.equal(createHash('sha256').update(bytes).digest('hex'),'b6510544fcbe560a6
 add('basic-pitch-weights',weights,{type:'text/plain'});
 add('license',await readFile(new URL('LICENSE-basic-pitch.txt',root),'utf8'),{type:'text/plain'});
 add('readme',await read('readme.tid'));
-const next=JSON.stringify({title:id,name:'Lead Sheet',version:'0.2.0',author:'TiddlyWiki Forge',license:'MIT, Apache-2.0 (Basic Pitch)',list:'readme license',description:'Melody, bass and chord symbols from a recording, without AI services · Melodi, bas og becifring fra en optagelse, uden AI-tjenester',dependents:'$:/plugins/huwiki/audiosuite-abc',type:'application/json','plugin-type':'plugin','core-version':'>=5.4.0','requires-reload':'yes',stability:'experimental',text:JSON.stringify({tiddlers})})+'\n';
+const next=JSON.stringify({title:id,name:'Lead Sheet',version:'0.3.0',author:'TiddlyWiki Forge',license:'MIT, Apache-2.0 (Basic Pitch)',list:'readme license',description:'Melody, bass and chord symbols from a recording, without AI services · Melodi, bas og becifring fra en optagelse, uden AI-tjenester',dependents:'$:/plugins/huwiki/audiosuite-abc',type:'application/json','plugin-type':'plugin','core-version':'>=5.4.0','requires-reload':'yes',stability:'experimental',text:JSON.stringify({tiddlers})})+'\n';
 const target=new URL('dist/plugin.json',root);
 if(process.argv.includes('--check'))assert.equal(await readFile(target,'utf8'),next,'leadsheet is stale');
 else{await mkdir(new URL('dist/',root),{recursive:true});await writeFile(target,next);}

@@ -213,10 +213,10 @@ exports.write=function(heard,options,Transcribe){
  }
  delete o.slower;
  var result=Transcribe.write({notes:shape(main),seconds:heard.seconds},o),other=null;
- if(what==="both"&&bass.length)try{other=Transcribe.write({notes:shape(bass),seconds:heard.seconds},Object.assign({},o,{smallest:result.smallest,bars:o.bars||result.marks.map(function(m){return m.time;}).concat(tail(result)),beats:form?o.beats:undefined,begins:undefined,from:undefined,to:undefined,meter:o.meter||result.bars[0].meter}));}catch(e){}
+ if(what==="both"&&bass.length)try{other=Transcribe.write({notes:shape(bass),seconds:heard.seconds},Object.assign({},o,{smallest:result.smallest===8?8:undefined,unit:result.smallest,rhythm:result.swing?"swing":o.rhythm,bars:o.bars||result.marks.map(function(m){return m.time;}).concat(tail(result)),beats:form?o.beats:undefined,begins:undefined,from:undefined,to:undefined,meter:o.meter||result.bars[0].meter}));}catch(e){}
  if(sure<1)result.sure=Math.min(result.sure,sure);
  var head=result.abc.split("\n"),at=head.findIndex(function(l){return /^K:/.test(l);}),body=function(abc){var l=abc.split("\n"),i=l.findIndex(function(x){return /^K:/.test(x);});return l.slice(i+1).join(" ").replace(/\|\]\s*$/,"").split("|").map(function(b){return b.trim();}).filter(Boolean);};
- var units=function(b){var s=0;b.replace(/\[[A-Za-z]:[^\]]*\]/g,"").replace(/[A-Ga-gz][,']*(\d*)/g,function(x,n){s+=Number(n||1);return x;});return s;};
+ var units=Transcribe.units;
  var bars=body(result.abc),low=other&&together(result,other,bars,body(other.abc),units);
  var names=exports.names(head[at].slice(2)),scale=Transcribe.scale(Transcribe.readKey(head[at].slice(2))),ends=result.marks.map(function(m){return m.time;}).concat(tail(result));
  // The first bar may be an upbeat: its first mark is where the sound begins.

@@ -111,6 +111,26 @@ exports.bars=function(marks,form,secondsPerWhole,duration){
   return out;
  });
 };
+// Written straight, played with swing: the second quaver of a beat comes later.
+// percent: 50 is straight and 67 is a triplet. Beats with triplets are not bent.
+// notes: [{start}] in whole notes. The notes, their sound and the recording then
+// stay together.
+exports.swing=function(bars,form,percent,notes){
+ if(!(percent>50))return bars;
+ var late=Math.min(75,percent)/100;
+ function three(from){return notes.some(function(n){var d=n.start-from;return Math.abs(d-1/12)<1e-3||Math.abs(d-1/6)<1e-3;});}
+ return bars.map(function(bar,x){
+  var f=form[x],inside=[],end=f.length,first=end-Math.floor(end*4+1e-6)/4;
+  for(var a=first-(first>1e-6?.25:0);a<end-1e-6;a+=.25){
+   var from=Math.max(0,a),t0=place(bar,f.length,Math.max(0,a)),t1=place(bar,f.length,Math.min(end,a+.25));
+   if(from>1e-6)inside.push({at:from,time:t0});
+   if(a<-1e-6||three(f.start+a))continue;
+   inside.push({at:a+.125,time:t0+(t1-t0)*late});
+  }
+  return Object.assign({},bar,{inside:inside});
+ });
+};
+function place(bar,length,at){var l=line(bar,length);for(var i=1;i<l.length;i++)if(at<=l[i].at+1e-9)return l[i-1].time+(at-l[i-1].at)*(l[i].time-l[i-1].time)/(l[i].at-l[i-1].at||1);return bar.end;}
 exports.at=function(bars,time){
  for(var i=0;i<bars.length;i++)if(time>=bars[i].start-0.001&&time<bars[i].end-0.001)return i;
  return -1;

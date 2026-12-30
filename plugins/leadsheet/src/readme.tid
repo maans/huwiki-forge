@@ -10,7 +10,8 @@ Resultatet er et udkast. Lyt, og ret det, du ikke er enig i. Står taktstregerne
 
 !! Blues, swing og tempo
 * Er det en blues, så vælg ''12-takters blues'' under ''Form''. Wikien bruger formen til at finde takter og akkorder, også når du trækker tempoet. Den kender blues i dur med de almindelige jazzakkorder.
-* En walking bas viser hvert slag, og swing bliver genkendt. Ottendedelene skrives lige.
+* En walking bas viser hvert slag, og swing bliver genkendt.
+* Swing skrives som lige ottendedele og spilles med swing. Trioler og 16.-dele skrives, hvor de høres. Under ''Rytme'', ''Trioler'' og ''Mindste node'' bestemmer du selv.
 * Er instrumentet stemt lidt højt eller lavt, retter wikien det selv.
 * Er filen gemt med forkert hastighed, siger wikien det. ''Ret hastigheden'' laver en rettet lydfil.
 
@@ -18,7 +19,7 @@ Resultatet er et udkast. Lyt, og ret det, du ikke er enig i. Står taktstregerne
 * Klaver, guitar, harmonika og små besætninger med en tydelig melodi går bedst.
 * Er der kun én stemme i optagelsen, skriver wikien ingen becifring.
 * Dur, mol og septimakkorder er sikrest. Der er højst to akkorder i hver takt.
-* Kirkeorgel, tæt klang, trommer og et helt band går dårligt. Trioler bliver ikke fundet.
+* Kirkeorgel, tæt klang, trommer og et helt band går dårligt.
 
 !! Sådan virker det
 En lille, trænet lyttemodel finder de toner, der lyder samtidig. Det er [[Basic Pitch|https://github.com/spotify/basic-pitch]] fra Spotify, som er fri software. Den ligger i dette plugin og fylder under 200 kB. Regler i wikien vælger derefter melodien og bassen og navngiver akkorderne.
@@ -34,7 +35,8 @@ The result is a draft. Listen, and correct what you disagree with. If the bar li
 
 !! Blues, swing and tempo
 * If it is a blues, choose ''Twelve-bar blues'' under ''Form''. The wiki uses the form to find bars and chords, also when you hold back the tempo. It knows blues in major with the common jazz chords.
-* A walking bass shows every beat, and swing is recognised. The quavers are written straight.
+* A walking bass shows every beat, and swing is recognised.
+* Swing is written as straight quavers and played with swing. Triplets and semiquavers are written where they are heard. You decide for yourself under ''Rhythm'', ''Triplets'' and ''Smallest note''.
 * If the instrument is tuned a little high or low, the wiki corrects it itself.
 * If the file was stored at the wrong speed, the wiki says so. ''Correct the speed'' makes a corrected sound file.
 
@@ -42,7 +44,7 @@ The result is a draft. Listen, and correct what you disagree with. If the bar li
 * Piano, guitar, accordion and small groups with a clear melody work best.
 * If there is only one voice in the recording, the wiki writes no chord symbols.
 * Major, minor and seventh chords are the most reliable. There are at most two chords in a bar.
-* Church organ, dense sound, drums and a whole band work poorly. Triplets are not found.
+* Church organ, dense sound, drums and a whole band work poorly.
 
 !! How it works
 A small, trained listening model finds the notes that sound at the same time. It is [[Basic Pitch|https://github.com/spotify/basic-pitch]] by Spotify, which is free software. It is part of this plugin and takes up less than 200 kB. Rules in the wiki then choose the melody and the bass and name the chords.
