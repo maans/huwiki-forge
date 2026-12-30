@@ -45,7 +45,8 @@ test('bundle is reproducible, standalone and opt-in in the catalog', async () =>
   assert.equal(catalog.plugins.find(p => p.id === 'forgeshare').version, plugin.version);
   for (const item of catalog.editions) {
     const manifest = JSON.parse(await read('catalog/' + item.manifest));
-    if(item.id==='ai') assert.ok(manifest.plugins.some(p => p.includes('forgeshare')));
+    // Only the editions made for working with an AI bring ForgeShare along.
+    if(['ai','transcribeabc-ai'].includes(item.id)) assert.ok(manifest.plugins.some(p => p.includes('forgeshare')));
     else assert.ok(!manifest.plugins.some(p => p.includes('forgeshare')));
   }
 });
