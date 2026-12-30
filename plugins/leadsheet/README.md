@@ -15,4 +15,4 @@ Measured on 54 small tunes played with recorded piano, guitar, accordion and str
 
 A real recording: a solo guitar blues in E with walking bass, three choruses and a held tempo in the second. With *Twelve-bar blues* all three choruses came out at 48 beats. The notes themselves have not been checked against a score.
 
-Limits: church organ, dense sound, drums, whole bands and triplets. At most two chords in a bar.
+Limits: church organ, dense sound, drums and whole bands. At most two chords in a bar.

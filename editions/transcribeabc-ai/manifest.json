@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "transcribeabc-ai",
   "name": "TranscribeABC AI Edition",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "coreVersion": "5.4.1",
   "tiddlers": [
     "tiddlers/start.json",
