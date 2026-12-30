@@ -68,6 +68,8 @@ test('swing, triplets and semiquavers are written beat by beat',()=>{
  assert.equal(write({rhythm:'straight',triplets:false}).swing,0);assert.doesNotMatch(write({rhythm:'swing',triplets:false}).abc,/\(3/);assert.equal(write({rhythm:'swing',smallest:8}).smallest,8);
  const o=Transcribe.parse('rhythm: swing\ntriplets: no');assert.deepEqual([o.rhythm,o.triplets],['swing',false]);assert.equal(Transcribe.format(o),'rhythm: swing\ntriplets: no');
  assert.equal(Transcribe.symbols('(3ABc d2 e4',[{at:0,text:'G'},{at:4,text:'D'}]),'(3"G"ABc d2 "D"e4');
+ // Lengths stay whole after triplets, wherever they stand.
+ const dense=Transcribe.symbols('c2 (3C=CB, B, ^C2 F- (3ABc (3:2:2A2B d3 (3ABc e',[{at:0,text:'B7'},{at:8,text:'E7'},{at:12,text:'A7'}]);assert.doesNotMatch(dense,/\d\.\d/,dense);assert.equal(ABC.parseOnly('X:1\nL:1/8\nK:E\n'+dense+'|\n')[0].warnings,undefined);
  // The second quaver is played late, and a triplet stays even.
  const form=[{start:0,length:1,measure:1}],line=Align.swing([{start:0,end:4}],form,65,[{start:0},{start:.125},{start:.25},{start:.25+1/12},{start:.25+1/6}]);
  assert.ok(Math.abs(Align.time(line,form,.125)-.65)<1e-6);assert.ok(Math.abs(Align.time(line,form,.25+1/12)-4/3)<1e-6);assert.ok(Math.abs(Align.time(line,form,.625)-2.65)<1e-6);assert.ok(Math.abs(Align.time(line,form,.75)-3)<1e-6);

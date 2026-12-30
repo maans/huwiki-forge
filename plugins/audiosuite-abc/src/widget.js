@@ -14,7 +14,7 @@ const Bends=require("$:/plugins/huwiki/audiosuite-abc/bends.js");
 const Silent=require("$:/plugins/huwiki/audiosuite-abc/silent.js");
 const COLOURS=["#1f5fd0","#b4540a","#1c7a4f","#7a3fb0"];
 // Choices about the view last until the page is reloaded.
-const view={what:"lead",press:"bar",sound:true,pitch:true,loud:false,follow:true,zoom:1};
+const view={what:"lead",form:"",rhythm:"",press:"bar",sound:true,pitch:true,loud:false,follow:true,zoom:1};
 // Files chosen on the computer, by note. They last until the wiki is closed.
 const files=new Map();
 // What was heard in a recording, by note, so that it is only worked out once.
@@ -164,6 +164,14 @@ AudioScore.prototype.render=function(parent,next){
  smaller.setAttribute("aria-label",smaller.title);larger.setAttribute("aria-label",larger.title);
  this.largeButton=button(tr("⛶ Stort overblik","⛶ Large view"),"",()=>this.large(!this.isLarge));
  look.append(smaller,larger,this.largeButton);
+ // How much the written quavers swing when they are played. Kept with the tune.
+ if(this.card&&!this.draftMode&&!this.canEdit&&this.beat===.25){
+  const now=Math.round(Number(this.wiki.getTiddler(this.noteTitle)?.fields["abc-swing"]))||50,l=el("label","forge-score-press","Swing "),pick=el("select","forge-score-swing");
+  for(const v of [...new Set([50,55,60,63,67,70,75,now])].sort((a,b)=>a-b)){const o=el("option","",v===50?tr("Lige","Straight"):v+" %"+(v===67?tr(" (triol)"," (triplet)"):""));o.value=v;pick.appendChild(o);}
+  pick.value=now;pick.title=tr("Hvor sent den anden ottendedel i et slag kommer, når noderne spilles","How late the second quaver of a beat comes when the notes are played");
+  pick.onchange=()=>{const t=this.wiki.getTiddler(this.noteTitle);if(t)this.wiki.addTiddler(new $tw.Tiddler(t,{"abc-swing":pick.value==="50"?undefined:pick.value},this.wiki.getModificationFields()));};
+  l.appendChild(pick);look.append(l);
+ }
  // The choices behind the notes are under the pencil. This goes straight there.
  if(this.card&&!this.draftMode&&!this.canEdit&&/"transcribed-abc"/.test(this.wiki.getTiddler(this.noteTitle)?.fields["transcribed-state"]||""))look.append(button(tr("🎙 Rytme, swing og form","🎙 Rhythm, swing and form"),tr("Åbner redigering, hvor du kan ændre, hvordan noderne er skrevet","Opens the editor, where you can change how the notes are written"),()=>{
   tools.set(this.noteTitle,"write");if(this.isLarge)this.large(false);this.dispatchEvent({type:"tm-edit-tiddler",tiddlerTitle:this.noteTitle,navigateFromTitle:this.noteTitle});
@@ -320,7 +328,14 @@ AudioScore.prototype.offerTranscription=function(box,{el,button,tube,src,picked}
   // What is to be written. A tiddler can ask for something else: write="voice".
   const own=this.getAttribute("write","");if(this.what===undefined)this.what=own?own==="voice"?"":own:view.what;
   const l=el("label","forge-score-press",tr("Skriv ","Write ")),pick=el("select","forge-score-what");for(const [v,t] of this.writings()){const o=el("option","",t);o.value=v;pick.appendChild(o);}
-  pick.value=this.what;pick.onchange=()=>{this.what=view.what=pick.value;};l.appendChild(pick);const tools=el("div","forge-score-tools");tools.appendChild(l);zone.append(tools);
+  pick.value=this.what;pick.onchange=()=>{this.what=view.what=pick.value;};l.appendChild(pick);const tools=el("div","forge-score-tools");tools.appendChild(l);
+  // The two choices that help the most can be made before the notes are written.
+  const self=tr("Find selv","Automatic");
+  for(const [key,label,list] of [["form","Form ",[["",self],["blues",tr("12-takters blues","Twelve-bar blues")]]],["rhythm",tr("Rytme ","Rhythm "),[["",self],["straight",tr("Lige ottendedele","Straight quavers")],["swing","Swing"]]]]){
+   const box=el("label","forge-score-press",label),choice=el("select","forge-score-"+key);for(const [v,t] of list){const o=el("option","",t);o.value=v;choice.appendChild(o);}
+   choice.value=own?"":view[key];if(own)view[key]="";choice.onchange=()=>{view[key]=choice.value;};box.appendChild(choice);tools.appendChild(box);
+  }
+  zone.append(tools);
  }
  zone.append(place,say,el("p","forge-score-help",Ear?tr("Becifringen er et udkast. Vælg Kun én stemme til sang eller et enkelt instrument. Lyden bliver i din egen browser.","The chord symbols are a draft. Choose One voice only for singing or a single instrument. The sound stays in your own browser."):tr("Wikien skriver én melodistemme. Den passer bedst til sang eller et enkelt instrument. Lyden bliver i din egen browser.","The wiki writes one melody line. It works best with singing or a single instrument. The sound stays in your own browser.")));
  if(!tube)zone.append(this.filePicker(el,picked?tr("Vælg en anden fil","Choose another file"):tr("📁 Vælg din egen fil","📁 Choose your own file")),button(tr("🎙 Optag her","🎙 Record here"),"",()=>this.openRecorder()));
@@ -371,7 +386,7 @@ AudioScore.prototype.transcribe=async function(zone,say,buffer,{range,file,grid}
   if(!await this.hearFor(store,what,part,from,say,()=>zone.isConnected))return;
   const heard=store.heard;if(!heard.notes.length)throw Error("no-notes");
   if(range)heard.seconds=samples.length/Align.RATE;
-  const choices={changes:[]};if(what)choices.what=what;if(range){choices.from=range[0];choices.to=range[1];}
+  const choices={changes:[]};if(what)choices.what=what;if(what&&view.form)choices.form=view.form;if(view.rhythm)choices.rhythm=view.rhythm;if(range){choices.from=range[0];choices.to=range[1];}
   if(grid){choices.meter=grid.meter;choices.bars=Record.bars(grid.start,Record.meter(grid.meter,grid.tempo),heard.notes,heard.notes[heard.notes.length-1].to).bars;}
   heardIn.set(this.noteTitle,store);
   recorderOpen.delete(this.noteTitle);this.writeNotes(choices,true);
