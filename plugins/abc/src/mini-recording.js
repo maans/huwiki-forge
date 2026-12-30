@@ -17,6 +17,8 @@ function cues(raw){
   var mark={time:Number(c.time),measure:Math.round(Number(c.measure))};
   if(Number.isInteger(Number(c.visit))&&Number(c.visit)>=0&&c.visit!==undefined)mark.visit=Number(c.visit);
   if(Number.isInteger(Number(c.beat))&&Number(c.beat)>=1&&c.beat!==undefined)mark.beat=Number(c.beat);
+  // A place inside the bar, 0 to 1, for music where beats are not equal parts.
+  if(c.part!==undefined&&Number(c.part)>0&&Number(c.part)<1)mark.part=Number(c.part);
   if(Number.isInteger(Number(c.take))&&Number(c.take)>=1&&c.take!==undefined)mark.take=Number(c.take);
   // A beat may also point to a word in the recorded transcript. Preserve
   // both manual corrections and estimates through T/Y saves and reloads.
@@ -171,7 +173,7 @@ function cursorAtTime(marks,time,order,beats,project){
  var seq=Array.isArray(order)?order:[],n=Math.max(1,Math.min(12,Math.floor(Number(beats)||4)));
  var all=cues(JSON.stringify(marks||[])).filter(function(m){return Number.isInteger(m.visit)&&m.visit>=0&&m.visit<seq.length;});
  time=Number(time);if(!Number.isFinite(time)||!all.length||time<all[0].time-.02)return null;
- function offset(m){return m.visit*n+(m.beat||1)-1;}
+ function offset(m){return m.visit*n+(m.part!==undefined?m.part*n:Math.min(n,m.beat||1)-1);}
  var a=null,b=null;
  for(var i=0;i<all.length;i++){if(all[i].time<=time+.0001)a=all[i];else{b=all[i];break;}}
  if(!a)return null;

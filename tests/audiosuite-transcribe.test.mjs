@@ -72,3 +72,14 @@ test('one uneven note does not turn the whole tune into semiquavers, several do'
  assert.match(T.write(make([0,1,2,3,4,5,6.27,7,8,9,10,11,12]),{meter:'4/4',bars}).abc,/^L:1\/8$/m);
  assert.match(T.write(make([0,.75,1,2,2.75,3,4,4.75,5,6,6.25,7,8]),{meter:'4/4',bars}).abc,/^L:1\/16$/m);
 });
+
+const DANCE=head('4/4','G')+"G/A/B/G/ A/B/c/A/|B/c/d/B/ c2|d/c/B/A/ G/B/d/B/|A2 G2|G/A/B/G/ A/B/c/A/|B/c/d/B/ c2|d/c/B/A/ G/A/G/F/|G4|G/A/B/G/ A/B/c/A/|B/c/d/B/ c2|d/c/B/A/ G/B/d/B/|A2 G2|]\n";
+test('a tempo that falls, rises or changes is followed without help',()=>{for(const tempo of [b=>110-35*(b-1)/11,b=>85+45*(b-1)/11,b=>b<7?90:120])same(DANCE,{},tempo);});
+test('beats pressed by a person explain a tempo that sways, also when they are not exact',()=>{
+ for(const tempo of [b=>100*(b%2?1.18:.82),b=>b<10?100:100-15*(b-9),b=>b<7?100:72]){
+  const press=bars=>({beats:bars.map((t,i)=>[0,1,2,3].map(q=>t+((bars[i+1]??t+240/tempo(i+1))-t)*q/4+(((i*7+q*5)%9)-4)*.006))}),r=same(DANCE,press,tempo);assert.match(r.abc,/^M:4\/4$/m);
+ }
+ const waltz=head('3/4','F')+'F A c|c2 A|B G E|F3|A c f|e2 c|d B G|F3|]\n';assert.match(same(waltz,bars=>({beats:bars.map((t,i)=>[0,1,2].map(q=>t+q*.6))})).abc,/^M:3\/4$/m);
+ const s=sound(UNEVEN['(2+2+3)/8'][0],()=>140),e=60/140/2,r=T.write(run(T.notes(s.samples)),{meter:'(2+2+3)/8',beats:s.bars.map(t=>[t,t+2*e,t+4*e])});assert.deepEqual(plain(r.abc),plain(UNEVEN['(2+2+3)/8'][0]),r.abc);
+ const text='meter: 4/4\nbeats: 0.4 1 1.6 2.2 | 2.8 3.4';assert.equal(T.format(T.parse(text)),text);
+});

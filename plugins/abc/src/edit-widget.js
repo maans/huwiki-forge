@@ -75,7 +75,7 @@ Editor.prototype.startLite=function(){
  var graphic=B(tr('Åbn grafisk nodeværksted','Open graphical score workshop'),function(){
   // Upgrade this SAME draft only when explicitly requested.
   if(self._liteDetach){self._liteDetach();self._liteDetach=null;}
-  self._liteMode=false;host.classList.remove('huwabc-edit-lite');self.start();
+  self._adopt=null;self._liteMode=false;host.classList.remove('huwabc-edit-lite');self.start();
  },'huwabc-edit-lite-graphic');
  actions.appendChild(graphic);
  host.append(heading,info,field,status,actions);
@@ -94,6 +94,7 @@ Editor.prototype.startLite=function(){
    'Draft updated. Choose Save to keep your changes.');
  }
  textarea.addEventListener('input',writeDraft);
+ self._adopt=function(next){if(next!==source&&self.wiki.getTiddler(self.title)){source=next;textarea.value=next;}};
  this._liteDetach=function(){textarea.removeEventListener('input',writeDraft);};
  try{
   var req=JSON.parse(this.wiki.getTiddlerText('$:/temp/huwiki/abc/edit-focus','null'));
@@ -396,8 +397,14 @@ Editor.prototype.start=function(){
  }
  function sync(){if(voiceNames)voiceNames.update();if(sourceAssist)sourceAssist.update();if(transposeControls)transposeControls.sync();['T','C','K','M','L','R','Q'].forEach(function(k){var v=tools.header(source,k);if(k==='K')v=keyParts(v).key;if(k==='Q')v=v.replace(/^.*?=(\d+)$/,'$1');if(inputs[k]&&document.activeElement!==inputs[k])inputs[k].value=v;});}
  function update(){if(timer)clearTimeout(timer);timer=setTimeout(renderPreview,mobileWebKit?420:130);}
+ // Tools that share this draft share its Undo as well.
+ self._adopt=function(next){if(next===source||!self.wiki.getTiddler(self.title))return;history.push(snapshot());if(history.length>100)history.shift();future=[];source=next;anchor=null;selected=null;metadata=null;metaKey=null;codearea.value=source;sync();renderPreview();};
+ host.huwabcEditor={adopt:self._adopt,undo:function(){undo(false);},redo:function(){undo(true);},canUndo:function(){return !!history.length;},canRedo:function(){return !!future.length;},
+  show:function(){if(host.huwabcStale)renderPreview();},hide:function(){if(contextPopup)contextPopup.hide();}};
  function renderPreview(){
   if(!abc||!host.isConnected)return;if(timer){clearTimeout(timer);timer=null;}
+  // Notation cannot be measured while it is hidden. It is drawn when shown.
+  host.huwabcStale=!host.getClientRects().length;if(host.huwabcStale){if(contextPopup)contextPopup.hide();return;}
   var scroll=viewport.scrollTop,stage=E('div','huwabc-edit-preview'),oldSource=map&&map.source;
   // Drop the old score's composited layer while constructing replacement SVGs,
   // avoiding two full displayed scores on memory-constrained WebKit.
@@ -446,7 +453,12 @@ Editor.prototype.start=function(){
  codearea.addEventListener('input',function(){history.push(snapshot());metadata=null;metaKey=null;if(contextPopup)contextPopup.hide();if(history.length>100)history.shift();future=[];source=codearea.value.replace(/\r\n?/g,'\n');anchor=null;selected=null;updateSelection();saveDraft();sync();update();});
  tools.load().then(function(lib){return jazzFont.ready(document).then(function(){return lib;});}).then(function(lib){if(!host.isConnected)return;abc=lib;transposeControls.sync();renderPreview();}).catch(function(ex){status.textContent='ABCJS kunne ikke indlæses: '+ex.message;});
 };
-Editor.prototype.refresh=function(changes){var attr=this.computeAttributes();if(attr.tiddler){this.refreshSelf();return true;}return false;};
+Editor.prototype.refresh=function(changes){
+ var attr=this.computeAttributes();if(attr.tiddler){this.refreshSelf();return true;}
+ // Another tool may change the same draft, such as a piano roll beside the score.
+ if(changes[this.title]&&this._adopt)this._adopt(String(tools.getSource(this.wiki,this.title)||'').replace(/\r\n?/g,'\n'));
+ return false;
+};
 Editor.useCompactNodebogEditor=useCompactNodebogEditor;
 exports['huwiki-abc-edit']=Editor;
 })();

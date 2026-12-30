@@ -163,7 +163,20 @@ exports.tidy=function(notes){
 // ---- 2. Where the beats are --------------------------------------------
 // Beats follow the notes that begin. The speed may drift, or change suddenly.
 // slower: 2 finds beats twice as long, .5 half as long.
+// A steady ear is best for steady music. A more yielding one is used only where
+// the notes clearly fall better on its beats.
 exports.beats=function(notes,seconds,slower){
+ var best=null;
+ [{wide:450,keep:14,turn:.3},{wide:300,keep:7,turn:.2},{wide:220,keep:4,turn:.12}].forEach(function(ear,x){
+  var beats=listen(notes,seconds,slower,ear);if(beats.length<4){if(!best)best={beats:beats,cost:9};return;}
+  var e=0,w=0;notes.forEach(function(n){if(n.from<beats[0]-.05||n.from>beats[beats.length-1]+.05)return;var p=place(beats,n.from)*4,d=p-Math.round(p),on=Math.round(p)%2;e+=d*d+(on?.02:0);w++;});
+  var bend=0;for(var i=2;i<beats.length;i++)bend+=Math.pow(Math.log((beats[i]-beats[i-1])/(beats[i-1]-beats[i-2])),2);
+  var cost=Math.sqrt(e/(w||1))+Math.sqrt(bend/beats.length)*.5+x*.02;
+  if(!best||cost<best.cost)best={beats:beats,cost:cost};
+ });
+ return best.beats;
+};
+function listen(notes,seconds,slower,ear){
  var step=.01,n=Math.ceil(seconds/step)+1,env=new Float32Array(n),i,k,j;
  notes.forEach(function(x){
   var w=(.5+Math.min(1,x.to-x.from))*(x.struck?1:.75),at=x.from/step;
@@ -171,7 +184,7 @@ exports.beats=function(notes,seconds,slower){
  });
  // How well each speed fits around each second, then the calmest course.
  var periods=[];for(var p=.33;p<=1.05;p*=1.03)periods.push(p/step);
- var hop=100,wide=450,slots=Math.max(1,Math.ceil(n/hop)),fit=[];
+ var hop=100,wide=ear.wide,slots=Math.max(1,Math.ceil(n/hop)),fit=[];
  for(var s=0;s<slots;s++){
   var a=Math.max(0,s*hop-wide),b=Math.min(n,s*hop+wide),top=1e-9,row=periods.map(function(P){
    function auto(lag){lag=Math.round(lag);var v=0;for(var q=a;q+lag<b;q++)v+=env[q]*env[q+lag];return v/(b-a);}
@@ -183,7 +196,7 @@ exports.beats=function(notes,seconds,slower){
  for(s=1;s<slots;s++){
   var next=[],from=[];
   for(k=0;k<periods.length;k++){
-   var best=-1e9,at=k;for(j=0;j<periods.length;j++){var c=now[j]-Math.min(2.2,Math.abs(k-j)*.3);if(c>best){best=c;at=j;}}
+   var best=-1e9,at=k;for(j=0;j<periods.length;j++){var c=now[j]-Math.min(2.2,Math.abs(k-j)*ear.turn);if(c>best){best=c;at=j;}}
    next.push(best+fit[s][k]);from.push(at);
   }
   trace.push(from);now=next;
@@ -194,13 +207,13 @@ exports.beats=function(notes,seconds,slower){
  var score=new Float64Array(n),back=new Int32Array(n).fill(-1);
  for(i=0;i<n;i++){
   var P=period(i),high=0,where=-1;
-  for(k=Math.round(i-P*1.45);k<=i-P*.62;k++){if(k<0)continue;var l=Math.log((i-k)/P),v=score[k]-14*l*l;if(v>high){high=v;where=k;}}
+  for(k=Math.round(i-P*1.45);k<=i-P*.62;k++){if(k<0)continue;var l=Math.log((i-k)/P),v=score[k]-ear.keep*l*l;if(v>high){high=v;where=k;}}
   score[i]=high+env[i];back[i]=where;
  }
  var end=-1,last=notes.length?notes[notes.length-1].from/step:n;
  for(i=Math.max(0,Math.round(last-period(last)*.3));i<Math.min(n,last+period(last)*.6);i++)if(end<0||score[i]>score[end])end=i;
  var beats=[];for(i=end;i>=0;i=back[i])beats.push(i*step);return beats.reverse();
-};
+}
 // Go on with the same speed before and after the beats that were found.
 function extend(beats,from,to){
  var b=beats.slice(),n=b.length;
@@ -343,6 +356,12 @@ exports.write=function(heard,options){
  // A recording cut into the first note gives a stump before the real beginning.
  if(notes[1]&&notes[0].from<.05&&notes[0].to<.35&&notes[0].pitch===notes[1].pitch&&notes[1].struck){notes[1]=Object.assign({},notes[1]);notes.shift();}
  var first=notes[0].from,end=notes[notes.length-1].to,changes=(options.changes||[]).slice().sort(function(a,b){return a.bar-b.bar;});
+ var pressed=(options.beats||[]).filter(function(l){return l.length;}),counts=[];
+ if(pressed.length>1){
+  // The number of presses tells the metre, unless another one is chosen.
+  options=Object.assign({},options,{bars:pressed.map(function(l){return l[0];})});
+  pressed.forEach(function(l){var m=METERS[options.meter],n=l.length;counts.push(m&&(m.odd?m.groups&&m.groups.length:m.beats)===n?options.meter:m&&m.compound?{2:"6/8",3:"9/8",4:"12/8"}[n]:METERS[n+"/4"]?n+"/4":"");});
+ }else pressed=[];
  var wanted=METERS[options.meter]?options.meter:"",marked=(options.bars||[]).length>1,beats,bars=[],sure=1,compound=false,mode="beats";
  function at(b){return notes.map(function(n){return {from:place(b,n.from),to:place(b,n.to)};});}
  function off(list,d){var s=0;list.forEach(function(n){var e=n.from*d-Math.round(n.from*d);s+=e*e/d/d;});return Math.sqrt(s/list.length);}
@@ -357,7 +376,7 @@ exports.write=function(heard,options){
   var explain=function(triple,choices){
    var now=null,trace=[],parts=triple?3:2,names=choices.map(function(m){return triple?{2:"6/8",3:"9/8",4:"12/8"}[m]:m+"/4";});
    inside.forEach(function(notesIn,x){
-    var T=times[x+1]-times[x],forced=set(x+1,"meter")||wanted,next=[],from=[];
+    var T=times[x+1]-times[x],forced=set(x+1,"meter")||counts[x]||wanted,next=[],from=[];
     choices.forEach(function(m,c){
      var wrong=0;notesIn.forEach(function(f){var e=f*m*parts-Math.round(f*m*parts);wrong+=Math.min(.18,e*e*4);});
      // A beat that nobody begins, held over from a note between the beats.
@@ -386,9 +405,14 @@ exports.write=function(heard,options){
     }
    }
   }
-  list=list.map(function(m,x){return set(x+1,"meter")||wanted||m;});
+  list=list.map(function(m,x){return set(x+1,"meter")||counts[x]||wanted||m;});
   mode=list.concat(changes.map(function(c){return c.meter;})).some(function(m){return m&&METERS[m].odd;})?"cells":"beats";
-  beats=[];times.forEach(function(t,x){bars.push({beat:beats.length,meter:list[x]||set(x+1,"meter")||list[x-1]||base});var stop=times[x+1];if(stop!==undefined)for(var q=0,m=METERS[list[x]][mode];q<m;q++)beats.push(t+(stop-t)*q/m);else beats.push(t);});
+  beats=[];times.forEach(function(t,x){bars.push({beat:beats.length,meter:list[x]||set(x+1,"meter")||list[x-1]||base});var stop=times[x+1];var own=pressed[x],kind=METERS[list[x]||base];
+   if(own&&own.length>1&&own.length===(kind.odd?(kind.groups||[]).length:kind.beats)){
+    // Every press is a beat. Inside a beat the quavers are even.
+    var g=kind.groups||[],each=mode==="cells"?g:own.map(function(){return 1;});
+    own.forEach(function(a,y){var z=y+1<own.length?own[y+1]:stop===undefined?a+(a-own[y-1])*each[y]/each[y-1]:stop;for(var q=0;q<each[y];q++)beats.push(a+(z-a)*q/each[y]);});
+   }else if(stop!==undefined)for(var q=0,m=METERS[list[x]][mode];q<m;q++)beats.push(t+(stop-t)*q/m);else beats.push(t);});
   // Where nothing is marked, go on with the beats that were heard.
   var gap=(times[times.length-1]-times[times.length-2])/METERS[list[list.length-1]][mode],open=(times[1]-times[0])/METERS[list[0]][mode],head=[];
   if(mode==="cells")tracked=exports.pulse(notes,heard.seconds).beats;
@@ -578,11 +602,13 @@ function spell(row,bars,unit){
 // The choices as lines that a person can read:
 //   meter: 3/4 | key: Em | smallest: 1/16 | tempo: half | from: 5.6 | to: 62
 //   begins: 0.44, 5.6 on 3  (the note at 5.6 s is the third quaver of its bar)
+//   beats: 0.4 1 1.6 2.2 | 2.8 3.4 4 4.6  (one press for each beat)
 //   bars: 0.22 2.06 3.97 | bar 9: 3/4 Em
 exports.format=function(o){
  var out=[];if(o.meter)out.push("meter: "+o.meter);if(o.key)out.push("key: "+o.key);if(o.smallest)out.push("smallest: 1/"+o.smallest);
  if(o.slower)out.push("tempo: "+(o.slower===2?"half":"double"));if(o.begins&&o.begins.length)out.push("begins: "+o.begins.map(function(b){return +b.time.toFixed(2)+(b.at!==1?" on "+b.at:"");}).join(", "));
  if(o.from!==undefined)out.push("from: "+(+o.from.toFixed(2)));if(o.to!==undefined)out.push("to: "+(+o.to.toFixed(2)));
+ if(o.beats&&o.beats.length)out.push("beats: "+o.beats.map(function(l){return l.map(function(t){return +t.toFixed(3);}).join(" ");}).join(" | "));
  if(o.bars&&o.bars.length)out.push("bars: "+o.bars.map(function(t){return +t.toFixed(3);}).join(" "));
  (o.changes||[]).slice().sort(function(a,b){return a.bar-b.bar;}).forEach(function(c){out.push("bar "+c.bar+": "+[c.meter,c.key].filter(Boolean).join(" "));});
  return out.join("\n");
@@ -590,13 +616,14 @@ exports.format=function(o){
 exports.parse=function(text){
  var o={changes:[]};
  String(text||"").split(/\r?\n/).forEach(function(line){
-  var m=/^\s*(meter|key|smallest|tempo|begins|from|to|bars|bar\s+(\d+))\s*:\s*(.*?)\s*$/i.exec(line);if(!m)return;var name=m[1].toLowerCase(),v=m[3];
+  var m=/^\s*(meter|key|smallest|tempo|begins|from|to|bars|beats|bar\s+(\d+))\s*:\s*(.*?)\s*$/i.exec(line);if(!m)return;var name=m[1].toLowerCase(),v=m[3];
   if(name==="meter"&&METERS[v])o.meter=v;
   else if(name==="key"&&exports.readKey(v))o.key=v;
   else if(name==="smallest"&&/^1\/(8|16)$/.test(v))o.smallest=Number(v.slice(2));
   else if(name==="tempo")o.slower=v==="half"?2:v==="double"?.5:undefined;
   else if(name==="begins"){var list=v.split(",").map(function(x){var m2=/^\s*(\d+(?:\.\d+)?)(?:\s+on\s+(\d+(?:\.5)?))?\s*$/.exec(x);return m2&&{time:Number(m2[1]),at:Number(m2[2]||1)};}).filter(Boolean);if(list.length)o.begins=list;}
   else if((name==="from"||name==="to")&&Number.isFinite(parseFloat(v)))o[name]=parseFloat(v);
+  else if(name==="beats"){var all=v.split("|").map(function(l){return l.trim().split(/\s+/).map(Number).filter(function(t){return Number.isFinite(t);});}).filter(function(l){return l.length;});if(all.length)o.beats=all;}
   else if(name==="bars")o.bars=v.split(/\s+/).map(Number).filter(function(t){return Number.isFinite(t);}).sort(function(a,b){return a-b;});
   else if(m[2]){var c={bar:Number(m[2])};v.split(/\s+/).forEach(function(w){if(METERS[w])c.meter=w;else if(exports.readKey(w))c.key=w;});if(c.bar>1&&(c.meter||c.key))o.changes.push(c);}
  });

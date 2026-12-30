@@ -43,6 +43,13 @@ for(const name of (await readdir(path.join(directory,'src'))).sort()){
  if(!fields.title)throw Error(name+' requires a title');
  payload.tiddlers[fields.title]={...payload.tiddlers[fields.title],...fields};
 }
+// Other plugins can place tools above the pencil editor, such as AudioSuite's
+// piano roll. Without them the editor looks as before.
+{
+ const page=payload.tiddlers['$:/plugins/huwiki/abc/FullEditTemplate'],slot='<$list filter="[all[shadows+tiddlers]tag[$:/tags/huwiki/abc/EditTools]!has[draft.of]]" variable="tool"><$transclude $tiddler=<<tool>> $mode="block"/></$list>\n';
+ if(!page.text.includes(slot))page.text=page.text.replaceAll('<$huwiki-abc-edit/>\n',slot+'<$huwiki-abc-edit/>\n');
+ if(page.text.split(slot).length!==3)throw Error('The pencil editor has no place for more tools');
+}
 // Keep multiline guide fields as readable wikitext, preserving the original
 // titles, localized captions, tags and LocalizedBody transclusion.
 for(const [file,title] of Object.entries({

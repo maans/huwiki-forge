@@ -24,7 +24,7 @@ Skriv dette i en note. `tune` er en melodi i ABC Musik, og `src` er en lydfil ve
 * ''Stort overblik'' bruger hele vinduet. Luk det med Esc.
 * Klik på en takt for at høre den. Klik igen for at høre næste gang, den spilles.
 * Træk hen over flere takter for at vælge et stykke, og brug ''Gentag'' og ''Tempo'' til at øve det.
-* Første gang skal takterne passes til optagelsen. Vælg ''Redigér'' og ''Takter'', eller åbn feltet under noderne, og vælg ''Find takterne automatisk''. Det sker i din egen browser. Der sendes ingen lyd nogen steder.
+* Første gang skal takterne passes til optagelsen. Klik på nummerets blyant og ''Takter i optagelsen'', og vælg ''Find takterne automatisk''. Det sker i din egen browser. Der sendes ingen lyd nogen steder.
 * Du kan flytte en takt ved at trykke på knappen, når du hører den begynde.
 
 !!! Optag direkte i wikien
@@ -44,6 +44,7 @@ Udelad `tune`, så kan wikien selv skrive melodien som ABC: `<$forge-audio-score
 * Skæve taktarter som 5/8, 7/8, 9/8 og 11/8 findes også. Vælg selv inddelingen, fx 7/8 (2+2+3) eller 7/8 (3+2+2).
 * ''Ny fil'' åbner en anden fil. Noderne til den forrige bliver i wikien, og du kan åbne dem igen.
 * Står taktstregerne forkert, så klik på den tone, hvor en takt begynder, og tryk ''Takten begynder her''. Alle noder flytter med. Begynder melodien med en pause, så vælg, hvor i takten den første tone falder, fx 3. ottendedel. ''Skær det før væk'' lader noderne begynde med den valgte tone. Du kan også trykke første slag i hver takt.
+* Wikien følger selv et tempo, der falder, stiger eller skifter. Svajer det fra takt til takt, så vælg ''hvert slag'' og tryk med. Begynd på et første slag.
 * ''Skift fra takt'' giver en ny taktart eller toneart fra den takt, du vælger.
 * Enkelte toner retter du under ''Noder''.
 * Resultatet er et udkast med én melodistemme. YouTube lader ikke wikien læse lyden. Indsæt linket, og vælg den samme video som fil. Så hører noderne til YouTube-videoen, og filen gemmes ikke. Er noget klippet af filen, finder wikien selv forskellen. Du kan rette den, mens videoen spiller. Dine egne videoer kan du hente i YouTube Studio.
@@ -52,20 +53,31 @@ Udelad `tune`, så kan wikien selv skrive melodien som ABC: `<$forge-audio-score
 Udelad `src`, så viser noten knappen ''Vælg en fil''. Filen bliver på din computer. ''Gem filen i wikien'' lægger den i wikien. Ellers vælger du den igen næste gang, og takterne passer stadig.
 
 !!! Redigér
-Blyanten ''✏️ Redigér'' samler alt det, der kan ændres. Overblikket bliver stående imens. Du får den samme visning, når du klikker på notens egen blyant.
+Alt, hvad der kan ændres, ligger bag nummerets egen blyant. Visningen er kun til at se, høre og øve. Du gemmer med ✓ og fortryder det hele med ✕.
 
-* ''Noder'': Ret melodien i ABC, og se noderne ændre sig. Klik på en node for at finde den i teksten. ''Gem noder'' gemmer.
-* I ''Noder'' kan du også give den valgte node et færdigt bend eller vibrato.
-* ''Bend og vibrato'': Klik på en tone, og tegn dens forløb. Knappen ''✏️ Tone'' ved tonekurven åbner det samme. Med ''Punkter'' tilføjer, flytter og sletter du enkelte punkter. Der er også færdige bøjninger og vibrato.
-* ''Hent fra optagelsen'' gør den hørte kurve redigérbar. ''Hent alle'' tager alle toner, der glider eller svinger.
-* ''Takter'': Placér takterne i optagelsen.
-* Den lilla kurve er din. Du hører den med ''Hør tonen'', ''Noder'' og ''Begge''. Selve optagelsen ændres ikke.
-* Ændringerne gemmes som læsbar tekst i `$:/huwiki/abc/bends/` og notens navn, fx `bar 2 note 1: 0% 0, 40% 100`. Tallene er procent af tonen og cent. 100 cent er en halv tone.
+* ''🎼 Noder'': ABC Musiks editor med noder, tekst og klaviatur.
+* ''🎹 Pianorulle'': De samme noder som bjælker. En ændring her ses straks i editoren, og Fortryd er fælles.
+* ''〰 Bend og vibrato'': Klik på en tone, og tegn dens forløb. Med ''Punkter'' tilføjer, flytter og sletter du enkelte punkter. ''Hent fra optagelsen'' gør den hørte kurve redigérbar.
+* ''⏱ Takter i optagelsen'': Passer noderne til lyden eller videoen.
+* ''🎙 Transskribér'': Taktart, toneart og taktslag for noder, der er skrevet ud fra en optagelse.
+
+I pianorullen er en takt altid lige lang. En kortere tone efterlader en pause, og en længere tone tager af pausen eller tonen efter sig. Trioler og punkterede par kan flyttes op og ned, men får deres længde i editoren.
+
+|!|!Mus og Apple Pencil|!Finger|!Tastatur|
+|!Vælg|Klik. Træk en ramme om flere|Tryk. ''＋ Flere'' vælger flere|← →, og Shift for flere|
+|!Flyt|Træk op eller ned|Tryk på tonen, og træk den|↑ ↓ et trin, Shift en halv tone, Alt en oktav|
+|!Længde|Træk i højre ende|Træk i den blå ende|+ og −, eller 1–5|
+|!Pause|''Pause''|''Pause''|Delete|
+|!Ny tone|Dobbeltklik i en pause, eller ''✎ Skriv''|''✎ Skriv'', og tryk i en pause|A–G i en pause|
+
+Bends gemmes som læsbar tekst i `$:/huwiki/abc/bends/` og notens navn, fx `bar 2 note 1: 0% 0, 40% 100`. Tallene er procent af tonen og cent. 100 cent er en halv tone.
 
 !!! Video og YouTube
 `src` kan også være et link til en YouTube-video eller en videofil. YouTube kræver, at wikien er åbnet fra en webadresse.
 
-* Vælg ''Tryk takterne ind'', og tryk mellemrum, M eller T på det første slag i hver takt.
+* Vælg ''Tryk takterne ind'', og tryk mellemrum eller M på det første slag i hver takt. Efter en gentagelse står der ''2. gang'' på knappen.
+* Er tempoet jævnt, er hver takt nok. Trækker eller skubber I tempoet, så vælg ''hvert slag'' eller grupperne i en skæv takt. Små unøjagtigheder bliver jævnet ud, og de rigtige udsving bliver.
+* ''T'' begynder altid næste takt, også hvis du mister tællingen. ''Y'' sætter et enkelt slag inde i takten. ♩-tallet ved hver takt viser tempoet.
 * Den stiplede takt er den næste. Spiller de en anden gentagelse eller volte, så klik på den takt, der kommer nu.
 * ''Flyt alle'' retter alle takter på én gang, hvis du trykker lidt for sent.
 * Har du en lydfil eller videofil med samme indspilning, kan ''Find takterne ud fra en lydfil'' placere takterne. Filen bliver på din computer. Lyden kan ikke hentes fra YouTube selv.
@@ -94,7 +106,7 @@ Put the example above in a note. `tune` is a tune in ABC Music. `src` is an audi
 * ''Large view'' uses the whole window. Close it with Esc.
 * Click a bar to hear it. Click again for the next time it is played.
 * Drag across several bars to select a passage, then practise it with ''Loop'' and ''Speed''.
-* The first time, choose ''Edit'' and ''Bars'', or open the section below the score, and choose ''Find the bars automatically''. This runs in your own browser. No audio is sent anywhere.
+* The first time, click the tune's pencil and ''Bars in the recording'', and choose ''Find the bars automatically''. This runs in your own browser. No audio is sent anywhere.
 * To move a bar, press the button when you hear it begin.
 
 !!! Record in the wiki
@@ -114,6 +126,7 @@ Leave out `tune`, and the wiki can write the tune as ABC: `<$forge-audio-score s
 * Uneven meters such as 5/8, 7/8, 9/8 and 11/8 are found too. You can choose the division, e.g. 7/8 (2+2+3) or 7/8 (3+2+2).
 * ''New file'' opens another file. The notes for the previous one stay in the wiki and can be opened again.
 * If the bar lines are wrong, click the note where a bar begins and press ''The bar begins here''. All notes move along. If the tune begins with a rest, choose where in the bar the first note falls, e.g. the third quaver. ''Cut what is before'' lets the notes begin with the chosen one. You can also tap the first beat of every bar.
+* The wiki follows a tempo that falls, rises or changes. If it sways from bar to bar, choose ''every beat'' and press along. Begin on a first beat.
 * ''Change from bar'' gives a new meter or key from the bar you choose.
 * Correct single notes under ''Notes''.
 * The result is a draft with one melody line. YouTube does not let the wiki read its sound. Paste the link and choose the same video as a file. The notes then belong to the YouTube video, and the file is not stored. If something was cut from the file, the wiki finds the difference itself. You can correct it while the video plays. Your own videos can be downloaded in YouTube Studio.
@@ -122,20 +135,31 @@ Leave out `tune`, and the wiki can write the tune as ABC: `<$forge-audio-score s
 Leave out `src`, and the note shows the button ''Choose a file''. The file stays on your computer. ''Keep the file in the wiki'' stores it in the wiki. Otherwise you choose it again next time, and the bars still match.
 
 !!! Edit
-The pencil ''✏️ Edit'' gathers everything that can be changed, while the overview stays in place. The note's own pencil opens the same view.
+Everything that can be changed is behind the tune's own pencil. The view is only for seeing, hearing and practising. Save with ✓, or undo it all with ✕.
 
-* ''Notes'': Change the tune in ABC and see the score follow. Click a note to find it in the text. ''Save notes'' saves.
-* In ''Notes'' you can also give the chosen note a ready-made bend or vibrato.
-* ''Bends and vibrato'': Click a note and draw its course. The button ''✏️ Pitch'' at the pitch curve opens the same. ''Points'' adds, moves and deletes single points. There are also ready-made bends and vibrato.
-* ''Copy from recording'' makes the heard curve editable. ''Copy all'' takes every note that slides or wavers.
-* ''Bars'': Place the bars in the recording.
-* The purple curve is yours. Hear it with ''Hear the note'', ''Notes'' and ''Both''. The recording itself is not changed.
-* Changes are saved as readable text in `$:/huwiki/abc/bends/` and the note's name, e.g. `bar 2 note 1: 0% 0, 40% 100`. The numbers are percent of the note and cents. 100 cents is a semitone.
+* ''🎼 Score'': ABC Music's editor with notes, text and keyboard.
+* ''🎹 Piano roll'': The same notes as bars. A change here is seen at once in the editor, and Undo is shared.
+* ''〰 Bends and vibrato'': Click a note and draw its course. ''Points'' adds, moves and deletes single points. ''Copy from recording'' makes the heard curve editable.
+* ''⏱ Bars in the recording'': Matches the score to the sound or video.
+* ''🎙 Transcribe'': Meter, key and beats for notes that were written from a recording.
+
+In the piano roll a bar always keeps its length. A shorter note leaves a rest, and a longer one takes from the rest or note after it. Triplets and broken pairs can be moved up and down, but get their length in the editor.
+
+|!|!Mouse and Apple Pencil|!Finger|!Keyboard|
+|!Choose|Click. Drag a frame around several|Tap. ''＋ Several'' chooses more|← →, and Shift for several|
+|!Move|Drag up or down|Tap the note, then drag it|↑ ↓ a step, Shift a semitone, Alt an octave|
+|!Length|Drag the right end|Drag the blue end|+ and −, or 1–5|
+|!Rest|''Rest''|''Rest''|Delete|
+|!New note|Double-click in a rest, or ''✎ Write''|''✎ Write'', and tap in a rest|A–G in a rest|
+
+Bends are saved as readable text in `$:/huwiki/abc/bends/` and the note's name, e.g. `bar 2 note 1: 0% 0, 40% 100`. The numbers are percent of the note and cents. 100 cents is a semitone.
 
 !!! Video and YouTube
 `src` can also be a link to a YouTube video or a video file. YouTube requires the wiki to be opened from a web address.
 
-* Choose ''Tap the bars'' and press Space, M or T on the first beat of every bar.
+* Choose ''Tap the bars'' and press Space or M on the first beat of every bar. After a repeat the button says ''time 2''.
+* Every bar is enough while the tempo is steady. If you slow down or push, choose ''every beat'', or the groups of an uneven bar. Small inaccuracies are evened out, and real changes stay.
+* ''T'' always begins the next bar, also if you lose count. ''Y'' sets a single beat inside the bar. The ♩ number at each bar shows its tempo.
 * The dashed bar is the next one. If they play another repeat or ending, click the bar that comes now.
 * ''Move all'' corrects every bar at once if you press a little late.
 * If you have an audio or video file with the same performance, ''Find the bars from an audio file'' can place the bars. The file stays on your computer. The sound cannot be fetched from YouTube itself.

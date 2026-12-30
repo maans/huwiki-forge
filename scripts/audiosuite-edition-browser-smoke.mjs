@@ -40,6 +40,9 @@ try{
   const wiki=page.frameLocator('#wiki');
   await wiki.locator('.forge-score-bar').first().waitFor({timeout:45000});
   const frame=page.frames().find(f=>f.url().startsWith('blob:'));
+  // Everything that can be changed is behind the tiddler's own pencil.
+  const pencil=async title=>{await putDown();await page.waitForTimeout(150);await frame.evaluate(t=>{const d="Draft of '"+t+"'";$tw.wiki.addTiddler(new $tw.Tiddler($tw.wiki.getTiddler(t),{title:d,'draft.of':t,'draft.title':t}));$tw.wiki.addTiddler({title:'$:/StoryList',list:$tw.utils.stringifyList([d])});},title);const e=wiki.locator(`.tc-tiddler-edit-frame[data-tiddler-title="Draft of '${title}'"] .forge-score`);await e.first().waitFor();return e;};
+  const putDown=()=>frame.evaluate(()=>{$tw.wiki.addTiddler({title:'$:/StoryList',list:'Start'});for(const t of $tw.wiki.filterTiddlers('[has[draft.of]]'))$tw.wiki.deleteTiddler(t);});
   const open=async title=>{await frame.evaluate(t=>{$tw.wiki.addTiddler({title:'$:/StoryList',list:$tw.utils.stringifyList([t])});},title);const s=wiki.locator(`[data-tiddler-title="${title}"] .forge-score`);await s.locator('.forge-score-bar').first().waitFor();await frame.waitForFunction(()=>document.querySelector('.forge-score audio,.forge-score video')?.duration>1);return s;};
   const fields=title=>frame.evaluate(t=>({...$tw.wiki.getTiddler(t)?.fields}),title);
   const player=()=>frame.evaluate(()=>{const a=document.querySelector('.forge-score audio');return {time:a.currentTime,paused:a.paused,rate:a.playbackRate,count:document.querySelectorAll('.forge-score audio').length};});
@@ -216,8 +219,9 @@ try{
   {
   // One pencil: notes, pitch and bars. The overview stays open.
   s=await open('Bøjede toner');await frame.waitForFunction(()=>document.querySelector('.forge-score audio')?.duration>1);
+  assert.equal(await s.locator('.forge-score-pencil,.forge-score-lane-edit').filter({visible:true}).count(),0,'the view has no editing of its own');
   const bendTitle='$:/huwiki/abc/bends/Bøjede toner',bends=async()=>(await fields(bendTitle)).text||'';
-  await s.locator('.forge-score-pencil').click();
+  s=await pencil('Bøjede toner');await s.locator('.forge-score-abc').waitFor();await frame.waitForFunction(()=>document.querySelector('.forge-score audio')?.duration>1);
   const area=s.locator('.forge-score-abc'),abcBefore=await area.inputValue();
   await tap(s,3);const picked=await area.evaluate(a=>a.value.slice(a.selectionStart,a.selectionEnd));assert.match(picked,/[A-Ga-g]/,'a click finds the note');
   assert.ok(await s.locator('.forge-score-picked').count()>0);
@@ -263,6 +267,7 @@ try{
   await s.locator('[data-edit="bars"]').click();assert.equal(await s.locator('.forge-score-edit .forge-score-find').isVisible(),true);await picture('edit-bars');
   await s.locator('.forge-score-done').click();assert.equal(await s.locator('.forge-score-edit').isVisible(),false);assert.equal(await s.locator('.forge-score-adjust:not(.forge-score-fine)').count(),1);
   // The note's own pencil opens the same view, and saving the draft keeps a new selection.
+  await putDown();await page.waitForTimeout(300);
   await frame.evaluate(()=>{$tw.wiki.addTiddler({title:"Draft of 'Bøjede toner'",...$tw.wiki.getTiddler('Bøjede toner').fields,title:"Draft of 'Bøjede toner'",'draft.of':'Bøjede toner','draft.title':'Bøjede toner'});$tw.wiki.addTiddler({title:'$:/StoryList',list:"[[Draft of 'Bøjede toner']]"});});
   s=wiki.locator('.tc-tiddler-edit-frame .forge-score');await s.locator('.forge-score-abc').waitFor();assert.equal(await s.locator('.forge-score-sign').count()>=3,true);
   await page.waitForTimeout(900);await picture('pencil');
@@ -276,9 +281,9 @@ try{
   }
 
   // Placing bars to a video that plays: the buttons stay under the pointer.
-  s=await open('Prøvevideo');await frame.waitForFunction(()=>document.querySelector('.forge-score video')?.duration>1);
+  s=await pencil('Prøvevideo');await frame.waitForFunction(()=>document.querySelector('.forge-score video')?.duration>1);
   {
-   await s.locator('.forge-score-pencil').click();await s.locator('[data-edit="bars"]').click();
+   await s.locator('[data-edit="bars"]').click();
    await s.getByRole('button',{name:da?'Fjern alle':'Remove all'}).click();
    await frame.evaluate(()=>{const v=document.querySelector('.forge-score video');v.muted=true;v.currentTime=0;});await s.locator('.forge-score-play').click();await page.waitForTimeout(1500);
    const place=async()=>s.locator('.forge-score-mark').boundingBox(),one=await place();let moved=0;
@@ -286,6 +291,10 @@ try{
    assert.ok(moved<3,'the button moved '+moved+' px while the video played');
    await s.locator('.forge-score-mark').click();assert.match(await s.locator('.forge-score-message').innerText(),da?/Takt 1 begynder ved/:/Bar 1 begins at/);
    await picture('placing');await s.locator('.forge-score-play').click();
+   await s.getByRole('button',{name:da?'Fjern alle':'Remove all'}).click();await s.locator('.forge-score-press select').selectOption('beat');await frame.evaluate(()=>{document.querySelector('.forge-score video').currentTime=0;});
+   await s.locator('.forge-score-tap').click();for(let i=0;i<9;i++){await page.waitForTimeout(400);await page.keyboard.press(' ');}assert.match(await s.locator('.forge-score-mark').innerText(),da?/slag \d nu/:/beat \d now/);await picture('beats');await page.keyboard.press('t');await page.waitForTimeout(80);assert.match(await s.locator('.forge-score-mark').innerText(),da?/slag 2 nu/:/beat 2 now/);await page.keyboard.press('Escape');await page.waitForTimeout(300);
+   {const m=JSON.parse((await frame.evaluate(()=>{const w=(function find(x){if(x.systems&&x.bends)return x;for(const c of x.children||[]){const y=find(c);if(y)return y;}})($tw.rootWidget);return $tw.wiki.getTiddler(w.syncTitle).fields['repertoire-audio-sync'];})));assert.ok(m.length>=9,String(m.length));assert.ok(m.filter(x=>x.part).length>=5);assert.deepEqual(m.map(x=>x.time),m.map(x=>x.time).sort((a,b)=>a-b));}
+   await putDown();
   }
   await frame.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'Start'}));
   // Your own file: choose it, find the bars, keep it in the wiki.
@@ -294,7 +303,7 @@ try{
   await s.locator('.forge-score-pick input').setInputFiles({name:'noter.txt',mimeType:'text/plain',buffer:Buffer.from('x')});assert.match(await s.locator('.forge-score-problem').innerText(),/MP3/);
   await s.locator('.forge-score-pick input').setInputFiles({name:'Min sang.mp3',mimeType:'audio/mpeg',buffer:Buffer.from((await frame.evaluate(()=>$tw.wiki.getTiddlerText('Riff i A · optagelse'))),'base64')});
   await frame.waitForFunction(()=>document.querySelector('.forge-score audio')?.duration>10);assert.equal(await s.locator('.forge-score-bar').count(),8);
-  await s.locator('.forge-score-pencil').click();await s.locator('[data-edit="bars"]').click();await page.waitForTimeout(900);await s.locator('.forge-score-find').click();
+  s=await pencil('Din egen optagelse');await s.locator('[data-edit="bars"]').click();await page.waitForTimeout(900);await s.locator('.forge-score-find').click();
   await s.locator('.forge-score-message').filter({hasText:da?'Alle 8 takter':'All 8 bars'}).waitFor();
   const own='$:/huwiki/abc/recording-sync/Din%20egen%20optagelse';JSON.parse((await fields(own))['repertoire-audio-sync']).forEach((m,i)=>near(m.time,truth['riff-i-a'][i].time,.12,'own file'));
   assert.equal((await fields(own))['audio-file'],'Min sang.mp3');
@@ -305,7 +314,7 @@ try{
   await frame.evaluate(()=>{const n=$tw.wiki.getTiddler('Bøjede toner · noder');$tw.wiki.addTiddler(new $tw.Tiddler(n,{title:'Prøve i C',"abc-source":n.fields['abc-source'].replace('K:G','K:C').replace(/^(G2 .*|d2 .*)$/gm,x=>x.replace(/[A-Ga-g]/g,c=>({G:'c',B:'e',d:'g',A:'d',E:'A',e:'a'})[c]))}));
    $tw.wiki.addTiddler({title:'Anden toneart',text:'<$forge-audio-score tune="Prøve i C" src="Bøjede toner · optagelse"/>'});});
   s=await open('Anden toneart');await frame.waitForFunction(()=>document.querySelector('.forge-score audio')?.duration>20);
-  await s.locator('.forge-score-pencil').click();await s.locator('[data-edit="bars"]').click();await page.waitForTimeout(900);await s.locator('.forge-score-find').click();
+  s=await pencil('Anden toneart');await s.locator('[data-edit="bars"]').click();await page.waitForTimeout(900);await s.locator('.forge-score-find').click();
   await s.locator('.forge-score-key').filter({hasText:da?'5 halvtoner lavere end noderne (G-dur, ikke C-dur)':'5 semitones lower than written (G major, not C major)'}).waitFor();
   await s.locator('[data-edit="abc"]').click();
   const firstNote=async()=>{await tap(s,1);return s.locator('.forge-score-strip strong').innerText();};
@@ -318,11 +327,34 @@ try{
   // Repeats and endings: every note can be clicked, in the view and with each tool open.
   await frame.evaluate(()=>{const n=$tw.wiki.getTiddler('Bøjede toner · noder');$tw.wiki.addTiddler(new $tw.Tiddler(n,{title:'Med gentagelser',"abc-source":'X:1\nT:Med gentagelser\nM:4/4\nL:1/4\nQ:1/4=100\nK:C\nV:1\nCDEF|:GABc|[1-3cBAG:|[4[M:2/4]EF|:[M:4/4]c4:|C4|]\nV:2\nC,4|:G,4|[1-3A,4:|[4[M:2/4]E,2|:[M:4/4]C4:|C,4|]'}));
    $tw.wiki.addTiddler({title:'Gentagelser',text:'<$forge-audio-score tune="Med gentagelser" src="Bøjede toner · optagelse"/>'});});
-  s=await open('Gentagelser');await s.locator('.abcjs-note').first().waitFor();const quiet=errors.length;
-  for(const tool of [null,'abc','pitch','bars']){
-   if(tool==='abc')await s.locator('.forge-score-pencil').click();if(tool)await s.locator('[data-edit="'+tool+'"]').click();
+  await putDown();s=await open('Gentagelser');await s.locator('.abcjs-note').first().waitFor();const quiet=errors.length;
+  for(const tool of [null,'abc','roll','pitch','bars']){
+   if(tool==='abc'){s=await pencil('Gentagelser');await s.locator('.abcjs-note').first().waitFor();}if(tool)await s.locator('[data-edit="'+tool+'"]').click();
    const n=await s.evaluate(el=>{const notes=[...el.querySelectorAll('.abcjs-note')];for(const e of notes){const r=e.getBoundingClientRect(),o={bubbles:true,cancelable:true,composed:true,clientX:r.x+r.width/2,clientY:r.y+r.height-4,pointerId:1,button:0,isPrimary:true};for(const k of ['pointerdown','pointerup','click'])e.dispatchEvent(new (k==='click'?MouseEvent:PointerEvent)(k,o));}return notes.length;});
    assert.ok(n>=20,'notes to click: '+n);await page.waitForTimeout(100);assert.deepEqual(errors.slice(quiet),[],'clicking notes with '+(tool||'no tool')+' open');
+  }
+  await putDown();
+  // The tune's own pencil: the score editor, and the piano roll for the same draft.
+  await frame.evaluate(()=>$tw.wiki.addTiddler({title:'Rulle',tags:'ABC','abc-source':'X:1\nT:Rulle\nM:4/4\nL:1/8\nQ:1/4=100\nK:C\nC2 E2 G2 z2|c4 G4|]'}));
+  await frame.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'Rulle'}));await page.waitForTimeout(500);assert.equal(await wiki.locator('[data-tiddler-title="Rulle"] .forge-score').count(),0);
+  s=await pencil('Rulle');{
+   const abc=async()=>(await fields("Draft of 'Rulle'"))['abc-source'].split('\n').pop(),lane=s.locator('.forge-roll').first(),note=n=>s.locator('.forge-roll-note:not(.forge-roll-rest)').nth(n),step=async()=>{await page.waitForTimeout(120);return abc();};
+   assert.equal(await wiki.locator('.huwabc-edit-workshop').isVisible(),true);await s.locator('[data-edit="roll"]').click();await note(4).waitFor();assert.equal(await wiki.locator('.huwabc-edit-workshop').isVisible(),false);
+   const drag=async(from,dx,dy)=>{const b=await from.boundingBox();await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2+dx/2,b.y+b.height/2+dy/2,{steps:3});await page.mouse.move(b.x+b.width/2+dx,b.y+b.height/2+dy,{steps:3});await page.mouse.up();return step();};
+   await frame.evaluate(()=>document.querySelector('.forge-roll').scrollIntoView({block:'center'}));await page.waitForTimeout(200);await picture('roll-start');const semitone=await frame.evaluate(()=>{const n=[...document.querySelectorAll('.forge-roll-note:not(.forge-roll-rest)')].map(x=>x.getBoundingClientRect().top);return (n[0]-n[1])/4;});
+   assert.equal(await drag(note(0),0,-2*semitone),'D2 E2 G2 z2|c4 G4|]','the mouse moves a note');
+   await page.keyboard.press('Shift+ArrowUp');assert.equal(await step(),'^D2 E2 G2 z2|c4 G4|]');await page.keyboard.press('Control+z');assert.equal(await step(),'D2 E2 G2 z2|c4 G4|]');
+   await page.keyboard.press('-');assert.equal(await step(),'D3/2 z/ E2 G2 z2|c4 G4|]','keys change the length');await page.keyboard.press('+');assert.equal(await step(),'D2 E2 G2 z2|c4 G4|]');
+   await page.keyboard.press('ArrowRight');await page.keyboard.press('Delete');assert.equal(await step(),'D2 z2 G2 z2|c4 G4|]');await page.keyboard.press('4');await page.keyboard.press('f');assert.equal(await step(),'D2 F z G2 z2|c4 G4|]');
+   {const b=await note(2).boundingBox();await page.mouse.click(b.x+b.width/3,b.y+b.height/2);await page.waitForTimeout(60);const e=await s.locator('.forge-roll-chosen .forge-roll-edge').boundingBox();await page.mouse.move(e.x+e.width/2,e.y+e.height/2);await page.mouse.down();const r=await s.locator('.forge-roll-rest').nth(1).boundingBox();await page.mouse.move(r.x+r.width-2,e.y+e.height/2,{steps:5});await page.mouse.up();assert.equal(await step(),'D2 F z G4|c4 G4|]','the end is dragged');}
+   await picture('roll');
+   {const b=await lane.boundingBox();await page.mouse.move(b.x+b.width-3,b.y+3);await page.mouse.down();await page.mouse.move(b.x+3,b.y+b.height-3,{steps:5});await page.mouse.up();}
+   const many=await s.locator('.forge-roll-chosen').count();assert.ok(many>=3);await page.keyboard.press('ArrowDown');const down=await step();assert.match(down,/^C2 E z F4\|/,down);await page.keyboard.press('Escape');assert.equal(await s.count(),1,'Escape does not throw the draft away');
+   // The two editors share one draft and one Undo, and saving keeps it all.
+   await s.locator('[data-edit="score"]').click();const area=wiki.locator('.huwabc-code');await area.waitFor();assert.ok((await area.inputValue()).endsWith(down));await wiki.locator('.huwabc-edit-preview svg .abcjs-note').first().waitFor();
+   await s.locator('[data-edit="pitch"]').click();await s.locator('.forge-score-shape').selectOption('up1');await page.waitForTimeout(100);
+   await frame.evaluate(()=>document.querySelector('.tc-tiddler-edit-frame .tc-btn-\\%24\\%3A\\%2Fcore\\%2Fui\\%2FButtons\\%2Fsave').click());await page.waitForTimeout(700);
+   const f=await fields('Rulle');assert.ok(f['abc-source'].endsWith(down));assert.match(f['transcribed-state'],/bar 1 note 1/);assert.equal(await frame.evaluate(()=>$tw.wiki.filterTiddlers('[prefix[$:/huwiki/abc/]search:title[Draft]]').length),0);
   }
 
   // Write the notes from the sound, correct them, and mark the beats.
@@ -348,10 +380,16 @@ try{
    await pickHead(6);await s.locator('.forge-score-strip select').selectOption('1');moved2=await press(da?/Skær det før væk/:/Cut what is before/);assert.match(moved2,/\nD2 CD- D4 \| A,2 CD/,moved2);assert.match((await fields(note)).transcribe,/from: 2\.\d+/);
    await press(da?'Fjern markeringer':'Remove marks');
    // Tap four bars with a small error each; the rest follows what is heard.
+   await s.locator('.forge-score-edit .forge-score-press select').selectOption('bar');
    await s.getByRole('button',{name:da?'⏺ Tryk første slag':'⏺ Tap the first beat'}).click();
    for(let i=0;i<4;i++){await frame.waitForFunction(t=>document.querySelector('.forge-score audio').currentTime>=t,truth['riff-i-a'][i].time,{polling:10,timeout:9000});await page.keyboard.press(' ');}
    await page.waitForTimeout(200);await picture('transcribe-tap');await page.keyboard.press('Escape');await frame.waitForFunction(t=>/bars: /.test($tw.wiki.getTiddler(t).fields.transcribe||''),note);await page.waitForTimeout(300);
    assert.ok((await written()).replace(/\s+/g,' ').includes("A,2 CD E2 GE | D2 CD- D4 | A,2 CD E2 AG | E2 DC- C4 | A2 GE D2 EG | A2 cA G4 | E2 DC D2 CA, | G,2 A,2- A,4 |]"),await written());
+   // The same by every beat, as for a video. T begins a new bar when the count is lost.
+   await s.locator('.forge-score-edit .forge-score-press select').selectOption('beat');await s.getByRole('button',{name:da?'⏺ Tryk alle slag':'⏺ Tap every beat'}).click();
+   {const bars=truth['riff-i-a'];for(let i=0;i<3;i++)for(let q=0;q<(i===1?3:4);q++){const at=bars[i].time+(bars[i+1].time-bars[i].time)*q/4;await frame.waitForFunction(t=>document.querySelector('.forge-score audio').currentTime>=t,at,{polling:10,timeout:9000});await page.keyboard.press(i&&!q?'t':' ');}}
+   assert.match(await s.locator('.forge-score-mark').innerText(),da?/Takt 4/:/Bar 4/);await page.keyboard.press('Escape');await frame.waitForFunction(t=>/beats: [^|]+\|[^|]+\|/.test($tw.wiki.getTiddler(t).fields.transcribe||''),note);
+   assert.equal((await fields(note)).transcribe.match(/beats: (.*)/)[1].split('|').map(x=>x.trim().split(' ').length).join(),'4,3,4');await press(da?'Fjern markeringer':'Remove marks');
    // A note is corrected by hand. Writing again asks first.
    await s.locator('[data-edit="abc"]').click();await s.locator('.forge-score-abc').fill((await written()).replace('A,2 CD','A,2 C^D'));await s.locator('.forge-score-save').click();assert.ok((await written()).includes('^D'));
    await s.locator('[data-edit="write"]').click();let asked=0;page.once('dialog',d=>{asked++;return d.dismiss();});await s.locator('.forge-score-edit select').nth(0).selectOption('3/4');await page.waitForTimeout(500);assert.equal(asked,1);assert.ok((await written()).includes('^D'),'own corrections are kept');
@@ -438,7 +476,7 @@ try{
    await frame.evaluate(()=>{$tw.wiki.addTiddler({title:'$:/StoryList',list:'Start'});for(const t of $tw.wiki.filterTiddlers('[prefix[$:/huwiki/abc/recording-sync/Klippet]]'))$tw.wiki.deleteTiddler(t);});await page.waitForTimeout(300);
    await frame.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'Klippet'}));await card('Klippet').locator('.forge-score-bar').first().waitFor();await page.waitForTimeout(900);
    assert.equal(await card('Klippet').locator('.forge-score-bar').count(),bars);assert.deepEqual((await fields('Klippet'))['repertoire-audio-sync'],f['repertoire-audio-sync']);assert.equal((await fields('Klippet'))['transcribed-state'],f['transcribed-state']);
-   await card('Klippet').locator('.forge-score-pencil').click();assert.ok(await card('Klippet').locator('.forge-score-place, .forge-score-edit select').count()>1);await picture('tune-card');
+   assert.equal(await card('Klippet').locator('.forge-score-pencil,.forge-score-lane-edit,.forge-score-adjust:not(.forge-score-fine)').filter({visible:true}).count(),0);{const e=await pencil('Klippet');await e.locator('[data-edit="write"]').click();await e.locator('.forge-score-place').first().waitFor({state:'attached'});assert.ok(await e.locator('.forge-score-place, .forge-score-edit select').count()>1);await picture('tune-card');await putDown();await frame.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'Klippet'}));await card('Klippet').locator('.forge-score-bar').first().waitFor();assert.equal((await fields('Klippet'))['transcribed-state'],f['transcribed-state']);}
    // Another view of the card, and the mini mixer with the video.
    await card('Klippet').locator('.forge-score-views button').first().click();await frame.waitForFunction(()=>!document.querySelector('[data-tiddler-title="Klippet"] .forge-score')&&document.querySelector('.huwabc-mini-mixer-tab[title="Video"]'));
    await frame.evaluate(()=>document.querySelector('.huwabc-mini-mixer-tab[title="Video"]').click());

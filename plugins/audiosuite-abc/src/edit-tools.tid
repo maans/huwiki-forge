@@ -1,0 +1,3 @@
+<$let forge-score-edit="yes">
+<$forge-audio-score tune=<<currentTiddler>> note=<<currentTiddler>>/>
+</$let>

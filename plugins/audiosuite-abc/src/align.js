@@ -65,15 +65,37 @@ exports.downbeats=function(marks,form){
  });
  return out;
 };
+// Marks inside bars, for music that does not keep a steady tempo. part is the
+// place in the bar from 0 to 1.
+exports.inner=function(marks,form){
+ return (marks||[]).filter(function(m){return m.beat>1&&m.part>0&&m.part<1&&Number.isInteger(m.visit)&&form[m.visit]&&form[m.visit].measure===m.measure;});
+};
+// Fingers are a little early or late. Small differences are evened out, and
+// real changes of tempo are kept. taps: [{at,time}] in whole notes and seconds.
+exports.even=function(taps,slack){
+ slack=slack||.045;
+ var out=taps.map(function(t,i){
+  var near=taps.slice(Math.max(0,i-2),i+3).filter(function(x){return x!==t;});if(near.length<3)return t.time;
+  var n=near.length+1,all=near.concat([t]),mx=0,my=0,xy=0,xx=0;all.forEach(function(x){mx+=x.at/n;my+=x.time/n;});
+  all.forEach(function(x){xy+=(x.at-mx)*(x.time-my);xx+=(x.at-mx)*(x.at-mx);});
+  var fit=my+(xx?xy/xx:0)*(t.at-mx);return Math.abs(fit-t.time)<=slack?fit:t.time;
+ });
+ return taps.map(function(t,i){return i&&out[i]<=out[i-1]?t.time:out[i];});
+};
 // Exact marks are anchors. Bars between or outside them are estimates.
 // secondsPerWhole is the written tempo, used only until there are two marks.
 exports.bars=function(marks,form,secondsPerWhole,duration){
  var anchors=exports.downbeats(marks,form),total=form.length?form[form.length-1].start+form[form.length-1].length:0;
  var points=anchors.map(function(a){return {at:form[a.visit].start,time:a.time};});
  if(!points.length)points.push({at:0,time:0});
+ var bars=points.slice();
  function speed(a,b){return (b.time-a.time)/(b.at-a.at);}
+ // The tempo outside the marks comes from whole bars, not from single beats.
+ var last=bars.length,before=last>1?speed(bars[0],bars[1]):secondsPerWhole,after=last>1?speed(bars[last-2],bars[last-1]):secondsPerWhole;
+ exports.inner(marks,form).forEach(function(m){points.push({at:form[m.visit].start+m.part*form[m.visit].length,time:m.time});});
+ points.sort(function(a,b){return a.at-b.at||a.time-b.time;});
+ points=points.filter(function(p,i){return !i||p.at>points[i-1].at+1e-6;}).reduce(function(list,p){if(!list.length||p.time>list[list.length-1].time)list.push(p);return list;},[]);
  var n=points.length;
- var before=n>1?speed(points[0],points[1]):secondsPerWhole,after=n>1?speed(points[n-2],points[n-1]):secondsPerWhole;
  function time(at){
   var result;
   if(at<=points[0].at)result=points[0].time-(points[0].at-at)*before;
@@ -83,7 +105,10 @@ exports.bars=function(marks,form,secondsPerWhole,duration){
  }
  var exact={};anchors.forEach(function(a){exact[a.visit]=true;});
  return form.map(function(bar,visit){
-  return {visit:visit,measure:bar.measure,start:time(bar.start),end:time(visit+1<form.length?bar.start+bar.length:total),exact:!!exact[visit]};
+  var out={visit:visit,measure:bar.measure,start:time(bar.start),end:time(visit+1<form.length?bar.start+bar.length:total),exact:!!exact[visit]};
+  var inside=points.filter(function(p){return p.at>bar.start+1e-6&&p.at<bar.start+bar.length-1e-6;});
+  if(inside.length)out.inside=inside.map(function(p){return {at:p.at-bar.start,time:p.time};});
+  return out;
  });
 };
 exports.at=function(bars,time){
@@ -93,8 +118,29 @@ exports.at=function(bars,time){
 // Seconds for a position in whole notes, and the position within one bar.
 exports.time=function(bars,form,at,visit){
  if(visit===undefined){visit=0;while(visit+1<form.length&&form[visit+1].start<=at+1e-6)visit++;}
- var bar=bars[visit],f=form[visit];
- return bar.start+(at-f.start)/f.length*(bar.end-bar.start);
+ return exports.moment(bars[visit],form[visit].length,at-form[visit].start);
+};
+// The time of a place in a bar, and the place at a time. Places are whole notes.
+function line(bar,length){return [{at:0,time:bar.start}].concat(bar.inside||[],[{at:length,time:bar.end}]);}
+exports.moment=function(bar,length,at){
+ if(!bar.inside)return bar.start+at/length*(bar.end-bar.start);
+ var p=line(bar,length),i=1;while(i<p.length-1&&at>p[i].at)i++;
+ return p[i-1].time+(at-p[i-1].at)/(p[i].at-p[i-1].at)*(p[i].time-p[i-1].time);
+};
+exports.within=function(bar,length,time){
+ if(!bar.inside)return (time-bar.start)/(bar.end-bar.start||1)*length;
+ var p=line(bar,length),i=1;while(i<p.length-1&&time>p[i].time)i++;
+ return p[i-1].at+(time-p[i-1].time)/(p[i].time-p[i-1].time||1)*(p[i].at-p[i-1].at);
+};
+// The places in a bar that are pressed. how: "bar", "beat", or groups such as
+// "3+2+2", counted in eighths. Uneven bars without groups use every eighth.
+exports.presses=function(length,beat,how){
+ if(!how||how==="bar")return [0];
+ var out=[],at=0;
+ if(how==="beat"){for(;at<length-1e-6;at+=beat)out.push(at);return out;}
+ var groups=how.split("+").map(function(x){return Number(x)/8;}),sum=groups.reduce(function(a,b){return a+b;},0);
+ if(Math.abs(sum-length)>1e-6)return exports.presses(length,Math.abs(length*4-Math.round(length*4))<1e-6?.25:.125,"beat");
+ groups.forEach(function(g){out.push(at);at+=g;});return out;
 };
 // Where each written event begins inside its bar, by its place in the source.
 exports.places=function(voices){
