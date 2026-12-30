@@ -319,7 +319,7 @@
     {
       "id": "transcribeabc-ai",
       "name": "TranscribeABC AI Edition",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "status": "test",
       "manifest": "../editions/transcribeabc-ai/manifest.json",
       "description": "Proof of concept: several voices from one recording, sorted by your own AI connection. The sound itself is not sent.",

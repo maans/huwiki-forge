@@ -1,7 +1,8 @@
 // TranscribeABC AI in an installed Chrome, with a simulated model. No real AI is asked.
 // CHROME=/path/to/chrome node scripts/transcribeabc-ai-browser-smoke.mjs [folder for pictures]
 import {createServer} from 'node:http';
-import {readFile} from 'node:fs/promises';
+import {readFile,writeFile,mkdtemp} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
 import {extname,join,normalize} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
@@ -69,12 +70,25 @@ try{
   approved=false;const page=await browser.newPage({viewport:{width:1280,height:1100}}),seen=[];page.on('dialog',d=>{seen.push(d.message());d.accept('Mac');});page.setDefaultTimeout(20000);
   wiki=assembleHtml(core,(await composeWiki({choices,editionId:'transcribeabc-ai',language:'da-DK'})).tiddlers);await page.goto(base+'/wiki.html');
   await page.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'[[HUWiki AI · Forbindelser]] [[Two Lamps]]'}));
-  const status=page.locator('.huw-ai-connection-status').first();await status.getByText(/åbnet gennem ForgeShare/).waitFor();assert.equal(await status.locator('input[type=password]').count(),0,'no key is asked for');
+  const status=page.locator('.huw-ai-connection-status').first();await status.getByText(/åbnet gennem ForgeShare/).waitFor();assert.equal(await status.locator('input[type=password]').isVisible(),false,'no key is asked for');
   const lamps=page.locator('[data-tiddler-title="Two Lamps"]');await lamps.getByRole('button',{name:/Flere stemmer/}).click();const link=lamps.getByRole('button',{name:'Forbind til ForgeShare'});await link.waitFor();
   assert.equal(await lamps.getByRole('button',{name:'Skriv stemmerne'}).isDisabled(),true);await link.click();await lamps.getByText(/Venter på dig/).waitFor();assert.match(seen.at(-1),/AB12CD34/);
   if(pictures)await page.screenshot({path:join(pictures,'voices-pairing.png'),fullPage:true});
   await status.getByRole('button',{name:'Forbind til ForgeShare'}).click();await status.getByText(/Venter på dig/).waitFor();approved=true;
   await lamps.getByText(/Min Gemini · test-model/).waitFor();assert.equal(await lamps.getByRole('button',{name:'Skriv stemmerne'}).isEnabled(),true);await status.getByText(/Valgt model: test-model/).waitFor();
+  // The list tells which AI is ready through ForgeShare, and every other can still be used.
+  const list=status.locator('select').first(),shot=async n=>{if(pictures)await status.screenshot({path:join(pictures,'choice-'+n+'.png')});};
+  assert.deepEqual(await list.locator('optgroup').first().locator('option').allTextContents(),['✓ Google Gemini · Min Gemini']);assert.equal(await list.locator('optgroup').nth(1).locator('option').count(),5);
+  await status.getByText('✓ Understøttet af ForgeShare.').waitFor();assert.equal(await status.locator('input[type=password]').count(),0);await shot('forgeshare');
+  await list.selectOption('own:claude');await status.getByText(/ikke adgang til Claude gennem ForgeShare/).waitFor();assert.equal(await status.locator('input[type=password]').isVisible(),true);await shot('own-key');
+  await list.selectOption('own:gemini');await status.getByText('✓ ForgeShare har allerede en forbindelse til Google Gemini.').waitFor();await status.getByRole('button',{name:'Brug ForgeShare'}).click();await status.getByText('✓ Understøttet af ForgeShare.').waitFor();
   console.log('PASS ForgeShare: asks for approval, waits, and uses the connection without a key');await page.close();
+ }
+ {
+  // An ordinary file, without ForgeShare: the same list, with one's own key.
+  const page=await browser.newPage(),file=join(await mkdtemp(join(tmpdir(),'voices-')),'wiki.html');await writeFile(file,wiki);page.setDefaultTimeout(20000);await page.goto('file://'+file);
+  await page.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'[[HUWiki AI · Forbindelser]]'}));const status=page.locator('.huw-ai-connection-status').first();
+  await status.getByText(/Åbn wikien gennem ForgeShare/).waitFor();assert.equal(await status.locator('optgroup').count(),1);assert.equal(await status.locator('input[type=password]').isVisible(),true);
+  if(pictures)await status.screenshot({path:join(pictures,'choice-file.png')});console.log('PASS without ForgeShare: own key');await page.close();
  }
 }finally{await browser.close();server.close();}

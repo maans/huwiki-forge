@@ -45,7 +45,7 @@ VoicesWidget.prototype.draw=function(){
  write.disabled=true;
  const look=async()=>{
   const c=await Connection.current();if(!who.isConnected)return true;this.found=c;write.disabled=!c;
-  if(c){who.textContent=c.name+" · "+c.model+". "+tr("Kun listen over hørte toner sendes, ikke lyden.","Only the list of heard notes is sent, not the sound.");join.hidden=true;}
+  if(c){who.textContent="✓ "+c.name+" · "+c.model+" · "+(c.vault?tr("gennem ForgeShare","through ForgeShare"):c.provider==="lmstudio"||c.provider==="ollama"?tr("på din egen computer","on your own computer"):tr("med din egen nøgle","with your own key"))+". "+tr("Kun listen over hørte toner sendes, ikke lyden.","Only the list of heard notes is sent, not the sound.");join.hidden=true;}
   return !!c;
  };
  const join=button(tr("Forbind til ForgeShare","Connect to ForgeShare"),"",async()=>{
