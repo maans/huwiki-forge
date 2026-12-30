@@ -154,7 +154,7 @@ test('all downloadable ZIP files embed the reviewed helper and all required modu
     const bytes = await readFile(new URL('../plugins/forgeshare/dist/ForgeShare-' + platform + '.zip', import.meta.url));
     assert.equal(shadows[base + '/download/' + platform].text,'https://forge.måns.dk/downloads/forgeshare/ForgeShare-'+platform+'-0.1.22-test.zip');
     assert.equal(bytes.readUInt32LE(), 0x04034b50);
-    const count = bytes.readUInt16LE(bytes.length - 22 + 10); assert.equal(count, platform==='mac'?12:platform==='linux'?9:10);
+    const count = bytes.readUInt16LE(bytes.length - 22 + 10); assert.equal(count, platform==='mac'?13:platform==='linux'?9:10);
     let offset = 0; const files = {};
     while (bytes.readUInt32LE(offset) === 0x04034b50) {
       const size = bytes.readUInt32LE(offset + 18), length = bytes.readUInt16LE(offset + 26);
@@ -174,7 +174,7 @@ test('all downloadable ZIP files embed the reviewed helper and all required modu
       assert.equal(bytes.readUInt32LE(entry), 0x02014b50);
       const length = bytes.readUInt16LE(entry + 28);
       const name = bytes.subarray(entry + 46, entry + 46 + length).toString();
-      if ((name.startsWith('Start-') && !name.endsWith('.cmd')) || name.endsWith('/MacOS/ForgeShare'))
+      if ((name.startsWith('Start-') && !name.endsWith('.cmd')) || name.endsWith('/MacOS/ForgeShare') || name.endsWith('/Helpers/ForgeShareVault'))
         assert.equal((bytes.readUInt32LE(entry + 38) >>> 16) & 0o777, 0o755);
       entry += 46 + length + bytes.readUInt16LE(entry + 30) + bytes.readUInt16LE(entry + 32);
     }
@@ -183,6 +183,7 @@ test('all downloadable ZIP files embed the reviewed helper and all required modu
     else assert.ok(!Object.keys(files).some(name=>/\.(cmd|command)$/.test(name)));
     if(platform==='mac') {
       assert.equal(files['ForgeShare.app/Contents/MacOS/ForgeShare'].readUInt32BE(),0xcafebabe,'Universal Mac executable');
+      assert.ok(files['ForgeShare.app/Contents/Helpers/ForgeShareVault'].equals(await readFile(new URL('../plugins/forgeshare/native/known-good/ForgeShareVault',import.meta.url))),'the keychain knows this file from the last version');
       assert.equal(files['ForgeShare.app/Contents/Resources/ForgeShare.icns'].subarray(0,4).toString(),'icns');
     }
     if(platform==='windows'||platform==='windows-node') assert.ok(files['VaultWindows.ps1']);
