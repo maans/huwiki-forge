@@ -42,7 +42,21 @@ VoicesWidget.prototype.draw=function(){
  if(chosen.by==="wiki"){who.textContent=tr("Et groft udkast: den øverste tone bliver melodi og den nederste bas. Intet forlader din browser.","A rough draft: the highest note becomes the melody and the lowest the bass. Nothing leaves your browser.");return;}
  links.appendChild(button(tr("AI-forbindelser","AI connections"),"",()=>this.dispatchEvent({type:"tm-navigate",navigateTo:"HUWiki AI · Forbindelser"})));
  who.textContent=tr("Ser efter din AI-forbindelse …","Looking for your AI connection …");
- Connection.current().then(c=>{if(!who.isConnected)return;this.found=c;who.textContent=c?c.name+" · "+c.model+". "+tr("Kun listen over hørte toner sendes, ikke lyden.","Only the list of heard notes is sent, not the sound."):tr("Der er ingen AI-forbindelse endnu. Vælg den under AI-forbindelser, enten med ForgeShare eller med din egen nøgle.","There is no AI connection yet. Choose one under AI connections, with ForgeShare or with your own key.");write.disabled=!c;});
+ write.disabled=true;
+ const look=async()=>{
+  const c=await Connection.current();if(!who.isConnected)return true;this.found=c;write.disabled=!c;
+  if(c){who.textContent=c.name+" · "+c.model+". "+tr("Kun listen over hørte toner sendes, ikke lyden.","Only the list of heard notes is sent, not the sound.");join.hidden=true;}
+  return !!c;
+ };
+ const join=button(tr("Forbind til ForgeShare","Connect to ForgeShare"),"",async()=>{
+  try{await Connection.pair();}catch(e){this.say.textContent=e.message;return;}
+  who.textContent=tr("Venter på dig: Gå til ForgeShare → Forbindelser → Åbn nøgleboks → Godkend en enhed. Vælg koden, og sæt kryds ved den AI, wikien må bruge.","Waiting for you: Go to ForgeShare → Connections → Open vault → Approve a device. Choose the code, and tick the AI the wiki may use.");
+  for(let i=0;i<150&&!(await look());i++)await new Promise(done=>setTimeout(done,4000));
+ });join.hidden=true;links.insertBefore(join,write);
+ look().then(async found=>{
+  if(found)return;const near=await Connection.unapproved();if(!who.isConnected)return;join.hidden=!near;
+  who.textContent=near?tr("Wikien er åbnet gennem ForgeShare, men er ikke godkendt til din AI endnu. Nøglen bliver i ForgeShare.","The wiki was opened through ForgeShare, but is not approved for your AI yet. The key stays in ForgeShare."):tr("Der er ingen AI-forbindelse endnu. Åbn wikien fra ForgeShare, eller vælg en AI under AI-forbindelser.","There is no AI connection yet. Open the wiki from ForgeShare, or choose an AI under AI connections.");
+ });
 };
 // Everything known about the tune before the listening begins.
 VoicesWidget.prototype.prepare=function(){

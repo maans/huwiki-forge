@@ -9,7 +9,7 @@ import {assembleHtml} from '../assembler/assemble.mjs';
 import {loadChoices,composeWiki} from '../assembler/compose.mjs';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const root=fileURLToPath(new URL('../',import.meta.url)),pictures=process.argv[2];
-let wiki='';const asked=[];
+let wiki='',approved=true;const asked=[];
 const answer=['[["\\"G\\"B4 d4","[DG]8","G,4 D,4"],["\\"Am\\"c4 \\"D\\"A4","[EA]4 [DF]4","A,,4 D,4"],["\\"G\\"B2 c2 d2 B2","[DG]8","G,4 B,,4"],["\\"D\\"A8","[DF]8","D,4 D,4"],["\\"C\\"e4 \\"G\\"d4","[EG]4 [DG]4","C,4 G,,4"],["\\"C\\"c4 \\"G\\"B4","[EG]4 [DG]4","C,4 G,4"],["\\"D\\"A2 B2 c2 A2","[DF]8","D,4 D,4"],["\\"G\\"G8","[B,D]8","G,,8"]]'].map(x=>JSON.parse(x))[0];
 // Bar 2 is too short the first time, and bar 7 every time.
 function model(messages){
@@ -21,6 +21,8 @@ const server=createServer(async(req,res)=>{
  const path=decodeURIComponent(new URL(req.url,'http://x').pathname);let body='';for await(const c of req)body+=c;
  const send=data=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(data));};
  if(path==='/wiki.html'){res.setHeader('Content-Type','text/html;charset=utf-8');return res.end(wiki);}
+ if(path==='/_forgeshare/bridge/pair')return send({code:'AB12CD34'});
+ if(path.startsWith('/_forgeshare/')&&!approved){res.statusCode=403;return send({error:'x'});}
  if(path==='/_forgeshare/bridge/connections')return send({connections:[{id:'c1',name:'Min Gemini',provider:'gemini',model:'test-model',hasKey:true}]});
  if(path==='/_forgeshare/bridge/generate'){const x=JSON.parse(body);assert.equal(x.consent,true);return send({ok:true,content:model(x.messages)});}
  try{const file=await readFile(join(root,normalize(path)));res.setHeader('Content-Type',{'.json':'application/json','.html':'text/html'}[extname(path)]||'application/octet-stream');res.end(file);}catch{res.writeHead(404);res.end();}
@@ -61,5 +63,18 @@ try{
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'not wider than the screen');
   assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);
   console.log('PASS',lang,width,way,'·',fields.text.replace(/\n+/g,' '));await page.close();
+ }
+ {
+  // Opened through ForgeShare, but not approved: no key field, and it goes on by itself.
+  approved=false;const page=await browser.newPage({viewport:{width:1280,height:1100}}),seen=[];page.on('dialog',d=>{seen.push(d.message());d.accept('Mac');});page.setDefaultTimeout(20000);
+  wiki=assembleHtml(core,(await composeWiki({choices,editionId:'transcribeabc-ai',language:'da-DK'})).tiddlers);await page.goto(base+'/wiki.html');
+  await page.evaluate(()=>$tw.wiki.addTiddler({title:'$:/StoryList',list:'[[HUWiki AI · Forbindelser]] [[Two Lamps]]'}));
+  const status=page.locator('.huw-ai-connection-status').first();await status.getByText(/åbnet gennem ForgeShare/).waitFor();assert.equal(await status.locator('input[type=password]').count(),0,'no key is asked for');
+  const lamps=page.locator('[data-tiddler-title="Two Lamps"]');await lamps.getByRole('button',{name:/Flere stemmer/}).click();const link=lamps.getByRole('button',{name:'Forbind til ForgeShare'});await link.waitFor();
+  assert.equal(await lamps.getByRole('button',{name:'Skriv stemmerne'}).isDisabled(),true);await link.click();await lamps.getByText(/Venter på dig/).waitFor();assert.match(seen.at(-1),/AB12CD34/);
+  if(pictures)await page.screenshot({path:join(pictures,'voices-pairing.png'),fullPage:true});
+  await status.getByRole('button',{name:'Forbind til ForgeShare'}).click();await status.getByText(/Venter på dig/).waitFor();approved=true;
+  await lamps.getByText(/Min Gemini · test-model/).waitFor();assert.equal(await lamps.getByRole('button',{name:'Skriv stemmerne'}).isEnabled(),true);await status.getByText(/Valgt model: test-model/).waitFor();
+  console.log('PASS ForgeShare: asks for approval, waits, and uses the connection without a key');await page.close();
  }
 }finally{await browser.close();server.close();}

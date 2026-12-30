@@ -13,17 +13,22 @@ const settings=()=>{try{return JSON.parse(window.localStorage.getItem("huwiki-ai
 // {name, provider, model, vault, ask(messages)} or null when nothing is chosen.
 exports.current=async function(){
  const manual=have("manual-connections.js"),bridge=have("forgeshare.js"),s=settings();if(!manual||!bridge)return null;
- if(s.connectionMode!=="manual"){
+ const p=s.provider,model=p&&s[p+"Model"],ready=p&&manual.known(p)&&model&&!(manual.cloud(p)&&!manual.getKey(p));
+ // ForgeShare comes first, unless a working connection was chosen by hand.
+ if(!(s.connectionMode==="manual"&&ready)){
   let list=[];try{list=((await bridge.rpc("huPrivateVaultList"))||{}).connections||[];}catch(e){}
-  const c=list.find(x=>x.id===s.vaultId)||list[0],model=c&&(s.vaultModels&&s.vaultModels[c.id]||c.model);
-  if(c)return model?{name:c.name,provider:c.provider,model,vault:true,ask:async messages=>{
-   const r=await bridge.rpc("huPrivateVaultAiGenerate",{connectionId:c.id,model,mode:"chat",messages,consent:{approved:true}});if(!r||!String(r.content||"").trim())throw Error("empty");return r.content;
+  const c=list.find(x=>x.id===s.vaultId)||list[0],own=c&&(s.vaultModels&&s.vaultModels[c.id]||c.model);
+  if(c)return own?{name:c.name,provider:c.provider,model:own,vault:true,ask:async messages=>{
+   const r=await bridge.rpc("huPrivateVaultAiGenerate",{connectionId:c.id,model:own,mode:"chat",messages,consent:{approved:true}});if(!r||!String(r.content||"").trim())throw Error("empty");return r.content;
   }}:null;
  }
- const p=s.provider,model=p&&s[p+"Model"];if(!p||!manual.known(p)||!model||manual.cloud(p)&&!manual.getKey(p))return null;
+ if(!ready)return null;
  const url=p==="lmstudio"?s.lmstudioUrl||"http://127.0.0.1:1234":p==="ollama"?s.ollamaUrl||"http://127.0.0.1:11434":"";
  return {name:LABELS[p]||p,provider:p,model,vault:false,ask:async messages=>(await manual.complete(p,url,model,messages,"chat")).text};
 };
+// Opened through ForgeShare, but not approved there yet?
+exports.unapproved=async function(){const bridge=have("forgeshare.js");return !!bridge&&!!bridge.present&&await bridge.present();};
+exports.pair=function(){return have("forgeshare.js").pair();};
 exports.approve=function(c,details){
  const consent=have("consent.js");return !!consent&&!!consent.approve({name:c.name,provider:c.provider,model:c.model,viaManual:!c.vault},details);
 };

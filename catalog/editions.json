@@ -319,7 +319,7 @@
     {
       "id": "transcribeabc-ai",
       "name": "TranscribeABC AI Edition",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "status": "test",
       "manifest": "../editions/transcribeabc-ai/manifest.json",
       "description": "Proof of concept: several voices from one recording, sorted by your own AI connection. The sound itself is not sent.",
@@ -508,10 +508,10 @@
     {
       "id": "ai",
       "name": "AI Edition",
-      "description": "AI Forge 0.4.2 with OpenAI, Claude and Google Gemini, local LM Studio/Ollama, approved ForgeShare Vault and screenshot analysis.",
+      "description": "AI Forge 0.4.3 with OpenAI, Claude and Google Gemini, local LM Studio/Ollama, approved ForgeShare Vault and screenshot analysis.",
       "status": "test",
       "manifest": "../editions/ai/manifest.json",
-      "version": "0.4.2",
+      "version": "0.4.3",
       "home": {
         "headingDa": "Arbejd med en AI i din wiki",
         "headingEn": "Work with AI in your wiki",
