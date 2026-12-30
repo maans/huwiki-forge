@@ -301,7 +301,7 @@
     {
       "id": "transcribeabc",
       "name": "TranscribeABC Edition",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "status": "test",
       "manifest": "../editions/transcribeabc/manifest.json",
       "description": "Record, or choose an audio file or a video, and get a lead sheet: melody, chord symbols and bass as an editable ABC score with its recording. Everything runs in the browser, without AI services.",
@@ -319,7 +319,7 @@
     {
       "id": "transcribeabc-ai",
       "name": "TranscribeABC AI Edition",
-      "version": "0.6.0",
+      "version": "0.6.1",
       "status": "test",
       "manifest": "../editions/transcribeabc-ai/manifest.json",
       "description": "Lead sheets from a recording without AI, and an experiment: several voices sorted by your own AI connection. The sound itself is not sent.",
