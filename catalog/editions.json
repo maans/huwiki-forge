@@ -508,10 +508,10 @@
     {
       "id": "ai",
       "name": "AI Edition",
-      "description": "AI Forge 0.4.3 with OpenAI, Claude and Google Gemini, local LM Studio/Ollama, approved ForgeShare Vault and screenshot analysis.",
+      "description": "AI Forge 0.4.4 with OpenAI, Claude and Google Gemini, local LM Studio/Ollama, approved ForgeShare Vault and screenshot analysis.",
       "status": "test",
       "manifest": "../editions/ai/manifest.json",
-      "version": "0.4.3",
+      "version": "0.4.4",
       "home": {
         "headingDa": "Arbejd med en AI i din wiki",
         "headingEn": "Work with AI in your wiki",

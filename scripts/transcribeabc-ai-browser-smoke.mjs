@@ -10,7 +10,7 @@ import {assembleHtml} from '../assembler/assemble.mjs';
 import {loadChoices,composeWiki} from '../assembler/compose.mjs';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const root=fileURLToPath(new URL('../',import.meta.url)),pictures=process.argv[2];
-let wiki='',approved=true;const asked=[];
+let wiki='',approved=true,more=false;const asked=[];
 const answer=['[["\\"G\\"B4 d4","[DG]8","G,4 D,4"],["\\"Am\\"c4 \\"D\\"A4","[EA]4 [DF]4","A,,4 D,4"],["\\"G\\"B2 c2 d2 B2","[DG]8","G,4 B,,4"],["\\"D\\"A8","[DF]8","D,4 D,4"],["\\"C\\"e4 \\"G\\"d4","[EG]4 [DG]4","C,4 G,,4"],["\\"C\\"c4 \\"G\\"B4","[EG]4 [DG]4","C,4 G,4"],["\\"D\\"A2 B2 c2 A2","[DF]8","D,4 D,4"],["\\"G\\"G8","[B,D]8","G,,8"]]'].map(x=>JSON.parse(x))[0];
 // Bar 2 is too short the first time, and bar 7 every time.
 function model(messages){
@@ -24,7 +24,7 @@ const server=createServer(async(req,res)=>{
  if(path==='/wiki.html'){res.setHeader('Content-Type','text/html;charset=utf-8');return res.end(wiki);}
  if(path==='/_forgeshare/bridge/pair')return send({code:'AB12CD34'});
  if(path.startsWith('/_forgeshare/')&&!approved){res.statusCode=403;return send({error:'x'});}
- if(path==='/_forgeshare/bridge/connections')return send({connections:[{id:'c1',name:'Min Gemini',provider:'gemini',model:'test-model',hasKey:true}]});
+ if(path==='/_forgeshare/bridge/connections')return send({connections:[{id:'c1',name:'Min Gemini',provider:'gemini',model:'test-model',hasKey:true},...(more?[{id:'c2',name:'OpenAI',provider:'openai',model:'other',hasKey:true}]:[])]});
  if(path==='/_forgeshare/bridge/generate'){const x=JSON.parse(body);assert.equal(x.consent,true);return send({ok:true,content:model(x.messages)});}
  try{const file=await readFile(join(root,normalize(path)));res.setHeader('Content-Type',{'.json':'application/json','.html':'text/html'}[extname(path)]||'application/octet-stream');res.end(file);}catch{res.writeHead(404);res.end();}
 });
@@ -80,7 +80,9 @@ try{
   const list=status.locator('select').first(),shot=async n=>{if(pictures)await status.screenshot({path:join(pictures,'choice-'+n+'.png')});};
   assert.deepEqual(await list.locator('optgroup').first().locator('option').allTextContents(),['✓ Google Gemini · Min Gemini']);assert.equal(await list.locator('optgroup').nth(1).locator('option').count(),5);
   await status.getByText('✓ Understøttet af ForgeShare.').waitFor();assert.equal(await status.locator('input[type=password]').count(),0);await shot('forgeshare');
-  await list.selectOption('own:claude');await status.getByText(/ikke adgang til Claude gennem ForgeShare/).waitFor();assert.equal(await status.locator('input[type=password]').isVisible(),true);await shot('own-key');
+  await list.selectOption('own:claude');await status.getByText(/kan ikke gemme en nøgle til Claude/).waitFor();assert.equal(await status.locator('input[type=password]').isVisible(),true);await shot('own-key');
+  await list.selectOption('own:openai');await status.getByText(/ikke fået adgang til OpenAI/).waitFor();assert.equal(await status.locator('input[type=password]').isVisible(),false);await shot('give-access');
+  approved=false;await status.getByRole('button',{name:'Giv adgang i ForgeShare'}).click();await status.getByText(/Venter på dig/).waitFor();more=true;approved=true;await status.getByText('✓ Understøttet af ForgeShare.').waitFor();assert.match(await list.locator('option:checked').textContent(),/✓ OpenAI/);
   await list.selectOption('own:gemini');await status.getByText('✓ ForgeShare har allerede en forbindelse til Google Gemini.').waitFor();await status.getByRole('button',{name:'Brug ForgeShare'}).click();await status.getByText('✓ Understøttet af ForgeShare.').waitFor();
   console.log('PASS ForgeShare: asks for approval, waits, and uses the connection without a key');await page.close();
  }

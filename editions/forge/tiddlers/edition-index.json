@@ -687,7 +687,7 @@
     "edition-id": "ai",
     "name": "AI Edition",
     "status": "test",
-    "version": "0.4.3",
+    "version": "0.4.4",
     "order": "05.04",
     "build-url": "https://forge.måns.dk/assembler/?edition=ai",
     "build-url-da": "https://forge.måns.dk/assembler/?edition=ai&lang=da",
