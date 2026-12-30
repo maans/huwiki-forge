@@ -645,12 +645,13 @@ exports.readSymbols=function(tune,form,smallest){
 };
 // The choices as lines that a person can read:
 //   write: lead  (lead, bass or both, with chord symbols. Needs Lead Sheet)
+//   form: blues  (twelve bars, with write)
 //   meter: 3/4 | key: Em | smallest: 1/16 | tempo: half | from: 5.6 | to: 62
 //   begins: 0.44, 5.6 on 3  (the note at 5.6 s is the third quaver of its bar)
 //   beats: 0.4 1 1.6 2.2 | 2.8 3.4 4 4.6  (one press for each beat)
 //   bars: 0.22 2.06 3.97 | bar 9: 3/4 Em
 exports.format=function(o){
- var out=[];if(o.what)out.push("write: "+o.what);if(o.meter)out.push("meter: "+o.meter);if(o.key)out.push("key: "+o.key);if(o.smallest)out.push("smallest: 1/"+o.smallest);
+ var out=[];if(o.what)out.push("write: "+o.what);if(o.form)out.push("form: "+o.form);if(o.meter)out.push("meter: "+o.meter);if(o.key)out.push("key: "+o.key);if(o.smallest)out.push("smallest: 1/"+o.smallest);
  if(o.slower)out.push("tempo: "+(o.slower===2?"half":"double"));if(o.begins&&o.begins.length)out.push("begins: "+o.begins.map(function(b){return +b.time.toFixed(2)+(b.at!==1?" on "+b.at:"");}).join(", "));
  if(o.from!==undefined)out.push("from: "+(+o.from.toFixed(2)));if(o.to!==undefined)out.push("to: "+(+o.to.toFixed(2)));
  if(o.beats&&o.beats.length)out.push("beats: "+o.beats.map(function(l){return l.map(function(t){return +t.toFixed(3);}).join(" ");}).join(" | "));
@@ -661,8 +662,9 @@ exports.format=function(o){
 exports.parse=function(text){
  var o={changes:[]};
  String(text||"").split(/\r?\n/).forEach(function(line){
-  var m=/^\s*(write|meter|key|smallest|tempo|begins|from|to|bars|beats|bar\s+(\d+))\s*:\s*(.*?)\s*$/i.exec(line);if(!m)return;var name=m[1].toLowerCase(),v=m[3];
+  var m=/^\s*(write|form|meter|key|smallest|tempo|begins|from|to|bars|beats|bar\s+(\d+))\s*:\s*(.*?)\s*$/i.exec(line);if(!m)return;var name=m[1].toLowerCase(),v=m[3];
   if(name==="write"&&/^(lead|bass|both)$/.test(v))o.what=v;
+  else if(name==="form"&&v==="blues")o.form=v;
   else if(name==="meter"&&METERS[v])o.meter=v;
   else if(name==="key"&&exports.readKey(v))o.key=v;
   else if(name==="smallest"&&/^1\/(8|16)$/.test(v))o.smallest=Number(v.slice(2));

@@ -13,4 +13,6 @@ Basic Pitch is Copyright 2022 Spotify AB, Apache License 2.0. See `LICENSE-basic
 
 Measured on 54 small tunes played with recorded piano, guitar, accordion and strings: the bars were right in 49, the key in 54. In those 49, 96 % of the melody notes and 82 % of the bass notes were found, and 97 % of the chords had the right root and major or minor. The tunes are synthetic arrangements, some of them were used for tuning, and all begin on the first beat, so real recordings will do worse.
 
+A real recording: a solo guitar blues in E with walking bass, three choruses and a held tempo in the second. With *Twelve-bar blues* all three choruses came out at 48 beats. The notes themselves have not been checked against a score.
+
 Limits: church organ, dense sound, drums, whole bands and triplets. At most two chords in a bar.

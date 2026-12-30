@@ -151,7 +151,9 @@ exports.shape=shape;
 function shape(line){return line.map(function(x){return {struck:true,pitch:x.pitch,from:x.start,to:x.end,level:x.level,clear:1};});}
 // Everything the network heard, once for each recording.
 exports.hear=function(rows,offset){
- var S=exports.SETS,all=exports.weigh(exports.notes(rows,S.melody),S.melody),melody=exports.line(all,1,S.melody),bass=exports.line(exports.weigh(exports.notes(rows,S.bass),S.bass),-1,S.bass),d=offset||0;
+ // A click long before or after the music is not part of it.
+ function near(list){return list.filter(function(x,i){return !(i<2||i>list.length-3)||list.some(function(y){return y!==x&&Math.abs(y.start-x.start)<2.5;});});}
+ var S=exports.SETS,all=near(exports.weigh(exports.notes(rows,S.melody),S.melody)),melody=exports.line(all,1,S.melody),bass=exports.line(near(exports.weigh(exports.notes(rows,S.bass),S.bass)),-1,S.bass),d=offset||0;
  if(d)[all,melody,bass].forEach(function(l){l.forEach(function(x){if(x.moved)return;x.moved=true;x.start+=d;x.end+=d;});});
  return {all:all,melody:melody,bass:bass,seconds:rows.note.length*rows.step+d};
 };
@@ -184,9 +186,17 @@ exports.write=function(heard,options,Transcribe){
  var given=!!o.key;if(!given)o.key=key(all,Transcribe);
  var shown=(o.bars||[]).length>1||(o.beats||[]).length>1,sure=1;
  var alone=lonely(all);
+ // Every note counts here, also those that belong to neither line.
+ var pulse=[];all.forEach(function(x){if(x.over>.6)return;var p=pulse[pulse.length-1];if(p&&x.start-p.from<.05){p.to=Math.max(p.to,x.end);return;}if(p)p.to=Math.min(p.to,x.start);pulse.push({struck:true,pitch:x.pitch,from:x.start,to:x.end,level:x.level,clear:1});});
+ var form=null;
+ if(!shown&&o.form==="blues"){
+  form=exports.blues(all,bass,exports.walk(all,bass,Transcribe.beats(pulse,heard.seconds,o.slower)));
+  if(form){
+   o.beats=form.bars;delete o.begins;delete o.meter;if(!given){o.key=exports.names("Bb")[form.key].replace("Gb","F#");given=true;}shown=true;
+  }
+ }
  if(!shown&&!alone&&!(o.changes||[]).some(function(c){return c.meter;})){
   // One line of beginnings from everybody gives the beat.
-  var pulse=[];all.forEach(function(x){if(x.over>.6)return;var p=pulse[pulse.length-1];if(p&&x.start-p.from<.05){p.to=Math.max(p.to,x.end);return;}if(p)p.to=Math.min(p.to,x.start);pulse.push({struck:true,pitch:x.pitch,from:x.start,to:x.end,level:x.level,clear:1});});
   var beats=Transcribe.beats(pulse,heard.seconds,o.slower),every=o.meter&&Transcribe.METERS[o.meter],simple=!every||/^[2-6]\/4$/.test(o.meter);
   var found=simple&&exports.downbeat(all,bass,beats,every?[every.beats]:[4,3]);
   // The bar begins where the player says, if those marks agree with each other.
@@ -203,7 +213,7 @@ exports.write=function(heard,options,Transcribe){
  }
  delete o.slower;
  var result=Transcribe.write({notes:shape(main),seconds:heard.seconds},o),other=null;
- if(what==="both"&&bass.length)try{other=Transcribe.write({notes:shape(bass),seconds:heard.seconds},Object.assign({},o,{smallest:result.smallest,bars:o.bars||result.marks.map(function(m){return m.time;}).concat(tail(result)),beats:undefined,begins:undefined,from:undefined,to:undefined,meter:o.meter||result.bars[0].meter}));}catch(e){}
+ if(what==="both"&&bass.length)try{other=Transcribe.write({notes:shape(bass),seconds:heard.seconds},Object.assign({},o,{smallest:result.smallest,bars:o.bars||result.marks.map(function(m){return m.time;}).concat(tail(result)),beats:form?o.beats:undefined,begins:undefined,from:undefined,to:undefined,meter:o.meter||result.bars[0].meter}));}catch(e){}
  if(sure<1)result.sure=Math.min(result.sure,sure);
  var head=result.abc.split("\n"),at=head.findIndex(function(l){return /^K:/.test(l);}),body=function(abc){var l=abc.split("\n"),i=l.findIndex(function(x){return /^K:/.test(x);});return l.slice(i+1).join(" ").replace(/\|\]\s*$/,"").split("|").map(function(b){return b.trim();}).filter(Boolean);};
  var units=function(b){var s=0;b.replace(/\[[A-Za-z]:[^\]]*\]/g,"").replace(/[A-Ga-gz][,']*(\d*)/g,function(x,n){s+=Number(n||1);return x;});return s;};
@@ -212,6 +222,7 @@ exports.write=function(heard,options,Transcribe){
  // The first bar may be an upbeat: its first mark is where the sound begins.
  var spans=bars.map(function(b,i){var from=ends[i],to=ends[i+1]===undefined?from+(ends[1]-ends[0]):ends[i+1],meter=(result.bars[i]||result.bars[0]).meter;return {from:from,to:to,middle:/^(4\/4|6\/8|12\/8|2\/2)$/.test(meter)?(from+to)/2:0};});
  var harmony=alone?spans.map(function(){return [];}):exports.harmony(all,bass,spans,scale,what==="bass"?null:melody),before="";
+ if(form)harmony=spans.map(function(s){var x=0,best=9;form.bars.forEach(function(b,i){var d=Math.abs(b[0]-s.from);if(d<best){best=d;x=i;}});return exports.bluesBar(all,bass,form.key,form.places[x],s.from,s.to,s.middle);});
  result.chords=[];
  bars=bars.map(function(b,i){
   var n=units(b),list=[];harmony[i].forEach(function(h,y){
@@ -230,7 +241,7 @@ exports.write=function(heard,options,Transcribe){
   var top=rows(bars),down=rows(low),lines=[];top.forEach(function(l,i){lines.push("[V:1] "+l,"[V:2] "+down[i]);});
   result.abc=head.slice(0,at).concat("%%score { 1 | 2 }","V:1 clef=treble","V:2 clef=bass",head[at],lines).join("\n")+"\n";
  }else result.abc=head.slice(0,at+1).concat(rows(bars)).join("\n")+"\n";
- result.what=what;result.alone=alone;return result;
+ result.what=what;result.alone=alone;if(form)result.form={places:form.places,fit:form.fit};return result;
 };
 exports.tonic=function(harmony,now,Transcribe){
  var list=[];harmony.forEach(function(bar){bar.forEach(function(h){if(h.chord)list.push(h.chord);});});if(list.length<4)return now;
@@ -246,6 +257,111 @@ exports.tonic=function(harmony,now,Transcribe){
  });
  return best;
 };
+// ---- the bass keeps the time ----
+// Beats from everybody follow the solo and lose their way when the player holds
+// back. A walking bass shows every beat. beats: a first guess, for the speed.
+// bass: the bass line. all: every note. Gives new beats, or the old ones when
+// the bass does not walk.
+var W=exports.W={stiff:9,bass:1,other:.25,none:.45,swing:.8};
+exports.walk=function(all,bass,beats){
+ if(beats.length<12)return beats;
+ var gaps=beats.slice(1).map(function(b,i){return b-beats[i];}).sort(function(a,b){return a-b;}),P=gaps[gaps.length>>1],steps=0,i,j;
+ for(i=1;i<bass.length;i++){var g=(bass[i].start-bass[i-1].start)/P;if(g>.75&&g<1.35)steps++;}
+ if(steps<beats.length*.4)return beats;
+ // Where something begins, and how much it says about the beat.
+ var spots=[];function add(t,w){var x=spots.find(function(s){return Math.abs(s.t-t)<.045;});if(x){x.w=Math.max(x.w,w);if(w===W.bass)x.t=t;}else spots.push({t:t,w:w});}
+ bass.forEach(function(b){add(b.start,W.bass);});all.forEach(function(n){if(n.over<.5&&n.on>.5)add(n.start,W.other);});
+ // A beat where nobody begins lies evenly between its neighbours.
+ spots.slice().forEach(function(x){[P*.97,P*1.03].forEach(function(d){var b=x.t+d;if(b<beats[beats.length-1]&&!spots.some(function(s){return Math.abs(s.t-b)<.035;}))spots.push({t:b,w:-W.none});});});
+ beats.forEach(function(b){if(!spots.some(function(s){return Math.abs(s.t-b)<.12;}))spots.push({t:b,w:-W.none});});
+ spots.sort(function(a,b){return a.t-b.t;});
+ var best=spots.map(function(){return null;}),end=spots[spots.length-1].t;
+ // The speed is part of the state: it may change, but not from one beat to the next.
+ var speeds=[];for(i=-9;i<=6;i++)speeds.push(P/Math.pow(2,i/18));
+ for(i=0;i<spots.length;i++){
+  best[i]=speeds.map(function(){return {score:spots[i].t<beats[0]+4*P?spots[i].w:-1e9,from:-1,speed:0};});
+  for(j=i-1;j>=0&&spots[i].t-spots[j].t<P*2;j--){
+   var gap=spots[i].t-spots[j].t;if(gap<P*.6)continue;
+   // Swing is long and then short. Short and then long means that the beat has
+   // been put on the note between the beats.
+   var sway=0;for(var c=j+1;c<i;c++){var part=(spots[c].t-spots[j].t)/gap;if(spots[c].w>0){if(part>.27&&part<.46)sway=Math.min(sway,-1);else if(part>.54&&part<.73)sway=sway||1;}}
+   for(var a=0;a<speeds.length;a++){var miss=Math.log2(gap/speeds[a]);if(Math.abs(miss)>.3)continue;
+    for(var b=Math.max(0,a-2);b<=Math.min(speeds.length-1,a+2);b++){var v=best[j][b].score+spots[i].w-W.stiff*miss*miss+W.swing*sway-.05*(a-b)*(a-b);if(v>best[i][a].score)best[i][a]={score:v,from:j,speed:b};}
+   }
+  }
+ }
+ var at=-1,sp=0,top=-1e9;for(i=0;i<spots.length;i++)if(spots[i].t>end-3*P)for(a=0;a<speeds.length;a++)if(best[i][a].score>top){top=best[i][a].score;at=i;sp=a;}
+ var out=[];while(at>=0){out.unshift(spots[at].t);var q=best[at][sp];at=q.from;sp=q.speed;}
+ return out.length>=beats.length*.7?out:beats;
+};
+
+// ---- twelve-bar blues ----
+// The form says which chord belongs in which bar, so the bars can be found even
+// when bass and solo hide them. Each bar has its usual chord first and then the
+// common other ones: [steps above the key, type].
+var I=[0,"7"],IV=[5,"7"],V=[7,"7"],VI=[9,"7"],FORM=[[I],[IV,I],[I],[I],[IV],[IV,[6,"dim"]],[I],[I,VI],[V,[2,"m7"],[2,"7"]],[V,IV],[I],[I,V]];
+var B=exports.B={bass:.5,slip:2,hold:1.2,other:.06,lost:.35};
+function tones(c){return exports.TYPES.find(function(t){return t[0]===c[1];})[1];}
+// beats: times. Gives {key:0-11, fit, downs:[beat numbers], places:[bar 0-11]}.
+exports.blues=function(notes,bass,beats){
+ var n=beats.length,v=[],low=[],i,p;if(n<44)return null;
+ for(i=0;i<n;i++){
+  var a=beats[i],z=i+1<n?beats[i+1]:a+(a-beats[i-1]),x=exports.sound(notes,a,z,null),sum=0;for(p=0;p<12;p++)sum+=x[p];
+  for(p=0;p<12;p++)x[p]=sum?x[p]/sum:0;v.push(sum<.2?null:x);
+  var b=bass.find(function(y){return Math.abs(y.start-a)<.16;});low.push(b?b.pitch%12:-1);
+ }
+ // How well a chord explains one beat, and its bass on the first of a bar.
+ function fits(k,c,i,first){
+  if(!v[i])return 0;var t=tones(c),has=0;t.forEach(function(x){has+=v[i][(k+c[0]+x)%12];});
+  var g=has-.5;if(first&&low[i]>=0){var step=(low[i]-k-c[0]+24)%12;g+=step===0?B.bass:t.indexOf(step)>=0?B.bass*.4:-B.bass*.3;}return g;
+ }
+ var best=null;
+ for(var k=0;k<12;k++){
+  var score=new Float64Array(48).fill(-1e9),trace=[];
+  for(i=0;i<n;i++){
+   var next=new Float64Array(48),from=new Int16Array(48);
+   for(p=0;p<48;p++){
+    var top=-1e9;FORM[p>>2].forEach(function(c,j){top=Math.max(top,fits(k,c,i,p%4===0)-(j?B.other:0));});
+    // A beat too many or too few happens. Where the bass is silent the player may
+    // simply hold the beat before.
+    var way=score[(p+47)%48],at=(p+47)%48;if(i){var stay=low[i]<0?B.hold:B.slip;if(score[p]-stay>way){way=score[p]-stay;at=p;}if(score[(p+46)%48]-B.slip>way){way=score[(p+46)%48]-B.slip;at=(p+46)%48;}}else{way=p<5||p===47?0:-B.lost*4;at=-1;}
+    next[p]=way+top;from[p]=at;
+   }
+   trace.push(from);score=next;
+  }
+  for(p=0;p<48;p++)if(!best||score[p]>best.score){
+   var path=[],q=p;for(i=n-1;i>=0;i--){path.unshift(q);q=trace[i][q];}best={score:score[p],key:k,path:path};
+  }
+ }
+ var downs=[],places=[];best.path.forEach(function(p,i){var old=i?best.path[i-1]:-1;if(old<0?p%4===0:(p>>2)!==(old>>2)){downs.push(i);places.push(p>>2);}});
+ // The beats of each bar. One that the player held on to is one long beat, and
+ // one that was not heard lies in the middle.
+ var bars=[],step=beats.length>1?(beats[n-1]-beats[0])/(n-1):.6;
+ best.path.forEach(function(p,i){
+  var old=i?best.path[i-1]:-1;if(i&&p===old)return;
+  if(i&&p===(old+2)%48&&bars.length){var between=(beats[i]+beats[i-1])/2;if((p+47)%4===0)bars.push([between]);else bars[bars.length-1].push(between);}
+  if(old<0?p%4===0:p%4===0)bars.push([beats[i]]);else if(bars.length)bars[bars.length-1].push(beats[i]);
+ });
+ if(bars.length)for(var last=bars[bars.length-1];last.length<4;)last.push(last[last.length-1]+step);
+ return {key:best.key,fit:best.score/n,downs:downs,places:places,bars:bars};
+};
+// The chords of one bar of the blues: one, or two when the halves differ.
+exports.bluesBar=function(notes,bass,key,place,from,to,middle){
+ function pick(a,z,turn){
+  var v=exports.sound(notes,a,z,null),sum=0,p,best=null;for(p=0;p<12;p++)sum+=v[p];if(sum<.25)return null;
+  var low=null,most=.2;bass.forEach(function(b){var d=Math.min(z,b.end)-Math.max(a,b.start);d=d/(z-a)+(Math.abs(b.start-a)<.12?1:0);if(d>most){most=d;low=b.pitch%12;}});
+  FORM[place].concat(turn&&place>9?[VI,[2,"m7"],V,I]:[]).forEach(function(c,j){
+   var root=(key+c[0])%12,t=tones(c),has=0;t.forEach(function(x){has+=v[(root+x)%12]/sum;});
+   var g=has+(low===root?.2:low!==null&&t.indexOf((low-root+12)%12)>=0?.07:0)-(j?.08:0);if(!best||g>best.score)best={root:root,type:c[1],score:g,bass:null};
+  });
+  return best;
+ }
+ var whole=pick(from,to),out=[{at:0,chord:whole}];if(!middle||!whole)return out;
+ var a=pick(from,middle,true),b=pick(middle,to,true);
+ if(a&&b&&(a.root!==b.root||a.type!==b.type)&&(a.score+b.score)/2>whole.score+(place>9||place===7?.04:.12))out=[{at:0,chord:a},{at:.5,chord:b}];
+ return out;
+};
+
 // The two voices may begin and end in different bars. They get the same bars, with
 // rests where one of them is silent. Changes the melody's bars, gives the bass's.
 function silence(n){var out=[];[16,12,8,6,4,3,2,1].forEach(function(v){while(n>=v){out.push("z"+(v>1?v:""));n-=v;}});return out.join(" ");}

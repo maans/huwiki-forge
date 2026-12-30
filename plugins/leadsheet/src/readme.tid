@@ -8,6 +8,12 @@ Skriver melodi, bas og becifring ud fra en optagelse. Det sker i din egen browse
 
 Resultatet er et udkast. Lyt, og ret det, du ikke er enig i. Står taktstregerne forkert, så klik på den tone, hvor en takt begynder, og vælg ''Takten begynder her''.
 
+!! Blues, swing og tempo
+* Er det en blues, så vælg ''12-takters blues'' under ''Form''. Wikien bruger formen til at finde takter og akkorder, også når du trækker tempoet. Den kender blues i dur med de almindelige jazzakkorder.
+* En walking bas viser hvert slag, og swing bliver genkendt. Ottendedelene skrives lige.
+* Er instrumentet stemt lidt højt eller lavt, retter wikien det selv.
+* Er filen gemt med forkert hastighed, siger wikien det. ''Ret hastigheden'' laver en rettet lydfil.
+
 !! Hvad går godt og dårligt
 * Klaver, guitar, harmonika og små besætninger med en tydelig melodi går bedst.
 * Er der kun én stemme i optagelsen, skriver wikien ingen becifring.
@@ -25,6 +31,12 @@ Writes melody, bass and chord symbols from a recording. It happens in your own b
 # You can change the choice afterwards under ''Write''. The wiki then rewrites the notes at once.
 
 The result is a draft. Listen, and correct what you disagree with. If the bar lines are wrong, click the note where a bar begins and choose ''The bar begins here''.
+
+!! Blues, swing and tempo
+* If it is a blues, choose ''Twelve-bar blues'' under ''Form''. The wiki uses the form to find bars and chords, also when you hold back the tempo. It knows blues in major with the common jazz chords.
+* A walking bass shows every beat, and swing is recognised. The quavers are written straight.
+* If the instrument is tuned a little high or low, the wiki corrects it itself.
+* If the file was stored at the wrong speed, the wiki says so. ''Correct the speed'' makes a corrected sound file.
 
 !! What works well and what does not
 * Piano, guitar, accordion and small groups with a clear melody work best.

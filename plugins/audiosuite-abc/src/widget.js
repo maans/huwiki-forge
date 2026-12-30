@@ -382,6 +382,21 @@ AudioScore.prototype.useCut=async function(buffer,from,to,name){
  const file=new File([Record.wav(cut,rate)],name,{type:"audio/wav"});file.recorded=true;files.set(this.noteTitle,{file,instead:this.getAttribute("src","").trim()});this.pickedFile=file;this.from=name;
  this.wiki.addTiddler(new $tw.Tiddler({title:this.syncTitle},this.wiki.getTiddler(this.syncTitle),{"audio-file":name,"audio-tiddler":undefined}));
 };
+// The same samples at the speed they were recorded at, as a file of its own.
+AudioScore.prototype.rightSpeed=async function(speed){
+ if(this.busy)return;const tr=this.tr;this.busy=true;
+ try{
+  this.writeNote.textContent=tr("Retter lyden …","Correcting the sound …");
+  const picked=this.pickedFile,wrong=await this.decode(this.from,picked),rate=Math.round(wrong.sampleRate*speed),Context=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const right=new Context(1,1,rate).createBuffer(wrong.numberOfChannels,wrong.length,rate);for(let c=0;c<wrong.numberOfChannels;c++)right.copyToChannel(wrong.getChannelData(c),c);
+  const choices=this.choices();for(const k of ["bars","beats","begins"])delete choices[k];for(const k of ["from","to"])if(choices[k]!==undefined)choices[k]/=speed;
+  await this.useCut(right,0,right.duration,this.from.replace(/\.[a-z0-9]{2,4}$/i,"")+tr(" (rettet)"," (corrected)")+".wav");
+  this.samples=Listen.mono(this.cutBuffer);const store={from:this.from,fresh:true,samples:this.samples};
+  if(!await this.hearFor(store,choices.what,this.samples,0,this.writeNote,()=>!!this.player))return;
+  heardIn.set(this.noteTitle,store);this.writeNotes(choices,true);
+ }catch(e){this.writeNote.textContent=e.message==="choose"?tr("Vælg filen igen under Ny fil først.","Choose the file again under New file first."):tr("Lyden kunne ikke rettes.","The sound could not be corrected.");}
+ finally{this.busy=false;}
+};
 AudioScore.prototype.useFile=function(file){
  file.recorded=true;files.set(this.noteTitle,{file,instead:this.getAttribute("src","").trim()});this.pickedFile=file;this.from=file.name;
  this.wiki.addTiddler(new $tw.Tiddler({title:this.syncTitle},this.wiki.getTiddler(this.syncTitle),{"audio-file":file.name,"audio-tiddler":undefined}));
@@ -588,7 +603,8 @@ AudioScore.prototype.editWriting=function(){
  this.writeKey=select(tr("Toneart","Key"),[["",auto],...keys],v=>this.change(o=>{o.key=v||undefined;}));
  this.writeSmallest=select(tr("Mindste node","Smallest note"),[["",auto],["8","1/8"],["16","1/16"]],v=>this.change(o=>{o.smallest=Number(v)||undefined;}));
  this.writeTempo=select(tr("Taktslag","Beat"),[["",auto],["2",tr("Halvt så hurtigt","Half as fast")],["0.5",tr("Dobbelt så hurtigt","Twice as fast")]],v=>this.change(o=>{o.slower=Number(v)||undefined;delete o.bars;delete o.beats;}));
- if(Ear){this.writeWhat=select(tr("Skriv","Write"),this.writings(),v=>this.change(o=>{o.what=v||undefined;}));row.append(this.writeWhat);}
+ if(Ear){this.writeWhat=select(tr("Skriv","Write"),this.writings(),v=>this.change(o=>{o.what=v||undefined;}));row.append(this.writeWhat);
+  this.writeForm=select(tr("Form","Form"),[["",auto],["blues",tr("12-takters blues","Twelve-bar blues")]],v=>this.change(o=>{o.form=v||undefined;if(v){delete o.bars;delete o.beats;delete o.begins;delete o.meter;}}));row.append(this.writeForm);}
  row.append(this.writeMeter,this.writeKey);const fine=el("div","forge-score-tools");fine.append(this.writeSmallest,this.writeTempo);
  const second=el("div","forge-score-tools");
  this.freeButton=button(tr("⏺ Tryk første slag i hver takt","⏺ Tap the first beat of every bar"),tr("Optagelsen spilles fra begyndelsen. Tryk mellemrum på det første slag i hver takt.","The recording plays from the beginning. Press Space on the first beat of every bar."),()=>this.startFree());
@@ -623,12 +639,18 @@ AudioScore.prototype.editWriting=function(){
  this.offsetNote=el("span","forge-score-note");
  this.offsetRow.append(el("span","",tr("Filen begynder","The file begins")),this.offsetInput,el("span","",tr("s inde i videoen","s into the video")),button(tr("Den første tone lyder nu","The first note sounds now"),"",()=>{const n=heardIn.get(this.noteTitle)?.heard?.notes.find(n=>n.from>=(this.choices().from||0)-.06);if(n)this.setFileOffset(Math.max(0,this.player.currentTime-n.from));},"forge-score-first"),this.offsetNote);
  more.append(fine,third);zero.append(...row.childNodes);
- this.editBar.append(zero,this.writeNote,this.placeRow,second,this.offsetRow,more);this.showOffset();this.showWriting();
+ this.speedRow=el("div","forge-score-tools");this.speedRow.hidden=true;
+ this.editBar.append(zero,this.writeNote,this.speedRow,this.placeRow,second,this.offsetRow,more);this.showOffset();this.showWriting();
 };
 AudioScore.prototype.showWriting=function(){
  if(this.editor!=="write"||!this.writeNote)return;
  const tr=this.tr,o=this.choices(),store=heardIn.get(this.noteTitle),result=store&&store.from===this.from&&store.result;
- if(this.writeWhat)this.writeWhat.select.value=o.what||"";
+ if(this.writeWhat){
+  this.writeWhat.select.value=o.what||"";this.writeForm.select.value=o.form||"";this.writeForm.hidden=!o.what;
+  // A recording at the wrong speed, or simply tuned lower or higher.
+  const tuning=store&&store.sheet&&store.sheet.tuning,speed=tuning?Ear.speed(tuning):0,cents=tuning?Math.round(tuning.cents):0;this.speedRow.textContent="";this.speedRow.hidden=!speed||!(this.card||this.own);
+  if(speed)this.speedRow.append(this.el("span","",speed>1?tr("Optagelsen ligger "+Math.abs(cents)+" cent fra kammertonen. Var instrumentet stemt? Så er filen nok 8 % for langsom: optaget i 48 kHz, men gemt som 44,1.","The recording is "+Math.abs(cents)+" cents off concert pitch. Was the instrument in tune? Then the file is probably 8 % too slow: recorded at 48 kHz but stored as 44.1."):tr("Optagelsen ligger "+Math.abs(cents)+" cent fra kammertonen. Var instrumentet stemt? Så er filen nok 8 % for hurtig: optaget i 44,1 kHz, men gemt som 48.","The recording is "+Math.abs(cents)+" cents off concert pitch. Was the instrument in tune? Then the file is probably 8 % too fast: recorded at 44.1 kHz but stored as 48.")),this.button(tr("Ret hastigheden","Correct the speed"),tr("Laver en rettet lydfil, og skriver noderne igen","Makes a corrected sound file and writes the notes again"),()=>this.rightSpeed(speed),"forge-score-right-speed"));
+ }
  this.writeMeter.select.value=o.meter||"";this.writeKey.select.value=o.key||"";this.writeSmallest.select.value=o.smallest||"";this.writeTempo.select.value=o.slower||"";
  this.forgetButton.disabled=!o.bars&&!o.beats&&!o.begins&&o.from===undefined;this.showPlace();this.showOffset();this.backButton.disabled=!store?.past?.length;
  if(result){

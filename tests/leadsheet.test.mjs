@@ -48,6 +48,23 @@ test('chord symbols stand where the chord changes and are read back',()=>{
  const tune=ABC.parseOnly('X:1\nM:4/4\nL:1/8\nK:G\n"G/B"B4 "Bb7"d4 | "Am"c8 |]\n')[0];assert.deepEqual(Transcribe.readSymbols(tune,[{start:0,length:1},{start:1,length:1}],8),[[{at:0,text:'G/B'},{at:4,text:'Bb7'}],[{at:0,text:'Am'}]]);
  const name=(root,type,bass,key)=>Lead.name({root,type,bass},Lead.names(key));assert.equal(name(9,'7',61,'Dm'),'A7/C#');assert.equal(name(5,'7',51,'Bb'),'F7/Eb');assert.equal(name(10,'',46,'C'),'Bb');assert.equal(name(3,'',null,'E'),'D#');assert.equal(name(0,'m',39,'Cm'),'Cm/Eb');
 });
+// A swung walking blues in E: two choruses, held back in bar 9 of the first.
+const walking=[[40,44,47,44],[45,49,52,49],[40,44,47,50],[52,50,47,44],[45,47,49,51],[45,49,52,49],[40,44,47,49],[49,47,44,41],[42,44,45,46],[47,45,44,42],[40,44,47,44],[47,45,44,42]],shells=[[56,62],[55,61],[56,62],[56,62],[55,61],[55,61],[56,62],[53,59],[57,64],[57,63],[56,62],[57,63]];
+const bluesNotes=[],bluesBeats=[];{let t=1;for(let c=0;c<2;c++)walking.forEach((bar,b)=>bar.forEach((p,q)=>{const d=c===0&&b===8&&q>1?1.2:.58;bluesBeats.push(t);bluesNotes.push([t,d*.9,p,1]);if(q%2===0)for(const s of shells[b])bluesNotes.push([t+d*.64,d*.3,s,.6]);if((b+q)%3===0)bluesNotes.push([t+d*.64,d*.33,[64,67,71,76][(b+c)%4],.9]);t+=d;}));}
+const count=r=>r.form.places.join();
+test('a blues is written from its form, with swing and a tempo that is held back',()=>{
+ const r=Lead.write(Lead.hear(run(Hear.listen(weights,Hear.twice(sound(bluesNotes,60))))),{what:'both',form:'blues'},Transcribe);assert.match(r.abc,/^K:E$/m);assert.equal(ABC.parseOnly(r.abc)[0].warnings,undefined);
+ const want=[...Array(12).keys()].join();assert.equal(count(r),want+','+want);const downs=bluesBeats.filter((t,i)=>i%4===0),near=downs.filter(t=>r.marks.some(m=>Math.abs(m.time-t)<.08)).length;assert.ok(near>=22,near+' of 24');
+ const first=n=>r.chords.filter(c=>c.bar===n&&!c.at).map(c=>c.text)[0];assert.equal(first(9),'F#m7');assert.equal(first(10),'B7');assert.equal(first(11),'E7');
+});
+test('an instrument between two keys is moved onto them, and a wrong speed is seen',()=>{
+ mine['$:/plugins/huwiki/audiosuite-abc/align.js']=Align;globalThis.$tw={wiki:{getTiddlerText:()=>read('plugins/leadsheet/src/basic-pitch-weights.txt')}};
+ const Ear=one('$:/plugins/huwiki/leadsheet/ear.js','plugins/leadsheet/src/ear.js'),low=sound(played.slice(0,60).map(([t,d,p,l])=>[t,d,p-.467,l]),12),exact=sound(played.slice(0,60),12);
+ assert.ok(Math.abs(Ear.tuning(exact).cents)<4);assert.equal(Ear.speed(Ear.tuning(exact)),0);assert.ok(Math.abs(Ear.tuning(low).cents+46.7)<4);assert.equal(Ear.speed(Ear.tuning(low)),48000/44100);
+ const a=run(Ear.listen(exact,0)),b=run(Ear.listen(low,0)),clear=h=>h.all.filter(n=>n.over<.5&&n.on>.5),A=clear(a),B=clear(b),same=A.filter(x=>B.some(y=>y.pitch===x.pitch&&Math.abs(y.start-x.start)<.06)).length;assert.ok(same>=A.length*.8&&B.length<A.length*1.2,same+' '+A.length+' '+B.length);
+ delete globalThis.$tw;
+ const o=Transcribe.parse('write: lead\nform: blues');assert.equal(o.form,'blues');assert.equal(Transcribe.format(o),'write: lead\nform: blues');
+});
 test('the package holds the model, its licence and nothing that calls out',()=>{
  for(const s of ['build-leadsheet','build-audiosuite','build-transcribeabc-ai'])execFileSync(process.execPath,['scripts/'+s+'.mjs','--check'],{cwd:at('.')});
  const plugin=JSON.parse(read('plugins/leadsheet/dist/plugin.json')),parts=JSON.parse(plugin.text).tiddlers;
