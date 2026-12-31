@@ -93,9 +93,9 @@ test("the side-by-side adapter accepts an explicit wiki and never replaces the l
 
 test("the Twister-only adapter reports incompatible installed publisher helpers",()=>{
  const article={Article:{title:"Article",text:"public"}};
- const supported=publisher({...article,"$:/plugins/huwiki/site-publisher":{version:"0.1.19-test.2"}});
+ const supported=publisher({...article,"$:/plugins/huwiki/site-publisher":{version:"0.1.20"}});
  assert.match(supported.api.buildSite(["Article"]),/publisher-data/);
  const incompatible=publisher({...article,"$:/plugins/huwiki/site-publisher":{version:"99.0.0"}});
- assert.throws(()=>incompatible.api.buildSite(["Article"]),/Twister.*requires SitePublisher 0\.1\.19-test\.2/);
+ assert.throws(()=>incompatible.api.buildSite(["Article"]),/Twister.*requires SitePublisher 0\.1\.19 or a later/);
  assert.deepEqual(incompatible.rendered,[]);
 });

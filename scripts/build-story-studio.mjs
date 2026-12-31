@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {assembleHtml, loadEdition} from '../assembler/assemble.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const base='$:/plugins/huwiki/story-studio/';
-const info={title:'$:/plugins/huwiki/story-studio',name:'Twister · Story Studio',description:'Write, map, play and publish branching stories; read classroom dilemmas and import or export Twine and Twee.',version:'0.6.0',author:'TiddlyWiki Forge',license:'Mixed: see LICENSE and adapter provenance','plugin-type':'plugin',type:'application/json','core-version':'>=5.4.1',dependents:'$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher'};
+const info={title:'$:/plugins/huwiki/story-studio',name:'Twister · Story Studio',description:'Write, map, play and publish branching stories; read classroom dilemmas and import or export Twine and Twee.',version:'0.6.1',author:'TiddlyWiki Forge',license:'Mixed: see LICENSE and adapter provenance','plugin-type':'plugin',type:'application/json','core-version':'>=5.4.1',dependents:'$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher'};
 const storyModel={};
 vm.runInNewContext(await readFile(path.join(root,'plugins/story-studio/src/model.js'),'utf8'),{exports:storyModel});
 const tiddlers={};
@@ -48,7 +48,7 @@ for(const file of ['tbc.html','chapbook-variables.twee','mad-wizard.html']){
 // edited or overridden, and its UI startup registration is never copied.
 const siteSourcePath='plugins/site-publisher/src/publisher.js';
 const siteSource=await readFile(path.join(root,siteSourcePath),'utf8');
-const siteHash='621cdf868098c63526982a63d22dca3aed2a72fa572ab6d9dcc5c2f1542b3a75';
+const siteHash='ce689e2dc902bcf4f570334261b28144fe88071d4270b87f23dc1e10e9332a60';
 if(createHash('sha256').update(siteSource).digest('hex')!==siteHash)throw Error('SitePublisher source changed. Review Twister adapter compatibility before rebuilding; do not modify SitePublisher for Twister.');
 const startupOffset=siteSource.lastIndexOf('exports.startup=function(){');
 if(startupOffset<0)throw Error('Verified SitePublisher startup boundary is missing.');
@@ -59,7 +59,7 @@ const siteBody=siteSource.slice(0,startupOffset)
 const siteApi=await readFile(path.join(root,'plugins/story-studio/src/site-adapter-api.js'),'utf8');
 const siteAdapter='/* Twister-local adapter, derived from unchanged '+siteSourcePath+'; SHA-256 '+siteHash+'. */\n(function($tw){\n'+siteBody+'\n'+siteApi+'\n})();\n})(Object.create($tw));\n';
 tiddlers[base+'site-adapter.js']={title:base+'site-adapter.js',type:'application/javascript','module-type':'library',text:siteAdapter};
-tiddlers[base+'adapters/site-source']={title:base+'adapters/site-source',type:'application/json',text:JSON.stringify({path:siteSourcePath,version:'0.1.19-test.2',sha256:siteHash,adapter:base+'site-adapter.js',description:'Build-time derivative in a separate module; original SitePublisher files and startup are unchanged. Retains the source component’s authorship and applicable terms.'})};
+tiddlers[base+'adapters/site-source']={title:base+'adapters/site-source',type:'application/json',text:JSON.stringify({path:siteSourcePath,version:'0.1.20',sha256:siteHash,adapter:base+'site-adapter.js',description:'Build-time derivative in a separate module; original SitePublisher files and startup are unchanged. Retains the source component’s authorship and applicable terms.'})};
 tiddlers[base+'styles']={title:base+'styles',type:'text/vnd.tiddlywiki',tags:'$:/tags/Stylesheet',text:await readFile(path.join(root,'plugins/story-studio/src/styles.css'),'utf8')+'\n'+await readFile(path.join(root,'plugins/story-studio/src/library.css'),'utf8')};
 tiddlers[base+'reader.css']={title:base+'reader.css',type:'text/plain',text:await readFile(path.join(root,'plugins/story-studio/src/reader.css'),'utf8')};
 const examplesLink='<$list filter="[title[Twister · Twine-eksempler]!is[missing]]" variable="exampleGallery">\n<div class="twister-example-link">\n<%if [{$:/language}prefix[$:/languages/da]] %>\n<$link to=<<exampleGallery>>>Twine-eksempler</$link>\n<%else%>\n<$link to=<<exampleGallery>>>Twine examples</$link>\n<%endif%>\n</div>\n</$list>';

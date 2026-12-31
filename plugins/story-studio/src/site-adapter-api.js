@@ -13,8 +13,8 @@ exports.buildSite=function(entries,opts,wiki){
  var previousWiki=$tw.wiki,hadOwnWiki=Object.prototype.hasOwnProperty.call($tw,"wiki"),originalWiki=wiki||previousWiki,denied=null;
  if(!originalWiki||typeof originalWiki.getTiddler!=="function")throw new Error("SitePublisher: a source wiki is required.");
  var installedPublisher=originalWiki.getTiddler("$:/plugins/huwiki/site-publisher");
- if(installedPublisher&&installedPublisher.fields.version!=="0.1.19-test.2")
-  throw new Error("Twister's publication adapter requires SitePublisher 0.1.19-test.2; review and update the Twister adapter before using this installed publisher version.");
+ if(installedPublisher&&!/^0\.1\.(?:19|[2-9]\d)(?:-|$)/.test(installedPublisher.fields.version))
+  throw new Error("Twister's publication adapter requires SitePublisher 0.1.19 or a later 0.1 version; review and update the Twister adapter before using this installed publisher version.");
  function restricted(t){
   if(!t)return false;
   var f=t.fields||{},tags=namesOf(f.tags);
