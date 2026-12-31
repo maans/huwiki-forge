@@ -78,7 +78,7 @@ exports.trimmer=function(options){
   options.button(tr("Hele optagelsen","Whole recording"),"",function(){stop();from=0;to=total;show();}),length);
  var write=options.button(options.label||tr("🎼 Skriv noderne","🎼 Write the notes"),"",function(){stop();options.done(from,to);},"forge-score-write");
  const finish=el("div","forge-score-tools");finish.append(write);
- if(options.chart)finish.append(options.button(tr("🎸 Skriv akkorder + bas","🎸 Write chords + bass"),tr("Et groft akkordskema med form og enkel bas. Kan også bruges til rodede optagelser med et helt band.","A rough chord chart with form and a simple bass. Also for noisy recordings of a whole band."),function(){stop();options.done(from,to,"chords");},"forge-score-write forge-score-chart"));
+ if(options.chart)finish.append(options.button(tr("🎸 Skriv akkorder + bas","🎸 Write chords + bass"),tr("Et groft akkordskema med form og bastoner (C/E). Kan også bruges til rodede optagelser med et helt band.","A rough chord chart with form and bass notes (C/E). Also for noisy recordings of a whole band."),function(){stop();options.done(from,to,"chords");},"forge-score-write forge-score-chart"));
  box.append(canvas,row,finish);
  function start(){
   context=context||new (window.AudioContext||window.webkitAudioContext)();context.resume();source=context.createBufferSource();source.buffer=buffer;source.connect(context.destination);

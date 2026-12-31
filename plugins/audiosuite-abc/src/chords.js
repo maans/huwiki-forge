@@ -236,10 +236,13 @@ exports.form=function(bars){
 
 // ---- 8. The finished chart, in the same shape as Transcribe.write gives.
 var MANY=[0,-5,2,-3,4,-1,6,1,-4,3,-2,5];
-exports.name=function(chord,key){
+exports.name=function(chord,key,bass){
  var f=MANY[(key.root+(key.minor?3:0))%12],n=["C",f<0?"Db":"C#","D",f>3?"D#":"Eb","E","F",f<-3?"Gb":"F#","G",f>2||key.minor&&f>=0?"G#":"Ab","A",f>4?"A#":"Bb","B"];
- return chord.type==="/2"?n[chord.root]+"/"+n[chord.bass]:n[chord.root]+chord.type;
+ if(bass===undefined)bass=chord.bass;
+ return n[chord.root]+(chord.type==="/2"?"":chord.type)+(bass===chord.root?"":"/"+n[bass]);
 };
+// A chord chart: bar lines and chords, no staff.
+var STAFF=" clef=none stafflines=0";
 exports.write=function(heard,options,Transcribe){
  options=options||{};var METERS=Transcribe.METERS,i,x,k,changed=(options.changes||[]).slice().sort(function(a,b){return a.bar-b.bar;});
  function set(k,field){var v="";changed.forEach(function(c){if(c.bar<=k&&c[field])v=c[field];});return v;}
@@ -291,36 +294,40 @@ exports.write=function(heard,options,Transcribe){
   c.chord=ALL[course[q]];var deep=new Float64Array(28),e=0,got=0;for(var z=c.beat;z<Math.min(beats.length,c.beat+Math.min(2,c.beats));z++){sound[z].deep.forEach(function(v,p){deep[p]+=v;});e+=sound[z].level;got++;}
   c.quiet=!got||e/got<loud*.02;
   // The bass: the root, or another note of the chord that is clearly heard there.
-  var pcs=new Float64Array(12);deep.forEach(function(v,p){pcs[(LOW+p)%12]+=v;});var pc=c.chord.bass;c.chord.tones.forEach(function(t){var o=(c.chord.root+t)%12;if(c.chord.type!=="/2"&&!c.first&&pcs[o]>pcs[pc]*1.6)pc=o;});
-  // Written as bass players read it, from E below the staff: sounds an octave lower.
-  c.pitch=40+(pc+8)%12;
+  var pcs=new Float64Array(12);deep.forEach(function(v,p){pcs[(LOW+p)%12]+=v;});var pc=c.chord.bass;c.chord.tones.forEach(function(t){var o=(c.chord.root+t)%12;if(c.chord.type!=="/2"&&o!==pc&&pcs[o]>.1&&pcs[o]>pcs[pc]*(t===7?3.5:1.9))pc=o;});
+  c.pitch=28+(pc+8)%12;
  });
  // Silence before and after the music is not written.
  while(bars.length>1&&bars[0].cells.every(function(c){return c.quiet;}))bars.shift();while(bars.length>1&&bars[bars.length-1].cells.every(function(c){return c.quiet;}))bars.pop();
  var form=options.parts===false?{}:exports.form(bars.map(function(b){return b.cells.map(function(c){return exports.name(c.chord,key).replace(/m?7$|sus4$/,function(x){return x[0]==="m"?"m":"";});});}));
  var time=function(b){return b<beats.length?beats[b]:beats[beats.length-1]+(b-beats.length+1)*(beats[beats.length-1]-beats[beats.length-2]);};
  var speed=function(b){return 60*b.size/(time(b.beat+b.size)-time(b.beat));},bpm=Math.round(median(bars.map(speed)));
+ // Slash chords tell the bass. On request it is written out as well, as bass
+ // players read it: an octave above the sound, which the little 8 tells.
+ var lines=options.bass==="notes",clef=lines?" clef=bass-8 octave=1":STAFF;
  var text="",row=0,now=meter,sung=key,first=bars[0].upbeat&&bars[1]?bars[1].meter:bars[0].meter,chords=[],notes=0;now=first;
  bars.forEach(function(b,j){
   var own=set(j+1,"key"),word="",line="";own=own?Transcribe.readKey(own):sung;
-  if(form[j]!==undefined){if(row)line+="\n";row=0;line+="[P:"+form[j]+"]";before="";}
+  if(form[j]!==undefined){if(row)line+="\n";row=0;line+="P:"+form[j]+"\n";if(lines)before="";}
   else if(row===4){line+="\n";row=0;}
-  if(own.root!==sung.root||own.minor!==sung.minor){line+="[K:"+Transcribe.keyText(own)+" clef=bass]";sung=own;}
+  if(own.root!==sung.root||own.minor!==sung.minor){line+="[K:"+Transcribe.keyText(own)+clef+"]";sung=own;}
   if(b.meter!==now&&!b.upbeat){line+="[M:"+b.meter+"]";now=b.meter;}
   b.key=Transcribe.keyText(sung);var state={},at=0;
   for(var q=0;q<b.cells.length;q++){
-   var c=b.cells[q],name=exports.name(c.chord,sung),units=c.units;
+   var c=b.cells[q],name=exports.name(c.chord,sung,lines?undefined:c.pitch%12),units=c.units;
    if(c.quiet){word+="z"+units+" ";at+=units;continue;}
-   if(name!==before){word+="\""+name+"\"";chords.push({bar:j+1,at:at,text:name});before=name;}
-   // The same note once more is held.
+   // A chart names the chord in every bar.
+   if(name!==before||!lines&&!q)word+="\""+name+"\"";
+   if(name!==before){chords.push({bar:j+1,at:at,text:name});before=name;}
+   // The same once more is held.
    while(b.cells[q+1]&&!b.cells[q+1].quiet&&b.cells[q+1].pitch===c.pitch&&b.cells[q+1].chord===c.chord){units+=b.cells[++q].units;}
-   word+=Transcribe.letter(c.pitch,sung,state)+units+" ";at+=units;notes++;
+   word+=(lines?Transcribe.letter(c.pitch,sung,state):"x")+units+" ";at+=units;notes++;
   }
   text+=line+word.trim()+(j+1===bars.length?" |]":" | ");row++;
  });
  var kind=METERS[first];
- return {abc:"X:1\nT:"+String(options.title||"Akkorder").replace(/[\r\n]+/g," ")+"\nM:"+first+"\nL:1/8\nQ:"+(kind.odd?"1/8=":kind.compound?"3/8=":"1/4=")+bpm+"\nK:"+Transcribe.keyText(key)+" clef=bass\n"+text.replace(/ +\n/g,"\n")+"\n",
-  marks:bars.map(function(b,j){return {time:Math.max(0,Math.round(time(b.beat)*1000)/1000),measure:j+1,visit:j};}),inner:[],swing:0,triplets:0,sure:plan.sure,bpm:bpm,unit:kind.odd?"1/8":kind.compound?"3/8":"1/4",smallest:8,count:notes,chords:chords,form:form,rough:true,
+ return {abc:"X:1\nT:"+String(options.title||"Akkorder").replace(/[\r\n]+/g," ")+"\nM:"+first+"\nL:1/8\nQ:"+(kind.odd?"1/8=":kind.compound?"3/8=":"1/4=")+bpm+"\nK:"+Transcribe.keyText(key)+clef+"\n"+text.replace(/ +\n/g,"\n")+"\n",
+  marks:bars.map(function(b,j){return {time:Math.max(0,Math.round(time(b.beat)*1000)/1000),measure:j+1,visit:j};}),inner:[],swing:0,triplets:0,sure:plan.sure,bpm:bpm,unit:kind.odd?"1/8":kind.compound?"3/8":"1/4",smallest:8,count:lines?notes:0,chart:!lines,chords:chords,form:form,rough:true,
   bars:bars.map(function(b){return {meter:b.meter,key:b.key,time:time(b.beat)};})};
 };
 })();
