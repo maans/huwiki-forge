@@ -1,0 +1,11 @@
+name: Probe Safari sound
+on: {push: {branches: [probe-safari-sound]}}
+jobs:
+  probe:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: curl -fsSL -o film.mp4 "https://xn--mns-ula.dk/wiki/akustisk/005%20rettet.mp4" && ls -l film.mp4
+      - run: npm init -y >/dev/null; npm i playwright && npx playwright install webkit
+      - run: node probe/run.mjs
