@@ -40,7 +40,7 @@ Tryk på ''🎙 Optag'' i en note uden `tune`.
 !!! Skriv noderne ud fra lyden
 Udelad `tune`, så kan wikien selv skrive melodien som ABC: `<$forge-audio-score src="./optagelse.mp3"/>`. Uden `src` vælger du en fil.
 
-* ''🎸 Skriv akkorder + bas'' er til et helt band og til rodede optagelser. Den leder ikke efter melodien, men skriver et groft skema: becifring, bastonen efter en skråstreg, når den ikke er grundtonen (C/E), og formen med bogstaver over de stykker, der kommer igen. Under ''Bas'' kan bastonerne også skrives som noder. Den kræver ingen andre plugins og klarer op til 20 minutter. Vælg det også senere under ''Transskribér'' → ''Skriv''.
+* ''🎸 Skriv akkorder + bas'' er til et helt band og til rodede optagelser. Den leder ikke efter melodien, men skriver et groft skema: becifring, bastonen efter en skråstreg, når den ikke er grundtonen (C/E), og formen med bogstaver over de stykker, der kommer igen. Under ''Bas'' kan bastonerne også skrives som noder. Vælg ''Noderne'' for at høre akkorder og bas til optagelsen. I minimixeren spiller bas, akkorder og trommer med fra begyndelsen. En skreven bas har baslyd og tager pladsen fra akkompagnementets egen bas, og det du selv vælger i mixeren bliver. Den kræver ingen andre plugins og klarer op til 20 minutter. Vælg det også senere under ''Transskribér'' → ''Skriv''.
 * ''Oktav'' → ''8va bassa'' skriver bas og guitar, som de plejer at blive noteret: en oktav over lyden, med et lille 8 under nøglen. Lyden er den samme.
 * Wikien finder selv toner, taktart, toneart og tempo, også hvis de skifter undervejs. Under ''Transskribér'' kan du rette det hele.
 * Skæve taktarter som 5/8, 7/8, 9/8 og 11/8 findes også. Vælg selv inddelingen, fx 7/8 (2+2+3) eller 7/8 (3+2+2).
@@ -124,7 +124,7 @@ Press ''🎙 Record'' in a note without `tune`.
 !!! Write the notes from the sound
 Leave out `tune`, and the wiki can write the tune as ABC: `<$forge-audio-score src="./recording.mp3"/>`. Without `src` you choose a file.
 
-* ''🎸 Write chords + bass'' is for a whole band and for noisy recordings. It does not look for the melody but writes a rough chart: chord symbols, the bass note after a slash when it is not the root (C/E), and the form, with letters above the passages that come again. Under ''Bass'' the bass can be written as notes too. It needs no other plugins and takes up to 20 minutes. It can also be chosen later under ''Transcribe'' → ''Write''.
+* ''🎸 Write chords + bass'' is for a whole band and for noisy recordings. It does not look for the melody but writes a rough chart: chord symbols, the bass note after a slash when it is not the root (C/E), and the form, with letters above the passages that come again. Under ''Bass'' the bass can be written as notes too. Choose ''The notes'' to hear chords and bass with the recording. In the mini mixer bass, chords and drums play along from the start. A written bass has a bass sound and takes the place of the accompaniment's own bass, and what you choose in the mixer stays. It needs no other plugins and takes up to 20 minutes. It can also be chosen later under ''Transcribe'' → ''Write''.
 * ''Octave'' → ''8va bassa'' writes bass and guitar the way they are usually notated: an octave above the sound, with a little 8 under the clef. The sound is the same.
 * The wiki finds the notes, meter, key and speed itself, also when they change along the way. All of it can be corrected under ''Transcribe''.
 * Uneven meters such as 5/8, 7/8, 9/8 and 11/8 are found too. You can choose the division, e.g. 7/8 (2+2+3) or 7/8 (3+2+2).
