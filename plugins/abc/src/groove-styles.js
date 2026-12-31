@@ -59,7 +59,7 @@ var styles={
   comp:['D-d-D-d-D-d-D-d-'],
   kick:['X...x...X...x.x.'],snare:[BACK],hat:['X.x.X.x.X.x.X.x.'],roll:'........x.x.X.XX'},
  'country-train':{label:'Country/americana · train beat',meter:4,bass:32,chord:25,
-  line:['R---L---R---R-A-','R---L---R---W-A-'],fill:'R---T---F---W-A-',
+  line:['R---L---R---R-A-','R---T---R---W-A-'],fill:'R---T---F---W-A-',
   comp:['..D-..Du..D-..Du'],
   kick:['X.......X.......'],snare:['ooXoooXoooXoooXo'],hat:['................'],roll:'oooXoooXooXoXXXX'},
  'soul':{label:'Soul · Motown',meter:4,bass:33,chord:27,
