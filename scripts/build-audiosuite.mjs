@@ -78,7 +78,7 @@ const extras={};
 function add(name,text,fields={}){const title=addon+'/'+name;extras[title]={title,text,...fields};}
 add('widget.js',await read('audiosuite-forge/src/widget.js'),{type:'application/javascript','module-type':'widget'});
 add('readme',await read('audiosuite-forge/src/readme.tid'));
-await pack('audiosuite-forge',{title:addon,name:'AudioSuite Forge',version:'0.3.3',author:'TiddlyWiki Forge',list:'readme',description:'Local audio passages · Lokale lydpassager',dependents:id},extras);
+await pack('audiosuite-forge',{title:addon,name:'AudioSuite Forge',version:'0.3.4',author:'TiddlyWiki Forge',list:'readme',description:'Local audio passages · Lokale lydpassager',dependents:id},extras);
 // Bars and recording. Uses ABC Musik's notation library and its timing format.
 const bridge='$:/plugins/huwiki/audiosuite-abc',parts={};
 const part=(name,text,fields={})=>{const title=bridge+'/'+name;parts[title]={title,text,...fields};};
@@ -102,7 +102,7 @@ part('TuneButton',await read('audiosuite-abc/src/tune-button.tid'),{tags:'$:/tag
 part('Sidebar',await read('audiosuite-abc/src/sidebar.tid'),{tags:'$:/tags/SideBar',caption:'AudioSuite','list-after':'$:/plugins/huwiki/abc/Sidebar'});
 parts['AudioSuite · Værksted']={title:'AudioSuite · Værksted','forge-display-name':'AudioSuite · Værksted','huwiki-title-da':'AudioSuite · Værksted','huwiki-title-en':'AudioSuite · Workshop',text:await read('audiosuite-abc/src/workshop.tid')};
 part('readme',await read('audiosuite-abc/src/readme.tid'));
-await pack('audiosuite-abc',{title:bridge,name:'AudioSuite ABC',version:'0.12.1',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Follow sheet music in a recording · Følg noderne i en optagelse',dependents:id+' '+addon+' $:/plugins/huwiki/abc'},parts);
+await pack('audiosuite-abc',{title:bridge,name:'AudioSuite ABC',version:'0.13.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Follow sheet music in a recording · Følg noderne i en optagelse',dependents:id+' '+addon+' $:/plugins/huwiki/abc'},parts);
 // Four short synthetic recordings. No people, samples or existing recordings.
 const examples='$:/plugins/huwiki/audiosuite-examples',demo={};
 const tunes=JSON.parse(await read('audiosuite-examples/src/tunes.json')),titles=JSON.parse(await read('audiosuite-examples/src/notes.json'));

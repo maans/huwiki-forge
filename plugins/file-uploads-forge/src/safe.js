@@ -16,7 +16,7 @@ exports.name="huwiki-file-uploads";
 exports.platforms=["browser"];
 exports.before=["upload-handler"];
 var CONFIG="$:/config/fileUploader",WAITING="$:/temp/huwiki/file-uploads/waiting",STATUS="$:/temp/huwiki/file-uploads/status";
-var OWN=["google-drive","wiki-folder"];
+var OWN=["google-drive","wiki-folder","github"];
 function uploaders(){
 	var found=[];
 	$tw.modules.forEachModuleOfType("uploader",function(title,module){if(module.name&&module.name!=="dummy"&&typeof module.create==="function"){found.push(module);}});
@@ -43,6 +43,40 @@ function filename(title,type,used){
 	used[name.toLowerCase()]=true;
 	return name;
 }
+// Sound and film just sent somewhere, for as long as the wiki is open. A page or a folder
+// may need some minutes before it can give the file back.
+var kept=Object.create(null);
+exports.held=function(address){return kept[address]||null;};
+function by(name){return uploaders().filter(function(m){return m.name===name;})[0];}
+// Places a plugin such as AudioSuite can send a recording to and play it from later.
+exports.places=function(){
+	if(host()){return [{name:"google-drive",label:(host().label&&host().label())||"Google Drive",dock:true}];}
+	var github=by("github"),folder=by("wiki-folder");
+	if(github&&github.state()!=="off"){return [{name:"github",label:"GitHub",limit:github.limit}];}
+	return folder&&folder.state()!=="off"?[{name:"wiki-folder",label:""}]:[];
+};
+// Sends one file that is not in the wiki. Call it straight from a click.
+exports.send=function(name,file,options){
+	options=options||{};
+	return new Promise(function(ok,bad){
+		var uploader=by(name).create({}),title=options.title||file.name;
+		uploader.initialize(function(err){
+			if(err){return bad(err);}
+			uploader.uploadFile({title:title,filename:filename(file.name,file.type,{}),type:file.type,progress:options.progress,getBlob:function(){return file;}},function(e,info){
+				uploader.deinitialize(function(){});
+				if(e||!info||!info.canonical_uri){return bad(e||new Error("No address"));}
+				kept[info.canonical_uri]=file;ok({address:info.canonical_uri,fields:info.fields||{}});
+			});
+		});
+	});
+};
+// A file on Drive that TiddlyDock can fetch. Null when the ordinary address is to be used.
+exports.fetcher=function(tiddler){
+	var f=tiddler&&tiddler.fields,h=window.tiddlyDockMediaUpload,media=window.tiddlyDockMedia;
+	if(!f||!f["drive-file-id"]||!f._canonical_uri||kept[f._canonical_uri]){return null;}
+	var load=h&&h.load?function(){return h.load(f);}:media&&media.read&&/^audio\//.test(f.type)&&Number(f["drive-file-size"])<=20000000?function(){return media.read({id:f["drive-file-id"],revision:f["drive-file-sha256"],size:Number(f["drive-file-size"]),mime:f.type});}:null;
+	return load&&function(){return load().then(function(blob){kept[f._canonical_uri]=new File([blob],f.title,{type:f.type});});};
+};
 exports.filename=filename;
 exports.choose=choose;
 exports.startup=function(){
@@ -76,7 +110,10 @@ exports.startup=function(){
 		var used={},problem=null,item=task.getTiddlerUploadItem,convert=task.makeCanonicalURITiddler,run=task.run;
 		var initialize=task.uploader.initialize,uploadFile=task.uploader.uploadFile;
 		task.uploader.initialize=function(callback){return initialize.call(this,function(err){problem=err;callback(err);});};
-		task.uploader.uploadFile=function(uploadItem,callback){return uploadFile.call(this,uploadItem,function(err,info){problem=err;callback(err,info||{title:uploadItem.title});});};
+		task.uploader.uploadFile=function(uploadItem,callback){
+			var make=uploadItem.getBlob,blob;uploadItem.getBlob=function(){return blob||(blob=make.call(uploadItem));};
+			return uploadFile.call(this,uploadItem,function(err,info){problem=err;if(!err&&info&&info.canonical_uri&&/^(audio|video)\//.test(uploadItem.type)){kept[info.canonical_uri]=new File([uploadItem.getBlob()],uploadItem.title,{type:uploadItem.type});}
+			callback(err,info||{title:uploadItem.title});});};
 		task.getTiddlerUploadItem=function(tiddler){
 			var result=item.call(task,tiddler);
 			result.filename=filename(result.title,result.type,used);
@@ -111,7 +148,9 @@ exports.startup=function(){
 	});
 	// What this browser can do, for the settings page. Nothing here is saved.
 	var folder=uploaders().filter(function(m){return m.name==="wiki-folder";})[0];
-	function status(){wiki.addTiddler({title:STATUS,dock:host()?"yes":"no",place:(host()&&host().label&&host().label())||"",folder:folder&&folder.state()!=="off"?"yes":"no"});}
+	var github=uploaders().filter(function(m){return m.name==="github";})[0];
+	function status(){wiki.addTiddler({title:STATUS,dock:host()?"yes":"no",place:(host()&&host().label&&host().label())||"",folder:folder&&folder.state()!=="off"?"yes":"no",github:github&&github.state()!=="off"?"yes":"no"});}
 	status();window.addEventListener("tiddlydock-media",status);
+	wiki.addEventListener("change",function(changes){if(changes[CONFIG]||Object.keys(changes).some(function(t){return t.indexOf("$:/GitHub/")===0;})){var now=github&&github.state()!=="off"?"yes":"no";if((wiki.getTiddler(STATUS)||{fields:{}}).fields.github!==now){status();}}});
 };
 })();

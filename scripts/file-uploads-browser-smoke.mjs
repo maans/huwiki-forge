@@ -112,4 +112,26 @@ await w.load();await w.set('$:/config/fileUploader','google-drive');await w.set(
 assert.equal([...drive.values()].filter(x=>x.mimeType.endsWith('folder')).length,1);
 assert.equal(await p3.evaluate(()=>{const all=[JSON.stringify({...localStorage}),JSON.stringify({...sessionStorage})];$tw.wiki.each(t=>all.push(JSON.stringify(t.fields)));for(const k of Object.keys(window)){try{if(typeof window[k]==='string')all.push(window[k]);}catch(e){}}return all.some(x=>x.includes('hemmelig-token'));}),false);
 ok('files go to one folder for the wiki, with ordinary addresses; the key from Google is not stored anywhere');
+await w.context.close();
+
+// 4. GitHub, with the access of TiddlyWiki's own saver
+const repo=new Map([['Foto.png','noget andet']]),git=x=>createHash('sha1').update('blob '+x.length+'\0').update(x).digest('hex');let answer=201,busy=1;const asked4=[];
+w=await open(base,()=>localStorage.setItem('tw5-password-github','hemmelig-nøgle'));const p4=w.page;
+await w.context.route('https://api.github.com/**',async r=>{
+ const q=r.request(),u=new URL(q.url()),send=(status,v)=>r.fulfill({status,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'},contentType:'application/json',body:JSON.stringify(v||{})});
+ if(q.method()==='OPTIONS')return send(200);
+ assert.equal(Buffer.from(q.headers().authorization.split(' ')[1],'base64').toString(),'navn:hemmelig-nøgle');asked4.push(q.method()+' '+decodeURIComponent(u.pathname));
+ if(q.method()==='GET')return send(200,[...repo].map(([name,x])=>({name,sha:git(Buffer.from(x))})));
+ if(answer!==201)return send(answer);if(busy-->0)return send(409);
+ const d=q.postDataJSON(),x=Buffer.from(d.content,'base64');assert.equal(d.branch,'main');repo.set(decodeURIComponent(u.pathname.split('/').pop()),x);send(201,{content:{sha:git(x)}});
+});
+await w.load();await w.set('$:/config/fileUploader','github');await p4.getByText('Wikien har ikke adgang endnu').waitFor();await w.add('Foto');await p4.waitForTimeout(300);await whole(w,'Foto');assert.equal(asked4.length,0);answer=403;
+for(const [k,v] of [['Username','navn'],['Repo','navn/side'],['Path','wiki/æ/'],['Filename','index.html']])await w.set('$:/GitHub/'+k,v);
+await p4.getByText('Wikien har ikke adgang endnu').waitFor({state:'detached'});await w.shot('uploads-github');
+await p4.waitForFunction(()=>$tw.wiki.filterTiddlers('[prefix[$:/temp/alerts/alert]]').length);assert.match(await w.alerts(),/må ikke skrive i dette arkiv/);await whole(w,'Foto');await w.quiet();answer=201;
+await w.send('Foto');await w.moved(['Foto']);assert.equal((await w.get('Foto'))._canonical_uri,'./'+encodeURIComponent('Foto (2).png'));assert.equal(repo.get('Foto (2).png').length,150000);assert.equal(repo.get('Foto.png'),'noget andet');
+assert(asked4.includes('PUT /repos/navn/side/contents/wiki/æ/Foto (2).png'));const puts=asked4.filter(x=>x.startsWith('PUT')).length;
+await w.add('Foto (2)');await w.moved(['Foto (2)']);assert.equal((await w.get('Foto (2)'))._canonical_uri,'./'+encodeURIComponent('Foto (2).png'));assert.equal(asked4.filter(x=>x.startsWith('PUT')).length,puts,'the same file is not sent twice');
+assert.equal(await p4.evaluate(()=>{let found=false;$tw.wiki.each(t=>{if(JSON.stringify(t.fields).includes('hemmelig-nøgle'))found=true;});return found;}),false);
+ok('GitHub: beside the wiki with the saver\'s access, never over another file; a refusal keeps the file in the wiki; the key is not in the wiki');
 assert.deepEqual(errors,[]);await browser.close();server.close();console.log('PASS',done);

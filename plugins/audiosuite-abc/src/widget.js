@@ -33,6 +33,8 @@ function AudioScore(tree,options){this.initialise(tree,options);}
 AudioScore.prototype=Object.create(Widget.prototype);
 // Lead Sheet hears several notes at once. Without it the workshop writes one voice.
 const Ear=optional("$:/plugins/huwiki/leadsheet/ear.js");
+// File Uploads can send a recording to GitHub, to Drive through TiddlyDock, or to the wiki's folder.
+const uploads=()=>{const u=optional("$:/plugins/huwiki/file-uploads/safe.js");return u&&u.places?u:null;};
 require("$:/plugins/huwiki/audiosuite-abc/roll-view.js").install(AudioScore.prototype,{COLOURS});
 // The tune's own pencil: one row of tools. The score editor is ABC Musik's own.
 AudioScore.prototype.showTools=function(box,{el,button}){
@@ -106,6 +108,12 @@ AudioScore.prototype.render=function(parent,next){
   box.appendChild(zone);return;
  }
  if(!tube&&/^https?:/i.test(src)&&src!==named)return fail(tr("Linket er ikke til en enkelt YouTube-video. Kopiér adressen fra selve videoen.","The link is not to a single YouTube video. Copy the address of the video itself."));
+ const fetcher=!picked&&!tube&&uploads()?.fetcher(this.wiki.getTiddler(src));
+ if(fetcher){
+  // The recording is on Drive, and TiddlyDock can get it.
+  const say=el("p","forge-score-help",tr("Henter optagelsen fra Drev …","Getting the recording from Drive …"));say.setAttribute("role","status");box.appendChild(say);
+  fetcher().then(()=>{if(say.isConnected)this.refreshSelf();},()=>{say.textContent=tr("Optagelsen kunne ikke hentes fra Drev. Genindlæs wikien, eller vælg filen under TiddlyDock.","The recording could not be fetched from Drive. Reload the wiki, or select the file under TiddlyDock.");});return;
+ }
  const from=this.from=picked?picked.name:tube?"YouTube "+tube:src;
  // A workshop writes notes, so its tools are always there.
  this.canEdit=this.editing||this.own&&!this.card;
@@ -337,7 +345,7 @@ AudioScore.prototype.offerTranscription=function(box,{el,button,tube,src,picked}
   }
   zone.append(tools);
  }
- zone.append(place,say,el("p","forge-score-help",Ear?tr("Becifringen er et udkast. Vælg Kun én stemme til sang eller et enkelt instrument. Lyden bliver i din egen browser.","The chord symbols are a draft. Choose One voice only for singing or a single instrument. The sound stays in your own browser."):tr("Wikien skriver én melodistemme. Den passer bedst til sang eller et enkelt instrument. Lyden bliver i din egen browser.","The wiki writes one melody line. It works best with singing or a single instrument. The sound stays in your own browser.")));
+ zone.append(place,say,el("p","forge-score-help",Ear?tr("Becifringen er et udkast. Vælg Kun én stemme til sang eller et enkelt instrument. Lyden bliver i din egen browser.","The chord symbols are a draft. Choose One voice only for singing or a single instrument. The sound stays in your own browser."):tr("Wikien skriver én melodistemme. Den passer bedst til sang eller et enkelt instrument. Installér Lead Sheet fra Forge, hvis den også skal høre bas og akkorder. Lyden bliver i din egen browser.","The wiki writes one melody line. It works best with singing or a single instrument. Install Lead Sheet from Forge if it should hear bass and chords too. The sound stays in your own browser.")));
  if(!tube)zone.append(this.filePicker(el,picked?tr("Vælg en anden fil","Choose another file"):tr("📁 Vælg din egen fil","📁 Choose your own file")),button(tr("🎙 Optag her","🎙 Record here"),"",()=>this.openRecorder()));
  // First the whole recording, so that it can be cut. Then the notes.
  const open=async file=>{
@@ -476,7 +484,7 @@ AudioScore.prototype.fileAgain=async function(file){
  finally{this.busy=false;}
 };
 AudioScore.prototype.decode=async function(src,picked){
- let bytes;const track=!picked&&this.wiki.getTiddler(src);
+ let bytes;const track=!picked&&this.wiki.getTiddler(src);picked=picked||track&&track.fields._canonical_uri&&uploads()?.held(track.fields._canonical_uri);
  if(picked)bytes=await picked.arrayBuffer();
  else if(track&&track.fields.text){const data=atob(track.fields.text.replace(/\s+/g,""));bytes=Uint8Array.from(data,c=>c.charCodeAt(0)).buffer;}
  else{const url=new URL(track&&track.fields._canonical_uri||src,location.href);if(url.protocol==="file:"||url.origin!==location.origin)throw Error("choose");bytes=await(await fetch(url.href)).arrayBuffer();}
@@ -551,29 +559,35 @@ AudioScore.prototype.askSave=function(){
  if(file){
   places.push(["wiki",tr("Læg optagelsen i wikien","Keep the recording in the wiki")+" ("+megabytes(file.size,tr)+")"]);
   // A wiki on a server shows only the files in its folder "files".
+  for(const p of onServer()?[]:uploads()?.places()||[])if(!p.limit||file.size<=p.limit)places.push(["send:"+p.name,(p.dock?tr("Læg optagelsen på Google Drev med TiddlyDock","Put the recording on Google Drive with TiddlyDock"):p.name==="github"?tr("Læg optagelsen på GitHub ved siden af wikien","Put the recording on GitHub beside the wiki"):tr("Læg optagelsen direkte i wikiens mappe","Put the recording straight into the wiki's folder"))+" ("+megabytes(file.size,tr)+")"]);
   places.push(["beside",onServer()?tr("Læg optagelsen som fil i wikiens mappe files","Keep the recording as a file in the wiki's folder files"):tr("Læg optagelsen som fil i samme mappe som wikien","Keep the recording as a file in the same folder as the wiki")]);
   places.push(["youtube",tr("Brug den samme video på YouTube","Use the same video on YouTube")]);
  }
- let place=file&&file.size>10*1048576?"beside":"wiki";const link=el("input");link.type="url";link.placeholder="youtu.be/…";link.setAttribute("aria-label",tr("Link til YouTube","YouTube link"));link.hidden=true;
- const note=el("p","forge-score-help"),explain=()=>{link.hidden=place!=="youtube";note.textContent=!file?"":{wiki:file.size>5*1048576?tr("Så virker nummeret overalt, men wikien bliver tungere at åbne og gemme.","The tune then works everywhere, but the wiki is slower to open and save."):tr("Så følger optagelsen altid med wikien.","The recording then always follows the wiki."),beside:onServer()?tr("Wikien forbliver let. Filen bliver hentet nu. Læg den i undermappen files i wikiens mappe, ved siden af mappen tiddlers. Findes files ikke, så opret den.","The wiki stays light. The file is downloaded now. Put it in the subfolder files in the wiki's folder, beside the folder tiddlers. If there is no files folder, create it."):tr("Wikien forbliver let. Filen bliver hentet nu. Læg den ved siden af wikien, og upload den samme sted, hvis wikien ligger på nettet.","The wiki stays light. The file is downloaded now. Put it beside the wiki, and upload it to the same place if the wiki is online."),youtube:tr("Fylder ikke noget i wikien. Begynder videoen på YouTube tidligere end din fil, retter du det bagefter under Transskribér.","Takes no room in the wiki. If the video on YouTube begins before your file, correct it afterwards under Transcribe.")}[place];};
+ const sending=places.find(p=>/^send:/.test(p[0]));let place=file&&sending&&file.size>1048576?sending[0]:file&&file.size>10*1048576?"beside":"wiki";const link=el("input");link.type="url";link.placeholder="youtu.be/…";link.setAttribute("aria-label",tr("Link til YouTube","YouTube link"));link.hidden=true;
+ const note=el("p","forge-score-help"),explain=()=>{link.hidden=place!=="youtube";note.textContent=!file?"":{"send:google-drive":tr("Wikien forbliver let. Filen kommer i den mappe på Drev, som du har valgt i TiddlyDock, og følger mappens deling.","The wiki stays light. The file goes to the Drive folder you have chosen in TiddlyDock, and is shared as that folder is."),"send:wiki-folder":tr("Wikien forbliver let. Første gang vælger du den mappe, wikien ligger i. Ligger wikien på nettet, skal filen også op dertil.","The wiki stays light. The first time, choose the folder the wiki is in. If the wiki is online, upload the file there too."),"send:github":tr("Wikien forbliver let. Filen bliver sendt med samme adgang, som wikien gemmes med. Alle, der kan se siden, kan se optagelsen. Husk også at gemme wikien.","The wiki stays light. The file is sent with the same access the wiki is saved with. Everyone who can see the page can see the recording. Remember to save the wiki too."),wiki:file.size>5*1048576?tr("Så virker nummeret overalt, men wikien bliver tungere at åbne og gemme.","The tune then works everywhere, but the wiki is slower to open and save."):tr("Så følger optagelsen altid med wikien.","The recording then always follows the wiki."),beside:onServer()?tr("Wikien forbliver let. Filen bliver hentet nu. Læg den i undermappen files i wikiens mappe, ved siden af mappen tiddlers. Findes files ikke, så opret den.","The wiki stays light. The file is downloaded now. Put it in the subfolder files in the wiki's folder, beside the folder tiddlers. If there is no files folder, create it."):tr("Wikien forbliver let. Filen bliver hentet nu. Læg den ved siden af wikien, og upload den samme sted, hvis wikien ligger på nettet.","The wiki stays light. The file is downloaded now. Put it beside the wiki, and upload it to the same place if the wiki is online."),youtube:tr("Fylder ikke noget i wikien. Begynder videoen på YouTube tidligere end din fil, retter du det bagefter under Transskribér.","Takes no room in the wiki. If the video on YouTube begins before your file, correct it afterwards under Transcribe.")}[place];};
  for(const [id,text] of places){const l=el("label","forge-score-place-choice"),r=el("input");r.type="radio";r.name="place-"+this.noteTitle;r.value=id;r.checked=id===place;r.onchange=()=>{place=id;explain();};l.append(r," "+text);form.appendChild(l);}
  const problem=el("p","forge-score-problem");problem.setAttribute("role","status");
- form.append(link,note,button(tr("💾 Gem","💾 Save"),"",async()=>{
+ const send=button(tr("💾 Gem","💾 Save"),"",async()=>{
   problem.textContent="";const title=name.value.trim(),Tube=optional("$:/plugins/huwiki/abc/mini-youtube.js");
   if(!title){problem.textContent=tr("Skriv et navn.","Write a name.");return;}
   if(/[|\[\]{}]/.test(title)){problem.textContent=tr("Undgå tegnene | [ ] { } i navnet.","Avoid the characters | [ ] { } in the name.");return;}
   if(title!==this.tuneTitle&&(this.wiki.tiddlerExists(title)||this.wiki.isShadowTiddler(title))||title===this.noteTitle){problem.textContent=tr("Der er allerede en note med det navn.","There is already a note with that name.");return;}
   if(file&&place==="youtube"&&!Tube?.id(link.value)){problem.textContent=tr("Indsæt linket til videoen.","Insert the link to the video.");return;}
-  try{await this.saveTune(title,place,place==="youtube"?Tube.id(link.value):tube);}catch(e){problem.textContent=tr("Nummeret kunne ikke gemmes.","The tune could not be saved.");}
- },"forge-score-write"),problem);
+  if(this.sending)return;this.sending=true;send.disabled=true;
+  const said=part=>{problem.textContent=part<1?tr("Sender optagelsen … ","Sending the recording … ")+(part>0?Math.floor(part*100)+" %. ":"")+tr("Lad siden være åben.","Keep the page open."):tr("Venter på, at optagelsen bliver gemt …","Waiting for the recording to be saved …");};
+  try{await this.saveTune(title,place,place==="youtube"?Tube.id(link.value):tube,said);}catch(e){problem.textContent=tr("Nummeret kunne ikke gemmes. ","The tune could not be saved. ")+tr(e.da||"",e.da?e.en:"");}
+  finally{this.sending=false;send.disabled=false;}
+ },"forge-score-write");
+ form.append(link,note,send,problem);
  row.appendChild(form);explain();name.focus({preventScroll:true});name.select();
 };
-AudioScore.prototype.saveTune=async function(title,place,video){
+AudioScore.prototype.saveTune=async function(title,place,video,said){
  const wiki=this.wiki,file=this.pickedFile,note=this.noteTitle,old=this.tuneTitle,side=wiki.getTiddler(this.syncTitle).fields,Recording=require("$:/plugins/huwiki/abc/mini-recording.js"),fields={};
  if(video)fields["repertoire-youtube"]=YouTube.address(video);
  else if(file){
   let name=file.name.replace(/[|\[\]{}]/g," ");const type=kind(file);
-  if(place==="beside"){name=free(wiki,name);wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(),{title:name,type,text:"",_canonical_uri:(onServer()?"./files/":"./")+encodeURIComponent(file.name)},wiki.getModificationFields()));Record.download(file);}
+  if(/^send:/.test(place)){said(0);const sent=await uploads().send(place.slice(5),new File([file],name,{type}),{title:name,progress:said});if(wiki.getTiddler(name)?.fields._canonical_uri!==sent.address)name=free(wiki,name);wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(),{title:name,type},sent.fields,{text:"",_canonical_uri:sent.address},wiki.getModificationFields()));}
+  else if(place==="beside"){name=free(wiki,name);wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(),{title:name,type,text:"",_canonical_uri:(onServer()?"./files/":"./")+encodeURIComponent(file.name)},wiki.getModificationFields()));Record.download(file);}
   else{
    const text=await new Promise((done,fail)=>{const r=new FileReader();r.onload=()=>done(String(r.result).split(",")[1]);r.onerror=fail;r.readAsDataURL(file);});
    if(wiki.getTiddler(name)?.fields.text!==text){name=free(wiki,name);wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(),{title:name,type,text},wiki.getModificationFields()));}

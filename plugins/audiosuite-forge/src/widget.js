@@ -48,9 +48,15 @@ LocalAudio.prototype.render=function(parent,next){
  // Beside the wiki, or in the folder "files" of a wiki on a server.
  // A recording can also be kept inside the wiki, as an ordinary audio tiddler.
  // Another widget may hand over a file that the person has just chosen.
- const picked=this.getAttribute("src","")===""&&this.parentWidget&&this.parentWidget.pickedFile;
+ // A file just sent, or fetched from Drive by TiddlyDock, is played from here.
+ const uploads="$:/plugins/huwiki/file-uploads/safe.js",Uploads=path&&$tw.modules.titles[uploads]?require(uploads):null,sent=Uploads&&Uploads.held&&Uploads.held(path),fetcher=Uploads&&Uploads.fetcher&&Uploads.fetcher(track);
+ if(fetcher){
+  message.textContent=tr("Henter optagelsen fra Drev …","Getting the recording from Drive …");
+  fetcher().then(()=>{if(message.isConnected)this.refreshSelf();},()=>{message.textContent=tr("Optagelsen kunne ikke hentes fra Drev. Genindlæs wikien, eller vælg filen under TiddlyDock.","The recording could not be fetched from Drive. Reload the wiki, or select the file under TiddlyDock.");});return;
+ }
+ const picked=sent||this.getAttribute("src","")===""&&this.parentWidget&&this.parentWidget.pickedFile;
  const inside=!!picked||!!(track&&!path&&/^(audio|video)\//.test(track.fields.type||"")&&track.fields.text);
- let name=picked?picked.name:inside?source:"";
+ let name=sent?source:picked?picked.name:inside?source:"";
  if(!inside)try{name=decodeURIComponent((/^(?:\.\/)?(?:files\/)?([^\/]+)$/.exec(String(path))||[])[1]||"");}catch(e){}
  if(!inside&&(!/^(\.\/|files\/)/.test(String(path))||!name||/[\\/\x00-\x1f?#]/.test(name)||!/\.(mp3|wav|m4a|ogg|webm|flac|aac|mp4|m4v|mov)$/i.test(name))){
   message.textContent=tr("Brug en lydfil ved siden af wikien, fx ./fil.mp3.","Use an audio file beside the wiki, e.g. ./file.mp3.");return;
@@ -68,7 +74,7 @@ LocalAudio.prototype.render=function(parent,next){
  }
  const url=inside?{href:this.localUrl,protocol:"inside:"}:new URL(path,location.href);
  if(!inside&&(!["file:","http:","https:"].includes(url.protocol)||url.origin!==location.origin))return;
- const video=picked?/^video\//.test(picked.type)||/\.(mp4|m4v|mov)$/i.test(name):inside?/^video\//.test(track.fields.type):/\.(mp4|m4v|mov)$/i.test(name);
+ const video=picked?/^video\//.test(picked.type)||/\.(mp4|m4v|mov)$/i.test(name):inside?/^video\//.test(track.fields.type):!!track&&/^video\//.test(track.fields.type||"")||/\.(mp4|m4v|mov)$/i.test(name);
  const player=doc.createElement(video?"video":"audio");this.player=player;player.playsInline=true;
  player.controls=true;player.preload="metadata";player.src=url.href;box.appendChild(player);
  player.addEventListener("error",()=>{
