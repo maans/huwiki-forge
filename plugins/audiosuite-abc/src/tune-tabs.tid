@@ -7,6 +7,12 @@
 <div class="forge-score-views">
 <$button set={{{ [<state>addsuffix<currentTiddler>] }}} setTo="score" class={{{ [<shown>!match[recording]then[forge-score-on]] }}}><<phrase "🎼 Noder" "🎼 Score">></$button>
 <$button set={{{ [<state>addsuffix<currentTiddler>] }}} setTo="recording" class={{{ [<shown>match[recording]then[forge-score-on]] }}}><<phrase "🎧 Noder og optagelse" "🎧 Score and recording">></$button>
+<%if [[$:/plugins/huwiki/abc/tune-family-filters.js]is[shadow]] %><$let parent={{{ [<currentTiddler>huwabctune:viewof[]] }}}>
+<label class="forge-score-under"><<phrase "Vis også under" "Also show under">>&#32;<$select tiddler="$:/temp/huwiki/audiosuite/under" default=<<parent>> actions="""<$action-sendmessage $message="huwabc-show-under" $param={{$:/temp/huwiki/audiosuite/under}} tune=<<currentTiddler>>/><$action-deletetiddler $tiddler="$:/temp/huwiki/audiosuite/under"/>""">
+<option value=""><<phrase "– intet andet nummer –" "– no other tune –">></option>
+<$list filter="[all[tiddlers]has[abc-source]!has[draft.of]!is[system]sort[title]] -[<currentTiddler>huwabctune[]]" variable="other"><option value=<<other>>><$text text=<<other>>/></option></$list>
+</$select></label>
+</$let><%endif%>
 </div>
 </$list>
 </$list>

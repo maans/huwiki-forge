@@ -77,3 +77,14 @@ Write one of these lines below `X:` to decide yourself:
 
 * `%%forge-beams auto` always joins by the beat.
 * `%%forge-beams written` always shows the notes as written.
+
+!! Several views under one tune
+
+Tag a score with the title of the tune, and it becomes a view of that tune. If your score has the tag `[[Blue Monk]]`, it can be chosen under ''View'' in Blue Monk. This works with a PDF too.
+
+* The field `caption` on the score is its name in the menu. If it is empty, the title is used.
+* The field `list` on Blue Monk decides the order, as with all other tags.
+
+!! Move a tune to another wiki
+
+Drag the title of the tune to the other wiki, or choose ''Download the whole tune'' in the menu at the top of the card and import the file. Views, parts, bars and recordings come along.

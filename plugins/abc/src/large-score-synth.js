@@ -129,12 +129,13 @@ exports.create = function (ABC, getConfig, meta, notes, cancelled) {
     synth.noteOn(route.channel, note.pitch, note.velocity, onset);
     if(note.glideDuration>0&&note.glideCents&&!note.percussion){
       const held=Math.max(0,offset-note.start),remain=Math.max(0,note.glideDuration-held);
-      const bend=note.glideCents*remain/note.glideDuration;
+      const bend=note.glideCents*(note.hammer ? Number(remain>0) : remain/note.glideDuration);
       const voice=[...(synth.notetab||[])].reverse().find(n=>n.ch===route.channel&&n.n===note.pitch&&Math.abs(n.t-onset)<.005);
       if(voice)for(const oscillator of voice.o||[]){
         if(!oscillator.detune)continue;
         oscillator.detune.setValueAtTime(bend,onset);
-        if(remain>0)oscillator.detune.linearRampToValueAtTime(0,onset+remain);
+        if(remain>0 && note.hammer)oscillator.detune.setValueAtTime(0,onset+remain);
+        else if(remain>0)oscillator.detune.linearRampToValueAtTime(0,onset+remain);
       }
     }
     // Pair each release with its own attack before scheduling the next
@@ -189,6 +190,8 @@ exports.create = function (ABC, getConfig, meta, notes, cancelled) {
       // On resume or seek, tick skips ended notes and restarts held ones.
       timer = setInterval(tick, 35);
       tick();
+      // Queue the pickup before the first score paint can delay the timer.
+      scheduleAhead(2);
     } catch (error) {
       stop();
       throw error;

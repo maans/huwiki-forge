@@ -115,6 +115,8 @@
 .forge-score-save-form .forge-score-write{justify-self:start}
 .forge-score-card>.forge-score-pick,.forge-score-card>.forge-score-mic{display:none}
 .forge-score-views{display:flex;flex-wrap:wrap;gap:.4em;margin:.4em 0 .8em}
+.forge-score-under{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.4em;font-size:.9em}
+.forge-score-under select{max-width:15em}
 .forge-score-views button{padding:.35em .8em;border:1px solid #b9c6de;border-radius:6px;background:#fff;color:#1b2440;cursor:pointer}
 .forge-score-views button.forge-score-on{background:#2f6fed;border-color:#2f6fed;color:#fff}
 .forge-score-camera{display:block;width:100%;max-width:340px;margin:.6em auto;border-radius:8px;background:#111}

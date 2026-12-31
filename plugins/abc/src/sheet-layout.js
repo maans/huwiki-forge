@@ -72,6 +72,36 @@ function lineBreaksForVoice(voice,perLine,pickup,primaryLength){
   });
   return VoltaLayout.balance(voice,breaks);
 }
+// ABCJS needs both ends of a glissando in one SVG. Move an affected
+// break to the closest free barline, even if the slide is in a lower part.
+function keepSlides(line,breaks){
+  if(!breaks||!breaks.length)return breaks;
+  var joined=new Set(),last=0;
+  line.staff.forEach(function(staff){staff.voices.forEach(function(voice){
+    var bar=0,from=null;
+    voice.forEach(function(e){
+      if(e.el_type==='bar')bar++;
+      (e.decoration||[]).forEach(function(mark){
+        if(mark==='glissando(')from=bar;
+        if(mark==='glissando)'&&from!==null){
+          for(var i=from;i<bar;i++)joined.add(i);
+          from=null;
+        }
+      });
+    });
+    last=Math.max(last,bar-1);
+  });});
+  if(!joined.size)return breaks;
+  var result=[];
+  breaks.forEach(function(b,index){
+    var left=result.length?result[result.length-1]:-1,right=breaks[index+1]||last;
+    for(var d=0;b-d>left||b+d<right;d++){
+      if(b-d>left&&!joined.has(b-d)){result.push(b-d);break;}
+      if(b+d<right&&!joined.has(b+d)){result.push(b+d);break;}
+    }
+  });
+  return result;
+}
 function options(ABC,source,fields){
   fields=fields||{};
   var mode=String(fields['abc-bars-per-line']||'0');
@@ -86,7 +116,7 @@ function options(ABC,source,fields){
     if(!voice)return [];
     var sectionPickup=pickup&&!seenFirstSection;
     if(voice.some(function(e){return e.el_type==='note';}))seenFirstSection=true;
-    return lineBreaksForVoice(voice,settings.bars,sectionPickup,Number(tune.getBarLength&&tune.getBarLength())||0);
+    return keepSlides(line,lineBreaksForVoice(voice,settings.bars,sectionPickup,Number(tune.getBarLength&&tune.getBarLength())||0));
   });
   return {lineBreaks:breaks,wrap:null};
 }
@@ -105,7 +135,7 @@ function balancedOptions(ABC,source,fields){
   }
   var tune=ABC.parseOnly(source)[0],sections=tune.deline({lineBreaks:false}).filter(function(l){return l.staff;}),pickup=hasPickup(tune);
   if(sections.length!==metrics.length)return {};
-  var breaks=sections.map(function(l,i){var plan=BalancedLayout.plan(l.staff[0].voices[0],metrics[i].measureWidths,metrics[i].left,{pickup:pickup&&i===0,parts:Engraving.partLines(fields)});return plan&&plan.breaks;});
+  var breaks=sections.map(function(l,i){var plan=BalancedLayout.plan(l.staff[0].voices[0],metrics[i].measureWidths,metrics[i].left,{pickup:pickup&&i===0,parts:Engraving.partLines(fields)});return plan&&keepSlides(l,plan.breaks);});
   return breaks.some(function(b){return !b;})?{}:{lineBreaks:breaks,wrap:null};
  }catch(_error){return {};}
 }

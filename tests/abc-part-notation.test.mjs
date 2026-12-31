@@ -108,7 +108,7 @@ test('changing one shared-reader instrument projects notation without rebuilding
  assert.equal(options.source,audioSource);assert.ok(projections.at(-1).source.endsWith('% projected notation'));
  assert.deepEqual(prepared.at(-1),{G:{id:'source',capo:3,transpose:0}});
  assert.deepEqual(json(f.api.read(f.wiki,fields.title)),{G:{id:'source',capo:3,transpose:0}});
- assert.match(host.querySelector('[role=status]').textContent,/Individuel nodevisning/);
+ assert.ok([...host.querySelectorAll('[role=status]')].some(n=>/Individuel nodevisning/.test(n.textContent)));
  options.onEditScore();assert.equal(events[0].param,fields.title);
  assert.equal(fields['abc-source'].includes('projected'),false);session.destroy();
 });

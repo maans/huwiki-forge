@@ -48,6 +48,17 @@ function soundingAudio(tune,fields){
  };
  decorated._huwabcSongPitchBase=base;tune.setUpAudio=decorated;
 }
+// A score or PDF tagged with the tune's title is one more view of the tune. The order is
+// TiddlyWiki's own for tags: the tune's list field decides. caption is the name in the menu.
+function tagged(wiki,title){
+ if(!title||!wiki||typeof wiki.getTiddlersWithTag!=='function')return [];
+ return wiki.getTiddlersWithTag(title).map(function(name){
+  var t=wiki.getTiddler(name),f=t&&t.fields;if(!f||f['draft.of']||name===title)return null;
+  var pdf=f.type==='application/pdf',label=value(f.caption)||(name.indexOf(title+' · ')===0?name.slice(title.length+3):name);
+  if(!pdf&&!abcSource(f))return null;
+  return {id:('tag-'+name).slice(0,110),kind:pdf?'pdf':'notation',label:label,source:pdf?name:'',key:'',abcSource:pdf?'':name};
+ }).filter(Boolean);
+}
 function choices(wiki,fields){
  fields=fields||{};var result=[],seen=Object.create(null),labels={lyrics:'Sangark · akkorder over teksten',chords:'Akkordskema · tekst over takterne',notation:'Noder (ABC)',bass:'Akkordark til bas',grips:'Akkordgreb',pdf:'PDF'};
  readList(fields['repertoire-song-views']).forEach(function(item){
@@ -64,6 +75,10 @@ function choices(wiki,fields){
    var f=Assets.fields(wiki,ref);result.push({id:result.length===1?'pdf':key,kind:'pdf',source:ref,label:value(fields[key+'-label'])||value(f.caption)||'PDF'});
   });
  }
+ tagged(wiki,fields.title).forEach(function(view){
+  if(result.some(function(v){return view.abcSource?v.abcSource===view.abcSource:v.source===view.source;}))return;
+  var id=view.id,n=2;while(seen[id])id=view.id+'-'+n++;seen[id]=true;view.id=id;result.push(view);
+ });
  if(!fields['abc-ensemble-data']&&!result.some(function(view){return view.kind==='bass';})&&
     /"[A-G][#b♯♭]?(?:[^"\r\n]*)"/.test(abcSource(fields))){
   var bassId='bass-chart';
@@ -373,6 +388,6 @@ function makeCondensed(host,ABC,src,all,instrument,wiki,title,onChange,spread,on
 }
 exports.condensedParts=condensedParts;exports.makeCondensed=makeCondensed;
 
-exports.choices=choices;exports.resolve=resolve;exports.abcSource=abcSource;exports.installStyle=installStyle;exports.pdf=pdf;
+exports.choices=choices;exports.tagged=tagged;exports.resolve=resolve;exports.abcSource=abcSource;exports.installStyle=installStyle;exports.pdf=pdf;
 exports.playbackShift=playbackShift;exports.keyStatus=keyStatus;exports.soundingConfig=soundingConfig;exports.shiftNotes=shiftNotes;exports.soundingAudio=soundingAudio;
 })();

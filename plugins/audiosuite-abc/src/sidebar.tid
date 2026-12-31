@@ -6,8 +6,8 @@
 \function audiosuite.scores() [all[tiddlers]has[abc-source]!has[draft.of]!has[repertoire-audio]sort[title]]
 \procedure audiosuite.ending() \.[A-Za-z0-9]{2,4}$
 \function audiosuite.fits(file) [<file>splitregexp<audiosuite.ending>first[]] :map:flat[all[tiddlers]has[abc-source]prefix<currentTiddler>first[]]
-\function audiosuite.parts() [<currentTiddler>] [<currentTiddler>get[repertoire-audio]is[tiddler]]
-\function audiosuite.everything() [function[audiosuite.tunes]] [function[audiosuite.tunes]get[repertoire-audio]is[tiddler]]
+\function audiosuite.parts() [<currentTiddler>huwabctune[]] [<currentTiddler>get[repertoire-audio]is[tiddler]]
+\function audiosuite.everything() [function[audiosuite.tunes]] [function[audiosuite.tunes]huwabctune[]] [function[audiosuite.tunes]get[repertoire-audio]is[tiddler]]
 \procedure join()
 <$action-setfield $tiddler=<<chosen>> repertoire-audio=<<file>> audiosuite-view="recording"/>
 <$action-deletetiddler $tiddler=<<state>>/>
@@ -23,7 +23,7 @@
 
 <ul>
 <$list filter="[function[audiosuite.tunes]]" emptyMessage="""<li><<phrase "Ingen endnu" "None yet">></li>""">
-<li><$text text={{{ [<currentTiddler>get[repertoire-audio]get[type]prefix[video/]then[🎬]] ~[<currentTiddler>has[repertoire-audio]then[🎵]] ~[[📺]] }}}/>&#32;<$link/>&#32;<$button class="tc-btn-invisible" tooltip=<<phrase "Hent nummeret med noder, takter og optagelse som én fil" "Download the tune with score, bars and recording as one file">> aria-label=<<phrase "Hent nummeret" "Download the tune">>><$action-sendmessage $message="tm-download-file" $param="$:/core/templates/exporters/JsonFile" exportFilter={{{ [function[audiosuite.parts]format:titlelist[]join[ ]] }}} filename={{{ [<currentTiddler>addsuffix[.json]] }}}/>⬇</$button></li>
+<li><$text text={{{ [<currentTiddler>get[repertoire-audio]get[type]prefix[video/]then[🎬]] ~[<currentTiddler>has[repertoire-audio]then[🎵]] ~[[📺]] }}}/>&#32;<$link/>&#32;<$button class="tc-btn-invisible" tooltip=<<phrase "Hent nummeret med noder, takter og optagelse som én fil" "Download the tune with score, bars and recording as one file">> aria-label=<<phrase "Hent nummeret" "Download the tune">>><%if [[$:/plugins/huwiki/abc/tune-family.js]is[shadow]] %><$action-sendmessage $message="huwabc-download-tune" $param=<<currentTiddler>>/><%else%><$action-sendmessage $message="tm-download-file" $param="$:/core/templates/exporters/JsonFile" exportFilter={{{ [function[audiosuite.parts]format:titlelist[]join[ ]] }}} filename={{{ [<currentTiddler>addsuffix[.json]] }}}/><%endif%>⬇</$button></li>
 </$list>
 </ul>
 

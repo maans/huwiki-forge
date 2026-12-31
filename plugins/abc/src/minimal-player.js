@@ -623,6 +623,10 @@ exports.mount=function(host,options){
   if(textFollower){followEnabled=textFollower.isEnabled();textFollower.destroy();textFollower=null;}
   if(chordOverview){chordOverview.destroy();chordOverview=null;}
   var kind=selectedView().kind;
+  // A staff's written key only affects its engraving. Derive shared charts
+  // from the same concert source on initial selection and on redraw.
+  if(scoreProjection&&fields['abc-score-views']&&(kind==='bass'||kind==='grips'))
+   displayed=Display.presentation(arrangement.source);
   if(kind==='grips'){
    overviewKind='grips';
    var iv=instrumentView.current(),storedCapo=Number(fields['repertoire-capo'])||0;
@@ -703,6 +707,7 @@ exports.mount=function(host,options){
   if(!unifiedViews){if(!chordOverview||!chordOverview.setView)return false;localSongView=id;chordOverview.setView(id);return true;}
   var choice=viewChoices.find(function(v){return v.id===id;});if(!choice)return false;
   localSongView=choice.id;if(choice.kind==='lyrics'||choice.kind==='chords')lastTextView=choice.kind;
+  if(options.onScoreChoice&&options.onScoreChoice(choice))return true;
   var next=resolveArrangement(choice);
   if(next.signature!==arrangement.signature||next.error!==arrangement.error)changeArrangement(next);
   return paintSongView(choice);
@@ -782,7 +787,7 @@ exports.mount=function(host,options){
   }
   if(viewSelect)viewSelect.value=choice.id;
   if(keyStatus){keyStatus.textContent=(fields['abc-condense-verses']==='yes'&&visual&&choice.kind==='notation'&&instrumentView.notationStatus(options.wiki,visual._huwabcConcertKey,visual.getKeySignature()))||SongViews.keyStatus(source,fields,choice);keyStatus.hidden=!keyStatus.textContent;}
-  if(api&&condensed&&!asGrips){api.pager=condensed;api.openPrintPreview=condensed.openPrintPreview;}else if(api){api.pager=asGrips?null:asPdf?pdfView:pager;if(asPdf&&pdfView)api.openPrintPreview=pdfView.openPrintPreview;else if(choice.kind==='bass'||choice.kind==='lyrics'||choice.kind==='chords'||choice.kind==='grips')api.openPrintPreview=printActiveChart;
+  if(api&&condensed&&!asGrips){api.pager=condensed;api.openPrintPreview=condensed.openPrintPreview;}else if(api){api.pager=asGrips&&!options.compactReader?null:asPdf?pdfView:pager;if(asPdf&&pdfView)api.openPrintPreview=pdfView.openPrintPreview;else if(choice.kind==='bass'||choice.kind==='lyrics'||choice.kind==='chords'||choice.kind==='grips')api.openPrintPreview=printActiveChart;
    else if(fields['abc-active-verse']==='yes'&&choice.kind==='notation')api.openPrintPreview=printAllVerses;else delete api.openPrintPreview;}
   if(textFollower)textFollower.setPlaying(!asPdf&&!!(controller&&controller.isStarted));
   if(!asPdf&&lastSoundEvent&&controller&&controller.isStarted)follow(lastSoundEvent);else if(condensed&&lastSoundEvent)condensed.locate(lastSoundEvent);

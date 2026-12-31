@@ -36,7 +36,8 @@ function parse(name){
 }
 function shift(h,n){if(!pc(n))return h;return Object.assign({},h,{root:pc(h.root+n),bass:pc(h.bass+n),pcs:h.pcs.map(function(x){return pc(x+n);}),essential:h.essential.map(function(x){return pc(x+n);}),name:N[pc(h.root+n)]+h.quality+(h.slash?'/'+N[pc(h.bass+n)]:'')});}
 var profiles={
- guitar:{da:'Guitar',en:'Guitar',tuning:[40,45,50,55,59,64],labels:['E','A','D','G','B','E']},
+ guitar:{capo:true,da:'Guitar',en:'Guitar',tuning:[40,45,50,55,59,64],labels:['E','A','D','G','B','E']},
+ guitareb:{capo:true,da:'Guitar · E♭ (½ tone ned)',en:'Guitar · E♭ (half step down)',tuning:[39,44,49,54,58,63],labels:['E♭','A♭','D♭','G♭','B♭','E♭']},
  ukulele:{da:'Ukulele · High G',en:'Ukulele · high G',tuning:[67,60,64,69],labels:['G','C','E','A']},
  ukuleleLow:{da:'Ukulele · Low G',en:'Ukulele · low G',tuning:[55,60,64,69],labels:['G','C','E','A']},
  banjo:{da:'5-strenget banjo · gDGBD',en:'5-string banjo · gDGBD',tuning:[67,50,55,59,62],labels:['g','D','G','B','D'],short:true},
@@ -76,7 +77,10 @@ function stringGrips(h,profile,limit){
 }
 function idOf(profile){return Object.keys(profiles).find(function(id){return profiles[id]===profile;});}
 // What players normally use. A chord that is in no library is worked out.
-function standardGrips(h,profile){return h&&profile&&profile.tuning?Standard.find(idOf(profile),h,profile.tuning):[];}
+function standardGrips(h,profile){
+ // A guitar half a tone down has the same shapes for the chord a half tone up.
+ if(h&&profile===profiles.guitareb)return Standard.find('guitar',shift(h,1),profiles.guitar.tuning).map(function(g){return Object.assign({},g,{pitches:g.pitches.map(function(n){return n-1;}),missing:g.missing.map(function(n){return pc(n-1);})});});
+ return h&&profile&&profile.tuning?Standard.find(idOf(profile),h,profile.tuning):[];}
 function stringGrip(h,profile){return standardGrips(h,profile)[0]||stringGrips(h,profile,1)[0]||null;}
 // The chord in root position, as it is first learnt on the piano.
 function pianoRoot(h){
@@ -174,7 +178,7 @@ function mount(host,options){
   node.appendChild(b);
  }
  function render(){
-  state.piano=pianoStyle.value;pianoLabel.hidden=select.value!=='piano';state.instrument=select.value;state.capo=Number(capo.value);capoLabel.hidden=select.value!=='guitar';var profile=profiles[select.value],isPiano=select.value==='piano',capoShift=select.value==='guitar'?state.capo:0;
+  state.piano=pianoStyle.value;pianoLabel.hidden=select.value!=='piano';state.instrument=select.value;state.capo=Number(capo.value);var profile=profiles[select.value],isPiano=select.value==='piano',capoShift=profile.capo?state.capo:0;capoLabel.hidden=!profile.capo;
   var harmonies=chart.chords.map(function(c){var h=parse(c.name);return h?shift(h,shiftSound-capoShift):null;}),sounds=chart.chords.map(function(c){var h=parse(c.name);return h?shift(h,shiftSound).name:c.name;});
   var library=options.library,preferred=harmonies.map(function(h){return library&&library.preferred(select.value,h);}),plan=isPiano?pianoStyle.value==='root'?harmonies.map(function(h,i){return preferred[i]||h&&(pianoRoot(h)||pianoPlan([h])[0]);}):pianoPlan(harmonies,preferred):null,choices=new Map(),cache=new Map(),cards=new Map();grid.textContent='';buttons=[];eventNames=[];clear();
   harmonies.forEach(function(h,i){
@@ -191,7 +195,7 @@ function mount(host,options){
   if(!chart.chords.length)grid.appendChild(el('p','',tr('Ingen becifringer i ABC-kilden.','No chord symbols in the ABC source.')));
   if(lastEvent)follow(lastEvent);
  }
- function openPrint(){var w=d.defaultView.open('','_blank');if(!w)return false;w.document.title=options.title||tr('Akkordgreb','Chord grips');var css=w.document.createElement('style');css.textContent=style.textContent+' .huwabc-grips-grid{grid-template-columns:repeat(4,1fr)} .huwabc-grip.is-active{outline:none;background:none}';w.document.head.appendChild(css);var h=w.document.createElement('h1');h.textContent=w.document.title;w.document.body.appendChild(h);var sub=w.document.createElement('p');sub.textContent=profiles[select.value][english?'en':'da']+(select.value==='guitar'&&Number(capo.value)?' · Capo '+capo.value:'');w.document.body.appendChild(sub);w.document.body.appendChild(w.document.importNode(grid,true));w.print();return true;}
+ function openPrint(){var w=d.defaultView.open('','_blank');if(!w)return false;w.document.title=options.title||tr('Akkordgreb','Chord grips');var css=w.document.createElement('style');css.textContent=style.textContent+' .huwabc-grips-grid{grid-template-columns:repeat(4,1fr)} .huwabc-grip.is-active{outline:none;background:none}';w.document.head.appendChild(css);var h=w.document.createElement('h1');h.textContent=w.document.title;w.document.body.appendChild(h);var sub=w.document.createElement('p');sub.textContent=profiles[select.value][english?'en':'da']+(profiles[select.value].capo&&Number(capo.value)?' · Capo '+capo.value:'');w.document.body.appendChild(sub);w.document.body.appendChild(w.document.importNode(grid,true));w.print();return true;}
  select.addEventListener('change',render);capo.addEventListener('change',render);pianoStyle.addEventListener('change',render);print.addEventListener('click',openPrint);render();
  return {root:root,model:{chart:chart,annotationMode:true},follow:follow,clear:clear,refreshLibrary:render,openPrint:openPrint,destroy:function(){root.remove();}};
 }

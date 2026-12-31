@@ -10,6 +10,7 @@ import {patchChordSpacing} from './abcjs-chord-spacing-patch.mjs';
 import {patchTabCollisions} from './abcjs-tab-collision-patch.mjs';
 import {patchHairpins} from './abcjs-hairpin-patch.mjs';
 import {patchFinalBars} from './abcjs-final-bar-patch.mjs';
+import {patchMultiStaffTab} from './abcjs-multistaff-tab-patch.mjs';
 import {patchChordLanes,patchSpacerTiming} from './abcjs-chord-lane-patch.mjs';
 
 const directory=fileURLToPath(new URL('../plugins/abc/',import.meta.url));
@@ -26,6 +27,11 @@ vendor.text=patchSpacerTiming(vendor.text);
 vendor.text=patchChordSpacing(vendor.text);
 vendor.text=patchSwing(vendor.text);
 vendor.text=patchBeams(vendor.text);
+vendor.text=patchMultiStaffTab(vendor.text);
+{
+ const words=payload.tiddlers['$:/plugins/huwiki/abc/i18n.js'],six='"Guitar · 6 strenge": "Guitar · 6 strings",',flat='"Guitar · E♭ (½ tone ned)": "Guitar · E♭ (half step down)",';
+ if(!words.text.includes(flat)){if(words.text.split(six).length!==2)throw Error('The word list has changed');words.text=words.text.replace(six,six+'\n  '+flat);}
+}
 for(const name of (await readdir(path.join(directory,'src'))).sort()){
  if(!/\.(?:js|tid)$/.test(name))continue;
  const source=await readFile(path.join(directory,'src',name),'utf8');
