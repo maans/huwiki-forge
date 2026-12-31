@@ -1008,24 +1008,14 @@
         "description": "Click an image in a tiddler to enlarge it. With Danish texts."
       }
     },
-    "$:/plugins/commons/file-uploads": {
-      "da": {
-        "name": "File Uploads",
-        "description": "Læg store filer uden for wikien, når du trækker dem ind. Af Saq Imtiaz."
-      },
-      "en": {
-        "name": "File Uploads",
-        "description": "Store large files outside the wiki when you drag them in. By Saq Imtiaz."
-      }
-    },
     "$:/plugins/huwiki/file-uploads": {
       "da": {
-        "name": "File Uploads: GitHub, Google Drev og mappe",
-        "description": "Læg filerne på GitHub, på Google Drev eller i wikiens egen mappe. Med dansk tekst og sikringer."
+        "name": "File Uploads",
+        "description": "Læg store filer uden for wikien: i wikiens mappe (også i ForgeShare), på GitHub eller på Google Drev. Bygger på Saq Imtiaz' plugin."
       },
       "en": {
-        "name": "File Uploads: GitHub, Google Drive and folder",
-        "description": "Store files on GitHub, on Google Drive or in the wiki's own folder. With safeguards and Danish texts."
+        "name": "File Uploads",
+        "description": "Store large files outside the wiki: in the wiki's folder (also in ForgeShare), on GitHub or on Google Drive. Based on Saq Imtiaz's plugin."
       }
     },
     "$:/plugins/NoteStreams/AudioSuite": {
