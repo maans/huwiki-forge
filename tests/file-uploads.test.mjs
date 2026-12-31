@@ -24,3 +24,8 @@ test('Forge offers both, in Danish and English',async()=>{
  for(const title of ['$:/plugins/commons/file-uploads','$:/plugins/huwiki/file-uploads']){assert.ok(registry.items.some(x=>x.fields.title===title),title);assert.ok(names[title].da.description&&names[title].en.description);}
  assert.equal(registry.items.find(x=>x.fields.title==='$:/plugins/huwiki/file-uploads').fields.dependents,'$:/plugins/commons/file-uploads');
 });
+test('AudioSuite and File Uploads agree on how a recording is sent and read back',async()=>{
+ const safe=inside(await json('plugins/file-uploads-forge/dist/plugin.json'))['$:/plugins/huwiki/file-uploads/safe.js'].text,abc=inside(await json('plugins/audiosuite-abc/dist/plugin.json')),forge=inside(await json('plugins/audiosuite-forge/dist/plugin.json'));
+ const uses=[...Object.values(abc),...Object.values(forge)].map(t=>t.text||'').join('\n');
+ for(const name of ['places','send','held','fetcher']){assert.ok(safe.includes('exports.'+name+'='),name);assert.match(uses,new RegExp('\\.'+name+'\\('),name);}
+});
