@@ -1078,10 +1078,10 @@ module-type: library
       openPicker(engineLabel,choices,options.getEngineMode?options.getEngineMode():engineState&&engineState.mode||'auto',options.onEngineChange);
     }
     function styleChoiceKey(){return current.style==='swing'?'swing:'+current.feel:current.style;}
-    var GROUPS=[['band','Pop og rock · band','Pop and rock · band'],['cajon','Akustisk · cajon og rytmeæg','Acoustic · cajon and egg shaker'],['jazz','Jazz','Jazz'],['world','Latin, tango og dans','Latin, tango and dance'],['india','Indien','India'],['simple','Enkle mønstre','Simple patterns']];
+    var GROUPS=[['band','Pop og rock · band','Pop and rock · band'],['cajon','Akustisk','Acoustic'],['classic','Klassisk og filmmusik','Classical and film'],['jazz','Jazz og big band','Jazz and big band'],['world','Latin, tango og dans','Latin, tango and dance'],['india','Indien','India'],['simple','Enkle mønstre','Simple patterns']];
     function styleGroupKey(id){
       var own=Accompaniment.grooves&&Accompaniment.grooves[id];
-      if(own)return own.kit==='cajon'?'cajon':'band';
+      if(own)return own.kit==='bigband'?'jazz':own.kit||'band';
       if(id==='auto'||id==='custom')return '';
       if(/^india|^in-/.test(id))return 'india';if(/swing|jazz/.test(id))return 'jazz';if(/^(?:pop|calm|waltz|meter-follow|ungrouped)/.test(id))return 'simple';return 'world';
     }

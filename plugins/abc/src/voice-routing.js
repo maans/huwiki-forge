@@ -63,14 +63,15 @@ module-type: library
   function chooseBass(config, value, voices) {
     var next = Object.assign({}, config), settings = clean(next.voiceSettings), before = bassSource(next.bassSource), after = bassSource(value);
     var sound = instrument(next.bassInstrument, 33);
-    if (typeof sound !== 'number' || sound < 32 || sound > 39) sound = 33;
+    var low = function (value) { return value >= 32 && value <= 39 || value === 42 || value === 43 || value === 45; };
+    if (typeof sound !== 'number' || !low(sound)) sound = 33;
     function voice(source) {
       return (voices || []).find(function (item) { return source === 'voice:' + item.index && !item.isPercussion && !(item.program > 7); });
     }
     var old = before !== after && voice(before), own = voice(after), item;
     if (old) {
       item = settings[String(old.index)];
-      if (item && item.instrument >= 32 && item.instrument <= 39) item.instrument = 'inherit';
+      if (item && low(item.instrument)) item.instrument = 'inherit';
     }
     if (own) {
       item = settings[String(own.index)] || { instrument: 'inherit', volume: 100, mode: 'normal', muted: false };
