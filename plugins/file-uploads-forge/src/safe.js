@@ -23,12 +23,28 @@ function uploaders(){
 	return found;
 }
 function host(){var h=window.tiddlyDockMediaUpload;return h&&typeof h.store==="function"?h:null;}
-// In TiddlyDock its own storage replaces our two places. Otherwise the chosen place,
-// or the only one somebody else has added.
+function local(){return location.protocol==="file:"||(/^(?:localhost|127\.0\.0\.1|\[::1\])$/).test(location.hostname);}
+// Where files go when nobody has chosen: it follows from how the wiki is served.
+function automatic(){
+	var folder=by("wiki-folder"),github=by("github"),google=by("google-drive");
+	if(folder&&folder.server()!=="no"){return "wiki-folder";}
+	if(github&&github.state()!=="off"){return "github";}
+	if(folder&&local()){return "wiki-folder";}
+	return google&&google.state()!=="off"?"google-drive":"";
+}
+// The name of the place to use here. TiddlyDock's own storage comes before our places. A
+// place that was chosen, but cannot be used where the wiki is open now, is passed over.
+function target(wiki){
+	var name=wiki.getTiddlerText(CONFIG,"").trim(),others=uploaders().filter(function(m){return OWN.indexOf(m.name)<0;}),own=OWN.indexOf(name)>=0;
+	if(name==="none"){return "";}
+	if(host()&&(!name||own)){return "google-drive";}
+	if(!name&&others.length===1){return others[0].name;}
+	if(!name){return automatic();}
+	if(own){var m=by(name),server=by("wiki-folder").server();if(server!=="no"&&name==="wiki-folder"){return name;}if(!m||!m.state||m.state()==="off"){return automatic()||name;}}
+	return name;
+}
 function choose(wiki){
-	var name=wiki.getTiddlerText(CONFIG,"").trim(),all=uploaders(),others=all.filter(function(m){return OWN.indexOf(m.name)<0;});
-	if(host()&&(!name||OWN.indexOf(name)>=0)){name="google-drive";}
-	var place=name?all.filter(function(m){return m.name===name;})[0]:others.length===1?others[0]:null;
+	var name=target(wiki),place=name?by(name):null;
 	return place&&(!place.state||place.state()!=="off")?place:null;
 }
 function problem(da,en){var e=new Error(en);e.da=da;e.en=en;return e;}
@@ -82,6 +98,47 @@ exports.fetcher=function(tiddler){
 };
 exports.filename=filename;
 exports.choose=choose;
+exports.target=target;
+// iPhone, iPad and Mac have names of their own for ordinary sound and film. TiddlyWiki does
+// not know them, and would read the whole file as text.
+var ALIASES={"video/x-m4v":"video/mp4","audio/x-m4a":"audio/mp4","audio/m4a":"audio/mp4","audio/x-mp3":"audio/mpeg"};
+// Above this size a file is never put inside a wiki that TiddlyDock saves again and again.
+var INSIDE=5*1048576,SENDING="$:/temp/huwiki/file-uploads/sending";
+function direct(wiki){
+	if(!$tw.config.contentTypeInfo["video/quicktime"]){$tw.utils.registerFileType("video/quicktime","base64",".mov");}
+	var turn=Promise.resolve(),waiting=[],batch=null;
+	function show(){if(waiting.length){wiki.addTiddler({title:SENDING,text:waiting.join(", ")});}else{wiki.deleteTiddler(SENDING);}}
+	$tw.addUnloadTask(function(event){if(waiting.length){event.returnValue=$tw.language.getString("UnsavedChangesWarning");return event.returnValue;}});
+	$tw.hooks.addHook("th-importing-file",function(info){
+		if(info===true||!info||!info.file){return info;}
+		if(!batch){batch={files:0};$tw.utils.nextTick(function(){batch=null;});}
+		var mine=batch,file=info.file,type=ALIASES[info.type]||info.type,dock=!!host()&&wiki.getTiddlerText("$:/config/fileUploads/uploadsEnabled","yes").trim()==="yes";
+		mine.files++;
+		// The same container. TiddlyDock itself shows such films as MP4.
+		if(dock&&type==="video/quicktime"){type="video/mp4";}
+		if(type!==info.type){file=new File([file],file.name,{type:type});}
+		function read(){wiki.readFileContent(file,type,true,undefined,info.callback);}
+		var place=dock&&choose(wiki),media=/^(?:audio|video|image)\/|^application\/pdf$/.test(type);
+		if(!place||place.name!=="google-drive"||!media||file.size<INSIDE&&(file.size<75000||!place.accepts(type))){
+			if(type===info.type){return info;}
+			read();return true;
+		}
+		// Straight from the device to Drive. The film is never inside the wiki.
+		var name=file.name||"fil";waiting.push(name);show();
+		turn=turn.then(function(){
+			if(!place.accepts(type)){throw problem("Filtypen kan ikke lægges på Drev herfra.","This file type cannot be stored on Drive from here.");}
+			return exports.send(place.name,file,{title:name});
+		}).then(function(r){
+			info.callback([Object.assign({title:name,type:type},r.fields,{text:"",_canonical_uri:r.address})]);
+		}).catch(function(e){
+			var small=file.size<INSIDE,da=danish(wiki),why=da?e.da:e.en;
+			if(small){read();}else if(mine.files>1){info.callback([]);}
+			if(e.name==="AbortError"){return;}
+			new $tw.utils.Logger("file-uploads").alert(name+": "+(small?(da?"Filen blev ikke lagt på Drev. Den ligger inde i wikien.":"The file was not stored on Drive. It is inside the wiki."):(da?"Filen blev ikke lagt på Drev og er ikke tilføjet. Prøv igen.":"The file was not stored on Drive and is not added. Try again."))+" "+(why||e.message||""));
+		}).then(function(){waiting.splice(waiting.indexOf(name),1);show();});
+		return true;
+	});
+}
 exports.startup=function(){
 	if(!$tw.UploadHandler){return;}
 	var wiki=$tw.wiki,proto=$tw.UploadHandler.prototype,original=proto.getUploadTask,manual=false,failed=Object.create(null);
@@ -142,6 +199,7 @@ exports.startup=function(){
 		};
 		return task;
 	};
+	direct(wiki);
 	// Comes before the original's own listener
 	$tw.rootWidget.addEventListener("tm-upload-tiddlers",function(){
 		manual=true;
@@ -204,12 +262,16 @@ exports.startup=function(){
 	// What this browser can do, for the settings page. Nothing here is saved.
 	var folder=uploaders().filter(function(m){return m.name==="wiki-folder";})[0];
 	var github=uploaders().filter(function(m){return m.name==="github";})[0];
-	function status(){wiki.addTiddler({title:STATUS,dock:host()?"yes":"no",place:(host()&&host().label&&host().label())||"",folder:folder&&folder.state()!=="off"?"yes":"no",server:folder?folder.server():"no",github:github&&github.state()!=="off"?"yes":"no"});}
+	// The settings of the chosen place are also shown while it is not ready
+	function shown(){var name=wiki.getTiddlerText(CONFIG,"").trim();return (!host()&&name)||target(wiki)||"none";}
+	function status(){wiki.addTiddler({title:STATUS,dock:host()?"yes":"no",local:local()?"yes":"no",now:(choose(wiki)||{name:"none"}).name,use:shown(),only:(/(^|\.)tiddlyhost\.com$/).test(location.hostname)?"tiddlyhost":"",place:(host()&&host().label&&host().label())||"",folder:folder&&folder.state()!=="off"?"yes":"no",server:folder?folder.server():"no",github:github&&github.state()!=="off"?"yes":"no"});}
 	status();if(folder&&folder.server()!=="no"){folder.ask().then(status);}
-	window.addEventListener("tiddlydock-media",status);
+	// TiddlyDock finds the wiki's own folder a little later
+	function named(tries){status();if(host()&&host().label&&!host().label()&&tries){setTimeout(function(){named(tries-1);},2000);}}
+	window.addEventListener("tiddlydock-media",function(){named(15);});if(host()){named(15);}
 	wiki.addEventListener("change",function(changes){
 		if(!busy&&Object.keys(changes).some(function(t){return t.indexOf("$:/")!==0;})){missing();}
 		if(changes["$:/status/IsReadOnly"]&&folder&&folder.server()!=="no"){folder.ask().then(status);}
-		if(changes[CONFIG]||Object.keys(changes).some(function(t){return t.indexOf("$:/GitHub/")===0;})){var now=github&&github.state()!=="off"?"yes":"no";if((wiki.getTiddler(STATUS)||{fields:{}}).fields.github!==now){status();}}});
+		if(changes[CONFIG]||changes["$:/config/huwiki/file-uploads/google-client-id"]||Object.keys(changes).some(function(t){return t.indexOf("$:/GitHub/")===0;})){var now=github&&github.state()!=="off"?"yes":"no",was=(wiki.getTiddler(STATUS)||{fields:{}}).fields;if(was.github!==now||was.use!==shown()||was.now!==(choose(wiki)||{name:"none"}).name){status();}}});
 };
 })();
