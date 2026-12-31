@@ -909,7 +909,7 @@
     {
       "id": "site-publisher",
       "name": "SitePublisher",
-      "version": "0.1.20",
+      "version": "0.1.21",
       "description": "HTML publishing for AniMus musicals, ABC music, CutOut, SVG drawings and embedded media.",
       "file": "../plugins/site-publisher/dist/plugin.json",
       "status": "test"
@@ -917,7 +917,7 @@
     {
       "id": "pdf-publisher",
       "name": "PDF Publisher",
-      "version": "0.2.23",
+      "version": "0.2.24",
       "description": "Create PDF publications and page overview, localized with TiddlyWiki / PDF-udgivelse og sideoversigt",
       "file": "../plugins/print-article/dist/plugin.json",
       "status": "test"
