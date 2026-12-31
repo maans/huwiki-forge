@@ -156,3 +156,4 @@
 .forge-score-beside{gap:.4em;padding:.4em .6em .6em;border-radius:0 0 10px 10px;margin-bottom:.5em}
 .forge-score-beside .forge-score-edit{padding:.3em .6em}
 @media (max-width:640px){.forge-score-tapping .forge-score-help,.forge-score-tapping .forge-score-edit .forge-score-press{display:none}}
+.forge-score-inside{max-width:100%;min-height:40px;padding:6px 10px;border-radius:8px;font:inherit}

@@ -1,0 +1,11 @@
+\whitespace trim
+\function phrase(da,en) [{$:/language}prefix[$:/languages/da]then<da>] ~[<en>]
+\function audiosuite.is.recording() [<currentTiddler>!has[draft.of]get[type]regexp[^(audio|video)/]]
+<%if [function[audiosuite.is.recording]] %>
+<$button class=<<tv-config-toolbar-class>> tooltip=<<phrase "Lav noder af optagelsen i værkstedet" "Write notes from this recording in the workshop">> aria-label=<<phrase "Lav noder af optagelsen" "Write notes from the recording">>>
+<$action-setfield $tiddler={{{ [[AudioSuite · Værksted]encodeuricomponent[]addprefix[$:/huwiki/abc/recording-sync/]] }}} audio-tiddler=<<currentTiddler>> audio-chosen="yes"/>
+<$action-navigate $to="AudioSuite · Værksted"/>
+<%if [<tv-config-toolbar-icons>match[yes]] %><svg class="tc-image-button" viewBox="0 0 128 128" width="22pt" height="22pt"><path d="M48 14v64.5a22 18 0 1 0 10 15V44l44-10v30.5a22 18 0 1 0 10 15V2z"/></svg><%endif%>
+<%if [<tv-config-toolbar-text>match[yes]] %><span class="tc-btn-text"><<phrase "Lav noder" "Write notes">></span><%endif%>
+</$button>
+<%endif%>
