@@ -56,7 +56,7 @@ exports.track=function(bytes){
    for(var c=0;c<total&&packets.length<count;c++){
     while(run+1<runs&&u32(d,stsc.from+8+(run+1)*12)<=c+1)run++;
     var at=wide?u32(d,chunks.from+8+c*8)*4294967296+u32(d,chunks.from+12+c*8):u32(d,chunks.from+8+c*4);
-    for(var k=u32(d,stsc.from+12+run*12);k>0&&packets.length<count;k--){var size=fixed||u32(d,sizes.from+12+packets.length*4);if(at+size>d.byteLength)return null;packets.push({at:at,size:size});at+=size;}
+    for(var k=u32(d,stsc.from+12+run*12);k>0&&packets.length<count;k--){var size=fixed||u32(d,sizes.from+12+packets.length*4);if(at+size>d.byteLength){c=total;break;}packets.push({at:at,size:size});at+=size;}
    }
    return packets.length?{seconds:(ticks-delay)/scale,delay:delay,scale:scale,step:step,rate:RATES[index]||scale,index:index,channels:channels,kind:kind,packets:packets,entry:new Uint8Array(bytes,entry.at,entry.to-entry.at),config:new Uint8Array(bytes,config,2),bytes:bytes}:null;
   }
@@ -117,6 +117,8 @@ exports.read=async function(bytes,decode,make){
  }catch(e){}
  if(!best)throw failure;
  // Still not all of it: the caller can say so.
- best.missing=track.seconds-best.duration;return best;
+ best.missing=track.seconds-best.duration;
+ best.told=(bytes.byteLength/1048576).toFixed(1)+" MB · AAC "+track.kind+" · "+track.rate+" Hz · "+track.packets.length+"/"+Math.round((track.seconds*track.scale+track.delay)/track.step);
+ return best;
 };
 })();

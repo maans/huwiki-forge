@@ -7,5 +7,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: curl -fsSL -o film.mp4 "https://xn--mns-ula.dk/wiki/akustisk/005%20rettet.mp4" && ls -l film.mp4
+      - run: brew list ffmpeg >/dev/null 2>&1 || brew install ffmpeg; ffmpeg -v error -y -i film.mp4 -c:v libx265 -preset ultrafast -x265-params log-level=error:bitrate=5800:vbv-maxrate=6200:vbv-bufsize=6000:strict-cbr=1 -b:v 5800k -tag:v hvc1 -c:a copy -movflags +faststart big.mp4; ls -l big.mp4; mv big.mp4 film.mp4
       - run: npm init -y >/dev/null; npm i playwright && npx playwright install webkit
       - run: node probe/run.mjs
