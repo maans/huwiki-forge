@@ -58,6 +58,7 @@ exports.mount=function(options){
    done(title,false);
   }catch(error){
    if(error&&error.name==="AbortError")options.status(text("Der blev ikke valgt en mappe. Filen er ikke gemt på Drev.","No folder was chosen. The file is not saved on Drive."));
+   else if(/My Drive folder/.test(error&&error.message))options.status(text("Vælg en mappe på Mit drev. TiddlyDock kan ikke lægge filer på et fællesdrev.","Choose a folder in My Drive. TiddlyDock cannot put files on a shared drive."),true);
    else options.status(text("Filen blev ikke gemt på Drev: ","The file was not saved on Drive: ")+(error&&(da?error.da:error.en)||error&&error.message||error),true);
   }finally{busy=false;draw();}
  };
