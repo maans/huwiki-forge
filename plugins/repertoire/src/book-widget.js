@@ -1476,7 +1476,7 @@ Book.prototype.draw=function(){
  }
  if(selected==='recording'&&!notation.missing){
   this._performance.element.remove();
-  this._recording=require('$:/plugins/huwiki/repertoire/recording-player.js').mount(stage,{recording:notation.recording,title:shortName(wiki,this.activeItem)});
+  this._recording=require('$:/plugins/huwiki/repertoire/recording-player.js').mount(stage,{wiki:wiki,recording:notation.recording,title:shortName(wiki,this.activeItem)});
  }else if(selected==='youtube'&&!notation.missing){
   this._performance.element.hidden=true;
   this._video=require('$:/plugins/huwiki/repertoire/youtube-video.js').mount(stage,{

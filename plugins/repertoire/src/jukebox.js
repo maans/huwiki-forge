@@ -7,14 +7,17 @@ module-type: widget
 var Widget=require("$:/core/modules/widgets/widget.js").widget;
 var model=require("$:/plugins/huwiki/repertoire/model.js");
 var Playback=require("$:/plugins/huwiki/abc/playback.js");
-var Sound=require("$:/plugins/huwiki/repertoire/retro-sound.js");
+var Sound=require("$:/plugins/huwiki/repertoire/retro-sound.js"),DriveFile=model.driveFile;
 function catalogue(wiki){
  return model.songs(wiki).filter(function(t){var f=t.fields,tags=f.tags||[];return f["repertoire-kind"]==="piece"||tags.indexOf("RepertoireMelodi")>=0||(!/^audio\//.test(f.type||"")&&f["attachment-kind"]!=="audio");}).map(function(t){var title=t.fields.title;
-  var recording=model.recording(wiki,title);if(!recording||!(recording.kind==="audio"||recording.kind==="drive")||!recording.src)return null;
+  var recording=model.recording(wiki,title),tagged=model.taggedMedia(wiki,title,"audio");
+  if(!recording||!(recording.kind==="audio"||recording.kind==="drive")||!recording.src)recording=null;
+  if(!recording&&!tagged.length)return null;
   var versions=[],seen=Object.create(null);
   function add(track){if(!track.src||seen[track.src])return;seen[track.src]=true;versions.push(track);}
-  add({kind:recording.kind,src:recording.src,id:recording.id,localSrc:recording.localSrc,label:recording.kind==="audio"?(recording.title||"Primær optagelse"):"Primær optagelse"});
-  (recording.versions||[]).forEach(function(v){
+  if(recording)add({kind:recording.kind,file:recording.file||"",src:recording.src,id:recording.id,localSrc:recording.localSrc,label:recording.kind==="audio"?(recording.title||"Primær optagelse"):"Primær optagelse"});
+  tagged.forEach(function(v){add({kind:v.kind,file:v.file,src:v.src,id:v.id,label:v.label});});
+  (recording&&recording.versions||[]).forEach(function(v){
    var match=/^https:\/\/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)\/view(\?resourcekey=[A-Za-z0-9_-]+)?$/i.exec(v.url||"");
    if(match)add({kind:"drive",id:match[1],src:"https://drive.google.com/file/d/"+match[1]+"/preview"+(match[2]||""),label:v.title||"Anden optagelse"});
   });
@@ -56,10 +59,13 @@ Gallery.prototype.render=function(parent,next){
  var reset=el("button","huwrep-media-home-reset","Nulstil",controls);reset.type="button";
  var count=el("p","huwrep-media-audio-count","",root);count.setAttribute("aria-live","polite");
  var list=el("div","huwrep-media-audio-rows",undefined,root),empty=el("p","huwrep-media-audio-empty","Ingen optagelser matcher søgningen.",root);empty.hidden=true;
- var rows=[],active=null,number=0,win=d.defaultView||{},tracks=[],released=false,poll=null,workers=0;
+ var rows=[],active=null,number=0,planned=0,win=d.defaultView||{},tracks=[],released=false,poll=null,workers=0;
  
  function directAvailable(){return typeof win.tiddlyDockReadAudio==="function"&&win.URL&&typeof win.URL.createObjectURL==="function";}
- function cached(track){try{return track.blob||(typeof win.tiddlyDockCachedAudio==="function"&&win.tiddlyDockCachedAudio(track.id));}catch(ignore){return null;}}
+ // A file tiddler that TiddlyDock fetches
+ function can(track){return track.via||directAvailable();}
+ function remote(track){return track.via||track.kind==="drive";}
+ function cached(track){try{if(track.via)return DriveFile.ready(w,track.file);return track.blob||(typeof win.tiddlyDockCachedAudio==="function"&&win.tiddlyDockCachedAudio(track.id));}catch(ignore){return null;}}
  var pickerOpen=false,pickerReady=null,remembered=null;
  function canPick(){return !!(win.google&&win.google.script&&win.google.script.run);}
  function selectionKey(){var media=win.tiddlyDockMedia;return media&&media.scope?"huwrep-media-jukebox:selected:"+media.scope:null;}
@@ -74,7 +80,7 @@ Gallery.prototype.render=function(parent,next){
   if(key)try{win.localStorage.setItem(key,JSON.stringify(Array.from(set)));}catch(ignore){}
  }
  function missingTracks(){
-  return tracks.filter(function(t){return t.kind==="drive"&&t.prep==="failed"&&t.needsGrant&&!cached(t);});
+  return tracks.filter(function(t){return t.kind==="drive"&&!t.via&&t.prep==="failed"&&t.needsGrant&&!cached(t);});
  }
  function loadPicker(){
   if(win.google&&win.google.picker)return Promise.resolve();
@@ -120,18 +126,18 @@ Gallery.prototype.render=function(parent,next){
   if(released)return;
   var ready=0,waiting=0,large=0,drivePending=0,accessFailures=0,otherFailures=0;
   tracks.forEach(function(track){
-   if(track.kind==="drive"&&cached(track)){track.prep="ready";track.needsGrant=false;}
+   if(remote(track)&&cached(track)){track.prep="ready";track.needsGrant=false;}
    if(track.prep==="ready")ready++;
    else if(track.prep==="large")large++;
    else if(track.prep==="failed"){if(track.needsGrant)accessFailures++;else otherFailures++;}
-   else {waiting++;if(track.kind==="drive"&&(track.prep==="loading"||track.prep==="queued"))drivePending++;}
-   var words={ready:"Klar",large:"Drev",failed:track.needsGrant?"Mangler adgang":"Hentefejl",loading:"Henter",queued:"Venter",external:"Drev",direct:"Direkte"};
+   else {waiting++;if(remote(track)&&(track.prep==="loading"||track.prep==="queued"))drivePending++;}
+   var words={ready:"Klar",large:"Drev",failed:track.needsGrant?"Mangler adgang":"Hentefejl",loading:"Henter",queued:"Venter",external:"Drev",direct:"Direkte",click:"Hent ved klik"};
    track.indicator.textContent=words[track.prep]||"";
    track.indicator.className="huwrep-media-juke-ready huwrep-media-juke-ready-"+track.prep;
    track.indicator.title=track.prep==="large"?"Originalen overstiger TiddlyDocks grænse på 20 MB":track.prep==="failed"?(track.error||"Kunne ikke hentes direkte"):"";
   });
   progress.max=tracks.length||1;progress.value=ready;
-  var can=directAvailable();
+  var can=directAvailable()||!tracks.some(function(t){return t.kind==="drive"&&!t.via;});
   var message=ready+" af "+tracks.length+" plader klar til direkte afspilning"+(drivePending&&can?" · klargør i baggrunden …":"")+(large?" · "+large+" store originaler via Drev":"")+(accessFailures?" · "+accessFailures+" mangler adgang":"")+(otherFailures?" · "+otherFailures+" hentefejl":"")+(!can?" · Direkte klargøring kræver TiddlyDock":"");
   if(prepText.textContent!==message)prepText.textContent=message;
   grant.textContent="Giv adgang til "+accessFailures+" lydfiler";
@@ -146,18 +152,19 @@ Gallery.prototype.render=function(parent,next){
   var value=cached(track);
   if(value){track.prep="ready";updatePrep();return Promise.resolve(value);}
   if(track.request)return track.request;
-  if(!directAvailable()||track.prep==="large")return Promise.reject(Error("Direkte lyd er ikke tilgængelig"));
+  if(!can(track)||track.prep==="large")return Promise.reject(Error("Direkte lyd er ikke tilgængelig"));
   track.prep="loading";track.attempts=(track.attempts||0)+1;updatePrep();
   var req;
-  try{req=win.tiddlyDockReadAudio(track.id);}catch(error){req=Promise.reject(error);}
-  track.request=Promise.resolve(req).then(function(blob){track.blob=blob;track.prep="ready";track.needsGrant=false;track.error="";return blob;},function(error){track.error=String(error&&error.message||error).slice(0,240);track.prep=/20\s*MB|for stor|too large|size limit/i.test(track.error)?"large":"failed";track.needsGrant=track.prep==="failed"&&/adgang|permission|403|404|picker|denied|forbidden/i.test(track.error);track.retryAt=Date.now()+2500;throw error;});
+  try{req=track.via?DriveFile.load(win,w,track.file):win.tiddlyDockReadAudio(track.id);}catch(error){req=Promise.reject(error);}
+  track.request=Promise.resolve(req).then(function(blob){if(!track.via)track.blob=blob;track.prep="ready";track.needsGrant=false;track.error="";return blob;},function(error){track.error=String(error&&error.message||error).slice(0,240);track.prep=/20\s*MB|for stor|too large|size limit/i.test(track.error)?"large":"failed";track.needsGrant=!track.via&&track.prep==="failed"&&/adgang|permission|403|404|picker|denied|forbidden/i.test(track.error);track.retryAt=Date.now()+2500;throw error;});
   track.request.then(function(){track.request=null;updatePrep();},function(){track.request=null;updatePrep();});
   return track.request;
  }
  function pump(){
-  if(released||!directAvailable())return;
+  if(released)return;
   while(workers<2){
-   var prior=rememberedIds();var track=tracks.find(function(t){return t.kind==="drive"&&t.prep==="queued"&&prior.has(t.id);})||tracks.find(function(t){return t.primary&&t.kind==="drive"&&t.prep==="queued";})||tracks.find(function(t){return t.kind==="drive"&&t.prep==="queued";});
+   var prior=rememberedIds();var next=tracks.filter(function(t){return remote(t)&&can(t)&&t.prep==="queued";});
+   var track=next.find(function(t){return prior.has(t.id);})||next.find(function(t){return t.primary;})||next[0];
    if(!track)break;
    workers++;
    fetchTrack(track).then(done,done);
@@ -171,8 +178,8 @@ Gallery.prototype.render=function(parent,next){
  });
  function watch(){
   if(released)return;
-  var can=directAvailable();
-  if(can)tracks.forEach(function(track){
+  tracks.forEach(function(track){
+   if(!can(track))return;
    if(track.prep==="external")track.prep="queued";
    if(track.prep==="failed"&&!track.needsGrant&&track.attempts<2&&Date.now()>=track.retryAt)track.prep="queued";
   });
@@ -215,6 +222,7 @@ Gallery.prototype.render=function(parent,next){
   function valid(){return active===selection;}
   function fallback(){
    if(!valid())return;
+   if(track.via&&track.kind!=="drive"){slot.textContent="";selection.media=null;status("idle","Pladen kunne ikke hentes");currentVersion.textContent=DriveFile.why();return;}
    if(selection.media&&selection.media.tagName.toLowerCase()==="audio"){
     selection.media.pause();selection.media.removeAttribute("src");selection.media.load();
    }
@@ -252,8 +260,8 @@ Gallery.prototype.render=function(parent,next){
    if(!valid())return;
    try{selection.url=win.URL.createObjectURL(blob);native(selection.url);}catch(error){fallback();}
   }
-  if(track.kind==="audio")native(track.localSrc&&win.location&&win.location.protocol==="file:"?track.localSrc:track.src);
-  else if(track.id&&directAvailable()&&track.prep!=="large"){
+  if(track.kind==="audio"&&!track.via)native(track.localSrc&&win.location&&win.location.protocol==="file:"?track.localSrc:track.src);
+  else if(track.via||track.id&&directAvailable()&&track.prep!=="large"){
    var ready=cached(track);
    if(ready)useBlob(ready);
    else{
@@ -286,9 +294,12 @@ Gallery.prototype.render=function(parent,next){
    el("span","huwrep-media-juke-track",i===0?"Primær optagelse":track.label.replace(/\.(mp3|wav|m4a|flac)$/i,""),b);
    el("span","huwrep-media-juke-arrow","▶",b);
    track.primary=i===0;track.indicator=el("span","huwrep-media-juke-ready","",b);
-   track.prep=track.kind==="audio"?"direct":directAvailable()?"queued":"external";
+   track.via=!!track.file&&DriveFile.uses(win,w,track.file);
+   // Small files are fetched beforehand, as long as there is room for them.
+   if(track.via&&DriveFile.eager(w,track.file)&&planned+DriveFile.size(w,track.file)<=80*1048576){planned+=DriveFile.size(w,track.file);track.prep="queued";}
+   else track.prep=track.via?"click":track.kind==="audio"?"direct":directAvailable()?"queued":"external";
    tracks.push(track);
-   if(track.kind==="audio"&&win.document){
+   if(track.kind==="audio"&&!track.via&&win.document){
     var pre=d.createElement("audio");pre.preload="auto";track.preloader=pre;
     pre.addEventListener("canplay",function(){track.prep="ready";updatePrep();});
     pre.src=track.src;

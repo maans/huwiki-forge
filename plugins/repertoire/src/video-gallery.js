@@ -7,12 +7,18 @@ module-type: widget
 var Widget=require("$:/core/modules/widgets/widget.js").widget;
 var model=require("$:/plugins/huwiki/repertoire/model.js");
 var Playback=require("$:/plugins/huwiki/abc/playback.js");
-var Sound=require("$:/plugins/huwiki/repertoire/retro-sound.js"),Media=require("$:/plugins/huwiki/repertoire/drive-media.js");
+var Sound=require("$:/plugins/huwiki/repertoire/retro-sound.js"),Media=require("$:/plugins/huwiki/repertoire/drive-media.js"),DriveFile=model.driveFile;
 function catalogue(wiki){
  var result=[];
  model.songs(wiki).forEach(function(t){
   var title=t.fields.title;
   model.driveVideos(wiki,t).forEach(function(clip){result.push({title:title,id:clip.id,src:model.driveVideoURL(clip,true),label:clip.galleryLabel||clip.label||"Video",duration:clip.durationSeconds,aspect:model.videoAspect(clip.aspect),poster:clip.posterTiddler||"",mp4:model.validDriveId(clip.mp4Id)?clip.mp4Id:clip.id,key:model.validDriveId(clip.mp4Id)?clip.mp4ResourceKey||"":clip.resourceKey||""});});
+
+  // Films that are tiddlers: the tune's own recording, and those tagged with its title
+  var own=model.recording(wiki,title),seen=Object.create(null),films=model.taggedMedia(wiki,title,"video");
+  if(own&&own.mediaType==="video"&&!own.mp4Id)films.unshift({kind:own.kind,src:own.src,file:own.file||"",label:own.title&&own.title!==title?own.title:"Video"});
+  films.forEach(function(film){if(seen[film.src])return;seen[film.src]=true;
+   result.push({title:title,id:"",src:film.src,label:film.label,duration:"",aspect:"16/9",poster:"",mp4:"",key:"",film:true,frame:film.kind==="drive",file:film.file});});
  });
  return result;
 }
@@ -35,23 +41,33 @@ Gallery.prototype.render=function(parent,next){
  var grant=el("button","huwrep-media-tv-expand","Giv adgang til videoer",prep);grant.type="button";grant.hidden=true;
  var retry=el("button","huwrep-media-tv-expand","Prøv igen",prep);retry.type="button";retry.hidden=true;
  function available(){return Media.available(win);}
+ // Fetched as a file: an MP4 with a Drive id, or a file tiddler in TiddlyDock
+ function remote(c){return !!(c.via||c.entry.mp4);}
+ function can(c){return c.via||available();}
+ function has(c){return c.via?!!DriveFile.ready(w,c.entry.file):cache.has(c.entry.mp4);}
  function updatePrep(){
   if(released)return;
-  var list=cards.filter(function(c){return c.entry.mp4;});
-  var ready=list.filter(function(c){return cache.has(c.entry.mp4);}).length,missing=list.filter(function(c){return c.state==="grant";}).length,errors=list.filter(function(c){return c.state==="error";}).length;
+  var list=cards.filter(remote);
+  var ready=list.filter(has).length,missing=list.filter(function(c){return c.state==="grant";}).length,errors=list.filter(function(c){return c.state==="error";}).length;
   list.forEach(function(c){
    if(!c.indicator)return;
-   var cachedNow=cache.has(c.entry.mp4);
-   c.indicator.textContent=cachedNow?"Klar":({queued:"Venter",loading:"Henter …",grant:"Adgang?",error:"Hentefejl",external:"Drev",ready:"Hent ved klik"}[c.state]||"");
+   var cachedNow=has(c);
+   c.indicator.textContent=cachedNow?"Klar":({queued:"Venter",loading:"Henter …",grant:"Adgang?",error:"Hentefejl",external:"Drev",ready:"Hent ved klik",click:"Hent ved klik"}[c.state]||"");
    c.indicator.setAttribute("data-state",cachedNow?"ready":c.state);
   });
   var pending=list.some(function(c){return c.state==="loading"||c.state==="queued";});
-  prepText.textContent=list.length?(ready+" af "+list.length+" videoer klar til direkte afspilning"+(pending&&available()?" · Klargør i baggrunden …":"")+(!available()?" · Direkte afspilning kræver TiddlyDock":"")+(missing?" · "+missing+" mangler adgang":"")+(errors?" · "+errors+" hentefejl":"")+(list.some(function(c){return c.state==="external";})?" · Store eller andre formater via Drev":"")+(entries.length>list.length?" · "+(entries.length-list.length)+" originaler via Drev":"")):"";
+  prepText.textContent=list.length?(ready+" af "+list.length+" videoer klar til direkte afspilning"+(pending?" · Klargør i baggrunden …":"")+(!list.every(can)?" · Direkte afspilning kræver TiddlyDock":"")+(missing?" · "+missing+" mangler adgang":"")+(errors?" · "+errors+" hentefejl":"")+(list.some(function(c){return c.state==="external";})?" · Store eller andre formater via Drev":"")+(entries.length>list.length?" · "+(entries.length-list.length)+" originaler via Drev":"")):"";
   prep.hidden=!list.length;grant.hidden=!missing||!available();grant.textContent="Giv adgang til "+missing+" videoer";grant.disabled=pickerOpen;retry.hidden=!errors;
   if(missing&&!pending&&!offered&&!pickerOpen&&available())openPicker();
  }
  function fetchClip(card){
   var id=card.entry.mp4;
+  if(card.via){
+   if(card.request)return card.request;
+   card.state="loading";updatePrep();
+   card.request=DriveFile.load(win,w,card.entry.file).then(function(blob){card.state="ready";return blob;},function(e){card.state="error";throw e;}).finally(function(){card.request=null;updatePrep();});
+   return card.request;
+  }
   if(cache.has(id)){card.state="ready";updatePrep();return Promise.resolve(cache.get(id));}
   if(card.request)return card.request;
   if(!available())return Promise.reject(Error("Direkte video kræver TiddlyDock"));
@@ -60,9 +76,9 @@ Gallery.prototype.render=function(parent,next){
   return card.request;
  }
  function pump(){
-  if(released||!available())return;
+  if(released)return;
   while(busy<2){
-   var c=cards.filter(function(x){return x.state==="queued";}).sort(function(a,b){return Number(a.entry.duration)-Number(b.entry.duration);})[0];
+   var c=cards.filter(function(x){return x.state==="queued"&&can(x);}).sort(function(a,b){return Number(a.entry.duration)-Number(b.entry.duration);})[0];
    if(!c){updatePrep();return;}
    busy++;fetchClip(c).catch(function(){}).finally(function(){busy--;pump();});
   }
@@ -109,10 +125,17 @@ Gallery.prototype.render=function(parent,next){
   card.poster.hidden=true;card.slot.hidden=false;card.node.classList.add("huwrep-media-video-current");card.close.textContent="Sluk";card.close.setAttribute("aria-pressed","true");
   card.poster.setAttribute("aria-expanded","true");
   active=card;card.expand.hidden=false;var run=++generation;
-  if(card.entry.mp4&&available()&&card.state!=="external"){
+  if(card.entry.film&&!card.via&&!card.entry.frame){
+   // An ordinary address, or a film inside the wiki
+   var direct=el("video","huwrep-media-video-native",undefined,card.slot);card.video=direct;direct.playsInline=true;direct.setAttribute("playsinline","");direct.controls=true;shape(card,direct);
+   direct.addEventListener("error",function(){if(active===card&&card.video===direct)sorry(card,"Videoen kunne ikke afspilles.");});
+   direct.src=card.entry.src;var going=direct.play();if(going&&going.catch)going.catch(function(){});
+   return;
+  }
+  if(card.via||card.entry.mp4&&available()&&card.state!=="external"){
    function createVideo(){
     var video=el("video","huwrep-media-video-native",undefined,card.slot);card.video=video;
-    video.playsInline=true;video.setAttribute("playsinline","");video.preload="auto";
+    video.playsInline=true;video.setAttribute("playsinline","");video.preload="auto";if(card.via)shape(card,video);
     return video;
    }
    function start(blob){
@@ -126,7 +149,7 @@ Gallery.prototype.render=function(parent,next){
     video.addEventListener("error",function(){if(active===card&&run===generation){video.pause();win.URL.revokeObjectURL(card.url);card.url=null;card.video=null;card.slot.textContent="";fallback(card);}});
     var play=video.play();if(play&&play.catch)play.catch(function(){});
    }
-   if(cache.has(card.entry.mp4)){start(cache.get(card.entry.mp4));return;}
+   if(has(card)){start(card.via?DriveFile.ready(w,card.entry.file):cache.get(card.entry.mp4));return;}
    // Start a silent, inline video on the actual tap, so WebKit has a
    // user-activated media element to reuse when the background request ends.
    var primer=createVideo();card.primed=true;primer.loop=true;primer.controls=false;primer.style.opacity="0";
@@ -138,8 +161,12 @@ Gallery.prototype.render=function(parent,next){
   }
   fallback(card);
  }
+ // The set takes the shape of the film.
+ function shape(card,video){video.addEventListener("loadedmetadata",function(){if(!video.loop&&video.videoWidth&&video.videoHeight)card.poster.parentNode.style.aspectRatio=video.videoWidth+"/"+video.videoHeight;});}
+ function sorry(card,text){if(active!==card)return;card.video=null;card.slot.textContent="";el("div","huwrep-media-video-wait",text,card.slot).setAttribute("role","status");}
  function fallback(card){
   if(active!==card)return;
+  if(card.entry.film&&!card.entry.frame){sorry(card,DriveFile.why());return;}
   var iframe=el("iframe","huwrep-media-video-iframe",undefined,card.slot);iframe.title=card.entry.title+" – "+card.entry.label;
   iframe.src=card.entry.src;iframe.setAttribute("allow","autoplay; fullscreen");iframe.setAttribute("allowfullscreen","true");iframe.setAttribute("loading","eager");
   card.iframe=iframe;
@@ -168,8 +195,8 @@ Gallery.prototype.render=function(parent,next){
   var vents=el("div","huwrep-media-tv-vents",undefined,console);vents.setAttribute("aria-hidden","true");
   var close=el("button","huwrep-media-video-close","Tænd",console);close.type="button";close.setAttribute("aria-pressed","false");close.setAttribute("aria-label","Tænd eller sluk "+entry.title+" – "+entry.label);
   var expand=el("button","huwrep-media-tv-expand","Større visning",cabinet);expand.type="button";expand.hidden=true;expand.setAttribute("aria-expanded","false");
-  var card={entry:entry,node:node,poster:poster,thumb:img,slot:slot,close:close,expand:expand,indicator:entry.mp4?el("span","huwrep-media-video-ready","",meta):null};
-  card.state=entry.mp4?(cache.has(entry.mp4)?"ready":"queued"):"original";cards.push(card);
+  var card={entry:entry,node:node,poster:poster,thumb:img,slot:slot,close:close,expand:expand,via:!!entry.file&&DriveFile.uses(win,w,entry.file),indicator:entry.mp4||entry.file&&DriveFile.uses(win,w,entry.file)?el("span","huwrep-media-video-ready","",meta):null};
+  card.state=card.via?(DriveFile.eager(w,entry.file)?"queued":"click"):entry.mp4?(cache.has(entry.mp4)?"ready":"queued"):"original";cards.push(card);
   expand.addEventListener("click",function(){
    if(active!==card)return;
    var expanded=node.classList.toggle("huwrep-media-tv-expanded");
@@ -179,7 +206,7 @@ Gallery.prototype.render=function(parent,next){
   });
   poster.addEventListener("click",function(){openPlayer(card);});close.addEventListener("click",function(){if(active===card){Sound.click(d,"stop");closePlayer(true);}else{openPlayer(card);}});
  });
- if(!entries.length)el("p","","Ingen øvevideoer endnu.",grid);
+ if(!entries.length)el("p","","Ingen øvevideoer endnu. Giv en video numrets titel som tag, så kommer den her.",grid);
  updatePrep();pump();
  this.release=function(){released=true;closePlayer(false);Playback.unregister(owner);};
 };

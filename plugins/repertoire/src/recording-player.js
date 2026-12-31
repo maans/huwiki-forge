@@ -21,8 +21,23 @@ exports.mount=function(host,options){
  if(clip.note)wrapper.appendChild(el('p','huwrep-muted',clip.note));
  var status=el('p','huwrep-muted huwrep-recording-status'),openUrl='';
  status.setAttribute('role','status');status.hidden=true;
- var optimized=null;
- if(clip.mediaType==='video'&&clip.mp4Id&&/^[A-Za-z0-9_-]{10,200}$/.test(String(clip.mp4Id))&&doc.defaultView&&doc.defaultView.google&&doc.defaultView.google.script){
+ var optimized=null,DriveFile=clip.file&&options.wiki?require('$:/plugins/huwiki/repertoire/model.js').driveFile:null;
+ if(clip.file&&DriveFile&&DriveFile.uses(doc.defaultView,options.wiki,clip.file)){
+  // A file tiddler on Drive, fetched by TiddlyDock
+  var view=doc.defaultView,film=clip.mediaType==='video',element=el(film?'video':'audio',film?'huwrep-media-single-video':'huwrep-recording-audio'),get=el('button','huwrep-button','▶ Hent og afspil · '+DriveFile.megabytes(options.wiki,clip.file)),address='';
+  element.controls=true;element.setAttribute('playsinline','');element.setAttribute('aria-label',title+' · Optagelse');element.hidden=true;get.type='button';wrapper.append(get,element);
+  var bring=function(play){
+   get.hidden=true;status.hidden=false;status.textContent='Henter optagelsen fra Drev …';
+   DriveFile.load(view,options.wiki,clip.file).then(function(blob){
+    if(closed)return;status.hidden=true;address=view.URL.createObjectURL(blob);element.src=address;element.hidden=false;
+    if(play){var p=element.play();if(p&&p.catch)p.catch(function(){});}
+   },function(){if(closed)return;status.textContent=DriveFile.why();get.hidden=false;});
+  };
+  get.addEventListener('click',function(){bring(true);});
+  if(DriveFile.ready(options.wiki,clip.file)||DriveFile.eager(options.wiki,clip.file))bring(false);
+  optimized={destroy:function(){element.pause();element.removeAttribute('src');if(address)view.URL.revokeObjectURL(address);}};
+ }
+ if(!optimized&&clip.mediaType==='video'&&clip.mp4Id&&/^[A-Za-z0-9_-]{10,200}$/.test(String(clip.mp4Id))&&doc.defaultView&&doc.defaultView.google&&doc.defaultView.google.script){
   var Media=require('$:/plugins/huwiki/repertoire/drive-media.js'),Playback=require('$:/plugins/huwiki/abc/playback.js'),win=doc.defaultView||{};
   if(Media.available(win)){
    var stage=el('div','huwrep-media-single-stage'),button=el('button','huwrep-button','▶ Afspil video'),grant=el('button','huwrep-button','Giv adgang til MP4'),fallback=el('button','huwrep-button','Åbn Drev-afspilleren');
