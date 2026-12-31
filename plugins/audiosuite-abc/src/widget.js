@@ -9,6 +9,7 @@ const Align=require("$:/plugins/huwiki/audiosuite-abc/align.js");
 const YouTube=require("$:/plugins/huwiki/audiosuite-abc/youtube.js");
 const Listen=require("$:/plugins/huwiki/audiosuite-abc/listen.js");
 const Transcribe=require("$:/plugins/huwiki/audiosuite-abc/transcribe.js");
+const Film=require("$:/plugins/huwiki/audiosuite-abc/mp4-sound.js");
 const Record=require("$:/plugins/huwiki/audiosuite-abc/record.js");
 const Bends=require("$:/plugins/huwiki/audiosuite-abc/bends.js");
 const Silent=require("$:/plugins/huwiki/audiosuite-abc/silent.js");
@@ -60,7 +61,7 @@ AudioScore.prototype.followDraft=function(){
 AudioScore.prototype.render=function(parent,next){
  this.parentDomNode=parent;this.computeAttributes();this.children=[];
  const doc=this.document,box=doc.createElement("section");
- box.className="forge-score";parent.insertBefore(box,next);this.domNodes.push(box);
+ box.className="forge-score";this.box=box;parent.insertBefore(box,next);this.domNodes.push(box);
  if(!$tw.browser||doc!==document)return;
  const da=this.wiki.getTiddlerText("$:/language","").startsWith("$:/languages/da");
  const tr=this.tr=(d,e)=>da?d:e;
@@ -103,7 +104,7 @@ AudioScore.prototype.render=function(parent,next){
   const before=this.wiki.getTiddler(this.syncTitle)?.fields["audio-file"],zone=el("div","forge-score-drop");
   if(this.own)zone.appendChild(button(tr("🎙 Optag her","🎙 Record here"),tr("Spil eller syng, og få det som noder","Play or sing, and get it as notes"),()=>this.openRecorder(),"forge-score-pick forge-score-mic"));
   zone.append(el("p","",before&&!this.own?tr("Vælg "+before+" igen. Så passer takterne stadig.","Choose "+before+" again. The bars still match it."):this.own?tr("Vælg en lydfil eller videofil"+(before?" (sidst: "+before+")":"")+", eller træk den hertil. Så skriver wikien noderne.","Choose an audio or video file"+(before?" (last: "+before+")":"")+", or drag it here. The wiki then writes the notes."):tr("Vælg en lydfil eller videofil på din computer, eller træk den hertil.","Choose an audio or video file on your computer, or drag it here.")),
-   this.filePicker(el,tr("📁 Vælg en fil","📁 Choose a file")),...this.insidePicker(el),el("p","forge-score-help",tr("Filen bliver på din computer og sendes ingen steder hen. Du kan også bruge et link til en YouTube-video.","The file stays on your computer and is sent nowhere. You can also use a link to a YouTube video.")));
+   this.filePicker(el,tr("📁 Vælg en fil","📁 Choose a file")),...this.drivePicker(button),...this.insidePicker(el),el("p","forge-score-help",tr("Filen bliver på din computer og sendes ingen steder hen. Du kan også bruge et link til en YouTube-video.","The file stays on your computer and is sent nowhere. You can also use a link to a YouTube video.")));
   this.fileNote=el("p","forge-score-problem");this.fileNote.setAttribute("role","status");zone.appendChild(this.fileNote);
   // The wiki would otherwise import the file as a new note.
   for(const type of ["dragenter","dragover","dragleave","drop"])zone.addEventListener(type,event=>{event.preventDefault();event.stopPropagation();zone.classList.toggle("forge-score-over",type==="dragenter"||type==="dragover");if(type==="drop"&&event.dataTransfer.files[0])this.pick(event.dataTransfer.files[0]);});
@@ -188,7 +189,7 @@ AudioScore.prototype.render=function(parent,next){
  },"forge-score-rewrite"));
  if(picked||src&&src===kept&&!link||this.own){
   // Which file this is, and whether it is kept in the wiki.
-  const row=el("div","forge-score-tools forge-score-look forge-score-from");row.append(el("span","","🎵 "+this.from),this.filePicker(el,tr("Vælg en anden fil","Choose another file")),...(tube?[]:this.insidePicker(el)));
+  const row=el("div","forge-score-tools forge-score-look forge-score-from");row.append(el("span","","🎵 "+this.from),this.filePicker(el,tr("Vælg en anden fil","Choose another file")),...(tube?[]:[...this.drivePicker(button),...this.insidePicker(el)]));
   if(picked){this.keepButton=button(tr("Gem filen i wikien","Keep the file in the wiki")+" ("+megabytes(picked.size,tr)+")",tr("Ellers skal du vælge den igen, næste gang wikien åbnes","Otherwise you choose it again the next time the wiki is opened"),()=>this.keepFile());row.appendChild(this.keepButton);if(picked.recorded)row.appendChild(button(tr("⬇ Hent filen","⬇ Download the file"),tr("Gem optagelsen på din computer","Save the recording on your computer"),()=>Record.download(picked)));}
   this.fileNote=el("span","forge-score-note","");this.fileNote.setAttribute("role","status");row.appendChild(this.fileNote);if(!this.card||picked)box.appendChild(row);
  }
@@ -348,7 +349,7 @@ AudioScore.prototype.offerTranscription=function(box,{el,button,tube,src,picked}
   zone.append(tools);
  }
  zone.append(place,say,el("p","forge-score-help",Ear?tr("Becifringen er et udkast. Vælg Kun én stemme til sang eller et enkelt instrument. Lyden bliver i din egen browser.","The chord symbols are a draft. Choose One voice only for singing or a single instrument. The sound stays in your own browser."):tr("Wikien skriver én melodistemme. Den passer bedst til sang eller et enkelt instrument. Installér Lead Sheet fra Forge, hvis den også skal høre bas og akkorder. Lyden bliver i din egen browser.","The wiki writes one melody line. It works best with singing or a single instrument. Install Lead Sheet from Forge if it should hear bass and chords too. The sound stays in your own browser.")));
- if(!tube)zone.append(this.filePicker(el,picked?tr("Vælg en anden fil","Choose another file"):tr("📁 Vælg din egen fil","📁 Choose your own file")),...this.insidePicker(el),button(tr("🎙 Optag her","🎙 Record here"),"",()=>this.openRecorder()));
+ if(!tube)zone.append(this.filePicker(el,picked?tr("Vælg en anden fil","Choose another file"):tr("📁 Vælg din egen fil","📁 Choose your own file")),...this.drivePicker(button),...this.insidePicker(el),button(tr("🎙 Optag her","🎙 Record here"),"",()=>this.openRecorder()));
  // First the whole recording, so that it can be cut. Then the notes.
  const open=async file=>{
   say.textContent=tr("Læser lyden …","Reading the sound …");
@@ -491,7 +492,9 @@ AudioScore.prototype.decode=async function(src,picked){
  if(picked)bytes=await picked.arrayBuffer();
  else if(track&&track.fields.text){const data=atob(track.fields.text.replace(/\s+/g,""));bytes=Uint8Array.from(data,c=>c.charCodeAt(0)).buffer;}
  else{const url=new URL(track&&track.fields._canonical_uri||src,location.href);if(url.protocol==="file:"||url.origin!==location.origin)throw Error("choose");bytes=await(await fetch(url.href)).arrayBuffer();}
- const Context=window.OfflineAudioContext||window.webkitOfflineAudioContext;return new Context(1,1,44100).decodeAudioData(bytes);
+ const Context=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+ // Safari may stop halfway through the sound of a film: Film.read gets the rest.
+ const buffer=await Film.read(bytes,data=>new Context(1,1,44100).decodeAudioData(data),(channels,length,rate)=>new Context(1,1,rate).createBuffer(channels,length,rate));this.missing=buffer.missing||0;return buffer;
 };
 AudioScore.prototype.choices=function(){return Transcribe.parse(this.wiki.getTiddler(this.syncTitle)?.fields.transcribe);};
 // Write the tune again with these choices. Bars and recording match at once.
@@ -589,7 +592,7 @@ AudioScore.prototype.saveTune=async function(title,place,video,said){
  if(video)fields["repertoire-youtube"]=YouTube.address(video);
  else if(file){
   let name=file.name.replace(/[|\[\]{}]/g," ");const type=kind(file);
-  if(/^send:/.test(place)){said(0);const sent=await uploads().send(place.slice(5),new File([file],name,{type}),{title:name,progress:said});if(wiki.getTiddler(name)?.fields._canonical_uri!==sent.address)name=free(wiki,name);wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(),{title:name,type},sent.fields,{text:"",_canonical_uri:sent.address},wiki.getModificationFields()));}
+  if(/^send:/.test(place)){said(0);const sent=await uploads().send(place.slice(5),new File([file],name,{type}),{title:name,progress:said});if(sent.known)name=sent.known;else if(wiki.getTiddler(name)?.fields._canonical_uri!==sent.address)name=free(wiki,name);if(!sent.known)wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(),{title:name,type},sent.fields,{text:"",_canonical_uri:sent.address},wiki.getModificationFields()));}
   else if(place==="beside"){name=free(wiki,name);wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(),{title:name,type,text:"",_canonical_uri:(onServer()?"./files/":"./")+encodeURIComponent(file.name)},wiki.getModificationFields()));Record.download(file);}
   else{
    const text=await new Promise((done,fail)=>{const r=new FileReader();r.onload=()=>done(String(r.result).split(",")[1]);r.onerror=fail;r.readAsDataURL(file);});
@@ -816,6 +819,24 @@ AudioScore.prototype.insidePicker=function(el){
   o.value=f.title;o.disabled=!!broken;pick.appendChild(o);
  }
  pick.onchange=()=>{if(pick.value)this.pickInside(pick.value);};return [pick];
+};
+// In TiddlyDock: a file that is on Drive already, chosen in Google's window. Not copied.
+AudioScore.prototype.drivePicker=function(button){
+ if(this.getAttribute("src","").trim())return [];
+ const open=uploads()?.fromDrive?.(),tr=this.tr;
+ if(!open){
+  // TiddlyDock's part for files starts a little after the wiki.
+  if(window.google?.script?.run&&!window.tiddlyDockMediaUpload)window.addEventListener("tiddlydock-media",()=>{if(this.box?.isConnected&&!this.player)this.refreshSelf();},{once:true});
+  return [];
+ }
+ const b=button(tr("☁ Vælg fra Drev","☁ Choose from Drive"),tr("Filen bliver ikke kopieret","The file is not copied"),async()=>{
+  b.disabled=true;
+  try{
+   const titles=await open(),title=titles.find(t=>/^(audio|video)\//.test(this.wiki.getTiddler(t)?.fields.type||""));
+   if(title)this.pickInside(title);
+   else if(titles.length&&this.fileNote)this.fileNote.textContent=tr("Vælg en lydfil eller videofil.","Choose an audio or video file.");
+  }finally{b.disabled=false;}
+ },"forge-score-drive");return [b];
 };
 AudioScore.prototype.pickInside=function(title){
  const wiki=this.wiki,sync=wiki.getTiddler(this.syncTitle);files.delete(this.noteTitle);
@@ -1407,7 +1428,7 @@ AudioScore.prototype.moveHere=function(){
 AudioScore.prototype.fromFile=async function(file){
  const tr=this.tr;this.message.textContent=tr("Læser lydfilen …","Reading the audio file …");
  try{
-  const Context=window.OfflineAudioContext||window.webkitOfflineAudioContext,buffer=await new Context(1,1,44100).decodeAudioData(await file.arrayBuffer());
+  const Context=window.OfflineAudioContext||window.webkitOfflineAudioContext,buffer=await this.decode("",file);
   if(!this.player)return;
   this.samples=Listen.mono(buffer);this.peak=Listen.peak(this.samples);
  }catch(e){this.message.textContent=tr("Filen kan ikke læses som lyd. Prøv fx en MP3.","The file cannot be read as audio. Try an MP3, for example.");return;}

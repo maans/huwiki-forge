@@ -73,9 +73,28 @@ exports.places=function(){
 	if(github&&github.state()!=="off"){return [{name:"github",label:"GitHub",limit:github.limit}];}
 	return folder&&folder.state()!=="off"?[{name:"wiki-folder",label:""}]:[];
 };
+// Google's own window for files that are on Drive already: they are linked, not copied. Null
+// where TiddlyDock cannot do it. Gives the titles of the chosen files.
+exports.fromDrive=function(){
+	var h=host();
+	return h&&typeof h.pickFromDrive==="function"?function(){return h.pickFromDrive();}:null;
+};
+// The tiddler that already has exactly this file on Drive. Only a file of the same size is read.
+exports.known=async function(wiki,file){
+	var same=[];
+	wiki.each(function(t,title){var f=t.fields;if(f["drive-file-sha256"]&&f._canonical_uri&&!f["draft.of"]&&title.indexOf("$:/")!==0&&Number(f["drive-file-size"])===file.size){same.push(title);}});
+	if(!same.length||!window.crypto||!window.crypto.subtle){return null;}
+	var sum=new Uint8Array(await window.crypto.subtle.digest("SHA-256",await file.arrayBuffer())),hash=Array.from(sum,function(b){return b.toString(16).padStart(2,"0");}).join("");
+	return same.filter(function(title){return wiki.getTiddler(title).fields["drive-file-sha256"]===hash;})[0]||null;
+};
 // Sends one file that is not in the wiki. Call it straight from a click.
-exports.send=function(name,file,options){
+exports.send=async function(name,file,options){
 	options=options||{};
+	// The same file is not stored on Drive twice.
+	if(name==="google-drive"&&host()&&file instanceof Blob){
+		var there=await exports.known($tw.wiki,file),f=there&&$tw.wiki.getTiddler(there).fields;
+		if(f){kept[f._canonical_uri]=file;return {address:f._canonical_uri,fields:{"drive-file-id":f["drive-file-id"],"drive-file-size":f["drive-file-size"],"drive-file-sha256":f["drive-file-sha256"]},known:there};}
+	}
 	return new Promise(function(ok,bad){
 		var uploader=by(name).create({}),title=options.title||file.name||"";
 		uploader.initialize(function(err){
@@ -106,8 +125,8 @@ var ALIASES={"video/x-m4v":"video/mp4","audio/x-m4a":"audio/mp4","audio/m4a":"au
 var INSIDE=5*1048576,SENDING="$:/temp/huwiki/file-uploads/sending";
 function direct(wiki){
 	if(!$tw.config.contentTypeInfo["video/quicktime"]){$tw.utils.registerFileType("video/quicktime","base64",".mov");}
-	var turn=Promise.resolve(),waiting=[],batch=null;
-	function show(){if(waiting.length){wiki.addTiddler({title:SENDING,text:waiting.join(", ")});}else{wiki.deleteTiddler(SENDING);}}
+	var turn=Promise.resolve(),waiting=[],batch=null,part="";
+	function show(){if(waiting.length){wiki.addTiddler({title:SENDING,text:waiting.join(", ")+part});}else{wiki.deleteTiddler(SENDING);}}
 	$tw.addUnloadTask(function(event){if(waiting.length){event.returnValue=$tw.language.getString("UnsavedChangesWarning");return event.returnValue;}});
 	$tw.hooks.addHook("th-importing-file",function(info){
 		if(info===true||!info||!info.file){return info;}
@@ -127,15 +146,22 @@ function direct(wiki){
 		var name=file.name||"fil";waiting.push(name);show();
 		turn=turn.then(function(){
 			if(!place.accepts(type)){throw problem("Filtypen kan ikke lægges på Drev herfra.","This file type cannot be stored on Drive from here.");}
-			return exports.send(place.name,file,{title:name});
+			var last=0;return exports.send(place.name,file,{title:name,progress:function(done){if(Date.now()-last>500){last=Date.now();part=" · "+Math.floor(done*100)+" %";show();}}});
 		}).then(function(r){
+			if(r.known){
+				// Already here: show it, instead of one more tiddler for the same file
+				if(mine.files>1){info.callback([]);}
+				new $tw.Story({wiki:wiki}).navigateTiddler(r.known);
+				new $tw.utils.Logger("file-uploads").alert(danish(wiki)?"Filen ligger allerede på Drev og i wikien som “"+r.known+"”. Den er ikke lagt op igen.":"The file is already on Drive and in the wiki as “"+r.known+"”. It was not uploaded again.");
+				return;
+			}
 			info.callback([Object.assign({title:name,type:type},r.fields,{text:"",_canonical_uri:r.address})]);
 		}).catch(function(e){
 			var small=file.size<INSIDE,da=danish(wiki),why=da?e.da:e.en;
 			if(small){read();}else if(mine.files>1){info.callback([]);}
 			if(e.name==="AbortError"){return;}
 			new $tw.utils.Logger("file-uploads").alert(name+": "+(small?(da?"Filen blev ikke lagt på Drev. Den ligger inde i wikien.":"The file was not stored on Drive. It is inside the wiki."):(da?"Filen blev ikke lagt på Drev og er ikke tilføjet. Prøv igen.":"The file was not stored on Drive and is not added. Try again."))+" "+(why||e.message||""));
-		}).then(function(){waiting.splice(waiting.indexOf(name),1);show();});
+		}).then(function(){waiting.splice(waiting.indexOf(name),1);part="";show();});
 		return true;
 	});
 }
