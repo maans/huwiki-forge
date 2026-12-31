@@ -55,7 +55,7 @@ var styles={
   comp:['..D-..D-..D-..D-'],
   kick:['X...x...X...x...'],snare:['....X.......X.x.'],hat:['X.x.X.x.X.x.X.x.'],ride:true,roll:'........X.X.X.XX'},
  'rock-shuffle':{label:'Rock/blues · shuffle',meter:4,bass:33,chord:27,swing:.667,blues:true,
-  line:['R-..T-..F-..S-..','R-..R-T-F-..W-A-'],fill:'R-R-T-T-F-F-W-A-',
+  line:['R-..T-..F-..S-..','R-..R-T-F-..W-A-'],fill:'R-R-T-T-S-S-W-A-',
   comp:['D-d-D-d-D-d-D-d-'],
   kick:['X...x...X...x.x.'],snare:[BACK],hat:['X.x.X.x.X.x.X.x.'],roll:'........x.x.X.XX'},
  'country-train':{label:'Country/americana · train beat',meter:4,bass:32,chord:25,
