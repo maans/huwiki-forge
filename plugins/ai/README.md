@@ -1,10 +1,10 @@
-# AI Forge 0.6.1 — Gemini and screenshots (test)
+# AI Forge 0.7.0 — Gemini and screenshots (test)
 
 Source migration of the existing HUWiki AI 0.3.6 package from the AI Edition project, with a ForgeShare same-origin bridge replacing its Apps Script vault calls. Original HUWiki modules/pages/templates are retained as editable tiddler JSON in `src/`. Build with `node scripts/build-forge-ai.mjs`; import `dist/plugin.json`, save and reload. This is an optional test package; no production Edition is changed by this branch.
 
 Open the wiki through ForgeShare 0.1.22. Add an AI connection in the helper's vault. On your own Tailscale devices the AIs are ready at once. Other people press *Use my AIs from ForgeShare*, and you press *Allow* in the window that ForgeShare shows. The browser receives only connection metadata, model lists and replies; it never receives API keys. The helper owns outgoing AI requests. Each selected browser/wiki requires its own approval, including the owner's browser.
 
-Supported Vault operations in the new AI Forge 0.6.1 test source: text chat, model lists, screenshot/image analysis for LM Studio, Ollama, OpenAI-compatible servers, OpenAI and Gemini, plus optional local per-wiki image save/load. Image generation through the Vault is still separate and not implemented. Earlier ForgeShare Mac 0.1.18 does not include these operations; update to ForgeShare 0.1.22-test for screenshot analysis. Keys cannot be entered into or exported from a wiki. Wiki readers with a separate approved AI grant can use the owner's accounts; saving chat tiddlers still requires wiki editing rights.
+Supported Vault operations in the new AI Forge 0.7.0 test source: text chat, model lists, screenshot/image analysis for LM Studio, Ollama, OpenAI-compatible servers, OpenAI and Gemini, plus optional local per-wiki image save/load. Image generation through the Vault is still separate and not implemented. Earlier ForgeShare Mac 0.1.18 does not include these operations; update to ForgeShare 0.1.22-test for screenshot analysis. Keys cannot be entered into or exported from a wiki. Wiki readers with a separate approved AI grant can use the owner's accounts; saving chat tiddlers still requires wiki editing rights.
 
 `forgeshare-vault-browser-smoke.mjs` exercises the real plugin modules in a running TiddlyWiki using an isolated in-memory vault and simulated AI. It performs no external AI request or billing. See the ForgeShare README for trust boundaries and remaining physical-device/OS-vault acceptance.
 
@@ -66,11 +66,13 @@ AI Forge and the AI Edition now explicitly present Google Gemini as a **ForgeSha
 
 ## Paired release 0.6.1 / 0.1.22
 
-The plugin library now advertises **AI Forge 0.6.1**. Its standalone AI Edition uses the same plugin, so Google Gemini is available in both. The updated ForgeShare Vault 0.1.22 supports Gemini API keys and screenshot analysis, but requires installation of the separate current helper ZIP on the host computer. Plugin-only updates do not replace the ForgeShare Mac/Windows/Linux program. Windows has both a native-app and Node-only ZIP; download links are kept separate from the plugin JSON. Image generation via Vault remains unsupported.
+The plugin library now advertises **AI Forge 0.7.0**. Its standalone AI Edition uses the same plugin, so Google Gemini is available in both. The updated ForgeShare Vault 0.1.22 supports Gemini API keys and screenshot analysis, but requires installation of the separate current helper ZIP on the host computer. Plugin-only updates do not replace the ForgeShare Mac/Windows/Linux program. Windows has both a native-app and Node-only ZIP; download links are kept separate from the plugin JSON. Image generation via Vault remains unsupported.
 
 ## ✨ in the toolbar of a tiddler
 
 ✨ opens a panel at the top of the tiddler: correct, clarify, shorten, translate, suggest tags, or a wish or question of your own. The AI makes a proposal. The tiddler is changed only when the reader presses **Replace the text**, and **Undo** is there until the page is reloaded. Links, macros and transclusions that have disappeared are pointed out. A tiddler with the field `ai-exclude: yes` is never sent.
+
+On a tune with the field `abc-source` (plugin ABC Musik) the panel first offers help with the notes: find and correct mistakes, write chord symbols, make it easier to read, explain the tune, or a wish of your own. The wiki counts the length of the bars itself, without an AI, and tells the AI what it found. It also counts in the answer, and sends the tune back once if there are new mistakes. The proposal is shown as notes before anything is changed. It can replace the notes, or be kept as a new view: a tiddler tagged with the title of the tune.
 
 Another plugin can add its own tool to the panel: a tiddler tagged `$:/tags/HUWiki/AI/Tiddler`, with a filter in the field `ai-when` that says which tiddlers it is for. TranscribeABC AI adds *More voices* in this way.
 

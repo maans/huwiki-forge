@@ -144,7 +144,7 @@ try{
   for(const [value,want,said] of [['long',undefined,/, lang tænketid\)/],['fast','low',/test-model\)\./]]){efforts.length=0;if(!await voices.count())await star.click();await voices.getByText(/✓ Min Gemini/).waitFor();await care.locator('select').selectOption(value);const before=await cards();await press('Skriv stemmerne');await page.waitForFunction(n=>$tw.wiki.filterTiddlers('[has[voices-from]!title[Two Lamps · answer]]').length>n,before);
    assert.ok(efforts.length&&efforts.every(e=>e===want),String(efforts));assert.match(await page.evaluate(()=>$tw.wiki.getTiddlerText($tw.wiki.filterTiddlers('[has[voices-from]!title[Two Lamps · answer]!sort[modified]limit[1]]')[0])),said);}
   // The Mac asks for the keychain: the panel says so, and goes on by itself.
-  approved='locked';await page.reload();await star.click();await voices.getByText('Vælg Tillad altid.').waitFor();await card.locator('.huw-ai-work-text').getByText('Vælg Tillad altid.').waitFor({state:'attached'});approved=true;await voices.getByText(/✓ /).waitFor();assert.equal(await voices.getByRole('button',{name:'Skriv stemmerne'}).isEnabled(),true);
+  approved='locked';await page.reload();await star.click();await voices.getByText('Vælg Tillad altid.').waitFor();await card.locator('.huw-ai-work-text').first().getByText('Vælg Tillad altid.').waitFor({state:'attached'});approved=true;await voices.getByText(/✓ /).waitFor();assert.equal(await voices.getByRole('button',{name:'Skriv stemmerne'}).isEnabled(),true);
   trouble=null;assert.deepEqual(errors,[]);console.log('PASS progress, stop, and four ways to fail');await page.close();
  }
  {

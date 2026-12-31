@@ -91,7 +91,7 @@ exports.mount=function(host,options){
  var inlineExample=options.embedded&&!options.songView;
  var fixedView=inlineExample||(options.follow&&!options.followChordsOnly);
  var viewChoices=fixedView?[]:SongViews.choices(options.wiki,canonicalFields);
- var unifiedViews=!fixedView&&(!!canonicalFields['repertoire-song-views']||viewChoices.some(function(v){return v.kind==='pdf'||v.kind==='bass'||v.kind==='grips';}));
+ var unifiedViews=!fixedView&&(!!canonicalFields['repertoire-song-views']||viewChoices.some(function(v){return v.kind==='pdf'||v.kind==='bass'||v.kind==='grips'||/^tag-/.test(v.id);}));
  var gripState=session.grips||(session.grips={});
  var localSongView=null,lastTextView='',overviewKind='',pdfView=null,pdfChoice='',pdfStates=Object.create(null),viewToolbar=null,viewSelect=null,pdfHost=null,gripHost=null,keyStatus=null;
  var arrangement=null,arrangementMixes=Object.create(null),arrangementWarps=Object.create(null),pendingArrangementWarp=null,arrangementNotice='';

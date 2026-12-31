@@ -32,7 +32,7 @@ const whole=async(w,t,n=200000)=>{const f=await w.get(t);assert.equal(f.text.len
 
 // 1. The wiki as a file
 let w=await open(pathToFileURL(path.join(dir,'wiki.html')).href);await w.load();const p1=w.page;
-await p1.getByText('Uden for TiddlyDock lægges filerne:').waitFor();await p1.getByText('Når du trækker et stort billede').waitFor();
+await p1.getByText('Her lægges filerne i wikiens mappe.').waitFor();await w.set('$:/config/fileUploader','none');await p1.getByText('Når du trækker et stort billede').waitFor();
 await w.add('Billede');await p1.waitForTimeout(300);await whole(w,'Billede');assert.equal(await w.alerts(),'');assert.equal(await p1.locator('.huwiki-uploads-waiting').count(),0);
 ok('without a place the file quietly stays in the wiki; Danish texts');
 await w.set('$:/config/fileUploader','dummy');await w.add('Prøve');await p1.waitForTimeout(300);await whole(w,'Prøve');
@@ -44,7 +44,7 @@ await p1.evaluate(()=>{window.sent=[];window.mode='fail';
  $tw.modules.define('$:/temp/other.js','uploader',{name:'other',caption:'Et andet sted',create:()=>({initialize(cb){cb();},deinitialize(cb){cb();},
   uploadFile(item,cb){window.sent.push(item.title);const b=item.getBlob();setTimeout(()=>mode==='fail'?cb(Error('no'),{title:item.title}):cb(null,{title:item.title,canonical_uri:mode==='empty'?'':'./'+encodeURIComponent(item.filename),fields:{'file-size':String(b.size)},uploadComplete:true}),20);}})});});
 await w.add('Ny');await p1.waitForTimeout(400);await whole(w,'Ny');assert.match(await w.alerts(),/ligger stadig inde i wikien/);
-const tries=await p1.evaluate(()=>sent.length);await w.set('Noget andet','x');await p1.waitForTimeout(200);assert.equal(await p1.evaluate(()=>sent.length),tries,'a failure is not repeated at every change');
+await w.set('Imens','x');await p1.waitForTimeout(300);await w.quiet();const tries=await p1.evaluate(()=>sent.length);await w.set('Noget andet','x');await p1.waitForTimeout(200);assert.equal(await p1.evaluate(()=>sent.length),tries,'a failure is not repeated at every change');
 await p1.evaluate(()=>{mode='empty';});await w.send('Ny');await p1.waitForTimeout(300);await whole(w,'Ny');
 ok('a failure, or a reply without an address, keeps the file in the wiki, and is not repeated by itself');
 await p1.evaluate(()=>{mode='fine';sent.length=0;});await w.add('En: to');await w.add('Lille','image/png','A'.repeat(500));await w.moved(['En: to']);
@@ -53,8 +53,17 @@ await p1.waitForTimeout(200);await whole(w,'Lille',500);await whole(w,'Gammel',1
 await p1.getByRole('button',{name:/Flyt de store filer/}).click();await w.moved(['Gammel','Billede','Prøve','Prøve 2','Ny']);await p1.waitForTimeout(100);const n=await p1.evaluate(()=>sent.length);await w.send('Gammel');await p1.waitForTimeout(100);assert.equal(await p1.evaluate(()=>sent.length),n,'a moved file is not sent again as empty');
 ok('new large files move by themselves; those already in the wiki only when asked');
 await p1.evaluate(()=>{window.kept=[];window.tiddlyDockMediaUpload={label:()=>'Bandmappe',store:async x=>{kept.push(x.name+' '+x.blob.type+' '+x.blob.size);return {address:'./'+x.name,fields:{'drive-file-id':'Abc1234567890'}};}};window.dispatchEvent(new Event('tiddlydock-media'));});
-await p1.getByText('Bandmappe').waitFor();await w.add('Fra dock');await w.moved(['Fra dock']);assert.equal((await w.get('Fra dock'))['drive-file-id'],'Abc1234567890');assert.deepEqual(await p1.evaluate(()=>kept),['Fra dock.png image/png 150000']);
-await w.shot('uploads-dock');ok('inside TiddlyDock its storage is used without any setting');
+await p1.getByText('Bandmappe').waitFor();assert.equal(await p1.getByText('Læg filerne:').count(),0,'nothing to choose in TiddlyDock');assert.equal(await p1.getByText('Klient-id fra Google:').count(),0);await w.add('Fra dock');await w.moved(['Fra dock']);assert.equal((await w.get('Fra dock'))['drive-file-id'],'Abc1234567890');assert.deepEqual(await p1.evaluate(()=>kept),['Fra dock.png image/png 150000']);
+await w.shot('uploads-dock');
+// A film from an iPad: straight to Drive, never read into the wiki. A refused one is not added.
+const drop=(name,type,size)=>p1.evaluate(([name,type,size])=>{const dt=new DataTransfer();dt.items.add(new File([new Uint8Array(size)],name,{type}));$tw.wiki.deleteTiddler('$:/Import');for(const t of ['dragenter','dragover','drop'])document.querySelector('.tc-dropzone').dispatchEvent(new DragEvent(t,{bubbles:true,cancelable:true,dataTransfer:dt}));},[name,type,size]);
+const brought=()=>p1.evaluate(()=>{const t=$tw.wiki.getTiddler('$:/Import');return t?Object.values(JSON.parse(t.fields.text).tiddlers):null;}),imported=()=>p1.waitForFunction(()=>$tw.wiki.tiddlerExists('$:/Import'));
+await drop('005.m4v','video/x-m4v',6*1048576);await imported();const film=(await brought())[0];assert.deepEqual([film.type,film.text,film._canonical_uri,film['drive-file-id']],['video/mp4','','./005.m4v','Abc1234567890']);
+await p1.evaluate(()=>{window.fine=tiddlyDockMediaUpload.store;tiddlyDockMediaUpload.store=async()=>{throw Error('nej');};});await w.quiet();
+await drop('stor.mp4','video/mp4',6*1048576);await p1.waitForFunction(()=>$tw.wiki.filterTiddlers('[prefix[$:/temp/alerts/alert]]').length);assert.match(await w.alerts(),/stor\.mp4: Filen blev ikke lagt på Drev og er ikke tilføjet/);assert.equal(await brought(),null);
+await drop('lille.mp4','video/mp4',90000);await imported();assert.equal((await brought())[0].text.length,120000);await p1.evaluate(()=>{tiddlyDockMediaUpload.store=fine;$tw.wiki.deleteTiddler('$:/Import');});await w.quiet();assert.equal(await p1.locator('.huwiki-uploads-waiting').count(),0);
+ok('inside TiddlyDock its storage is used without any setting');
+ok('in TiddlyDock a dropped film goes straight to Drive; after a refusal a large one is not put in the wiki, a small one is');
 await p1.evaluate(()=>{delete window.tiddlyDockMediaUpload;window.dispatchEvent(new Event('tiddlydock-media'));});
 await w.set('$:/config/fileUploads/uploadsEnabled','no');await w.set('$:/language','$:/languages/en-GB');await w.add('Slukket');await p1.waitForTimeout(300);await whole(w,'Slukket');
 await p1.getByText('Store large files outside the wiki when they are added').waitFor();await p1.getByText('When you drag a large image').waitFor();
@@ -96,7 +105,7 @@ await w.context.route('https://www.googleapis.com/**',async r=>{
 });
 await w.context.route('https://drive.google.com/**',r=>r.fulfill({contentType:'text/html',body:'<p>Drev</p>'}));
 const client='123456-abc.apps.googleusercontent.com';
-await w.load();await w.set('$:/config/fileUploader','google-drive');await p3.getByText('Klient-id fra Google:').waitFor();await w.add('Foto');await p3.waitForTimeout(200);assert.equal(await p3.locator('.huwiki-uploads-waiting').count(),0);
+await w.load();await w.set('$:/config/fileUploader','google-drive');await p3.getByText('Klient-id fra Google:').waitFor();await w.add('Foto');await p3.waitForTimeout(200);await whole(w,'Foto');
 await p3.getByText('Hvor får jeg et klient-id?').click();await p3.getByText(new URL(base).origin).waitFor();await w.shot('uploads-google');
 await w.set('$:/config/huwiki/file-uploads/google-client-id',client);const wait3=p3.locator('.huwiki-uploads-waiting');await wait3.waitFor();
 await p3.evaluate(()=>{signin='closed';});await wait3.getByRole('button',{name:'Læg på Google Drev'}).click();await p3.waitForTimeout(300);assert.equal(await w.alerts(),'');
@@ -133,5 +142,9 @@ await w.send('Foto');await w.moved(['Foto']);assert.equal((await w.get('Foto')).
 assert(asked4.includes('PUT /repos/navn/side/contents/wiki/æ/Foto (2).png'));const puts=asked4.filter(x=>x.startsWith('PUT')).length;
 await w.add('Foto (2)');await w.moved(['Foto (2)']);assert.equal((await w.get('Foto (2)'))._canonical_uri,'./'+encodeURIComponent('Foto (2).png'));assert.equal(asked4.filter(x=>x.startsWith('PUT')).length,puts,'the same file is not sent twice');
 assert.equal(await p4.evaluate(()=>{let found=false;$tw.wiki.each(t=>{if(JSON.stringify(t.fields).includes('hemmelig-nøgle'))found=true;});return found;}),false);
+const now=()=>p4.evaluate(()=>$tw.wiki.getTiddler('$:/temp/huwiki/file-uploads/status').fields.now);
+await w.set('$:/config/fileUploader','');await p4.getByText('Her lægges filerne på GitHub ved siden af wikien.').waitFor();await w.add('Af sig selv');await w.moved(['Af sig selv']);assert(repo.get('Af sig selv.png'));
+await w.set('$:/config/fileUploader','google-drive');await p4.getByText('Klient-id fra Google:').waitFor();assert.equal(await now(),'github','a place that cannot be used here is passed over');
+await w.set('$:/config/fileUploader','none');await w.add('Bliver');await p4.waitForTimeout(300);await whole(w,'Bliver');
 ok('GitHub: beside the wiki with the saver\'s access, never over another file; a refusal keeps the file in the wiki; the key is not in the wiki');
 assert.deepEqual(errors,[]);await browser.close();server.close();console.log('PASS',done);
