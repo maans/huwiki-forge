@@ -42,5 +42,27 @@ function lowerTreble(tune){
  });});
  return tune;
 }
+// ---- The clef in the ABC text ----
+// The voices that carry a clef: each V: line, or the whole score in K:.
+function clefLines(source){
+ var lines=String(source||'').split('\n'),voices=[],seen={},key=-1;
+ lines.forEach(function(line,i){var v=/^V:\s*(\S+)(.*)$/.exec(line);if(v&&!seen[v[1]]){seen[v[1]]=1;voices.push({line:i,id:v[1],name:(/\b(?:name|nm)="([^"]*)"/.exec(v[2])||[])[1]||v[1]});}if(key<0&&/^K:/.test(line))key=i;});
+ return {lines:lines,at:voices.length>1||voices.length===1&&/\bclef=/.test(lines[voices[0].line])?voices:key<0?[]:[{line:key,id:'',name:''}],key:key};
+}
+var CLEF=/\bclef=([^\s\]]+)|(?:^|\s)(treble|bass|alto|tenor|perc|none)([+-]8)?(?=\s|$)/;
+function readClef(line){var m=CLEF.exec(line.replace(/^(?:K:\s*\S+|V:\s*\S+)/,'').replace(/"[^"]*"/g,''));return m?m[1]||m[2]+(m[3]||''):'';}
+exports.clefs=function(source){
+ var found=clefLines(source),own=found.key<0?'':readClef(found.lines[found.key]);
+ return found.at.map(function(v){return {id:v.id,name:v.name,clef:readClef(found.lines[v.line])||own||'treble'};});
+};
+// Another clef for the same sound. Under a clef with a little 8 the notes are
+// written an octave higher, which "octave=1" does without touching the notes.
+exports.setClef=function(source,id,clef){
+ var found=clefLines(source),place=found.at.filter(function(v){return v.id===id;})[0];if(!place)return source;
+ var line=found.lines[place.line],eight=function(c){return /-8$/.test(c)?1:/\+8$/.test(c)?-1:0;},old=exports.clefs(source).filter(function(v){return v.id===id;})[0].clef;
+ var head=/^(?:K:\s*\S+|V:\s*\S+)/.exec(line);if(!head)return source;var rest=line.slice(head[0].length),had=/\boctave=([+-]?\d+)/.exec(rest),octave=(had?Number(had[1]):0)+eight(clef)-eight(old);
+ rest=rest.replace(/\s*\boctave=[+-]?\d+/,'');rest=CLEF.test(rest)?rest.replace(CLEF,function(all){return (/^\s/.test(all)?' ':'')+'clef='+clef;}):rest+' clef='+clef;
+ found.lines[place.line]=head[0]+rest+(octave?' octave='+octave:'');return found.lines.join('\n');
+};
 exports.lowerTreble=lowerTreble;exports.project=project;exports.link=link;exports.shift=shift;
 })();

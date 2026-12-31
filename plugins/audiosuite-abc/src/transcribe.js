@@ -577,6 +577,12 @@ function signature(key){
  return {acc:acc,flat:fifths<0,raise:raise};
 }
 var STEP={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+// 8va bassa: the same sound, written an octave higher under a clef with a little
+// 8, as bass and guitar are read. With melody and bass it is for the bass.
+exports.lower=function(abc){
+ var low=" octave=1";if(/^V:.*clef=bass\b/m.test(abc))return abc.replace(/^(V:.*)clef=bass(?![-+\w])/gm,"$1clef=bass-8"+low);
+ return abc.replace(/^(K:\s*\S+)(.*)$/m,function(all,key,rest){return key+(/clef=/.test(rest)?rest.replace(/clef=(treble|bass)(?![-+\w])/,"clef=$1-8"+low):" clef=treble-8"+low+rest);});
+};
 // One note as ABC text, in this key. state: the signs already written in the bar.
 exports.letter=function(pitch,key,state){return letter(pitch,signature(key),state);};
 function letter(pitch,sig,state){
@@ -766,6 +772,8 @@ exports.readSymbols=function(tune,form,smallest){
 // The choices as lines that a person can read:
 //   write: lead  (lead, bass or both, with chord symbols. Needs Lead Sheet)
 //   write: chords  (a chord chart with a simple bass, also from a noisy band)
+//   bass: notes  (with write: chords. Otherwise the bass is in the chord names, C/E)
+//   octave: 8va  (8va bassa: written an octave up, as for bass and guitar)
 //   form: blues  (twelve bars, with write)
 //   meter: 3/4 | key: Em | smallest: 1/16 | tempo: half | from: 5.6 | to: 62
 //   rhythm: swing  (or straight) | triplets: yes  (or no)
@@ -773,7 +781,7 @@ exports.readSymbols=function(tune,form,smallest){
 //   beats: 0.4 1 1.6 2.2 | 2.8 3.4 4 4.6  (one press for each beat)
 //   bars: 0.22 2.06 3.97 | bar 9: 3/4 Em
 exports.format=function(o){
- var out=[];if(o.what)out.push("write: "+o.what);if(o.form)out.push("form: "+o.form);if(o.meter)out.push("meter: "+o.meter);if(o.key)out.push("key: "+o.key);if(o.rhythm)out.push("rhythm: "+o.rhythm);if(o.triplets!==undefined)out.push("triplets: "+(o.triplets?"yes":"no"));if(o.smallest)out.push("smallest: 1/"+o.smallest);
+ var out=[];if(o.what)out.push("write: "+o.what);if(o.bass)out.push("bass: "+o.bass);if(o.octave)out.push("octave: "+o.octave);if(o.form)out.push("form: "+o.form);if(o.meter)out.push("meter: "+o.meter);if(o.key)out.push("key: "+o.key);if(o.rhythm)out.push("rhythm: "+o.rhythm);if(o.triplets!==undefined)out.push("triplets: "+(o.triplets?"yes":"no"));if(o.smallest)out.push("smallest: 1/"+o.smallest);
  if(o.slower)out.push("tempo: "+(o.slower===2?"half":"double"));if(o.begins&&o.begins.length)out.push("begins: "+o.begins.map(function(b){return +b.time.toFixed(2)+(b.at!==1?" on "+b.at:"");}).join(", "));
  if(o.from!==undefined)out.push("from: "+(+o.from.toFixed(2)));if(o.to!==undefined)out.push("to: "+(+o.to.toFixed(2)));
  if(o.beats&&o.beats.length)out.push("beats: "+o.beats.map(function(l){return l.map(function(t){return +t.toFixed(3);}).join(" ");}).join(" | "));
@@ -784,7 +792,9 @@ exports.format=function(o){
 exports.parse=function(text){
  var o={changes:[]};
  String(text||"").split(/\r?\n/).forEach(function(line){
-  var m=/^\s*(write|form|meter|key|rhythm|triplets|smallest|tempo|begins|from|to|bars|beats|bar\s+(\d+))\s*:\s*(.*?)\s*$/i.exec(line);if(!m)return;var name=m[1].toLowerCase(),v=m[3];
+  var m=/^\s*(write|bass|octave|form|meter|key|rhythm|triplets|smallest|tempo|begins|from|to|bars|beats|bar\s+(\d+))\s*:\s*(.*?)\s*$/i.exec(line);if(!m)return;var name=m[1].toLowerCase(),v=m[3];
+  if(name==="bass"&&v==="notes")o.bass=v;
+  if(name==="octave"&&v==="8va")o.octave=v;
   if(name==="write"&&/^(lead|bass|both|chords)$/.test(v))o.what=v;
   else if(name==="form"&&v==="blues")o.form=v;
   else if(name==="meter"&&METERS[v])o.meter=v;

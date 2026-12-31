@@ -20,6 +20,7 @@ var transpose=require('$:/plugins/huwiki/abc/transpose.js');
 var sourceHelp=require("$:/plugins/huwiki/abc/source-assist.js");
 var jazzFont=require('$:/plugins/huwiki/abc/jazz-font.js');
 var sheetLayout=require("$:/plugins/huwiki/abc/sheet-layout.js");
+var Notation=require('$:/plugins/huwiki/abc/notation.js');
 var VoiceNames=require('$:/plugins/huwiki/abc/voice-names.js');
 var accompaniment=require('$:/plugins/huwiki/abc/accompaniment.js');
 var shortcuts=require('$:/plugins/huwiki/abc/keyboard-shortcuts.js');
@@ -307,6 +308,15 @@ Editor.prototype.start=function(){
  var inputs={};
  function setting(title,code,opts,def){var val=tools.header(source,code)||def||'';if(code==='K')val=keyParts(val).key;if(code==='Q')val=val.replace(/^.*?=(\d+)$/,'$1');var field=opts?sel(opts,val):inp(val);inputs[code]=field;field.addEventListener('change',function(){header(code,field.value);});grid.appendChild(label(title,field));}
  setting('Titel på nodearket','T',null,'');setting('Komponist','C',null,'');setting('Toneart','K',KEY_OPTIONS,'C');setting('Taktart','M',METERS,'4/4');setting('Grundværdi','L',LENS,'1/8');setting('Tempo i BPM','Q',null,'100');setting('Rytmetype','R',null,'');
+ // One clef for the score, or one for each voice. 8va bassa keeps the sound.
+ var CLEFS=[['treble',tr('G-nøgle','Treble')],['treble-8',tr('G-nøgle, 8va bassa (guitar)','Treble, 8va bassa (guitar)')],['bass',tr('F-nøgle','Bass')],['bass-8',tr('F-nøgle, 8va bassa (bas)','Bass, 8va bassa (bass)')],['alto',tr('Altnøgle','Alto')],['tenor',tr('Tenornøgle','Tenor')]],clefBox=E('span','huwabc-clefs'),clefFields=[];
+ clefBox.style.display='contents';grid.appendChild(clefBox);
+ function syncClefs(){
+  var list=Notation.clefs(source).filter(function(v){return !/^(?:perc|none)/.test(v.clef);}),now=list.map(function(v){return v.id+'/'+v.name;}).join('|');
+  if(clefBox.dataset.voices!==now){clefBox.dataset.voices=now;clefBox.textContent='';clefFields=list.map(function(v){var options=CLEFS.some(function(c){return c[0]===v.clef;})?CLEFS:CLEFS.concat([[v.clef,v.clef]]),field=sel(options,v.clef);field.addEventListener('change',function(){commit(Notation.setClef(source,v.id,field.value),null);});clefBox.appendChild(label(tr('Nøgle','Clef')+(list.length>1?' · '+v.name:''),field));return field;});}
+  clefFields.forEach(function(field,i){if(document.activeElement!==field)field.value=list[i].clef;});
+ }
+ syncClefs();
  var titleHelp=E('div','huwabc-title-help');
  titleHelp.appendChild(E('p','huwabc-muted','Tiddlerens navn bruges til links og indlejring. Titlen på nodearket står i ABC-kildens T:-felt. De to navne må gerne være forskellige.'));
  titleHelp.appendChild(B('Brug tiddlerens navn på nodearket',function(){
@@ -395,7 +405,7 @@ Editor.prototype.start=function(){
   if(!showPanel)return;
   codearea.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
  }
- function sync(){if(voiceNames)voiceNames.update();if(sourceAssist)sourceAssist.update();if(transposeControls)transposeControls.sync();['T','C','K','M','L','R','Q'].forEach(function(k){var v=tools.header(source,k);if(k==='K')v=keyParts(v).key;if(k==='Q')v=v.replace(/^.*?=(\d+)$/,'$1');if(inputs[k]&&document.activeElement!==inputs[k])inputs[k].value=v;});}
+ function sync(){if(clefBox)syncClefs();if(voiceNames)voiceNames.update();if(sourceAssist)sourceAssist.update();if(transposeControls)transposeControls.sync();['T','C','K','M','L','R','Q'].forEach(function(k){var v=tools.header(source,k);if(k==='K')v=keyParts(v).key;if(k==='Q')v=v.replace(/^.*?=(\d+)$/,'$1');if(inputs[k]&&document.activeElement!==inputs[k])inputs[k].value=v;});}
  function update(){if(timer)clearTimeout(timer);timer=setTimeout(renderPreview,mobileWebKit?420:130);}
  // Tools that share this draft share its Undo as well.
  self._adopt=function(next){if(next===source||!self.wiki.getTiddler(self.title))return;history.push(snapshot());if(history.length>100)history.shift();future=[];source=next;anchor=null;selected=null;metadata=null;metaKey=null;codearea.value=source;sync();renderPreview();};

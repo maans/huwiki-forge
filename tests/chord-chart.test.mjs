@@ -18,33 +18,42 @@ const G=[7],C=[0],D=[2],Em=[4,true],verse=[[G],[G],[C],[G],[D,Em],[G,C],[D],[G]]
 const song=[...verse,...verse,...bridge,...verse],heard=hear(band(song));
 test('a noisy band gives a chord chart with bars, key, bass and form',()=>{
  const r=Chords.write(heard,{title:'Rod'},Transcribe);
- assert.match(r.abc,/^X:1\nT:Rod\nM:4\/4\nL:1\/8\nQ:1\/4=(99|100|101)\nK:G clef=bass\n/);
+ assert.match(r.abc,/^X:1\nT:Rod\nM:4\/4\nL:1\/8\nQ:1\/4=(99|100|101)\nK:G clef=none stafflines=0\n/);
  assert.ok(Math.abs(r.bars.length-song.length)<=1,String(r.bars.length));
- const plain=r.abc.replace(/\[P:[^\]]*\]/g,'|').replace(/[_^=]*[A-Gz],*\d+/g,'').replace(/[|\s]+/g,' ');
+ const plain=r.abc.replace(/^P:.*$/gm,'').replace(/x\d+/g,'').replace(/[|\s]+/g,' ');
  assert.match(plain,/"G" "C" "G" "D" "Em" "G" "C" "D" "G"/);assert.match(plain,/"Am" "Em" "Am" "D"/);
- assert.ok((r.abc.match(/\[P:A\]/g)||[]).length>=2,r.abc);
+ assert.ok((r.abc.match(/^P:A$/gm)||[]).length>=2,r.abc);
  assert.equal(r.marks.length,r.bars.length);assert.ok(r.marks.every((m,i)=>!i||m.time>r.marks[i-1].time));assert.equal(r.rough,true);
 });
-test('every bar is full',()=>{
- const r=Chords.write(heard,{},Transcribe),bars=r.abc.split('\n').slice(6).join(' ').replace(/\[[A-Z]:[^\]]*\]/g,'').split('|').map(b=>b.trim()).filter(b=>b&&b!==']');
+test('every bar is full, with and without bass notes',()=>{for(const bass of [undefined,'notes']){
+ const r=Chords.write(heard,{bass},Transcribe),bars=r.abc.replace(/x(?=\d)/g,'z').split('\n').slice(6).filter(l=>!/^P:/.test(l)).join(' ').replace(/\[[A-Z]:[^\]]*\]/g,'').split('|').map(b=>b.trim()).filter(b=>b&&b!==']');
  bars.slice(1,-1).forEach((b,i)=>assert.equal(Transcribe.units(b),Number(r.bars[i+1].meter[0])*2,b));
-});
+}});
 test('meter, key, marked bars and a passage are followed',()=>{
  const waltz=hear(band([[C],[C],[[5]],[G],[C],[Am],[G],[C],[C],[C],[[5]],[G],[C],[Am],[G],[C]],{per:3}));
  assert.match(Chords.write(waltz,{},Transcribe).abc,/M:3\/4/);
  const marked=Chords.write(heard,{bars:[2.4,4.8,7.2,9.6]},Transcribe);assert.ok([2.4,4.8,7.2].every(t=>marked.marks.some(m=>Math.abs(m.time-t)<.02)));assert.equal(marked.sure,1);
- assert.match(Chords.write(heard,{key:'D'},Transcribe).abc,/K:D clef=bass/);
+ assert.match(Chords.write(heard,{key:'D'},Transcribe).abc,/K:D clef=none/);
  const part=Chords.write(heard,{from:9.6,to:28.8},Transcribe);assert.ok(part.marks[0].time>9&&part.marks.at(-1).time<29);
  assert.ok(Chords.write(hear(band(verse),30),{},Transcribe).marks[0].time>=29.9);
  for(const meter of ['3/4','6/8','7/8','2/4','5/4'])assert.match(Chords.write(heard,{meter},Transcribe).abc,new RegExp('M:'+meter));
- assert.match(Chords.write(heard,{changes:[{bar:5,meter:'3/4'},{bar:9,key:'C'}]},Transcribe).abc,/\[M:3\/4\][\s\S]*\[K:C clef=bass\]/);
+ assert.match(Chords.write(heard,{changes:[{bar:5,meter:'3/4'},{bar:9,key:'C'}]},Transcribe).abc,/\[M:3\/4\][\s\S]*\[K:C clef=none/);
 });
 test('mere noise is not refused, only silence is',()=>{
  const hiss=new Float32Array(RATE*12).map(()=>noise()*.3),r=Chords.write(hear(hiss),{},Transcribe);assert.match(r.abc,/^X:1/);assert.ok(r.bars.length);
  assert.match(Chords.write(hear(hiss.slice(0,RATE)),{},Transcribe).abc,/^X:1/);
  assert.throws(()=>hear(new Float32Array(RATE*3)),/silent/);
 });
-test('the choice is kept as text',()=>{assert.equal(Transcribe.parse(Transcribe.format({what:'chords',changes:[]})).what,'chords');});
+test('the bass is told after a slash, or written 8va bassa',()=>{
+ const inverted=[[C],[C],[G],[C],[C],[C],[G],[C]],sound=hear(band(inverted,{mess:.05}));assert.doesNotMatch(Chords.write(sound,{},Transcribe).abc,/"[^"]*\/[^"]*"/);
+ const notes=Chords.write(heard,{bass:'notes'},Transcribe).abc;assert.match(notes,/K:G clef=bass-8 octave=1\n/);assert.match(notes,/"G"G,,,8/);assert.doesNotMatch(notes,/x\d/);
+ const key={root:0,minor:false},C1={root:0,type:'',bass:0};assert.equal(Chords.name(C1,key,4),'C/E');assert.equal(Chords.name(C1,key),'C');assert.equal(Chords.name({root:5,type:'/2',bass:7},{root:7,minor:false}),'F/G');assert.equal(Chords.name({root:9,type:'m7',bass:9},key,0),'Am7/C');
+});
+test('8va bassa keeps the notes and moves the staff',()=>{
+ assert.match(Transcribe.lower('X:1\nK:G\nGABc|\n'),/K:G clef=treble-8 octave=1\nGABc/);assert.match(Transcribe.lower('X:1\nK:Em clef=bass\nE,|\n'),/K:Em clef=bass-8 octave=1\nE,/);
+ const both=Transcribe.lower('X:1\nV:1 clef=treble\nV:2 clef=bass\nK:G\n');assert.match(both,/V:1 clef=treble\nV:2 clef=bass-8 octave=1\nK:G\n/);
+});
+test('the choices are kept as text',()=>{const o=Transcribe.parse(Transcribe.format({what:'chords',bass:'notes',octave:'8va',changes:[]}));assert.deepEqual([o.what,o.bass,o.octave],['chords','notes','8va']);});
 test('Stop is not rewritten on every frame, and AudioSuite ABC manages without AudioSuite',()=>{
  const record=readFileSync(new URL('record.js',path),'utf8'),widget=readFileSync(new URL('widget.js',path),'utf8');
  assert.match(record,/if\(play\.textContent!==text\)play\.textContent=text/);assert.doesNotMatch(widget,/require\("\$:\/plugins\/NoteStreams/);
