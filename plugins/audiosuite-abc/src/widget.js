@@ -306,10 +306,18 @@ AudioScore.prototype.render=function(parent,next){
  // The waveform editor decodes the recording. Share its result.
  if(!tube&&!silent)this.waiting=setInterval(()=>{
   const buffer=audio.editor&&audio.editor._audioBuffer;if(!buffer)return;
-  clearInterval(this.waiting);waveform();this.samples=Listen.mono(buffer);this.peak=Listen.peak(this.samples);this.paint();this.hear();
+  clearInterval(this.waiting);waveform();
+  // An older AudioSuite does not notice that the browser stopped halfway through a film.
+  const length=this.player&&this.player.duration;
+  if(length>buffer.duration*1.02+.5&&!this.again){this.again=true;audio.editor._audioBuffer=null;this.decode(src,picked).catch(()=>buffer).then(whole=>{if(this.player)use(whole.duration>buffer.duration?whole:buffer);});return;}
+  use(buffer);
+ },200);
+ const use=buffer=>{
+  const length=this.player&&this.player.duration;this.samples=Listen.mono(buffer);this.peak=Listen.peak(this.samples);this.paint();this.hear();
   // A recording that was just joined to the tune: put the bars in their places.
   if(this.card&&!this.marks().length){this.finding=true;if(this.canEdit&&!this.draftMode)adjust.open=true;this.message.hidden=false;Promise.resolve(this.find()).finally(()=>{this.finding=false;});}
- },200);
+  if(length>buffer.duration*1.02+.5){this.message.hidden=false;this.message.textContent=this.tooShort(buffer.duration,length);}
+ };
  this.show();
  if(this.player&&this.draftMode)this.edit(tool);
  else if(this.player&&this.editing)this.edit("abc");
@@ -354,7 +362,7 @@ AudioScore.prototype.offerTranscription=function(box,{el,button,tube,src,picked}
  const open=async file=>{
   say.textContent=tr("Læser lyden …","Reading the sound …");
   try{
-   const buffer=await this.decode(src,file||picked);if(!zone.isConnected)return;say.textContent="";
+   const buffer=await this.decode(src,file||picked);if(!zone.isConnected)return;say.textContent=this.missing>1?this.tooShort(buffer.duration,buffer.duration+this.missing):"";
    const own=file||picked,video=tube||own&&kind(own).startsWith("video")||!own&&/^video\//.test(this.wiki.getTiddler(src)?.fields.type||"");
    if(this.cutter)this.cutter.close();place.textContent="";
    place.appendChild(this.cutter=Record.trimmer({el,button,tr,buffer,done:async(from,to)=>{
@@ -486,6 +494,10 @@ AudioScore.prototype.fileAgain=async function(file){
   if(await this.listenAgain()){Object.assign(heardIn.get(this.noteTitle),{name:file.name,samples:this.samples});this.writeNotes(this.choices());this.guessOffset();}
  }catch(e){this.writeNote.textContent=this.tr("Filen kan ikke læses som lyd. Prøv fx en MP4 eller MP3.","The file cannot be read as audio. Try an MP4 or MP3, for example.");}
  finally{this.busy=false;}
+};
+AudioScore.prototype.tooShort=function(got,all){
+ const s=v=>Math.floor(v/60)+":"+String(Math.floor(v%60)).padStart(2,"0");
+ return this.tr("Browseren kunne kun læse lyden til ","The browser could only read the sound up to ")+s(got)+this.tr(" af "," of ")+s(all)+this.tr(". Der kommer derfor ikke noder til resten. Prøv med en lydfil, fx MP3.",". There will be no notes for the rest. Try an audio file, such as MP3.");
 };
 AudioScore.prototype.decode=async function(src,picked){
  let bytes;const track=!picked&&this.wiki.getTiddler(src);picked=picked||track&&track.fields._canonical_uri&&uploads()?.held(track.fields._canonical_uri);

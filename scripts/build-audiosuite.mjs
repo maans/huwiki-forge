@@ -27,6 +27,18 @@ editor.text=editor.text
  .replace(' this._transcribeBtn = null; this._transcribeStatus = null;','')
  .replaceAll(/Math\.round\(Number\(this\.(attr(?:Start|End)Time)\) \|\| 0\)/g,'utils.toMillisPrecision(this.$1)')
  .replaceAll(/utils\.formatTime\(Math\.round\(([^()]+)\)\)/g,'utils.formatTime($1)');
+// Safari may give only half of the sound of a film. The same reader as in AudioSuite ABC.
+const reader=wave+'film-sound.js',loader=items[wave+'audio-loader.js'];
+items[reader]={title:reader,type:'application/javascript','module-type':'library',text:(await read('audiosuite-abc/src/mp4-sound.js')).replace('$:/plugins/huwiki/audiosuite-abc/mp4-sound.js',reader)};
+loader.text=loader.text.replace(/            var decodePromise;[\s\S]*?(?=            decodePromise\.then\(function\(decoded\))/,`            var decodePromise = require("${reader}").read(arrayBuffer,function(data) {
+                return new Promise(function(res, rej) {
+                    var task = audioCtx.decodeAudioData(data, res, rej);
+                    if(task && task.catch) task.catch(rej);
+                });
+            },function(channels,length,rate) { return audioCtx.createBuffer(channels,length,rate); });
+
+`);
+assert(loader.text.includes('film-sound.js'),'the whole sound of a film');
 const utils=items[id+'/js/audio-utils.js'];
 utils.text=utils.text
  .replace('exports.formatTime = function(totalSeconds) {',`exports.toMillisPrecision = function(value) {
@@ -73,7 +85,7 @@ async function pack(dir,fields,tiddlers){
  if(process.argv.includes('--check')){assert.equal(await readFile(target,'utf8'),next,dir+' is stale');return;}
  await mkdir(out,{recursive:true});await writeFile(target,next);
 }
-await pack('audiosuite',{...base,name:'AudioSuite',version:'0.0.3-forge.2',author:'Thomas E. Tuoti (~well-noted)',license:'MIT',description:'Playback, waveform editing and timed notes. Local build without AI.'},items);
+await pack('audiosuite',{...base,name:'AudioSuite',version:'0.0.3-forge.3',author:'Thomas E. Tuoti (~well-noted)',license:'MIT',description:'Playback, waveform editing and timed notes. Local build without AI.'},items);
 const extras={};
 function add(name,text,fields={}){const title=addon+'/'+name;extras[title]={title,text,...fields};}
 add('widget.js',await read('audiosuite-forge/src/widget.js'),{type:'application/javascript','module-type':'widget'});

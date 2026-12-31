@@ -159,7 +159,7 @@
         "name": "AudioSuite",
         "description": "Playback, waveform editing and timed notes. Local build without AI.",
         "author": "Thomas E. Tuoti (~well-noted)",
-        "version": "0.0.3-forge.2",
+        "version": "0.0.3-forge.3",
         "plugin-type": "plugin",
         "requires-reload": "yes",
         "stability": "experimental",
