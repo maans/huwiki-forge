@@ -342,7 +342,7 @@ function createMixer(ABC, getConfig, options) {
             soundFontUrl:options.wiki&&options.wiki.getTiddlerText?options.wiki.getTiddlerText('$:/config/huwiki/abc/soundfont',DEFAULT_FONT).trim():DEFAULT_FONT,
             cancelled:function(){return current.cancelled()||current.sampleCancelled;},
             onProgress:function(progress){if(!current.cancelled())status({progress:progress});}
-          }),current.cancelled,timeout(options.liveSampleTimeoutMs,120000),function(){current.sampleCancelled=true;return new Error('Samplebiblioteket kunne ikke klargøres i tide.');});
+          }),current.cancelled,timeout(options.liveSampleTimeoutMs,current.mode==='auto'?15000:120000),function(){current.sampleCancelled=true;return new Error('Samplebiblioteket kunne ikke klargøres i tide.');});
           rejectIfCancelled(current.cancelled);
           inner=live;
           inner.onEnded=current.params.options&&current.params.options.onEnded;
@@ -352,8 +352,10 @@ function createMixer(ABC, getConfig, options) {
         }catch(e){
           current.sampleCancelled=true;
           if(e.name==='AbortError'||current.cancelled()||current.mode==='original')throw e;
-          current.error=e;
-          await selectFluid(current,'sample-error');
+          // A single missing instrument must not silence an entire live score.
+          // Preserve per-voice mixing, slides and hammer-ons in the local engine.
+          current.error=e;current.live=true;
+          await selectTiny(current,'sample-error');
         }
       }
       if(!current.selectedFluid&&!current.selectedTiny){

@@ -92,14 +92,18 @@ exports.create = async function(ABC,getConfig,meta,notes,options){
   if(naturalEnd+fade<=position)return;
   const at=Math.max(ctx.currentTime,api.startTimeSec+note.start);
   const offset=Math.max(0,position-note.start);
-  const rate=Slides.glideRate(note.cents||0,note.glideCents||0,note.glideDuration||0,offset);
-  const sampleOffset=Slides.glideOffset(note.cents||0,note.glideCents||0,note.glideDuration||0,offset);
+  const rate=Slides.glideRate(note.cents||0,note.glideCents||0,note.glideDuration||0,offset,note.hammer);
+  const sampleOffset=Slides.glideOffset(note.cents||0,note.glideCents||0,note.glideDuration||0,offset,note.hammer);
   if(sampleOffset>=buffer.duration)return;
   const release=Math.max(at,api.startTimeSec+naturalEnd),finish=api.startTimeSec+naturalEnd+fade;
   if(finish<=at)return;
   const source=ctx.createBufferSource(),gain=ctx.createGain(),level=note.velocity/96*multiplier;
   source.buffer=buffer;source.playbackRate.setValueAtTime(rate,at);
-  if(note.glideDuration>offset&&note.glideCents)source.playbackRate.exponentialRampToValueAtTime(Math.pow(2,(note.cents||0)/1200),at+note.glideDuration-offset);
+  if(note.glideDuration>offset&&note.glideCents){
+   const target=Math.pow(2,(note.cents||0)/1200),time=at+note.glideDuration-offset;
+   if(note.hammer)source.playbackRate.setValueAtTime(target,time);
+   else source.playbackRate.exponentialRampToValueAtTime(target,time);
+  }
   gain.gain.setValueAtTime(level*Math.min(1,Math.max(0,(finish-at)/fade)),at);
   if(release>at)gain.gain.setValueAtTime(level,release);
   gain.gain.linearRampToValueAtTime(0,finish);
@@ -121,16 +125,23 @@ exports.create = async function(ABC,getConfig,meta,notes,options){
  }
  function start(){
   if(api.isRunning)return;check(cancelled);
-  const offset=api.pausedTimeSec||0,when=ctx.currentTime,cfg=getConfig();
+  const offset=api.pausedTimeSec||0,cfg=getConfig();
   try{
    master=ctx.createDynamicsCompressor();master.connect(ctx.destination);
    room=Accompaniment.createRoom(ctx,master);
    for(const part of parts){
     const g=ctx.createGain();g.gain.value=Accompaniment.channelGain(part,cfg);g.connect(master);gains.set(part,g);
+   }
+   // Building the effects graph can take part of a short pickup. Start its clock afterwards.
+   setVolumes();
+   const when=ctx.currentTime;
+   for(const [part,g] of gains){
     inputs.set(part,meta.sequence.huwabcExpression?Accompaniment.expressionInput(ctx,g,meta.sequence,part,meta.secondsPerWhole,when,offset,expressionNodes):g);
    }
-   setVolumes();api.isRunning=true;api.startTimeSec=when-offset;api.pausedTimeSec=undefined;next=0;
+   api.isRunning=true;api.startTimeSec=when-offset;api.pausedTimeSec=undefined;next=0;
    timer=setInterval(tick,35);tick();
+   // Queue the opening attacks before painting the score can delay the timer.
+   scheduleAhead(2);
   }catch(e){stop();throw e;}
  }
  function seek(value,units){

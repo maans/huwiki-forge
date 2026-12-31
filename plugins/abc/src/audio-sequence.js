@@ -33,6 +33,7 @@ module-type: library
           part: track.huwabcVoice !== undefined ? 'voice:' + track.huwabcVoice : (track.huwabcPart || 'melodyVolume'), trackIndex,
           startChar: event.startChar, endChar: event.endChar,
           ...(event.huwabcGlideSource?{glideSource:event.huwabcGlideSource}:{}),
+          ...(event.huwabcHammer?{hammer:true}:{}),
           ...(event.huwabcGlideTarget?{glideTarget:event.huwabcGlideTarget}:{})
         });
       });
@@ -42,18 +43,23 @@ module-type: library
 
 
   function markGlides(sequence, source) {
-    if (typeof source !== 'string' || source.indexOf('!glissando(!') < 0) return sequence;
+    if (typeof source !== 'string' || (!source.includes('!glissando(!') && !source.includes('"^H"'))) return sequence;
     let id = 0;
     for (const track of sequence.tracks) {
       const events = track.filter(e=>e.cmd==='note'&&e.volume>0&&e.duration>0&&Number.isFinite(e.startChar)).sort((a,b)=>a.start-b.start||a.pitch-b.pitch);
       const text=e=>source.slice(e.startChar,e.endChar);
       for(let i=0;i+1<events.length;i++){
         const a=events[i], b=events[i+1];
-        if(!text(a).includes('!glissando(!')||!text(b).includes('!glissando)!'))continue;
+        // An explicitly slurred guitar hammer-on has a discrete pitch change
+        // with no second pick. Keep ordinary slurs and H/P ornaments intact.
+        const hammer=/"\^H"\s*\(/.test(text(a)) && text(b).includes(')') &&
+          a.instrument>=24 && a.instrument<=31 && b.pitch>a.pitch;
+        if(!hammer && (!text(a).includes('!glissando(!')||!text(b).includes('!glissando)!')))continue;
         if(a.instrument!==b.instrument||a.instrument===128||a.pitch===b.pitch||Math.abs(a.pitch-b.pitch)>12)continue;
         if(Math.abs(a.start+a.duration-b.start)>.002||b.start-a.start<.007)continue;
         if((i>0&&Math.abs(events[i-1].start-a.start)<.00001)||(i+2<events.length&&Math.abs(events[i+2].start-b.start)<.00001))continue;
         if(a.huwabcGlideTarget||a.huwabcGlideSource||b.huwabcGlideTarget||b.huwabcGlideSource)continue;
+        if(hammer)b.huwabcHammer=true;
         a.huwabcGlideSource=++id;b.huwabcGlideTarget=id;i++;
       }
     }
@@ -76,17 +82,19 @@ module-type: library
     }
     return notes.filter(n=>!skip.has(n)).map(n=>joined.get(n)||n).sort((a,b)=>a.start-b.start||a.trackIndex-b.trackIndex||a.pitch-b.pitch);
   }
-  function glideRate(cents, delta, duration, elapsed) {
+  function glideRate(cents, delta, duration, elapsed, hammer) {
+    if(hammer)return Math.pow(2,(cents+(elapsed<duration?delta:0))/1200);
     const base=Math.pow(2,cents/1200), fraction=duration>0?Math.max(0,Math.min(1,elapsed/duration)):1;
     return base*Math.pow(2,delta*(1-fraction)/1200);
   }
   // Integral of the exponential playback-rate ramp: resume/seek from the
   // correct point in the pitched sample rather than restarting the slide.
-  function glideOffset(cents, delta, duration, elapsed) {
+  function glideOffset(cents, delta, duration, elapsed, hammer) {
     elapsed=Math.max(0,elapsed);
     const base=Math.pow(2,cents/1200);
     if(!(duration>0)||!delta)return elapsed*base;
     const a=Math.min(elapsed,duration), k=Math.log(2)*delta/1200, r=base*Math.exp(k);
+    if(hammer)return r*a+base*(elapsed-a);
     return r*(-Math.expm1(-k*a/duration))/(k/duration)+base*(elapsed-a);
   }
 

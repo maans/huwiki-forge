@@ -31,6 +31,7 @@ function choose(wiki){
 	var place=name?all.filter(function(m){return m.name===name;})[0]:others.length===1?others[0]:null;
 	return place&&(!place.state||place.state()!=="off")?place:null;
 }
+function problem(da,en){var e=new Error(en);e.da=da;e.en=en;return e;}
 function danish(wiki){return wiki.getTiddlerText("$:/language","").indexOf("$:/languages/da")===0;}
 // A title as a file name: no characters that Windows, macOS or Drive clients refuse, and an extension
 function filename(title,type,used){
@@ -60,14 +61,15 @@ exports.places=function(){
 exports.send=function(name,file,options){
 	options=options||{};
 	return new Promise(function(ok,bad){
-		var uploader=by(name).create({}),title=options.title||file.name;
+		var uploader=by(name).create({}),title=options.title||file.name||"";
 		uploader.initialize(function(err){
 			if(err){return bad(err);}
-			uploader.uploadFile({title:title,filename:filename(file.name,file.type,{}),type:file.type,progress:options.progress,getBlob:function(){return file;}},function(e,info){
+			// A promise, when the file is fetched after the click that opened the place
+			Promise.resolve(file).then(function(file){uploader.uploadFile({title:title,filename:filename(file.name,file.type,{}),type:file.type,progress:options.progress,getBlob:function(){return file;}},function(e,info){
 				uploader.deinitialize(function(){});
 				if(e||!info||!info.canonical_uri){return bad(e||new Error("No address"));}
 				kept[info.canonical_uri]=file;ok({address:info.canonical_uri,fields:info.fields||{}});
-			});
+			});}).catch(bad);
 		});
 	});
 };
@@ -147,6 +149,51 @@ exports.startup=function(){
 		if(choose(wiki)){return;}
 		new $tw.utils.Logger("file-uploads").alert(danish(wiki)?"Der er ikke valgt et sted at lægge filen. Den ligger stadig inde i wikien.":"No place is chosen for the file. It is still inside the wiki.");
 	});
+	// A tune from another wiki says where its files were (file-from). They are fetched when the
+	// person asks for it, and stored in this wiki's own place.
+	var MISSING="$:/temp/huwiki/file-uploads/missing",SAY="$:/temp/huwiki/file-uploads/missing-status",busy=false;
+	function missing(){
+		var found=[];
+		wiki.each(function(t,title){
+			var f=t.fields;if(!f["file-from"]||f["draft.of"]||title.indexOf("$:/")===0){return;}
+			if(f.text||f._canonical_uri&&new URL(f._canonical_uri,location.href).href===f["file-from"]){$tw.utils.nextTick(function(){wiki.addTiddler(new $tw.Tiddler(wiki.getTiddler(title),{"file-from":undefined}));});return;}
+			found.push(title);
+		});
+		if(found.join("\n")!==wiki.getTiddlerList(MISSING).join("\n")){if(found.length){wiki.addTiddler({title:MISSING,list:found});}else{wiki.deleteTiddler(MISSING);}}
+		return found;
+	}
+	async function get(title){
+		var f=wiki.getTiddler(title).fields,address=new URL(f["file-from"]);
+		if(!/^https?:$/.test(address.protocol)){throw new Error("address");}
+		var r=await fetch(address.href,{credentials:"omit"}),blob=r.ok&&await r.blob();
+		if(!blob||!blob.size||/^text\/html/.test(blob.type)){throw new Error("missing");}
+		var name=decodeURIComponent(address.pathname.split("/").pop())||title;
+		return new File([blob],name,{type:f.type||blob.type});
+	}
+	$tw.rootWidget.addEventListener("huwiki-fetch-files",function(){
+		if(busy){return false;}busy=true;
+		var place=exports.places()[0],titles=missing(),da=danish(wiki),failed=[];
+		var say=function(text){wiki.addTiddler({title:SAY,text:text});};
+		titles.reduce(function(before,title,n){
+			return before.then(function(){
+				say((da?"Henter ":"Fetching ")+(n+1)+(da?" af ":" of ")+titles.length+" …");
+				var file=get(title);file.catch(function(){});
+				if(place){return exports.send(place.name,file,{title:title}).then(function(r){return {fields:r.fields,uri:r.address};});}
+				// No place: a small file can be kept in the wiki
+				return file.then(function(file){
+					if(file.size>20*1048576){throw problem("Filen er for stor til at ligge i wikien. Vælg først et sted under File Uploads.","The file is too large to keep in the wiki. First choose a place under File Uploads.");}
+					return new Promise(function(ok,bad){var d=new FileReader();d.onload=function(){ok({fields:{},text:String(d.result).split(",")[1]});};d.onerror=bad;d.readAsDataURL(file);});
+				});
+			}).then(function(r){
+				wiki.addTiddler(new $tw.Tiddler(wiki.getTiddler(title),r.fields,{text:r.text||"",_canonical_uri:r.uri,"file-from":undefined},wiki.getModificationFields()));
+			}).catch(function(e){if(e.name!=="AbortError"){failed.push(title+(e.da?": "+(da?e.da:e.en):""));}});
+		},Promise.resolve()).then(function(){
+			busy=false;
+			if(failed.length){say((da?"Kunne ikke hentes: ":"Could not be fetched: ")+failed.join(", ")+(da?" Læg selv filen op, eller hent nummeret som fil i den anden wiki.":" Upload the file yourself, or download the tune as a file in the other wiki."));}else{wiki.deleteTiddler(SAY);}
+		});
+		return false;
+	});
+	missing();
 	// What this browser can do, for the settings page. Nothing here is saved.
 	var folder=uploaders().filter(function(m){return m.name==="wiki-folder";})[0];
 	var github=uploaders().filter(function(m){return m.name==="github";})[0];
@@ -154,6 +201,7 @@ exports.startup=function(){
 	status();if(folder&&folder.server()!=="no"){folder.ask().then(status);}
 	window.addEventListener("tiddlydock-media",status);
 	wiki.addEventListener("change",function(changes){
+		if(!busy&&Object.keys(changes).some(function(t){return t.indexOf("$:/")!==0;})){missing();}
 		if(changes["$:/status/IsReadOnly"]&&folder&&folder.server()!=="no"){folder.ask().then(status);}
 		if(changes[CONFIG]||Object.keys(changes).some(function(t){return t.indexOf("$:/GitHub/")===0;})){var now=github&&github.state()!=="off"?"yes":"no";if((wiki.getTiddler(STATUS)||{fields:{}}).fields.github!==now){status();}}});
 };

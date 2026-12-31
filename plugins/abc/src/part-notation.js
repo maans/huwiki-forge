@@ -21,7 +21,7 @@ function isDefault(value){return value.id==='source'&&!value.capo&&!value.transp
 function parse(value){
  var parts=Object.create(null);
  if(!value||value.version!==1||!value.parts||typeof value.parts!=='object'||Array.isArray(value.parts))return parts;
- Object.keys(value.parts).forEach(function(id){var v=clean(value.parts[id]);if(!isDefault(v))parts[id]=v;});
+ Object.keys(value.parts).forEach(function(id){var v=clean(value.parts[id]);if(!isDefault(v)||value.parts[id]?.id==='source')parts[id]=v;});
  return parts;
 }
 function read(wiki,title){
@@ -30,10 +30,10 @@ function read(wiki,title){
  try{return parse(JSON.parse(memory&&memory.has(id)?memory.get(id):window.localStorage.getItem(id)));}
  catch(ignore){return Object.create(null);}
 }
-function save(wiki,title,part,value){
+function save(wiki,title,part,value,overrideDefault){
  var parts=read(wiki,title),next=clean(value);
  if(!wiki||!title||typeof part!=='string'||!part)return parts;
- if(isDefault(next))delete parts[part];else parts[part]=next;
+ if(isDefault(next)&&!overrideDefault)delete parts[part];else parts[part]=next;
  var id=key(title),json=Object.keys(parts).length?JSON.stringify({version:1,parts:parts}):null,memory=fallback.get(wiki);
  try{if(json===null)window.localStorage.removeItem(id);else window.localStorage.setItem(id,json);if(memory)memory.delete(id);}
  catch(ignore){if(!memory){memory=new Map();fallback.set(wiki,memory);}memory.set(id,json);}

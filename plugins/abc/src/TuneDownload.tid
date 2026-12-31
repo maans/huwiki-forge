@@ -1,0 +1,15 @@
+title: $:/plugins/huwiki/abc/Buttons/download-tune
+tags: $:/tags/ViewToolbar
+caption: {{$:/core/images/download-button}} <$text text={{{ [{$:/language}prefix[$:/languages/da]then[hent hele nummeret]else[download the whole tune]] }}}/>
+description: Hent nummeret med alle visninger, stemmer og takter som én fil · Download the tune with all views, parts and bars as one file
+
+\whitespace trim
+<%if [<currentTiddler>has[abc-source]!has[draft.of]] %>
+<$let label={{{ [{$:/language}prefix[$:/languages/da]then[Hent hele nummeret]] ~[[Download the whole tune]] }}} hint={{{ [{$:/language}prefix[$:/languages/da]then[Nummeret med alle visninger, stemmer, takter og optagelser som én fil. Importér den i en anden wiki]] ~[[The tune with all views, parts, bars and recordings as one file. Import it in another wiki]] }}}>
+<$button tooltip=<<hint>> aria-label=<<label>> class=<<tv-config-toolbar-class>>>
+<$action-sendmessage $message="huwabc-download-tune" $param=<<currentTiddler>>/>
+<%if [<tv-config-toolbar-icons>match[yes]] %>{{$:/core/images/download-button}}<%endif%>
+<%if [<tv-config-toolbar-text>match[yes]] %><span class="tc-btn-text"><$text text=<<label>>/></span><%endif%>
+</$button>
+</$let>
+<%endif%>

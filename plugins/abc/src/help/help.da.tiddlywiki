@@ -77,3 +77,14 @@ Skriv en af disse linjer under `X:` for selv at bestemme:
 
 * `%%forge-beams auto` samler altid efter taktslagene.
 * `%%forge-beams written` viser altid noderne, som de er skrevet.
+
+!! Flere visninger under ét nummer
+
+Tag et nodeark med nummerets titel, så bliver det en visning under nummeret. Får dit nodeark tagget `[[Blue Monk]]`, kan det vælges under ''Visning'' i Blue Monk. Det virker også med en PDF.
+
+* Feltet `caption` på nodearket er navnet i menuen. Er det tomt, bruges titlen.
+* Feltet `list` på Blue Monk bestemmer rækkefølgen, som ved alle andre tags.
+
+!! Flyt et nummer til en anden wiki
+
+Træk nummerets titel over i den anden wiki, eller vælg ''Hent hele nummeret'' i menuen øverst på kortet, og importér filen. Visninger, stemmer, takter og optagelser følger med.

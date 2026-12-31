@@ -1329,19 +1329,30 @@ module-type: library
         summary.appendChild(node('small','huwabc-mini-notation-current',description.join(' · ')));card.appendChild(summary);
         if(entry.disabled){card.appendChild(node('p','huwabc-mini-mixer-empty',entry.hint||word('Slagtøj · ingen transponering','Percussion · no transposition')));notationList.appendChild(card);return;}
         var grid=node('div','huwabc-mini-notation-fields');card.appendChild(grid);
-        function field(label,name){var wrap=node('label'),select=node('select');wrap.appendChild(node('span','',label));select.className='huwabc-mini-notation-'+name;select.setAttribute('aria-label',entry.label+' · '+label);wrap.appendChild(select);grid.appendChild(wrap);return select;}
+        function field(label,name,tag){var wrap=node('label'),select=node(tag||'select');wrap.appendChild(node('span','',label));select.className='huwabc-mini-notation-'+name;select.setAttribute('aria-label',entry.label+' · '+label);wrap.appendChild(select);grid.appendChild(wrap);return select;}
         function option(select,id,label){var o=node('option','',label);o.value=String(id);select.appendChild(o);}
-        var instrument=field(word('Instrumentnoder','Written instrument'),'instrument');
-        option(instrument,'source',word('Følg nodearket','Follow score'));
-        Object.keys(profiles).forEach(function(id){option(instrument,id,profiles[id][isDanish?'labelDa':'labelEn']);});
-        instrument.value=value.id||'source';
+        // Use the mixer's own listbox for pointer, touch and keyboard selection.
+        var instrument=field(word('Instrumentnoder','Written instrument'),'instrument','button');
+        var choices=[['source',word('Følg nodearket','Follow score')]].concat(Object.keys(profiles).map(function(id){return [id,profiles[id][isDanish?'labelDa':'labelEn']];}));
+        var selected=choices.find(function(item){return item[0]===value.id;})||choices[0];
+        instrument.type='button';instrument.value=selected[0];instrument.textContent=selected[1]+' ▾';
+        instrument.setAttribute('aria-expanded','false');instrument.setAttribute('aria-haspopup','listbox');
+        instrument.setAttribute('aria-label',instrument.getAttribute('aria-label')+' · '+selected[1]);
+        instrument.style.cssText='width:100%;min-height:38px;text-align:left;border:1px solid #aac2b5;border-radius:5px;background:#fff;color:inherit;padding:5px 8px;font-size:13px;cursor:pointer;touch-action:manipulation';
+        function showInstruments(){
+          openPicker(instrument,choices,instrument.value,function(id){instrument.value=id;changed();},instrument.getAttribute('aria-label'));
+        }
+        instrument.addEventListener('click',showInstruments);
+        instrument.addEventListener('keydown',function(e){
+          if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();showInstruments();}
+        });
         var capo=field('Capo','capo');option(capo,0,word('Fra','Off'));for(var fret=1;fret<=8;fret++)option(capo,fret,'Capo '+fret);capo.value=String(value.capo||0);
         var shift=field(word('Visning ±','Display ±'),'transpose');for(var semitone=-11;semitone<=11;semitone++)option(shift,semitone,semitone===0?'0':(semitone>0?'+':'')+semitone);shift.value=String(value.transpose||0);
         var error=node('p','huwabc-mini-notation-error');error.setAttribute('role','status');card.appendChild(error);
         function changed(){
           var next={id:instrument.value,capo:Number(capo.value),transpose:Number(shift.value)};
-          try{var result=options.onInstrumentViewChange(entry.key,next);if(result&&typeof result.then==='function')result.then(refreshInstrumentViews,function(e){error.textContent=e.message;});else refreshInstrumentViews();}
-          catch(e){error.textContent=e.message;}
+          try{var result=options.onInstrumentViewChange(entry.key,next);if(result&&typeof result.then==='function')result.then(refreshInstrumentViews,function(e){instrument.value=selected[0];error.textContent=e.message;});else refreshInstrumentViews();}
+          catch(e){instrument.value=selected[0];error.textContent=e.message;}
         }
         [instrument,capo,shift].forEach(function(select){select.addEventListener('change',changed);});
         notationList.appendChild(card);
@@ -1450,7 +1461,8 @@ module-type: library
     var dismissPopups=require('$:/plugins/huwiki/abc/popup-behavior.js').bind(panel,{containScroll:true,keepOpen:function(menu,target){
       // Collapsing the preceding instrument on pointerdown moves the next
       // summary away before pointerup, so its native click never opens it.
-      return !!(notationList&&notationList.contains(target)&&menu.classList.contains('huwabc-mini-notation-part'));
+      return !!(notationList&&menu.classList.contains('huwabc-mini-notation-part')&&
+        (notationList.contains(target)||soundPicker&&notationList.contains(soundPicker.opener)&&soundPicker.select.contains(target)));
     }});
     function onViewportScroll(){if(!closed&&visibleRequested&&!floating)revealDocked();}
     function tapScoreBar(event){

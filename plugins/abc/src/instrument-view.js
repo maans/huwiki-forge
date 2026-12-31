@@ -26,8 +26,8 @@ profile('gflute','G','G · altfløjte','G · alto flute',5);
 profile('piccolo','C piccolo','C · piccolo','C · piccolo',-12);
 profile('bassflute','C bas','C · basfløjte','C · bass flute',12);
 var order=Object.keys(profiles);
-var strings=[['guitar','Guitar','Guitar'],['ukulele','Ukulele · low G','Ukulele · low G'],['tenorbanjo','Tenorbanjo · CGDA','Tenor banjo · CGDA'],['irishbanjo','Tenorbanjo · GDAE','Tenor banjo · GDAE'],['mandolin','Mandolin','Mandolin'],['banjo5','5-strenget banjo · gDGBD','5-string banjo · gDGBD'],['charango','Charango · GCEAE','Charango · GCEAE']];
-var registerInstruments=['guitar','tenorbanjo','irishbanjo','banjo5'];
+var strings=[['guitar','Guitar','Guitar'],['guitareb','Guitar · E♭','Guitar · E♭'],['ukulele','Ukulele · low G','Ukulele · low G'],['tenorbanjo','Tenorbanjo · CGDA','Tenor banjo · CGDA'],['irishbanjo','Tenorbanjo · GDAE','Tenor banjo · GDAE'],['mandolin','Mandolin','Mandolin'],['banjo5','5-strenget banjo · gDGBD','5-string banjo · gDGBD'],['charango','Charango · GCEAE','Charango · GCEAE']];
+var registerInstruments=['guitar','guitareb','tenorbanjo','irishbanjo','banjo5'];
 var stringOptions=[];
 strings.forEach(function(s){
  stringOptions.push(s);
@@ -92,13 +92,18 @@ function mount(host,options){
   option(capo,0,english?'Capo · off':'Capo · fra');
   for(var fret=1;fret<=8;fret++)option(capo,fret,'Capo '+fret);
   option(tab,'off',english?'Tab · off':'Tab · fra');
-  stringOptions.forEach(function(s){option(tab,s[0],'Tab · '+s[english?2:1]);});
+  stringOptions.forEach(function(s){
+   if(options.fixedRegister&&/-low$/.test(s[0]))return;
+   var suffix=options.ebCapo&&s[0]==='guitareb'?' · capo 1':'';
+   option(tab,s[0],'Tab · '+s[english?2:1]+suffix);
+  });
   instrument.value=active;capo.value=String(preferences.capo||0);tab.value=preferences.tab||'off';
   instrument.title=label(profiles[active],lang());
   instrument.style.width=Math.max(72,Math.min(170,profiles[active].button.length*8+38))+'px';
   capo.style.width='112px';
   var tabChoice=stringOptions.find(function(s){return s[0]===preferences.tab;});
   tab.style.width=(tabChoice?Math.min(245,Math.max(150,tabChoice[english?2:1].length*7+77)):96)+'px';
+  if(options.ebCapo&&preferences.tab==='guitareb')tab.style.width='218px';
   instrument.setAttribute('aria-label',english?'Written instrument':'Instrumentnoder');
   tab.setAttribute('aria-label',english?'Tablature instrument':'Tabulaturinstrument');
   [instrument,capo,tab].forEach(function(n){n.setAttribute('data-active',String(n.value!=='c'&&n.value!=='0'&&n.value!=='off'));});
