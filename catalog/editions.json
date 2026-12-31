@@ -909,7 +909,7 @@
     {
       "id": "site-publisher",
       "name": "SitePublisher",
-      "version": "0.1.19-test.2",
+      "version": "0.1.20",
       "description": "HTML publishing for AniMus musicals, ABC music, CutOut, SVG drawings and embedded media.",
       "file": "../plugins/site-publisher/dist/plugin.json",
       "status": "test"
@@ -917,7 +917,7 @@
     {
       "id": "pdf-publisher",
       "name": "PDF Publisher",
-      "version": "0.2.22",
+      "version": "0.2.23",
       "description": "Create PDF publications and page overview, localized with TiddlyWiki / PDF-udgivelse og sideoversigt",
       "file": "../plugins/print-article/dist/plugin.json",
       "status": "test"
@@ -1021,7 +1021,7 @@
     {
       "id": "story-studio",
       "name": "Twister · Story Studio",
-      "version": "0.6.0",
+      "version": "0.6.1",
       "description": "Independent story writing, graph, reader, publication, offline discovery library and Twine exchange.",
       "file": "../plugins/story-studio/dist/plugin.json",
       "status": "test"

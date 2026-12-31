@@ -557,7 +557,7 @@
         "name": "Publisher",
         "description": "Publish tiddlers and collections to PDF / Udgiv tiddlere og samlinger som PDF",
         "author": "HUWiki",
-        "version": "0.2.22",
+        "version": "0.2.23",
         "plugin-type": "plugin",
         "license": "MIT",
         "core-version": ">=5.2.0"
@@ -641,7 +641,7 @@
         "name": "SitePublisher",
         "description": "HTML publishing for AniMus musicals, ABC music, CutOut, SVG drawings and embedded media.",
         "author": "HUWiki",
-        "version": "0.1.19-test.2",
+        "version": "0.1.20",
         "plugin-type": "plugin",
         "license": "MIT",
         "core-version": ">=5.2.0"
@@ -800,7 +800,7 @@
         "name": "Twister · Story Studio",
         "description": "Write, map, play and publish branching stories; read classroom dilemmas and import or export Twine and Twee.",
         "author": "TiddlyWiki Forge",
-        "version": "0.6.0",
+        "version": "0.6.1",
         "plugin-type": "plugin",
         "dependents": "$:/plugins/flibbles/vis-network $:/plugins/huwiki/site-publisher",
         "license": "Mixed: see LICENSE and adapter provenance",

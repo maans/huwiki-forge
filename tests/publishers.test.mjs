@@ -316,3 +316,15 @@ test("SitePublisher leaves ordinary ABC exports working without a Repertoire ins
  assert.match(js,/if\(opts\.instrumentId&&opts\.instrumentId!=="c"\)throw/);
  assert.match(js,/template=template\.replace\(launch/);
 });
+
+test("both publishers carry the same Save to Drive module, which does nothing outside TiddlyDock", async () => {
+  const read=async name=>(await readFile(new URL("../plugins/"+name+"/src/drive-save.js", import.meta.url),"utf8")).split("\n").slice(5).join("\n");
+  const code=await read("site-publisher");
+  assert.equal(await read("print-article"),code);
+  const api={};new Function("exports",code.slice(code.indexOf("(function(){")))(api);
+  assert.equal(api.available({},"application/pdf"),false);
+  assert.equal(api.available({tiddlyDockMediaUpload:{load(){}}},"application/pdf"),false,"read-only wiki");
+  const older={tiddlyDockMediaUpload:{store(){}}};
+  assert.equal(api.available(older,"application/pdf"),true);assert.equal(api.available(older,"text/html"),false);
+  assert.equal(api.available({tiddlyDockMediaUpload:{store(){},accepts:type=>type==="text/html"}},"text/html"),true);
+});
