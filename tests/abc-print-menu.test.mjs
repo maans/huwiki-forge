@@ -56,7 +56,7 @@ test('complete partitures share the repertoire surface without song-name excepti
 test('a direct partiture delegates its lifecycle to one shared book',()=>{
  let mounts=0,destroyed=0,refreshed=0,tree,options;
  function Book(t,o){tree=t;options=o;this.domNodes=['book'];this.render=()=>mounts++;this.onDestroy=()=>destroyed++;this.refresh=()=>{refreshed++;return true;};}
- const api={};runInNewContext(source,{exports:api,require:title=>title==='$:/core/modules/widgets/widget.js'?{widget:function(){}}:title==='$:/plugins/huwiki/repertoire/book-widget.js'?{'huwiki-repertoire-book':Book}:{}});
+ const api={};runInNewContext(source,{exports:api,require:title=>title==='$:/core/modules/widgets/widget.js'?{widget:function(){}}:title==='$:/plugins/huwiki/repertoire/book-widget.js'?{'huwiki-repertoire-book':Book}:title==='$:/plugins/huwiki/abc/song-views.js'?{tagged:()=>[]}:{}});
  const prototype=api['huwiki-abc'].prototype;
  const title='New orchestra score',fields={title,'abc-source':'X:1\nV:A\nV:B\nK:C\n[V:A] C4|\n[V:B] E4|'};
  const widget={wiki:{getTiddler:()=>({fields})},document:{},title,children:[],domNodes:[],

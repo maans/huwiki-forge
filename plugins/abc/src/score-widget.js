@@ -157,6 +157,7 @@ ABCWidget.prototype.onDestroy=function(){if(this._unbindScoreClick){this._unbind
 ABCWidget.prototype.render=function(parent,nextSibling){
   if(this._pieceReader||this._audioController||this._minimalPlayer)this.onDestroy();
   this.parentDomNode=parent;this.computeAttributes();this.execute();
+  this._taggedViews=taggedViews(this);
   if(!this._instrumentView){var written=this.getVariable('huwabc-notation-settings','');if(written)try{this._instrumentView=InstrumentView.create(JSON.parse(written));}catch(ignore){}}
   var agreement=this.getVariable('huwabc-repertoire-agreement','');
   if(agreement&&!this._repertoireScore)try{var arranged=JSON.parse(agreement);this._repertoireScore=function(ABC,source){return require('$:/plugins/huwiki/repertoire/live-score.js').apply(ABC,source,arranged).source;};}catch(ignore){}
@@ -929,8 +930,14 @@ ABCWidget.prototype.playlistMixerSettled=function(host,renderToken){
  this._playlistMixerPending=false;
  if(this._onPlaylistMixerReady)this._onPlaylistMixerReady();
 };
+// Views tagged with the tune's title are not in the tune's own fields.
+function taggedViews(widget){
+ return JSON.stringify(require('$:/plugins/huwiki/abc/song-views.js').tagged(widget.wiki,widget.title).map(function(v){return [v.id,v.label];}));
+}
 ABCWidget.prototype.refresh=function(changes){
   var attrs=this.computeAttributes(),attributeChanged=Object.keys(attrs).length>0;
+  // A view added, removed or renamed belongs in the menu of the open tune at once.
+  if(!attributeChanged&&this._taggedViews!==taggedViews(this))attributeChanged=true;
   if(this._pieceReader){if(attributeChanged||changes['$:/language']){this.onDestroy();this.refreshSelf();return true;}return this._pieceReader.refresh(changes);}
   if(this._viewState)this._viewState.refresh(changes);
   if(attributeChanged||changes['$:/language']){this.refreshSelf();return true;}

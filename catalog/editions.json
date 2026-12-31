@@ -319,7 +319,7 @@
     {
       "id": "transcribeabc-ai",
       "name": "TranscribeABC AI Edition",
-      "version": "0.7.1",
+      "version": "0.7.2",
       "status": "test",
       "manifest": "../editions/transcribeabc-ai/manifest.json",
       "description": "Lead sheets from a recording without AI, and an experiment: several voices sorted by your own AI connection. The sound itself is not sent.",
@@ -508,7 +508,7 @@
     {
       "id": "ai",
       "name": "AI Edition",
-      "description": "AI Forge 0.6.1 with OpenAI, Claude and Google Gemini, local LM Studio/Ollama, approved ForgeShare Vault and screenshot analysis.",
+      "description": "AI Forge 0.7.0 with OpenAI, Claude and Google Gemini, local LM Studio/Ollama, approved ForgeShare Vault and screenshot analysis.",
       "status": "test",
       "manifest": "../editions/ai/manifest.json",
       "version": "0.5.0",
