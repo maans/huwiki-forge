@@ -91,7 +91,7 @@ exports.create=function(){
 		},
 		uploadFile:function(item,callback){
 			var h=host(),blob=item.getBlob();
-			(h?h.store({title:item.title,name:item.filename,blob:blob}):put(item.filename,blob)).then(function(r){
+			(h?h.store({title:item.title,name:item.filename,blob:blob,progress:item.progress}):put(item.filename,blob)).then(function(r){
 				callback(null,{title:item.title,canonical_uri:r.address,fields:r.fields,uploadComplete:true,updateProgress:true});
 			}).catch(function(e){callback(e,{title:item.title});});
 		},

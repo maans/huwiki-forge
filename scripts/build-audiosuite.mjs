@@ -27,6 +27,18 @@ editor.text=editor.text
  .replace(' this._transcribeBtn = null; this._transcribeStatus = null;','')
  .replaceAll(/Math\.round\(Number\(this\.(attr(?:Start|End)Time)\) \|\| 0\)/g,'utils.toMillisPrecision(this.$1)')
  .replaceAll(/utils\.formatTime\(Math\.round\(([^()]+)\)\)/g,'utils.formatTime($1)');
+// Safari may give only half of the sound of a film. The same reader as in AudioSuite ABC.
+const reader=wave+'film-sound.js',loader=items[wave+'audio-loader.js'];
+items[reader]={title:reader,type:'application/javascript','module-type':'library',text:(await read('audiosuite-abc/src/mp4-sound.js')).replace('$:/plugins/huwiki/audiosuite-abc/mp4-sound.js',reader)};
+loader.text=loader.text.replace(/            var decodePromise;[\s\S]*?(?=            decodePromise\.then\(function\(decoded\))/,`            var decodePromise = require("${reader}").read(arrayBuffer,function(data) {
+                return new Promise(function(res, rej) {
+                    var task = audioCtx.decodeAudioData(data, res, rej);
+                    if(task && task.catch) task.catch(rej);
+                });
+            },function(channels,length,rate) { return audioCtx.createBuffer(channels,length,rate); });
+
+`);
+assert(loader.text.includes('film-sound.js'),'the whole sound of a film');
 const utils=items[id+'/js/audio-utils.js'];
 utils.text=utils.text
  .replace('exports.formatTime = function(totalSeconds) {',`exports.toMillisPrecision = function(value) {
@@ -73,7 +85,7 @@ async function pack(dir,fields,tiddlers){
  if(process.argv.includes('--check')){assert.equal(await readFile(target,'utf8'),next,dir+' is stale');return;}
  await mkdir(out,{recursive:true});await writeFile(target,next);
 }
-await pack('audiosuite',{...base,name:'AudioSuite',version:'0.0.3-forge.2',author:'Thomas E. Tuoti (~well-noted)',license:'MIT',description:'Playback, waveform editing and timed notes. Local build without AI.'},items);
+await pack('audiosuite',{...base,name:'AudioSuite',version:'0.0.3-forge.3',author:'Thomas E. Tuoti (~well-noted)',license:'MIT',description:'Playback, waveform editing and timed notes. Local build without AI.'},items);
 const extras={};
 function add(name,text,fields={}){const title=addon+'/'+name;extras[title]={title,text,...fields};}
 add('widget.js',await read('audiosuite-forge/src/widget.js'),{type:'application/javascript','module-type':'widget'});
@@ -85,6 +97,7 @@ const part=(name,text,fields={})=>{const title=bridge+'/'+name;parts[title]={tit
 part('align.js',await read('audiosuite-abc/src/align.js'),{type:'application/javascript','module-type':'library'});
 part('listen.js',await read('audiosuite-abc/src/listen.js'),{type:'application/javascript','module-type':'library'});
 part('transcribe.js',await read('audiosuite-abc/src/transcribe.js'),{type:'application/javascript','module-type':'library'});
+part('mp4-sound.js',await read('audiosuite-abc/src/mp4-sound.js'),{type:'application/javascript','module-type':'library'});
 part('record.js',await read('audiosuite-abc/src/record.js'),{type:'application/javascript','module-type':'library'});
 part('bends.js',await read('audiosuite-abc/src/bends.js'),{type:'application/javascript','module-type':'library'});
 part('silent.js',await read('audiosuite-abc/src/silent.js'),{type:'application/javascript','module-type':'library'});
@@ -103,7 +116,7 @@ part('MediaButton',await read('audiosuite-abc/src/media-button.tid'),{tags:'$:/t
 part('Sidebar',await read('audiosuite-abc/src/sidebar.tid'),{tags:'$:/tags/SideBar',caption:'AudioSuite','list-after':'$:/plugins/huwiki/abc/Sidebar'});
 parts['AudioSuite · Værksted']={title:'AudioSuite · Værksted','forge-display-name':'AudioSuite · Værksted','huwiki-title-da':'AudioSuite · Værksted','huwiki-title-en':'AudioSuite · Workshop',text:await read('audiosuite-abc/src/workshop.tid')};
 part('readme',await read('audiosuite-abc/src/readme.tid'));
-await pack('audiosuite-abc',{title:bridge,name:'AudioSuite ABC',version:'0.14.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Follow sheet music in a recording · Følg noderne i en optagelse',dependents:id+' '+addon+' $:/plugins/huwiki/abc'},parts);
+await pack('audiosuite-abc',{title:bridge,name:'AudioSuite ABC',version:'0.15.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Follow sheet music in a recording · Følg noderne i en optagelse',dependents:id+' '+addon+' $:/plugins/huwiki/abc'},parts);
 // Four short synthetic recordings. No people, samples or existing recordings.
 const examples='$:/plugins/huwiki/audiosuite-examples',demo={};
 const tunes=JSON.parse(await read('audiosuite-examples/src/tunes.json')),titles=JSON.parse(await read('audiosuite-examples/src/notes.json'));
