@@ -899,8 +899,8 @@ module-type: library
     }
     function refreshBassFrom(){
       if(!bassFrom)return;
-      var choices=bassChoices(),value=Routing.bassSource(current.bassSource),now=choices.find(function(c){return c[0]===value;})||choices[0];
-      bassFrom.hidden=choices.length<3;
+      var choices=bassChoices();bassFrom.hidden=choices.length<3;if(bassFrom.hidden)return;
+      var value=Routing.bassSource(current.bassSource),now=choices.find(function(c){return c[0]===value;})||choices[0];
       var text=word('Bas fra: ','Bass from: ')+now[1]+' ▾';if(bassFrom.textContent!==text)bassFrom.textContent=text;
     }
     function openPicker(opener,choices,value,onSelect,styleTitle){
