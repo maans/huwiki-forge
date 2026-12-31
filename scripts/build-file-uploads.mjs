@@ -17,10 +17,12 @@ async function save(name,plugin,tiddlers){
 }
 const info=JSON.parse(await read('file-uploads/src/plugin.info')),upstream=[];
 for(const f of await files('file-uploads/src/'))upstream.push(parse(f,await read('file-uploads/src/'+f)));
-upstream.push({title:info.title+'/license',type:'text/plain',text:await read('file-uploads/LICENSE')});
-await save('file-uploads',{...info,type:'application/json','plugin-type':'plugin','plugin-priority':'0',version:'0.1.8+20221210.0490adb',license:'BSD-3-Clause',list:info.list+' license',source:'https://github.com/saqimtiaz/tw5-file-uploads',stability:'STABILITY_1_EXPERIMENTAL'},upstream);
+upstream.push({title:'$:/plugins/huwiki/file-uploads/license',type:'text/plain',text:await read('file-uploads/LICENSE')});
 const own=JSON.parse(await read('file-uploads-forge/src/tiddlers.json'));
 for(const f of await files('file-uploads-forge/src/'))own.push(parse(f,await read('file-uploads-forge/src/'+f)));
 // The same players as in Lightbox: Forge, so that this plugin works alone
 own.push(parse('media.js',(await read('lightbox-forge/src/media.js')).replaceAll('huwiki/lightbox/','huwiki/file-uploads/').replace("'huwiki-lightbox-media'","'huwiki-file-uploads-media'")));
-await save('file-uploads-forge',{title:'$:/plugins/huwiki/file-uploads',name:'File Uploads: Forge',description:'Store files next to the wiki, on GitHub or on Google Drive; safeguards and Danish texts',author:'HUWiki',version:'0.2.0','core-version':'>=5.4.1','plugin-type':'plugin','plugin-priority':'10',type:'application/json',dependents:'$:/plugins/commons/file-uploads',list:'readme',stability:'STABILITY_1_EXPERIMENTAL',license:'MIT'},own);
+// One plugin: Saq Imtiaz's upload handler, unchanged, with Forge's own version of his texts
+const titles=new Set(own.map(t=>t.title));
+for(const t of upstream)if(!titles.has(t.title))own.push(t);
+await save('file-uploads-forge',{title:'$:/plugins/huwiki/file-uploads',name:'File Uploads',description:'Store files in the wiki\'s folder, on GitHub or on Google Drive instead of inside the wiki',author:'Saq Imtiaz, HUWiki',version:'0.3.0','core-version':'>=5.4.1','plugin-type':'plugin','plugin-priority':'10',type:'application/json',list:'readme settings license',stability:'STABILITY_1_EXPERIMENTAL',license:'BSD-3-Clause AND MIT',source:'https://github.com/saqimtiaz/tw5-file-uploads'},own);

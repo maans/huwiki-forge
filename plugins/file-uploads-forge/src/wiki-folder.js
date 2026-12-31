@@ -3,8 +3,9 @@ title: $:/plugins/huwiki/file-uploads/wiki-folder.js
 type: application/javascript
 module-type: uploader
 
-Puts files next to the wiki on this computer, where the browser allows it (Chrome,
-Edge). The chosen folder is remembered in this browser, not in the wiki.
+Puts files in the wiki's own folder. A wiki on Node.js, as in ForgeShare, does it itself
+(server.js), from any browser. A wiki in one file needs a browser that can write in a
+folder (Chrome, Edge). The chosen folder is remembered in this browser, not in the wiki.
 \*/
 (function(){
 "use strict";
@@ -60,18 +61,47 @@ async function put(name,blob){
 	if(!await same(await file.getFile(),blob)){throw problem("Filen blev ikke gemt helt.","The file was not saved completely.");}
 	return target;
 }
+// A wiki on a server is no file, and its files go to the subfolder "files".
+var served=!!$tw.browser&&($tw.wiki.tiddlerExists("$:/plugins/tiddlywiki/tiddlyweb")||$tw.wiki.isShadowTiddler("$:/plugins/tiddlywiki/tiddlyweb/syncer")||!!$tw.modules.titles["$:/plugins/tiddlywiki/tiddlyweb/tiddlywebadaptor.js"]),server=served?"asking":"no";
+function send(name,blob,progress){
+	return new Promise(function(ok,bad){
+		var x=new XMLHttpRequest();x.open("PUT",new URL("files/"+encodeURIComponent(name),location.href).href);
+		x.setRequestHeader("X-Requested-With","TiddlyWiki");x.setRequestHeader("Content-Type","application/octet-stream");
+		if(progress&&x.upload){x.upload.onprogress=function(e){if(e.lengthComputable){progress(e.loaded/e.total);}};}
+		x.onload=function(){var d=null;try{d=JSON.parse(x.responseText);}catch(e){}ok({status:x.status,data:d||{}});};
+		x.onerror=function(){bad(problem("Der er ikke forbindelse til wikiens server.","There is no connection to the wiki's server."));};
+		x.send(blob);
+	});
+}
+async function serve(name,blob,progress){
+	var r=await send(name,blob,progress);
+	if(r.status===401||r.status===403){throw problem("Du har ikke lov til at gemme i denne wiki.","You may not save in this wiki.");}
+	var whole=r.status===201&&r.data.size===blob.size;
+	if(whole&&window.crypto&&crypto.subtle){
+		var sum=new Uint8Array(await crypto.subtle.digest("SHA-256",await blob.arrayBuffer()));
+		whole=r.data.sha256===Array.from(sum,function(b){return (b<16?"0":"")+b.toString(16);}).join("");
+	}
+	if(!whole){throw problem("Serveren gemte ikke filen (svar "+r.status+").","The server did not save the file (answer "+r.status+").");}
+	return "./files/"+encodeURIComponent(r.data.name);
+}
+// "yes", "restart" when the server does not know the plugin yet, "no" for a wiki in one file
+exports.server=function(){return server;};
+exports.ask=function(){
+	return served?send("",new Blob([])).then(function(r){server=r.data["file-uploads"]?"yes":r.status===404?"restart":"refused";},function(){server="refused";}):Promise.resolve();
+};
 function supported(){
+	if(served){return false;}
 	var framed=true;try{framed=window.top!==window;}catch(e){}
 	return typeof window.showDirectoryPicker==="function"&&!framed;
 }
 exports.name="wiki-folder";
-exports.state=function(){return supported()?(handle&&granted?"ready":"connect"):"off";};
+exports.state=function(){return served?(server==="yes"?"ready":"off"):supported()?(handle&&granted?"ready":"connect"):"off";};
 exports.create=function(){
 	return {
-		initialize:function(callback){Promise.resolve(handle&&granted?null:connect()).then(function(){callback(null);},callback);},
+		initialize:function(callback){Promise.resolve(served||handle&&granted?null:connect()).then(function(){callback(null);},callback);},
 		uploadFile:function(item,callback){
-			put(item.filename,item.getBlob()).then(function(name){
-				callback(null,{title:item.title,canonical_uri:"./"+encodeURIComponent(name),uploadComplete:true,updateProgress:true});
+			(served?serve(item.filename,item.getBlob(),item.progress):put(item.filename,item.getBlob()).then(function(name){return "./"+encodeURIComponent(name);})).then(function(address){
+				callback(null,{title:item.title,canonical_uri:address,uploadComplete:true,updateProgress:true});
 			},function(e){if(e.name==="NotAllowedError"){granted=false;}callback(e,{title:item.title});});
 		},
 		deinitialize:function(callback){callback();}

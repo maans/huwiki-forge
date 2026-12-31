@@ -52,6 +52,7 @@ function by(name){return uploaders().filter(function(m){return m.name===name;})[
 exports.places=function(){
 	if(host()){return [{name:"google-drive",label:(host().label&&host().label())||"Google Drive",dock:true}];}
 	var github=by("github"),folder=by("wiki-folder");
+	if(folder&&folder.server()!=="no"){return folder.state()==="ready"?[{name:"wiki-folder",label:"",server:true}]:[];}
 	if(github&&github.state()!=="off"){return [{name:"github",label:"GitHub",limit:github.limit}];}
 	return folder&&folder.state()!=="off"?[{name:"wiki-folder",label:""}]:[];
 };
@@ -149,8 +150,9 @@ exports.startup=function(){
 	// What this browser can do, for the settings page. Nothing here is saved.
 	var folder=uploaders().filter(function(m){return m.name==="wiki-folder";})[0];
 	var github=uploaders().filter(function(m){return m.name==="github";})[0];
-	function status(){wiki.addTiddler({title:STATUS,dock:host()?"yes":"no",place:(host()&&host().label&&host().label())||"",folder:folder&&folder.state()!=="off"?"yes":"no",github:github&&github.state()!=="off"?"yes":"no"});}
-	status();window.addEventListener("tiddlydock-media",status);
+	function status(){wiki.addTiddler({title:STATUS,dock:host()?"yes":"no",place:(host()&&host().label&&host().label())||"",folder:folder&&folder.state()!=="off"?"yes":"no",server:folder?folder.server():"no",github:github&&github.state()!=="off"?"yes":"no"});}
+	status();if(folder&&folder.server()!=="no"){folder.ask().then(status);}
+	window.addEventListener("tiddlydock-media",status);
 	wiki.addEventListener("change",function(changes){if(changes[CONFIG]||Object.keys(changes).some(function(t){return t.indexOf("$:/GitHub/")===0;})){var now=github&&github.state()!=="off"?"yes":"no";if((wiki.getTiddler(STATUS)||{fields:{}}).fields.github!==now){status();}}});
 };
 })();

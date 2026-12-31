@@ -14,7 +14,7 @@ function problem(da,en){var e=new Error(en);e.da=da;e.en=en;return e;}
 function setting(name,other){return $tw.wiki.getTiddlerText("$:/GitHub/"+name,"").trim()||other||"";}
 function key(){return $tw.utils.getPassword("github")||"";}
 function supported(){
-	return !!$tw.browser&&/^https?:$/.test(location.protocol)&&!window.tiddlyDockMediaUpload&&!!(setting("Username")&&setting("Repo")&&setting("Filename")&&key());
+	return !!$tw.browser&&/^https?:$/.test(location.protocol)&&!window.tiddlyDockMediaUpload&&!$tw.wiki.isShadowTiddler("$:/plugins/tiddlywiki/tiddlyweb/syncer")&&!!(setting("Username")&&setting("Repo")&&setting("Filename")&&key());
 }
 function folder(){return setting("Path").split("/").filter(Boolean).map(function(p){return encodeURIComponent(p)+"/";}).join("");}
 function send(method,url,body,progress){

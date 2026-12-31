@@ -9,7 +9,7 @@ import {readFile,writeFile,mkdtemp} from 'node:fs/promises';
 import path from 'node:path';import os from 'node:os';import {pathToFileURL} from 'node:url';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const root=new URL('../',import.meta.url),read=x=>readFile(new URL(x,root),'utf8'),shots=process.argv[2],dir=await mkdtemp(path.join(os.tmpdir(),'uploads-'));
-const plugins=await Promise.all(['plugins/file-uploads/dist/plugin.json','plugins/file-uploads-forge/dist/plugin.json','languages/da-DK/plugin.json'].map(async x=>JSON.parse(await read(x))));
+const plugins=await Promise.all(['plugins/file-uploads-forge/dist/plugin.json','languages/da-DK/plugin.json'].map(async x=>JSON.parse(await read(x))));
 const old='B'.repeat(160000);
 const tiddlers=[...plugins,{title:'$:/language',text:'$:/languages/da-DK'},{title:'$:/SiteTitle',text:'Prøvewiki'},{title:'Gammel',type:'image/png',text:old},{title:'$:/DefaultTiddlers',text:'$:/plugins/commons/file-uploads/settings $:/plugins/commons/file-uploads/readme'}];
 const html=(await read('core/empty.html')).replace(/(<script class="tiddlywiki-tiddler-store" type="application\/json">\[)/,(_,x)=>x+tiddlers.map(t=>JSON.stringify(t).replace(/</g,'\\u003C')).join(',')+',');
