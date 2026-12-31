@@ -9,6 +9,7 @@ const Align=require("$:/plugins/huwiki/audiosuite-abc/align.js");
 const YouTube=require("$:/plugins/huwiki/audiosuite-abc/youtube.js");
 const Listen=require("$:/plugins/huwiki/audiosuite-abc/listen.js");
 const Transcribe=require("$:/plugins/huwiki/audiosuite-abc/transcribe.js");
+const Chords=require("$:/plugins/huwiki/audiosuite-abc/chords.js");
 const Film=require("$:/plugins/huwiki/audiosuite-abc/mp4-sound.js");
 const Record=require("$:/plugins/huwiki/audiosuite-abc/record.js");
 const Bends=require("$:/plugins/huwiki/audiosuite-abc/bends.js");
@@ -253,17 +254,18 @@ AudioScore.prototype.render=function(parent,next){
   fine.hidden=listen.hidden=true;screen.hidden=false;
   player=this.player=YouTube.mount(screen,tube,{tr,login:Tube.loginEnabled(doc),onError:text=>{this.trouble=text;this.show();}});
  }else{
-  audio=this.audio=this.makeChildWidget({type:"forge-audio",attributes:{
+  audio=this.audio=this.makeChildWidget({type:optional("$:/plugins/NoteStreams/AudioSuite/js/waveform-editor/waveform-editor-widget.js")&&this.widgetClasses["forge-audio"]?"forge-audio":"forge-score-audio",attributes:{
    src:{type:"string",value:src},note:{type:"string",value:this.noteTitle},
    speech:{type:"string",value:this.getAttribute("speech","")}},children:[]});
   this.children=[audio];audio.render(holder,null);
   // In a file:// wiki the browser asks for the audio file once. Show that first.
   const chooser=holder.querySelector("label");if(chooser)this.chooser.appendChild(chooser);
   player=this.player=audio.player;
+  if(!optional("$:/plugins/NoteStreams/AudioSuite/js/waveform-editor/waveform-editor-widget.js"))fine.hidden=true;
   if(player&&player.tagName==="VIDEO"){screen.hidden=false;player.controls=true;screen.appendChild(player);}
  }
  head.classList.toggle("forge-score-with-video",!screen.hidden);
- if(!player){head.hidden=bar.hidden=look.hidden=adjust.hidden=help.hidden=true;fine.open=true;}
+ if(!player){head.hidden=bar.hidden=look.hidden=adjust.hidden=help.hidden=true;fine.hidden=false;fine.open=true;}
  else for(const type of ["play","pause","seeking","seeked","loadedmetadata","ratechange","timeupdate"])player.addEventListener(type,()=>{
   if(!this.player)return;
   waveform();
@@ -305,6 +307,13 @@ AudioScore.prototype.render=function(parent,next){
  if(tube&&!this.marks().length&&this.canPlace&&!this.editing)adjust.open=true;
  // The waveform editor decodes the recording. Share its result.
  if(!tube&&!silent)this.waiting=setInterval(()=>{
+  if(audio.plain){
+   // No waveform editor here. Take what was just heard, or read the sound.
+   clearInterval(this.waiting);const heard=heardIn.get(this.noteTitle);
+   if(heard&&heard.from===this.from&&heard.whole)take(heard.whole,heard.seconds);
+   else this.decode(src,audio.chosen||picked).then(whole=>{if(this.player)use(whole);},()=>{});
+   return;
+  }
   const buffer=audio.editor&&audio.editor._audioBuffer;if(!buffer)return;
   clearInterval(this.waiting);waveform();
   // An older AudioSuite does not notice that the browser stopped halfway through a film.
@@ -312,11 +321,12 @@ AudioScore.prototype.render=function(parent,next){
   if(length>buffer.duration*1.02+.5&&!this.again){this.again=true;audio.editor._audioBuffer=null;this.decode(src,picked).catch(()=>buffer).then(whole=>{if(this.player)use(whole.duration>buffer.duration?whole:buffer);});return;}
   use(buffer);
  },200);
- const use=buffer=>{
-  const length=this.player&&this.player.duration;this.samples=Listen.mono(buffer);this.peak=Listen.peak(this.samples);this.paint();this.hear();
+ const use=buffer=>take(Listen.mono(buffer),buffer.duration);
+ const take=(samples,seconds)=>{
+  const length=this.player&&this.player.duration;this.samples=samples;this.peak=Listen.peak(this.samples);this.paint();this.hear();
   // A recording that was just joined to the tune: put the bars in their places.
   if(this.card&&!this.marks().length){this.finding=true;if(this.canEdit&&!this.draftMode)adjust.open=true;this.message.hidden=false;Promise.resolve(this.find()).finally(()=>{this.finding=false;});}
-  if(length>buffer.duration*1.02+.5){this.message.hidden=false;this.message.textContent=this.tooShort(buffer.duration,length);}
+  if(length>seconds*1.02+.5){this.message.hidden=false;this.message.textContent=this.tooShort(seconds,length);}
  };
  this.show();
  if(this.player&&this.draftMode)this.edit(tool);
@@ -346,7 +356,7 @@ AudioScore.prototype.offerTranscription=function(box,{el,button,tube,src,picked}
  if(Ear){
   // What is to be written. A tiddler can ask for something else: write="voice".
   const own=this.getAttribute("write","");if(this.what===undefined)this.what=own?own==="voice"?"":own:view.what;
-  const l=el("label","forge-score-press",tr("Skriv ","Write ")),pick=el("select","forge-score-what");for(const [v,t] of this.writings()){const o=el("option","",t);o.value=v;pick.appendChild(o);}
+  const l=el("label","forge-score-press",tr("Skriv ","Write ")),pick=el("select","forge-score-what");for(const [v,t] of this.writings().filter(w=>w[0]!=="chords")){const o=el("option","",t);o.value=v;pick.appendChild(o);}
   pick.value=this.what;pick.onchange=()=>{this.what=view.what=pick.value;};l.appendChild(pick);const tools=el("div","forge-score-tools");tools.appendChild(l);
   // The two choices that help the most can be made before the notes are written.
   const self=tr("Find selv","Automatic");
@@ -356,7 +366,7 @@ AudioScore.prototype.offerTranscription=function(box,{el,button,tube,src,picked}
   }
   zone.append(tools);
  }
- zone.append(place,say,el("p","forge-score-help",Ear?tr("Becifringen er et udkast. Vælg Kun én stemme til sang eller et enkelt instrument. Lyden bliver i din egen browser.","The chord symbols are a draft. Choose One voice only for singing or a single instrument. The sound stays in your own browser."):tr("Wikien skriver én melodistemme. Den passer bedst til sang eller et enkelt instrument. Installér Lead Sheet fra Forge, hvis den også skal høre bas og akkorder. Lyden bliver i din egen browser.","The wiki writes one melody line. It works best with singing or a single instrument. Install Lead Sheet from Forge if it should hear bass and chords too. The sound stays in your own browser.")));
+ zone.append(place,say,el("p","forge-score-help",Ear?tr("Becifringen er et udkast. Vælg Kun én stemme til sang eller et enkelt instrument. Lyden bliver i din egen browser.","The chord symbols are a draft. Choose One voice only for singing or a single instrument. The sound stays in your own browser."):tr("Wikien skriver én melodistemme. Den passer bedst til sang eller et enkelt instrument. Er det et helt band, eller er optagelsen rodet, så vælg Skriv akkorder + bas. Lyden bliver i din egen browser.","The wiki writes one melody line. It works best with singing or a single instrument. For a whole band or a noisy recording, choose Write chords + bass. The sound stays in your own browser.")));
  if(!tube)zone.append(this.filePicker(el,picked?tr("Vælg en anden fil","Choose another file"):tr("📁 Vælg din egen fil","📁 Choose your own file")),...this.drivePicker(button),...this.insidePicker(el),button(tr("🎙 Optag her","🎙 Record here"),"",()=>this.openRecorder()));
  // First the whole recording, so that it can be cut. Then the notes.
  const open=async file=>{
@@ -365,11 +375,11 @@ AudioScore.prototype.offerTranscription=function(box,{el,button,tube,src,picked}
    const buffer=await this.decode(src,file||picked);if(!zone.isConnected)return;say.textContent=this.missing>1?this.tooShort(buffer.duration,buffer.duration+this.missing):"";
    const own=file||picked,video=tube||own&&kind(own).startsWith("video")||!own&&/^video\//.test(this.wiki.getTiddler(src)?.fields.type||"");
    if(this.cutter)this.cutter.close();place.textContent="";
-   place.appendChild(this.cutter=Record.trimmer({el,button,tr,buffer,done:async(from,to)=>{
+   place.appendChild(this.cutter=Record.trimmer({el,button,tr,buffer,chart:true,done:async(from,to,what)=>{
     const whole=from<.02&&to>buffer.duration-.02;
-    if(video||whole)return this.transcribe(zone,say,buffer,{range:whole?null:[from,to],file:tube?file:null});
+    if(video||whole)return this.transcribe(zone,say,buffer,{range:whole?null:[from,to],file:tube?file:null,what});
     await this.useCut(buffer,from,to,this.from.replace(/\.[a-z0-9]{2,4}$/i,"")+tr(" (klip)"," (cut)")+".wav");
-    return this.transcribe(zone,say,this.cutBuffer,{});
+    return this.transcribe(zone,say,this.cutBuffer,{what});
    }}));
   }catch(e){
    say.textContent=e.message==="choose"?tr("Vælg filen, så wikien må læse den.","Choose the file, so that the wiki may read it."):tr("Filen kan ikke læses som lyd. Prøv fx en MP3.","The file cannot be read as audio. Try an MP3, for example.");
@@ -377,41 +387,46 @@ AudioScore.prototype.offerTranscription=function(box,{el,button,tube,src,picked}
  };
  if(!tube)open();
 };
-// Listens for what is to be written: one voice, or a lead sheet. Both are kept,
+// What is listened for: a chord chart, a lead sheet or one voice.
+const earFor=what=>what==="chords"?"band":what&&Ear?"sheet":"voice";
+// Listens for what is to be written. All are kept,
 // so that another choice is written at once. say shows how far it is.
 AudioScore.prototype.hearFor=async function(store,what,samples,from,say,alive){
- const kind=what&&Ear?"sheet":"voice";
+ const kind=earFor(what);
  if(!store[kind]){
-  const work=kind==="sheet"?Ear.listen(samples,from):Transcribe.notes(samples);let state,last=performance.now();
+  const work=kind==="band"?Chords.hear(samples,from):kind==="sheet"?Ear.listen(samples,from):Transcribe.notes(samples);let state,last=performance.now();
   while(!(state=work.next()).done){
    if(performance.now()-last<40)continue;
-   say.textContent=(kind==="sheet"?this.tr("Lytter efter melodi, bas og akkorder … ","Listening for melody, bass and chords … "):this.tr("Lytter efter tonerne … ","Listening for the notes … "))+Math.round(state.value*100)+" %";
+   say.textContent=(kind==="band"?this.tr("Lytter efter akkorder, bas og takt … ","Listening for chords, bass and beat … "):kind==="sheet"?this.tr("Lytter efter melodi, bas og akkorder … ","Listening for melody, bass and chords … "):this.tr("Lytter efter tonerne … ","Listening for the notes … "))+Math.round(state.value*100)+" %";
    await new Promise(done=>setTimeout(done));last=performance.now();if(!alive())return false;
   }
   if(kind==="voice"&&from)for(const n of state.value.notes){n.from+=from;n.to+=from;}
   store[kind]=state.value;
  }
- store.heard=kind==="sheet"?Ear.heard(store.sheet,what):store.voice;return true;
+ store.heard=kind==="sheet"?Ear.heard(store.sheet,what):store[kind];return true;
 };
-// lead: melody and chords. bass: bass and chords. both. "": one voice.
-AudioScore.prototype.writings=function(){const tr=this.tr;return [["lead",tr("Melodi og becifring","Melody and chords")],["bass",tr("Bas og becifring","Bass and chords")],["both",tr("Melodi, bas og becifring","Melody, bass and chords")],["",tr("Kun én stemme","One voice only")]];};
+// lead: melody and chords. bass: bass and chords. both. chords: a rough chart.
+// "": one voice.
+AudioScore.prototype.writings=function(){const tr=this.tr;return [...(Ear?[["lead",tr("Melodi og becifring","Melody and chords")],["bass",tr("Bas og becifring","Bass and chords")],["both",tr("Melodi, bas og becifring","Melody, bass and chords")]]:[]),["chords",tr("Akkorder + bas (groft)","Chords + bass (rough)")],["",tr("Kun én stemme","One voice only")]];};
 // Hear the notes and write them. range: only this part of a video. grid: the
 // metronome that was used.
-AudioScore.prototype.transcribe=async function(zone,say,buffer,{range,file,grid}){
- const tr=this.tr;if(this.busy)return;this.busy=true;const write=zone.querySelector(".forge-score-write");if(write)write.disabled=true;
+AudioScore.prototype.transcribe=async function(zone,say,buffer,{range,file,grid,what:asked}){
+ const tr=this.tr;if(this.busy)return;this.busy=true;const writes=[...zone.querySelectorAll(".forge-score-write")];for(const w of writes)w.disabled=true;
  try{
   const samples=Listen.mono(buffer),from=range?range[0]:0,part=range?samples.slice(Math.round(range[0]*Align.RATE),Math.round(range[1]*Align.RATE)):samples;
-  const what=Ear?this.what??view.what:"",store={from:this.from,fresh:true,name:file&&file.name,samples:file&&samples};
+  const what=asked||(Ear?this.what??view.what:""),store={from:this.from,fresh:true,name:file&&file.name,samples:file&&samples,whole:samples,seconds:buffer.duration};
   if(!await this.hearFor(store,what,part,from,say,()=>zone.isConnected))return;
   const heard=store.heard;if(!heard.notes.length)throw Error("no-notes");
   if(range)heard.seconds=samples.length/Align.RATE;
-  const choices={changes:[]};if(what)choices.what=what;if(what&&view.form)choices.form=view.form;if(view.rhythm)choices.rhythm=view.rhythm;if(range){choices.from=range[0];choices.to=range[1];}
+  const choices={changes:[]};if(what)choices.what=what;if(what&&what!=="chords"&&view.form)choices.form=view.form;if(what!=="chords"&&view.rhythm)choices.rhythm=view.rhythm;if(range){choices.from=range[0];choices.to=range[1];}
   if(grid){choices.meter=grid.meter;choices.bars=Record.bars(grid.start,Record.meter(grid.meter,grid.tempo),heard.notes,heard.notes[heard.notes.length-1].to).bars;}
   heardIn.set(this.noteTitle,store);
   recorderOpen.delete(this.noteTitle);this.writeNotes(choices,true);
  }catch(e){
-  if(write)write.disabled=false;say.textContent={"silent":tr("Der er ingen lyd i filen.","There is no sound in the file."),"too-long":tr("Stykket er over 10 minutter. Klip det kortere.","The passage is longer than 10 minutes. Cut it shorter."),
-   "no-notes":tr("Der blev ikke hørt nogen tydelige toner.","No clear notes were heard.")}[e.message]||tr("Noderne kunne ikke skrives.","The notes could not be written.");
+  if(!e.message||!/^(silent|too-long|no-notes)$/.test(e.message))console.error("AudioSuite ABC:",e);
+  for(const w of writes)w.disabled=false;say.textContent={"silent":tr("Der er ingen lyd i filen.","There is no sound in the file."),"too-long":asked==="chords"?tr("Stykket er over 20 minutter. Klip det kortere.","The passage is longer than 20 minutes. Cut it shorter."):tr("Stykket er over 10 minutter. Klip det kortere.","The passage is longer than 10 minutes. Cut it shorter."),
+   "no-notes":tr("Der blev ikke hørt nogen tydelige toner.","No clear notes were heard.")}[e.message]||tr("Noderne kunne ikke skrives.","The notes could not be written.")+(e.message?" ("+e.message+")":"");
+  if(asked!=="chords"&&e.message!=="silent")say.textContent+=tr(" Prøv Skriv akkorder + bas: Den klarer også rodede optagelser."," Try Write chords + bass: it also handles noisy recordings.");
  }finally{this.busy=false;}
 };
 // The part that was chosen becomes a file of its own.
@@ -450,13 +465,13 @@ AudioScore.prototype.showRecorder=function(box,{el,button}){
   if(this.cutter){this.cutter.close();this.cutter=null;}zone.textContent="";say.textContent="";
   this.recorder=Record.recorder({el,button,tr,remember:metronome,meters:Object.keys(Transcribe.METERS).map(m=>[m,this.meterLabel(m)]),cancel:leave,done:take=>{
    this.recorder=null;zone.textContent="";
-   this.cutter=Record.trimmer({el,button,tr,buffer:take.buffer,range:take.range,done:async(from,to)=>{
+   this.cutter=Record.trimmer({el,button,tr,buffer:take.buffer,range:take.range,chart:true,done:async(from,to,what)=>{
     if(take.film&&!take.unread){// The film stays whole. Only the chosen part is written.
      this.useFile(take.film);const whole=from<.02&&to>take.buffer.duration-.02;
-     return this.transcribe(zone,say,take.buffer,{range:whole?null:[from,to],grid:take.meter&&{start:take.start,meter:take.meter,tempo:take.tempo}});
+     return this.transcribe(zone,say,take.buffer,{what,range:whole?null:[from,to],grid:take.meter&&{start:take.start,meter:take.meter,tempo:take.tempo}});
     }
     await this.useCut(take.buffer,from,to,take.name);
-    await this.transcribe(zone,say,this.cutBuffer,{grid:take.meter&&{start:take.start-from,meter:take.meter,tempo:take.tempo}});
+    await this.transcribe(zone,say,this.cutBuffer,{what,grid:take.meter&&{start:take.start-from,meter:take.meter,tempo:take.tempo}});
    }});
    let saved=false;const sure=next=>()=>{if(saved||window.confirm(tr("Optagelsen er ikke gemt. Vil du kassere den?","The recording is not saved. Discard it?")))next();};
    const row=el("div","forge-score-tools");row.append(button(tr("🎙 Optag igen","🎙 Record again"),"",sure(again)),button(tr("⬇ Hent optagelsen","⬇ Download the recording"),tr("Gem den uklippede optagelse på din computer","Save the uncut recording on your computer"),()=>{saved=true;Record.download(take.film||new File([Record.wav(take.buffer.getChannelData(0),take.buffer.sampleRate)],take.name,{type:"audio/wav"}));}),button(tr("Annullér","Cancel"),"",sure(leave)));
@@ -518,7 +533,7 @@ AudioScore.prototype.writeNotes=function(choices,first){
   if(!window.confirm(tr("Noderne skrives forfra. Dine egne rettelser i dem forsvinder. Vil du fortsætte?","The notes are written again. Your own corrections in them are lost. Continue?")))return false;
   if(wiki.getTiddlerText(this.bendTitle(),""))this.setBends({});
  }
- const sheet=choices.what&&Ear&&store.sheet,options={...choices,title:this.card?(/^T:\s*(.*)$/m.exec(this.source||"")?.[1]||wiki.getTiddler(this.noteTitle)?.fields["draft.title"]||this.noteTitle):(store.name||this.from).replace(/\.[a-z0-9]{2,4}$/i,"")},result=sheet?Ear.write(sheet,options,Transcribe):Transcribe.write(store.heard,options);store.result=result;
+ const chart=choices.what==="chords"&&store.band,sheet=!chart&&choices.what&&Ear&&store.sheet,options={...choices,title:this.card?(/^T:\s*(.*)$/m.exec(this.source||"")?.[1]||wiki.getTiddler(this.noteTitle)?.fields["draft.title"]||this.noteTitle):(store.name||this.from).replace(/\.[a-z0-9]{2,4}$/i,"")},result=chart?Chords.write(chart,options,Transcribe):sheet?Ear.write(sheet,options,Transcribe):Transcribe.write(store.heard,options);store.result=result;
  if(first){this.putAway();this.takeOut(title,{});}
  if(!first){store.past=store.past||[];store.past.push(f.transcribe||"");}
  const old=wiki.getTiddler(title),offset=first?0:this.fileOffset();
@@ -629,8 +644,8 @@ AudioScore.prototype.saveTune=async function(title,place,video,said){
 };
 // Sound that was heard earlier, before the wiki was closed, is read again.
 AudioScore.prototype.listenAgain=async function(choices){
- const o=choices||this.choices(),what=o.what&&Ear?o.what:"";let store=heardIn.get(this.noteTitle);if(store&&store.from!==this.from)store=null;
- if(store&&store[what?"sheet":"voice"])return this.hearFor(store,what);
+ const o=choices||this.choices(),what=o.what==="chords"||o.what&&Ear?o.what:"";let store=heardIn.get(this.noteTitle);if(store&&store.from!==this.from)store=null;
+ if(store&&store[earFor(what)])return this.hearFor(store,what);
  const samples=store?.samples||this.samples;
  if(!samples&&this.player?.tube){this.writeNote.textContent=this.tr("Wikien har ikke lyden mere. Vælg videofilen igen under Ny fil.","The wiki no longer has the sound. Choose the video file again under New file.");return false;}
  if(!samples){this.writeNote.textContent=this.tr("Optagelsen indlæses stadig. Prøv igen om lidt.","The recording is still loading. Try again shortly.");return false;}
@@ -657,8 +672,8 @@ AudioScore.prototype.editWriting=function(){
  this.writeKey=select(tr("Toneart","Key"),[["",auto],...keys],v=>this.change(o=>{o.key=v||undefined;}));
  this.writeSmallest=select(tr("Mindste node","Smallest note"),[["",auto],["8","1/8"],["16","1/16"]],v=>this.change(o=>{o.smallest=Number(v)||undefined;}));
  this.writeTempo=select(tr("Taktslag","Beat"),[["",auto],["2",tr("Halvt så hurtigt","Half as fast")],["0.5",tr("Dobbelt så hurtigt","Twice as fast")]],v=>this.change(o=>{o.slower=Number(v)||undefined;delete o.bars;delete o.beats;}));
- if(Ear){this.writeWhat=select(tr("Skriv","Write"),this.writings(),v=>this.change(o=>{o.what=v||undefined;}));row.append(this.writeWhat);
-  this.writeForm=select(tr("Form","Form"),[["",auto],["blues",tr("12-takters blues","Twelve-bar blues")]],v=>this.change(o=>{o.form=v||undefined;if(v){delete o.bars;delete o.beats;delete o.begins;delete o.meter;}}));row.append(this.writeForm);}
+ {this.writeWhat=select(tr("Skriv","Write"),this.writings(),v=>this.change(o=>{o.what=v||undefined;}));row.append(this.writeWhat);
+  if(Ear)this.writeForm=select(tr("Form","Form"),[["",auto],["blues",tr("12-takters blues","Twelve-bar blues")]],v=>this.change(o=>{o.form=v||undefined;if(v){delete o.bars;delete o.beats;delete o.begins;delete o.meter;}}));if(this.writeForm)row.append(this.writeForm);}
  row.append(this.writeMeter,this.writeKey);
  // How a beat is divided. The swing is also heard when the notes are played.
  this.writeRhythm=select(tr("Rytme","Rhythm"),[["",auto],["straight",tr("Lige ottendedele","Straight quavers")],["swing","Swing"]],v=>this.change(o=>{o.rhythm=v||undefined;}));
@@ -704,7 +719,8 @@ AudioScore.prototype.showWriting=function(){
  if(this.editor!=="write"||!this.writeNote)return;
  const tr=this.tr,o=this.choices(),store=heardIn.get(this.noteTitle),result=store&&store.from===this.from&&store.result;
  if(this.writeWhat){
-  this.writeWhat.select.value=o.what||"";this.writeForm.select.value=o.form||"";this.writeForm.hidden=!o.what;
+  this.writeWhat.select.value=o.what||"";if(this.writeForm){this.writeForm.select.value=o.form||"";this.writeForm.hidden=!o.what||o.what==="chords";}
+  for(const x of [this.writeRhythm,this.writeTriplets,this.writeSmallest])x.hidden=o.what==="chords";
   // A recording at the wrong speed, or simply tuned lower or higher.
   const tuning=store&&store.sheet&&store.sheet.tuning,speed=tuning?Ear.speed(tuning):0,cents=tuning?Math.round(tuning.cents):0;this.speedRow.textContent="";this.speedRow.hidden=!speed||!(this.card||this.own);
   if(speed)this.speedRow.append(this.el("span","",speed>1?tr("Optagelsen ligger "+Math.abs(cents)+" cent fra kammertonen. Var instrumentet stemt? Så er filen nok 8 % for langsom: optaget i 48 kHz, men gemt som 44,1.","The recording is "+Math.abs(cents)+" cents off concert pitch. Was the instrument in tune? Then the file is probably 8 % too slow: recorded at 48 kHz but stored as 44.1."):tr("Optagelsen ligger "+Math.abs(cents)+" cent fra kammertonen. Var instrumentet stemt? Så er filen nok 8 % for hurtig: optaget i 44,1 kHz, men gemt som 48.","The recording is "+Math.abs(cents)+" cents off concert pitch. Was the instrument in tune? Then the file is probably 8 % too fast: recorded at 44.1 kHz but stored as 48.")),this.button(tr("Ret hastigheden","Correct the speed"),tr("Laver en rettet lydfil, og skriver noderne igen","Makes a corrected sound file and writes the notes again"),()=>this.rightSpeed(speed),"forge-score-right-speed"));
@@ -715,7 +731,7 @@ AudioScore.prototype.showWriting=function(){
   // What was found, also where it changes along the way.
   const parts=[],a=result.bars[0];parts.push(this.meterLabel(a.meter)+", "+this.keyLabel(a.key)+tr(", ca. ",", about ")+result.bpm+(result.unit==="1/8"?tr(" ottendedele i minuttet"," quavers a minute"):tr(" slag i minuttet"," beats a minute")));
   result.bars.forEach((b,i)=>{if(!i)return;const p=result.bars[i-1],c=[];if(b.meter!==p.meter)c.push(this.meterLabel(b.meter));if(b.key!==p.key)c.push(this.keyLabel(b.key));if(b.bpm)c.push(b.bpm+tr(" slag i minuttet"," beats a minute"));if(c.length&&parts.length<7)parts.push(tr("fra takt ","from bar ")+(i+1)+": "+c.join(", "));});
-  this.writeNote.textContent=tr("Hørt: ","Heard: ")+result.count+tr(" toner, "," notes, ")+parts.join("; ")+(result.swing?", swing "+result.swing+" %":"")+(result.triplets?", "+result.triplets+tr(result.triplets===1?" triol":" trioler",result.triplets===1?" triplet":" triplets"):"")+"."+(result.alone?" "+tr("Der er næsten kun én stemme i optagelsen, så der er ingen becifring.","There is hardly more than one voice in the recording, so there are no chord symbols."):"")+(result.sure<.3?" "+tr("Jeg er i tvivl om, hvor takterne begynder. Lyt, og markér første slag, hvis stregerne står forkert.","I am in doubt about where the bars begin. Listen, and mark the first beat if the lines are wrong."):"");
+  this.writeNote.textContent=tr("Hørt: ","Heard: ")+result.count+tr(" toner, "," notes, ")+parts.join("; ")+(result.swing?", swing "+result.swing+" %":"")+(result.triplets?", "+result.triplets+tr(result.triplets===1?" triol":" trioler",result.triplets===1?" triplet":" triplets"):"")+"."+(result.rough?" "+tr("Akkorder, form og bas er et groft bud. Ret dem i noderne, og flyt taktstregerne, hvis de står forkert.","Chords, form and bass are a rough guess. Correct them in the notes, and move the bar lines if they are wrong."):"")+(result.alone?" "+tr("Der er næsten kun én stemme i optagelsen, så der er ingen becifring.","There is hardly more than one voice in the recording, so there are no chord symbols."):"")+(result.sure<.3?" "+tr("Jeg er i tvivl om, hvor takterne begynder. Lyt, og markér første slag, hvis stregerne står forkert.","I am in doubt about where the bars begin. Listen, and mark the first beat if the lines are wrong."):"");
  }else this.writeNote.textContent=tr("Vælg en ændring, så lytter wikien igen og skriver noderne om.","Choose a change, and the wiki listens again and rewrites the notes.");
  this.changeList.textContent="";for(const c of o.changes){const b=this.button(tr("Takt ","Bar ")+c.bar+": "+[c.meter&&this.meterLabel(c.meter),c.key&&this.keyLabel(c.key)].filter(Boolean).join(", ")+" ✕",tr("Fjern skiftet","Remove the change"),()=>this.change(x=>{x.changes=x.changes.filter(y=>y.bar!==c.bar);}));this.changeList.appendChild(b);}
 };
@@ -1177,12 +1193,15 @@ AudioScore.prototype.selection=function(){
  const inside=this.bars.filter(b=>{const shared=Math.min(b.end,r.end)-Math.max(b.start,r.start);return shared>.5*Math.min(b.end-b.start,r.end-r.start)&&shared>0;});
  return inside.length?{from:inside[0].visit,to:inside[inside.length-1].visit}:null;
 };
+// As AudioSuite writes them: seconds to the millisecond, and 01:02:03.450.
+const exact=value=>Math.round(Math.max(0,Number(value)||0)*1000)/1000;
+const timecode=value=>{const ms=Math.round(value*1000),s=Math.floor(ms/1000),pad=n=>String(n).padStart(2,"0"),h=Math.floor(s/3600);return (h?pad(h)+":":"")+pad(Math.floor(s%3600/60))+":"+pad(s%60)+(ms%1000?"."+String(ms%1000).padStart(3,"0"):"");};
 AudioScore.prototype.setRegion=function(start,end){
- const utils=require("$:/plugins/NoteStreams/AudioSuite/js/audio-utils.js"),old=this.wiki.getTiddler(this.noteTitle);if(!old)return;
+ const old=this.wiki.getTiddler(this.noteTitle);if(!old)return;
  const fields={};
  for(const [name,value] of [["start",start],["end",end]]){
-  const s=value===undefined?undefined:utils.toMillisPrecision(value);
-  fields[name+"-seconds"]=s===undefined?undefined:String(s);fields[name+"-timecode"]=s===undefined?undefined:utils.formatTime(s);
+  const s=value===undefined?undefined:exact(value);
+  fields[name+"-seconds"]=s===undefined?undefined:String(s);fields[name+"-timecode"]=s===undefined?undefined:timecode(s);
  }
  if(Object.keys(fields).every(k=>old.fields[k]===fields[k]))return;
  this.wiki.addTiddler(new $tw.Tiddler(old,fields));
