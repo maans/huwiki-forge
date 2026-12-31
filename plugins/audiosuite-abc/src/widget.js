@@ -533,11 +533,11 @@ AudioScore.prototype.writeNotes=function(choices,first){
   if(!window.confirm(tr("Noderne skrives forfra. Dine egne rettelser i dem forsvinder. Vil du fortsætte?","The notes are written again. Your own corrections in them are lost. Continue?")))return false;
   if(wiki.getTiddlerText(this.bendTitle(),""))this.setBends({});
  }
- const chart=choices.what==="chords"&&store.band,sheet=!chart&&choices.what&&Ear&&store.sheet,options={...choices,title:this.card?(/^T:\s*(.*)$/m.exec(this.source||"")?.[1]||wiki.getTiddler(this.noteTitle)?.fields["draft.title"]||this.noteTitle):(store.name||this.from).replace(/\.[a-z0-9]{2,4}$/i,"")},result=chart?Chords.write(chart,options,Transcribe):sheet?Ear.write(sheet,options,Transcribe):Transcribe.write(store.heard,options);store.result=result;if(choices.octave&&!chart)result.abc=Transcribe.lower(result.abc);
+ const chart=choices.what==="chords"&&store.band,sheet=!chart&&choices.what&&Ear&&store.sheet,options={...choices,title:this.card?(/^T:\s*(.*)$/m.exec(this.source||"")?.[1]||wiki.getTiddler(this.noteTitle)?.fields["draft.title"]||this.noteTitle):(store.name||this.from).replace(/\.[a-z0-9]{2,4}$/i,"")},result=chart?Chords.write(chart,options,Transcribe):sheet?Ear.write(sheet,options,Transcribe):Transcribe.write(store.heard,options);store.result=result;result.abc=Transcribe.bassSound(result.abc);if(choices.octave&&!chart)result.abc=Transcribe.lower(result.abc);
  if(first){this.putAway();this.takeOut(title,{});}
  if(!first){store.past=store.past||[];store.past.push(f.transcribe||"");}
  const old=wiki.getTiddler(title),offset=first?0:this.fileOffset();
- wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(),{type:"text/vnd.tiddlywiki",tags:"ABC",text:""},old,{title,"abc-source":result.abc,"abc-swing":result.swing?String(result.swing):undefined,...(chart||old?.fields["transcribed-chart"]?{"abc-chords-overview":result.chart?"yes":undefined,"transcribed-chart":result.chart?"yes":undefined}:{})},wiki.getModificationFields()));
+ wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(),{type:"text/vnd.tiddlywiki",tags:"ABC",text:""},old,{title,"abc-source":result.abc,"abc-swing":result.swing?String(result.swing):undefined,"abc-accompaniment":Transcribe.backing(old?.fields["abc-accompaniment"],result.abc,result.chart),...(chart||old?.fields["transcribed-chart"]?{"abc-chords-overview":result.chart?"yes":undefined,"transcribed-chart":result.chart?"yes":undefined}:{})},wiki.getModificationFields()));
  wiki.addTiddler(new $tw.Tiddler({title:this.syncTitle},wiki.getTiddler(this.syncTitle),{"transcribed-tune":title,"transcribed-from":this.from,"transcribed-abc":result.abc,transcribe:Transcribe.format(choices)||undefined,
   "repertoire-audio-sync":JSON.stringify(result.marks.concat(result.inner||[]).sort((a,b)=>a.time-b.time).map(m=>({...m,time:Math.round((m.time+offset)*1000)/1000}))),"repertoire-audio-order":JSON.stringify(result.bars.map((b,i)=>i+1)),"audio-order":undefined,"audio-shift":undefined,"score-key":undefined}));
  this.history=[];if(first)this.refreshSelf();else{this.setRegion(undefined,undefined);setTimeout(()=>{if(this.editor==="write")this.showWriting();});}
@@ -818,6 +818,7 @@ AudioScore.prototype.setSource=function(source){
  }catch(e){return false;}
  this.source=source;this.plan=plan;this.writtenForm=Align.form(plan);this.sheet=Align.sheet(plan);
  this.places=Align.places(voices);this.writtenNotes=Bends.keys(notes,this.sheet).filter(n=>n.key);
+ this.written=this.writtenNotes.length?null:Transcribe.readSymbols(tune,this.writtenForm,16);
  this.warnings=(tune.warnings||[]).map(x=>String(x).replace(/<[^>]*>/g,""));
  let bpm=0;try{bpm=tune.getBpm();}catch(e){}
  let beat=.25;try{beat=tune.getBeatLength()||.25;}catch(e){}
@@ -1183,6 +1184,12 @@ AudioScore.prototype.readOrder=function(){
  this.custom=Align.validOrder(order,this.plan);
  this.form=this.custom?Align.played(this.plan,order):this.writtenForm;
  this.played=Align.perform(this.writtenNotes,this.sheet,this.form);
+ // A chord chart has no notes. Then the chords themselves can be heard.
+ this.chordNotes=[];if(!this.written)return;const list=this.writtenForm.map((bar,i)=>({bar,chords:this.written[i]||[]}));
+ for(const bar of this.form){
+  const own=list.find(x=>x.bar.measure===bar.measure);if(!own)continue;
+  own.chords.forEach((c,i)=>{const at=c.at/16,end=own.chords[i+1]?own.chords[i+1].at/16:bar.length;for(const pitch of Transcribe.chordNotes(c.text))this.chordNotes.push({pitch,start:bar.start+at,duration:end-at,key:"",soft:pitch>=52});});
+ }
 };
 AudioScore.prototype.measureTimes=function(){
  const duration=this.player&&Number.isFinite(this.player.duration)?this.player.duration:0;
@@ -1258,12 +1265,14 @@ AudioScore.prototype.silence=function(){
 AudioScore.prototype.schedule=function(){
  const player=this.player;if(!player||player.paused||player.seeking||this.listenTo==="recording"||!this.sound||this.sound.state!=="running")return;
  const now=player.currentTime,rate=player.playbackRate||1,until=now+.14*rate,from=this.sent===null||this.sent===undefined?now-.03:this.sent;
- for(const n of this.played){
+ for(const n of this.played.length?this.played:this.chordNotes||[]){
   const time=Align.time(this.bars,this.form,n.start);if(time<from||time>=until)continue;
   const seconds=Math.max(.08,(Align.time(this.bars,this.form,n.start+n.duration)-time)/rate),at=this.sound.currentTime+Math.max(0,(time-now)/rate);
   const tone=this.sound.createOscillator(),gain=this.sound.createGain();tone.type="triangle";tone.frequency.value=440*Math.pow(2,(n.pitch+this.shift()-69)/12);
-  gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.3,at+.008);const curve=this.bends()[n.key];gain.gain.setTargetAtTime(curve?.2:.09,at+.01,curve?.6:.25);if(curve)this.bendTone(tone,curve,at,seconds);gain.gain.setTargetAtTime(0,at+seconds*.92,.03);
-  tone.connect(gain);gain.connect(this.volume);tone.start(at);tone.stop(at+seconds+.2);this.voices.push(tone);tone.onended=()=>{this.voices=this.voices.filter(v=>v!==tone);};
+  gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(n.soft?.13:.3,at+.008);const curve=this.bends()[n.key];gain.gain.setTargetAtTime(curve?.2:n.soft?.05:.09,at+.01,curve?.6:.25);if(curve)this.bendTone(tone,curve,at,seconds);gain.gain.setTargetAtTime(0,at+seconds*.92,.03);
+  // A bass string: rich when it is plucked and soon round. The overtones are what a tablet can play.
+  if(n.pitch+this.shift()<52){const round=this.sound.createBiquadFilter();tone.type="sawtooth";round.type="lowpass";round.Q.value=1;round.frequency.setValueAtTime(1100,at);round.frequency.setTargetAtTime(280,at+.01,.12);tone.connect(round);round.connect(gain);}else tone.connect(gain);
+  gain.connect(this.volume);tone.start(at);tone.stop(at+seconds+.2);this.voices.push(tone);tone.onended=()=>{this.voices=this.voices.filter(v=>v!==tone);};
  }
  this.sent=until;
 };

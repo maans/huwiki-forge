@@ -890,6 +890,19 @@ module-type: library
         notify(Accompaniment.withBackingSound(current,key,value),true);
       });
     }
+    var bassFrom=null;
+    function bassChoices(){
+      return [['style',word('Akkorder og stil','Chords and style')]].concat(voices.filter(function(voice){return !voice.isPercussion&&!voice.silent;}).map(function(voice){
+        var name=voice.name&&!/^V:\d+$/.test(voice.name)?voice.name:voices.length>1?word('stemme ','voice ')+(voice.index+1):word('noderne','the score');
+        return ['voice:'+voice.index,word('Noteret: ','Notated: ')+name];
+      }),[['none',word('Ingen bas','No bass')]]);
+    }
+    function refreshBassFrom(){
+      if(!bassFrom)return;
+      var choices=bassChoices();bassFrom.hidden=choices.length<3;if(bassFrom.hidden)return;
+      var value=Routing.bassSource(current.bassSource),now=choices.find(function(c){return c[0]===value;})||choices[0];
+      var text=word('Bas fra: ','Bass from: ')+now[1]+' ▾';if(bassFrom.textContent!==text)bassFrom.textContent=text;
+    }
     function openPicker(opener,choices,value,onSelect,styleTitle){
       if(soundPicker&&soundPicker.opener===opener){closeSoundPicker(true);return;}
       closeSoundPicker(false);
@@ -1186,6 +1199,16 @@ module-type: library
         });
         group.appendChild(modeButton);
         row.appendChild(group);backingList.appendChild(row);
+        if(channel==='bass'){
+          // Who plays the bass: the style, or a notated voice.
+          bassFrom=node('button','huwabc-mini-mixer-bass-from');bassFrom.type='button';bassFrom.hidden=true;
+          bassFrom.setAttribute('aria-haspopup','listbox');bassFrom.setAttribute('aria-expanded','false');
+          bassFrom.title=word('Vælg, om en noteret stemme skal overtage bassen','Choose whether a notated voice takes over the bass');
+          bassFrom.addEventListener('click',function(){
+            openPicker(bassFrom,bassChoices(),Routing.bassSource(current.bassSource),function(value){notify(Routing.chooseBass(current,value,voices),true);},word('Bas fra','Bass from'));
+          });
+          backingList.appendChild(bassFrom);
+        }
         backingRows.push({key:key,channel:channel,row:row,slider:slider,output:output,modeButton:modeButton});
       });
       return masterSwitch;
@@ -1415,6 +1438,7 @@ module-type: library
         r.row.classList.toggle('huwabc-mini-mixer-row--silent',s.mode==='mute'||isBass&&current.backingModes.bass==='mute'||solos&&s.mode!=='solo'&&!(isBass&&current.backingModes.bass==='solo'));
         r.row.classList.toggle('huwabc-mini-mixer-row--solo',s.mode==='solo');
       });
+      refreshBassFrom();
       if(mixActions)mixActions.hidden=!options.pendingMix();
       if(styleLabel){
         var display=styleInfo().label;

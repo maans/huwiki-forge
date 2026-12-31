@@ -58,3 +58,20 @@ test('Stop is not rewritten on every frame, and AudioSuite ABC manages without A
  const record=readFileSync(new URL('record.js',path),'utf8'),widget=readFileSync(new URL('widget.js',path),'utf8');
  assert.match(record,/if\(play\.textContent!==text\)play\.textContent=text/);assert.doesNotMatch(widget,/require\("\$:\/plugins\/NoteStreams/);
 });
+
+test('a written bass sounds like a bass and takes over the bass of the accompaniment',()=>{
+ const chart=Chords.write(heard,{},Transcribe).abc,notes=Chords.write(heard,{bass:'notes'},Transcribe).abc,both='X:1\n%%score { 1 | 2 }\nV:1 clef=treble\nV:2 clef=bass\nK:G\n[V:1] G8 |]\n[V:2] G,,8 |]\n';
+ assert.equal(Transcribe.bassSound(chart),chart);assert.match(Transcribe.bassSound(notes),/%%MIDI program 33\nK:G clef=bass-8/);
+ const two=Transcribe.bassSound(both);assert.match(two,/\[V:1\] G8 \|\]\nV:2\n%%MIDI program 33\n\[V:2\]/);assert.equal(Transcribe.bassSound(two),two);
+ assert.match(Transcribe.bassSound(Transcribe.lower(both)),/%%MIDI program 33/);
+ const back=(...a)=>{const t=Transcribe.backing(...a);return t&&JSON.parse(t);};
+ assert.deepEqual(back('',chart,true),{style:'auto',enabled:true});assert.deepEqual(back('',notes,false),{style:'auto',enabled:true,bassSource:'voice:0'});
+ assert.deepEqual(back('',both,false),{style:'auto',enabled:false,bassSource:'voice:1'});assert.equal(back('','X:1\nK:G\nG8|',false),undefined);
+ // The player's own mix is kept, and a bass that is gone gives its place back.
+ const own=JSON.stringify({style:'swing',enabled:false,drumVolume:12,bassSource:'voice:0'});
+ assert.deepEqual(back(own,chart,true),{style:'swing',enabled:false,drumVolume:12,bassSource:'style'});assert.equal(back(own,both,false).bassSource,'voice:1');
+});
+test('the chords of a chart can be heard, with the bass after the slash',()=>{
+ const n=t=>Transcribe.chordNotes(t),pcs=t=>n(t).slice(1).map(p=>p%12).sort((a,b)=>a-b);
+ assert.equal(n('C/E')[0],28);assert.equal(n('G')[0],31);assert.equal(n('F#m')[0],30);assert.deepEqual(pcs('C/E'),[0,4,7]);assert.deepEqual(pcs('Am7'),[0,4,7,9]);assert.deepEqual(pcs('Bb'),[2,5,10]);assert.deepEqual(pcs('Dsus4'),[2,7,9]);assert.deepEqual(pcs('Cmaj7'),[0,4,7,11]);assert.deepEqual(n('N.C.'),[]);
+});

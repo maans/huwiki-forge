@@ -577,6 +577,31 @@ function signature(key){
  return {acc:acc,flat:fifths<0,raise:raise};
 }
 var STEP={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+// A bass is heard as a bass, not as a piano: General MIDI 33, fingered electric
+// bass. Which voice of the finished ABC is a bass? -1 when none is.
+exports.bassVoice=function(abc){return /^V:2 .*clef=bass/m.test(abc)?1:/^K:.*clef=bass/m.test(abc)?0:-1;};
+exports.bassSound=function(abc){
+ var voice=exports.bassVoice(abc),line="%%MIDI program 33\n";if(voice<0||abc.indexOf(line)>=0)return abc;
+ return voice?abc.replace(/^\[V:2\]/m,"V:2\n"+line+"[V:2]"):abc.replace(/^K:/m,line+"K:");
+};
+// How the tune is accompanied: a written bass takes the place of the bass that
+// would be made up, and a chart is played by bass, chords and drums. Everything
+// the player has chosen in the mixer stays. old: the text that is there now.
+exports.backing=function(old,abc,chart){
+ var set=null;try{set=JSON.parse(old||"null");}catch(e){}
+ var voice=exports.bassVoice(abc);if(!set&&voice<0&&!chart)return undefined;
+ var next=Object.assign({},set||{style:"auto",enabled:voice!==1});
+ if(voice>=0)next.bassSource="voice:"+voice;else if(/^voice:/.test(next.bassSource||""))next.bassSource="style";
+ return JSON.stringify(next);
+};
+// The notes of a chord symbol, for listening: the bass, and the chord above it.
+exports.chordNotes=function(text){
+ var m=/^([A-G])([#b]?)([^\/]*)(?:\/([A-G])([#b]?))?/.exec(text);if(!m)return [];
+ var pc=function(l,a){return ({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[l]+(a==="#"?1:a==="b"?11:0))%12;},root=pc(m[1],m[2]),low=m[4]?pc(m[4],m[5]):root,t=m[3];
+ var steps=/sus4/.test(t)?[0,5,7]:/sus2/.test(t)?[0,2,7]:/dim|m7b5|°|ø/.test(t)?[0,3,6]:/aug|\+/.test(t)?[0,4,8]:/^m(?!aj)|^-/.test(t)?[0,3,7]:[0,4,7];
+ if(/maj7/.test(t))steps.push(11);else if(/dim7|°7/.test(t))steps.push(9);else if(/7|9|13/.test(t))steps.push(10);else if(/6/.test(t))steps.push(9);
+ return [28+(low+8)%12].concat(steps.map(function(s){return 53+(root+s+7)%12;}));
+};
 // 8va bassa: the same sound, written an octave higher under a clef with a little
 // 8, as bass and guitar are read. With melody and bass it is for the bass.
 exports.lower=function(abc){
