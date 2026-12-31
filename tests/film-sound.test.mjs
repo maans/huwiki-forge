@@ -17,6 +17,7 @@ test('the sound of a film is found, and taken out with every packet',()=>{
 test('a browser that reads everything is only asked once',async()=>{const b=browser(()=>false),r=await F.read(bytes,b.decode,b.make);assert.equal(b.calls.length,1);assert.ok(Math.abs(r.duration-track.seconds)<.03);});
 test('half of the sound is noticed, and the rest is read',async()=>{const b=browser(isFilm),r=await F.read(bytes,b.decode,b.make);assert.equal(b.calls.length,2);assert.ok(Math.abs(r.duration-track.seconds)<.03);assert.equal(r.missing,undefined);});
 test('when only short pieces can be read, they are laid in their own places',async()=>{const b=browser(d=>isFilm(d)||F.track(d).delay>0||d.byteLength===F.m4a(track).byteLength),r=await F.read(bytes,b.decode,b.make),s=r.getChannelData(0);assert.ok(Math.abs(r.duration-track.seconds)<.03);assert.ok(s[10]>0&&s[s.length-20]>0);});
+test('a file that was cut off still tells how long it should be',()=>{const t=F.track(bytes.slice(0,Math.floor(bytes.byteLength*.6)));assert.ok(!t||t.seconds===track.seconds&&t.packets.length<track.packets.length);});
 test('when nothing helps, it is told how much is missing; a broken file still fails',async()=>{
  const b=browser(()=>true),r=await F.read(bytes,b.decode,b.make);assert.ok(r.missing>track.seconds*.4);
  await assert.rejects(F.read(new ArrayBuffer(40),async()=>{throw Error('no');},b.make),/no/);

@@ -497,7 +497,7 @@ AudioScore.prototype.fileAgain=async function(file){
 };
 AudioScore.prototype.tooShort=function(got,all){
  const s=v=>Math.floor(v/60)+":"+String(Math.floor(v%60)).padStart(2,"0");
- return this.tr("Browseren kunne kun læse lyden til ","The browser could only read the sound up to ")+s(got)+this.tr(" af "," of ")+s(all)+this.tr(". Der kommer derfor ikke noder til resten. Prøv med en lydfil, fx MP3.",". There will be no notes for the rest. Try an audio file, such as MP3.");
+ return this.tr("Browseren kunne kun læse lyden til ","The browser could only read the sound up to ")+s(got)+this.tr(" af "," of ")+s(all)+this.tr(". Der kommer derfor ikke noder til resten. Prøv med en lydfil, fx MP3.",". There will be no notes for the rest. Try an audio file, such as MP3.")+(this.told?" ("+this.told+")":"");
 };
 AudioScore.prototype.decode=async function(src,picked){
  let bytes;const track=!picked&&this.wiki.getTiddler(src);picked=picked||track&&track.fields._canonical_uri&&uploads()?.held(track.fields._canonical_uri);
@@ -506,7 +506,7 @@ AudioScore.prototype.decode=async function(src,picked){
  else{const url=new URL(track&&track.fields._canonical_uri||src,location.href);if(url.protocol==="file:"||url.origin!==location.origin)throw Error("choose");bytes=await(await fetch(url.href)).arrayBuffer();}
  const Context=window.OfflineAudioContext||window.webkitOfflineAudioContext;
  // Safari may stop halfway through the sound of a film: Film.read gets the rest.
- const buffer=await Film.read(bytes,data=>new Context(1,1,44100).decodeAudioData(data),(channels,length,rate)=>new Context(1,1,rate).createBuffer(channels,length,rate));this.missing=buffer.missing||0;return buffer;
+ const buffer=await Film.read(bytes,data=>new Context(1,1,44100).decodeAudioData(data),(channels,length,rate)=>new Context(1,1,rate).createBuffer(channels,length,rate));this.missing=buffer.missing||0;this.told=buffer.told||"";return buffer;
 };
 AudioScore.prototype.choices=function(){return Transcribe.parse(this.wiki.getTiddler(this.syncTitle)?.fields.transcribe);};
 // Write the tune again with these choices. Bars and recording match at once.
