@@ -186,3 +186,12 @@ TiddlyDock, or for oversized/non-MP4 files, the existing Drive preview remains
 available. The jukebox uses TiddlyDock's existing audio prefetch/cache API with
 its existing audio size limit and Drive fallback; it offers only missing audio
 files. Neither gallery downloads recordings on wiki startup.
+
+## Files on Google Drive, without embedding them
+
+The mini mixer, the jukebox and the video page play ordinary file tiddlers with `_canonical_uri`. When the wiki is open in TiddlyDock and the file has the field `drive-file-id` (as TiddlyDock and File Uploads write it), the players get the file itself, so they can follow and steer it. Files up to 12 MB are fetched beforehand; larger ones when somebody presses play. Everybody needs access to the files on Drive, and selects them once in Google's window through TiddlyDock's button.
+
+- The recording of a tune: put the title of the file tiddler in `repertoire-audio`. A video works too, and is then also on the video page.
+- More recordings and videos: tag the file tiddler with the title of the tune. `caption` is the name shown, and the tune's `list` field decides the order.
+
+Outside TiddlyDock the address is used as it is, so a file beside the wiki, for example on GitHub, plays there as well.

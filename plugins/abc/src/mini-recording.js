@@ -6,6 +6,7 @@ module-type: library
 (function(){
 "use strict";
 var Tapper=require("$:/plugins/huwiki/abc/recording-tap.js");
+var DriveFile=null;try{DriveFile=require("$:/plugins/huwiki/abc/drive-file.js");}catch(ignore){}
 var activeAlignments=new WeakMap();
 // External rehearsal recordings use the <audio> clock, never ABC MIDI timing.
 // ASR timestamps belong to lyrics; notation follows only deliberately aligned bar cues.
@@ -94,6 +95,7 @@ function media(wiki,title){
  var t=title&&wiki&&wiki.getTiddler&&wiki.getTiddler(title),f=t&&t.fields,type=String(f&&f.type||'').toLowerCase();
  if(!f||!/^(audio|video)\//.test(type))return null;
  var found={title:title,type:type,mediaType:type.split('/')[0],src:String(f._canonical_uri||'').trim()};
+ if(f['drive-file-id'])found.file=title;
  if(found.src)return /^(?:javascript|data|vbscript):/i.test(found.src)?null:found;
  if(!f.text)return null;
  var kept=addresses.get(title);
@@ -120,7 +122,7 @@ function recording(wiki,title){
  // Optional sibling file in a portable ZIP. The HTTPS source stays canonical.
  var localSrc=String(f['repertoire-audio-local']||'').trim();
  if(localSrc&&!/^\.\/[^/\\?#]+(?:\?[^#]*)?$/.test(localSrc))localSrc='';
- return {src:src,localSrc:localSrc,mediaType:asset?asset.mediaType:'audio',asset:asset?asset.title:'',title:f['repertoire-audio-title']||f.title||title,workTitle:f.title||title,
+ return {src:src,localSrc:localSrc,mediaType:asset?asset.mediaType:'audio',asset:asset?asset.title:'',file:asset&&asset.file||'',title:f['repertoire-audio-title']||f.title||title,workTitle:f.title||title,
   sync:cues(overrides['repertoire-audio-sync']!==undefined?overrides['repertoire-audio-sync']:f['repertoire-audio-sync']),
   lyrics:lines(f['repertoire-audio-lyrics']),
   order:readArray(overrides['repertoire-audio-order']!==undefined?overrides['repertoire-audio-order']:f['repertoire-audio-order']),
@@ -255,6 +257,33 @@ function mount(host,options){
  takeLabel.appendChild(takeSelect);if(recordingTakes.length<2)takeLabel.hidden=true;
  var audio=el(details.mediaType==='video'?'video':'audio','huwabc-mini-recording-audio'+(details.mediaType==='video'?' huwabc-mini-recording-video':''));
  audio.controls=true;audio.preload='metadata';audio.setAttribute('playsinline','');
+ // On Drive, in TiddlyDock: the player gets the file when it has been fetched.
+ var win=doc.defaultView||{},fileUrl='',fetching=null,wanted=false,fetchRun=0;
+ var danish=!(wiki&&wiki.getTiddlerText)||wiki.getTiddlerText('$:/language','').indexOf('$:/languages/en')!==0;
+ var fetchButton=el('button','huwabc-mini-recording-fetch');fetchButton.type='button';fetchButton.hidden=true;
+ fetchButton.addEventListener('click',function(){fetchFile(true);});
+ function onDrive(){return !!(DriveFile&&DriveFile.uses&&details.file&&DriveFile.uses(win,wiki,details.file));}
+ function dropFile(){fetchRun++;fetching=null;wanted=false;if(fileUrl)win.URL.revokeObjectURL(fileUrl);fileUrl='';}
+ function changed(){if(options.onState)options.onState(!audio.paused);}
+ function fetchFile(play){
+  if(play)wanted=true;
+  if(fetching)return;
+  var run=++fetchRun;fetchButton.hidden=true;
+  status.textContent=danish?'Henter optagelsen fra Drev …':'Fetching the recording from Drive …';
+  fetching=DriveFile.load(win,wiki,details.file).then(function(blob){
+   if(closed||run!==fetchRun)return;
+   var play=wanted;fetching=null;wanted=false;status.textContent='';
+   fileUrl=win.URL.createObjectURL(blob);audio.src=fileUrl;
+   if(play)start();else changed();
+  },function(){
+   if(closed||run!==fetchRun)return;
+   fetching=null;wanted=false;offerFile();status.textContent=DriveFile.why(danish);changed();
+  });
+  changed();
+ }
+ function offerFile(){
+  fetchButton.textContent=(danish?'▶ Hent og afspil · ':'▶ Fetch and play · ')+DriveFile.megabytes(wiki,details.file);fetchButton.hidden=false;
+ }
  function setAudioSources(){
   // Use sibling audio from an extracted ZIP on file:// pages. Native
   // <source> fallback tries HTTPS when the local file is missing.
@@ -262,6 +291,8 @@ function mount(host,options){
   while(audio.firstChild)audio.removeChild(audio.firstChild);
   var localFirst=!!(details.localSrc&&doc.defaultView&&doc.defaultView.location&&
    doc.defaultView.location.protocol==='file:');
+  fetchButton.hidden=true;
+  if(onDrive()){if(fileUrl)audio.src=fileUrl;else offerFile();return;}
   if(localFirst){
    var local=el('source');local.src=details.localSrc;audio.appendChild(local);
    if(details.src){var remote=el('source');remote.src=details.src;audio.appendChild(remote);}
@@ -274,7 +305,7 @@ function mount(host,options){
  var currentBar=el('div','huwabc-mini-recording-current','');currentBar.setAttribute('aria-live','off');
  var transcript=el('div','huwabc-mini-recording-lyrics');
  transcript.setAttribute('role','group');transcript.setAttribute('aria-label','Sangtekst med tidsstempler');
- root.appendChild(label);root.appendChild(takeLabel);root.appendChild(audio);root.appendChild(status);root.appendChild(currentBar);root.appendChild(guide);root.appendChild(transcript);
+ root.appendChild(label);root.appendChild(takeLabel);root.appendChild(audio);root.appendChild(fetchButton);root.appendChild(status);root.appendChild(currentBar);root.appendChild(guide);root.appendChild(transcript);
  function highlightWord(line,word,confirmed){
   if(highlightedWord){
    highlightedWord.classList.remove('huwabc-mini-recording-word--current');
@@ -714,13 +745,14 @@ function mount(host,options){
  host.appendChild(root);renderBarSelect();renderMarks();
  function start(){
   if(!details.src&&!details.localSrc)return false;
+  if(onDrive()&&!fileUrl){fetchFile(true);return true;}
   var at=Number(audio.currentTime)||0;
   if(currentTake()&&!inTake(at))audio.currentTime=currentTake().start;
   try{var promise=audio.play();if(promise&&promise.catch)promise.catch(function(e){if(!closed)status.textContent='Kunne ikke afspille MP3: '+e.message;});}
   catch(e){status.textContent='Kunne ikke afspille MP3: '+e.message;return false;}
   return true;
  }
- function stop(){if(!audio.paused&&typeof audio.pause==='function')audio.pause();}
+ function stop(){wanted=false;if(!audio.paused&&typeof audio.pause==='function')audio.pause();}
  function seekToMeasure(measure,play,visit,progress){
   var own=markersForTake(selectedTake),time=timeAtMeasure(own,measure,audio.currentTime||0,taps.getOrder());
   // One performed bar, not just any bar with that number.
@@ -730,13 +762,14 @@ function mount(host,options){
   audio.currentTime=time;update();if(play)start();return true;
  }
  return {
-  show:function(){shown=true;renderBarSelect();update();claimAlignment();},
+  show:function(){shown=true;if(onDrive()&&!fileUrl&&DriveFile.eager(wiki,details.file))fetchFile(false);renderBarSelect();update();claimAlignment();},
   hide:function(){shown=false;claimAlignment();stop();
    if(typeof options.onAlignmentChanged==='function')options.onAlignmentChanged(false);
   },
-  refresh:function(){var next=recording(wiki,title);if(next.src!==details.src||next.localSrc!==details.localSrc){details=next;setAudioSources();audio.load();}}, 
+  refresh:function(){var next=recording(wiki,title);if(next.src!==details.src||next.localSrc!==details.localSrc||next.file!==details.file){details=next;dropFile();setAudioSources();audio.load();if(shown&&onDrive()&&DriveFile.eager(wiki,details.file))fetchFile(false);}}, 
   isPlaying:function(){return !audio.paused&&!audio.ended;},
-  toggle:function(){return audio.paused?start():(stop(),true);},
+  isPreparing:function(){return !!fetching&&wanted;},
+  toggle:function(){if(fetching&&wanted){wanted=false;changed();return true;}return audio.paused?start():(stop(),true);},
   stop:stop,
   checkpoint:function(){return {time:audio.currentTime||0,playing:!audio.paused};},
   restoreAfterMove:function(resume){if(!resume)return;audio.currentTime=resume.time||0;if(resume.playing&&audio.paused)start();},
@@ -751,7 +784,7 @@ function mount(host,options){
   tapMeasure:function(measure){if(!shown||!controls.open)return false;return addTap(measure,'downbeat');},
   tapWord:function(line,word){return markWord(Number(line),Number(word),true);},
   seekToMeasure:seekToMeasure,
-  destroy:function(){if(closed)return;shown=false;claimAlignment();closed=true;keyHost.removeEventListener('keydown',keyboardTap,true);stop();host.textContent='';},
+  destroy:function(){if(closed)return;shown=false;claimAlignment();closed=true;keyHost.removeEventListener('keydown',keyboardTap,true);stop();dropFile();host.textContent='';},
   element:root
  };
 }

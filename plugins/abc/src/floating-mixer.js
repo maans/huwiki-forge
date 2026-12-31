@@ -130,8 +130,11 @@ module-type: library
     if(options.recordingScope==='source'&&recordingInfo&&recordingInfo.workTitle!==musicTitle)recordingInfo=null;
     var recording=null;
     try{var repertoire=require('$:/plugins/huwiki/repertoire/model.js');if(typeof repertoire.recording==='function')recording=repertoire.recording(wiki,musicTitle);}catch(ignore){/* Standalone ABC has no Repertoire plugin. */}
-    var hasRecording=!!(recordingInfo&&recordingInfo.src&&(!recording||recording.kind!=='drive'));
-    var driveRecording=recording&&recording.kind==='drive'?recording:null;
+    var DriveFile=null;try{DriveFile=require('$:/plugins/huwiki/abc/drive-file.js');}catch(ignore){}
+    // A file tiddler on Drive plays like any other recording, where TiddlyDock can fetch it.
+    var fetchable=!!(recordingInfo&&recordingInfo.file&&DriveFile&&DriveFile.uses&&DriveFile.uses(doc.defaultView,wiki,recordingInfo.file));
+    var hasRecording=!!(recordingInfo&&recordingInfo.src&&(fetchable||!recording||recording.kind!=='drive'));
+    var driveRecording=!hasRecording&&recording&&recording.kind==='drive'?recording:null;
     var mediaTab=hasRecording||driveRecording?'recording':'youtube';
     var separateYoutube=mediaTab==='recording';
     var ownVideo=hasRecording&&recordingInfo.mediaType==='video',recordingLabel=ownVideo?word('Video','Video'):word('Lydoptagelser','Recordings');

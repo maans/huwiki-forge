@@ -11,6 +11,9 @@ var KIND="repertoire-kind", ROOT="Repertoire";
 var SongViews={choices:function(){return [];}};
 try{if(typeof require==="function"){var views=require("$:/plugins/huwiki/abc/song-views.js");if(views&&views.choices)SongViews=views;}}catch(ignore){}
 var Recordings=null;try{if(typeof require==="function")Recordings=require("$:/plugins/huwiki/abc/mini-recording.js");}catch(ignore){}
+// With an older ABC Musik, files on Drive are used as before.
+var DriveFile=null;try{if(typeof require==="function")DriveFile=require("$:/plugins/huwiki/abc/drive-file.js");}catch(ignore){}
+if(!DriveFile||!DriveFile.uses)DriveFile={uses:function(){return false;},ready:function(){return null;},eager:function(){return false;},size:function(){return 0;}};
 function normalized(s) {return String(s||"").trim().replace(/\s+/g," ");}
 function all(wiki) {return wiki.allTitles().map(function(title){return wiki.getTiddler(title);}).filter(Boolean);}
 function byKind(wiki,kind) {return all(wiki).filter(function(t){return t.fields[KIND]===kind;});}
@@ -56,6 +59,8 @@ function driveRecording(value){
  if((match=/[?&]resourcekey=([A-Za-z0-9_-]{1,200})(?:[&#]|$)/i.exec(text)))resourceKey=match[1];
  return {id:id,resourceKey:resourceKey};
 }
+// Google's own page for a file is no address that a player can open.
+function drivePage(src){return /^https:\/\/drive\.google\.com\/file\/d\//i.test(src)?driveRecording(src):null;}
 function audioSource(value){
  var src=String(value||'').trim();
  if(/[\u0000-\u001f\u007f\\]/.test(src))return '';
@@ -108,7 +113,7 @@ function recording(wiki,value,seen){
  if(explicit){
   var explicitDrive=driveRecording(explicit);if(explicitDrive)return drive(explicitDrive);var direct=audioSource(explicit);if(direct)return audio(direct);
   var asset=wiki.getTiddler(explicit),own=asset&&Recordings&&Recordings.media&&Recordings.media(wiki,explicit);
-  if(own)return Object.assign(audio(own.src),{mediaType:own.mediaType});
+  if(own)return Object.assign(drive(drivePage(own.src))||audio(own.src),{mediaType:own.mediaType},own.file?{file:own.file}:{});
   var linked=asset&&recording(wiki,asset,seen);
   if(linked)return Object.assign({},linked,{title:String(f['repertoire-audio-title']||linked.title||title),localSrc:local||linked.localSrc||'',versions:linked.kind==='audio'?nativeVersions(linked.versions):versions(linked.id,linked.versions)});
  }
@@ -116,12 +121,13 @@ function recording(wiki,value,seen){
  var filename=String(f['repertoire-drive-filename']||f['attachment-name']||f.caption||f.title||'');
  var isAudio=/^audio\//.test(mime)||f['attachment-kind']==='audio'||/\.(?:mp3|m4a|m4b|aac|wav|wave|ogg|oga|opus|flac|aiff?|wma)$/i.test(filename)||/<section\b[^>]*\bclass\s*=\s*(?:"[^"]*\bolav-drive-audio\b[^"]*"|'[^']*\bolav-drive-audio\b[^']*')/i.test(String(f.text||''));
  if(isAudio){
+  var onDrive=f['drive-file-id']&&f._canonical_uri&&!f.text?{file:f.title}:{};
   var embedded=/<iframe\b[^>]*\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(String(f.text||''));
   var ref=driveRecording(f['av-url']||f['attachment-url']||f._canonical_uri)||embedded&&driveRecording(embedded[1]||embedded[2]),id=String(f['repertoire-drive-id']||f['av-file-id']||f['attachment-id']||'').trim();
   if(/^[A-Za-z0-9_-]{10,200}$/.test(id))return drive({id:id,resourceKey:ref&&ref.id===id?ref.resourceKey:''});
-  if(ref)return drive(ref);
+  if(ref)return Object.assign(drive(ref),onDrive);
   var src=audioSource(f._canonical_uri||f['av-url']||f['attachment-url']);
-  if(src)return audio(src);
+  if(src)return Object.assign(audio(src),onDrive);
   if(/^audio\//.test(f.type||'')){
    var data=String(f.text||'').trim();
    if(/^data:audio\//i.test(data))return audio(audioSource(data));
@@ -129,6 +135,19 @@ function recording(wiki,value,seen){
   }
  }
  return local?audio(local):null;
+}
+// Sound and film can also be ordinary tiddlers tagged with the title of the tune, like its
+// other views. The order is TiddlyWiki's own for tags; caption is the name shown.
+function taggedMedia(wiki,value,kind){
+ var t=work(wiki,value),title=t&&t.fields.title;
+ if(!title||!wiki.getTiddlersWithTag||!Recordings||!Recordings.media)return [];
+ return wiki.getTiddlersWithTag(title).map(function(name){
+  var m=wiki.getTiddler(name),f=m&&m.fields;if(!f||f['draft.of']||name===title)return null;
+  var found=Recordings.media(wiki,name);if(!found||found.mediaType!==kind)return null;
+  var ref=drivePage(found.src);
+  return {kind:ref?'drive':'audio',id:ref?ref.id:'',src:ref?driveVideoURL(ref,true):found.src,file:found.file||'',mediaType:kind,sourceTitle:name,
+   label:String(f.caption||'')||(name.indexOf(title+' · ')===0?name.slice(title.length+3):name)};
+ }).filter(Boolean);
 }
 // Accept only a single YouTube video, never arbitrary iframe HTML or hosts.
 function youtubeId(value){
@@ -513,7 +532,7 @@ function saveArrangement(wiki,itemTitle,setlistTitle,values,scope){
 exports.orchestras=orchestras;
 exports.orchestra=orchestra;
 exports.readingPreferences=readingPreferences;exports.readingPreferenceTitle=readingPreferenceTitle;exports.setReadingPresentation=setReadingPresentation;
-exports.videoAspect=videoAspect;exports.validDriveId=validDriveId;exports.driveVideos=driveVideos;exports.driveVideoURL=driveVideoURL;exports.setDriveVideos=setDriveVideos;exports.recording=recording;exports.youtubeId=youtubeId;exports.video=video;exports.setVideo=setVideo;exports.presentation=presentation;exports.availableViews=availableViews;exports.setPresentation=setPresentation;exports.viewLabels=viewLabels;exports.songs=songs;exports.category=category;exports.notation=notation;exports.matches=matches;exports.setCategory=setCategory;
+exports.videoAspect=videoAspect;exports.validDriveId=validDriveId;exports.driveVideos=driveVideos;exports.driveVideoURL=driveVideoURL;exports.setDriveVideos=setDriveVideos;exports.recording=recording;exports.taggedMedia=taggedMedia;exports.driveFile=DriveFile;exports.youtubeId=youtubeId;exports.video=video;exports.setVideo=setVideo;exports.presentation=presentation;exports.availableViews=availableViews;exports.setPresentation=setPresentation;exports.viewLabels=viewLabels;exports.songs=songs;exports.category=category;exports.notation=notation;exports.matches=matches;exports.setCategory=setCategory;
 exports.parseTitles=parseTitles;
 exports.addPiece=addPiece;
 exports.items=items;
