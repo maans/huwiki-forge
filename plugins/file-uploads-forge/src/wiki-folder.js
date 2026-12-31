@@ -86,7 +86,10 @@ async function serve(name,blob,progress){
 }
 // "yes", "restart" when the server does not know the plugin yet, "no" for a wiki in one file
 exports.server=function(){return server;};
+// A reader is not asked, as the server would answer with a login window
 exports.ask=function(){
+	var reads=$tw.wiki.getTiddlerText("$:/status/IsReadOnly","");
+	if(served&&reads!=="no"){server=reads==="yes"?"refused":"asking";return Promise.resolve();}
 	return served?send("",new Blob([])).then(function(r){server=r.data["file-uploads"]?"yes":r.status===404?"restart":"refused";},function(){server="refused";}):Promise.resolve();
 };
 function supported(){

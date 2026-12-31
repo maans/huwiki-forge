@@ -153,6 +153,8 @@ exports.startup=function(){
 	function status(){wiki.addTiddler({title:STATUS,dock:host()?"yes":"no",place:(host()&&host().label&&host().label())||"",folder:folder&&folder.state()!=="off"?"yes":"no",server:folder?folder.server():"no",github:github&&github.state()!=="off"?"yes":"no"});}
 	status();if(folder&&folder.server()!=="no"){folder.ask().then(status);}
 	window.addEventListener("tiddlydock-media",status);
-	wiki.addEventListener("change",function(changes){if(changes[CONFIG]||Object.keys(changes).some(function(t){return t.indexOf("$:/GitHub/")===0;})){var now=github&&github.state()!=="off"?"yes":"no";if((wiki.getTiddler(STATUS)||{fields:{}}).fields.github!==now){status();}}});
+	wiki.addEventListener("change",function(changes){
+		if(changes["$:/status/IsReadOnly"]&&folder&&folder.server()!=="no"){folder.ask().then(status);}
+		if(changes[CONFIG]||Object.keys(changes).some(function(t){return t.indexOf("$:/GitHub/")===0;})){var now=github&&github.state()!=="off"?"yes":"no";if((wiki.getTiddler(STATUS)||{fields:{}}).fields.github!==now){status();}}});
 };
 })();
