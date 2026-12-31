@@ -41,8 +41,8 @@ var basses=[['groove','Stilens egen basfigur · leder til næste akkord'],['indi
 var chords=[['groove','Stilens eget akkordmønster'],['india-harp','Harpe · diskrete brudte akkorder'],['popballadcomp','Popballade · akkordskift og halvtakt'],['slowballadcomp','Langsom ballade · hvilende akkorder'],['tango332','Tango · korte 3+3+2-anslag'],['off','Ingen akkorder'],['beats','På slagene'],['offbeat','Efterslag'],['afterbeat','Efter basslaget'],['arpeggio','Brudte akkorder'],['jazzcomp','Jazz · comp på/efter slag'],['bossacomp','Bossa · synkoper'],['balladcomp','Ballad · luftige voicings'],['balkan','Balkan · gruppestyret akkompagnement'],['nordic','Nordisk · efterslag efter stilen']];
 var drums=[['groove','Stilens eget groove'],['groove-cajon','Stilens groove på cajon og rytmeæg'],['groove-kit','Stilens groove på trommesæt'],['lightpop','Let popballade · stortromme, kantslag og hi-hat'],['balladpulse','Langsom ballade · diskret hi-hat'],['tapan','Kopanitsa · tapan (GM: dyb tromme og pind)'],['off','Intet slagtøj'],['pop','Let pop · stortromme, lilletromme og hi-hat'],['waltz','Vals · stortromme og hi-hat'],['shaker','Shaker'],['percussion','Congas og shaker'],['tabla-theka','Tabla · Keharwa/Dadra (GM-tilnærmelse)'],['tabla','Tabla · GM-tilnærmelse'],['mridangam','Mridangam · GM-tilnærmelse'],['swing','Swing · ride og hi-hat'],['bossa','Bossa · surdo, rim og shaker'],['samba','Samba · surdo, tamborim, pandeiro, agogô'],['brush','Jazzballad · børster (MIDI)'],['jazzwaltz','Jazzvals · ride'],['balkan','Balkan · tapan / daouli / darbuka'],['nordic','Nordisk · let cajón (GM-tilnærmelse)']];
 var melodyInstruments=[['source','Som noteret i ABC'],[0,'Klaver'],[4,'Elklaver'],[21,'Harmonika'],[24,'Lut · nylon-guitar (GM)'],[25,'Mandolin · stål-guitar (GM)'],[46,'Harpe · orkesterharpe (GM)'],[105,'Banjo'],[64,'Sopransaxofon'],[66,'Tenorsaxofon'],[72,'Sopranino · piccolo-tilnærmelse (GM)'],[26,'Jazzguitar'],[56,'Trompet'],[65,'Altsaxofon'],[66,'Tenorsaxofon'],[71,'Klarinet'],[73,'Fløjte'],[40,'Violin'],[104,'Sitar · GM']];
-var bassInstruments=[[32,'Kontrabas'],[33,'Elbas · finger'],[34,'Elbas · plekter'],[35,'Båndløs bas'],[38,'Synthbas'],[0,'Klaver']];
-var chordInstruments=[[0,'Klaver'],[4,'Elklaver'],[24,'Guitar · nylon'],[25,'Mandolin · stål-guitar (GM)'],[27,'Elguitar · clean'],[28,'Elguitar · dæmpet'],[29,'Elguitar · overdrive'],[105,'Banjo'],[46,'Harpe (GM)'],[26,'Jazzguitar'],[16,'Orgel'],[21,'Harmonika'],[48,'Strygere']];
+var bassInstruments=[[32,'Kontrabas'],[33,'Elbas · finger'],[34,'Elbas · plekter'],[35,'Båndløs bas'],[38,'Synthbas'],[42,'Cello'],[43,'Kontrabas · strøget'],[45,'Strygere · pizzicato'],[48,'Strygere'],[0,'Klaver']];
+var chordInstruments=[[0,'Klaver'],[4,'Elklaver'],[24,'Guitar · nylon'],[25,'Mandolin · stål-guitar (GM)'],[27,'Elguitar · clean'],[28,'Elguitar · dæmpet'],[29,'Elguitar · overdrive'],[105,'Banjo'],[46,'Harpe (GM)'],[26,'Jazzguitar'],[16,'Orgel'],[19,'Kirkeorgel'],[21,'Harmonika'],[6,'Cembalo'],[8,'Celeste'],[48,'Strygere'],[45,'Strygere · pizzicato'],[52,'Kor']];
 // General MIDI percussion notes. Changing the timbre does not alter score or tempo.
 var metronomeSounds={
  wood:{label:'Træblok · høj/lav',accent:76,beat:77},
@@ -431,7 +431,8 @@ function endingNotes(notes,bus,window,tonic){
  });
  var vol=Math.max(1,Math.min(127,Math.round(Number(last.volume)||75)));
  var pitches;
- if(bus==='Bas')pitches=[endingRegister(tonic.pc,36,55,last.pitch)];
+ if(bus==='Lag')return previous;
+ if(bus==='Bas'||bus==='Baslag')pitches=[endingRegister(tonic.pc,36,55,last.pitch)];
  else if(bus==='Akkorder'){
   var root=endingRegister(tonic.pc,48,59,54);
   pitches=[root,root+tonic.third,root+tonic.fifth];
@@ -543,12 +544,15 @@ function prepare(ABC,tune,source,config,live,fields){
   var parts=meterArranger.generate(styleName,timeline,analysis,c,source,fields,
    c.enabled&&c.bass!=='off'?generated({gchord:'G'.repeat(maxTicks),chordprog:c.bassInstrument,chordvol:100,bassvol:0}):[],
    c.enabled&&c.chords!=='off'?generated({gchord:'c'.repeat(maxTicks),chordprog:c.chordInstrument,chordvol:100,bassvol:0}):[],live,metronomeSounds);
+  var band=null;
   if(grooving){
    // The groove plays what is left to it. Another pattern chosen in the mixer
    // comes from the arranger, as in any other style.
-   var band=groove.generate(styleName,timeline,analysis,c,source);
+   band=groove.generate(styleName,timeline,analysis,c,source);
    if(c.bass==='groove')parts.bass=band.bass;if(c.chords==='groove')parts.chords=band.chords;if(/^groove/.test(c.drums))parts.drums=band.drums;
   }
+  // Strings, horns and other instruments beside the bass and the chords.
+  if(band)band.layers.forEach(function(layer){add(layer.bass?'Baslag':'Lag',layer.instrument,layer.notes);});
   add('Bas',c.bassInstrument,parts.bass);add('Akkorder',c.chordInstrument,grooving&&c.chords==='groove'?parts.chords:jazz.voiceLead(parts.chords));add('Slagtøj',128,parts.drums);add('Metronom',128,parts.metronome);arrangedBars=parts.bars;
  }else if(c.enabled&&meta.supported){
   if(writtenBass)add('Bas',c.bassInstrument,writtenBass);
@@ -694,7 +698,7 @@ function prepare(ABC,tune,source,config,live,fields){
    track.huwabcPart=key;base.tracks.push(track);
   }
   var used=require('$:/plugins/huwiki/abc/sequence-channels.js').compact(base.tracks);
-  backings.forEach(function(part){var channel=9;if(part.instrument!==128){for(channel=0;channel<16&&used.has(channel);channel++);if(channel===16)throw new Error('Der er ikke flere ledige MIDI-kanaler til akkompagnement.');used.add(channel);}var track=[{cmd:'text',type:'name',text:part.name},{cmd:'program',channel:channel,instrument:part.instrument}].concat(part.notes.map(function(n){return Object.assign({},n,{instrument:part.instrument});}));track.huwabcPart={Bas:'bassVolume',Akkorder:'chordVolume','Slagtøj':'drumVolume',Metronom:'metronomeVolume'}[part.name];base.tracks.push(track);});return base;};
+  backings.forEach(function(part){var channel=9;if(part.instrument!==128){for(channel=0;channel<16&&(channel===9||used.has(channel));channel++);if(channel===16&&/lag$/i.test(part.name))return;if(channel===16)throw new Error('Der er ikke flere ledige MIDI-kanaler til akkompagnement.');used.add(channel);}var track=[{cmd:'text',type:'name',text:part.name},{cmd:'program',channel:channel,instrument:part.instrument}].concat(part.notes.map(function(n){return Object.assign({},n,{instrument:part.instrument});}));track.huwabcPart={Bas:'bassVolume',Baslag:'bassVolume',Akkorder:'chordVolume',Lag:'chordVolume','Slagtøj':'drumVolume',Metronom:'metronomeVolume'}[part.name];base.tracks.push(track);});return base;};
  return {tune:tune,message:[missingBass?'Den valgte basstemme findes ikke længere. Vælg bassens kilde igen.':'',c.enabled&&styleName==='ungrouped-11'?'Vælg en 11/8-stil eller angiv grupperingen i M:-feltet.':(c.enabled||c.metronome)?meta.message:''].filter(Boolean).join(' '),parts:backings,form:analysis,detectedStyle:styleName,timeline:timeline,bars:arrangedBars,warnings:(timeline?timeline.warnings:[]).concat(repeatPlan.warnings),repeatPlan:repeatPlan,ending:ending};
 }
 // Independent WebAudio drone. It never reads chord symbols and therefore holds Sa
