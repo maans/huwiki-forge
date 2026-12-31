@@ -47,3 +47,15 @@ test('a wiki on Node.js takes files into its folder, and nothing else',async()=>
   assert.deepEqual((await fs.readdir(files)).sort(),['Bro æøå+1 (2).pdf','Bro æøå+1.pdf']);assert.deepEqual(await fs.readdir(wiki),['files']);
  }finally{server.close();await fs.rm(wiki,{recursive:true});}
 });
+test('the download button finds the media a tiddler shows, and nothing else',async()=>{
+ const code=(await read('plugins/file-uploads-forge/src/media-files.js')).toString(),Media={};new Function('exports','$tw','require',code)(Media,{utils:{}},()=>({}));
+ const el=(type,attributes,children,tag)=>({type,tag,attributes:Object.fromEntries(Object.entries(attributes).map(([k,value])=>[k,{type:'string',value}])),children});
+ const rows={'A.png':{type:'image/png',text:'AA'},'B.m4v':{type:'video/mp4',text:'',_canonical_uri:'./B.m4v'},'C.pdf':{type:'application/pdf',text:'AA'},Nummer:{'abc-source':'X:1','repertoire-audio':'B.m4v'},'$:/ikon':{type:'image/svg+xml',text:'<svg/>'},Note:{text:'kun tekst og [[A.png]]'},
+  Afsnit:{text:'{{B.m4v}}'},Side:{text:'[img[A.png]] {{Afsnit}} {{$:/ikon}} {{Side}} <video src="x/D%20E.mp4"> <img src="https://x.y/side">'},Kladde:{'draft.of':'A.png',type:'image/png',text:'AA'}};
+ const trees={Afsnit:[el('transclude',{$tiddler:'B.m4v'})],Side:[el('element',{},[el('image',{source:'A.png'}),el('transclude',{$tiddler:'Afsnit'}),el('transclude',{$tiddler:'$:/ikon'}),el('transclude',{$tiddler:'Side'})],'p'),el('element',{src:'x/D%20E.mp4'},[],'video'),el('element',{src:'https://x.y/side'},[],'img')]};
+ const wiki={getTiddler:t=>rows[t]&&{fields:{title:t,...rows[t]}},tiddlerExists:t=>!!rows[t],parseTiddler:t=>({tree:trees[t]||[]})};
+ for(const [title,want] of Object.entries({'A.png':['A.png'],'B.m4v':['B.m4v'],Nummer:['B.m4v'],Note:[],Afsnit:['B.m4v'],Side:['A.png','B.m4v','x/D%20E.mp4'],Kladde:[],'$:/ikon':[]}))assert.deepEqual(Media.find(wiki,title),want,title);
+});
+test('settings for hidden buttons have no stray line break',async()=>{
+ for(const p of ['abc','audiosuite-abc','file-uploads-forge'])for(const [title,t] of Object.entries(inside(await json('plugins/'+p+'/dist/plugin.json'))))if(/Buttons\/Visibility\//.test(title))assert.match(t.text,/^(show|hide)$/,title);
+});

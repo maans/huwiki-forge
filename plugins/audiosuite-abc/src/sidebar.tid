@@ -1,5 +1,5 @@
 \whitespace trim
-\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>
+\function phrase(da,en) [{$:/language}prefix[$:/languages/da]then<da>] ~[<en>]
 \function audiosuite.tunes() [all[tiddlers+shadows]has[abc-source]!has[draft.of]has[repertoire-audio]] [all[tiddlers+shadows]has[abc-source]!has[draft.of]has[repertoire-youtube]has[repertoire-audio-sync]] +[sort[title]]
 \function audiosuite.videos() [all[tiddlers+shadows]has[abc-source]!has[draft.of]has[repertoire-youtube]!has[repertoire-audio-sync]!has[repertoire-audio]sort[title]]
 \function audiosuite.loose() [all[tiddlers]!is[system]] :filter[get[type]regexp[^(audio|video)/]] :filter[<currentTiddler>!is[blank]] -[all[tiddlers]get[repertoire-audio]] +[sort[title]]

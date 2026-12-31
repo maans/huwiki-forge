@@ -1,5 +1,5 @@
 \whitespace trim
-\procedure phrase(da,en) <%if [{$:/language}prefix[$:/languages/da]] %><<da>><%else%><<en>><%endif%>
+\function phrase(da,en) [{$:/language}prefix[$:/languages/da]then<da>] ~[<en>]
 \procedure state() $:/state/huwiki/audiosuite/view/
 \function shown() [<state>addsuffix<currentTiddler>get[text]] ~[<currentTiddler>get[audiosuite-view]] ~[[score]]
 <$list filter="[<currentTiddler>has[abc-source]!has[draft.of]]" variable="tune">

@@ -194,6 +194,13 @@ exports.startup=function(){
 		return false;
 	});
 	missing();
+	$tw.rootWidget.addEventListener("huwiki-download-media",function(event){
+		var item=event.param||"";
+		require("$:/plugins/huwiki/file-uploads/media-files.js").download(wiki,item).catch(function(){
+			new $tw.utils.Logger("file-uploads").alert(danish(wiki)?"Filen kunne ikke hentes: "+item:"The file could not be downloaded: "+item);
+		});
+		return false;
+	});
 	// What this browser can do, for the settings page. Nothing here is saved.
 	var folder=uploaders().filter(function(m){return m.name==="wiki-folder";})[0];
 	var github=uploaders().filter(function(m){return m.name==="github";})[0];
