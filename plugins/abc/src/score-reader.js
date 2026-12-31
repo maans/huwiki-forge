@@ -111,7 +111,7 @@ exports.mount=function(widget,host,ABC,tiddler,source){
  var describeInstrument=instrumentView.printDescription;
  instrumentView.printDescription=function(wiki,concert,written){
   if(shown&&shown.fields['abc-reader-hide-tab']==='yes')return notationLabel();
-  if(!guitarTab)return describeInstrument(wiki,concert,written);
+  if(!guitarTab&&fields['abc-tabs']!=='yes')return describeInstrument(wiki,concert,written);
   var active=Tabs.view(shown?shown.fields:fields,instrumentView),config=active.config;
   if(!active.enabled)return notationLabel();
   return [notationLabel(),config.capo?'Capo '+config.capo:'','TAB',config.tuning].filter(Boolean).join(' · ');
