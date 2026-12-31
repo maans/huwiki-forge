@@ -6,6 +6,7 @@ module-type: library
 'use strict';
 const Accompaniment = require('$:/plugins/huwiki/abc/accompaniment.js');
 const Slides = require('$:/plugins/huwiki/abc/audio-sequence.js');
+const Own = require('$:/plugins/huwiki/abc/percussion-sounds.js');
 const DEFAULT_FONT = 'https://paulrosen.github.io/midi-js-soundfonts/abcjs/';
 const offsets = {bright_acoustic_piano:20,honkytonk_piano:20,electric_piano_1:30,electric_piano_2:30,harpsichord:40,clavinet:20,celesta:20,glockenspiel:40,vibraphone:30,marimba:35,xylophone:30,tubular_bells:35,dulcimer:30,drawbar_organ:20,percussive_organ:25,rock_organ:20,church_organ:40,reed_organ:40,accordion:40,harmonica:40,acoustic_guitar_nylon:20,acoustic_guitar_steel:30,electric_guitar_jazz:25,electric_guitar_clean:15,electric_guitar_muted:35,overdriven_guitar:25,distortion_guitar:20,guitar_harmonics:30,electric_bass_finger:15,electric_bass_pick:30,fretless_bass:40,violin:105,viola:50,cello:40,contrabass:60,trumpet:10,trombone:90,alto_sax:20,tenor_sax:20,clarinet:20,flute:50,banjo:50,woodblock:20};
 function abortError(){const e=new Error('Afspilningen er annulleret.');e.name='AbortError';return e;}
@@ -25,6 +26,11 @@ exports.create = async function(ABC,getConfig,meta,notes,options){
  const parts=[...new Set(notes.map(note=>note.part))];
  const samples=new Map(), locations=new Map(), events=[];
  for(const note of notes){
+  // Cajon and egg shaker are made here, and need no network.
+  if(note.sound&&Own.has(note.sound)){
+   const key='own/'+note.sound;if(!samples.has(key))samples.set(key,Own.buffer(ctx,note.sound,.42/multiplier));
+   events.push({note,key,instrument:'percussion',own:true});continue;
+  }
   const instrument=ABC.synth.instrumentIndexToName[note.program], name=ABC.synth.pitchToNoteName[note.pitch];
   if(!instrument||!name)throw Error('Sample mangler for MIDI '+note.program+'/'+note.pitch);
   const key=instrument+'/'+name;
@@ -88,7 +94,7 @@ exports.create = async function(ABC,getConfig,meta,notes,options){
  function schedule(event,position){
   const {note,key,instrument}=event,buffer=samples.get(key);
   const end=note.end+(programOffsets[instrument]||0)/1000-noteEnd;
-  const naturalEnd=Math.max(note.start+.005,end);
+  const naturalEnd=Math.max(note.start+.005,event.own?note.start+buffer.duration:end);
   if(naturalEnd+fade<=position)return;
   const at=Math.max(ctx.currentTime,api.startTimeSec+note.start);
   const offset=Math.max(0,position-note.start);

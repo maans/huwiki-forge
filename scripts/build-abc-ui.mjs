@@ -32,6 +32,9 @@ vendor.text=patchMultiStaffTab(vendor.text);
  const words=payload.tiddlers['$:/plugins/huwiki/abc/i18n.js'],six='"Guitar · 6 strenge": "Guitar · 6 strings",',flat='"Guitar · E♭ (½ tone ned)": "Guitar · E♭ (half step down)",';
  if(!words.text.includes(flat)){if(words.text.split(six).length!==2)throw Error('The word list has changed');words.text=words.text.replace(six,six+'\n  '+flat);}
 }
+// English names for the groove styles, kept beside the styles themselves.
+{const words=payload.tiddlers['$:/plugins/huwiki/abc/i18n.js'],own='// groove words\nObject.assign(translations,'+JSON.stringify(JSON.parse(await readFile(path.join(directory,'src/groove-words.json'),'utf8')))+');\n// end of groove words\n';
+ words.text=words.text.replace(/\/\/ groove words\n[\s\S]*?\/\/ end of groove words\n/,'');const end=words.text.lastIndexOf('})();');if(end<0)throw Error('i18n.js has no end');words.text=words.text.slice(0,end)+own+words.text.slice(end);}
 for(const name of (await readdir(path.join(directory,'src'))).sort()){
  if(!/\.(?:js|tid)$/.test(name))continue;
  const source=await readFile(path.join(directory,'src',name),'utf8');

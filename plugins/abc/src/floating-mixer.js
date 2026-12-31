@@ -1078,6 +1078,14 @@ module-type: library
       openPicker(engineLabel,choices,options.getEngineMode?options.getEngineMode():engineState&&engineState.mode||'auto',options.onEngineChange);
     }
     function styleChoiceKey(){return current.style==='swing'?'swing:'+current.feel:current.style;}
+    var GROUPS=[['band','Pop og rock · band','Pop and rock · band'],['cajon','Akustisk · cajon og rytmeæg','Acoustic · cajon and egg shaker'],['jazz','Jazz','Jazz'],['world','Latin, tango og dans','Latin, tango and dance'],['india','Indien','India'],['simple','Enkle mønstre','Simple patterns']];
+    function styleGroupKey(id){
+      var own=Accompaniment.grooves&&Accompaniment.grooves[id];
+      if(own)return own.kit==='cajon'?'cajon':'band';
+      if(id==='auto'||id==='custom')return '';
+      if(/^india|^in-/.test(id))return 'india';if(/swing|jazz/.test(id))return 'jazz';if(/^(?:pop|calm|waltz|meter-follow|ungrouped)/.test(id))return 'simple';return 'world';
+    }
+    function styleGroup(id){var key=styleGroupKey(id),found=GROUPS.find(function(g){return g[0]===key;});return found?word(found[1],found[2]):'';}
     function styleInfo(){
       var source=lastSource||options.source||'',baseKey=current.style,key=styleChoiceKey();
       var song=wiki&&wiki.getTiddler&&wiki.getTiddler(musicTitle);
@@ -1089,6 +1097,8 @@ module-type: library
         if(id!=='swing')return [[id,presets[id].label]];
         return [['swing:form',word('Jazz · Swing · formstyret','Jazz · Swing · follow form')],['swing:four',word('Jazz · Swing · walkingbas hele vejen','Jazz · Swing · walking bass throughout')],['swing:two',word('Jazz · Swing · 2-feel hele vejen','Jazz · Swing · two-feel throughout')]];
       });
+      var order=function(entry){return GROUPS.findIndex(function(g){return g[0]===styleGroupKey(entry[0]);});};
+      choices=choices.map(function(entry,i){return [entry,i];}).sort(function(a,b){return order(a[0])-order(b[0])||a[1]-b[1];}).map(function(x){return x[0];});
       var automatic=word('Automatisk','Automatic')+(presets[auto]?' · '+presets[auto].label:'');
       choices.unshift(['auto',automatic]);
       choices.push(['custom',word('Egen blanding','Custom mix')]);
@@ -1098,7 +1108,7 @@ module-type: library
     function openStylePicker(){
       if(soundPicker&&soundPicker.opener===styleButton){closeSoundPicker(true);return;}
       closeSoundPicker(false);
-      var info=styleInfo(),menu=node('div','huwabc-mini-sound-picker huwabc-style-menu');
+      var info=styleInfo(),lastGroup=null,menu=node('div','huwabc-mini-sound-picker huwabc-style-menu');
       menu.setAttribute('role','menu');menu.setAttribute('aria-label',word('Akkompagnementsstil','Accompaniment style'));
       menu.style.overflowY='auto';
       menu.style.width=Math.min(410,Math.max(270,styleButton.parentNode.offsetWidth),win.innerWidth-12)+'px';
@@ -1111,6 +1121,10 @@ module-type: library
           closeSoundPicker(true);
           if(entry[0]!==styleChoiceKey())applyStyle(entry[0]);
         });
+        // The list is long. A few headings make it quick to find a way round.
+        var group=styleGroup(entry[0]);
+        if(group&&group!==lastGroup){var heading=node('div','huwabc-style-group',group);heading.setAttribute('role','presentation');menu.appendChild(heading);}
+        lastGroup=group||lastGroup;
         menu.appendChild(button);return button;
       });
       function outside(event){if(!menu.contains(event.target)&&!styleButton.contains(event.target))closeSoundPicker(false);}
