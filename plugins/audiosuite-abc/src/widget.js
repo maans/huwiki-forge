@@ -90,6 +90,8 @@ AudioScore.prototype.render=function(parent,next){
  this.own=!tuneTitle||this.card&&!!this.wiki.getTiddler(this.syncTitle)?.fields["transcribed-tune"];
  // A YouTube link, or the video already attached to the tune in ABC Music.
  const Tube=optional("$:/plugins/huwiki/abc/mini-youtube.js"),link=this.getAttribute("src","").trim();
+ // A recording in the wiki was chosen, here or on the recording itself.
+ if(this.wiki.getTiddler(this.syncTitle)?.fields["audio-chosen"]==="yes"){files.delete(this.noteTitle);recorderOpen.delete(this.noteTitle);}
  const choice=files.get(this.noteTitle),picked=this.pickedFile=choice&&choice.instead===link?choice.file:null,kept=this.wiki.getTiddler(this.syncTitle)?.fields["audio-tiddler"];
  const named=tuneTitle&&!link?String(this.wiki.getTiddler(tuneTitle)?.fields["repertoire-audio"]||"").trim():"";
  const src=picked?"":link||(kept&&this.wiki.tiddlerExists(kept)?kept:"")||(named&&(this.wiki.tiddlerExists(named)||this.wiki.isShadowTiddler(named)||/^(https:|\.?\/)/.test(named))?named:"");
@@ -101,7 +103,7 @@ AudioScore.prototype.render=function(parent,next){
   const before=this.wiki.getTiddler(this.syncTitle)?.fields["audio-file"],zone=el("div","forge-score-drop");
   if(this.own)zone.appendChild(button(tr("🎙 Optag her","🎙 Record here"),tr("Spil eller syng, og få det som noder","Play or sing, and get it as notes"),()=>this.openRecorder(),"forge-score-pick forge-score-mic"));
   zone.append(el("p","",before&&!this.own?tr("Vælg "+before+" igen. Så passer takterne stadig.","Choose "+before+" again. The bars still match it."):this.own?tr("Vælg en lydfil eller videofil"+(before?" (sidst: "+before+")":"")+", eller træk den hertil. Så skriver wikien noderne.","Choose an audio or video file"+(before?" (last: "+before+")":"")+", or drag it here. The wiki then writes the notes."):tr("Vælg en lydfil eller videofil på din computer, eller træk den hertil.","Choose an audio or video file on your computer, or drag it here.")),
-   this.filePicker(el,tr("📁 Vælg en fil","📁 Choose a file")),el("p","forge-score-help",tr("Filen bliver på din computer og sendes ingen steder hen. Du kan også bruge et link til en YouTube-video.","The file stays on your computer and is sent nowhere. You can also use a link to a YouTube video.")));
+   this.filePicker(el,tr("📁 Vælg en fil","📁 Choose a file")),...this.insidePicker(el),el("p","forge-score-help",tr("Filen bliver på din computer og sendes ingen steder hen. Du kan også bruge et link til en YouTube-video.","The file stays on your computer and is sent nowhere. You can also use a link to a YouTube video.")));
   this.fileNote=el("p","forge-score-problem");this.fileNote.setAttribute("role","status");zone.appendChild(this.fileNote);
   // The wiki would otherwise import the file as a new note.
   for(const type of ["dragenter","dragover","dragleave","drop"])zone.addEventListener(type,event=>{event.preventDefault();event.stopPropagation();zone.classList.toggle("forge-score-over",type==="dragenter"||type==="dragover");if(type==="drop"&&event.dataTransfer.files[0])this.pick(event.dataTransfer.files[0]);});
@@ -186,7 +188,7 @@ AudioScore.prototype.render=function(parent,next){
  },"forge-score-rewrite"));
  if(picked||src&&src===kept&&!link||this.own){
   // Which file this is, and whether it is kept in the wiki.
-  const row=el("div","forge-score-tools forge-score-look forge-score-from");row.append(el("span","","🎵 "+this.from),this.filePicker(el,tr("Vælg en anden fil","Choose another file")));
+  const row=el("div","forge-score-tools forge-score-look forge-score-from");row.append(el("span","","🎵 "+this.from),this.filePicker(el,tr("Vælg en anden fil","Choose another file")),...(tube?[]:this.insidePicker(el)));
   if(picked){this.keepButton=button(tr("Gem filen i wikien","Keep the file in the wiki")+" ("+megabytes(picked.size,tr)+")",tr("Ellers skal du vælge den igen, næste gang wikien åbnes","Otherwise you choose it again the next time the wiki is opened"),()=>this.keepFile());row.appendChild(this.keepButton);if(picked.recorded)row.appendChild(button(tr("⬇ Hent filen","⬇ Download the file"),tr("Gem optagelsen på din computer","Save the recording on your computer"),()=>Record.download(picked)));}
   this.fileNote=el("span","forge-score-note","");this.fileNote.setAttribute("role","status");row.appendChild(this.fileNote);if(!this.card||picked)box.appendChild(row);
  }
@@ -346,7 +348,7 @@ AudioScore.prototype.offerTranscription=function(box,{el,button,tube,src,picked}
   zone.append(tools);
  }
  zone.append(place,say,el("p","forge-score-help",Ear?tr("Becifringen er et udkast. Vælg Kun én stemme til sang eller et enkelt instrument. Lyden bliver i din egen browser.","The chord symbols are a draft. Choose One voice only for singing or a single instrument. The sound stays in your own browser."):tr("Wikien skriver én melodistemme. Den passer bedst til sang eller et enkelt instrument. Installér Lead Sheet fra Forge, hvis den også skal høre bas og akkorder. Lyden bliver i din egen browser.","The wiki writes one melody line. It works best with singing or a single instrument. Install Lead Sheet from Forge if it should hear bass and chords too. The sound stays in your own browser.")));
- if(!tube)zone.append(this.filePicker(el,picked?tr("Vælg en anden fil","Choose another file"):tr("📁 Vælg din egen fil","📁 Choose your own file")),button(tr("🎙 Optag her","🎙 Record here"),"",()=>this.openRecorder()));
+ if(!tube)zone.append(this.filePicker(el,picked?tr("Vælg en anden fil","Choose another file"):tr("📁 Vælg din egen fil","📁 Choose your own file")),...this.insidePicker(el),button(tr("🎙 Optag her","🎙 Record here"),"",()=>this.openRecorder()));
  // First the whole recording, so that it can be cut. Then the notes.
  const open=async file=>{
   say.textContent=tr("Læser lyden …","Reading the sound …");
@@ -430,7 +432,8 @@ AudioScore.prototype.useFile=function(file){
  file.recorded=true;files.set(this.noteTitle,{file,instead:this.getAttribute("src","").trim()});this.pickedFile=file;this.from=file.name;
  this.wiki.addTiddler(new $tw.Tiddler({title:this.syncTitle},this.wiki.getTiddler(this.syncTitle),{"audio-file":file.name,"audio-tiddler":undefined}));
 };
-AudioScore.prototype.openRecorder=function(){if(this.player)this.player.pause();recorderOpen.add(this.noteTitle);this.refreshSelf();};
+AudioScore.prototype.openRecorder=function(){if(this.player)this.player.pause();recorderOpen.add(this.noteTitle);this.unchoose();this.refreshSelf();};
+AudioScore.prototype.unchoose=function(){const t=this.wiki.getTiddler(this.syncTitle);if(t&&t.fields["audio-chosen"])this.wiki.addTiddler(new $tw.Tiddler(t,{"audio-chosen":undefined}));};
 AudioScore.prototype.showRecorder=function(box,{el,button}){
  const tr=this.tr,zone=el("div","forge-score-drop forge-score-studio"),say=el("p","");say.setAttribute("role","status");box.appendChild(zone);
  const leave=()=>{recorderOpen.delete(this.noteTitle);this.refreshSelf();};
@@ -598,7 +601,7 @@ AudioScore.prototype.saveTune=async function(title,place,video,said){
  const tags=["ABC"].concat(optional("$:/plugins/huwiki/repertoire/model.js")?["RepertoireMelodi"]:[]),before=wiki.getTiddler(old);
  wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(),before,{title,tags:[...new Set([...(before?.fields.tags||[]),...tags])],"abc-source":abc,"transcribed-from":undefined,"audiosuite-view":"recording"},fields,wiki.getModificationFields()));
  const sync=Recording.syncTitle(title);
- wiki.addTiddler(new $tw.Tiddler(side,{title:sync,"transcribed-tune":title,"transcribed-from":video?"YouTube "+video:fields["repertoire-audio"],"transcribed-abc":side["transcribed-abc"]===this.source?abc:side["transcribed-abc"],"audio-tiddler":undefined,"audio-file":undefined}));
+ wiki.addTiddler(new $tw.Tiddler(side,{title:sync,"transcribed-tune":title,"transcribed-from":video?"YouTube "+video:fields["repertoire-audio"],"transcribed-abc":side["transcribed-abc"]===this.source?abc:side["transcribed-abc"],"audio-tiddler":undefined,"audio-file":undefined,"audio-chosen":undefined}));
  if(bends)wiki.addTiddler(new $tw.Tiddler({title:"$:/huwiki/abc/bends/"+title,type:"text/plain",text:bends}));
  // What was heard goes along, so that more can be changed at once.
  const store=heardIn.get(note);if(store){heardIn.set(title,Object.assign({},store,{from:video?"YouTube "+video:fields["repertoire-audio"],fresh:false,samples:video?this.samples:store.samples,name:title}));heardIn.delete(note);}
@@ -796,7 +799,31 @@ AudioScore.prototype.pick=function(file){
  // It takes the place of the recording named in the note, until that is changed.
  files.set(this.noteTitle,{file,instead:this.getAttribute("src","").trim()});
  // Remember the name, so that the right file can be asked for next time.
- this.wiki.addTiddler(new $tw.Tiddler({title:this.syncTitle},this.wiki.getTiddler(this.syncTitle),{"audio-file":file.name,"audio-tiddler":undefined}));
+ this.wiki.addTiddler(new $tw.Tiddler({title:this.syncTitle},this.wiki.getTiddler(this.syncTitle),{"audio-file":file.name,"audio-tiddler":undefined,"audio-chosen":undefined}));
+ this.refreshSelf();
+};
+// ---- A recording that lies in the wiki already ----------------------------
+// Newest first. Empty when the note names its own recording, or there are none.
+AudioScore.prototype.insidePicker=function(el){
+ if(this.getAttribute("src","").trim())return [];
+ const tr=this.tr,wiki=this.wiki,time=t=>Number(t.fields.modified||t.fields.created||0);
+ const found=wiki.filterTiddlers("[all[tiddlers]!is[system]!has[draft.of]]").map(t=>wiki.getTiddler(t)).filter(t=>/^(audio|video)\//.test(t.fields.type||"")&&(t.fields.text||t.fields._canonical_uri)).sort((a,b)=>time(b)-time(a));
+ if(!found.length)return [];
+ const pick=el("select","forge-score-inside"),first=el("option","",tr("🗂 Vælg en optagelse i wikien …","🗂 Choose a recording in the wiki …"));first.value="";pick.setAttribute("aria-label",tr("Vælg en optagelse i wikien","Choose a recording in the wiki"));pick.appendChild(first);
+ for(const t of found){
+  // An iPad film from before File Uploads 0.3.3 was read as text, and is lost.
+  const f=t.fields,broken=f.text&&!f._canonical_uri&&/[^A-Za-z0-9+/=\s]/.test(f.text.slice(0,400)),o=el("option","",(f.type.startsWith("video/")?"🎬 ":"🎵 ")+f.title+(broken?tr(" (læst forkert ind, hent filen igen)"," (imported wrongly, choose the file again)"):""));
+  o.value=f.title;o.disabled=!!broken;pick.appendChild(o);
+ }
+ pick.onchange=()=>{if(pick.value)this.pickInside(pick.value);};return [pick];
+};
+AudioScore.prototype.pickInside=function(title){
+ const wiki=this.wiki,sync=wiki.getTiddler(this.syncTitle);files.delete(this.noteTitle);
+ if(this.card){
+  // The tune itself remembers its recording.
+  if(sync)wiki.addTiddler(new $tw.Tiddler(sync,{"audio-file":undefined,"audio-tiddler":undefined,"audio-chosen":undefined}));
+  wiki.addTiddler(new $tw.Tiddler(wiki.getTiddler(this.noteTitle),{"repertoire-audio":title,"audiosuite-view":"recording"},wiki.getModificationFields()));
+ }else wiki.addTiddler(new $tw.Tiddler({title:this.syncTitle},sync,{"audio-tiddler":title,"audio-file":undefined,"audio-chosen":"yes"}));
  this.refreshSelf();
 };
 AudioScore.prototype.keepFile=async function(){
@@ -1743,6 +1770,8 @@ AudioScore.prototype.refresh=function(changed){
   if(this.fieldsSeen!==undefined&&this.fieldsSeen!==now){this.fieldsSeen=now;this.refreshSelf();return true;}this.fieldsSeen=now;
   if(!this.player)this.followDraft();
  }
+ // Chosen on the recording's own card, while the workshop is open
+ if(changed[this.syncTitle]&&!this.card){const f=this.wiki.getTiddler(this.syncTitle)?.fields;if(f&&f["audio-chosen"]==="yes"&&f["audio-tiddler"]!==this.from){this.refreshSelf();return true;}}
  const result=this.refreshChildren(changed);
  // New notation keeps the recording open.
  if(this.player&&changed[tune]&&!(this.editor==="abc"&&this.draft)){const next=this.tools.getSource(this.wiki,tune);if(next!==this.source){if(this.draftMode)this.newSource(next);else if(this.setSource(next)){this.measureTimes();this.drawScore();this.hear();}}if(this.draftMode)seenSource.set(this.noteTitle,this.source);this.showRoll();}

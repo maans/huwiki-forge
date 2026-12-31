@@ -1,7 +1,7 @@
 <$forge-audio-score/>
 
 <%if [{$:/language}prefix[$:/languages/da]] %>
-Optag dig selv, eller vælg en lydfil eller videofil. Wikien skriver melodien som noder. Når de passer, vælger du //💾 Gem som nummer//. Så står nummeret under fanebladet //AudioSuite//, og værkstedet er klar til det næste.
+Optag dig selv, vælg en lydfil eller videofil, eller vælg en optagelse, der allerede ligger i wikien. Wikien skriver melodien som noder. Når de passer, vælger du //💾 Gem som nummer//. Så står nummeret under fanebladet //AudioSuite//, og værkstedet er klar til det næste.
 <%else%>
-Record yourself, or choose an audio or video file. The wiki writes the tune as notes. When they are right, choose //💾 Save as a tune//. The tune is then listed under the tab //AudioSuite//, and the workshop is ready for the next one.
+Record yourself, choose an audio or video file, or choose a recording that is already in the wiki. The wiki writes the tune as notes. When they are right, choose //💾 Save as a tune//. The tune is then listed under the tab //AudioSuite//, and the workshop is ready for the next one.
 <%endif%>
