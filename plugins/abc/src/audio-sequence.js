@@ -32,6 +32,7 @@ module-type: library
           program, percussion: program === 128, cents: Number(event.cents || 0),
           part: track.huwabcVoice !== undefined ? 'voice:' + track.huwabcVoice : (track.huwabcPart || 'melodyVolume'), trackIndex,
           startChar: event.startChar, endChar: event.endChar,
+          ...(event.huwabcSound?{sound:event.huwabcSound}:{}),
           ...(event.huwabcGlideSource?{glideSource:event.huwabcGlideSource}:{}),
           ...(event.huwabcHammer?{hammer:true}:{}),
           ...(event.huwabcGlideTarget?{glideTarget:event.huwabcGlideTarget}:{})

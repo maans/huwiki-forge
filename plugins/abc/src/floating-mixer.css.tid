@@ -53,6 +53,7 @@ body:has(.tc-show-sidebar-btn) .huwabc-mini-mixer:not(.huwabc-mini-mixer--floati
 .huwabc-mini-mixer-tab[aria-selected="true"]{background:#256d56;color:#fff;border-color:#256d56;}
 .huwabc-mini-mixer-master{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 6px;border:1px solid #d4e2d8;border-radius:5px;background:#eef6ef;font-weight:650;min-height:32px;}
 .huwabc-mini-mixer-backing-row{display:grid;grid-template-columns:minmax(68px,.7fr) minmax(65px,1fr) auto;align-items:center;gap:5px;padding:4px 5px;border:1px solid #e0eae2;background:#fff;border-radius:5px;min-height:38px;}
+.huwabc-style-group{position:sticky;top:0;padding:9px 10px 4px;background:#f7faf8;color:#50776a;font-size:11px;font-weight:700;letter-spacing:.03em;border-bottom:1px solid #e0eae2;}
 .huwabc-mini-mixer-bass-from{box-sizing:border-box;width:100%;min-height:32px;padding:5px 8px;border:1px solid #cfe0d6;border-radius:5px;background:#f2f8f4;color:#245447;font:inherit;font-size:12px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;}
 .huwabc-mini-mixer-bass-from[hidden]{display:none;}
 .huwabc-mini-mixer-backing-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;}

@@ -173,10 +173,10 @@ function generate(style,timeline,form,c,source,fields,rootSeeds,chordSeeds,live,
   else if(c.bass==='alternate'){bassTicks=[0,accents[Math.max(1,Math.floor(accents.length/2))]||0].filter(function(v,i,a){return a.indexOf(v)===i;});roles=[0,7];}
   else if(c.bass==='pulse'){
    bassTicks=accents.slice();
-   // Root-led pop pulse. Variation selects an occasional alternating bar,
-   // never three consecutive fifths. The same written bar repeats reliably.
+   // Root-led pop pulse. Variation lets the last beat jump an octave now and then,
+   // and never plays the fifth. The same written bar repeats reliably.
    var vary=randomFor(String(c.seed||1)+'|pulse|'+bar.sourceBar)()*100<variation*.55;
-   roles=bassTicks.map(function(_,i){return vary&&i%2?7:0;});
+   roles=bassTicks.map(function(_,i){return vary&&i===bassTicks.length-1?12:0;});
   }else if(c.bass==='walking'){bassTicks=accents.slice();roles=bassTicks.map(function(_,i){return i%2?7:0;});}
   // Written harmonic/bass pulses REPLACE the automatic grid in this mode.
   // Adding them to that grid made five bass attacks in the Bulgarian first bar.
