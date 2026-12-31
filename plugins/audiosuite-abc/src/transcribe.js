@@ -577,6 +577,8 @@ function signature(key){
  return {acc:acc,flat:fifths<0,raise:raise};
 }
 var STEP={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+// One note as ABC text, in this key. state: the signs already written in the bar.
+exports.letter=function(pitch,key,state){return letter(pitch,signature(key),state);};
 function letter(pitch,sig,state){
  // A note of the key first, then the sign that fits the key.
  var pc=pitch%12,choice=null;
@@ -763,6 +765,7 @@ exports.readSymbols=function(tune,form,smallest){
 };
 // The choices as lines that a person can read:
 //   write: lead  (lead, bass or both, with chord symbols. Needs Lead Sheet)
+//   write: chords  (a chord chart with a simple bass, also from a noisy band)
 //   form: blues  (twelve bars, with write)
 //   meter: 3/4 | key: Em | smallest: 1/16 | tempo: half | from: 5.6 | to: 62
 //   rhythm: swing  (or straight) | triplets: yes  (or no)
@@ -782,7 +785,7 @@ exports.parse=function(text){
  var o={changes:[]};
  String(text||"").split(/\r?\n/).forEach(function(line){
   var m=/^\s*(write|form|meter|key|rhythm|triplets|smallest|tempo|begins|from|to|bars|beats|bar\s+(\d+))\s*:\s*(.*?)\s*$/i.exec(line);if(!m)return;var name=m[1].toLowerCase(),v=m[3];
-  if(name==="write"&&/^(lead|bass|both)$/.test(v))o.what=v;
+  if(name==="write"&&/^(lead|bass|both|chords)$/.test(v))o.what=v;
   else if(name==="form"&&v==="blues")o.form=v;
   else if(name==="meter"&&METERS[v])o.meter=v;
   else if(name==="key"&&exports.readKey(v))o.key=v;

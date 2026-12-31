@@ -40,6 +40,7 @@ Tryk på ''🎙 Optag'' i en note uden `tune`.
 !!! Skriv noderne ud fra lyden
 Udelad `tune`, så kan wikien selv skrive melodien som ABC: `<$forge-audio-score src="./optagelse.mp3"/>`. Uden `src` vælger du en fil.
 
+* ''🎸 Skriv akkorder + bas'' er til et helt band og til rodede optagelser. Den leder ikke efter melodien, men skriver et groft skema: becifring, enkel bas i halve og hele noder, og formen med bogstaver over de stykker, der kommer igen. Den kræver ingen andre plugins og klarer op til 20 minutter. Vælg det også senere under ''Transskribér'' → ''Skriv''.
 * Wikien finder selv toner, taktart, toneart og tempo, også hvis de skifter undervejs. Under ''Transskribér'' kan du rette det hele.
 * Skæve taktarter som 5/8, 7/8, 9/8 og 11/8 findes også. Vælg selv inddelingen, fx 7/8 (2+2+3) eller 7/8 (3+2+2).
 * ''Ny fil'' åbner en anden fil. Noderne til den forrige bliver i wikien, og du kan åbne dem igen.
@@ -122,6 +123,7 @@ Press ''🎙 Record'' in a note without `tune`.
 !!! Write the notes from the sound
 Leave out `tune`, and the wiki can write the tune as ABC: `<$forge-audio-score src="./recording.mp3"/>`. Without `src` you choose a file.
 
+* ''🎸 Write chords + bass'' is for a whole band and for noisy recordings. It does not look for the melody but writes a rough chart: chord symbols, a simple bass in minims and semibreves, and the form, with letters above the passages that come again. It needs no other plugins and takes up to 20 minutes. It can also be chosen later under ''Transcribe'' → ''Write''.
 * The wiki finds the notes, meter, key and speed itself, also when they change along the way. All of it can be corrected under ''Transcribe''.
 * Uneven meters such as 5/8, 7/8, 9/8 and 11/8 are found too. You can choose the division, e.g. 7/8 (2+2+3) or 7/8 (3+2+2).
 * ''New file'' opens another file. The notes for the previous one stay in the wiki and can be opened again.

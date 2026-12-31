@@ -39,7 +39,8 @@ LocalAudio.prototype.render=function(parent,next){
  const source=this.getAttribute("src","");
  const track=this.wiki.getTiddler(source);
  const path=track?track.fields._canonical_uri:source;
- if(!$tw.modules.titles[editor+"waveform-editor-widget.js"]){
+ const plain=!$tw.modules.titles[editor+"waveform-editor-widget.js"];
+ if(plain&&!this.alone){
   message.textContent=tr("Installér AudioSuite og genåbn wikien.","Install AudioSuite and reopen the wiki.");return;
  }
  if(!title||title.startsWith("$:/")||!this.wiki.getTiddler(title)||title===source){
@@ -83,7 +84,10 @@ LocalAudio.prototype.render=function(parent,next){
    tr("Lydfilen blev ikke fundet, eller den kan ikke afspilles: ","The audio file was not found or cannot be played: ")+name;
  });
  const region=doc.createElement("div");box.appendChild(region);
+ // Without AudioSuite there is a player and no waveform editor. AudioSuite ABC
+ // reads the sound itself then.
  const mount=src=>{
+  if(plain){this.plain=true;return;}
   const attr=value=>({type:"string",value});
   const field=key=>({type:"indirect",textReference:title+"!!"+key});
   const child=this.makeChildWidget({type:"waveform-editor",attributes:{
@@ -128,7 +132,7 @@ LocalAudio.prototype.render=function(parent,next){
   const file=input.files[0];if(!file)return;
   // macOS can report "å" as two characters where the note has one.
   if(file.name.normalize("NFC")!==name.normalize("NFC")){message.textContent=tr("Vælg den angivne fil.","Choose the named file.");input.value="";return;}
-  message.textContent="";label.hidden=true;input.disabled=true;
+  message.textContent="";label.hidden=true;this.chosen=file;input.disabled=true;
   this.localUrl=URL.createObjectURL(file);
   player.pause();player.src=this.localUrl;
   mount(this.localUrl);
@@ -148,8 +152,7 @@ LocalAudio.prototype.onDestroy=function(){
  if(this.editor){this.editor.removeChildDomNodes();this.editor=null;}
  if(this.localUrl){
   URL.revokeObjectURL(this.localUrl);
-  const cache=require(editor+"audio-cache.js");
-  delete cache.waveformCache[this.localUrl];
+  if($tw.modules.titles[editor+"audio-cache.js"])delete require(editor+"audio-cache.js").waveformCache[this.localUrl];
   this.localUrl=null;
  }
 };

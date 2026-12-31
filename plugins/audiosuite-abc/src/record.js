@@ -70,14 +70,16 @@ exports.trimmer=function(options){
  for(var c=0;c<buffer.numberOfChannels;c++)data.push(buffer.getChannelData(c));
  var from=options.range?options.range[0]:0,to=options.range?options.range[1]:total,box=el("div","forge-score-trim"),canvas=el("canvas","forge-score-trimmer"),row=el("div","forge-score-tools"),ink=canvas.getContext("2d");
  canvas.title=tr("Træk i de to kanter for at klippe","Drag the two edges to cut");
- function number(text,get,set){var l=el("label","",text+" "),i=el("input","forge-score-number");i.type="number";i.step="0.1";i.min="0";i.onchange=function(){var v=Number(i.value);stop();set(v);show();};l.appendChild(i);l.show=function(){i.value=(Math.round(get()*100)/100);};return l;}
+ function number(text,get,set){var l=el("label","",text+" "),i=el("input","forge-score-number");i.type="number";i.step="0.1";i.min="0";i.onchange=function(){var v=Number(i.value);stop();set(v);i.value=Math.round(get()*100)/100;show();};l.appendChild(i);l.show=function(){var v=String(Math.round(get()*100)/100);if(i.value!==v&&document.activeElement!==i)i.value=v;};return l;}
  function setFrom(v){from=Math.max(0,Math.min(to-.2,v));}function setTo(v){to=Math.min(total,Math.max(from+.2,v));}
  var first=number(tr("Fra","From"),function(){return from;},setFrom),last=number(tr("Til","To"),function(){return to;},setTo),length=el("span","forge-score-note");
  var play=options.button("","",function(){source?stop():start();},"forge-score-hear");
  row.append(play,first,last,options.button(tr("Fjern stilhed","Remove silence"),tr("Klip til dér, hvor musikken begynder og slutter","Cut to where the music begins and ends"),function(){stop();var r=exports.sounding(data[0],buffer.sampleRate);from=r[0];to=r[1];show();}),
   options.button(tr("Hele optagelsen","Whole recording"),"",function(){stop();from=0;to=total;show();}),length);
  var write=options.button(options.label||tr("🎼 Skriv noderne","🎼 Write the notes"),"",function(){stop();options.done(from,to);},"forge-score-write");
- box.append(canvas,row,write);
+ const finish=el("div","forge-score-tools");finish.append(write);
+ if(options.chart)finish.append(options.button(tr("🎸 Skriv akkorder + bas","🎸 Write chords + bass"),tr("Et groft akkordskema med form og enkel bas. Kan også bruges til rodede optagelser med et helt band.","A rough chord chart with form and a simple bass. Also for noisy recordings of a whole band."),function(){stop();options.done(from,to,"chords");},"forge-score-write forge-score-chart"));
+ box.append(canvas,row,finish);
  function start(){
   context=context||new (window.AudioContext||window.webkitAudioContext)();context.resume();source=context.createBufferSource();source.buffer=buffer;source.connect(context.destination);
   source.onended=function(){stop();};began=context.currentTime+.03;source.start(began,from,to-from);show();run();
@@ -85,8 +87,11 @@ exports.trimmer=function(options){
  function stop(){if(source){source.onended=null;try{source.stop();}catch(e){}source=null;}cancelAnimationFrame(frame);show();}
  function run(){if(!source||!box.isConnected)return source&&stop();show();frame=requestAnimationFrame(run);}
  function show(){
-  first.show();last.show();play.textContent=source?"⏹\uFE0E "+tr("Stop","Stop"):tr("▶ Hør udsnittet","▶ Hear the selection");
-  var n=function(v){return v.toFixed(1).replace(".",tr(",","."));};length.textContent=n(to-from)+" s "+tr("af","of")+" "+n(total)+" s";
+  first.show();last.show();
+  // Only when it changes: Safari loses a tap on a button whose text is replaced
+  // between the finger going down and up.
+  var text=source?"⏹\uFE0E "+tr("Stop","Stop"):tr("▶ Hør udsnittet","▶ Hear the selection");if(play.textContent!==text)play.textContent=text;
+  var n=function(v){return v.toFixed(1).replace(".",tr(",","."));};text=n(to-from)+" s "+tr("af","of")+" "+n(total)+" s";if(length.textContent!==text)length.textContent=text;
   var w=canvas.clientWidth,h=canvas.clientHeight,scale=window.devicePixelRatio||1;if(!w)return;
   if(canvas.width!==Math.round(w*scale)){canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);}
   ink.setTransform(scale,0,0,scale,0,0);ink.clearRect(0,0,w,h);ink.fillStyle="#f3f5fa";ink.fillRect(0,0,w,h);
