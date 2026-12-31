@@ -257,8 +257,8 @@ body:has(.tc-show-sidebar-btn) .huwabc-mini-mixer:not(.huwabc-mini-mixer--floati
 /* A long name, such as a style's, is shortened. It must never push the controls out of the window. */
 .huwabc-mini-mixer-list,.huwabc-mini-mixer-notation{grid-template-columns:minmax(0,1fr);}
 .huwabc-mini-mixer-list > *{min-width:0;max-width:100%;}
+.huwabc-mini-mixer-master{min-height:44px;}
 .huwabc-mini-mixer-content > [role="tabpanel"]{overflow-x:hidden;}
-.huwabc-mini-mixer .huwabc-style-button{overflow:hidden;}
 .huwabc-mini-mixer-master > .huwabc-mini-mixer-switch{flex:none;}
 /* Fingers need more room than a mouse pointer. */
 @media(pointer:coarse){.huwabc-mini-mixer--floating{width:min(380px,calc(100vw - 10px));}}
