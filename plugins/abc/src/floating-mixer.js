@@ -1035,7 +1035,9 @@ module-type: library
         var editable=!options.canChooseSound||options.canChooseSound(voice);
         var instr=node(editable?'button':'span','huwabc-mini-mixer-instrument');
         var name=options.voiceLabel&&options.voiceLabel(voice)||voice.name;
-        instr.textContent=name&&!/^V:\d+$/.test(name)?name:partLabels[voice.index]||programName(sourceProgram(voice));
+        var written=name&&!/^V:\d+$/.test(name)?name:partLabels[voice.index];
+        // A voice without a name shows the sound that is heard, not the one in the score.
+        instr.textContent=written||programName(effectiveProgram(voice));
         if(editable){
           instr.type='button';instr.setAttribute('aria-haspopup','listbox');instr.setAttribute('aria-expanded','false');
           instr.addEventListener('click',function(){openSoundPicker(voice,instr);});
@@ -1057,7 +1059,7 @@ module-type: library
         group.appendChild(modeButton);
         var actions=node('div','huwabc-mini-mixer-channel-actions');
         actions.appendChild(group);row.appendChild(actions);list.appendChild(row);
-        rows.push({voice:voice,row:row,slider:slider,output:output,instr:instr,modeButton:modeButton,actions:actions});
+        rows.push({voice:voice,written:written,row:row,slider:slider,output:output,instr:instr,modeButton:modeButton,actions:actions});
       });
       mountGroupEditor(wiki&&wiki.getTiddler&&wiki.getTiddler(musicTitle));
       if (!voices.length) list.appendChild(node('p','huwabc-mini-mixer-empty',word('Ingen noterede stemmer','No notated voices')));
@@ -1446,7 +1448,8 @@ module-type: library
       rows.forEach(function(r){
         var s=settings[String(r.voice.index)]||{volume:100,mode:'normal'};
         if (r.slider !== doc.activeElement || !r.slider.matches(':active')) r.slider.value=String(s.volume);
-        r.output.textContent=s.volume+'%';r.instr.title=word('Instrumentlyd','Instrument sound')+' · '+programName(effectiveProgram(r.voice));
+        r.output.textContent=s.volume+'%';var heard=programName(effectiveProgram(r.voice));r.instr.title=word('Instrumentlyd','Instrument sound')+' · '+heard;
+        if(!r.written&&r.instr.textContent!==heard)r.instr.textContent=heard;
         setModeButton(r.modeButton,s.mode,word('Stemme ','Voice ')+(r.voice.index+1));
         var isBass=current.bassSource==='voice:'+r.voice.index;
         r.row.classList.toggle('huwabc-mini-mixer-row--silent',s.mode==='mute'||isBass&&current.backingModes.bass==='mute'||solos&&s.mode!=='solo'&&!(isBass&&current.backingModes.bass==='solo'));
