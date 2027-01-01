@@ -1,0 +1,23 @@
+{
+ "fields": {
+  "title": "HUWiki ABC – Eksempel: Fællessang",
+  "type": "text/vnd.tiddlywiki",
+  "tags": "ABC [[HUWiki ABC]] Eksempel",
+  "abc-view": "full",
+  "abc-layout": "standard",
+  "abc-key": "D",
+  "abc-meter": "4/4",
+  "abc-accompaniment": "{\"enabled\": true, \"style\": \"auto\"}",
+  "huwiki-title-da": "ABC – Eksempel: Fællessang",
+  "huwiki-title-en": "ABC – Example: Sing-along",
+  "forge-display-name": "ABC – Eksempel: Fællessang",
+  "caption": "ABC – Eksempel: Fællessang",
+  "huwiki-score-title-source": "Godmorgen, du",
+  "huwiki-score-title-da": "Godmorgen, du",
+  "huwiki-score-title-en": "Godmorgen, du",
+  "text": "{{||$:/plugins/huwiki/abc/LocalizedBody}}"
+ },
+ "source": "X:1\nT:Godmorgen, du\nC:HUWiki\nM:4/4\nL:1/4\nQ:1/4=108\nK:D\n|: \"^3x\" A | \"D\"d2 A F | \"G\"G2 B2 | \"D\"A2 F A | \"A\"E3 A | \"D\"d2 A F | \"Bm\"B2 \"G\"G2 | \"D\"A F \"Em\"G E | \"D\"F2 \"A7\"E :|\nw: God-mor-gen, du, nu står vi op i hu-set og al-le stem-mer syn-ger med på san-gen\nw: Og so-len når vor væg og vo-res vin-due og al-le stem-mer syn-ger med på san-gen\nw: Far-vel i-gen, for nu er san-gen slut her, men al-le stem-mer syn-ger med på ve-jen\n",
+ "da": "//Godmorgen, du// er en lille sang til at prøve ''Fællessang'' med. Den har otte takter, tre vers og en optakt, og den ender på en åben akkord.\n\nTryk ''Afspil'', vælg fanen ''Akkompagnement'' i minimixeren, og slå ''Fællessang'' til. Afspil igen: Først kommer fire takters forspil, så de tre vers og til sidst grundakkorden. Prøv også ''Ét vers til'' og ''Slut efter verset'', mens musikken spiller.",
+ "en": "//Godmorgen, du// is a small song for trying ''Sing-along''. It has eight bars, three verses and a pickup, and it stops on an open chord.\n\nPress ''Play'', choose the ''Accompaniment'' tab in the mini mixer and turn ''Sing-along'' on. Play again: four bars of introduction, the three verses, and then the home chord. Also try ''Once more'' and ''End after verse'' while the music plays."
+}

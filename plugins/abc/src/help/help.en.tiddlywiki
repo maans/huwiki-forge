@@ -59,6 +59,20 @@ The mini mixer lets you choose instruments and levels for the notated voices. Ac
 * [[Repeats, three or four plays and endings|HUWiki ABC – Gentagelser]].
 * [[Changing meters and Kopanitsa|HUWiki ABC – Taktartsskift og Kopanitsa]].
 
+!! Sing-along
+
+Open the mini mixer, choose the ''Accompaniment'' tab and turn ''Sing-along'' on. The song then gets:
+
+* an ''introduction'' made from the last bars of the tune. Choose 2, 4 or 8 bars, or none. A written introduction is used if the song has one.
+* ''every verse'' as written in the score. Write `"^6x"` at the repeat sign, for example, when the tune should be played six times.
+* an ''ending'' people can feel. If the song stops on an open chord, one extra bar on the home chord follows. This can be turned off for each song.
+
+While the music plays, press ''Once more'' or ''End after verse''. It happens when the verse is over.
+
+Sing-along applies to all songs until the wiki is reloaded. The score is not changed. To start the wiki with sing-along on, write `yes` in [[$:/config/huwiki/abc/SingAlong]].
+
+[[Try a small example|HUWiki ABC – Eksempel: Fællessang]]
+
 If sound does not start, check the volume and the selected audio engine in the mini mixer. Save and reload the wiki after a plugin update.
 
 

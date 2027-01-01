@@ -149,6 +149,7 @@ function minimalHarness({language='da',failure=false,embedded=false,mixerButton=
  Object.assign(modules,{
   '$:/plugins/huwiki/abc/transport-follow.js':{mount:()=>({setPlaying(){},setEnabled(){},isEnabled:()=>false,follow(){},destroy(){}})},
   '$:/plugins/huwiki/abc/metronome.js':{configuration:c=>c,build:()=>null,atTime:()=>null},
+  '$:/plugins/huwiki/abc/sing-along.js':{isOn:()=>false,setOn(){},changed:()=>false,analyse:()=>null,extend:()=>null},
   '$:/plugins/huwiki/abc/song-views.js':{choices:()=>[{kind:'notation',id:'notation'}],resolve:(_w,fields,choice,source)=>({fields,choice,source}),soundingConfig:c=>c,soundingAudio:v=>v},
   '$:/plugins/huwiki/abc/i18n.js':{language:()=>language,translate:v=>v,observe:()=>({destroy(){}})},
   '$:/plugins/huwiki/abc/audio-controller.js':{install(controller,_ABC,options){controllerOptions=options;let pending,cancelled=false;

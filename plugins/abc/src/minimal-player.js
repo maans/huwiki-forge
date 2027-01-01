@@ -34,6 +34,7 @@ var PerformanceTimeline=require('$:/plugins/huwiki/abc/performance-timeline.js')
 var TransportFollow=require('$:/plugins/huwiki/abc/transport-follow.js');
 var Metronome=require('$:/plugins/huwiki/abc/metronome.js');
 var SongViews=require('$:/plugins/huwiki/abc/song-views.js');
+var SingAlong=require('$:/plugins/huwiki/abc/sing-along.js');
 
 // One small renderer is shared by live transclusions and exported examples.
 // It creates only the controls it needs; a full editor/player is never mounted.
@@ -123,6 +124,7 @@ exports.mount=function(host,options){
  function pdfSelected(){return unifiedViews&&selectedView().kind==='pdf';}
  function songViewChanged(changes){
   if(!changes)return;
+  if(controller&&SingAlong.changed(changes)&&SingAlong.isOn(options.wiki)!==singOn)setSingAlong(SingAlong.isOn(options.wiki),true);
   if(changes[GripLibrary.title]&&chordOverview&&chordOverview.refreshLibrary)chordOverview.refreshLibrary();
   if(changes[songViewTitle]&&options.songViewControls!==false){
    localSongView=options.wiki.getTiddlerText(songViewTitle,'');
@@ -135,8 +137,55 @@ exports.mount=function(host,options){
  arrangement=resolveArrangement(selectedView());fields=arrangement.fields;source=arrangement.source;
  config=options.config&&!arrangement.external?Accompaniment.clean(options.config):Accompaniment.read(fields);
  var showOverview=hasOverview();
+ // Sing-along. The song's form is read once per arrangement; the extra sound is
+ // added when the player prepares it.
+ var singOn=options.audio!==false&&SingAlong.isOn(options.wiki),song=null,armedJump='';
+ function arrange(){
+  var given=fields;
+  // Somebody has to hold the last chord when people are singing.
+  if(singOn&&!fields['abc-ending-mode']&&(!options.wiki||!options.wiki.getTiddlerText||options.wiki.getTiddlerText('$:/config/huwiki/abc/EndingMode','none')==='none'))given=Object.assign({},fields,{'abc-ending-mode':'written'});
+  var arranged=Accompaniment.prepare(ABC,audioVisual,source,config,true,given);SongViews.soundingAudio(audioVisual,fields);
+  song=null;
+  if(singOn)try{song=SingAlong.analyse(ABC,source,arranged.repeatPlan,fields);}catch(ignore){/* The song still plays without the extra bars. */}
+  return arranged;
+ }
+ function extendSound(sequence){
+  return singOn&&song?SingAlong.extend(sequence,song,{bars:config.introBars===undefined?4:config.introBars,tonic:config.tonicEnding!==false}):null;
+ }
+ function setSingAlong(value,quiet){
+  singOn=!!value;if(!quiet)SingAlong.setOn(options.wiki,singOn);
+  if(controller&&audioVisual&&!renderPending)attachAudio();
+  refreshTransport(false);
+ }
+ function songSeconds(){return song&&controller&&controller.timer?controller.timer.lastMoment/1000/song.total:0;}
+ function currentRound(){
+  if(!song)return -1;
+  var unit=songSeconds(),whole=0;
+  // Ask the sound itself: the displayed beat can be a little behind.
+  if(unit>0)whole=(controller.isStarted&&controller.midiBuffer&&controller.midiBuffer.songPosition?controller.midiBuffer.songPosition():(pendingStart!==null?pendingStart:transportPosition)/1000)/unit;
+  for(var i=song.rounds.length-1;i>0;i--)if(whole>=song.rounds[i].start-.0001)return i;
+  return 0;
+ }
+ function singState(){
+  return {on:singOn,ready:!!song,playing:!!(controller&&controller.isStarted),lead:!!(controller&&controller.inLead),hasIntro:!!(song&&song.hasIntro),open:!!(song&&song.open),
+   round:currentRound(),rounds:song?song.rounds.length:0,armed:armedJump};
+ }
+ function chooseVerse(kind){
+  if(!controller||!song||!controller.isStarted)return;
+  if(armedJump===kind){controller.cancelJump();return;}
+  var round=song.rounds[currentRound()],unit=songSeconds();if(!round||!(unit>0))return;
+  // A moment of warning is needed: the boundary itself is too late.
+  if(controller.jumpAt(round.end*unit,kind==='again'?round.again*unit:null)){armedJump=kind;refreshTransport(false);}
+ }
  function audioConfig(){
-  return SongViews.soundingConfig(Metronome.configuration(config,transportAudioMode),fields,source);
+  var sounding=config;
+  // People need the tune to find their note, also when only the band plays on.
+  if(controller&&controller.inLead&&transportAudioMode==='sound'&&song&&!Accompaniment.activeSolo(Accompaniment.clean(config))){
+   var heard=Accompaniment.clean(config),silent=true;
+   for(var i=0;i<song.voices;i++)if(Accompaniment.channelGain('voice:'+i,heard)>.05)silent=false;
+   if(silent){heard.melodyVolume=Math.max(85,heard.melodyVolume);heard.voiceSettings=Object.assign({},heard.voiceSettings,Object.fromEntries([[song.melody,Object.assign({},heard.voiceSettings[song.melody],{mode:'normal',volume:100})]]));sounding=heard;}
+  }
+  return SongViews.soundingConfig(Metronome.configuration(sounding,transportAudioMode),fields,source);
  }
  var drone=options.audio===false?null:Accompaniment.createDrone(audioConfig,function(){return source;},function(){
   if(!ABC.synth||!ABC.synth.activeAudioContext)return null;
@@ -376,7 +425,8 @@ exports.mount=function(host,options){
    canFollow:!pdfSelected()&&(selectedView().kind==='notation'?!!(pager||noteFollower):!!textFollower),
    following:!pdfSelected()&&(selectedView().kind==='notation'?(condensed?followEnabled:pager?pager.isFollowing():!!(noteFollower&&noteFollower.isEnabled())):!!(textFollower&&textFollower.isEnabled())),muted:transportMuted,
    audioMode:transportAudioMode,playing:isPlaying,beat:Metronome.atTime(beatModel,ms,isPlaying),
-   label:at?[(at.section||''),'Takt '+at.bar,(at.occurrence>1?at.occurrence+'. gang':'')].filter(Boolean).join(' · '):'',
+   sing:options.audio===false?null:singState(),
+   label:controller&&controller.inLead?text('Forspil'):at?[(at.section||''),'Takt '+at.bar,(at.occurrence>1?at.occurrence+'. gang':'')].filter(Boolean).join(' · '):'',
    message:model?(model.warnings||[]).join(' · '):''};
  }
  function refreshTransport(rebuild){
@@ -568,6 +618,7 @@ exports.mount=function(host,options){
     if(visual===audioVisual)ensureCueData();
     require('$:/plugins/huwiki/abc/chord-navigation.js').jump(chord,audioVisual,controller,pager,function(ms){pendingStart=ms;},visual===audioVisual?null:visibleEvent);
    },anchor:mixerButton,initialFloating:!!(options.floatingMixer&&options.floatingMixer()),initiallyVisible:false,
+   onSingAlong:setSingAlong,onVerse:chooseVerse,
    getConfig:function(){return config;},onVisibilityChange:mixerVisibility,
     getEngineMode:function(){return controller?controller.engineMode():session.engineMode||'auto';},
     onEngineChange:function(mode){if(controller){session.engineMode=controller.setEngineMode(mode);}},
@@ -904,7 +955,7 @@ exports.mount=function(host,options){
   else {stopAndReset();controller.visualObj=null;controller.disable(true);}
   cueDataReady=false;
   try{
-   var arranged=Accompaniment.prepare(ABC,audioVisual,source,config,true,fields);SongViews.soundingAudio(audioVisual,fields);
+   var arranged=arrange();
    transportModel=null;transportTimings=null;if(!instrumentsOnly&&!styleChange)transportPosition=0;
    if(arranged.message)show(arranged.message,true);else show('');
    if(instrumentsOnly||styleChange){
@@ -995,10 +1046,13 @@ exports.mount=function(host,options){
  if(controls){
   if(!ABC.synth||!ABC.synth.supportsAudio||!ABC.synth.supportsAudio())show('Lydafspilning er ikke tilgængelig i denne browser.',true);
   else try{
-   if(audioVisual){var arranged=Accompaniment.prepare(ABC,audioVisual,source,config,true,fields);SongViews.soundingAudio(audioVisual,fields);
+   if(audioVisual){var arranged=arrange();
     if(arranged.message)show(arranged.message,true);}
    controller=AudioController.install(new ABC.synth.SynthController(),ABC,{
     wiki:options.wiki,getConfig:audioConfig,isCurrent:alive,beforePlay:useCue,onPreparing:preparation,
+    extend:extendSound,
+    onLead:function(value){if(!alive())return;if(value)transportPosition=0;if(controller&&controller.midiBuffer)controller.midiBuffer.setVolumes();refreshTransport(false);},
+    onJump:function(jump){if(!jump)armedJump='';if(alive())refreshTransport(false);},
     engineMode:session.engineMode,
     onStatus:function(value){
      if(!alive()||!value)return;
