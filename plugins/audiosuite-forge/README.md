@@ -9,3 +9,7 @@ En lokal HTML-fil kan afspille nabofilen direkte. For at få adgang til lyddata 
 En relativ adresse i en app åbnet fra Drev peger ikke på wikiens mappe i Drev. Derfor stopper Forge-widgetten her med en forklaring, når den møder TiddlyDock.
 
 Forslaget er en valgfri funktion i TiddlyDock, der på brugerens anmodning leverer lyd til editoren for én allerede valgt medietiddler. Genbrug de eksisterende kontroller af bruger, wiki, filversion og læseret. Afvis en anden fil, for stor afkodning eller manglende adgang. Værten styrer levetiden for lyddata og frigiver dem, når editoren lukkes. Udlever ingen Google-loginoplysninger eller generel filadgang. Afprøv først med to konti og en tilbagekaldt deling. Der er ikke ændret noget i TiddlyDock. Lyd, der ligger inde i wikien, virker også der.
+
+## Tak
+
+Bygger på [AudioSuite](https://well-noted.github.io/AudioSuite/) af Thomas E. Tuoti (well-noted), MIT-licens. [Tråden på Talk TiddlyWiki](https://talk.tiddlywiki.org/t/audiosuite-podcast-player-audiobook-mode-waveform-editor-timestamped-note-capture-for-tiddlywiki/15248).

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "audiosuite",
   "name": "AudioSuite Edition",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "coreVersion": "5.4.1",
   "tiddlers": [
     "tiddlers/start.json",

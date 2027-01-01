@@ -70,6 +70,8 @@ items[id+'/readme'].text=items[id+'/readme'].text
  .replace(/, and transcribe selections.*$/m,'.')
  .replace(/^.*(?:Whisper|Transcribe selected region).*$/gm,'')
  .replace(' and transcription API calls','').replace(' with transcription','');
+// Say plainly that this is a changed copy, and whose work it is.
+items[id+'/readme'].text="//AudioSuite is made by Thomas E. Tuoti (well-noted). This copy is changed by ~TiddlyWiki Forge: the parts that send sound to an AI service are removed, and times are kept in milliseconds. Please get the original from// [[his own page|https://well-noted.github.io/AudioSuite/]] //and read about it in// [[the forum thread|https://talk.tiddlywiki.org/t/audiosuite-podcast-player-audiobook-mode-waveform-editor-timestamped-note-capture-for-tiddlywiki/15248]]//. Questions about this copy go to Forge.//\n\n"+items[id+'/readme'].text.trimStart();
 assert.match(editor.text,/var readout/);
 assert.match(editor.text,/utils.toMillisPrecision\(this.attrStartTime\)/);
 assert.match(editor.text,/utils.toMillisPrecision\(this.attrEndTime\)/);
@@ -85,12 +87,12 @@ async function pack(dir,fields,tiddlers){
  if(process.argv.includes('--check')){assert.equal(await readFile(target,'utf8'),next,dir+' is stale');return;}
  await mkdir(out,{recursive:true});await writeFile(target,next);
 }
-await pack('audiosuite',{...base,name:'AudioSuite',version:'0.0.3-forge.3',author:'Thomas E. Tuoti (~well-noted)',license:'MIT',description:'Playback, waveform editing and timed notes. Local build without AI.'},items);
+await pack('audiosuite',{...base,name:'AudioSuite',version:'0.0.3-forge.4',author:'Thomas E. Tuoti (~well-noted)',license:'MIT',description:'Playback, waveform editing and timed notes. Local build without AI.'},items);
 const extras={};
 function add(name,text,fields={}){const title=addon+'/'+name;extras[title]={title,text,...fields};}
 add('widget.js',await read('audiosuite-forge/src/widget.js'),{type:'application/javascript','module-type':'widget'});
 add('readme',await read('audiosuite-forge/src/readme.tid'));
-await pack('audiosuite-forge',{title:addon,name:'AudioSuite Forge',version:'0.3.5',author:'TiddlyWiki Forge',list:'readme',description:'Local audio passages · Lokale lydpassager',dependents:id},extras);
+await pack('audiosuite-forge',{title:addon,name:'AudioSuite Forge',version:'0.3.6',author:'TiddlyWiki Forge',list:'readme',description:'Local audio passages · Lokale lydpassager',dependents:id},extras);
 // Bars and recording. Uses ABC Musik's notation library and its timing format.
 const bridge='$:/plugins/huwiki/audiosuite-abc',parts={};
 const part=(name,text,fields={})=>{const title=bridge+'/'+name;parts[title]={title,text,...fields};};
@@ -119,7 +121,7 @@ part('MediaButton',await read('audiosuite-abc/src/media-button.tid'),{tags:'$:/t
 part('Sidebar',await read('audiosuite-abc/src/sidebar.tid'),{tags:'$:/tags/SideBar',caption:'AudioSuite','list-after':'$:/plugins/huwiki/abc/Sidebar'});
 parts['AudioSuite · Værksted']={title:'AudioSuite · Værksted','forge-display-name':'AudioSuite · Værksted','huwiki-title-da':'AudioSuite · Værksted','huwiki-title-en':'AudioSuite · Workshop',text:await read('audiosuite-abc/src/workshop.tid')};
 part('readme',await read('audiosuite-abc/src/readme.tid'));
-await pack('audiosuite-abc',{title:bridge,name:'AudioSuite ABC',version:'0.18.0',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Follow sheet music in a recording · Følg noderne i en optagelse',dependents:id+' '+addon+' $:/plugins/huwiki/abc'},parts);
+await pack('audiosuite-abc',{title:bridge,name:'AudioSuite ABC',version:'0.18.1',author:'TiddlyWiki Forge',license:'MIT',list:'readme',description:'Follow sheet music in a recording · Følg noderne i en optagelse',dependents:id+' '+addon+' $:/plugins/huwiki/abc'},parts);
 // Four short synthetic recordings. No people, samples or existing recordings.
 const examples='$:/plugins/huwiki/audiosuite-examples',demo={};
 const tunes=JSON.parse(await read('audiosuite-examples/src/tunes.json')),titles=JSON.parse(await read('audiosuite-examples/src/notes.json'));

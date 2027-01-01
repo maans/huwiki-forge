@@ -9,3 +9,8 @@ Brug afspilleren til hele filen. Åbner du wikien fra disken, skal du også væl
 
 !! Listen and select a passage
 Keep the audio beside the wiki. Put the example above in a saved note and replace the filename. Use the player for the full recording. When opening the wiki from disk, select the same file to show the waveform. The full recording is selected at first. Drag the handles and choose ''Play'' or ''Loop''. The note stores start and end times to millisecond precision. Save the wiki to keep your changes. Use one note per passage.
+
+!! Tak / Thanks
+AudioSuite Forge er en udvidelse fra ~TiddlyWiki Forge. Den bygger på [[AudioSuite|https://well-noted.github.io/AudioSuite/]] af Thomas E. Tuoti (//well-noted//), som han deler under MIT-licensen. Tak! [[Læs om originalen i forummet|https://talk.tiddlywiki.org/t/audiosuite-podcast-player-audiobook-mode-waveform-editor-timestamped-note-capture-for-tiddlywiki/15248]].
+
+AudioSuite Forge is an add-on by ~TiddlyWiki Forge. It builds on [[AudioSuite|https://well-noted.github.io/AudioSuite/]] by Thomas E. Tuoti (//well-noted//), which he shares under the MIT licence. Thank you! [[Read about the original in the forum|https://talk.tiddlywiki.org/t/audiosuite-podcast-player-audiobook-mode-waveform-editor-timestamped-note-capture-for-tiddlywiki/15248]].
