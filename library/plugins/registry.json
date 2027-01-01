@@ -143,7 +143,7 @@
         "name": "AniMus Video Export · MP4 til LumaFusion",
         "description": "Choose downloadable MP4, music, speech, effects and caption files independently; reuse completed exports in AniMus and LumaFusion workflows.",
         "author": "HUWiki Forge",
-        "version": "0.1.0-beta.7-audio.2",
+        "version": "0.1.0-beta.8",
         "plugin-type": "plugin",
         "dependents": "$:/plugins/huwiki/musical",
         "requires-reload": "yes",
@@ -151,6 +151,21 @@
         "core-version": ">=5.4.1"
       },
       "path": "../../plugins/animus-video-export/dist/plugin.json"
+    },
+    {
+      "fields": {
+        "title": "$:/plugins/huwiki/animus-pack",
+        "type": "application/json",
+        "name": "AniMus-pakker",
+        "description": "Large AniMus animations in one file beside the wiki · Dansk / English",
+        "author": "HUWiki Forge",
+        "version": "0.1.0",
+        "plugin-type": "plugin",
+        "dependents": "$:/plugins/huwiki/musical",
+        "stability": "STABILITY_1_EXPERIMENTAL",
+        "core-version": ">=5.4.1"
+      },
+      "path": "../../plugins/animus-pack/dist/plugin.json"
     },
     {
       "fields": {
@@ -425,7 +440,7 @@
         "name": "InstantWiki",
         "description": "Documents into editable wikis · Dansk / English · Test",
         "author": "HUWiki",
-        "version": "0.1.0-test.2",
+        "version": "0.1.0-test.3",
         "plugin-type": "plugin"
       },
       "path": "../../plugins/instantwiki/dist/plugin.json"
