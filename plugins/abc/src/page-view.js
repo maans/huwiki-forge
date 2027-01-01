@@ -78,7 +78,9 @@ function fitSystemBounds(svgs){
   // Fit the engraved ink, including labels, accidentals and annotations.
   // The shared source viewBox may contain another system's unused width.
   // Retaining that empty area prevents paper fitting from using the page.
-  svg.setAttribute('viewBox',[box.x-2,box.y-2,box.width+4,box.height+4].join(' '));
+  // Under TAB the next line begins with its chord names. Keep them off the strings.
+  var below=svg.querySelector('[data-huwabc-tab-midi]')?14:2;
+  svg.setAttribute('viewBox',[box.x-2,box.y-2,box.width+4,box.height+2+below].join(' '));
  });
 }
 exports.fitSystemBounds=fitSystemBounds;

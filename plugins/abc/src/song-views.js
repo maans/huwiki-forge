@@ -279,6 +279,37 @@ function verifiedFormParts(ABC,src,groups){
  return canonical.length===variant.length&&canonical.every(function(e,i){return e===variant[i];})?parts:null;
 }
 exports.formParts=formParts;exports.verifiedFormParts=verifiedFormParts;
+// The title, the systems and the closing text of one engraved sheet, with their place.
+function groupsOf(svg){
+ var first=svg.querySelector('.abcjs-staff-wrapper');if(!first)return [];
+ return Array.from(first.parentNode.children).filter(function(n){return n.tagName.toLowerCase()==='g';}).map(function(node){
+  var b={y:0,height:0};try{b=node.getBBox();}catch(ignore){}
+  return {node:node,y:b.y,height:b.height,system:node.classList.contains('abcjs-staff-wrapper')};
+ });
+}
+// Where a sheet is divided on paper: [top, …, bottom]. It stays on one page while the
+// notes keep at least 70 % of the full width; otherwise it is cut between two systems.
+function printCuts(svg,vb){
+ var top=vb.y,end=vb.y+vb.height,full=1.42*vb.width,whole=[top,end];
+ if(vb.height<=full/.7)return whole;
+ var systems=groupsOf(svg).filter(function(g){return g.system&&g.height>0;});
+ if(systems.length<2)return whole;
+ var gaps=systems.slice(1).map(function(g,i){return (systems[i].y+systems[i].height+g.y)/2;});
+ var count=Math.ceil(vb.height/full),cuts=[top];
+ // Equal pages look calmer than one full page and a single line on the next.
+ for(;count<=systems.length;count++){
+  cuts=[top];
+  for(var n=1;n<count;n++){
+   var goal=top+(end-top)*n/count,last=cuts[cuts.length-1];
+   var left=gaps.filter(function(y){return y>last;});if(!left.length)break;
+   cuts.push(left.reduce(function(a,b){return Math.abs(b-goal)<Math.abs(a-goal)?b:a;}));
+  }
+  cuts.push(end);
+  if(cuts.slice(1).every(function(y,i){return y-cuts[i]<=full/.85;}))return cuts;
+ }
+ return cuts;
+}
+exports.printCuts=printCuts;
 function makeCondensed(host,ABC,src,all,instrument,wiki,title,onChange,spread,onManual,strophicPeriod,formGroups,mappedSpec){
  var doc=host.ownerDocument,root=doc.createElement('div'),page=0,arrays=[],pages=[],variants=[],active=0,events=[],indices={},parts=mappedSpec?mappedSpec.sources:formGroups?verifiedFormParts(ABC,src,formGroups):strophicPeriod?strophicParts(src,strophicPeriod):condensedParts(src,all),formActiveOnly=!!(formGroups&&wiki.getTiddler(title).fields["abc-form-active-only"]==="yes");
  if(!parts)return null;
@@ -373,14 +404,27 @@ function makeCondensed(host,ABC,src,all,instrument,wiki,title,onChange,spread,on
  }
  function print(context){
   var label=instrument.printDescription(wiki,key,arrays[0].getKeySignature());
-  var sheets=((formActiveOnly||strophicPeriod)&&!all?[variants[active]]:pages).map(function(p){
-   var sheet=doc.createElement('section'),body=doc.createElement('div'),block=doc.createElement('div'),svg=p.querySelector('.abcjs-note').ownerSVGElement.cloneNode(true);
-   svg.querySelectorAll('.huwabc-minimal-cursor').forEach(function(n){n.remove();});
-   svg.querySelectorAll('.huwabc-playing-note').forEach(function(n){n.classList.remove('huwabc-playing-note');});
-   var vb=svg.viewBox.baseVal,ratio=Math.min(1,1.42*vb.width/vb.height);
-   sheet.className='huwabc-page';body.className='huwabc-page-body';block.className='huwabc-system-block';
-   body.style.width=(90*ratio)+'%';body.style.margin='0 auto';sheet.style.cssText='background:white;width:210mm;max-width:100%;aspect-ratio:210/297;padding:10mm 0;box-sizing:border-box';
-   sheet.appendChild(body);body.appendChild(block);block.appendChild(svg);return sheet;
+  var sheets=[];
+  ((formActiveOnly||strophicPeriod)&&!all?[variants[active]]:pages).forEach(function(p){
+   var source=p.querySelector('.abcjs-note').ownerSVGElement,vb=source.viewBox.baseVal,cuts=printCuts(source,vb);
+   cuts.slice(1).forEach(function(bottom,index){
+    var top=cuts[index],height=bottom-top,ratio=Math.min(1,1.42*vb.width/height);
+    var sheet=doc.createElement('section'),body=doc.createElement('div'),block=doc.createElement('div'),svg=source.cloneNode(true);
+    svg.querySelectorAll('.huwabc-minimal-cursor').forEach(function(n){n.remove();});
+    svg.querySelectorAll('.huwabc-playing-note').forEach(function(n){n.classList.remove('huwabc-playing-note');});
+    if(cuts.length>2){
+     // The marks of the other pages must go: an SVG may draw outside its own frame.
+     var drawn=groupsOf(source),copies=groupsOf(svg);
+     drawn.forEach(function(g,n){var middle=g.y+g.height/2;if(middle<top||middle>bottom)copies[n].node.remove();});
+    }
+    svg.setAttribute('viewBox',[vb.x,top,vb.width,height].join(' '));
+    // ABCJS places its responsive SVG absolutely. On paper it would then fill the
+    // whole sheet, ignore the width below and be cut off at the bottom.
+    svg.style.cssText='position:static;display:block;width:100%;height:auto';
+    sheet.className='huwabc-page';body.className='huwabc-page-body';block.className='huwabc-system-block';
+    body.style.width=(90*ratio)+'%';body.style.margin='0 auto';body.style.paddingTop='10mm';sheet.style.cssText='background:white;width:210mm;max-width:100%;aspect-ratio:210/297;box-sizing:border-box';
+    sheet.appendChild(body);body.appendChild(block);block.appendChild(svg);sheets.push(sheet);
+   });
   });
   return require('$:/plugins/huwiki/abc/print-export.js').open({doc:doc,title:title,context:context,language:'da',instrumentLabel:label,pages:sheets,geom:{width:210,height:297,margin:10}});
  }
