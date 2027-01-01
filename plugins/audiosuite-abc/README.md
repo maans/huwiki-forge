@@ -11,3 +11,7 @@
 - **Grænser.** Højst 10 minutter ad gangen. Tempoet må svinge mellem cirka det halve og det dobbelte af gennemsnittet. D.C., D.S. og coda følges ikke af sig selv, men kan trykkes ind. En forkert melodi giver en advarsel, men takterne placeres alligevel og kan fortrydes.
 
 Kontrol: `node --test tests/audiosuite-abc.test.mjs` og `CHROME=… node scripts/audiosuite-edition-browser-smoke.mjs`.
+
+## Tak
+
+Bygger på [AudioSuite](https://well-noted.github.io/AudioSuite/) af Thomas E. Tuoti (well-noted), MIT-licens. [Tråden på Talk TiddlyWiki](https://talk.tiddlywiki.org/t/audiosuite-podcast-player-audiobook-mode-waveform-editor-timestamped-note-capture-for-tiddlywiki/15248).

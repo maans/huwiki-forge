@@ -24,9 +24,9 @@ All Editions are **test versions**; a working automated test does not mean every
 | --- | --- |
 | **Demo** | A small wiki for trying editing and saving. |
 | **[Twister](editions/twister/README.md)** | Write, map, play and publish branching stories; discover and import stories in the [library](docs/twister-library.md), with optional Twine/Twee exchange. Working name. |
-| **TranscribeABC** | Turn a recording into an editable ABC score, with examples and answers. |
+| **TranscribeABC** | Turn a recording into an editable ABC score, with examples and answers. Builds on [AudioSuite](https://well-noted.github.io/AudioSuite/) by Thomas E. Tuoti. |
 | **TranscribeABC AI** | Proof of concept: several voices from one recording, sorted by your own AI connection. |
-| **AudioSuite** | Timed notes, waveform passages, sound buttons and scores that follow a recording. |
+| **AudioSuite** | Timed notes, waveform passages, sound buttons and scores that follow a recording. Based on [AudioSuite](https://well-noted.github.io/AudioSuite/) by Thomas E. Tuoti. |
 | **HUPedia** | Editable articles, fact boxes and bilingual article views. |
 | **Encyclopedia** | Topics, search and a glossary in Télumire's theme, for non-commercial use. |
 | **Music** | ABC notation, playback, a mixer, teaching examples and MuseScore-to-ABC import. |

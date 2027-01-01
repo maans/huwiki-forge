@@ -169,3 +169,8 @@ Bends are saved as readable text in `$:/huwiki/abc/bends/` and the note's name, 
 * If you have an audio or video file with the same performance, ''Find the bars from an audio file'' can place the bars. The file stays on your computer. The sound cannot be fetched from YouTube itself.
 
 Use one note for each recording. Save the wiki to keep your changes.
+
+!! Tak / Thanks
+AudioSuite ABC er en udvidelse fra ~TiddlyWiki Forge. Den bygger på [[AudioSuite|https://well-noted.github.io/AudioSuite/]] af Thomas E. Tuoti (//well-noted//), som han deler under MIT-licensen. Tak! [[Læs om originalen i forummet|https://talk.tiddlywiki.org/t/audiosuite-podcast-player-audiobook-mode-waveform-editor-timestamped-note-capture-for-tiddlywiki/15248]].
+
+AudioSuite ABC is an add-on by ~TiddlyWiki Forge. It builds on [[AudioSuite|https://well-noted.github.io/AudioSuite/]] by Thomas E. Tuoti (//well-noted//), which he shares under the MIT licence. Thank you! [[Read about the original in the forum|https://talk.tiddlywiki.org/t/audiosuite-podcast-player-audiobook-mode-waveform-editor-timestamped-note-capture-for-tiddlywiki/15248]].
