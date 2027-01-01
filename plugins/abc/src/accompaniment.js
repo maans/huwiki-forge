@@ -143,7 +143,11 @@ function selectStyle(config,key,source,fields){
  return clean(next);
 }
 function withStyle(current,key,source,fields){return selectStyle(current,key,source,fields);}
-function clean(c){c=c||{};if(styles[c.style])c=Object.assign({},styles[c.style],c);return {reverb:volume(c.reverb,0),backingModes:backingModes(c),droneEnabled:c.droneEnabled===true,droneVolume:volume(c.droneVolume,42),droneMode:choice(c.droneMode,['sa','sa-pa','sa-ma'],'sa-pa'),droneTimbre:choice(c.droneTimbre,['tanpura','shruti','tanpura-recorded','tanpura-samples'],'shruti'),droneSa:choice(String(c.droneSa===undefined?'auto':c.droneSa),['auto','0','1','2','3','4','5','6','7','8','9','10','11'],'auto'),enabled:c.enabled===true,metronome:c.metronome===true,metronomeVolume:volume(c.metronomeVolume,60),metronomeSound:metronomeSounds[c.metronomeSound]?c.metronomeSound:'wood',metronomeAccent:c.metronomeAccent!==false,style:(styles[c.style]||c.style==='custom'||c.style==='auto')?c.style:'auto',bass:member(c.bass,basses,'alternate'),chords:member(c.chords,chords,'offbeat'),drums:member(c.drums,drums,'pop'),melodyInstrument:member(c.melodyInstrument,melodyInstruments,'source'),bassInstrument:soundNumber(c.bassInstrument,0,127,33),chordInstrument:soundNumber(c.chordInstrument,0,127,24),drumSound:soundNumber(c.drumSound,35,81,'kit'),autoInstruments:autoInstruments(c),melodyVolume:volume(c.melodyVolume,100),bassVolume:volume(c.bassVolume,72),chordVolume:volume(c.chordVolume,48),drumVolume:volume(c.drumVolume,48),variation:volume(c.variation,35),seed:Number.isFinite(Number(c.seed))?Math.floor(Number(c.seed)):1,form:choice(c.form,['auto','AABA','ABAC','AAB','AB','BLUES','FREE','none'],'auto'),feel:choice(c.feel,['form','two','four'],'form'),bassSource:voiceRouting.bassSource(c.bassSource),voiceSettings:voiceRouting.clean(c.voiceSettings),repeatCounts:repeatPlanModule.clean(c.repeatCounts)};}
+function clean(c){c=c||{};if(styles[c.style])c=Object.assign({},styles[c.style],c);var out={reverb:volume(c.reverb,0),backingModes:backingModes(c),droneEnabled:c.droneEnabled===true,droneVolume:volume(c.droneVolume,42),droneMode:choice(c.droneMode,['sa','sa-pa','sa-ma'],'sa-pa'),droneTimbre:choice(c.droneTimbre,['tanpura','shruti','tanpura-recorded','tanpura-samples'],'shruti'),droneSa:choice(String(c.droneSa===undefined?'auto':c.droneSa),['auto','0','1','2','3','4','5','6','7','8','9','10','11'],'auto'),enabled:c.enabled===true,metronome:c.metronome===true,metronomeVolume:volume(c.metronomeVolume,60),metronomeSound:metronomeSounds[c.metronomeSound]?c.metronomeSound:'wood',metronomeAccent:c.metronomeAccent!==false,style:(styles[c.style]||c.style==='custom'||c.style==='auto')?c.style:'auto',bass:member(c.bass,basses,'alternate'),chords:member(c.chords,chords,'offbeat'),drums:member(c.drums,drums,'pop'),melodyInstrument:member(c.melodyInstrument,melodyInstruments,'source'),bassInstrument:soundNumber(c.bassInstrument,0,127,33),chordInstrument:soundNumber(c.chordInstrument,0,127,24),drumSound:soundNumber(c.drumSound,35,81,'kit'),autoInstruments:autoInstruments(c),melodyVolume:volume(c.melodyVolume,100),bassVolume:volume(c.bassVolume,72),chordVolume:volume(c.chordVolume,48),drumVolume:volume(c.drumVolume,48),variation:volume(c.variation,35),seed:Number.isFinite(Number(c.seed))?Math.floor(Number(c.seed)):1,form:choice(c.form,['auto','AABA','ABAC','AAB','AB','BLUES','FREE','none'],'auto'),feel:choice(c.feel,['form','two','four'],'form'),bassSource:voiceRouting.bassSource(c.bassSource),voiceSettings:voiceRouting.clean(c.voiceSettings),repeatCounts:repeatPlanModule.clean(c.repeatCounts)};
+ // Sing-along choices are only written when they differ from the usual.
+ if([0,2,8].indexOf(c.introBars)>=0)out.introBars=c.introBars;if(c.tonicEnding===false)out.tonicEnding=false;
+ return out;
+}
 function choice(v,choices,fallback){return choices.includes(v)?v:fallback;}
 function volume(n,d){return Number.isFinite(Number(n))?Math.max(0,Math.min(100,Math.round(Number(n)))):d;}
 // A guitar rhythm voice has a real mixer level, separate from note velocity.
@@ -923,7 +927,7 @@ function liveKey(k,a,b){
 }
 function liveConfigChange(before,after){
  var a=clean(before),b=clean(after);
- return Object.keys(a).every(function(k){return liveKey(k,a,b);});
+ return Object.keys(Object.assign({},a,b)).every(function(k){return liveKey(k,a,b);});
 }
 function onlyVolumes(before,after){
  var a=Object.assign({},before),b=Object.assign({},after);
@@ -931,7 +935,7 @@ function onlyVolumes(before,after){
  var keys=Object.keys(a);
  if(keys.length!==Object.keys(b).length||keys.some(function(k){return JSON.stringify(a[k])!==JSON.stringify(b[k]);}))return false;
  var ca=read(before),cb=read(after);
- return Object.keys(ca).every(function(k){return liveKey(k,ca,cb);});
+ return Object.keys(Object.assign({},ca,cb)).every(function(k){return liveKey(k,ca,cb);});
 }
 // A Solo is global across notated voices, style bass/chords/drums and the
 // metronome/drone. A master-disabled generated part cannot silence everything
@@ -1087,6 +1091,6 @@ function createMixer(ABC,getConfig){
 }
 function mountVoices(parent,ABC,source,getConfig,onChange,options){return require('$:/plugins/huwiki/abc/voice-controls.js').mount(parent,ABC,source,getConfig,onChange,options);}
 function mountRepeats(parent,ABC,source,getConfig,onChange){return require('$:/plugins/huwiki/abc/repeat-controls.js').mount(parent,ABC,source,getConfig,onChange);}
-exports.rhythmAudition=rhythmAudition;exports.mountRepeats=mountRepeats;exports.repeatPlan=repeatPlanModule;exports.mountVoices=mountVoices;exports.voiceRouting=voiceRouting;exports.basses=basses;exports.chords=chords;exports.drums=drums;
+exports.finalTonic=finalTonic;exports.rhythmAudition=rhythmAudition;exports.mountRepeats=mountRepeats;exports.repeatPlan=repeatPlanModule;exports.mountVoices=mountVoices;exports.voiceRouting=voiceRouting;exports.basses=basses;exports.chords=chords;exports.drums=drums;
 exports.withStyle=withStyle;exports.grooves=groove.styles;exports.selectStyle=selectStyle;exports.withBackingSound=withBackingSound;exports.channelGain=channelGain;exports.activeSolo=activeSolo;exports.backingModes=backingModes;exports.liveConfigChange=liveConfigChange;exports.createDrone=createDrone;exports.droneModes=droneModes;exports.droneTimbres=droneTimbres;exports.droneRoots=droneRoots;exports.createMixer=createMixer;exports.onlyVolumes=onlyVolumes;exports.clean=clean;exports.resolve=resolve;exports.read=read;exports.styles=styles;exports.metronomeSounds=metronomeSounds;exports.metronomePattern=metronomePattern;exports.prepare=prepare;exports.mount=mount;exports.patterns=patterns;exports.info=info;exports.meterProfile=meterProfile;exports.compatibleStyles=compatibleStyles;
 })();

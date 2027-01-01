@@ -60,23 +60,28 @@ function cloneSequence(sequence) {
   });
   return copy;
 }
-function capture(params) {
+function capture(params, extend) {
   var v = params.visualObj, o = params.options || {};
   var sequence = v ? v.setUpAudio(o) : params.sequence;
   if (!sequence || !Array.isArray(sequence.tracks)) throw new Error('Musiksekvensen mangler.');
+  // Sound before and after the song (sing-along). The score keeps its clock.
+  var extra = extend ? extend(sequence) : null;
+  if (extra) sequence = extra.sequence;
   var meter = v ? v.getMeterFraction() : { num: 1, den: 1 };
   var meterSize = meter.den ? meter.num / meter.den : 1;
   var ms = params.millisecondsPerMeasure || (v ? v.millisecondsPerMeasure(sequence.tempo) : 1000);
   if (!(ms > 0) || !(meterSize > 0) || !Number.isFinite(sequence.totalDuration)) throw new Error('Musikkens tempo eller længde er ugyldig.');
   var swing=Number(o.swing),pickup=v&&!o.drumIntro&&typeof v.getPickupLength==='function'?v.getPickupLength():0;
+  if (extra) pickup += extra.lead;
   var captured = alignSwingExpression(cloneSequence(sequence),swing,meter.den,pickup), initParams = Object.assign({}, params);
   if (v) {
     // Prepare MIDI timing on the real visual object once, then give both
     // engines the same immutable musical events. No source is rewritten.
     var proxy = Object.create(v); proxy.setUpAudio = function () { return cloneSequence(captured); };
+    if (extra) proxy.getPickupLength = function () { return pickup; };
     initParams.visualObj = proxy;
   } else initParams.sequence = cloneSequence(captured);
-  return { sequence: captured, initParams: initParams, swing: swing, meterDen: meter.den, pickup: pickup, ms: ms, meterSize: meterSize, beats: v ? v.getBeatsPerMeasure() : 4, visualObj: v, secondsPerWhole: ms / 1000 / meterSize };
+  return { extra: extra, sequence: captured, initParams: initParams, swing: swing, meterDen: meter.den, pickup: pickup, ms: ms, meterSize: meterSize, beats: v ? v.getBeatsPerMeasure() : 4, visualObj: v, secondsPerWhole: ms / 1000 / meterSize };
 }
 function exceedsBufferBudget(meta, rate, budget) {
   var groups = new Set(['melodyVolume']);
@@ -236,7 +241,7 @@ function createMixer(ABC, getConfig, options) {
   }
   function begin(params) {
     stopInner(); lastParams=params; job=setupJob(); var current=job;
-    meta=capture(params);current.meta=meta;current.params=params;
+    meta=capture(params,options.extend);current.meta=meta;current.params=params;
     var requested=current.mode;
     status({engine:requested==='auto'?'original':requested,mode:requested,phase:'loading',reason:requested==='auto'?null:'manual',details:null,stats:null,resourceInfo:null,pcmBytes:null,progress:0});
     // Large scores use the same samplebank in real time, not full-song stems.
@@ -400,7 +405,29 @@ function createMixer(ABC, getConfig, options) {
   api.start = function () { if (!inner || state.phase !== 'ready' || options.isCancelled && options.isCancelled()) throw abortError(); return inner.start(); };
   api.pause = function () { if (state.phase === 'loading') { api.cancel(); return; } if (inner) return inner.pause(); };
   api.resume = api.start;
-  api.seek = function (position, units) { if (inner && state.phase === 'ready') return inner.seek(position, units); };
+  // The player counts from the song's first note. Any introduction lies before
+  // zero and the closing chord after the song, in the same prepared sound.
+  function extra() { return meta && meta.extra || null; }
+  function leadSeconds() { var e = extra(); return e ? e.lead * meta.secondsPerWhole : 0; }
+  api.seek = function (position, units) {
+    if (!inner || state.phase !== 'ready') return;
+    if (!extra() && !options.extend) return inner.seek(position, units);
+    var seconds = units === 'seconds' ? position : units === 'beats' ? position * meta.ms / meta.beats / 1000 : position * (extra() ? extra().song : meta.sequence.totalDuration) * meta.secondsPerWhole;
+    if (!Number.isFinite(seconds)) return;
+    // Back at the very beginning, the next Play includes the introduction.
+    var running = inner.isRunning, target = seconds <= 0 && !running ? 0 : Math.max(0, leadSeconds() + seconds), result = inner.seek(target, 'seconds');
+    // ABCJS keeps its old starting point when a playing sound is moved.
+    if (running && inner.isRunning) { var began = mainContext(ABC).currentTime - target; if (Math.abs(began - inner.startTimeSec) > .05) inner.startTimeSec = began; }
+    return result;
+  };
+  api.leadSeconds = leadSeconds;
+  api.songPosition = function () {
+    if (!inner) return 0;
+    var at = inner.isRunning && Number.isFinite(inner.startTimeSec) ? mainContext(ABC).currentTime - inner.startTimeSec : inner.pausedTimeSec || 0;
+    return at - leadSeconds();
+  };
+  api.closing = function () { var e = extra(); return e && e.tail ? { follows: e.follows, at: e.tailAt * meta.secondsPerWhole, seconds: e.tail * meta.secondsPerWhole, wait: (e.tailAt + e.tail - e.song) * meta.secondsPerWhole, ring: (e.tailAt - e.song) * meta.secondsPerWhole } : null; };
+  api.seekClosing = function () { var c = api.closing(); if (c && inner) inner.seek(leadSeconds() + c.at, 'seconds'); return c; };
   api.finished = function () { if (inner) return inner.finished(); };
   api.setVolumes = function () { if (inner && inner.setVolumes) inner.setVolumes(); };
   api.scheduleAhead = function (seconds) { if (inner && inner.scheduleAhead) inner.scheduleAhead(seconds); };
@@ -414,7 +441,14 @@ function createMixer(ABC, getConfig, options) {
   api.setForceReserve = function(value){forced=!!value;api.cancel();state.phase='idle';return forced;};
   api.retryOriginal = function () { return api.setForceReserve(false); };
   api.audition = function (notes, tune, more) {return audition(ABC,notes,tune,Object.assign({},options,more||{},{getConfig:getConfig,engineMode:mode(),forceReserve:false}));};
-  ['duration', 'fadeLength', 'audioBuffers', 'flattened', 'directSource', 'isRunning', 'pausedTimeSec', 'startTimeSec', 'millisecondsPerMeasure', 'beatsPerMeasure'].forEach(function (key) { Object.defineProperty(api, key, { enumerable: true, get: function () { return inner && inner[key]; } }); });
+  ['duration', 'fadeLength', 'audioBuffers', 'flattened', 'directSource', 'isRunning', 'pausedTimeSec', 'startTimeSec', 'millisecondsPerMeasure', 'beatsPerMeasure'].forEach(function (key) { Object.defineProperty(api, key, { enumerable: true, get: function () {
+    var value = inner && inner[key];
+    if (!Number.isFinite(value) || !extra()) return value;
+    if (key === 'duration') return extra().song * meta.secondsPerWhole + 2;
+    if (key === 'pausedTimeSec') return Math.max(0, value - leadSeconds());
+    if (key === 'startTimeSec') return value + leadSeconds();
+    return value;
+  } }); });
   return api;
 }
 

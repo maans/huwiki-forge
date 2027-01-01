@@ -59,6 +59,20 @@ I minimixeren kan du vælge instrumenter og lydstyrke for de noterede stemmer. A
 * [[Gentagelser, 3 eller 4 gennemspilninger og volter|HUWiki ABC – Gentagelser]].
 * [[Skiftende taktarter og Kopanitsa|HUWiki ABC – Taktartsskift og Kopanitsa]].
 
+!! Fællessang
+
+Åbn minimixeren, vælg fanen ''Akkompagnement'', og slå ''Fællessang'' til. Så får sangen:
+
+* et ''forspil'' lavet af melodiens sidste takter. Vælg 2, 4 eller 8 takter eller intet. Har sangen selv et noteret forspil, bruges det.
+* ''alle vers'', som de står i noderne. Skriv fx `"^6x"` ved gentagelsestegnet, hvis melodien skal spilles seks gange.
+* en ''slutning'', man kan mærke. Ender sangen på en åben akkord, kommer der én takt ekstra på grundakkorden. Det kan slås fra for den enkelte sang.
+
+Mens musikken spiller, kan du trykke ''Ét vers til'' eller ''Slut efter verset''. Valget sker, når verset er slut.
+
+Fællessang gælder alle sange, til wikien bliver genindlæst. Noderne bliver ikke ændret. Skal wikien altid starte med fællessang, så skriv `yes` i [[$:/config/huwiki/abc/SingAlong]].
+
+[[Prøv med et lille eksempel|HUWiki ABC – Eksempel: Fællessang]]
+
 Hvis lyden ikke starter, så tjek lydstyrken og den valgte lydmotor i minimixeren. Gem og genindlæs wikien efter en pluginopdatering.
 
 

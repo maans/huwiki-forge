@@ -17,6 +17,12 @@ exports.install=function(controller,ABC,options){
  var selectedEngine=normalizeEngine(options.engineMode||(options.wiki&&options.wiki.getTiddlerText&&options.wiki.getTiddlerText('$:/config/huwiki/abc/audio-engine-mode','auto'))||'auto');
  var nativeSetTune=controller.setTune,nativeLoad=controller.load,nativeRestart=controller.restart;
  var resumePosition=null;
+ // Sing-along: the song's clock waits for the introduction, and the closing
+ // chord rings out before the song reports that it has ended.
+ var leadTimer=null,tailTimer=null,ringTimer=null,jump=null,jumpTimer=null;
+ function lead(value){if(!!controller.inLead===value)return;controller.inLead=value;if(options.onLead)options.onLead(value);}
+ function dropJump(){if(jumpTimer!==null){clearInterval(jumpTimer);jumpTimer=null;}if(jump){jump=null;if(options.onJump)options.onJump(null);}}
+ function clearExtra(){[leadTimer,tailTimer,ringTimer].forEach(function(timer){if(timer!==null)clearTimeout(timer);});leadTimer=tailTimer=ringTimer=null;lead(false);}
  function alive(stamp){return stamp===revision&&!controller._disposed&&(!options.isCurrent||options.isCurrent());}
  function check(stamp){if(!alive(stamp))throw cancelled();}
  function stopped(paused){if(options.onStop)options.onStop(!!paused);}
@@ -51,6 +57,7 @@ exports.install=function(controller,ABC,options){
  function discard(keepPosition){
   if(!keepPosition)resumePosition=null;
   revision++;pending=null;playPending=null;cancelPreparing();controller.isLoading=false;controller.isLoaded=false;
+  clearExtra();dropJump();
   stopTimer(true);controller.timer=null;
   var buffer=controller.midiBuffer;controller.midiBuffer=null;
   if(buffer){if(buffer.cancel)buffer.cancel();try{buffer.stop();}catch(_ignore){}if(buffer.release)buffer.release();else if(buffer.disposeMixer)buffer.disposeMixer();}
@@ -75,7 +82,7 @@ exports.install=function(controller,ABC,options){
    buffer=controller.midiBuffer;
    if(!buffer){
     buffer=Reserve.createMixer(ABC,options.getConfig,{wiki:options.wiki,
-     engineMode:function(){return selectedEngine==='auto'&&options.sessionEngine?options.sessionEngine()||'auto':selectedEngine;},isCancelled:function(){return controller._disposed||controller.midiBuffer!==buffer||(options.isCurrent&&!options.isCurrent());},
+     extend:options.extend,engineMode:function(){return selectedEngine==='auto'&&options.sessionEngine?options.sessionEngine()||'auto':selectedEngine;},isCancelled:function(){return controller._disposed||controller.midiBuffer!==buffer||(options.isCurrent&&!options.isCurrent());},
      onStatus:function(state){if(controller.midiBuffer===buffer&&(!options.isCurrent||options.isCurrent())&&options.onStatus)options.onStatus(state);},runtime:options.runtime});
     controller.midiBuffer=buffer;
    }
@@ -134,13 +141,79 @@ exports.install=function(controller,ABC,options){
    check(stamp);
    controller.isStarted=true;
    if(controller.cursorControl&&controller.cursorControl.onStart)controller.cursorControl.onStart();
-   check(stamp);controller.midiBuffer.start();controller.timer.start(controller.percent);
+   check(stamp);
+   var waiting=controller.midiBuffer.songPosition&&!(controller.percent>0)?-controller.midiBuffer.songPosition():0;
+   clearTimeout(ringTimer);ringTimer=null;
+   if(waiting>.005)lead(true);
+   controller.midiBuffer.start();
+   if(waiting>.005)startAfterLead(stamp);else controller.timer.start(controller.percent);
    if(options.onStatus&&controller.midiBuffer.getState)options.onStatus(controller.midiBuffer.getState());
    if(controller.control)controller.control.pushPlay(true);
    finishPreparing(preparation);
    return {status:'ok'};
   }).catch(function(error){finishPreparing(preparation);throw error;});
  };
+ function startAfterLead(stamp){
+  clearTimeout(leadTimer);
+  // The sound has its own clock, and it may wait for the browser. Ask it.
+  var left=-controller.midiBuffer.songPosition();
+  if(left>.004){leadTimer=setTimeout(function(){leadTimer=null;if(alive(stamp)&&controller.isStarted&&controller.midiBuffer&&controller.inLead)startAfterLead(stamp);},Math.max(4,Math.min(250,left*1000-3)));return;}
+  lead(false);controller.timer.start(0);
+ }
+ var nativeSeek=controller.seek;
+ if(nativeSeek)controller.seek=function(){
+  dropJump();
+  if(ringTimer!==null){clearTimeout(ringTimer);ringTimer=null;if(controller.midiBuffer)controller.midiBuffer.stop();}
+  var result=nativeSeek.apply(controller,arguments);
+  if(controller.inLead&&controller.isStarted){clearTimeout(leadTimer);leadTimer=null;lead(false);if(controller.timer)controller.timer.start();}
+  return result;
+ };
+ var nativeFinished=controller.finished;
+ function end(){tailTimer=null;nativeFinished.call(controller);}
+ if(nativeFinished)controller.finished=function(){
+  var buffer=controller.midiBuffer,tail=buffer&&buffer.closing&&buffer.closing();
+  if(jump&&jump.target!==null&&controller.isStarted){move();return 'continue';}
+  dropJump();
+  if(controller.isLooping){
+   if(!buffer||!buffer.songPosition)return nativeFinished.call(controller);
+   controller.timer.reset();controller.timer.start(0);buffer.seek(0);return 'continue';
+  }
+  if(!tail||!tail.follows||!controller.isStarted){
+   var result=nativeFinished.call(controller);
+   // Let the last note ring, but stop before the closing chord that waits
+   // later in the same sound.
+   if(tail&&ringTimer===null)ringTimer=setTimeout(function(){ringTimer=null;if(!controller.isStarted&&controller.midiBuffer===buffer)buffer.stop();},Math.max(0,Math.min(2,tail.ring-.1))*1000);
+   return result;
+  }
+  if(tailTimer===null)tailTimer=setTimeout(end,tail.wait*1000);
+ };
+ // Repeat a verse, or stop after it. The move is made just before the boundary,
+ // where both places have the same lead-in, so no attack is lost.
+ controller.jumpAt=function(at,target){
+  dropJump();
+  if(!Number.isFinite(at)||!controller.midiBuffer||!controller.midiBuffer.songPosition)return false;
+  var early=target===null?.02:Math.min(.06,target+(controller.midiBuffer.leadSeconds?controller.midiBuffer.leadSeconds():0));
+  jump={at:at,target:target};if(options.onJump)options.onJump(jump);
+  jumpTimer=setInterval(function(){
+   var buffer=controller.midiBuffer;if(!buffer||!controller.isStarted||controller.inLead||tailTimer!==null)return;
+   if(buffer.songPosition()>=jump.at-early)move();
+  },12);
+  return true;
+ };
+ function move(){
+  var buffer=controller.midiBuffer,target=jump.target,over=buffer.songPosition()-jump.at;dropJump();
+  if(over>.5)return;
+  if(target===null){
+   controller.timer.pause();
+   var tail=buffer.seekClosing();
+   if(tail)tailTimer=setTimeout(end,tail.seconds*1000);else{buffer.stop();end();}
+   return;
+  }
+  // A place before zero is the end of the introduction.
+  buffer.seek(target+over,'seconds');
+  controller.timer.setProgress(Math.max(0,buffer.songPosition()),'seconds');
+ }
+ controller.cancelJump=dropJump;
  controller.play=function(){
   if(playPending)return playPending;
   var stamp=revision,preparation=controller.isStarted?null:beginPreparing();
@@ -168,7 +241,10 @@ exports.install=function(controller,ABC,options){
   if(controller.isLoading){discard();return;}
   revision++;pending=null;playPending=null;cancelPreparing();
   if(Reserve.stopAuditions)Reserve.stopAuditions();
-  if(controller.timer)controller.timer.pause();
+  if(tailTimer!==null){clearTimeout(tailTimer);if(controller.midiBuffer)controller.midiBuffer.stop();end();return;}
+  clearTimeout(leadTimer);leadTimer=null;
+  if(controller.inLead){lead(false);controller.timer.reset();}
+  else if(controller.timer)controller.timer.pause();
   if(controller.midiBuffer)try{controller.midiBuffer.pause();}catch(_ignore){}
   controller.isStarted=false;if(controller.control)controller.control.pushPlay(false);stopped(true);
  };

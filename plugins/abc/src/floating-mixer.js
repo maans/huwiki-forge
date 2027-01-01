@@ -242,6 +242,30 @@ module-type: library
     var transport=typeof options.getTransportState==='function'?TransportControls.mount(panel,{
       language:isDanish?'da':'en',getState:options.getTransportState,onSeek:options.onSeek,onTempo:options.onTempo,onMute:options.onMute,onAudioMode:options.onAudioMode,onFollow:options.onFollow
     }):null;
+    // Sing-along: the two things a leader needs while people are singing.
+    var verseRow=null,verseLabel=null,verseButtons={};
+    if(typeof options.onVerse==='function'){
+      verseRow=node('div','huwabc-mini-mixer-verses');verseRow.hidden=true;verseRow.setAttribute('role','group');verseRow.setAttribute('aria-label',word('Fællessang','Sing-along'));
+      verseLabel=node('span','huwabc-mini-mixer-verse');verseLabel.setAttribute('role','status');verseRow.appendChild(verseLabel);
+      [['again',word('Ét vers til','Once more'),word('Verset spilles én gang til, når det er slut','Play this verse again when it ends')],
+       ['finish',word('Slut efter verset','End after verse'),word('Sangen slutter efter dette vers','The song ends after this verse')]].forEach(function(spec){
+        var button=node('button','huwabc-mini-mixer-verse-button',spec[1]);button.type='button';button.title=spec[2];
+        button.addEventListener('click',function(){options.onVerse(spec[0]);});verseRow.appendChild(button);verseButtons[spec[0]]=button;
+      });
+      panel.appendChild(verseRow);
+    }
+    function updateVerses(state){
+      if(!verseRow)return;
+      var sing=state&&state.sing,shown=!!(sing&&sing.on&&sing.ready&&sing.playing);
+      if(verseRow.hidden===shown)verseRow.hidden=!shown;
+      if(!shown)return;
+      var text=sing.lead?word('Forspil','Introduction'):sing.rounds>1?word('Vers ','Verse ')+(sing.round+1)+word(' af ',' of ')+sing.rounds:'';
+      if(verseLabel.textContent!==text)verseLabel.textContent=text;
+      verseButtons.again.setAttribute('aria-pressed',String(sing.armed==='again'));
+      verseButtons.finish.setAttribute('aria-pressed',String(sing.armed==='finish'));
+      verseButtons.again.disabled=sing.lead;
+      verseButtons.finish.disabled=sing.lead||sing.round>=sing.rounds-1;
+    }
     var content=node('div','huwabc-mini-mixer-content');panel.appendChild(content);
     // Touch-sized bottom grip; native CSS resize is not reliable on iPad.
     var resizeGrip=node('div','huwabc-mini-mixer-resize');
@@ -1229,7 +1253,41 @@ module-type: library
       });
       return masterSwitch;
     }
-    var masterSwitch=createBacking();
+    // Sing-along sits above the instruments: it decides how the song runs.
+    var singSwitch=null,singIntro=null,singEnding=null,singKey='';
+    function singStateKey(state){var s=state&&state.sing;return s?[s.on,s.ready,s.hasIntro,s.open].join():'';}
+    function introName(bars){return bars?bars+word(' takter',' bars'):word('Intet','None');}
+    function createSing(){
+      if(typeof options.onSingAlong!=='function')return;
+      var row=node('div','huwabc-mini-mixer-sing'),name=node('span','huwabc-mini-mixer-sing-name',word('Fællessang','Sing-along'));
+      name.title=word('Forspil, alle vers og en rigtig slutning','Introduction, every verse and a proper ending');
+      singSwitch=node('button','huwabc-mini-mixer-switch');singSwitch.type='button';
+      singSwitch.addEventListener('click',function(){var s=options.getTransportState().sing;options.onSingAlong(!(s&&s.on));refreshSing();});
+      row.appendChild(name);row.appendChild(singSwitch);
+      singIntro=node('button','huwabc-mini-mixer-sing-choice');singIntro.type='button';singIntro.setAttribute('aria-haspopup','listbox');singIntro.setAttribute('aria-expanded','false');
+      singIntro.addEventListener('click',function(){
+        openPicker(singIntro,[4,2,8,0].map(function(n){return [n,introName(n)];}),current.introBars===undefined?4:current.introBars,function(value){changeBacking('introBars',value,true);},word('Forspil','Introduction'));
+      });
+      singEnding=node('button','huwabc-mini-mixer-sing-choice');singEnding.type='button';
+      singEnding.addEventListener('click',function(){changeBacking('tonicEnding',current.tonicEnding===false,true);});
+      row.appendChild(singIntro);row.appendChild(singEnding);
+      backingList.insertBefore(row,backingList.firstChild);
+    }
+    function refreshSing(state){
+      if(!singSwitch)return;
+      state=state||options.getTransportState();singKey=singStateKey(state);
+      var s=state.sing||{};
+      singSwitch.textContent=s.on?word('Til','On'):word('Fra','Off');singSwitch.setAttribute('aria-pressed',String(!!s.on));
+      singSwitch.setAttribute('aria-label',word('Fællessang','Sing-along')+' · '+singSwitch.textContent);
+      singIntro.hidden=!s.on||!s.ready;singIntro.disabled=!!s.hasIntro;
+      singIntro.textContent=word('Forspil: ','Introduction: ')+(s.hasIntro?word('som noteret','as written'):introName(current.introBars===undefined?4:current.introBars)+' ▾');
+      singIntro.title=s.hasIntro?word('Sangen har allerede et forspil','The song already has an introduction'):word('De sidste takter af melodien bruges som forspil','The last bars of the tune are used as an introduction');
+      singEnding.hidden=!s.on||!s.ready||!s.open;
+      singEnding.textContent=word('Slutning: ','Ending: ')+(current.tonicEnding===false?word('sidste akkord','last chord'):word('grundakkord','home chord'));
+      singEnding.title=word('Sangen ender på en åben akkord. Her kan der spilles én ekstra takt på grundakkorden.','The song ends on an open chord. One extra bar on the home chord can be played.');
+      singEnding.setAttribute('aria-pressed',String(current.tonicEnding!==false));
+    }
+    var masterSwitch=createBacking();createSing();
     function performanceLabel(entry){
       return [(entry.section||''),word('Takt ','Bar ')+entry.bar,entry.occurrence>1?entry.occurrence+word('. gang',' pass'):''].filter(Boolean).join(' · ');
     }
@@ -1315,7 +1373,7 @@ module-type: library
     }
     function updateTransport(){
       if(typeof options.getTransportState!=='function')return;
-      var state=options.getTransportState();if(transport)transport.update(state);if(performanceGrid)updatePerformance(state.position);
+      var state=options.getTransportState();if(transport)transport.update(state);updateVerses(state);if(singKey!==singStateKey(state))refreshSing(state);if(performanceGrid)updatePerformance(state.position);
       if(projector&&!videoClock)projector.updateTransport(state);
     }
     function refreshPerformance(){if(closed)return;rebuildChords(lastSource);updateTransport();}
@@ -1455,7 +1513,7 @@ module-type: library
         r.row.classList.toggle('huwabc-mini-mixer-row--silent',s.mode==='mute'||isBass&&current.backingModes.bass==='mute'||solos&&s.mode!=='solo'&&!(isBass&&current.backingModes.bass==='solo'));
         r.row.classList.toggle('huwabc-mini-mixer-row--solo',s.mode==='solo');
       });
-      refreshBassFrom();
+      refreshBassFrom();refreshSing();
       if(mixActions)mixActions.hidden=!options.pendingMix();
       if(styleLabel){
         var display=styleInfo().label;

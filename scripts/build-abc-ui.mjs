@@ -71,6 +71,10 @@ for(const [file,title] of Object.entries({
   payload.tiddlers[title]['huwiki-text-'+lang]=body.trimEnd();
  }
 }
+{
+ const example=JSON.parse(await readFile(path.join(directory,'src/help/sing-along-example.json'),'utf8'));
+ payload.tiddlers[example.fields.title]={...example.fields,'abc-source':example.source,'huwiki-text-da':example.da,'huwiki-text-en':example.en};
+}
 const result=JSON.stringify({...base,...info,text:JSON.stringify(payload)},null,2)+'\n';
 if(process.argv.includes('--check')){
  if(result!==original)throw Error('ABC reader UI distribution is stale. Run node scripts/build-abc-ui.mjs');
