@@ -154,6 +154,21 @@
     },
     {
       "fields": {
+        "title": "$:/plugins/huwiki/animus-pack",
+        "type": "application/json",
+        "name": "AniMus-pakker",
+        "description": "Large AniMus animations in one file beside the wiki · Dansk / English",
+        "author": "HUWiki Forge",
+        "version": "0.1.0",
+        "plugin-type": "plugin",
+        "dependents": "$:/plugins/huwiki/musical",
+        "stability": "STABILITY_1_EXPERIMENTAL",
+        "core-version": ">=5.4.1"
+      },
+      "path": "../../plugins/animus-pack/dist/plugin.json"
+    },
+    {
+      "fields": {
         "title": "$:/plugins/NoteStreams/AudioSuite",
         "type": "application/json",
         "name": "AudioSuite",
@@ -425,7 +440,7 @@
         "name": "InstantWiki",
         "description": "Documents into editable wikis · Dansk / English · Test",
         "author": "HUWiki",
-        "version": "0.1.0-test.2",
+        "version": "0.1.0-test.3",
         "plugin-type": "plugin"
       },
       "path": "../../plugins/instantwiki/dist/plugin.json"

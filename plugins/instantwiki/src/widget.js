@@ -12,9 +12,20 @@ Instant.prototype.button=function(da,en,fn,parent){const b=this.el('button',this
 Instant.prototype.field=function(da,en,value,change,parent,type='text'){const l=this.el('label',this.t(da,en),parent),i=this.el('input',undefined,l,{type});i.value=value||'';i.disabled=!!this.busy;i.addEventListener('change',()=>change(i.value));return i;};
 Instant.prototype.select=function(da,en,values,value,change,parent){const l=this.el('label',this.t(da,en),parent),s=this.el('select',undefined,l,{'aria-label':this.t(da,en)});for(const [v,a,b]of values)this.el('option',this.t(a,b||a),s,{value:v});s.value=value;s.disabled=!!this.busy;s.addEventListener('change',()=>change(s.value));return s;};
 Instant.prototype.check=function(da,en,value,change,parent){const l=this.el('label','',parent,{class:'iw-check'}),i=this.el('input',undefined,l,{type:'checkbox'});i.checked=value;i.disabled=!!this.busy;i.addEventListener('change',()=>change(i.checked));l.appendChild(this.document.createTextNode(this.t(da,en)));return i;};
-Instant.prototype.render=function(parent,nextSibling){this.parentDomNode=parent;this.computeAttributes();this.box=this.document.createElement('div');this.box.className='forge-instantwiki';parent.insertBefore(this.box,nextSibling);this.domNodes.push(this.box);this.draw();};
+Instant.prototype.render=function(parent,nextSibling){this.parentDomNode=parent;this.computeAttributes();this.box=this.document.createElement('div');this.box.className='forge-instantwiki';parent.insertBefore(this.box,nextSibling);this.domNodes.push(this.box);this.draw();
+ // A document chosen from TiddlyDock's own menu while this page is open, or just before
+ if(this.document===globalThis.document&&!this.listening){this.listening=()=>{if(!this.box.isConnected&&this.seen){window.removeEventListener('tiddlydock-document',this.listening);window.removeEventListener('tiddlydock-media',this.listening);return;}this.seen=this.box.isConnected;const file=window.tiddlyDockDocuments?.take();if(file)this.run(()=>this.fromDrive(file));else if(!this.busy&&!this.result)this.draw();};
+  window.addEventListener('tiddlydock-document',this.listening);window.addEventListener('tiddlydock-media',this.listening);setTimeout(this.listening,0);}
+};
+// The original stays on Drive, so it is not put in the wiki as well.
+Instant.prototype.fromDrive=async function(file){this.file=file;this.sourceUrl='';this.name=file.name.replace(/\.[^.]+$/,'');this.attach=false;this.result=null;await this.analyse();};
 Instant.prototype.refresh=function(changed){if(changed['$:/language']){this.draw();return true;}return false;};
 Instant.prototype.message=function(error){const messages={
+ 'type':['Den slags dokument kan ikke bruges.','That kind of document cannot be used.'],
+ 'download':['Ejeren har slået hentning af dokumentet fra.','The owner does not allow downloading the document.'],
+ 'access':['Der er ikke adgang til dokumentet.','There is no access to the document.'],
+ 'export':['Dokumentet er for stort. Google kan højst sende 10 MB. Prøv at tage billeder ud, eller del dokumentet op.','The document is too large. Google can send 10 MB at most. Try removing pictures, or split the document.'],
+ 'size':['Dokumentet er større end 20 MB.','The document is larger than 20 MB.'],
  'unsupported':['Vælg PDF, DOCX, ODT, HTML, TXT, Markdown, XLSX, XLS, ODS, CSV eller TSV. Gamle .doc-filer skal først gemmes som DOCX eller PDF.','Choose PDF, DOCX, ODT, HTML, TXT, Markdown, XLSX, XLS, ODS, CSV or TSV. First save legacy .doc files as DOCX or PDF.'],
  'link-failed':['Linket kunne ikke hentes. Det skal være et offentligt dokumentlink, hvis vært tillader browseradgang (CORS). Download filen og vælg den her, hvis linket kræver login eller er blokeret.','Could not fetch the link. Use a public document URL whose host allows browser access (CORS). If login is required or access is blocked, download the file and select it here.'],
  'https-url':['Brug et offentligt HTTPS-link uden loginoplysninger.','Use a public HTTPS URL without credentials.'],
@@ -43,9 +54,11 @@ Instant.prototype.draw=function(){
  this.el('p',this.t('Testudgave · PDF, Word (DOCX), ODT, tekst, HTML og regneark · Højst 20 MB.','Test release · PDF, Word (DOCX), ODT, text, HTML and spreadsheets · Up to 20 MB.'),null,{class:'iw-note'});
  this.status=this.el('p',this.busy?this.t('Arbejder…','Working…'):this.notice||'',null,{role:'status','aria-live':'polite'});
  if(this.error)this.el('p',this.error,null,{role:'alert'});
+ const drive=window.tiddlyDockDocuments;
  const sources=this.el('fieldset');this.el('legend',this.t('1 · Vælg dokument','1 · Choose a document'),sources);
  const label=this.el('label',this.t('Fil fra din computer','File from your computer'),sources),input=this.el('input',undefined,label,{type:'file',accept:'.pdf,.docx,.odt,.txt,.md,.html,.htm,.xlsx,.xls,.ods,.csv,.tsv'});input.disabled=!!this.busy;
  input.addEventListener('change',()=>{if(input.files[0])this.run(async()=>{this.file=input.files[0];this.sourceUrl='';this.name=this.file.name.replace(/\.[^.]+$/,'');this.attach=true;await this.analyse();});});
+ if(drive)this.button('Vælg fra Google Drev','Choose from Google Drive',()=>this.run(async()=>{const file=await drive.choose();if(file)await this.fromDrive(file);}),sources);
  this.field('Eller et offentligt dokumentlink','Or a public document URL',this.url,v=>{this.url=v;},sources,'url');
  this.button('Hent dokument','Fetch document',()=>this.run(async()=>{this.result=null;const got=await readers.fetchDocument(this.url||'');this.file=got.file;this.sourceUrl=got.url;this.name=this.file.name.replace(/\.[^.]+$/,'');this.attach=true;await this.analyse();}),sources);
  if(!this.result)return;
