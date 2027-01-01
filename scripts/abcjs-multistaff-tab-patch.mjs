@@ -16,6 +16,10 @@ const changes=[
   "x=g.staffs[y],k=e.params.huwCompactTab?f+3:f+3-x.bottom-b;x.isTabStaff"],
  ["e.staff.specialY.chordLines=function(e){var t,r,n,a=[0],i=[0];",
   "e.staff.specialY.chordLines=function(e,h){var t,r,n,a=[0],i=[0];"],
+ // A tuplet or an ending below the staff moves the TAB down. The system is then
+ // taller too, or the next line's chords land in the TAB and the last page is cut off.
+ ["g.staffs.splice(C,0,w),g.height+=f+3;",
+  "g.staffs.splice(C,0,w),g.height+=e.params.huwCompactTab?f+3:Math.max(f+3,k+1)+3;"],
  // All parts on a staff share the chord lanes; keep the highest count
  ["{above:a.length,below:i.length}}(e.children),t=0;t<e.otherchildren.length",
   "{above:Math.max(a.length,h?h.above:0),below:i.length}}(e.children,e.staff.specialY.chordLines),t=0;t<e.otherchildren.length"],
