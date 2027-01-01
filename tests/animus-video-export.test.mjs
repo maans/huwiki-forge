@@ -203,3 +203,16 @@ test("an effect resumes inside its clip and repeated frame paints do not retrigg
  assert.deepEqual(starts,[["wind",10],["wind",0]]);
  assert.equal(closed,false);
 });
+
+test("a finished film has a place beside the wiki only when there is one",async()=>{
+ const save=window=>{const exports={};new Function("exports","require","window","$tw",source("plugins/animus-video-export/src/wiki-save.js"))(exports,()=>{throw Error("none");},window,window.$tw);return exports;};
+ assert.equal(save({}).place(true),null,"published Site view");
+ assert.equal(save({$tw:{wiki:{},modules:{titles:{}}}}).place(true),null,"no File Uploads and no TiddlyDock");
+ assert.equal(save({$tw:{wiki:{}},tiddlyDockMediaUpload:{load(){}}}).place(true),null,"read-only in TiddlyDock");
+ assert.equal(save({$tw:{wiki:{}},tiddlyDockMediaUpload:{store(){}}}).place(true).label,"Gem på Drev");
+ const at=p=>save({$tw:{wiki:{},modules:{titles:{"$:/plugins/huwiki/file-uploads/safe.js":{}},execute:()=>({places:()=>p,send(){}})}}});
+ assert.equal(at([]).place(false),null);
+ const github=at([{name:"github",limit:10}]).place(false);assert.equal(github.label,"Save on GitHub");
+ assert.equal(at([{name:"wiki-folder"}]).place(true).label,"Gem i wikiens mappe");
+ await assert.rejects(at([]).save({wiki:{},place:github,blob:{size:11}}),/too large for GitHub/);
+});

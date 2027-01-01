@@ -11,6 +11,8 @@ module-type: library
 var MP4=require("$:/plugins/huwiki/animus-video-export/mp4.js");
 var Soundtrack=require("$:/plugins/huwiki/animus-video-export/audio.js");
 var Bundle=require("$:/plugins/huwiki/animus-video-export/bundle.js");
+// Only offers anything in a wiki, never in a published Site view.
+var WikiSave=null;try{WikiSave=require("$:/plugins/huwiki/animus-video-export/wiki-save.js");}catch(_){}
 function num(n,f){n=Number(n);return Number.isFinite(n)?n:f;}
 function clamp(n,a,b){return Math.min(b,Math.max(a,n));}
 function hasDanish(o){var lang=o.wiki?o.wiki.getTiddlerText("$:/language",""):o.host.ownerDocument.documentElement.lang;return /(?:^|\/)da(?:[-_]|$)/i.test(lang||"");}
@@ -251,7 +253,7 @@ function attach(o){
  // One current reusable rendition plus the last displayed rendition per kind.
  // Closing a dialog never releases its files; player teardown does.
  var cached=Object.create(null),shown=Object.create(null),captionCache=null,batch=null;
- var overlay=null,uiState=null,busy=false,abort=false,closeRequested=false,disposed=false,generation=0;
+ var overlay=null,uiState=null,busy=false,abort=false,closeRequested=false,disposed=false,generation=0,saving=false;
  function release(){cached=Object.create(null);shown=Object.create(null);captionCache=null;batch=null;}
  function hideDialog(){if(overlay)overlay.remove();overlay=null;uiState=null;}
  function close(){if(busy){abort=true;closeRequested=true;return;}hideDialog();}
@@ -301,6 +303,32 @@ function attach(o){
   return text;
  }
  function saveArtifact(id,artifact){if(artifact&&!disposed)saveFile(artifact.blob,artifact.filename);}
+ function storage(){return o.wiki&&WikiSave&&WikiSave.place?WikiSave.place(da):null;}
+ // The film beside the wiki instead of in the downloads folder.
+ async function saveBesideWiki(){
+  var place=storage(),p=null;try{p=plan();}catch(_){}
+  var film=p&&get("video",p.keys.video);
+  if(!place||!film||saving||busy||!overlay)return;
+  saving=true;
+  var last=0,doing=T("Gemmer filmen …","Saving the film …"),root=doc.defaultView||window;
+  function say(text){if(uiState)uiState.status.textContent=text;}
+  function leaving(event){event.preventDefault();event.returnValue="";}
+  root.addEventListener("beforeunload",leaving);say(doing);refresh();
+  try{
+   var whole=film.settings.start===0&&film.settings.end>=o.duration()-.05;
+   var saved=await WikiSave.save({wiki:o.wiki,place:place,blob:film.blob,overlay:overlay,name:whole?fileName(o.scene&&o.scene.name):film.filename.replace(/\.mp4$/,""),
+    progress:function(part){if(Date.now()-last>400){last=Date.now();say(doing+" "+Math.floor(part*100)+" %");if(uiState)uiState.bar.value=Math.floor(part*100);}}});
+   if(uiState){
+    uiState.bar.value=100;say(saved.known?T("Filmen er gemt i forvejen: ","The film is already saved: "):T("Filmen er gemt: ","The film is saved: "));
+    var link=ui(doc,"button",uiState.status,"huw-video-saved",saved.title);link.type="button";
+    link.onclick=function(){if(busy)return;hideDialog();WikiSave.open(o.wiki,saved.title);};
+   }
+  }catch(error){
+   if(error&&error.name==="AbortError")say(T("Der blev ikke valgt en mappe. Filmen er ikke gemt.","No folder was chosen. The film is not saved."));
+   else if(/My Drive folder/.test(error&&error.message))say(T("Vælg en mappe på Mit drev. TiddlyDock kan ikke lægge filer på et fællesdrev.","Choose a folder in My Drive. TiddlyDock cannot put files on a shared drive."));
+   else say(T("Filmen blev ikke gemt ved wikien. Du kan stadig hente den. ","The film was not saved beside the wiki. You can still download it. ")+String(error&&(da?error.da:error.en)||error&&error.message||error));
+  }finally{root.removeEventListener("beforeunload",leaving);saving=false;refresh();}
+ }
  function refresh(){
   if(!uiState)return;
   var u=uiState,p=null;try{p=plan();}catch(_){}
@@ -325,6 +353,9 @@ function attach(o){
   u.all.hidden=!packed;u.share.hidden=!packed;u.all.disabled=busy;
   u.all.classList.remove("huw-video-download");if(packed&&!shown.video&&!cached.video)u.all.classList.add("huw-video-download");
   u.all.textContent=T("↓ Hent alle valgte filer","↓ Save all selected files")+(packed&&batch.extension===".zip"?" (ZIP)":"");
+  var place=p&&selected.video&&get("video",p.keys.video)?storage():null;
+  u.keep.hidden=!place;u.keep.disabled=busy||saving;if(place)u.keep.textContent=place.label;
+  if(saving)u.start.disabled=true;
   u.cancel.textContent=busy?T("Afbryd","Cancel export"):T("Luk","Close");
   [u.audio,u.burn,u.resolution,u.fps,u.scope,u.begin,u.end,u.selectAll].forEach(function(input){input.disabled=busy;});
   u.audio.disabled=busy||!selected.video;u.burn.disabled=busy||!selected.video;u.resolution.disabled=busy||!selected.video;
@@ -337,7 +368,7 @@ function attach(o){
   cached[id]=artifact;return artifact;
  }
  async function create(){
-  if(busy||disposed||!uiState)return;
+  if(busy||saving||disposed||!uiState)return;
   var u=uiState,p;try{p=plan();if(!p.ids.length)throw Error(T("Vælg mindst én fil","Select at least one file"));}catch(error){u.status.textContent=String(error.message||error);return;}
   var key=archiveKey(p),missing=p.ids.filter(function(id){return !get(id,p.keys[id]);});
   if(!missing.length&&batch&&batch.key===key){u.status.textContent=T("De valgte filer er allerede klar","The selected files are already ready");refresh();return;}
@@ -449,8 +480,9 @@ function attach(o){
   var all=ui(doc,"button",actions,"huw-video-download-all",T("↓ Hent alle valgte filer","↓ Save all selected files"));all.type="button";all.hidden=true;all.setAttribute("aria-label",T("Hent alle valgte filer","Save all selected files"));
   all.onclick=function(){if(batch&&!disposed&&!busy)saveFile(batch.blob,batch.filename);};
   var share=ui(doc,"button",actions,"huw-video-share",T("Del valgte filer","Share selected files"));share.type="button";share.hidden=true;share.onclick=function(){if(batch&&!disposed&&!busy)shareFile(batch.blob,batch.filename).catch(function(error){if(uiState)uiState.status.textContent=String(error.message||error);});};
+  var keep=ui(doc,"button",actions,"huw-video-keep","");keep.type="button";keep.hidden=true;keep.onclick=saveBesideWiki;
   var cancelButton=ui(doc,"button",actions,"huw-video-cancel",T("Luk","Close"));cancelButton.type="button";cancelButton.onclick=cancel;
-  uiState={panel:panel,files:files,rows:rows,status:status,bar:bar,start:start,all:all,share:share,cancel:cancelButton,note:note,audio:audio,burn:burn,resolution:resolution,fps:fps,scope:scope,begin:begin,end:end,selectAll:selectAll};
+  uiState={panel:panel,files:files,rows:rows,status:status,bar:bar,start:start,all:all,share:share,keep:keep,cancel:cancelButton,note:note,audio:audio,burn:burn,resolution:resolution,fps:fps,scope:scope,begin:begin,end:end,selectAll:selectAll};
   function readSettings(){settings.start=begin.value.trim()===""?NaN:normalize(begin.value);settings.end=end.value.trim()===""?NaN:normalize(end.value);settings.width=Number(resolution.value);settings.fps=Number(fps.value);settings.audio=audio.value;settings.captions=burn.value;refresh();}
   [resolution,fps,audio,burn].forEach(function(input){input.onchange=readSettings;input.oninput=readSettings;});
   [begin,end].forEach(function(input){input.onchange=input.oninput=function(){scope.value="custom";readSettings();};});
