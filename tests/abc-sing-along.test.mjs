@@ -50,3 +50,26 @@ test('choices are saved only when they differ, and change the prepared sound',()
  assert.equal(Backing.clean({introBars:8}).introBars,8);assert.equal('introBars' in Backing.clean({introBars:3}),false);assert.equal(Backing.clean({introBars:0}).introBars,0);
  assert.equal(Backing.liveConfigChange({},{introBars:2}),false);assert.equal(Backing.liveConfigChange({tonicEnding:false},{}),false);
 });
+test('a bar without a chord symbol is no mistake, and remarks are not repeated for every verse',()=>{
+ const Timeline=load('performance-timeline.js'),source=head('D')+'|:"^6x"A|d2 d2|"A"e4|"D"d3:|\n',tune=ABC.parseOnly(source)[0],prepared=Backing.prepare(ABC,tune,source,{enabled:true,style:'custom',bass:'alternate',chords:'offbeat',drums:'off'},true,{});
+ // Without an engraving the clock is built here from the same performed order.
+ const voice=Plans.collect(tune).voices[0];let at=0;const events=[];
+ prepared.repeatPlan.order.forEach(i=>{let inside=0;voice.measures[i].events.filter(e=>e.el_type==='note').forEach(e=>{events.push({type:'event',milliseconds:(at+inside)*2000,startChar:e.startChar,startCharArray:[e.startChar]});inside+=e.duration;});at+=voice.measures[i].duration;});
+ tune.noteTimings=[...events,{type:'end',milliseconds:at*2000}];
+ const model=Timeline.build(ABC,source,tune,{});
+ assert.equal(model.ok,true,model.error);assert.equal(model.entries.length,24);assert.equal(model.warnings.length,0,model.warnings.join());
+ assert.equal(model.entries[1].chords.length,0,'Nothing before the first symbol');
+ assert.equal(model.entries[5].chords.map(c=>c.name+c.inherited).join(),'Dtrue','Verse two keeps the chord that is heard');
+ // The sound: silent before the first symbol, then D goes on into verse two.
+ const roots=tune.setUpAudio({}).tracks.find(t=>t.huwabcPart==='bassVolume').filter(e=>e.cmd==='note');
+ assert.ok(!roots.some(e=>e.start<1.25-1e-6));assert.ok(roots.some(e=>e.start>=3.25-1e-6&&e.start<4.25-1e-6));
+});
+test('drums and metronome keep one beat where a short bar meets the next pickup',()=>{
+ const {before}=sound(head('D')+'|:"^3x"A|"D"d4|"A"e4|"D"d3:|\n',{bars:0},{drums:'pop',metronome:true});
+ for(const part of ['drumVolume','metronomeVolume']){
+  const notes=before.tracks.find(t=>t.huwabcPart===part).filter(e=>e.cmd==='note'),seen=new Set();
+  for(const n of notes){const key=n.start.toFixed(4)+':'+n.pitch;assert.ok(!seen.has(key),part+' '+key+' sounds once');seen.add(key);}
+  const bar=at=>notes.filter(n=>n.start>=at-1e-6&&n.start<at+1-1e-6).map(n=>(n.start-at).toFixed(3)+':'+n.pitch).sort().join(' ');
+  for(let at=1.25;at<8;at++)assert.equal(bar(at),bar(.25),part+' bar at '+at);
+ }
+});
