@@ -135,6 +135,113 @@ function singlePartNotation(notation,fields){
  while((match=pattern.exec(source)))voices.add(match[1]);
  return voices.size<=1;
 }
+// Keep reading choices per ABC source for the open wiki, including when a
+// set is left and reopened. Never write these choices to the shared score.
+var sessionLayouts=new WeakMap();
+function layouts(wiki){
+ if(!sessionLayouts.has(wiki))sessionLayouts.set(wiki,new Map());
+ return sessionLayouts.get(wiki);
+}
+function songModeFor(book,fields){
+ return book._songViews&&book._songViews[fields.title]||(fields["repertoire-sheet-format"]==="chords"?"chords":"notes");
+}
+function mountScoreLayout(book,initial,selected){
+ var doc=book.document,wiki=book.wiki,saved=layouts(wiki);
+ var i18n=require('$:/plugins/huwiki/abc/i18n.js'),en=i18n.language&&i18n.language(wiki)==='en';
+ var specs=require('$:/plugins/huwiki/abc/reader-controls.js').specs;
+ var group=el(doc,'div','huwrep-score-layout'),current,pref;
+ group.setAttribute('role','group');group.setAttribute('aria-label',en?'Score layout':'Nodelayout');
+ function picker(css,label,options,english){
+  var input=el(doc,'select','huwrep-input '+css);
+  input.setAttribute('aria-label',label);input.title=label;
+  options.forEach(function(pair,i){input.appendChild(choice(doc,String(pair[0]),en&&english?english[i]:pair[1]));});
+  group.appendChild(input);
+  return input;
+ }
+ var bars=picker('huwrep-bars-per-line',en?'Bars per line':'Takter pr. linje',
+  [['0',en?'Auto · bars per line':'Auto · takter pr. linje']].concat(
+   [2,3,4,6,8].map(function(n){return [n,n+(en?' per line':' pr. linje')];}),
+   [['balanced',en?'Balanced':'Balanceret'],['source',en?'Source line breaks':'Kildens linjeskift']]));
+ var limit=picker('huwrep-bars-per-page',en?'Bars per page':'Takter pr. side',
+  [['auto',en?'Auto · bars per page':'Auto · takter pr. side']].concat(
+   [4,6,7,8,12,16,24,28,32,33].map(function(n){return [n,n+(en?' per page':' pr. side')];})));
+ var views=picker('huwrep-page-mode',en?'Page view':'Sidevisning',specs.pages,
+  ['One page','Two pages','Three pages','Four pages','Stacked pages','Scrolling line — horizontal']);
+ var zoom=picker('huwrep-page-zoom','Zoom',specs.zoom,specs.zoom.map(function(item){return item[2]||item[1];}));
+ var modes={'1':'single','2':'spread','3':'three','4':'four',stack:'stack',flow:'flow'};
+ book._toolbar.appendChild(group);
+ // One line above the score in fullscreen: the choices move to the settings menu.
+ function place(){
+  var body=book.host.querySelector('.huwrep-session-settings-body');
+  var tight=book.host.classList.contains('huwrep-book-fullscreen')&&book._toolbar.clientWidth<1370;
+  var home=tight&&body||book._toolbar;
+  if(group.parentNode!==home){if(home===body)body.insertBefore(group,body.firstChild);else home.appendChild(group);}
+ }
+ function painting(pager,automatic){
+  if(group.hidden)return false;
+  place();
+  views.value=pref.view||(automatic==='spread'?'2':'1');
+  var mode=modes[views.value];
+  if(pager&&pager.setView&&pager.info().mode!==mode)pager.setView(mode);
+  if(pager&&pager.setZoom&&pager.element&&pager.element.getAttribute('data-page-zoom')!==zoom.value)pager.setZoom(zoom.value);
+  return true;
+ }
+ book._applyScoreDesk=painting;
+ function project(layout){
+  var player=book._songPlayer;
+  if(!layout)return;
+  if(player){
+   var a=player.getArrangement();
+   if(a.sourceTitle===current.title)player.setScoreView({source:a.source,fields:Object.assign({},a.fields,layout)});
+  }else if(book._score&&book._score.setRepertoireLayout)book._score.setRepertoireLayout(layout);
+ }
+ function sync(view){
+  var fields=view?SongViews.resolve(wiki,book._songSession?book._songSession.fields:initial,view).fields:initial;
+  current=fields;
+  // Form and verse presentations use separate pagers. Keep the PDF controls independent.
+  group.hidden=!!(view&&(view.kind!=='notation'||/^(mapped-form|form-pages|strophic-form)$/.test(view.id)||
+   fields['abc-condense-verses']==='yes'&&/^(leadsheet|verse-pages|verse-spread)$/.test(view.id)))||
+   !singlePartNotation({abc:true},fields);
+  book.host.classList.toggle('huwrep-score-desk',!group.hidden);
+  if(group.hidden)return;
+  pref=saved.get(fields.title)||{};
+  var value=pref.bars||fields['abc-bars-per-line'];
+  bars.value=value&&value!=='auto'?value:'0';
+  if(!bars.value)bars.value='0';
+  limit.value=pref.limit||'auto';limit.disabled=pref.view==='flow';
+  zoom.value=pref.zoom||'width';
+  project(pref.layout);
+ }
+ function change(event){
+  if(group.hidden||!current)return;
+  var wasFlow=pref.view==='flow',key=event.target;
+  if(key===views)pref.view=views.value;
+  var flow=pref.view==='flow';
+  limit.disabled=flow;
+  if(key===bars||key===limit||flow!==wasFlow){
+   // A per-page limit needs a measured line width. Source/automatic wrapping
+   // remains available and drops that explicit limit when selected again.
+   if(key===bars&&!Number(bars.value))limit.value='auto';
+   if(limit.value!=='auto'&&!Number(bars.value))bars.value='4';
+   var n=flow?0:Number(limit.value)||0,initialLine=current['abc-bars-per-line']||'0';
+   var original=!n&&!flow&&bars.value===initialLine;
+   pref.bars=bars.value;pref.limit=limit.value;
+   pref.layout={'abc-bars-per-line':bars.value,'abc-bars-per-page':String(n),
+    'abc-lines-per-page':flow?'1':n?String(Math.ceil(n/Number(bars.value))):original?current['abc-lines-per-page']||'0':'0',
+    'abc-print-fixed-page':n||flow?'yes':original?current['abc-print-fixed-page']||'no':'no',
+    'abc-parts-new-line':!original&&Number(bars.value)?'no':current['abc-parts-new-line'],
+    'abc-repertoire-count-bars':!original&&Number(bars.value)?'yes':'no',
+    'abc-repertoire-flow':flow?'yes':'no'};
+   project(pref.layout);
+  }
+  pref.zoom=zoom.value;
+  saved.set(current.title,pref);
+  book.updateMode();
+ }
+ [bars,limit,views,zoom].forEach(function(input){input.addEventListener('change',change);});
+ sync(selected);
+ return sync;
+}
 var printerIcon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9M18 18v3H6v-7h12z"/><path d="M17 11h1"/></svg>';
 
 function notationSignature(views){return JSON.stringify(views.map(function(v){return [v.role,v.label,v.sourceTitle,v.pdf,v.video||null,v.recording||null];}));}
@@ -180,8 +287,8 @@ Book.prototype.disposeScore=function(){
  if(this._dismissPopups){this._dismissPopups();this._dismissPopups=null;}
  this._mixerToken=(this._mixerToken||0)+1;
  if(this._sheetObserver){this._sheetObserver.disconnect();this._sheetObserver=null;}
- if(this.host)this.host.classList.remove('sanghu-reader');
- this._songSession=null;this._songPlayer=null;
+ if(this.host)this.host.classList.remove('sanghu-reader','huwrep-score-desk');
+ this._songSession=null;this._songPlayer=null;this._syncScoreLayout=null;this._applyScoreDesk=null;
  if(this._notationControls){this._notationControls.destroy();this._notationControls=null;}
  if(this._videoMixer){this._videoMixer.destroy();this._videoMixer=null;}
  if(this._video){this._video.destroy();this._video=null;}
@@ -395,6 +502,7 @@ Book.prototype.applySongPresentation=function(){
  var selected=songChoice(session.choices,notation);if(!selected)return false;
  session.view=selected.id;this._selectedNotation=notation;
  if(this._songPlayer&&!this._songPlayer.setSongView(selected.id))return false;
+ if(this._syncScoreLayout)this._syncScoreLayout(selected);
  this.updateNavigation();
  this.updateSongAgreement(notation);
  var select=this.host.querySelector('.huwrep-book-source');
@@ -605,14 +713,17 @@ Book.prototype.updateMode=function(){
  var width=this._win.innerWidth,height=this._win.innerHeight;
  var mode=Layout.mode(this.preference,width,height),selector;
  var pager=this.pager();
+ var desk=this._applyScoreDesk&&this._applyScoreDesk(pager,mode);
+ var settingsMode=this.host.querySelector('.huwrep-book-view');
+ if(settingsMode)settingsMode.hidden=!!desk;
  if(this._songSession){
   this.placeSongSelector();
   var selected=this._songSession.choices.find(function(choice){return choice.id===this._songSession.view;},this);
   if(pager&&selected&&selected.kind==='pdf'&&pager.setSpread)pager.setSpread(mode==='spread'?2:1);
-  else if(pager&&selected&&selected.kind==='notation'&&pager.setView&&pager.info().mode!==mode)pager.setView(mode);
+  else if(!desk&&pager&&selected&&selected.kind==='notation'&&pager.setView&&pager.info().mode!==mode)pager.setView(mode);
   if(this._displayMode)this._displayMode.hidden=true;
   var layoutPicker=this.host.querySelector('.huwrep-book-view');
-  if(layoutPicker)layoutPicker.hidden=!selected||!['notation','pdf'].includes(selected.kind);
+  if(layoutPicker)layoutPicker.hidden=!!desk||!selected||!['notation','pdf'].includes(selected.kind);
   if(pager){this.applyEntry(pager);this.restoreReturnPage(pager);}this.updateNavigation();return;
  }
  if(!pager){this.updateNavigation();return;}
@@ -622,12 +733,13 @@ Book.prototype.updateMode=function(){
   this.updatePDFStatus();this.updateNavigation();return;
  }
  this.host.classList.toggle('huwrep-book-one-page',pager.info().count===1);
- selector=pager===this._score._pager&&!this._scoreOwnsLayout&&pager.element.querySelector(".huwabc-page-select");
+ selector=!desk&&pager===this._score._pager&&!this._scoreOwnsLayout&&pager.element.querySelector(".huwabc-page-select");
  if(selector&&selector.value!==mode){
   selector.value=mode;
   selector.dispatchEvent(new this._win.Event("change",{bubbles:true}));
  }
  if(this._displayMode){
+  this._displayMode.hidden=!!desk;
   this._displayMode.textContent=mode==="spread"?"To sider":"Én side";
  }
  this.applyEntry(pager);
@@ -836,6 +948,7 @@ Book.prototype.mountSongPlayer=function(stage,source,agreement,choices,selected)
    }
   }
   player.setSongView(session.view);wrapper._playlistMixerPending=false;self.syncPlaylistMixer();self.updateSongAgreement(self._selectedNotation);
+  if(self._syncScoreLayout)self._syncScoreLayout(session.choices.find(function(choice){return choice.id===session.view;}));
   if(session.revealProjector){session.revealProjector();session.revealProjector=null;}
   self.updateMode();
  }).catch(function(error){if(self._songSession===session){wait.textContent='Afspilleren kunne ikke indlæses: '+error.message;wait.classList.add('huwrep-error');if(!wait.isConnected)scoreHost.appendChild(wait);}});
@@ -848,10 +961,11 @@ Book.prototype.mountScore=function(scoreHost,sourceTitle,agreement,row,audioOnly
   var source=wiki.getTiddler(sourceTitle),f=source&&source.fields||{};
   // Three presentations share the same source, media and T/Y alignment.
   // Chord and lyric screens are both the compact complete-chord renderer.
-  var songMode=this._songViews&&this._songViews[sourceTitle]||(f["repertoire-sheet-format"]==="chords"?"chords":"notes");
+  var songMode=songModeFor(this,f);
   var chordDisplay=songMode==="lyrics"||songMode==="chords";
   var tree={type:"huwiki-abc",attributes:{tiddler:{type:"string",value:sourceTitle},view:{type:"string",value:chordDisplay?"chords":"full"},embedded:{type:"string",value:"yes"},audio:{type:"string",value:"all"},"show-title":{type:"string",value:"no"}}};
   this._score=new Score(tree,{wiki:wiki,parentWidget:this,document:doc});
+  if(!audioOnly&&!chordDisplay)this._score._repertoireLayout=(layouts(wiki).get(sourceTitle)||{}).layout;
   this._score._songView=songMode;
   if(!audioOnly)this.connectReadingPages(this._score);
   this._score._instrumentView=this._instrumentView;
@@ -1325,6 +1439,7 @@ Book.prototype.draw=function(){
     noteMenu.addEventListener('toggle',function(){if(noteMenu.open&&viewMenu)viewMenu.open=false;});
     if(viewMenu)viewMenu.addEventListener('toggle',function(){if(viewMenu.open)noteMenu.open=false;});
    }
+   this._syncScoreLayout=mountScoreLayout(this,f,selectedSongView);
    this.mountSongPlayer(stage,source,agreement,songChoices,selectedSongView.id);
    addProjectorControls();
    this.mountPageFooter();this.updateMode();return;
@@ -1455,6 +1570,7 @@ Book.prototype.draw=function(){
    self.fitWholePage=host.classList.toggle("huwrep-fit-whole-page");
    fit.setAttribute("aria-pressed",String(self.fitWholePage));
   },"huwrep-reading-fit");
+  fit.classList.add("huwrep-fit-page-button");
   host.classList.toggle("huwrep-fit-whole-page",!!this.fitWholePage);
   fit.setAttribute("aria-pressed",String(!!this.fitWholePage));
   settingsBody.appendChild(fit);
@@ -1505,6 +1621,7 @@ Book.prototype.draw=function(){
  }else if(notation.abc){
   host.insertBefore(this.practicePanel(doc),stage);
   var scoreHost=el(doc,"div","huwrep-book-score");stage.appendChild(scoreHost);
+  if(singlePart&&songModeFor(this,noteFields)==='notes')mountScoreLayout(this,noteFields);
   this.mountScore(scoreHost,notation.sourceTitle||source.fields.title,agreement,row,false);
   if(singlePart){this._singleNotationBadge=el(doc,'div','huwabc-notation-badges');scoreHost.insertBefore(this._singleNotationBadge,scoreHost.firstChild);this.updateSingleNotationMarker();}
  }else{

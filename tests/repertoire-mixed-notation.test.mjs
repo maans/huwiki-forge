@@ -147,6 +147,7 @@ async function drawnBookFixture(){
  const instrumentView={};runInNewContext(await readFile(new URL('../plugins/abc/src/instrument-view.js',import.meta.url),'utf8'),{exports:instrumentView,require:()=>({language:()=> 'da'})});
  const mixerCalls=[],miniMixer={show(){mixerCalls.push('show');},selectTab(tab){mixerCalls.push(tab);},togglePlayback(){mixerCalls.push('play');},destroy(){}};
  const scoreInstances=[],bookExports={};function Widget(){}
+ const readerControls={};runInNewContext(await readFile(new URL('../plugins/abc/src/reader-controls.js',import.meta.url),'utf8'),{exports:readerControls,require:()=>({language:()=>'da',dictionary:{}})});
  function Score(tree){this.title=tree.attributes.tiddler.value;scoreInstances.push(this);}
  Score.prototype.render=function(host){const body=f.doc.createElement('div');body.className='test-abc-score';body.textContent='ABC rendered from '+this.title;host.appendChild(body);this._pager={element:body,info:()=>({count:2,page:1,shown:2}),next(){},previous(){},go(){}};};
  Score.prototype.onDestroy=function(){this.destroyed=true;};
@@ -160,6 +161,7 @@ async function drawnBookFixture(){
   if(name.endsWith('/instrument-view.js'))return instrumentView;
   if(name.endsWith('/floating-mixer.js'))return {mount(){mixerCalls.push('mount');return miniMixer;}};
   if(name.endsWith('/score-widget.js'))return {'huwiki-abc':Score};
+  if(name.endsWith('/reader-controls.js'))return readerControls;
   if(name.endsWith('/print.js'))return {cueLabel:()=> 'Stiknoder'};
   if(name.endsWith('/live-score.js'))return {apply:(_ABC,source)=>({source})};
   return {};

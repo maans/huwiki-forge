@@ -264,16 +264,16 @@
  .huwrep-book-fullscreen .huwabc-page-nav {display:none!important}
  /* The printed page ratio still applies. In a landscape viewport the
     width option deliberately allows vertical scrolling to keep notes large. */
- .huwrep-book-fullscreen .huwabc-paginated {
+ .huwrep-book-fullscreen:not(.huwrep-score-desk) .huwabc-paginated {
   --huwabc-track-width:100%!important;
   --huwrep-sheet-width:calc(100% - 16px);
   --huwabc-page-width:var(--huwrep-sheet-width)!important;
  }
- .huwrep-book-fullscreen [data-pages-shown="2"] .huwabc-paginated {
+ .huwrep-book-fullscreen:not(.huwrep-score-desk) [data-pages-shown="2"] .huwabc-paginated {
   --huwrep-sheet-width:calc((100% - 32px) / 2);
  }
  @supports (height:1cqh) {
-  .huwrep-book-fullscreen.huwrep-fit-whole-page .huwabc-paginated {
+  .huwrep-book-fullscreen.huwrep-fit-whole-page:not(.huwrep-score-desk) .huwabc-paginated {
    --huwabc-page-width:min(var(--huwrep-sheet-width),calc((100cqh - 8px) * var(--huwabc-page-ratio)))!important;
   }
  }
@@ -785,3 +785,42 @@ body:has(.huwrep-note-settings[open]) .huwabc-mini-mixer{visibility:hidden}
 .huwabc-projector-lyrics-fields label span { display: block; font-size: .85em; }
 .huwabc-projector-lyrics-fields textarea { display: block; box-sizing: border-box; width: 100%; min-width: 0; font: inherit; padding: .5rem; resize: vertical; }
 @media (max-width: 600px) { .huwabc-lyrics-voice-grid { grid-template-columns: 1fr; } }
+
+/* The book has its own toolbar. Use the same choices as the ABC music stand
+   outside the score, which school editions can hide while reading a song. */
+.huwrep-compact-header > .huwrep-score-layout {
+ display:grid;grid-template-columns:1fr 1.35fr 1.38fr 1fr;align-items:center;
+ gap:5px;order:9;flex:1 0 100%;min-width:0;box-sizing:border-box;
+}
+.huwrep-compact-header > .huwrep-score-layout > select {
+ width:100%;min-width:0;min-height:36px;margin:0;padding:5px 6px;
+ color:#173c3e;background-color:#fff;border:1px solid #c2d6cd;
+ border-radius:6px;box-sizing:border-box;font:14px/1.3 system-ui;
+}
+.huwrep-compact-header > .huwrep-score-layout > select:focus-visible {outline:2px solid #22765f;outline-offset:1px}
+.huwrep-score-layout[hidden],.huw-plain-mode .huwrep-score-layout,
+.huwrep-score-desk .huwrep-book-view[hidden] {display:none!important}
+@container book-header (min-width:1370px) {
+ .huwrep-compact-header > .huwrep-score-layout {order:2;flex:0 1 660px}
+}
+@container book-header (max-width:640px) {
+ .huwrep-compact-header > .huwrep-score-layout {grid-template-columns:minmax(0,1fr) minmax(0,1.26fr);gap:4px}
+ .huwrep-compact-header > .huwrep-score-layout > select {font-size:13px}
+}
+@media screen {
+ .huwrep-score-desk .huwabc-page-viewport {touch-action:pan-x pan-y pinch-zoom;overflow:auto}
+ .huwrep-score-desk [data-page-mode=flow] .huwabc-pages-track {
+  display:flex!important;flex-direction:row;justify-content:flex-start;align-items:flex-start;width:max-content
+ }
+ .huwrep-score-desk [data-page-mode=flow] .huwabc-page {flex:none}
+ .huwrep-score-desk [data-page-zoom]:not([data-page-zoom=page]) .huwabc-page {aspect-ratio:auto!important}
+}
+@media print {.huwrep-score-layout{display:none!important}}
+/* On a music stand there is one line above the score. The layout choices
+   move into the reading settings, unless a wide header has room for them. */
+.huwrep-session-settings-body > .huwrep-score-layout {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.huwrep-session-settings-body > .huwrep-score-layout > select {
+ width:100%;min-width:0;min-height:40px;margin:0;box-sizing:border-box;font:16px/1.3 system-ui;
+}
+/* Zoom has the same choice while the layout choices are shown. */
+.huwrep-score-desk .huwrep-fit-page-button {display:none!important}

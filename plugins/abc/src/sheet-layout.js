@@ -68,9 +68,54 @@ function lineBreaksForVoice(voice,perLine,pickup,primaryLength){
     if(!transition)completed++;
     var atBoundary=completed===firstTarget||completed>firstTarget&&(completed-firstTarget)%perLine===0;
     // A short transition measure doesn't itself create a new line.
-    if(!transition&&atBoundary&&voice.slice(bar.endIndex+1).some(function(e){return e.el_type==='note';}))breaks.push(bar.barIndex);
+    if(transition||!atBoundary)return;
+    var tail=voice.slice(bar.endIndex+1);
+    // Keep a final 2/4 rest with the preceding 4/4 phrase. A sung ending,
+    // a repeat, or the start of another section must keep its own break.
+    if(index===bars.length-2&&Math.abs(primary-1)<1e-7&&
+      Math.abs(bar.meter-1)<1e-7&&Math.abs(next.meter-.5)<1e-7&&
+      Math.abs(next.duration-.5)<1e-7&&voice[bar.endIndex].type==='bar_thin'&&
+      !voice[bar.endIndex].startEnding&&!tail.some(function(e){
+        return e.el_type==='part'||e.el_type==='note'&&(!e.rest||e.rest.type!=='rest');
+      }))return;
+    if(tail.some(function(e){return e.el_type==='note';}))breaks.push(bar.barIndex);
   });
   return VoltaLayout.balance(voice,breaks);
+}
+// ABCJS indexes all barlines (including an opening repeat). Count only
+// measures that contain music, including rests and a final unclosed bar.
+function measureEnds(voice){
+  var ends=[],index=0,hasNote=false;
+  voice.forEach(function(e){
+    if(e.el_type==='note')hasNote=true;
+    if(e.el_type!=='bar')return;
+    if(hasNote)ends.push(index);
+    index++;hasNote=false;
+  });
+  if(hasNote)ends.push(null);
+  return ends;
+}
+// Restart the line count at every page boundary. An intervening heading
+// starts a new system, but only %%newpage starts a new page. Keep the
+// unnumbered pickup on the first system. Short written meters count in full.
+function manualBreaks(sections,perLine,perPage,pickup){
+  var onPage=0,result=[];
+  sections.forEach(function(section){
+    if(section.newpage!==undefined)onPage=0;
+    if(!section.staff||!section.staff.length)return;
+    var ends=measureEnds(section.staff[0].voices[0]||[]),breaks=[],onLine=0;
+    ends.forEach(function(end,i){
+      if(pickup){pickup=false;return;}
+      onLine++;onPage++;
+      if(onLine===perLine||onPage===perPage){
+        if(i+1<ends.length)breaks.push(end);
+        onLine=0;
+        if(onPage===perPage)onPage=0;
+      }
+    });
+    result.push(keepSlides(section,breaks));
+  });
+  return result;
 }
 // ABCJS needs both ends of a glissando in one SVG. Move an affected
 // break to the closest free barline, even if the slide is in a lower part.
@@ -110,7 +155,12 @@ function options(ABC,source,fields){
   var settings=read(fields);if(!settings.bars)return {};
   var tune=ABC.parseOnly(source)[0];if(!tune)return {};
   var pickup=hasPickup(tune),seenFirstSection=false;
-  var sections=tune.deline({lineBreaks:false}).filter(function(line){return !!(line.staff&&line.staff.length);});
+  var sections=tune.deline({lineBreaks:false}),perPage=Number(fields['abc-bars-per-page']);
+  if(fields['abc-print-fixed-page']==='yes'&&Number.isSafeInteger(perPage)&&perPage>0)
+    return {lineBreaks:manualBreaks(sections,settings.bars,perPage,pickup),wrap:null};
+  if(fields['abc-repertoire-count-bars']==='yes')
+    return {lineBreaks:manualBreaks(sections,settings.bars,Infinity,pickup),wrap:null};
+  sections=sections.filter(function(line){return !!(line.staff&&line.staff.length);});
   var breaks=sections.map(function(line){
     var voice=line.staff[0]&&line.staff[0].voices&&line.staff[0].voices[0];
     if(!voice)return [];
@@ -185,6 +235,7 @@ exports.noteScale=noteScale;
 exports.prepare=Engraving.prepare;exports.read=read;exports.options=options;exports.mount=mount;
 // Pure functions also exported for regression testing.
 exports.hasPickup=hasPickup;
+exports.measureEnds=measureEnds;
 exports.lineBreaksForVoice=lineBreaksForVoice;
 })();
 

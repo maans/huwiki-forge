@@ -370,7 +370,9 @@ function resizePages(){
  const count=['stack','flow'].includes(pageView)?1:visiblePageCount();
  notes.style.display=pageView==='flow'?'block':'grid';notes.classList.toggle('bb-horizontal',pageView==='flow');notes.style.gridTemplateColumns='repeat('+count+',minmax(0,1fr))';notes.style.gap='12px';notes.style.alignItems='start';
  notes.style.maxHeight=pageView==='flow'?Math.max(240,window.innerHeight-180)+'px':'';
- notes.style.width=pageView!=='flow'&&['125','150','200'].includes(pageZoom)?pageZoom+'%':'';
+ const numericZoom=pageView!=='flow'&&Number(pageZoom)>0;
+ notes.style.width=numericZoom?pageZoom+'%':'';
+ notes.style.marginInline=numericZoom&&Number(pageZoom)<=100?'auto':'';
  let fit=Infinity;
  const pages=[...notes.querySelectorAll('.bb-reader-page')];
  for(const page of pages){page.style.width=pageView==='flow'?page.dataset.musicWidth+'px':'100%';const svg=page.querySelector('svg');if(svg){const vb=svg.viewBox.baseVal;if(pageView==='flow'){
@@ -662,7 +664,8 @@ function compactLayout(){
  bars.title='Antal takter før næste nodeside. Alle 68 giver ét langt, rulleligt nodeark.';
  lineChoice.title='Maksimalt antal takter pr. nodelinje. Nye formdele begynder på en ny linje.';
  const pagesChoice=choice('Visning',[['1','Én side'],['2','To sider'],['3','Tre sider'],['4','Fire sider'],['stack','Sider under hinanden'],['flow','Rullende linje — vandret']],controls);pagesChoice.value=pageView;
- const zoomChoice=choice('Zoom',[['width','Tilpas bredde'],['page','Hele siden'],['125','125 %'],['150','150 %'],['200','200 %']],controls);
+ const zoomChoice=choice('Zoom',common?.specs?.zoom||[['width','Tilpas bredde','Fit width'],['page','Hele siden','Fit page']].concat(
+  [25,33,50,67,75,80,90,100,125,150,200].map(function(n){return [String(n),n+' %'];})),controls);
  pagesChoice.onchange=()=>{const from=Number(host.dataset.from)||1;pageView=pagesChoice.value;bars.parentElement.hidden=pageView==='flow';lineChoice.parentElement.hidden=pageView==='flow';zoomChoice.parentElement.hidden=pageView==='flow';pageTools.hidden=pageView==='flow';page=Math.floor((from-1)/barCount());draw(host.dataset.audioState==='playing');};
  zoomChoice.onchange=()=>{pageZoom=zoomChoice.value;resizePages();};
  const quick=el('span','',controls);quick.className='huwabc-ensemble-summary';
@@ -695,7 +698,7 @@ function compactLayout(){
 if(storage?.compact)compactLayout();
 const unbindScoreClick=storage?.scoreClick?.bind(notes,scoreClicked);
 if(storage?.pageTurn){
- edgeTurns=storage.pageTurn.mount(host,notes,{canStep,ready:()=>readingInfo().count>0,step:stepPage,book:storage.bookNavigation,language:'da',swipe:()=>pageView!=='flow'&&!['125','150','200'].includes(pageZoom)});
+ edgeTurns=storage.pageTurn.mount(host,notes,{canStep,ready:()=>readingInfo().count>0,step:stepPage,book:storage.bookNavigation,language:'da',swipe:()=>pageView!=='flow'&&!(Number(pageZoom)>100)});
  window.addEventListener('scroll',readingScrolled,true);window.addEventListener('resize',readingScrolled);
 }
 draw();return {readingPages,openMixer,openPrintPreview:context=>fileAction('print',context),ownsTarget:target=>!!mixer?.element.contains(target),isDesk:()=>desk,toggleDesk:()=>setDesk(!desk),togglePlayback:()=>play.click(),stop:()=>{if(mixer)mixer.stopVideo();halt();},nextPage:navigate,firstPage:()=>goToPage(0),destroy:()=>{unbindScoreClick?.();window.removeEventListener('scroll',readingScrolled,true);window.removeEventListener('resize',readingScrolled);if(scrollFrame)cancelAnimationFrame(scrollFrame);edgeTurns?.destroy();disposeFollowing();closeDesk();halt();if(mixer)mixer.destroy();if(drone)drone.destroy();},draw:function(keepAudio){syncNamedGroups();updateViewGroups();const result=draw(keepAudio);mixer?.refreshScoreView?.();return result;},config,playbackConfig};}

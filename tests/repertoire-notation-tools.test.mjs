@@ -48,6 +48,7 @@ test('the rendered toolbar follows the visible source and both print entries ope
    if(name.endsWith('/pdf-score.js'))return {mount:()=>({})};
    if(name.endsWith('/book-layout.js'))return {mode:()=> 'single'};
    if(name.endsWith('/print.js'))return {singlePdf(){printed++;}};
+   if(name.endsWith('/reader-controls.js'))return {specs:{pages:[['1','Én side']],zoom:[['width','Tilpas bredde']]}};
    return {widget:function(){}};
   }});
   const book=Object.create(module['huwiki-repertoire-book'].prototype);
@@ -78,6 +79,7 @@ test('Repertoire ABC ⋯ menu offers three presentation modes for a recorded son
   if(name.endsWith('/performance-surface.js'))return {create:()=>({element:doc.createElement('div')})};
   if(name.endsWith('/book-layout.js'))return {mode:()=> 'single'};
   if(name.endsWith('/print.js'))return {};
+  if(name.endsWith('/reader-controls.js'))return {specs:{pages:[['1','Én side']],zoom:[['width','Tilpas bredde']]}};
   return {widget:function(){}};
  }});
  const book=Object.create(module['huwiki-repertoire-book'].prototype);

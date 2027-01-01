@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 import {svgDocument} from './helpers/svg-test-dom.mjs';
+const readerControls={specs:{pages:[['1','Én side'],['2','To sider'],['3','Tre sider'],['4','Fire sider'],['stack','Sider'],['flow','Rullende']],zoom:[['width','Tilpas bredde','Fit width'],['100','100 %']]}};
 
 const root=new URL('../plugins/repertoire/src/',import.meta.url);
 const read=name=>readFile(new URL(name,root),'utf8');
@@ -42,6 +43,7 @@ async function fixture(records=[recordingFields],{direct=false,role=''}={}){
   if(name.endsWith('/recording-player.js'))return recording;
   if(name.endsWith('/instrument-view.js'))return instrument;
   if(name.endsWith('/popup-behavior.js'))return popup;
+  if(name.endsWith('/reader-controls.js'))return readerControls;
   if(name.endsWith('/score-widget.js'))return {'huwiki-abc':Score};
   if(name.endsWith('/pdf-score.js'))return pdf;
   if(name.endsWith('/print.js'))return {cueLabel:()=> 'Stiknoder'};
