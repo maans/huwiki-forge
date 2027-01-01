@@ -106,3 +106,9 @@ test('linked note anchors and legacy bar anchors are valid chord-sheet lyric sou
   assert.equal(deck.slides.length,0);
  }
 });
+
+test('TiddlyWiki Jingle plays its bass line once, on a bass',async()=>{
+ const [tune]=JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../editions/shared/jingle.json',import.meta.url),'utf8'));
+ const mix=JSON.parse(tune['abc-accompaniment']);
+ assert.equal(mix.bassSource,'voice:5');assert.equal(mix.voiceSettings[5].instrument,32);assert.equal(mix.voiceSettings[4].muted,true);
+});
