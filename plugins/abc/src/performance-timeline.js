@@ -29,7 +29,9 @@ function build(ABC,source,tune,config){
  }catch(error){return fail('Sangformen kunne ikke læses: '+(error.message||String(error)));}
  var voice=collected.voices[collected.selected];
  if(!voice||!voice.measures.length)return fail('Sangen har ingen tidsbestemte takter.');
- result.warnings=(plan.warnings||[]).slice();
+ // The same remark is made once, however many voices or repeats it concerns.
+ function warn(message){if(result.warnings.indexOf(message)<0)result.warnings.push(message);}
+ (plan.warnings||[]).forEach(warn);
  // A body P: label is supported. A header P: traversal and navigation signs
  // need an explicit playback implementation before we can promise its form.
  if(parsed.metaText&&parsed.metaText.partOrder)return fail('P:-spillerækkefølgen kræver en eksplicit afspilningsplan.');
@@ -146,16 +148,14 @@ function build(ABC,source,tune,config){
   (chordsByBar[entry.writtenIndex]||[]).forEach(function(ref){
    var onset=entry.timingEvents.find(function(ev){return ev.startChar===ref.sourceChar||(ev.startCharArray||[]).indexOf(ref.sourceChar)>=0;});
    var when=onset?onset.milliseconds:Math.abs(ref.offset)<EPS?entry.milliseconds:null;
-   if(when===null){result.warnings.push('Akkorden '+ref.name+' i takt '+entry.bar+' mangler et præcist springanker.');return;}
+   if(when===null){warn('Akkorden '+ref.name+' i takt '+entry.bar+' mangler et præcist springanker.');return;}
    explicit.push(Object.assign({},ref,{milliseconds:when,time:when,inherited:false,performedIndex:i,occurrence:entry.occurrence}));
   });
   explicit.sort(function(a,b){return a.milliseconds-b.milliseconds||a.chartIndex-b.chartIndex;});
-  if(i&&entry.writtenIndex!==result.entries[i-1].writtenIndex+1&&(!explicit.length||explicit[0].milliseconds>entry.milliseconds)){
-   // At a backward/volta jump an unannotated chord may depend on the audio
-   // arrangement. Do not silently carry a harmony across that discontinuity.
-   if(held.length)result.warnings.push('Takt '+entry.bar+', '+entry.occurrence+'. gang: akkord ved springet er ikke angivet.');
-   held=[];
-  }
+  // A bar may well have no chord symbol, also where a verse starts again. The
+  // accompaniment follows the performed order and keeps the last chord until
+  // the next symbol (or N.C.), so the chart shows the same. Before the first
+  // symbol of the song there is no chord at all.
   if(!explicit.length||explicit[0].milliseconds>entry.milliseconds){
    entry.chords=held.map(function(ref){return Object.assign({},ref,{
     sourceBar:ref.sourceBar||ref.bar,bar:entry.bar,writtenIndex:entry.writtenIndex,

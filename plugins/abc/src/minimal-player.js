@@ -413,6 +413,8 @@ exports.mount=function(host,options){
   }
   return transportModel;
  }
+ // Room for a remark or two above the tabs; the chord tab has them all.
+ function remarks(list){list=list||[];return list.slice(0,2).join(' · ')+(list.length>2?' · +'+(list.length-2):'');}
  function transportState(){
   var model=performanceModel(),duration=model&&model.ok&&model.duration||0;
   var ms=pendingStart!==null?pendingStart:transportPosition;
@@ -427,7 +429,7 @@ exports.mount=function(host,options){
    audioMode:transportAudioMode,playing:isPlaying,beat:Metronome.atTime(beatModel,ms,isPlaying),
    sing:options.audio===false?null:singState(),
    label:controller&&controller.inLead?text('Forspil'):at?[(at.section||''),'Takt '+at.bar,(at.occurrence>1?at.occurrence+'. gang':'')].filter(Boolean).join(' · '):'',
-   message:model?(model.warnings||[]).join(' · '):''};
+   message:model?remarks(model.warnings):''};
  }
  function refreshTransport(rebuild){
   if(miniMixer){if(rebuild&&miniMixer.refreshPerformance)miniMixer.refreshPerformance();miniMixer.updateTransport();}

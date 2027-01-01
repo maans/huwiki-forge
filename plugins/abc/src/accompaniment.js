@@ -448,6 +448,27 @@ function endingNotes(notes,bus,window,tonic){
  var closing=pitches.map(function(pitch){return {cmd:'note',start:window.start,pitch:pitch,duration:window.duration*(bus==='Slagtøj'?.65:1),gap:0,volume:vol,instrument:last.instrument,huwabcEnding:true};});
  return previous.concat(closing).sort(function(a,b){return a.start-b.start||a.pitch-b.pitch;});
 }
+// ABCJS starts a whole new drum bar at every bar line, also when a verse ends
+// with a short bar and the next begins with a pickup. The two patterns then
+// sound on top of each other. Lay the plain bar out again: a short bar and the
+// pickup after it share one.
+function evenBeat(notes,plan,full){
+ var eps=.0001,durations=plan.order.map(function(i){return plan.written[i].duration;});
+ if(!notes.length||!durations.slice(1).some(function(d){return d<full-eps;}))return notes;
+ var units=[],at=0;
+ for(var i=0;i<durations.length;i++){
+  var length=durations[i],start=at;at+=length;
+  if(!i&&length<full-eps)continue;
+  if(length<full-eps&&i+1<durations.length&&Math.abs(length+durations[i+1]-full)<eps){length=full;at=start+full;i++;}
+  units.push({start:start,length:length});
+ }
+ var model=units.find(function(u){return Math.abs(u.length-full)<eps;});if(!model)return notes;
+ var pattern=notes.filter(function(n){return n.start>=model.start-eps&&n.start<model.start+full-eps;});
+ if(!pattern.length||units.some(function(u){return u.length>full+eps;}))return notes;
+ return units.flatMap(function(u){return pattern.filter(function(n){return n.start-model.start<u.length-eps;}).map(function(n){
+  var offset=n.start-model.start;return Object.assign({},n,{start:u.start+offset,duration:Math.min(n.duration,u.length-offset)});
+ });});
+}
 function prepare(ABC,tune,source,config,live,fields){
  var c=resolve(config,source,fields);if(live){c.enabled=true;c.bassVolume=c.chordVolume=c.drumVolume=100;}var repeatPlan=repeatPlanModule.build(ABC,source,c.repeatCounts),raw=strip(ABC.parseOnly(source)[0]);repeatPlayback.install(raw,repeatPlan);var meta=info(raw,source,fields),rawBase=raw.setUpAudio({chordsOff:true}),baseCount=rawBase.tracks.length,backings=[];
  var expression=/^% MuseScore expression$/m.test(source)?require('$:/plugins/huwiki/abc/score-expression.js'):null;
@@ -601,7 +622,7 @@ function prepare(ABC,tune,source,config,live,fields){
     e.duration=Math.min(e.duration,end-e.start);return e.duration>.00002;
    });
    add('Akkorder',c.chordInstrument,chordNotes);}
-  if(c.drums!=='off'&&c.drumVolume){var drumNotes=pat.drums.flatMap(function(p){return generated({chordsOff:true,drum:p});}).sort(function(a,b){return a.start-b.start||a.pitch-b.pitch;});
+  if(c.drums!=='off'&&c.drumVolume){var drumNotes=evenBeat(pat.drums.flatMap(function(p){return generated({chordsOff:true,drum:p});}),repeatPlan,meta.meter.num/meta.meter.den).sort(function(a,b){return a.start-b.start||a.pitch-b.pitch;});
     if(c.drums==='balladpulse')drumNotes=slowBallad.drums(playedTimeline,grooveConfig);
     else if(styleName==='swing'&&c.drums==='swing')drumNotes=jazz.swingDrums(meta.meter,analysis,grooveConfig,source);
     else if(c.drums==='jazzwaltz')drumNotes=jazz.jazzWaltzDrums(meta.meter,analysis,grooveConfig,source);
@@ -611,7 +632,7 @@ function prepare(ABC,tune,source,config,live,fields){
   }
  }
  if(meta.supported&&!useTimeline&&(live||c.metronome)){
-  add('Metronom',128,generated({chordsOff:true,drum:metronomePattern(meta,c,live)}));
+  add('Metronom',128,evenBeat(generated({chordsOff:true,drum:metronomePattern(meta,c,live)}),repeatPlan,meta.meter.num/meta.meter.den));
  }
  var endingMode=fields&&fields['abc-ending-mode']||
   (typeof $tw!=='undefined'&&$tw.wiki&&$tw.wiki.getTiddlerText('$:/config/huwiki/abc/EndingMode','none'))||'none';
