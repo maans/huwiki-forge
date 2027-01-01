@@ -19,7 +19,10 @@ function geometry(fields){
  var letter=fields['abc-paper-size']==='Letter',w=letter?215.9:210,h=letter?279.4:297;
  var m=Number(fields['abc-page-margin']);if(!Number.isFinite(m)||m<5||m>30)m=8;
  var lines=Number(fields['abc-lines-per-page']);if(!Number.isInteger(lines)||lines<1||lines>20)lines=0;
- return {width:w,height:h,margin:m,capacity:(h-2*m)/(w-2*m),lines:lines,fixed:fields['abc-print-fixed-page']==='yes'&&lines>0,fitOnePage:fields.fitCompactPrint==='yes',name:letter?'Letter':'A4'};
+ var perPage=Number(fields['abc-bars-per-page']),perLine=Number(fields['abc-bars-per-line']);
+ if(fields['abc-print-fixed-page']!=='yes'||!Number.isSafeInteger(perPage)||perPage<1||![2,3,4,6,8].includes(perLine))perPage=0;
+ if(perPage)lines=Math.ceil(perPage/perLine);
+ return {width:w,height:h,margin:m,capacity:(h-2*m)/(w-2*m),lines:lines,bars:perPage,fixed:fields['abc-print-fixed-page']==='yes'&&lines>0,fitOnePage:!perPage&&fields.fitCompactPrint==='yes',name:letter?'Letter':'A4'};
 }
 // Heights are width-normalised SVG units, not CSS pixels. Zoom, hidden pages,
 // browser size and device orientation therefore cannot change the page plan.
@@ -37,18 +40,25 @@ function pack(items,g){
   else pending.push(item);
  });
  if(pending.length){if(groups.length)groups[groups.length-1]=groups[groups.length-1].concat(pending);else groups.push(pending);}
+ // Sections with text can introduce shorter systems. Count actual music
+ // where available, with the line cap as a fallback for unlinked SVGs.
+ var countBars=g.bars&&items.every(function(x){return !x.system||Number.isInteger(x.bars);}),onPage=0;
  groups.forEach(function(group){
   var height=group.reduce(function(n,x){return n+x.height;},0),systems=group.filter(function(x){return x.system;}).length;
-  if(!current||(current.items.length&&(group.some(function(x){return x.breakBefore;})||(!g.fixed&&current.height+height>g.capacity+1e-7)||(g.lines&&current.systems+systems>g.lines)))){
+  var bars=countBars?group.reduce(function(n,x){return n+(x.bars||0);},0):0;
+  var overLimit=countBars?onPage+bars>g.bars:current&&g.lines&&current.systems+systems>g.lines;
+  if(!current||(current.items.length&&(group.some(function(x){return x.breakBefore;})||(!g.fixed&&current.height+height>g.capacity+1e-7)||overLimit))){
+   onPage=0;
    current={items:[],groups:[],height:0,systems:0,scale:1};pages.push(current);
   }
+  onPage+=bars;
   current.groups.push(group);current.items=current.items.concat(group);current.height+=height;current.systems+=systems;
   // A system taller than a whole page must stay intact, rather than be clipped.
   current.scale=Math.min(1,g.capacity/Math.max(current.height,1e-9));
  });
  // Avoid a solitary final system when the preceding page can donate a system.
  // Never move music across an explicit new-page directive or the requested cap.
- if(pages.length>1){
+ if(!g.bars&&pages.length>1){
   var last=pages[pages.length-1],previous=pages[pages.length-2];
   if(last.systems===1&&previous.systems>=3&&!last.items.some(function(x){return x.breakBefore;})&&(!g.lines||g.lines>=2)){
    var group=previous.groups[previous.groups.length-1],height=group.reduce(function(n,x){return n+x.height;},0);
@@ -78,9 +88,7 @@ function fitSystemBounds(svgs){
   // Fit the engraved ink, including labels, accidentals and annotations.
   // The shared source viewBox may contain another system's unused width.
   // Retaining that empty area prevents paper fitting from using the page.
-  // Under TAB the next line begins with its chord names. Keep them off the strings.
-  var below=svg.querySelector('[data-huwabc-tab-midi]')?14:2;
-  svg.setAttribute('viewBox',[box.x-2,box.y-2,box.width+4,box.height+2+below].join(' '));
+  svg.setAttribute('viewBox',[box.x-2,box.y-2,box.width+4,box.height+(svg.querySelector('[data-huwabc-tab-midi]')?16:4)].join(' '));
  });
 }
 exports.fitSystemBounds=fitSystemBounds;
@@ -121,7 +129,8 @@ function mount(root,opts){
  var followEnabled=true,followSuspended=false;
  function isFollowing(){return followEnabled&&!followSuspended;}
  if(['single','spread','three','four','stack','flow'].indexOf(mode)<0)mode='single';
- if(['width','page','125','150','200'].indexOf(zoom)<0)zoom='width';
+  var zoomChoices=require('$:/plugins/huwiki/abc/reader-controls.js').specs.zoom;
+ if(!zoomChoices.some(function(item){return item[0]===zoom;}))zoom='width';
  var initialAnchor=state?state.get('pageAnchor',null):null,initialPage=state?state.get('pageIndex',0):0,layoutSerial=0;
  function tr(da,en){return I18n.language(opts.wiki)==='da'?da:en;}
  function E(tag,cls,text){var n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
@@ -141,7 +150,7 @@ function mount(root,opts){
  [['single','Én side','One page'],['spread','To sider','Two pages'],['three','Tre sider','Three pages'],['four','Fire sider','Four pages'],['stack','Sider under hinanden','Pages vertically'],['flow','Løbende noder','Continuous notation']].forEach(function(a){var o=E('option','',tr(a[1],a[2]));o.value=a[0];views.appendChild(o);});
  views.value=mode;viewLabel.appendChild(views);bar.appendChild(viewLabel);
  var zoomLabel=E('label','huwabc-page-choice'),zooms=E('select','huwabc-page-select');zoomLabel.appendChild(E('span','','Zoom'));
- [['width','Tilpas bredde','Fit width'],['page','Hele siden','Fit page'],['125','125 %','125 %'],['150','150 %','150 %'],['200','200 %','200 %']].forEach(function(a){var o=E('option','',tr(a[1],a[2]));o.value=a[0];zooms.appendChild(o);});
+ zoomChoices.forEach(function(a){var o=E('option','',tr(a[1],a[2]||a[1]));o.value=a[0];zooms.appendChild(o);});
  zooms.value=zoom;zoomLabel.appendChild(zooms);bar.appendChild(zoomLabel);
  var followButton=B('huwabc-page-follow','Følg afspilning','Follow playback',function(){
   if(followSuspended){followSuspended=false;}
@@ -251,6 +260,7 @@ function mount(root,opts){
  }
  function sourceRecords(){
   var seen=Object.create(null),pendingBreak=false;records=[];
+  var sheet=g.bars&&require('$:/plugins/huwiki/abc/sheet-layout.js'),pickup=sheet&&tune&&sheet.hasPickup(tune);
   (tune&&tune.lines||[]).forEach(function(line){
    if(line.newpage!==undefined)pendingBreak=true;
    var firstBlock=null;
@@ -260,6 +270,11 @@ function mount(root,opts){
     if(!firstBlock)firstBlock=b;
     records.push({start:ev.startChar,end:ev.endChar,node:node,block:b,page:0});
    });});});
+   if(sheet&&firstBlock){
+    var measures=sheet.measureEnds(line.staff[0].voices[0]||[]).length;
+    firstBlock.bars=measures-(pickup&&measures?1:0);
+    if(measures)pickup=false;
+   }
    if(pendingBreak&&firstBlock){firstBlock.breakBefore=true;pendingBreak=false;}
   });
   records.sort(function(a,b){return a.start-b.start;});records.forEach(function(r,i){r.ordinal=i;});
@@ -305,7 +320,7 @@ function mount(root,opts){
   if(pages.length&&opts.bookNavigation&&opts.bookNavigation.ready)opts.bookNavigation.ready();
   var small=pages.some(function(p){return p.scale<.999;});warning.hidden=!small;warning.textContent=small?tr('Et højt nodesystem er skaleret ned for at stå helt på én side.','An unusually tall system has been reduced to fit intact on one page.'):'';
  }
- function rollingScore(){return mode==='flow'&&opts.flexiblePages;}
+ function rollingScore(){return mode==='flow'&&(opts.flexiblePages||fields['abc-repertoire-flow']==='yes');}
  function scrollHorizontal(left){
   viewport.scrollLeft=left;
   programmaticScroll={left:viewport.scrollLeft,top:viewport.scrollTop};
@@ -364,7 +379,10 @@ function mount(root,opts){
  }
  function resize(){
   var widthReading=zoom!=='page';
-  pages.forEach(function(p){var body=p.element.firstElementChild,margin=widthReading?1:g.margin/g.width*100,scale=widthReading?1:p.scale;p.element.style.aspectRatio=opts.flexiblePages?'auto':g.width+' / '+g.height;body.style.width=(100-2*margin)*scale+'%';body.style.margin=margin+'% auto';});
+  // Width zoom renders the music at full width. A manual page can then
+  // exceed the paper height. Only fit-to-page and print need the A4 ratio.
+  var naturalHeight=opts.flexiblePages||widthReading&&g.bars;
+  pages.forEach(function(p){var body=p.element.firstElementChild,margin=widthReading?1:g.margin/g.width*100,scale=widthReading?1:p.scale;p.element.style.aspectRatio=naturalHeight?'auto':g.width+' / '+g.height;body.style.width=(100-2*margin)*scale+'%';body.style.margin=margin+'% auto';});
   warning.hidden=widthReading||!pages.some(function(p){return p.scale<.999;});
   if(closed)return;var width=viewport.clientWidth;if(!width)return;
   var gap=12,shown=countShown(),pageWidth=(width-(shown-1)*gap)/shown;
@@ -375,7 +393,7 @@ function mount(root,opts){
   if(viewport.style.maxHeight!==limit)viewport.style.maxHeight=limit;
   if(zoom==='page')pageWidth=Math.min(pageWidth,opts.flexiblePages?(height-8)/Math.max(.1,...pages.map(p=>p.height)):(height-8)*g.width/g.height);
   else if(/^\d+$/.test(zoom))pageWidth*=Number(zoom)/100;
-  var paperWidth=Math.max(120,pageWidth)+'px';
+  var paperWidth=Math.max(Number(zoom)<100?1:120,pageWidth)+'px';
   var trackWidth=Math.max(width,pageWidth*shown+(shown-1)*gap)+'px';
   if(root.style.getPropertyValue('--huwabc-page-width')!==paperWidth)root.style.setProperty('--huwabc-page-width',paperWidth);
   if(root.style.getPropertyValue('--huwabc-track-width')!==trackWidth)root.style.setProperty('--huwabc-track-width',trackWidth);

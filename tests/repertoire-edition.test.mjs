@@ -504,7 +504,7 @@ test("Oh verden is a playable slow 4/4 Balkan ABC chord chart, not a WikiText co
  assert.equal(a.style,"balkan-44");assert.equal(a.enabled,true);assert.equal(a.metronome,false);
  assert.equal(item["repertoire-cues"],"Steen spiller melodien solo på harmonika.");
  const book=await readFile(path.join(root,"plugins/repertoire/src/book-widget.js"),"utf8");
- assert.ok(book.includes('f["repertoire-sheet-format"]==="chords"?"chords":"notes"'));
+ assert.ok(book.includes('fields["repertoire-sheet-format"]==="chords"?"chords":"notes"'));
  assert.ok(book.includes('view:{type:"string",value:chordDisplay?"chords":"full"}'));
  const style=await readFile(path.join(root,"plugins/abc/src/meter-arranger.js"),"utf8");
  assert.ok(style.includes("'balkan-44'"));

@@ -6,7 +6,8 @@ module-type: library
 (function(){
 'use strict';
 var serial=0;
-var specs={pages:[['1','Én side'],['2','To sider'],['3','Tre sider'],['4','Fire sider'],['stack','Sider under hinanden'],['flow','Rullende linje — vandret']],zoom:[['width','Tilpas bredde'],['page','Hele siden'],['125','125 %'],['150','150 %'],['200','200 %']]};
+var specs={pages:[['1','Én side'],['2','To sider'],['3','Tre sider'],['4','Fire sider'],['stack','Sider under hinanden'],['flow','Rullende linje — vandret']],zoom:[['width','Tilpas bredde','Fit width'],['page','Hele siden','Fit page']].concat(
+  [25,33,50,67,75,80,90,100,125,150,200].map(function(n){return [String(n),n+' %'];}))};
 // Keep the tune's agreement and the transient controls on the same line.
 // The reader retains the controls in its own focus, scroll and fullscreen scope.
 function dockAgreement(host,toolbar){

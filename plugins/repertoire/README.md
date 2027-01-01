@@ -35,6 +35,7 @@ I værkstedet kan du:
 ## Nodebogen på iPad
 
 - **Én eller to nodesider:** Automatisk én side i stående og to sider i liggende format (hvis der er plads); kan også vælges manuelt.
+- **Nodelayout:** Øverst i nodebogen vælger du takter pr. linje, takter pr. side, sidevisning og zoom (25–200 %). Valgene huskes for hvert nummer, mens wikien er åben, og ændrer ikke noderne. / **Score layout:** bars per line, bars per page, page view and zoom (25–200 %) are at the top of the book. They are remembered per tune while the wiki is open and never change the score.
 - **Bladring:** Den aktive sætliste styrer rækkefølgen. På sidste nodeside går næste-knappen videre til næste nummer. Den eksisterende ABC-sidepult står for sidenavigation, SVG og afspilning.
 - **Nummerpanel:** **☷ Nummerliste** viser et kompakt søgbart sidepanel med numrene i den aktive sætliste. Det dækker noderne midlertidigt i stedet for at skubbe dem ned.
 - **Øvetilstand / Music Minus One:** Vælg en **noteret stemme** under Spil selv for at aktivere øvetilstanden og dæmpe stemmen. Fluebenet kan slå øveblandingen fra og gendanne den almindelige lyd. Metronomen kan bruges, mens ABC's eksisterende note- og sidefølge fortsætter. Øveblandingen ændrer kun de aktive GainNodes og bliver ikke gemt i originalnoder eller orkestrets aftaler. De allerede eksisterende ABC-lydkontroller bruges – ingen ny lydmotor.
