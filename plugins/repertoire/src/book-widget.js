@@ -936,6 +936,14 @@ Book.prototype.mountSongPlayer=function(stage,source,agreement,choices,selected)
    onMixerReady:function(){self.syncPlaylistMixer();},sidebarMixer:true,mixerButton:true,mixerTitle:title,songView:session.view,songViewControls:false,
    onPageState:function(){if(self._songSession===session){self.restoreReturnPage(self.pager());self.updateNavigation();}},
    onMixerChange:function(config){var t=wiki.getTiddler(title);if(t)wiki.addTiddler(new $tw.Tiddler(t,{'abc-accompaniment':JSON.stringify(require('$:/plugins/huwiki/abc/accompaniment.js').clean(config))}));},
+   onTempoSave:function(change,sourceTitle){
+    var saved=model.saveTempo(wiki,self.setlistTitle,self.activeItem,sourceTitle,change);if(!saved.length)return;
+    // The player already plays this tempo. Show it here without rebuilding the book.
+    self._tempoSaved=saved;
+    var fresh=wiki.getTiddler(title);
+    if(fresh&&self._songPlayer){session.fields=fresh.fields;self._canonicalSong=fresh;self._songPlayer.update(fresh.fields,fresh.fields['abc-source'],{});}
+    self.updateSongAgreement(self._selectedNotation);
+   },
    isCurrent:function(){return self._songSession===session&&self._mixerToken===token&&scoreHost.isConnected;}
   });
   self._songPlayer=wrapper._minimalPlayer=player;
@@ -1651,6 +1659,9 @@ Book.prototype.draw=function(){
 Book.prototype.refresh=function(changed){
  changed=changed||{};
  if(changed["$:/temp/sangteam/playlist-item"]||changed["$:/temp/huwiki/repertoire/playlist-item"]){var before=this.activeItem,oldSet=this.setlistTitle;if(this.applyPlaylistSelection()&&(before!==this.activeItem||oldSet!==this.setlistTitle)){this.draw();return true;}}
+ if(this._tempoSaved&&this._tempoSaved.some(function(title){return changed[title];})){
+  var tempoSaved=this._tempoSaved;this._tempoSaved=null;changed=Object.assign({},changed);tempoSaved.forEach(function(title){delete changed[title];});
+ }
  if(this._practiceNoteSave&&changed[this._practiceNoteSave.title]){
   var noteSave=this._practiceNoteSave,noteItem=this.wiki.getTiddler(noteSave.title);
   if(noteItem&&JSON.stringify(noteItem.fields)===noteSave.fields){changed=Object.assign({},changed);delete changed[noteSave.title];}

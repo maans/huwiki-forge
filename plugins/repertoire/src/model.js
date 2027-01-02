@@ -519,6 +519,59 @@ function effective(wiki,setlistTitle,itemTitle,selected){
  });
  return details;
 }
+// A tune has one tempo. Its leadsheet, chord sheet and agreements repeat it; when
+// it changes, every copy that said the same follows. What differed on purpose stays:
+// another arrangement's own tempo, or one agreed for a single setlist.
+function tempoChanged(wiki,title,before,after){
+ var Tempo=require("$:/plugins/huwiki/abc/tempo.js"),piece=wiki.getTiddler(title),touched=[];if(!piece||!after)return touched;
+ var companion=piece.fields["repertoire-work-title"]||"",songTitle=companion||title,wanted=Tempo.parse(after);
+ var old=[before];if(!companion)old.push(piece.fields["repertoire-tempo"],piece.fields["abc-tempo"]);
+ old=old.filter(Boolean).map(Tempo.parse);
+ function was(value){var t=Tempo.parse(value);return !!value&&old.some(function(o){return o.text===t.text||o.rate&&Math.abs(o.rate-t.rate)<.01;});}
+ function save(t,fields){update(wiki,t,fields);touched.push(t.fields.title);}
+ if(!companion){
+  var own={};["repertoire-tempo","abc-tempo"].forEach(function(name){if(piece.fields[name]&&piece.fields[name]!==after)own[name]=after;});
+  if(Object.keys(own).length)save(piece,own);
+  all(wiki).forEach(function(t){
+   var f=t.fields,q=f["repertoire-work-title"]===title&&f.title!==title&&f["abc-source"]?Tempo.header(f["abc-source"]):"";
+   if(!q||!was(q)||!Tempo.parse(q).rate||!wanted.rate)return;
+   var next=Tempo.write(f["abc-source"],{ratio:wanted.rate/Tempo.parse(q).rate,bpm:wanted.number,unit:wanted.unit}),changes={"abc-source":next};
+   if(f["abc-tempo"]&&was(f["abc-tempo"]))changes["abc-tempo"]=Tempo.header(next);
+   if(next!==f["abc-source"])save(t,changes);
+  });
+ }
+ var used=byKind(wiki,"orchestra-item").filter(function(t){return t.fields["music-title"]===songTitle;}),ids=used.map(function(t){return t.fields.title;});
+ used.forEach(function(t){
+  // An empty field follows the score. With one orchestra there is only one tempo to mean.
+  var tempo=t.fields["repertoire-tempo"];if(tempo&&(was(tempo)||!companion&&used.length===1))save(t,{"repertoire-tempo":""});
+ });
+ byKind(wiki,"setlist").forEach(function(set){
+  var changes=overrides(set),dirty=false;
+  ids.forEach(function(id){if(changes[id]&&changes[id].tempo&&was(changes[id].tempo)){changes[id]=Object.assign({},changes[id]);delete changes[id].tempo;dirty=true;if(!Object.keys(changes[id]).length)delete changes[id];}});
+  if(dirty)save(set,{"repertoire-overrides":JSON.stringify(changes)});
+ });
+ return touched;
+}
+// The tempo chosen in the mixer while playing from a book. A tempo agreed for this
+// set alone is changed there; otherwise it is the tempo of the tune.
+function saveTempo(wiki,setlistTitle,itemTitle,sourceTitle,change){
+ var Tempo=require("$:/plugins/huwiki/abc/tempo.js"),set=wiki.getTiddler(setlistTitle),played=effective(wiki,setlistTitle,itemTitle).tempo;
+ var agreed=set&&set.fields[KIND]==="setlist"&&(overrides(set)[itemTitle]||{}).tempo;
+ var unit=({0.125:"1/8",0.25:"1/4",0.375:"3/8",0.5:"1/2"})[change.unit]||"1/4",next=Tempo.parse(played).rate?Tempo.scaled(played,change.ratio):unit+"="+Math.round(change.bpm);
+ if(agreed){
+  var changes=overrides(set);changes[itemTitle]=Object.assign({},changes[itemTitle],{tempo:next});
+  update(wiki,set,{"repertoire-overrides":JSON.stringify(changes)});return [setlistTitle];
+ }
+ var t=wiki.getTiddler(sourceTitle),q=t&&t.fields["abc-source"]?Tempo.header(t.fields["abc-source"]):"",song=work(wiki,itemTitle);
+ // An alternative sheet with the tune's own tempo is the same tune.
+ if(t&&song&&t.fields["repertoire-work-title"]===song.fields.title&&song.fields["abc-source"]){
+  var songQ=Tempo.header(song.fields["abc-source"]);if(!q||Math.abs(Tempo.parse(songQ).rate-Tempo.parse(q).rate)<.01){t=song;q=songQ;}
+ }
+ if(!t)return [];
+ var wanted=Tempo.parse(next),now=Tempo.parse(q);
+ return Tempo.saveTo(wiki,t.fields.title,{ratio:now.rate?wanted.rate/now.rate:1,bpm:change.bpm,unit:change.unit});
+}
+exports.tempoChanged=tempoChanged;exports.saveTempo=saveTempo;
 function saveArrangement(wiki,itemTitle,setlistTitle,values,scope){
  var item=wiki.getTiddler(itemTitle);if(!item||item.fields[KIND]!=="orchestra-item")throw Error("Repertoirepost mangler.");
  var source=sourceAgreement(wiki,itemTitle,setlistTitle),base=baseline(wiki,itemTitle,setlistTitle),details={

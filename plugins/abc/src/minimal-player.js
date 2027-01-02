@@ -34,6 +34,7 @@ var PerformanceTimeline=require('$:/plugins/huwiki/abc/performance-timeline.js')
 var TransportFollow=require('$:/plugins/huwiki/abc/transport-follow.js');
 var Metronome=require('$:/plugins/huwiki/abc/metronome.js');
 var SongViews=require('$:/plugins/huwiki/abc/song-views.js');
+var Tempo=require('$:/plugins/huwiki/abc/tempo.js');
 var SingAlong=require('$:/plugins/huwiki/abc/sing-along.js');
 
 // One small renderer is shared by live transclusions and exported examples.
@@ -400,6 +401,43 @@ exports.mount=function(host,options){
  }
  function baseTempo(){return audioVisual?audioVisual.getBeatsPerMeasure()*60000/audioVisual.millisecondsPerMeasure():120;}
  function actualTempo(){return Math.round(baseTempo()*(controller&&controller.warp||100)/100);}
+ // The tempo of the written source. A tempo turned in the mixer is only heard until
+ // it is saved, like a mix. Saving it moves the source without a new engraving, so
+ // the music keeps playing where it is.
+ var writtenTempo=null,renderedSource=source;
+ function tempoOfSource(){return writtenTempo||baseTempo();}
+ function tempoTitle(){return arrangement&&arrangement.external?arrangement.sourceTitle:options.mixerTitle||canonicalFields.title||'';}
+ function tempoUnsaved(){
+  if(!controller||!audioVisual||renderPending||inlineExample||!options.wiki||!options.wiki.addTiddler||!options.wiki.getTiddler||!options.wiki.getTiddler(tempoTitle()))return false;
+  return Math.abs(actualTempo()-tempoOfSource())>=.75;
+ }
+ function finishTempo(save){
+  if(!tempoUnsaved())return;
+  if(!save){setTransportTempo(tempoOfSource());return;}
+  var bpm=actualTempo(),change={ratio:bpm/tempoOfSource(),bpm:bpm,unit:audioVisual.getBeatLength?audioVisual.getBeatLength():.25};
+  try{
+   if(typeof options.onTempoSave==='function')options.onTempoSave(change,tempoTitle());
+   else Tempo.saveTo(options.wiki,tempoTitle(),change);
+  }catch(error){show(text('Tempoet kunne ikke gemmes.')+' '+error.message,true);}
+ }
+ function writeTempo(element,number){
+  Array.from(element.querySelectorAll('.abcjs-tempo')).forEach(function(mark){
+   var walker=doc.createTreeWalker(mark,4),node;
+   while((node=walker.nextNode()))if(/=\s*\d/.test(node.nodeValue)){node.nodeValue=node.nodeValue.replace(/(=\s*)\d+(?:\.\d+)?/,function(_,sign){return sign+number;});break;}
+  });
+ }
+ // True when only the tempo differs, and it is the tempo already heard.
+ function onlyTempo(nextSource,projection){
+  if(!audioVisual||renderPending||nextSource===source||!!projection!==!!scoreProjection||!Tempo.sameMusic(source,nextSource))return false;
+  var now=Tempo.parse(Tempo.header(source)),next=Tempo.parse(Tempo.header(nextSource));if(!next.rate)return false;
+  var bpm=now.rate?tempoOfSource()*next.rate/now.rate:next.rate/(audioVisual.getBeatLength?audioVisual.getBeatLength():.25);
+  return Math.abs(bpm-actualTempo())<1?bpm:false;
+ }
+ function keepPlaying(nextFields,nextSource,bpm){
+  fields=Object.assign({},nextFields,{'abc-source':nextSource,'abc-accompaniment':JSON.stringify(config)});source=nextSource;writtenTempo=bpm;
+  var first=box.querySelector('.abcjs-tempo');if(first)writeTempo(first.parentNode,Tempo.parse(Tempo.header(nextSource)).number);
+  transportModel=null;refreshTransport(false);
+ }
  function performanceModel(){
   if(!audioVisual||renderPending)return null;
   var qpm=actualTempo(),timingSource=audioVisual._huwabcPerformedSource||Display.presentation(source);
@@ -422,7 +460,7 @@ exports.mount=function(host,options){
   var pulse=audioVisual&&audioVisual.getBeatLength?audioVisual.getBeatLength():.25;
   if(model!==beatTimeline){beatTimeline=model;beatModel=Metronome.build(ABC,audioVisual&&audioVisual._huwabcPerformedSource||Display.presentation(source),model);}
   var isPlaying=!!(controller&&controller.isStarted);
-  return {available:!!controller&&!!audioVisual&&!!controller.visualObj&&!renderPending,bpm:actualTempo(),pulse:pulse===.375?'♩.':pulse===.5?'𝅗𝅥':pulse===.125?'♪':'♩',
+  return {available:!!controller&&!!audioVisual&&!!controller.visualObj&&!renderPending,bpm:actualTempo(),tempoUnsaved:tempoUnsaved(),writtenTempo:Math.round(tempoOfSource()),pulse:pulse===.375?'♩.':pulse===.5?'𝅗𝅥':pulse===.125?'♪':'♩',
    position:Math.max(0,Math.min(ms,duration)),duration:duration,
    canFollow:!pdfSelected()&&(selectedView().kind==='notation'?!!(pager||noteFollower):!!textFollower),
    following:!pdfSelected()&&(selectedView().kind==='notation'?(condensed?followEnabled:pager?pager.isFollowing():!!(noteFollower&&noteFollower.isEnabled())):!!(textFollower&&textFollower.isEnabled())),muted:transportMuted,
@@ -602,7 +640,7 @@ exports.mount=function(host,options){
     return out;
    },
    initialTab:chordOverview?'chords':'voices',
-   getTransportState:transportState,getPerformanceTimeline:performanceModel,onSeek:seekTransport,onTempo:setTransportTempo,onMute:setTransportMute,onAudioMode:setTransportAudioMode,
+   getTransportState:transportState,getPerformanceTimeline:performanceModel,onSeek:seekTransport,onFinishTempo:finishTempo,onTempo:setTransportTempo,onMute:setTransportMute,onAudioMode:setTransportAudioMode,
    onFollow:function(value){
     followEnabled=!!value;if(condensed&&followEnabled&&lastSoundEvent)follow(lastSoundEvent);
     if(textFollower)textFollower.setEnabled(followEnabled);
@@ -750,7 +788,8 @@ exports.mount=function(host,options){
   if(wasMixerOpen&&!next.error)ensureMiniMixer().show();
  }
  function refreshArrangement(){
-  var next=resolveArrangement(selectedView());
+  var next=resolveArrangement(selectedView()),heardTempo=!next.error&&next.sourceTitle===arrangement.sourceTitle&&onlyTempo(next.source,scoreProjection);
+  if(heardTempo){arrangement=next;keepPlaying(next.fields,next.source,heardTempo);return;}
   if(next.signature!==arrangement.signature||next.error!==arrangement.error){changeArrangement(next);paintSongView(selectedView());return;}
   var plan=RefreshPolicy.plan(arrangement.fields,next.fields);arrangement=next;
   if(plan.score||plan.audio||plan.live||plan.pages||plan.controls)updateActive(next.fields,next.source,plan);
@@ -986,7 +1025,9 @@ exports.mount=function(host,options){
    ready.then(function(){
     if(!alive()||revision!==updateRevision)return;
     var restore=ViewportAnchor.capture(paper,visual,shortcutHost);
-    try{cueDataReady=false;render(fields,source);api.visual=audioVisual=visual;renderPending=false;if(playButton)playButton.disabled=false;attachAudio();if(scoreProjection)projectScore();}
+    try{cueDataReady=false;var heard=Tempo.parse(Tempo.header(renderedSource)).rate;render(fields,source);api.visual=audioVisual=visual;renderPending=false;
+     // A new tempo in the score replaces the one turned up in the mixer.
+     writtenTempo=null;if(pendingArrangementWarp===null&&controller&&heard!==Tempo.parse(Tempo.header(source)).rate)pendingArrangementWarp=100;renderedSource=source;if(playButton)playButton.disabled=false;attachAudio();if(scoreProjection)projectScore();}
     catch(error){visual=null;audioVisual=null;transportModel=null;transportTimings=null;api.visual=null;renderPending=false;if(controller){controller.visualObj=null;controller.disable(true);}refreshTransport(true);show('Nodefejl: '+error.message,true);}
     finally{restore(visual);}
    }).catch(failure);
@@ -996,6 +1037,11 @@ exports.mount=function(host,options){
  }
  function update(nextFields,nextSource,plan){
   canonicalFields=nextFields||canonicalFields;canonicalSource=String(nextSource===undefined?canonicalSource:nextSource);
+  var resolvedTempo=unifiedViews?resolveArrangement(selectedView()):null;
+  if(!resolvedTempo||!resolvedTempo.error&&resolvedTempo.sourceTitle===arrangement.sourceTitle){
+   var tempoFields=resolvedTempo?resolvedTempo.fields:canonicalFields,tempoSource=resolvedTempo?resolvedTempo.source:canonicalSource,heardTempo=onlyTempo(tempoSource,plan&&plan.projection);
+   if(heardTempo){if(resolvedTempo)arrangement=resolvedTempo;if(plan&&plan.projection)scoreProjection=plan.projection;keepPlaying(tempoFields,tempoSource,heardTempo);return;}
+  }
   if(unifiedViews){
    viewChoices=SongViews.choices(options.wiki,canonicalFields);
    if(viewSelect){viewSelect.textContent='';viewChoices.forEach(function(choice){var item=make('option','',choice.label);item.value=choice.id;viewSelect.appendChild(item);});viewSelect.value=selectedSongView();}
@@ -1010,7 +1056,7 @@ exports.mount=function(host,options){
  var stopInstrumentObserver=instrumentView.observe(function(){
   if(alive())updateActive(fields,source,{score:true,projection:scoreProjection});
  });
- var api={element:box,pager:pager,controller:null,visual:null,destroy:destroy,update:update,cue:cueHit,cuePage:cuePage,
+ var api={element:box,acceptsTempo:function(next){return !unifiedViews&&!!onlyTempo(String(next||''),scoreProjection);},pager:pager,controller:null,visual:null,destroy:destroy,update:update,cue:cueHit,cuePage:cuePage,
  setSongView:function(mode){return applySongView(mode);},getSongView:selectedSongView,songViews:function(){return viewChoices.slice();},getPager:function(){return selectedView().kind==='grips'?null:condensed||(pdfSelected()?pdfView:pager);},getArrangement:function(){return Object.assign({},arrangement,{fields:fields,source:source});},refreshArrangement:refreshArrangement,
  setScoreView:function(projection){
   scoreProjection=projection;if(!renderPending)projectScore();
@@ -1041,7 +1087,7 @@ exports.mount=function(host,options){
  }
  try{
   if(arrangement.error){if(unifiedViews)paintSongView(selectedView());show(arrangement.error,true);}
-  else{render(fields,source);api.visual=audioVisual=visual;}
+  else{render(fields,source);api.visual=audioVisual=visual;renderedSource=source;}
  }catch(error){show('Nodefejl: '+error.message,true);if(controls)controls.hidden=true;}
  // Standalone/repertoire node sheets use the sidebar when it is visible.
  // Inline examples still open the mixer only on explicit request.

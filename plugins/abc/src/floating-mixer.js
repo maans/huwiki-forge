@@ -240,7 +240,7 @@ module-type: library
     // Transport remains outside the independently scrolling mixer tabs and
     // keeps its position when the song sheet underneath is scrolled.
     var transport=typeof options.getTransportState==='function'?TransportControls.mount(panel,{
-      language:isDanish?'da':'en',getState:options.getTransportState,onSeek:options.onSeek,onTempo:options.onTempo,onMute:options.onMute,onAudioMode:options.onAudioMode,onFollow:options.onFollow
+      language:isDanish?'da':'en',getState:options.getTransportState,onSeek:options.onSeek,onTempo:options.onTempo,onFinishTempo:options.onFinishTempo,onMute:options.onMute,onAudioMode:options.onAudioMode,onFollow:options.onFollow
     }):null;
     // Sing-along: the two things a leader needs while people are singing.
     var verseRow=null,verseLabel=null,verseButtons={};

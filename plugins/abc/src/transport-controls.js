@@ -37,6 +37,18 @@ exports.mount=function(host,options){
  tempoLabel.appendChild(unit);tempoLabel.appendChild(tempo);
  var slower=button('huwabc-transport-slower','−',word('Langsommere','Slower')),faster=button('huwabc-transport-faster','+',word('Hurtigere','Faster')),tap=button('huwabc-transport-tap','Tap',word('Tryk i takt for at sætte tempo','Tap the beat to set the tempo'));
  tempoRow.appendChild(tempoLabel);tempoRow.appendChild(slower);tempoRow.appendChild(faster);tempoRow.appendChild(tap);details.appendChild(tempoRow);
+ // The same choice as for a mix: what is turned up here is only heard until it is saved.
+ var tempoSave=null;
+ if(options.onFinishTempo){
+  tempoSave=node('div','huwabc-transport-tempo-save');tempoSave.hidden=true;tempoSave.style.cssText='display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:3px 0';
+  var tempoNote=node('span','huwabc-transport-tempo-note');tempoNote.style.cssText='flex:1;min-width:0;font-size:12px';tempoSave.appendChild(tempoNote);
+  [false,true].forEach(function(save){
+   var action=button(save?'huwabc-transport-tempo-keep':'huwabc-transport-tempo-revert',save?word('Gem tempo','Save tempo'):word('Fortryd','Revert'),save?word('Gem tempoet i nummeret','Save the tempo in the tune'):word('Tilbage til nummerets tempo','Back to the tempo of the tune'));
+   action.style.cssText='border:1px solid #649788;border-radius:6px;padding:6px 9px;cursor:pointer;font-size:13px;'+(save?'background:#206f58;color:white':'background:white;color:#245447');
+   action.addEventListener('click',function(){flushTempo();options.onFinishTempo(save);update();});tempoSave.appendChild(action);
+  });
+  details.appendChild(tempoSave);
+ }
  var tempoWheel=node('input','huwabc-transport-tempo-wheel');tempoWheel.type='range';tempoWheel.min='20';tempoWheel.max='400';tempoWheel.step='1';tempoWheel.setAttribute('aria-label',word('Tempohjul','Tempo wheel'));tempoWheel.hidden=true;details.appendChild(tempoWheel);
  var message=node('div','huwabc-transport-message');message.setAttribute('role','status');root.appendChild(message);
  function displayPosition(ms){
@@ -123,6 +135,10 @@ exports.mount=function(host,options){
   beats.title=media?word('Slag estimeret ud fra optagelsens synkpunkter','Beats estimated from recording sync cues'):word('Taktens slag i ABC-afspilningen','Beats in ABC playback');
   [tempo,tempoWheel,slower,faster,tap].forEach(function(n){n.disabled=!available;});
   if(pendingTempo===null&&doc.activeElement!==tempo){tempo.value=String(Math.round(state.bpm||120));tempoWheel.value=tempo.value;}
+  if(tempoSave){
+   var unsaved=available&&!!state.tempoUnsaved;if(tempoSave.hidden===unsaved)tempoSave.hidden=!unsaved;
+   var note=unsaved?word('Nummerets tempo: ','Tempo of the tune: ')+state.writtenTempo:'';if(tempoNote.textContent!==note)tempoNote.textContent=note;
+  }
   var pulse=state.pulse||'♩',half=pulse==='𝅗𝅥',pulseName=half?word('halvnode','half note'):pulse==='♪'?word('ottendedel','eighth note'):pulse==='♩.'?word('punkteret fjerdedel','dotted quarter note'):word('fjerdedel','quarter note');
   if(unit.dataset.pulse!==pulse){unit.dataset.pulse=pulse;unit.textContent=half?'':pulse;unit.classList.toggle('is-half-note',half);unit.title=pulseName;unit.setAttribute('aria-hidden','true');tempo.setAttribute('aria-label',word('Tempo i slag pr. minut','Tempo in beats per minute')+' ('+pulseName+')');}
   section.textContent=state.label||word('Sangens start','Song start');
