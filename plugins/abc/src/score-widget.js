@@ -357,6 +357,7 @@ ABCWidget.prototype.draw=function(){
       },
       getConfig:accompControls.config,getPlaying:function(){return !!(controller&&controller.isStarted);},
       getPreparing:function(){return preparing||!!(controller&&controller.isPreparing);},
+      getLoop:function(){return !!self._loopPlayback;},onLoop:function(value){self._loopPlayback=!!value;if(controller)controller.isLooping=!!value;},
       onTogglePlayback:function(){if(controller)controller.play().catch(function(error){showStatus(error.message,true);});},
       onTransportState:function(playing,video){var btn=audioControls.querySelector('.abcjs-midi-start');if(btn){btn.classList.toggle('abcjs-pushed',playing);btn.setAttribute('aria-pressed',String(playing));btn.title=(playing?'Pause':'Afspil')+(video?' · YouTube':'');}},
       onStopPlayback:function(){if(controller)playback.stopOne(controller);},

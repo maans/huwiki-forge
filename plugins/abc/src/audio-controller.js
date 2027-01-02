@@ -174,6 +174,8 @@ exports.install=function(controller,ABC,options){
   var buffer=controller.midiBuffer,tail=buffer&&buffer.closing&&buffer.closing();
   if(jump&&jump.target!==null&&controller.isStarted){move();return 'continue';}
   dropJump();
+  // The mixer's loop button outlives a new tempo, sound or accompaniment.
+  if(options.getLoop)controller.isLooping=!!options.getLoop();
   if(controller.isLooping){
    if(!buffer||!buffer.songPosition)return nativeFinished.call(controller);
    controller.timer.reset();controller.timer.start(0);buffer.seek(0);return 'continue';

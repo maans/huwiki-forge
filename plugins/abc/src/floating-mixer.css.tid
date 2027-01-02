@@ -91,6 +91,10 @@ body:has(.tc-show-sidebar-btn) .huwabc-mini-mixer:not(.huwabc-mini-mixer--floati
 .huwabc-mini-mixer-count{flex:none;}
 .huwabc-mini-mixer-tools{gap:3px;flex:none;align-items:center;}
 .huwabc-mini-mixer-play{background:#27745d;color:white;border:1px solid #23654f;border-radius:5px;width:27px;min-width:27px;height:27px;font:700 13px/1 system-ui,sans-serif;cursor:pointer;padding:0;}
+.huwabc-mini-mixer-loop{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#355e50;border:1px solid #b5cec0;border-radius:5px;width:27px;min-width:27px;height:27px;padding:0;cursor:pointer;}
+.huwabc-mini-mixer-loop:hover{background:#e1ede5;}
+.huwabc-mini-mixer-loop[aria-pressed="true"]{background:#27745d;border-color:#23654f;color:#fff;}
+.huwabc-mini-mixer-loop[hidden]{display:none!important;}
 .huwabc-mini-mixer-play[aria-pressed="true"]{background:#a1772c;}
 .huwabc-mini-mixer--collapsed{padding-bottom:0;min-height:0;}
 .huwabc-mini-mixer--collapsed .huwabc-mini-mixer-header{border-bottom:0;border-radius:7px;}

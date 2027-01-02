@@ -917,7 +917,7 @@
     {
       "id": "pdf-publisher",
       "name": "PDF Publisher",
-      "version": "0.2.24",
+      "version": "0.2.25",
       "description": "Create PDF publications and page overview, localized with TiddlyWiki / PDF-udgivelse og sideoversigt",
       "file": "../plugins/print-article/dist/plugin.json",
       "status": "test"
