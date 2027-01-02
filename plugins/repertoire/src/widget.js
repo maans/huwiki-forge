@@ -296,7 +296,12 @@ Repertoire.prototype.draw=function(){
    if(result&&result.error)self.alert(result.error);
   }));
  setPanel.appendChild(button(doc,Printing.cueLabel(wiki),function(){Printing.cues(wiki,self.setlistTitle,self);}));
-  setPanel.appendChild(button(doc,"Udskriv sætliste / PDF",function(){
+  // The chosen instrument applies to every tune; C keeps each tune's own score settings.
+  setPanel.appendChild(button(doc,"Udskriv noder til sættet",function(){
+   var result=Printing.open(wiki,self.setlistTitle,self,{scores:true,instrumentId:publishInstrument.value==="c"?"current":publishInstrument.value});
+   if(result&&result.error)self.alert(result.error);
+  }));
+  setPanel.appendChild(button(doc,"Udskriv kun sætlisten",function(){
    var result=Printing.open(wiki,self.setlistTitle,self,{scores:false});
    if(result&&result.error)self.alert(result.error);
   }));
