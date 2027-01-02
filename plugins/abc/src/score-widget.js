@@ -921,6 +921,11 @@ ABCWidget.prototype.drawMinimal=function(tiddler,source,renderToken){
   self._updateMixer=function(fields){if(self._minimalPlayer)self._minimalPlayer.updateConfig(Object.assign(accompaniment.read(fields),view.range?{repeatCounts:{}}:{}));};
   self._refreshMusic=function(current,plan){
     if(!self._minimalPlayer)return;
+    if(plan.source){
+      // The tempo just chosen in the mixer: nothing to engrave or to load again.
+      var moved=ScoreView.prepare(ABC,tools.getSource(self.wiki,self.title),current.fields,view),movedSource=I18n.localizedSource(moved.source,moved.fields,I18n.language(self.wiki));
+      if(self._minimalPlayer.acceptsTempo&&self._minimalPlayer.acceptsTempo(movedSource)){self._minimalPlayer.update(moved.fields,movedSource,plan);return;}
+    }
     if(plan.source||plan.score||plan.controls){self.refreshSelf();return;}
     if(plan.audio){
       // Rebuild audio without touching the existing SVG or its follow camera.
