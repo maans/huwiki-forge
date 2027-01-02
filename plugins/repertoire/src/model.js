@@ -17,8 +17,10 @@ if(!DriveFile||!DriveFile.uses)DriveFile={uses:function(){return false;},ready:f
 function normalized(s) {return String(s||"").trim().replace(/\s+/g," ");}
 function all(wiki) {return wiki.allTitles().map(function(title){return wiki.getTiddler(title);}).filter(Boolean);}
 function byKind(wiki,kind) {return all(wiki).filter(function(t){return t.fields[KIND]===kind;});}
-function create(wiki,fields){wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(),fields));}
-function update(wiki,tiddler,fields){wiki.addTiddler(new $tw.Tiddler(tiddler,fields));}
+// Without a modified date a tiddler is missing from the wiki's own "Recent" list.
+function modification(wiki){return wiki.getModificationFields?wiki.getModificationFields():{};}
+function create(wiki,fields){wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(),modification(wiki),fields));}
+function update(wiki,tiddler,fields){wiki.addTiddler(new $tw.Tiddler(tiddler,modification(wiki),fields));}
 function orchestras(wiki){return byKind(wiki,"orchestra").sort(function(a,b){return (a.fields.name||a.fields.title).localeCompare(b.fields.name||b.fields.title);});}
 function orchestra(wiki,name){
  name=normalized(name);if(!name)throw Error("Skriv orkestrets navn.");
@@ -382,6 +384,20 @@ function setlists(wiki,orchestraTitle){
  return byKind(wiki,"setlist").filter(function(t){return t.fields["orchestra-title"]===orchestraTitle;})
   .sort(function(a,b){return (a.fields.name||a.fields.title).localeCompare(b.fields.name||b.fields.title);});
 }
+// The day of a setlist as YYYY-MM-DD: its own date field, or a date written in its name (04.01.2027, 4/1-2027, 2027-01-04).
+function setlistDate(set){
+ var fields=set&&set.fields||{},own=String(fields["repertoire-event-date"]||"").trim(),name=String(fields.name||""),m;
+ if(own)return own;
+ function day(y,mo,d){return +mo>=1&&+mo<=12&&+d>=1&&+d<=31?y+"-"+("0"+(+mo)).slice(-2)+"-"+("0"+(+d)).slice(-2):"";}
+ if((m=/(?:^|\D)(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)/.exec(name)))return day(m[1],m[2],m[3]);
+ if((m=/(?:^|\D)(\d{1,2})[.\/]\s?(\d{1,2})[.\/ -]\s?(\d{4})(?!\d)/.exec(name)))return day(m[3],m[2],m[1]);
+ return "";
+}
+// Newest day first; setlists without a day follow in alphabetical order.
+function setlistsByDate(wiki,orchestraTitle){
+ return setlists(wiki,orchestraTitle).map(function(set,index){return {set:set,date:setlistDate(set),index:index};})
+  .sort(function(a,b){return b.date.localeCompare(a.date)||a.index-b.index;}).map(function(row){return row.set;});
+}
 function createSetlist(wiki,orchestraTitle,name){
  name=normalized(name);if(!name)throw Error("Skriv sætlistens navn.");
  if(!wiki.tiddlerExists(orchestraTitle))throw Error("Orkestret findes ikke.");
@@ -538,7 +554,7 @@ exports.addPiece=addPiece;
 exports.items=items;
 exports.addItem=addItem;
 exports.importTitles=importTitles;
-exports.setlists=setlists;
+exports.setlists=setlists;exports.setlistDate=setlistDate;exports.setlistsByDate=setlistsByDate;
 exports.createSetlist=createSetlist;
 exports.entries=entries;
 exports.collection=collection;exports.collections=collections;

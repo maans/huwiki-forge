@@ -245,7 +245,7 @@ Repertoire.prototype.draw=function(){
    catch(e){self.alert(e.message);}
   }));importPanel.appendChild(chooser);
  }
- var currentSets=model.setlists(wiki,orch);
+ var currentSets=model.setlistsByDate(wiki,orch);
  if(!currentSets.some(function(s){return s.fields.title===self.setlistTitle;})){
   this.setlistTitle=currentSets.length?currentSets[0].fields.title:"";this.activeItem="";
  }
