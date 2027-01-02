@@ -1260,7 +1260,9 @@ module-type: library
     function introName(bars){return bars?bars+word(' takter',' bars'):word('Intet','None');}
     function createSing(){
       if(typeof options.onSingAlong!=='function')return;
-      var row=node('div','huwabc-mini-mixer-sing'),name=node('span','huwabc-mini-mixer-sing-name',word('Fællessang','Sing-along'));
+      var row=node('div','huwabc-mini-mixer-sing'),name=node('span','huwabc-mini-mixer-sing-name',word('Intro','Intro')),about=node('small','',word('Fællessang: forspil, alle vers og slutakkord','Sing-along: introduction, all verses and a last chord'));
+      // The first word says what is heard. The line below names the whole choice.
+      about.style.cssText='display:block;font-size:11px;font-weight:400;opacity:.8';name.appendChild(about);
       name.title=word('Forspil, alle vers og en rigtig slutning','Introduction, every verse and a proper ending');
       singSwitch=node('button','huwabc-mini-mixer-switch');singSwitch.type='button';
       singSwitch.addEventListener('click',function(){var s=options.getTransportState().sing;options.onSingAlong(!(s&&s.on));refreshSing();});
@@ -1279,9 +1281,9 @@ module-type: library
       state=state||options.getTransportState();singKey=singStateKey(state);
       var s=state.sing||{};
       singSwitch.textContent=s.on?word('Til','On'):word('Fra','Off');singSwitch.setAttribute('aria-pressed',String(!!s.on));
-      singSwitch.setAttribute('aria-label',word('Fællessang','Sing-along')+' · '+singSwitch.textContent);
+      singSwitch.setAttribute('aria-label',word('Intro og fællessang','Intro and sing-along')+' · '+singSwitch.textContent);
       singIntro.hidden=!s.on||!s.ready;singIntro.disabled=!!s.hasIntro;
-      singIntro.textContent=word('Forspil: ','Introduction: ')+(s.hasIntro?word('som noteret','as written'):introName(current.introBars===undefined?4:current.introBars)+' ▾');
+      singIntro.textContent=word('Intro: ','Intro: ')+(s.hasIntro?word('som noteret','as written'):introName(current.introBars===undefined?4:current.introBars)+' ▾');
       singIntro.title=s.hasIntro?word('Sangen har allerede et forspil','The song already has an introduction'):word('De sidste takter af melodien bruges som forspil','The last bars of the tune are used as an introduction');
       singEnding.hidden=!s.on||!s.ready||!s.open;
       singEnding.textContent=word('Slutning: ','Ending: ')+(current.tonicEnding===false?word('sidste akkord','last chord'):word('grundakkord','home chord'));

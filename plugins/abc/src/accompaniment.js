@@ -194,12 +194,23 @@ function isNordicSource(source,fields){
  return /\b(?:polka|polkett|brudmarch|brudmarsch|bruremarsj|brudemarsj|nordisk|svensk|swedish|danse)\b/i.test(metadata);
 }
 function isTraditionalIndian(style){return style==='india-adi'||style==='india-rupaka'||style==='in-misrachapu'||meterArranger.indianStyleName(style)&&style!=='india-fusion';}
+// Counts written bars, so that a style can be proposed before anything is played.
+function mostlyOneMeter(source){
+ var key=source.search(/^K:/m),now=((source.slice(0,Math.max(0,key)).match(/^M:\s*([^\r\n]+)/m)||[])[1]||'4/4').trim(),sum={},all=0;
+ source.slice(Math.max(0,key)).replace(/%[^\r\n]*/g,'').replace(/"[^"\r\n]*"/g,'').split(/\r?\n/).forEach(function(line){
+  if(/^[A-LN-Za-z]:/.test(line))return;var m=/^M:\s*(.*)$/.exec(line);if(m){now=m[1].trim();return;}
+  line.split(/(\[M:[^\]]*\]|\|+[\]:\d]*)/).forEach(function(x){var c=/^\[M:\s*([^\]]*)\]/.exec(x);if(c)now=c[1].trim();else if(/^\|/.test(x)){sum[now]=(sum[now]||0)+1;all++;}});
+ });
+ return Object.keys(sum).some(function(k){return sum[k]>=all*.7;});
+}
 function resolve(config,source,fields){var c=clean(config),initialMeter=meterProfile(source).first;
  if(c.style==='swing'&&initialMeter&&initialMeter.num===3&&initialMeter.den===4){c.style='jazzwaltz';if(c.drums==='swing')c.drums='jazzwaltz';}
  if(meterArranger.styles[c.style]){var preset=meterArranger.styles[c.style];['bass','chords','drums','bassInstrument','chordInstrument'].forEach(function(k){if(!config||config[k]===undefined)c[k]=preset[k];});}if(c.style==='auto'){
  var profile=meterProfile(source),m=profile.first;
+ // One bar of another length does not make a swing tune or a bossa anything else.
+ var wishes=profile.changes?jazz.inferStyle(source,fields):'',jazzWithOddBars=regularStyles.indexOf(wishes)>=0&&['pop','calm','waltz'].indexOf(wishes)<0&&!profile.parsed.some(function(x){return !x||x.groups;})&&!isIndianSource(source,fields)&&mostlyOneMeter(source);
  var choice=(isNordicSource(source,fields)&&m&&([2,4].indexOf(m.den)>=0))?meterArranger.autoStyle(source,fields):
-    (profile.changes||m&&(m.num===9&&m.den===8||m.num===11&&m.den===8||m.explicit&&!(m.num===7&&m.den===8)))?meterArranger.autoStyle(source,fields):
+    (profile.changes&&!jazzWithOddBars||m&&(m.num===9&&m.den===8||m.num===11&&m.den===8||m.explicit&&!(m.num===7&&m.den===8)))?meterArranger.autoStyle(source,fields):
     (m&&m.num===7&&m.den===8)?balkan7.autoStyle(source,fields):
     isIndianSource(source,fields)&&(m&&m.num===4&&m.den===4)?'india-adi':
     isIndianSource(source,fields)&&(m&&m.num===3&&m.den===4)?'india-rupaka':
@@ -221,9 +232,9 @@ function strip(t){if(t.formatting&&t.formatting.midi)Object.keys(t.formatting.mi
 function info(t,source,fields){
  var m=t.getMeterFraction(),profile=meterProfile(source),tempoChange=false;
  (t.lines||[]).forEach(function(l){(l.staff||[]).forEach(function(s){(s.voices||[]).forEach(function(v){v.forEach(function(e){if(e.el_type==='tempo')tempoChange=true;});});});});
- var supported=profile.parsed.every(meterArranger.supported)&&!tempoChange;
- var reason=tempoChange?'Akkompagnement ved temposkift er endnu ikke understøttet.':supported?'':'Akkompagnement i denne taktart er under udvikling.';
- return {meter:m,n:m.num*8/m.den,source:source,fields:fields||{},profile:profile,supported:supported,message:reason};
+ var supported=profile.parsed.every(meterArranger.supported);
+ var reason=supported?'':'Akkompagnement i denne taktart er under udvikling.';
+ return {meter:m,n:m.num*8/m.den,source:source,fields:fields||{},profile:profile,supported:supported,tempoChange:tempoChange,message:reason};
 }
 function patterns(meta,c){var n=meta.n,compound=meta.meter.den===8,step=compound?3:2,second=compound?3:(n===6?4:Math.floor(n/4)*2);
  var bass=Array(n).fill('z'),chord=Array(n).fill('z');
@@ -469,12 +480,100 @@ function evenBeat(notes,plan,full){
   var offset=n.start-model.start;return Object.assign({},n,{start:u.start+offset,duration:Math.min(n.duration,u.length-offset)});
  });});
 }
+// ---- New tempo along the way ---------------------------------------------
+// The band is arranged at one steady tempo and then moved to the real clock.
+// Positions in the source stay the same, so sections and chords still match.
+function steadyTempo(source){
+ var key=source.search(/^K:/m);if(key<0)return source;
+ return source.slice(0,key)+source.slice(key).replace(/\[Q:[^\]\r\n]*\]/g,function(x){return ' '.repeat(x.length);}).replace(/^Q:/gm,'%:');
+}
+function noteTimes(tune){
+ var out=[];repeatPlanModule.collect(tune).voices.forEach(function(voice){voice.measures.forEach(function(m){m.events.forEach(function(e){
+  if(e.el_type!=='note')return;var at=Array.isArray(e.currentTrackWholeNotes)?e.currentTrackWholeNotes:[e.currentTrackWholeNotes];
+  out.push(at.filter(Number.isFinite));
+ });});});return out;
+}
+// Every note is known on both clocks. Between two notes the tempo is steady.
+function tempoClock(steady,real,steadyEnd,realEnd){
+ var a=noteTimes(steady),b=noteTimes(real),points=[{at:0,time:0}];
+ a.forEach(function(list,i){if(b[i]&&b[i].length===list.length)list.forEach(function(at,j){points.push({at:at,time:b[i][j]});});});
+ points.push({at:steadyEnd,time:realEnd});
+ points=points.sort(function(x,y){return x.at-y.at||x.time-y.time;}).filter(function(x,i,all){return !i||x.at>all[i-1].at+.00002;});
+ function time(at){
+  var lo=0,hi=points.length-1;while(lo<hi-1){var mid=(lo+hi)>>1;if(points[mid].at<=at)lo=mid;else hi=mid;}
+  var x=points[lo],y=points[hi];return hi===lo||y.at===x.at?x.time+at-x.at:x.time+(at-x.at)*(y.time-x.time)/(y.at-x.at);
+ }
+ return {time:time,note:function(n){var start=time(n.start);return Object.assign({},n,{start:start,duration:Math.max(0,time(n.start+n.duration)-start)});}};
+}
+// ---- A bar of another length now and then --------------------------------
+// A song in four with one bar of two is still a song in four. The chosen style
+// plays whole bars of the main meter, and a short bar takes what it has room for.
+var regularStyles=['pop','calm','waltz','jazzwaltz','swing','bossa','samba','bossa-samba','jazzballad','slowjazzballad','piazzolla-tango'];
+function regularBars(timeline){
+ var played={},total=0,key=function(m){return m.num+'/'+m.den;};
+ if(timeline.bars.some(function(b){return b.meter.groups;}))return null;
+ timeline.bars.forEach(function(b){var k=key(b.meter);played[k]=played[k]||{meter:b.meter,time:0};played[k].time+=b.duration;total+=b.duration;});
+ var main=Object.keys(played).map(function(k){return played[k];}).sort(function(a,b){return b.time-a.time;})[0];
+ if(!main||main.time<total*.7)return null;
+ var full=main.meter.num/main.meter.den,bars=[],lead=0,eps=.0001,list=timeline.bars;
+ for(var i=0;i<list.length;i++){
+  var b=list[i],length=b.duration,next=list[i+1];
+  if(!i&&next&&key(b.meter)===key(main.meter)&&length<full-eps){lead=length;continue;}
+  // The end of a verse and the pickup after it share one bar.
+  if(length<full-eps&&next&&key(b.meter)===key(next.meter)&&Math.abs(length+next.duration-full)<eps){length=full;i++;}
+  for(var at=0;at<length-eps;at+=full)bars.push({index:b.index,start:b.start+at,length:Math.min(full,length-at)});
+ }
+ return {meter:main.meter,full:full,lead:lead,bars:bars};
+}
+function regularSource(source,timeline,plan,form){
+ var key=source.search(/^K:[^\r\n]*/m),head=source.slice(0,key).split(/\r?\n/).filter(function(l){return /^(?:X|T|C|R|Q):|^%%MIDI\s+transpose\b/i.test(l);});
+ // Transposition may also stand below the key.
+ var later=source.slice(key).match(/^%%MIDI\s+transpose[^\r\n]*/mi);if(later)head.push(later[0]);
+ if(!/^X:/.test(head[0]||''))head.unshift('X:1');
+ var lines=[],chords=timeline.chords,eps=.0001,marks=form&&form.sections.length>1?form.sections:[],mark=0;
+ function bar(start,length,room){
+  var inside=chords.filter(function(c){return c.start>=start-eps&&c.start<start+length-eps;}).map(function(c){return {at:Math.max(0,Math.round((c.start-start)*192)),name:String(c.name).replace(/"/g,'')};}),out='',end=Math.round(room*192);
+  if(!inside.length||inside[0].at>0)inside.unshift({at:0,name:''});
+  inside.forEach(function(c,i){var size=(i+1<inside.length?inside[i+1].at:end)-c.at;if(size>0)out+=(c.name?'"'+c.name+'"':'')+'z'+size;});return out;
+ }
+ if(plan.lead)lines.push(bar(0,plan.lead,plan.lead)+' |');
+ plan.bars.forEach(function(b){
+  while(mark<marks.length&&marks[mark].start<=b.index){if(/^[A-Z]$/i.test(marks[mark].id))lines.push('P:'+marks[mark].id);mark++;}
+  lines.push(bar(b.start,b.length,plan.full)+' |');
+ });
+ return head.concat(['M:'+plan.meter.num+'/'+plan.meter.den,'L:1/192',source.slice(key).match(/^K:[^\r\n]*/)[0]],lines).join('\n')+'\n';
+}
+function regularParts(ABC,source,c,live,fields,timeline,analysis,styleName){
+ var plan=regularBars(timeline);if(!plan)return null;
+ var even=regularSource(source,timeline,plan,analysis),own=Object.assign({},fields,{'abc-ending-mode':'none','abc-rhythm-playback':'off'});
+ delete own['abc-accompaniment-start-bar'];
+ var made=prepare(ABC,ABC.parseOnly(even)[0],even,Object.assign({},c,{style:styleName,bassSource:'style',repeatCounts:{}}),live,own);
+ if(made.message)return null;
+ return made.parts.map(function(part){return Object.assign({},part,{notes:part.notes.flatMap(function(n){
+  if(n.start<plan.lead-.0005)return [n];
+  // A laid-back note may fall a hair before its bar line.
+  var at=n.start-plan.lead,i=Math.min(plan.bars.length-1,Math.floor(at/plan.full+.001)),bar=plan.bars[i],inside=Math.max(0,at-i*plan.full);
+  if(!bar||inside>=bar.length-.0005)return [];
+  var held=bar.length<plan.full-.0001?Math.min(n.duration,bar.length-inside):n.duration;
+  return [Object.assign({},n,{start:bar.start+inside,duration:held})];
+ })});});
+}
 function prepare(ABC,tune,source,config,live,fields){
  var c=resolve(config,source,fields);if(live){c.enabled=true;c.bassVolume=c.chordVolume=c.drumVolume=100;}var repeatPlan=repeatPlanModule.build(ABC,source,c.repeatCounts),raw=strip(ABC.parseOnly(source)[0]);repeatPlayback.install(raw,repeatPlan);var meta=info(raw,source,fields),rawBase=raw.setUpAudio({chordsOff:true}),baseCount=rawBase.tracks.length,backings=[];
  var expression=/^% MuseScore expression$/m.test(source)?require('$:/plugins/huwiki/abc/score-expression.js'):null;
  var voicePlans=expression&&expression.compile(raw,source);
  if(expression)rawBase.tracks.forEach(function(track,i){expression.apply(track,voicePlans[i],false);});
  c=guitarLevels(c,config,source,fields,rawBase,raw);
+ var arranged=null;
+ if(meta.tempoChange&&meta.supported){
+  var steady=steadyTempo(source),steadyTune=strip(ABC.parseOnly(steady)[0]);repeatPlayback.install(steadyTune,repeatPlan);
+  var steadyBase=steadyTune.setUpAudio({chordsOff:true}),clock=tempoClock(steadyTune,raw,steadyBase.totalDuration,rawBase.totalDuration);
+  arranged=prepare(ABC,ABC.parseOnly(steady)[0],steady,config,live,fields);
+  backings=arranged.parts.map(function(part){return Object.assign({},part,{notes:part.notes.map(clock.note)});});
+  meta.message=arranged.message;
+ }
+ // With the band already arranged, nothing more is generated below.
+ var generating=meta.supported&&!arranged;
  // Notated voices remain independent of the accompaniment switch. A selected
  // score bass replaces generated bass; its original timing and pitches survive.
  var melodySource=raw;
@@ -489,7 +588,7 @@ function prepare(ABC,tune,source,config,live,fields){
  var writtenSwing=writtenRhythm&&(styleName==='swing'||jazz.inferStyle(source,fields)==='swing'||/^Q:[^\r\n]*\bswing\b/im.test(source)||fields&&fields['abc-rhythm-style']==='freddie-green');
  var swingPlan=null,writtenHits=[];
  var slashSwing=styleName==='score-swing',scoreLayers=[];
- if(meta.supported&&(styleName==='swing'||writtenSwing)&&!slashSwing){
+ if(generating&&(styleName==='swing'||writtenSwing)&&!slashSwing){
   var swingTimeline=meterMap.build(ABC,raw,source,rawBase);
   swingPlan=swingVoicings.plan(swingTimeline.chords,{bars:swingTimeline.bars,transpose:raw.formatting&&raw.formatting.midi&&raw.formatting.midi.transpose&&raw.formatting.midi.transpose[0]});
   // Capture unfolded positions and source transpositions before another audio pass resets them.
@@ -510,13 +609,13 @@ function prepare(ABC,tune,source,config,live,fields){
  var grooving=groove.is(styleName)&&groove.compatible(meta.profile).indexOf(styleName)>=0;
  if(groove.is(styleName)&&!grooving)withoutGroove(c);
  var useTimeline=grooving||meta.profile.changes||meta.profile.parsed.every(meterArranger.indianMeter)&&(c.bass==='india-root'||c.chords==='india-harp'||c.drums==='tabla-theka')||!!meterArranger.styles[styleName]||meta.profile.first&&meta.profile.first.explicit&&!(meta.meter.num===7&&meta.meter.den===8);
- var timeline=null,arrangedBars=[];
- if(meta.supported&&useTimeline){
+ var timeline=null,arrangedBars=[],regular=null;
+ if(generating&&useTimeline){
   try{timeline=meterMap.build(ABC,raw,source,rawBase);}
-  catch(error){meta.supported=false;meta.message=error.message;}
+  catch(error){generating=false;meta.message=error.message;}
  }
- var pat=meta.supported&&!useTimeline?patterns(meta,c):null;
- if(slashSwing&&meta.supported&&!useTimeline)timeline=meterMap.build(ABC,raw,source,rawBase);
+ var pat=generating&&!useTimeline?patterns(meta,c):null;
+ if(slashSwing&&generating&&!useTimeline)timeline=meterMap.build(ABC,raw,source,rawBase);
  // These grooves need actual unfolded bars for pickups, voltas and N.C.
  // So does every style when the music begins with a pickup: beat one is the
  // first beat of the first whole bar.
@@ -540,15 +639,19 @@ function prepare(ABC,tune,source,config,live,fields){
  // The chord-symbol bass mode also works with existing fixed-meter styles.
  // Replace only their bass; retain their established comping and percussion.
  var writtenBass=null;
- if(meta.supported&&!useTimeline&&c.enabled&&['written','pulse','alternate'].includes(c.bass)){
+ if(generating&&!useTimeline&&c.enabled&&['written','pulse','alternate'].includes(c.bass)){
   try{
    var writtenTimeline=playedTimeline||meterMap.build(ABC,raw,source,rawBase);
    writtenBass=meterArranger.generate(styleName,writtenTimeline,analysis,Object.assign({},c,{chords:'off',drums:'off',metronome:false}),source,fields,
     generated({gchord:'G'.repeat(meta.n),chordprog:c.bassInstrument,chordvol:100,bassvol:0}),[],false,metronomeSounds).bass;
-  }catch(error){meta.supported=false;meta.message=error.message;}
+  }catch(error){generating=false;meta.message=error.message;}
+ }
+ if(useTimeline&&generating&&timeline&&meta.profile.changes&&!grooving&&!writtenRhythm&&regularStyles.indexOf(styleName)>=0&&(c.enabled||c.metronome||live)){
+  // An unusual tune still has the plain pulse of its meters to fall back on.
+  try{regular=regularParts(ABC,source,c,live,fields,timeline,analysis,styleName);}catch(ignore){regular=null;}
  }
  if(slashSwing){
-  if(meta.supported&&c.enabled&&timeline&&timeline.bars.every(b=>b.meter.num===4&&b.meter.den===4)){
+  if(generating&&c.enabled&&timeline&&timeline.bars.every(b=>b.meter.num===4&&b.meter.den===4)){
    var swingEngine=require('$:/plugins/huwiki/abc/score-swing.js'),score=fields?.scoreSwingSource||source;
    var swingConfig=Object.assign({},c,{swingPercent:Math.min(75,Math.max(50,Number(fields?.['abc-swing'])||66))});
    scoreLayers=swingEngine.forSelection(ABC,source,score,swingConfig,function(){
@@ -564,7 +667,9 @@ function prepare(ABC,tune,source,config,live,fields){
     return swingEngine.arrange(full,audio,score,clock,form,swingConfig);
    }).filter(function(layer){return layer.bus==='bass'?c.bass!=='off'&&c.bassSource!=='none':c.chords!=='off';});
   }
- }else if(meta.supported&&useTimeline){
+ }else if(regular){
+  regular.forEach(function(part){if(part.notes.length)backings.push(part);});
+ }else if(generating&&useTimeline){
   var allowed=meterArranger.compatible(meta.profile);
   if(meterArranger.styles[styleName]&&allowed.indexOf(styleName)<0)styleName='meter-follow';
   var maxTicks=Math.max.apply(null,timeline.bars.map(function(b){return Math.ceil(b.meter.num*8/b.meter.den);}));
@@ -583,8 +688,8 @@ function prepare(ABC,tune,source,config,live,fields){
   // Strings, horns and other instruments beside the bass and the chords.
   if(band)band.layers.forEach(function(layer){add(layer.bass?'Baslag':'Lag',layer.instrument,layer.notes);});
   add('Bas',c.bassInstrument,parts.bass);add('Akkorder',c.chordInstrument,grooving&&c.chords==='groove'?parts.chords:jazz.voiceLead(parts.chords));add('Slagtøj',128,parts.drums);add('Metronom',128,parts.metronome);arrangedBars=parts.bars;
- }else if(c.enabled&&meta.supported){
-  if(writtenBass)add('Bas',c.bassInstrument,writtenBass);
+ }else if(c.enabled&&generating){
+  if(writtenBass&&!regular)add('Bas',c.bassInstrument,writtenBass);
   if(meta.meter.num===7&&meta.meter.den===8){
    var balkanStyle=balkan7.styles[styleName]?styleName:balkan7.autoStyle(source,fields);
    var balkanParts=balkan7.generate(balkanStyle,analysis,grooveConfig,source,
@@ -635,7 +740,7 @@ function prepare(ABC,tune,source,config,live,fields){
     add('Slagtøj',128,drumNotes);}
   }
  }
- if(meta.supported&&!useTimeline&&(live||c.metronome)){
+ if(generating&&!useTimeline&&(live||c.metronome)){
   add('Metronom',128,evenBeat(generated({chordsOff:true,drum:metronomePattern(meta,c,live)}),repeatPlan,meta.meter.num/meta.meter.den));
  }
  var endingMode=fields&&fields['abc-ending-mode']||
@@ -645,7 +750,7 @@ function prepare(ABC,tune,source,config,live,fields){
  if(meterArranger.indianStyleName(styleName)||c.drums==='tabla-theka'||c.bass==='india-root')endingMode='none';
  // A real ending is applied only to generated harmony, never to the written score,
  // a deliberately unaccompanied style, or a terminal N.C. No extra playback bars.
- if(endingMode==='written'&&c.enabled&&meta.supported&&!slashSwing&&backings.some(function(p){return p.name==='Bas'||p.name==='Akkorder';})){
+ if(endingMode==='written'&&c.enabled&&generating&&!slashSwing&&backings.some(function(p){return p.name==='Bas'||p.name==='Akkorder';})){
   try{
    var closingClock=playedTimeline||meterMap.build(ABC,raw,source,rawBase);
    var closingTicks=Math.max(1,Math.ceil(meta.n),...closingClock.bars.map(function(b){return Math.ceil(b.meter.num*8/b.meter.den);}));
@@ -660,7 +765,7 @@ function prepare(ABC,tune,source,config,live,fields){
  // The opening bars may already carry their own written accompaniment.
  // Count performed visits, so the generated players wait through repetitions.
  var startBar=Number(fields&&fields['abc-accompaniment-start-bar']);
- if(Number.isInteger(startBar)&&startBar>1&&startBar<=repeatPlan.written.length){
+ if(!arranged&&Number.isInteger(startBar)&&startBar>1&&startBar<=repeatPlan.written.length){
   var first=repeatPlan.order.findIndex(function(index){return index>=startBar-1;});
   if(first>0){
    var startAt=repeatPlan.order.slice(0,first).reduce(function(time,index){
@@ -676,7 +781,7 @@ function prepare(ABC,tune,source,config,live,fields){
  // Resolve on the tonic of the last performed key. Do not manufacture
  // harmony for percussion-only or deliberately silent arrangements.
  var ending=null;
- if(endingMode==='tonic'&&meta.supported&&c.enabled){
+ if(endingMode==='tonic'&&generating&&c.enabled){
   var closingWindow=endWindow(raw,rawBase,repeatPlan,playedTimeline,meta),tonic=finalTonic(raw,repeatPlan);
   var closingTimeline=playedTimeline;
   if(!closingTimeline){try{closingTimeline=meterMap.build(ABC,raw,source,rawBase);}catch(ignore){}}
@@ -728,7 +833,7 @@ function prepare(ABC,tune,source,config,live,fields){
   }
   var used=require('$:/plugins/huwiki/abc/sequence-channels.js').compact(base.tracks);
   backings.forEach(function(part){var channel=9;if(part.instrument!==128){for(channel=0;channel<16&&(channel===9||used.has(channel));channel++);if(channel===16&&/lag$/i.test(part.name))return;if(channel===16)throw new Error('Der er ikke flere ledige MIDI-kanaler til akkompagnement.');used.add(channel);}var track=[{cmd:'text',type:'name',text:part.name},{cmd:'program',channel:channel,instrument:part.instrument}].concat(part.notes.map(function(n){return Object.assign({},n,{instrument:part.instrument});}));track.huwabcPart={Bas:'bassVolume',Baslag:'bassVolume',Akkorder:'chordVolume',Lag:'chordVolume','Slagtøj':'drumVolume',Metronom:'metronomeVolume'}[part.name];base.tracks.push(track);});return base;};
- return {tune:tune,message:[missingBass?'Den valgte basstemme findes ikke længere. Vælg bassens kilde igen.':'',c.enabled&&styleName==='ungrouped-11'?'Vælg en 11/8-stil eller angiv grupperingen i M:-feltet.':(c.enabled||c.metronome)?meta.message:''].filter(Boolean).join(' '),parts:backings,form:analysis,detectedStyle:styleName,timeline:timeline,bars:arrangedBars,warnings:(timeline?timeline.warnings:[]).concat(repeatPlan.warnings),repeatPlan:repeatPlan,ending:ending};
+ return {tune:tune,message:[missingBass?'Den valgte basstemme findes ikke længere. Vælg bassens kilde igen.':'',c.enabled&&styleName==='ungrouped-11'?'Vælg en 11/8-stil eller angiv grupperingen i M:-feltet.':(c.enabled||c.metronome)?meta.message:''].filter(Boolean).join(' '),parts:backings,form:arranged?arranged.form:analysis,detectedStyle:styleName,timeline:timeline,bars:arrangedBars,warnings:(arranged?arranged.warnings:timeline?timeline.warnings:[]).concat(repeatPlan.warnings),repeatPlan:repeatPlan,ending:arranged&&arranged.ending?{start:clock.time(arranged.ending.start),end:clock.time(arranged.ending.end),tonic:arranged.ending.tonic}:ending};
 }
 // Independent WebAudio drone. It never reads chord symbols and therefore holds Sa
 // through chord and form changes. Recorded loops, sample-built loops and legacy synths
