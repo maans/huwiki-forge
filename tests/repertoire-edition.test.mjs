@@ -420,10 +420,21 @@ test("PDF Publisher fills free space beneath scores and creates an overflow page
  assert.equal(short.pages.length,1,"The existing page should be reused when there is space");
  assert.equal(short.body.children.length,1);
  assert.match(short.body.children[0].children[0].children.map(n=>n.textContent).join(" "),/AFTALER/);
+ // A full page is made a little smaller, so a short agreement shares it without touching the music.
+ const geom={width:210,height:297,margin:14},full=fixture(1000);
+ helpers.attachScoreAgreements(full.pages,geom,agreements);
+ assert.equal(full.pages.length,1,"A short agreement does not get a page of its own");
+ const width=parseFloat(full.body.style.width),block=full.body.children[0].children[0],rows=Number(block.attributes.viewBox.split(" ")[3]);
+ assert.ok(width<84&&width>.66*100*(geom.width-2*geom.margin)/geom.width,"The notes stay readable");
+ assert.ok(geom.width*width/100*(1000+rows)/720<=geom.height-2*geom.margin-8,"Do not overlap music when there is no space below the last system");
+ assert.match(block.children.map(n=>n.textContent).join(" "),/AABB.*Violin og bas.*Afslutning/);
+ // A long agreement, or a second page of music, still overflows.
  const long=fixture(1000);
- helpers.attachScoreAgreements(long.pages,{width:210,height:297,margin:14},agreements);
- assert.equal(long.pages.length,2,"Do not overlap music when there is no space below the last system");
+ helpers.attachScoreAgreements(long.pages,geom,{...agreements,form:"Intro, vers og omkvæd med solo. ".repeat(200)});
+ assert.ok(long.pages.length>=2);assert.equal(long.body.style.width,"84%");
  assert.equal(long.pages[1].children[0].children.length,1);
+ const second=fixture(1000);second.pages.unshift({});
+ helpers.attachScoreAgreements(second.pages,geom,agreements);assert.equal(second.pages.length,3);
  assert.match(js,/navigator\.share\(\{files:\[file\]/,"Quine-compatible file sharing remains intact");
 });
 
