@@ -670,6 +670,7 @@ exports.mount=function(host,options){
     if(event&&(event!==recordingEvent||!activeNotes.length)){recordingEvent=event;follow(Object.assign({},event,{milliseconds:ms}));}
    },
    onRecordingSyncChanged:function(marks){if(chordOverview&&chordOverview.refreshWords)chordOverview.refreshWords(marks);},
+   getLoop:function(){return !!session.loop;},onLoop:function(value){session.loop=!!value;},
    onTogglePlayback:function(){if(controller)controller.play().catch(failure);},
    onTransportState:function(value,video){if(playButton){playButton.classList.toggle('abcjs-pushed',value);playButton.setAttribute('aria-pressed',String(value));playButton.title=(value?'Pause':'Afspil')+(video?' · YouTube':'');}},getPlaying:function(){return !!(controller&&controller.isStarted);},
    onStopPlayback:stopAndReset,
@@ -1101,7 +1102,7 @@ exports.mount=function(host,options){
     extend:extendSound,
     onLead:function(value){if(!alive())return;if(value)transportPosition=0;if(controller&&controller.midiBuffer)controller.midiBuffer.setVolumes();refreshTransport(false);},
     onJump:function(jump){if(!jump)armedJump='';if(alive())refreshTransport(false);},
-    engineMode:session.engineMode,
+    engineMode:session.engineMode,getLoop:function(){return !!session.loop;},
     onStatus:function(value){
      if(!alive()||!value)return;
      reportEngine(value);

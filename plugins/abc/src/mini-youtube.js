@@ -121,7 +121,7 @@ exports.attach=function(host,options){
  }
  function toggle(){return command(!session.playing);}
  var view={
-  host:host,priority:options.priority||1,
+  host:host,priority:options.priority||1,loop:options.loop,
   update:function(current){
    var owner=current.driver&&current.driver.view;
    status.textContent=current.error||(!owner||owner===view?'':owner.priority===3?'Videoen vises på projektoren.':owner.priority===2?'Videoen vises i Nodebogen.':'Videoen vises i minimixeren.');
@@ -160,6 +160,7 @@ exports.attach=function(host,options){
      onStateChange:function(event){
       if(current.driver!==driver)return;
       if(event.data===1)setPlaying(current,true);
+      if(event.data===0&&view.loop&&view.loop()){driver.player.seekTo(Number(clip.start)||0,true);driver.player.playVideo();return;}
       if(event.data===0||event.data===2)setPlaying(current,false);
      },
      onAutoplayBlocked:function(){unavailable('Tryk Afspil for at fortsætte i dette vindue.');},
@@ -198,7 +199,7 @@ exports.position=function(wiki,clip){
  return session?{time:readTime(session),playing:session.playing}:null;
 };
 exports.mount=function(host,options){
- var doc=host.ownerDocument,wiki=options.wiki,handle=null,closed=false,visible=false,shownId='',shownTitle='';
+ var doc=host.ownerDocument,wiki=options.wiki,handle=null,closed=false,visible=false,shownId='',shownTitle='',looping=false;
  function el(tag,text){var n=doc.createElement(tag);if(text)n.textContent=text;return n;}
  function clip(){return exports.video(wiki,options.title);}
  function stop(){if(handle)handle.pause();}
@@ -209,7 +210,7 @@ exports.mount=function(host,options){
   var currentClip=clip();shownId=currentClip.id;shownTitle=currentClip.title;
   if(currentClip.id&&visible){
    var viewport=el('div');host.appendChild(viewport);
-   handle=exports.attach(viewport,{wiki:wiki,clip:currentClip,onState:options.onState,onPlay:options.onPlay});
+   handle=exports.attach(viewport,{wiki:wiki,clip:currentClip,onState:options.onState,onPlay:options.onPlay,loop:function(){return looping;}});
    var signedPlayer=exports.loginEnabled(doc);
    var link=el("a","Åbn på YouTube ↗");link.href="https://www.youtube.com/watch?v="+currentClip.id;link.target="_blank";link.rel="noopener noreferrer";host.appendChild(link);
    var label=el('label'),account=el('input');account.type='checkbox';account.checked=signedPlayer;
@@ -245,7 +246,7 @@ exports.mount=function(host,options){
   edit.appendChild(input);edit.appendChild(save);edit.appendChild(message);host.appendChild(edit);
  }
  function checkpoint(){return exports.position(wiki,clip());}
- return {checkpoint:checkpoint,show:function(){if(closed||visible)return;visible=true;draw();},hide:hide,
+ return {setLoop:function(value){looping=!!value;},checkpoint:checkpoint,show:function(){if(closed||visible)return;visible=true;draw();},hide:hide,
   isPlaying:function(){var state=checkpoint();return !!(state&&state.playing);},
   toggle:function(){return !!(handle&&handle.toggle());},stop:stop,
   refresh:function(){var next=clip();if(visible&&!closed&&(shownId!==next.id||shownTitle!==next.title))draw();},

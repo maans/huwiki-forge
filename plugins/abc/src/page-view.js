@@ -33,6 +33,10 @@ function pack(items,g){
   return [{items:items,groups:[],height:height,
    systems:items.filter(function(item){return item.system;}).length,scale:Math.min(1,g.capacity/height)}];
  }
+ // A few short systems left over do not earn a page of their own: a little smaller,
+ // the whole tune is in view and nobody turns the page. A chosen limit is kept.
+ if(!g.lines&&!g.bars&&g.capacity<Infinity&&height>g.capacity+1e-7&&height<=g.capacity*1.28&&!items.some(function(item){return item.breakBefore;}))
+  return [{items:items,groups:[],height:height,systems:items.filter(function(item){return item.system;}).length,scale:g.capacity/height,fitted:true}];
  var groups=[],pending=[],pages=[],current=null;
  items.forEach(function(item){
   if(item.system){groups.push(pending.concat([item]));pending=[];}
@@ -318,7 +322,7 @@ function mount(root,opts){
   var restored=Number.isInteger(saved.event)&&records[saved.event];if(restored)pageIndex=restored.page;
   activePage=pageIndex;layoutSerial++;makeNavigation();paint();
   if(pages.length&&opts.bookNavigation&&opts.bookNavigation.ready)opts.bookNavigation.ready();
-  var small=pages.some(function(p){return p.scale<.999;});warning.hidden=!small;warning.textContent=small?tr('Et højt nodesystem er skaleret ned for at stå helt på én side.','An unusually tall system has been reduced to fit intact on one page.'):'';
+  var small=pages.some(function(p){return p.scale<.999&&!p.fitted;});warning.hidden=!small;warning.textContent=small?tr('Et højt nodesystem er skaleret ned for at stå helt på én side.','An unusually tall system has been reduced to fit intact on one page.'):'';
  }
  function rollingScore(){return mode==='flow'&&(opts.flexiblePages||fields['abc-repertoire-flow']==='yes');}
  function scrollHorizontal(left){
@@ -383,7 +387,7 @@ function mount(root,opts){
   // exceed the paper height. Only fit-to-page and print need the A4 ratio.
   var naturalHeight=opts.flexiblePages||widthReading&&g.bars;
   pages.forEach(function(p){var body=p.element.firstElementChild,margin=widthReading?1:g.margin/g.width*100,scale=widthReading?1:p.scale;p.element.style.aspectRatio=naturalHeight?'auto':g.width+' / '+g.height;body.style.width=(100-2*margin)*scale+'%';body.style.margin=margin+'% auto';});
-  warning.hidden=widthReading||!pages.some(function(p){return p.scale<.999;});
+  warning.hidden=widthReading||!pages.some(function(p){return p.scale<.999&&!p.fitted;});
   if(closed)return;var width=viewport.clientWidth;if(!width)return;
   var gap=12,shown=countShown(),pageWidth=(width-(shown-1)*gap)/shown;
   var height=desk?Math.max(120,viewport.clientHeight-8):

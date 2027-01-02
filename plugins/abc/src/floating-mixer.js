@@ -231,12 +231,15 @@ module-type: library
     var play=node('button','huwabc-mini-mixer-play');play.type='button';
     var playSymbol=node('span','huwabc-mini-mixer-play-symbol','▶');play.appendChild(playSymbol);
     play.title=word('Afspil','Play');play.setAttribute('aria-label',play.title);
+    // Beside the play button: whether the music starts again when it ends.
+    var loop=node('button','huwabc-mini-mixer-loop'),looping=false;loop.type='button';
+    loop.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg>';
     var toggleDock = node('button','huwabc-mini-mixer-detach');toggleDock.type = 'button';
     var close = node('button','huwabc-mini-mixer-close','×');close.type = 'button';
     close.title = word('Skjul mixeren','Close mixer');close.setAttribute('aria-label',close.title);
     var reorderGrip=node("button","gw-mixer-grip","↕");reorderGrip.type="button";reorderGrip.hidden=true;
     header.appendChild(reorderGrip);header.appendChild(title);header.appendChild(count);header.appendChild(syncBadge);header.appendChild(tools);
-    tools.appendChild(toggleDock);tools.appendChild(close);tools.appendChild(play);panel.appendChild(header);
+    tools.appendChild(toggleDock);tools.appendChild(close);tools.appendChild(loop);tools.appendChild(play);panel.appendChild(header);
     // Transport remains outside the independently scrolling mixer tabs and
     // keeps its position when the song sheet underneath is scrolled.
     var transport=typeof options.getTransportState==='function'?TransportControls.mount(panel,{
@@ -499,7 +502,7 @@ module-type: library
         requested=false;starting=false;playAttempt++;audio.pause();notify();
         if(player){player.destroy();player=null;}
       }
-      return {toggle:toggle,show:reveal,hide:stop,refresh:function(){},
+      return {setLoop:function(value){audio.loop=!!value;},toggle:toggle,show:reveal,hide:stop,refresh:function(){},
         isPreparing:function(){return starting||!!pending&&requested;},
         isPlaying:function(){return !audio.paused&&!audio.ended;},stop:stop,destroy:function(){
           generation++;stop();audio.removeAttribute('src');if(url)win.URL.revokeObjectURL(url);
@@ -584,6 +587,16 @@ module-type: library
       return togglePlayback();
     }
     play.addEventListener('click',function(e){e.stopPropagation();togglePlayback();});
+    function updateLoop(){
+      if(options.getLoop)looping=!!options.getLoop();
+      var media=mediaSelected()||options.videoOnly?activeMedia():null;
+      loop.hidden=media?!media.setLoop:!options.onLoop;
+      [youtube,videoPlayer].forEach(function(player){if(player&&player.setLoop)player.setLoop(looping);});
+      loop.title=looping?word('Gentag er slået til','Loop is on'):word('Gentag, når musikken slutter','Loop the music');
+      loop.setAttribute('aria-label',word('Gentag','Loop')+' · '+caption);loop.setAttribute('aria-pressed',String(looping));
+    }
+    loop.addEventListener('click',function(e){e.stopPropagation();looping=!looping;if(options.onLoop)options.onLoop(looping);updateLoop();});
+    updateLoop();
     updatePlayback(options.getPlaying&&options.getPlaying());
     updatePreparing(options.getPreparing&&options.getPreparing());
     function updateSyncBadge(){
@@ -1493,7 +1506,7 @@ module-type: library
         var active=selectedTab===tabNames[index];
         tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;
       });
-      syncYoutube();syncVideoClock();updatePlayback(currentlyPlaying,true);
+      syncYoutube();syncVideoClock();updatePlayback(currentlyPlaying,true);updateLoop();
       if(chords&&activeChord>=0)ensureChordVisible(chordNodes[activeChord]);
       if(chords&&performanceRows[activePerformance])ensureChordVisible(performanceRows[activePerformance].querySelector('button'));
       count.textContent=selectedTab==='voices'&&voices.length?'('+voices.length+')':'';

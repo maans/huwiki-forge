@@ -361,11 +361,11 @@ function wrapAgreement(value,width){
  });
  return result;
 }
-function scoreAgreementRows(fields){
+function scoreAgreementRows(fields,width){
  if(!fields||typeof fields!=="object")return [];
  var result=[];
  [["Klingende toneart",fields.key],["Tempo",fields.tempo],["Form",fields.form],["Instrumentering",fields.instrumentation],["Indsatser og tegn",fields.cues]].forEach(function(row){
-  if(row[1])result=result.concat(wrapAgreement(row[0]+": "+String(row[1]),75));
+  if(row[1])result=result.concat(wrapAgreement(row[0]+": "+String(row[1]),width||75));
  });
  return result;
 }
@@ -382,9 +382,18 @@ function attachScoreAgreements(pages,geom,details){
   var vb=svg.viewBox&&svg.viewBox.baseVal;
   if(vb&&vb.width)usedMm+=contentMm*vb.height/vb.width;
  });
+ function shareAgreementPage(){
+  var fullMm=geom.width-2*geom.margin,rows=scoreAgreementRows(details,98),fitMm=(usableMm-.5)/(usedMm/contentMm+(22+16*rows.length)/720);
+  if(fitMm<fullMm*.66)return false;
+  body.style.width=100*Math.min(contentMm,fitMm)/geom.width+"%";body.style.marginLeft="auto";body.style.marginRight="auto";
+  groups.push({body:body,rows:rows,compact:true});return true;
+ }
  var maximum=Math.max(1,Math.floor((usableMm*720/contentMm-55)/21));
  var spare=Math.floor(((usableMm-usedMm)*720/contentMm-55)/21),groups=[];
  if(lines.length<=spare)groups.push({body:body,rows:lines});
+ // A score on one page makes room for a short agreement instead of sending it to a
+ // page of its own, as long as the notes stay large enough to read on a stand.
+ else if(pages.length===1&&usedMm>0&&shareAgreementPage());
  else {
   // If a complete block does not fit, place it on its own agreement page(s).
   for(var offset=0;offset<lines.length;offset+=maximum){
@@ -395,7 +404,7 @@ function attachScoreAgreements(pages,geom,details){
   }
  }
  groups.forEach(function(group,index){
-  var height=55+group.rows.length*21,ns="http://www.w3.org/2000/svg";
+  var height=group.compact?22+group.rows.length*16:55+group.rows.length*21,ns="http://www.w3.org/2000/svg";
   var wrap=document.createElement("div");wrap.className="huwabc-system-block";
   var svg=document.createElementNS(ns,"svg");
   svg.setAttribute("xmlns",ns);svg.setAttribute("viewBox","0 0 720 "+height);
@@ -408,8 +417,11 @@ function attachScoreAgreements(pages,geom,details){
    t.setAttribute("font-size",String(size));t.setAttribute("font-weight",String(weight||400));
    t.textContent=value;svg.appendChild(t);
   }
-  label(index?"AFTALER – FORTSAT":"AFTALER",33,18,700);
-  group.rows.forEach(function(value,i){label(value,56+21*i,15,400);});
+  if(group.compact)group.rows.forEach(function(value,i){label(value,26+16*i,12,400);});
+  else{
+   label(index?"AFTALER – FORTSAT":"AFTALER",33,18,700);
+   group.rows.forEach(function(value,i){label(value,56+21*i,15,400);});
+  }
   wrap.appendChild(svg);group.body.appendChild(wrap);
  });
 }

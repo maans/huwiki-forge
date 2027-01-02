@@ -776,6 +776,7 @@ function mount(host,options){
    if(typeof options.onAlignmentChanged==='function')options.onAlignmentChanged(false);
   },
   refresh:function(){var next=recording(wiki,title);if(next.src!==details.src||next.localSrc!==details.localSrc||next.file!==details.file){details=next;dropFile();setAudioSources();audio.load();if(shown&&onDrive()&&DriveFile.eager(wiki,details.file))fetchFile(false);}}, 
+  setLoop:function(value){audio.loop=!!value;},
   isPlaying:function(){return !audio.paused&&!audio.ended;},
   isPreparing:function(){return !!fetching&&wanted;},
   toggle:function(){if(fetching&&wanted){wanted=false;changed();return true;}return audio.paused?start():(stop(),true);},
