@@ -6,6 +6,7 @@ module-type: library
 (function () {
 'use strict';
 var Balkan = require('$:/plugins/huwiki/abc/balkan7.js');
+var Jazz = require('$:/plugins/huwiki/abc/jazz-engine.js');
 var EPS = 0.00002;
 // Original HUWiki teaching arrangements. The Kopanitsa bass/comp skeleton is
 // informed by Erik Goldov's Gankino accordion tutorial and Milen Slavov's
@@ -233,6 +234,7 @@ function generate(style,timeline,form,c,source,fields,rootSeeds,chordSeeds,live,
    // overrides alternating fifths until the next chord symbol replaces it.
    var previousTime=i?when(bassTicks[i-1]):null,previousHarmony=previousTime===null?null:harmonyAt(harmony,previousTime);
    if(!previousHarmony||h&&previousHarmony.name!==h.name||forcedRoots[tick.toFixed(7)])interval=0;
+   if(interval===7&&h)interval=Jazz.chordFifth(h.name);
    var match=h&&h.name.match(/^([A-Ha-h])([#b]?)[^/]*\/([A-Ha-h])([#b]?)/);
    if(match)interval=(pitchClass(match[3],match[4])-pitchClass(match[1],match[2])+12)%12;
    var nextHarmony=harmony.find(function(next){return next.start>time+EPS&&next.name!==(h&&h.name);});

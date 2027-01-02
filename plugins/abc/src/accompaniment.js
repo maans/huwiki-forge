@@ -386,7 +386,7 @@ function explicitPulse(notes,seeds,clock){var bars=clock.bars||[],chords=clock.c
   var h=harmonicAt(chords,note.start),roots=pitchesAt(seeds,note.start,false);if(!chordRoot(h)||!roots.length)return note;
   if(!previous||previous.name!==h.name)phase=0;
   // Two root-only bars, then two alternating bars. Always re-establish the root on a chord change.
-  var fifth=barIndex%4>=2&&phase%2===1,interval=slashInterval(h),pitch=roots[0].pitch+(interval!==null?interval:fifth?7:0);
+  var fifth=barIndex%4>=2&&phase%2===1,interval=slashInterval(h),pitch=roots[0].pitch+(interval!==null?interval:fifth?jazz.chordFifth(h.name):0);
   previous=h;phase++;return Object.assign({},note,{pitch:bassRegister(pitch,note.pitch),volume:fifth&&interval===null?Math.max(1,Math.round(note.volume*.86)):note.volume});
  });
 }
@@ -628,6 +628,8 @@ function prepare(ABC,tune,source,config,live,fields){
  var durationBars=Math.ceil((Number(rawBase.totalDuration)||0)/(meta.meter.num/meta.meter.den)-.0001);
  var barCount=playedTimeline?playedTimeline.bars.length:Math.max(durationBars,jazz.calcBars(rawBase.tracks.flat(),meta.meter)),analysis=jazz.form(source,barCount,meta.meter,c.form,playedTimeline&&playedTimeline.bars);
  if(playedTimeline)analysis.chords=playedTimeline.chords;
+ // The bass needs the chord names for its fifths and for a written slash bass.
+ else if(!analysis.chords&&c.enabled&&generating){try{analysis.chords=meterMap.build(ABC,raw,source,rawBase).chords;}catch(ignore){}}
  var jazzStyle=['swing','bossa','samba','bossa-samba','jazzballad','jazzwaltz'].includes(styleName)?styleName:null;
  var isBrazil=['bossa','samba','bossa-samba'].includes(styleName);var grooveConfig=Object.assign({},c,{feel:styleName==='swing'||styleName==='jazzballad'?c.feel:'four',swing:styleName==='swing',tempo:rawBase.tempo});
  function generated(options){var t=strip(ABC.parseOnly(source)[0]);rhythmHeads(t,true);repeatPlayback.install(t,repeatPlan);return t.setUpAudio(options).tracks.slice(baseCount).flatMap(function(tr){return tr.filter(function(e){return e.cmd==='note'&&e.volume>0;}).map(function(e){return Object.assign({},e,{pitch:Number(e.pitch),volume:Number(e.volume)});});});}
@@ -693,7 +695,7 @@ function prepare(ABC,tune,source,config,live,fields){
   if(meta.meter.num===7&&meta.meter.den===8){
    var balkanStyle=balkan7.styles[styleName]?styleName:balkan7.autoStyle(source,fields);
    var balkanParts=balkan7.generate(balkanStyle,analysis,grooveConfig,source,
-    c.bass!=='off'&&!['written','pulse','alternate'].includes(c.bass)&&c.bassVolume?generated({gchord:'f'.repeat(7),bassprog:c.bassInstrument,bassvol:c.bassVolume,chordvol:0}):[],
+    c.bass!=='off'&&!['written','pulse','alternate'].includes(c.bass)&&c.bassVolume?generated({gchord:'G'.repeat(7),chordprog:c.bassInstrument,chordvol:c.bassVolume,bassvol:0}):[],
     c.chords!=='off'&&c.chordVolume?generated({gchord:'c'.repeat(7),chordprog:c.chordInstrument,chordvol:c.chordVolume,bassvol:0}):[]);
    if(c.bass!=='off'&&!['written','pulse','alternate'].includes(c.bass)&&c.bassVolume)add('Bas',c.bassInstrument,balkanParts.bass);
    if(c.chords!=='off'&&c.chordVolume)add('Akkorder',c.chordInstrument,jazz.voiceLead(balkanParts.chords));
@@ -703,7 +705,7 @@ function prepare(ABC,tune,source,config,live,fields){
    if(c.bass==='balladroot')bassNotes=slowBallad.bass(generated({gchord:'G'.repeat(meta.n),chordprog:c.bassInstrument,chordvol:c.bassVolume,bassvol:0}),playedTimeline,grooveConfig);
    if(c.bass==='tango332')bassNotes=jazz.tangoBass(generated({gchord:'G'.repeat(meta.n),chordprog:c.bassInstrument,chordvol:c.bassVolume,bassvol:0}),meta.meter,analysis,grooveConfig,source);
    if(c.bass==='walking')bassNotes=jazz.walk(generated({gchord:'G'.repeat(meta.n),chordprog:c.bassInstrument,chordvol:c.bassVolume,bassvol:0}),meta.meter,analysis,grooveConfig);
-   if(isBrazil&&c.bass==='bossa')bassNotes=jazz.brazilBass(generated({gchord:'f'.repeat(meta.n),bassprog:c.bassInstrument,bassvol:c.bassVolume,chordvol:0}),meta.meter,analysis,grooveConfig,styleName);
+   if(isBrazil&&c.bass==='bossa')bassNotes=jazz.brazilBass(generated({gchord:'G'.repeat(meta.n),chordprog:c.bassInstrument,chordvol:c.bassVolume,bassvol:0}),meta.meter,analysis,grooveConfig,styleName);
    add('Bas',c.bassInstrument,bassNotes);}
   if(c.chords!=='off'&&c.chordVolume){
    var activeComp=c.chords==='slowballadcomp'||c.chords==='tango332'||c.chords==='jazzcomp'||c.chords==='bossacomp'||c.chords==='balladcomp';

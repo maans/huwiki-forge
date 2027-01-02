@@ -57,6 +57,7 @@ test("Balkan 4/4 B doubles backing attacks without changing written bar duration
  const source=await readFile(path.join(root,"plugins/abc/src/meter-arranger.js"),"utf8");
  const module={};
  runInNewContext(source,{exports:module,require(name){
+  if(name==="$:/plugins/huwiki/abc/jazz-engine.js")return {chordFifth:()=>7};
   assert.equal(name,"$:/plugins/huwiki/abc/balkan7.js");
   return {styles:{},patterns:{}};
  }});
