@@ -328,6 +328,6 @@ exports.write=function(heard,options,Transcribe){
  var kind=METERS[first];
  return {abc:"X:1\nT:"+String(options.title||"Akkorder").replace(/[\r\n]+/g," ")+"\nM:"+first+"\nL:1/8\nQ:"+(kind.odd?"1/8=":kind.compound?"3/8=":"1/4=")+bpm+"\nK:"+Transcribe.keyText(key)+clef+"\n"+text.replace(/ +\n/g,"\n")+"\n",
   marks:bars.map(function(b,j){return {time:Math.max(0,Math.round(time(b.beat)*1000)/1000),measure:j+1,visit:j};}),inner:[],swing:0,triplets:0,sure:plan.sure,bpm:bpm,unit:kind.odd?"1/8":kind.compound?"3/8":"1/4",smallest:8,count:lines?notes:0,chart:!lines,chords:chords,form:form,rough:true,
-  bars:bars.map(function(b){return {meter:b.meter,key:b.key,time:time(b.beat)};})};
+  bars:bars.map(function(b){return {meter:b.meter,key:b.key,time:time(b.beat),pickup:!!b.upbeat};})};
 };
 })();

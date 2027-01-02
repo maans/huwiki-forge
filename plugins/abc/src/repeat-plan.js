@@ -205,5 +205,7 @@ function build(ABC,source,overrides) {
  range(0,n,null,0);
  return {active:active,order:order,written:written.map(function(m){return {start:m.start,duration:m.duration,sourceStart:m.sourceStart};}),sections:sections,warnings:warnings,voiceKey:{staffIndex:voice.staffIndex,voiceIndex:voice.voiceIndex}};
 }
-exports.collect=collect;exports.build=build;exports.clean=clean;exports.countText=countText;exports.MAX_COUNT=MAX_COUNT;
+exports.collect=collect;// A first bar shorter than the next one is a pickup. It comes before bar 1.
+exports.pickup=function(plan){var w=plan&&plan.written;return w&&w.length>1&&w[0].duration>0&&w[0].duration<w[1].duration-1e-4?1:0;};
+exports.build=build;exports.clean=clean;exports.countText=countText;exports.MAX_COUNT=MAX_COUNT;
 })();

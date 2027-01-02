@@ -22,6 +22,11 @@ test('a new key along the way is found',()=>{const r=same(head('4/4','C')+'C E G
 test('a sudden new speed is written when the bars are marked',()=>{const r=same(head('4/4','G')+'G B d B|c e d2|B A G B|A2 D2|G B d B|c e d2|B A G A|G4|G B d B|c e d2|B A G B|A2 D2|G B d B|c e d2|B A G A|G4|]\n',bars=>({bars}),b=>b>8?126:92);assert.equal(r.bars.filter(b=>b.bpm).length,1);assert.ok(Math.abs(r.bars[8].bpm-126)<5);});
 test('marked bars tell 6/8 from 3/4',()=>{const r=same(head('6/8','D','1/8')+'D2F A2F|G2B A3|F2A d2A|B2A F3|D2F A2F|GAB A2F|E2F G2E|D3 D3|]\n',bars=>({bars}),()=>160);assert.match(r.abc,/^M:6\/8$/m);});
 test('an upbeat gets a short first bar',()=>{const r=same(head('4/4','G')+'D|G2 B2|A G E D|G2 B2|A3 D|G2 B2|d c A F|G2 E2|D3|]\n');assert.equal(r.marks.length,9);});
+for(const [pickup,beats] of [['D',1],['G A',2],['G A B',3]])test('tapping from bar 1 keeps a pickup of '+beats+' before bar 1',()=>{
+ const tune=head('4/4','G')+pickup+'|G2 B2|A G E D|G2 B2|A3 D|G2 B2|d c A F|G2 E2|D4|]\n',s=sound(tune),r=T.write(run(T.notes(s.samples)),{bars:s.bars.slice(1)});
+ const plan=Plan.build(ABC,r.abc,null);assert.equal(Align.pickup(plan),1,r.abc);assert.ok(Math.abs(plan.written[0].duration-beats/4)<1e-6,r.abc);assert.equal(r.bars[0].pickup,true);
+ assert.ok(Math.abs(r.marks[1].time-s.bars[1])<.05,'bar 1 is where the first press was');
+});
 test('one shown beat moves the bar lines',()=>{const s=sound(head('4/4','G')+'G A B G|G A B G|B c d2|B c d2|G D G2|G D G2|]\n'),h=run(T.notes(s.samples)),r=T.write(h,{meter:'4/4',begins:[{time:s.bars[1]+.05+240/100/4,at:1}]});assert.ok(r.marks.some(m=>Math.abs(m.time-s.bars[1]-.6)<.1));});
 test('the choices win over what was heard, also along the way',()=>{
  const h=run(T.notes(sound(head('4/4','C')+'C E G E|F A c2|G E D C|D2 G2|C E G E|F A c2|G F E D|C4|]\n').samples)),r=T.write(h,{meter:'2/4',key:'Eb',smallest:16,changes:[{bar:5,meter:'3/4'},{bar:7,key:'Am'}]});

@@ -518,8 +518,12 @@ function prepare(ABC,tune,source,config,live,fields){
  var pat=meta.supported&&!useTimeline?patterns(meta,c):null;
  if(slashSwing&&meta.supported&&!useTimeline)timeline=meterMap.build(ABC,raw,source,rawBase);
  // These grooves need actual unfolded bars for pickups, voltas and N.C.
- var danceTimeline=!useTimeline&&(['pulse','alternate'].includes(c.bass)||styleName==='slowjazzballad'||c.bass==='balladroot'||c.chords==='slowballadcomp'||c.chords==='popballadcomp'||c.drums==='balladpulse'||styleName==='jazzwaltz'||c.drums==='jazzwaltz'||styleName==='piazzolla-tango'||c.bass==='tango332'||c.chords==='tango332')?meterMap.build(ABC,raw,source,rawBase):null;
+ // So does every style when the music begins with a pickup: beat one is the
+ // first beat of the first whole bar.
+ var wholeBar=meta.meter.num/meta.meter.den,opensWithPickup=repeatPlan.written.length>1&&repeatPlan.written[0].duration<wholeBar-.00002;
+ var danceTimeline=!useTimeline&&(opensWithPickup||['pulse','alternate'].includes(c.bass)||styleName==='slowjazzballad'||c.bass==='balladroot'||c.chords==='slowballadcomp'||c.chords==='popballadcomp'||c.drums==='balladpulse'||styleName==='jazzwaltz'||c.drums==='jazzwaltz'||styleName==='piazzolla-tango'||c.bass==='tango332'||c.chords==='tango332')?meterMap.build(ABC,raw,source,rawBase):null;
  var playedTimeline=timeline||swingTimeline||danceTimeline;
+ var beatOne=opensWithPickup?repeatPlan.written[0].duration:0;
  // Chord charts can contain only rests. Their duration still defines the
  // complete form, even when the notated melody has no sounding MIDI notes.
  var durationBars=Math.ceil((Number(rawBase.totalDuration)||0)/(meta.meter.num/meta.meter.den)-.0001);
@@ -615,7 +619,7 @@ function prepare(ABC,tune,source,config,live,fields){
    else if(c.chords!=='arpeggio'&&c.chords!=='slowballadcomp')chordNotes=jazz.voiceLead(chordNotes);
    if(compStyle==='swing'&&activeComp&&c.chords!=='tango332'&&c.chords!=='slowballadcomp')chordNotes=chordNotes.filter(function(e){
     if(e.huwabcWrittenRhythm)return e.duration>.00002;
-    if(Math.abs((e.start*8)%2-1)<.010)e.start+=.038;
+    if(Math.abs(((e.start-beatOne)*8%2+2)%2-1)<.010)e.start+=.038;
     var bar=playedTimeline&&playedTimeline.bars.find(function(b){return e.start>=b.start-.00002&&e.start<b.end-.00002;});
     var end=bar?bar.end:rawBase.totalDuration;
     (analysis.chords||[]).some(function(ch){if(ch.start>e.start+.00002){end=Math.min(end,ch.start);return true;}return false;});
