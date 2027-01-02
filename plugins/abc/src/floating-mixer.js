@@ -202,7 +202,7 @@ module-type: library
           cell.appendChild(chip);
         }
         chip.textContent=String(cursor.beat)+'/'+String(cursor.beats)+(cursor.occurrence>1?' · '+cursor.occurrence+'. gang':'');
-        chip.title='Takt '+measure+' · slag '+cursor.beat+' af '+cursor.beats+
+        chip.title=barText(measure,writtenPickup())+' · slag '+cursor.beat+' af '+cursor.beats+
           (cursor.estimated?' · beregnet':' · markeret');
       }
       clear(scoreRoot,'.huwabc-chord-overview-bar.huwabc-recording-follow');
@@ -394,6 +394,7 @@ module-type: library
     });
     var youtube=(hasRecording?MiniRecording.mount(youtubeList,{wiki:wiki,title:musicTitle,
       getMeasureCount:function(){return chart.measures.length;},
+      getPickup:writtenPickup,
       getBeatsPerMeasure:function(){
         var groups=/^M:\s*\(([\d+ ]+)\)\s*\/\s*\d+/m.exec(String(options.getChordSource?options.getChordSource():options.source||''));
         if(groups)return Math.max(1,Math.min(12,groups[1].split('+').length));
@@ -1288,8 +1289,13 @@ module-type: library
       singEnding.setAttribute('aria-pressed',String(current.tonicEnding!==false));
     }
     var masterSwitch=createBacking();createSing();
+    // Musicians do not count a pickup. Bar 1 is the first whole bar.
+    function barText(bar,lead){return bar>(lead||0)?word('Takt ','Bar ')+(bar-(lead||0)):word('Optakt','Pickup');}
+    function writtenPickup(){
+      try{var Planner=require('$:/plugins/huwiki/abc/repeat-plan.js');return options.ABC?Planner.pickup(Planner.build(options.ABC,String(options.getChordSource?options.getChordSource():options.source||''),{})):0;}catch(error){return 0;}
+    }
     function performanceLabel(entry){
-      return [(entry.section||''),word('Takt ','Bar ')+entry.bar,entry.occurrence>1?entry.occurrence+word('. gang',' pass'):''].filter(Boolean).join(' · ');
+      return [(entry.section||''),barText(entry.bar,entry.pickup),entry.occurrence>1?entry.occurrence+word('. gang',' pass'):''].filter(Boolean).join(' · ');
     }
     function buildPerformanceGrid(model){
       performanceGrid=model;performanceRows=[];activePerformance=-1;var previous=null;
@@ -1304,7 +1310,7 @@ module-type: library
         }
         previous=entry;
         var row=node('div','huwabc-mini-mixer-chordbar');row.dataset.bar=String(entry.bar);row.dataset.occurrence=String(entry.occurrence);row.dataset.performedIndex=String(entry.performedIndex);
-        var number=node('button','huwabc-mini-mixer-barnum',String(entry.bar));number.type='button';number.title=performanceLabel(entry);number.setAttribute('aria-label',number.title);
+        var number=node('button','huwabc-mini-mixer-barnum',entry.bar>(entry.pickup||0)?String(entry.bar-(entry.pickup||0)):'♪');number.type='button';number.title=performanceLabel(entry);number.setAttribute('aria-label',number.title);
         number.addEventListener('click',function(){options.onSeek(entry.milliseconds);});row.appendChild(number);
         var names=node('div','huwabc-mini-mixer-chordnames'),refs=entry.chords&&entry.chords.length?entry.chords:[{name:'—',milliseconds:entry.milliseconds}];
         refs.forEach(function(chord){
@@ -1322,13 +1328,14 @@ module-type: library
       if(performed&&(performed.warnings||[]).length){var warning=node('p','huwabc-mini-mixer-timeline-warning',performed.warnings.join(' · '));chordList.appendChild(warning);}
       if(performed&&performed.ok&&typeof options.onSeek==='function'){buildPerformanceGrid(performed);return;}
       var canNavigate=typeof options.onChordNavigate==='function'&&(!performed||performed.ok||hasRecording);
+      var lead=writtenPickup();
       chart.measures.forEach(function(measure){
         var row=node('div','huwabc-mini-mixer-chordbar');
         row.setAttribute('data-bar',String(measure.number));
-        row.appendChild(node('span','huwabc-mini-mixer-barnum',String(measure.number)));
+        row.appendChild(node('span','huwabc-mini-mixer-barnum',measure.number>lead?String(measure.number-lead):'♪'));
         var names=node('div','huwabc-mini-mixer-chordnames');
         measure.chords.forEach(function(c){
-          var name=node(canNavigate?'button':'span','huwabc-mini-mixer-chord',c.name);if(canNavigate){name.type='button';name.style.cssText='border:0;cursor:pointer';name.setAttribute('aria-label',word('Takt ','Bar ')+measure.number+' · '+c.name);name.addEventListener('click',function(e){
+          var name=node(canNavigate?'button':'span','huwabc-mini-mixer-chord',c.name);if(canNavigate){name.type='button';name.style.cssText='border:0;cursor:pointer';name.setAttribute('aria-label',barText(measure.number,lead)+' · '+c.name);name.addEventListener('click',function(e){
             e.stopPropagation();
             // During alignment the musician can tap the actual chord/bar row.
             if(hasRecording&&youtube.isAligning&&youtube.isAligning()&&youtube.tapMeasure(measure.number))return;
@@ -1336,7 +1343,7 @@ module-type: library
             if(hasRecording&&youtube.seekToMeasure&&youtube.seekToMeasure(measure.number,true))return;
             options.onChordNavigate(c);
           });}name.dataset.measure=measure.number;name.dataset.time=c.time;
-          name.dataset.kind=c.kind||'chord';name.title=word('Takt ','Bar ')+measure.number+' · '+c.name;
+          name.dataset.kind=c.kind||'chord';name.title=barText(measure.number,lead)+' · '+c.name;
           chordNodes[c.index]=name;names.appendChild(name);
         });
         row.appendChild(names);chordList.appendChild(row);

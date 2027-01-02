@@ -181,7 +181,7 @@ proto.showRoll=function(){
  for(const s of this.systems||[])if(s.rollLane){s.rollLane.classList.toggle("forge-roll-write",settings.tool==="write");s.rollLane.classList.toggle("forge-roll-many",settings.many);}
  for(const b of this.rollButtons)b.disabled=!list.length;
  this.rollBack.disabled=shared?!shared.canUndo():!(this.rollPast||[]).length;this.rollAgain.disabled=shared?!shared.canRedo():!(this.rollFuture||[]).length;
- this.rollWhat.textContent=!this.roll?tr("Pianorullen kan ikke læse noderne.","The piano roll cannot read the notes."):list.length>1?list.length+tr(" toner"," notes"):x?tr("Takt ","Bar ")+x.measure+", "+(x.kind==="note"?this.rollName(x):tr("pause","rest")):"";
+ this.rollWhat.textContent=!this.roll?tr("Pianorullen kan ikke læse noderne.","The piano roll cannot read the notes."):list.length>1?list.length+tr(" toner"," notes"):x?this.barText(x.measure)+", "+(x.kind==="note"?this.rollName(x):tr("pause","rest")):"";
 };
 // ---- Drawing ------------------------------------------------------------
 proto.rollRows=function(system){
@@ -220,7 +220,7 @@ proto.placeRoll=function(system,rows,width,top,size,y,step){
   const f=this.form[r.visit],time=at=>Align.time(this.bars,this.form,f.start+Math.min(at,f.length),r.visit),x0=this.toX(r.bar,r.visit,time(r.x.at))*width,x1=this.toX(r.bar,r.visit,time(r.x.at+r.x.length))*width;
   const part=voices.indexOf(r.x.voice),note=r.pitch!==null,pitch=note?r.pitch:middle[part]===null?(low+high)/2:middle[part],h=note?Math.max(8,Math.min(15,step-1)):10;
   const node=this.el("div",note?"forge-roll-note":"forge-roll-note forge-roll-rest");node.setAttribute("role","button");node.tabIndex=-1;node.setAttribute("aria-pressed","false");
-  node.setAttribute("aria-label",this.tr("Takt ","Bar ")+r.x.measure+", "+(note?this.rollName(r.x):this.tr("pause","rest"))+", "+Math.round(r.x.length*64)/64);
+  node.setAttribute("aria-label",this.barText(r.x.measure)+", "+(note?this.rollName(r.x):this.tr("pause","rest"))+", "+Math.round(r.x.length*64)/64);
   node.dataset.id=r.x.id;node.style.left=x0+"px";node.style.width=Math.max(5,x1-x0-1.5)+"px";node.style.top=y(pitch)-top-h/2+"px";node.style.height=h+"px";node.style.setProperty("--roll",COLOURS[Math.max(0,part)%COLOURS.length]);
   if(note&&x1-x0>26)node.appendChild(this.el("span","",this.rollName(r.x)));
   if(note)node.appendChild(this.el("i","forge-roll-edge"));
@@ -281,7 +281,7 @@ proto.addRollLane=function(s){
    const semitones=pitchAt(p.y)-job.from,by=settings.key!==event.shiftKey?{steps:Math.round(semitones*7/12)}:{semitones},m=this.rollModules();
    const amount=by.steps||by.semitones||0;if(amount===job.amount&&!!by.steps===!!job.by?.steps)return;job.amount=amount;job.by=by;
    for(const e of s.rollNotes){if(!(this.rollChosen||[]).includes(e.item.id)||e.item.kind!=="note")continue;const to=amount?Roll.target(m.Model,e.item,by):e.item.midi;e.node.style.transform=`translateY(${s.toY(to)-s.toY(e.item.midi)}px)`;e.node.classList.add("forge-roll-moving");const label=e.node.querySelector("span");if(label)label.textContent=this.rollName(e.item,to);
-    if(e===job.e){this.rollWhat.textContent=this.tr("Takt ","Bar ")+e.item.measure+", "+this.rollName(e.item,to);if(amount)this.rollHear(to);}}
+    if(e===job.e){this.rollWhat.textContent=this.barText(e.item.measure)+", "+this.rollName(e.item,to);if(amount)this.rollHear(to);}}
   }
  });
  const finish=event=>{

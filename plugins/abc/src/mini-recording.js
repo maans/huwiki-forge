@@ -231,6 +231,12 @@ function mount(host,options){
   });
  }
  function measureCount(){return typeof options.getMeasureCount==='function'?Math.max(1,Math.floor(Number(options.getMeasureCount())||1)):1;}
+ // Musicians do not count a pickup: bar 1 is the first whole bar. The marks
+ // still use the bar's place in the notation.
+ function lead(){return typeof options.getPickup==='function'&&options.getPickup()?1:0;}
+ function barText(measure){var n=Number(measure)-lead();return n>0?'takt '+n:'optakt';}
+ function BarText(measure){var t=barText(measure);return t.charAt(0).toUpperCase()+t.slice(1);}
+ function fromBarOne(){if(lead()&&!markersForTake(selectedTake).length){var at=taps.getOrder().findIndex(function(m){return m>1;});if(at>0)taps.selectVisit(at);}}
  function performanceOrder(){
   var derived=typeof options.getPerformanceOrder==='function'?options.getPerformanceOrder():[];
   var saved=details.order&&details.order.length?details.order:[];
@@ -365,9 +371,9 @@ function mount(host,options){
   var clock=found<0?null:cursorAtTime(markersForTake(selectedTake),t,taps.getOrder(),taps.getBeats(),shown&&controls.open);
   var bar=clock?clock.measure:found<0?null:measureAtTime(markersForTake(selectedTake),t,taps.getOrder());
   if(found<0&&recordingTakes.length)currentBar.textContent='Pause mellem indspilninger – ingen takter';
-  else if(clock)currentBar.textContent='▶ Takt '+clock.measure+(clock.occurrence>1?' · '+clock.occurrence+'. gennemspilning':'')+' · slag '+clock.beat+' af '+clock.beats+
+  else if(clock)currentBar.textContent='▶ '+BarText(clock.measure)+(clock.occurrence>1?' · '+clock.occurrence+'. gennemspilning':'')+' · slag '+clock.beat+' af '+clock.beats+
     (clock.estimated?' · beregnet cursor':' · synkroniseret')+(clock.tempo?' · ca. '+clock.tempo+' BPM':'');
-  else currentBar.textContent=bar===null?'Nodefølge: afventer synkpunkter':('Takt '+bar+' · følger '+(currentTake()?currentTake().label:'optagelsen'));
+  else currentBar.textContent=bar===null?'Nodefølge: afventer synkpunkter':(BarText(bar)+' · følger '+(currentTake()?currentTake().label:'optagelsen'));
   if(typeof options.onTime==='function')options.onTime(t,bar,clock);
  }
  // The browser tells the time only four times a second. Notes go faster.
@@ -404,7 +410,7 @@ function mount(host,options){
   }
   latest.lyricLine=lineIndex;latest.lyricWord=wordIndex;latest.lyricSource='manual';
   changedSync();
-  status.textContent='Takt '+latest.measure+' · 1-slag på ”'+word+'”. De øvrige ord fordeles automatisk.';
+  status.textContent=BarText(latest.measure)+' · 1-slag på ”'+word+'”. De øvrige ord fordeles automatisk.';
   return true;
  }
  lyrics.forEach(function(line,lineIndex){
@@ -486,31 +492,32 @@ function mount(host,options){
   all.forEach(function(measure,i){
    var o=el('option');
    visits[measure]=(visits[measure]||0)+1;
-   o.value=String(i);o.textContent='Takt '+measure+(visits[measure]>1?' · '+visits[measure]+'. gang':'');
+   o.value=String(i);o.textContent=BarText(measure)+(visits[measure]>1?' · '+visits[measure]+'. gang':'');
    choose.appendChild(o);
   });
   choose.value=current?String(current.visit):'';
   tap.disabled=!next;
-  tap.textContent=next?'T · 1 · takt '+next.measure:'T · slut';
+  tap.textContent=next?'T · 1 · '+barText(next.measure):'T · slut';
   offbeat.disabled=!current||!current.activeStarted||taps.getBeats()===1||
     taps.lastMark()&&taps.lastMark().beat===taps.getBeats();
   offbeat.textContent=current&&current.activeStarted&&!offbeat.disabled?
     'Y · slag '+current.beat:'Y · slag 2–'+taps.getBeats();
   var last=taps.lastMark();
   nextLine.textContent=last?
-   'Cursor: takt '+last.measure+' · slag '+(last.beat||1)+
-    ' · næste T: '+(next?'takt '+next.measure:'slut')+'.':
-   'Klar til T i takt '+(next?next.measure:'1')+'.';
+   'Cursor: '+barText(last.measure)+' · slag '+(last.beat||1)+
+    ' · næste T: '+(next?barText(next.measure):'slut')+'.':
+   'Klar til T i '+(next?barText(next.measure):'takt 1')+'.';
   undo.disabled=!taps.historyLength();
  }
  function findFirstCue(){
-  return markersForTake(selectedTake).find(function(m){return m.visit===0&&m.measure===1&&(!m.beat||m.beat===1);})||null;
+  return markersForTake(selectedTake).find(function(m){return m.visit===lead()&&m.measure===1+lead()&&(!m.beat||m.beat===1);})||null;
  }
  function renderFirstCue(){
   var first=findFirstCue();
   firstAdjust.hidden=!first;
   firstNote.textContent=first?'Takt 1 · slag 1: '+first.time.toFixed(2).replace('.',',')+
    ' s · finjustér ved behov':
+   lead()?'Nodearket har optakt: Tryk T, når takt 1 begynder – ikke på optakten.':
    'Start MP3 fra begyndelsen: takt 1, slag 1 sættes automatisk.';
   firstEarlier.disabled=!first||first.time<0.05;
   firstLater.disabled=!first||first.time>=10;
@@ -523,7 +530,7 @@ function mount(host,options){
    var index=markers.indexOf(m);
    var line=el('div','huwabc-mini-recording-mark');
    var anchor=(!m.beat||m.beat===1)?suggestions.find(function(x){return x.time===m.time&&x.measure===m.measure;}):null;
-   line.appendChild(el('span','',stamp(m.time)+' · takt '+m.measure+(m.beat?' · slag '+m.beat:'')+
+   line.appendChild(el('span','',stamp(m.time)+' · '+barText(m.measure)+(m.beat?' · slag '+m.beat:'')+
      (anchor&&anchor.word?' → '+anchor.word+(anchor.confirmed?'':' (forslag)'):'')));
    var jump=el('button','','▶');jump.type='button';jump.title='Gå til synkpunkt';jump.addEventListener('click',function(){audio.currentTime=m.time;update();start();});
    var remove=el('button','','×');remove.type='button';remove.title='Fjern dette synkpunkt';remove.addEventListener('click',function(){
@@ -584,7 +591,7 @@ function mount(host,options){
   });
   markers.push(hit);markers=cues(JSON.stringify(markers));
   var committed=changedSync();
-  if(committed)status.textContent='Takt '+hit.measure+(hit.beat?' · slag '+hit.beat:'')+
+  if(committed)status.textContent=BarText(hit.measure)+(hit.beat?' · slag '+hit.beat:'')+
    ' markeret ved '+stamp(hit.time)+(selectedWord?' · ordet bekræftet':'')+
    ' · i wikien. Gem HTML-filen efter gennemlytningen.';
   return true;
@@ -595,7 +602,8 @@ function mount(host,options){
   if(!shown||!controls.open||!root.isConnected||markersForTake(selectedTake).length||
      taps.historyLength())return false;
   var first=taps.nextDownbeat();
-  if(!first||first.visit!==0||first.measure!==1)return false;
+  // With a pickup the recording does not begin on bar 1.
+  if(!first||lead()||first.visit!==0||first.measure!==1)return false;
   var origin=currentTake()?currentTake().start:0;
   var now=Number(audio.currentTime)||0;
   if(now<origin-0.05||now>origin+0.3)return false;
@@ -654,6 +662,7 @@ function mount(host,options){
   taps=Tapper.session(performanceOrder(),Math.max(measureCount(),1),b);
   taps.setMode('hybrid');
   if(markersForTake(selectedTake).length)taps.restore(markersForTake(selectedTake));
+  else fromBarOne();
   renderBarSelect();
  }
  choose.addEventListener('change',function(){taps.selectVisit(Number(choose.value));renderBarSelect();});

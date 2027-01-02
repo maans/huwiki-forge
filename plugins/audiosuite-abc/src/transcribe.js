@@ -542,7 +542,7 @@ exports.write=function(heard,options){
  var quiet=row[0].from-bars[0].from,b0=bars[0];
  // When the person has shown that this bar begins here, the rest is written.
  var meant=marked?!b0.before:(options.begins||[]).some(function(a){return a.at>1&&Math.abs(a.time-first)<.1;});
- if(quiet>=b0.size/2-.01&&bars.length>1&&!meant){var skip=0;b0.groups.some(function(g){if(skip+g>quiet)return true;skip+=g;});b0.from+=skip;b0.upbeat=true;}
+ if(quiet>=(marked&&b0.before?Math.min(b0.groups[0],b0.size/2):b0.size/2)-.01&&bars.length>1&&!meant){var skip=0;b0.groups.some(function(g){if(skip+g>quiet)return true;skip+=g;});b0.from+=skip;b0.upbeat=true;}
  // Keys, bar by bar.
  var main=options.key&&exports.readKey(options.key)||exports.key(notes),weights=bars.map(function(b){var h=new Float64Array(12);row.forEach(function(n){var d=Math.min(n.to,b.to)-Math.max(n.from,b.from);if(d>0)h[n.pitch%12]+=d*unit*4;});return h;});
  var keys=options.key?bars.map(function(){return main;}):exports.keys(weights,main);
@@ -565,7 +565,7 @@ exports.write=function(heard,options){
  });
  var B=bars[0],speed=function(b,v){return (b.odd?"1/8=":b.compound?"3/8=":"1/4=")+v;};
  return {abc:"X:1\nT:"+String(options.title||"Transskription").replace(/[\r\n]+/g," ")+"\nM:"+B.meter+"\nL:1/"+(fine?16:8)+"\nQ:"+speed(B,Math.round(bpm))+"\nK:"+exports.keyText(B.key)+"\n"+text(speed)+"\n",
-  marks:marks,inner:inner,swing:rich&&rich.swing?Math.max(50,Math.min(75,Math.round(rich.at*100))):0,triplets:rich?Object.keys(rich.grids).filter(function(k){return rich.grids[k]===3;}).length:0,sure:sure,bpm:Math.round(bpm),unit:B.odd?"1/8":B.compound?"3/8":"1/4",smallest:fine?16:8,count:row.length,bars:bars.map(function(b){return {meter:b.meter,key:exports.keyText(b.key),time:b.time,bpm:b.newBpm};})};
+  marks:marks,inner:inner,swing:rich&&rich.swing?Math.max(50,Math.min(75,Math.round(rich.at*100))):0,triplets:rich?Object.keys(rich.grids).filter(function(k){return rich.grids[k]===3;}).length:0,sure:sure,bpm:Math.round(bpm),unit:B.odd?"1/8":B.compound?"3/8":"1/4",smallest:fine?16:8,count:row.length,bars:bars.map(function(b){return {meter:b.meter,key:exports.keyText(b.key),time:b.time,bpm:b.newBpm,pickup:!!b.upbeat};})};
 };
 var SHARP=["C","^C","D","^D","E","F","^F","G","^G","A","^A","B"],FLAT=["C","_D","D","_E","E","F","_G","G","_A","A","_B","B"];
 function signature(key){

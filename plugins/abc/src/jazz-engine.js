@@ -65,8 +65,21 @@ function harmonyEnd(formResult,time,end){
  for(var i=0;i<harmony.length;i++)if(harmony[i].start>time+EPS)return Math.min(end,harmony[i].start);
  return end;
 }
+// A pickup comes before bar 1. It is never counted as a bar of the form.
+function pickupBars(bars,meter){var first=bars&&bars[0];return bars&&bars.length>1&&first&&first.duration<meterLength(first.meter||meter)-EPS&&Math.abs(bars[1].duration-meterLength(bars[1].meter||meter))<EPS?1:0;}
+// Whole bars from beat one. A short bar and the pickup after it share one bar.
+function wholeBars(formResult,meter){
+ var timeline=playedTimeline(formResult,meter),length=meterLength(meter),out=[];
+ for(var i=pickupBars(formResult&&formResult.playedBars,meter);i<timeline.length;i++){
+  var bar=timeline[i],next=timeline[i+1],end=bar.end;
+  out.push({index:bar.index,start:bar.start,end:end});
+  if(bar.duration<length-EPS&&next&&Math.abs(bar.duration+next.duration-length)<EPS){out[out.length-1].end=next.end;i++;}
+ }
+ return out;
+}
 function form(source,barCount,meter,override,playedBars){
  source=String(source||'').replace(/\r\n?/g,'\n');barCount=playedBars&&playedBars.length||barCount||1;
+ var lead=pickupBars(playedBars,meter),counted=barCount-lead;
  var keyMatch=/^K:\s*[^\r\n]*(?:\r?\n|$)/m.exec(source),bodyAt=keyMatch?keyMatch.index+keyMatch[0].length:0;
  var head=source.slice(0,bodyAt),p=(head.match(/^P:\s*(.*)$/m)||[])[1]||'';
  var detected='',reason='',confidence='forslag',requested=String(override||'auto').toUpperCase();
@@ -81,8 +94,8 @@ function form(source,barCount,meter,override,playedBars){
  if(!detected&&marks.length&&(mapped||!repeats)){detected='INLINE';reason='P: markører i nodeteksten';confidence='høj';}
  if(!detected){var named=normalForm(p);if(/^(?:AABA|ABAC|ABAB|ABA|AAB|AB|ABC)$/.test(named)){detected=named;reason='ABC-feltet P:';confidence='høj';}}
  if(!detected){
-  if(barCount===32)detected=repeats&&/\[1/.test(source)&&/\[2/.test(source)?'AAB':'AABA';
-  else if(barCount===12)detected='BLUES';else if(barCount===24)detected='AAB';else if(barCount===16)detected='AB';else detected='FREE';
+  if(counted===32)detected=repeats&&/\[1/.test(source)&&/\[2/.test(source)?'AAB':'AABA';
+  else if(counted===12)detected='BLUES';else if(counted===24)detected='AAB';else if(counted===16)detected='AB';else detected='FREE';
   reason='taktantal'+(repeats?' og gentagelsestegn':'');confidence=detected==='FREE'?'ukendt':'forslag';
  }
  if(requested==='NONE'){detected='FREE';reason='valgt uden form';confidence='manuelt';}
@@ -104,11 +117,12 @@ function form(source,barCount,meter,override,playedBars){
   labels.forEach(function(label,i){var prior=labels[i-1];if(!prior||label.id!==prior.id||label.mark!==prior.mark||Number.isFinite(label.source)&&label.source<prior.source){if(sections.length)sections[sections.length-1].end=i;sections.push({start:i,end:barCount,id:label.id,index:sections.length});}});
  }else{
   var names=detected==='BLUES'?['A','A','B']:detected==='FREE'?['A']:detected.split('');
-  for(var i=0;i<names.length;i++)sections.push({start:Math.round(i*barCount/names.length),end:Math.round((i+1)*barCount/names.length),id:names[i],index:i});
+  for(var i=0;i<names.length;i++)sections.push({start:lead+Math.round(i*counted/names.length),end:lead+Math.round((i+1)*counted/names.length),id:names[i],index:i});
  }
+ if(lead&&sections.length&&sections[0].start===0&&sections[0].end>lead)sections[0].start=lead;
  sections=sections.filter(function(s){return s.end>s.start;});
- if(!sections.length)sections=[{start:0,end:barCount,id:'A',index:0}];
- return {type:detected,sections:sections,bars:barCount,reason:reason,confidence:confidence,repeats:repeats,playedBars:playedBars||null};
+ if(!sections.length)sections=[{start:lead,end:barCount,id:'A',index:0}];
+ return {type:detected,sections:sections,bars:barCount,pickup:lead,reason:reason,confidence:confidence,repeats:repeats,playedBars:playedBars||null};
 }
 function sectionAt(formResult,bar){var ss=formResult&&formResult.sections||[];for(var i=ss.length-1;i>=0;i--)if(bar>=ss[i].start)return ss[i];return ss[0]||{id:'A',index:0,start:0,end:formResult&&formResult.bars||1};}
 // Walking and the livelier ride pattern share this one local feel decision.
@@ -186,10 +200,10 @@ function comp(events,meter,formResult,c,style,source){
  timeline.forEach(function(bar){
   var sec=sectionAt(formResult,bar.index),newSection=sec.index!==prevSec,cell=bar.index-sec.start,feel=feelAt(formResult,bar.index,c),length=meterLength(bar.meter||meter),offset=pickupOffset(bar,meter);
   if(newSection){current=sec.id==='B'?2:0;prevSec=sec.index;}
-  if(!piano&&variation>0&&bar.index>0&&(newSection||variation>=65||cell%2===0)&&random()*100<variation){var old=current;current=Math.floor(random()*choices.length);if(current===old)current=(current+1)%choices.length;}
+  if(!piano&&variation>0&&bar.index>(formResult&&formResult.pickup||0)&&(newSection||variation>=65||cell%2===0)&&random()*100<variation){var old=current;current=Math.floor(random()*choices.length);if(current===old)current=(current+1)%choices.length;}
   var pulses;
   if(piano){
-   var phrase=Math.floor(cell/4),motif=(phrase+(sec.id==='B'?1:0)+(variation?hash(String(c.seed||0)+'|'+sec.index+'|'+phrase)%PIANO_COMP.length:0))%PIANO_COMP.length;
+   cell=Math.max(0,cell);var phrase=Math.floor(cell/4),motif=(phrase+(sec.id==='B'?1:0)+(variation?hash(String(c.seed||0)+'|'+sec.index+'|'+phrase)%PIANO_COMP.length:0))%PIANO_COMP.length;
    pulses=PIANO_COMP[motif][cell%4];
    // Faster swing breathes: preserve a motif's leading attack, rather than
    // mechanically increasing the piano's density with the rhythm section.
@@ -245,19 +259,19 @@ function brazilStyle(style,formResult,bar){
  return style==='samba'?'samba':'bossa';
 }
 function brazilComp(events,meter,formResult,c,style,source){
- var sorted=organise(events),grouped=[],length=meterLength(meter),writtenSlots=Math.round(length*8),total=formResult.bars;
+ var sorted=organise(events),grouped=[],length=meterLength(meter),writtenSlots=Math.round(length*8),whole=wholeBars(formResult,meter),total=whole.length;
  sorted.forEach(function(e){var g=grouped[grouped.length-1];if(!g||Math.abs(g.start-e.start)>.0001){g={start:e.start,notes:[]};grouped.push(g);}g.notes.push(e);});
  if(!grouped.length)return [];
  var random=rng(hash(String(source||'')+'|'+String(c.seed||0)+'|brazilcomp')),variation=clamp(Number(c.variation||0),0,100),chosen=0,priorSection=-1,result=[];
  for(var bar=0;bar<total;bar+=2){
-  var sec=sectionAt(formResult,bar),actual=brazilStyle(style,formResult,bar),family=BRAZIL_COMP[actual];
+  var place=whole[bar].index,sec=sectionAt(formResult,place),actual=brazilStyle(style,formResult,place),family=BRAZIL_COMP[actual];
   var slots=actual==='bossa'?8:writtenSlots,step=actual==='bossa'?length/8:1/8,choices=actual==='bossa'?family.cycle:(slots<=4?family.two:family.four);
   if(sec.index!==priorSection){chosen=0;priorSection=sec.index;}
   else if(variation>0&&random()*100<variation){var old=chosen;chosen=Math.floor(random()*choices.length);if(old===chosen)chosen=(chosen+1)%choices.length;}
   var hits=choices[chosen]||choices[0];
   hits.forEach(function(slot){var beatBar=bar+Math.floor(slot/slots);if(beatBar>=total)return;
    // Accents near the next harmony may anticipate its arrival.
-   var at=bar*length+slot*step,lookup=at;
+   var at=whole[beatBar].start+(slot%slots)*step,lookup=at;if(at>=whole[beatBar].end-EPS)return;
    if(slot%slots===slots-1)lookup+=step;
    var low=0,high=grouped.length-1,idx=0;
    while(low<=high){var mid=Math.floor((low+high)/2);if(grouped[mid].start<=lookup+.0001){idx=mid;low=mid+1;}else high=mid-1;}
@@ -268,10 +282,12 @@ function brazilComp(events,meter,formResult,c,style,source){
  return result.sort(function(a,b){return a.start-b.start||a.pitch-b.pitch;});
 }
 function brazilBass(events,meter,formResult,c,style){
- var sorted=organise(events),slots=Math.round(meterLength(meter)*8),result=[],prev=null;
+ var sorted=organise(events),slots=Math.round(meterLength(meter)*8),result=[],prev=null,whole=wholeBars(formResult,meter);
  sorted.forEach(function(e){
-  var tick=Math.round(e.start*8),bar=Math.floor(tick/slots),within=((tick%slots)+slots)%slots;
-  var actual=brazilStyle(style,formResult,bar),isSamba=actual==='samba';
+  var bar=whole.length-1;while(bar>=0&&whole[bar].start>e.start+.0001)bar--;
+  if(bar<0)return; // before beat one
+  var tick=Math.round((e.start-whole[bar].start)*8),within=((tick%slots)+slots)%slots;
+  var actual=brazilStyle(style,formResult,whole[bar].index),isSamba=actual==='samba';
   var onBeat=within===0||within===Math.floor(slots/2)||(isSamba&&slots>=8&&within%2===0);
   var anticip=isSamba&&within===slots-1&&bar%2===1;
   if(!onBeat&&!anticip)return;
@@ -283,13 +299,13 @@ function brazilBass(events,meter,formResult,c,style){
  return result;
 }
 function brazilDrums(meter,formResult,c,style,source){
- var length=meterLength(meter),writtenSlots=Math.round(length*8),slots=writtenSlots,step=1/8,total=formResult.bars,out=[];
+ var length=meterLength(meter),writtenSlots=Math.round(length*8),slots=writtenSlots,step=1/8,whole=wholeBars(formResult,meter),total=whole.length,out=[];
  var random=rng(hash(String(source||'')+'|'+String(c.seed||0)+'|brazildrums'));
  var twoBossa=BRAZIL_COMP.bossa.cycle[0];
  var twoSamba=writtenSlots<=4?[1,3,4,6,7]:[1,3,5,7,9,11,13,15];
- function hit(bar,tick,pitch,velocity){if(bar>=total)return;out.push({cmd:'note',start:bar*length+tick*step,pitch:pitch,duration:.061,volume:clamp(Math.round(velocity),1,127),instrument:128});}
+ function hit(bar,tick,pitch,velocity){if(bar>=total||whole[bar].start+tick*step>=whole[bar].end-EPS)return;out.push({cmd:'note',start:whole[bar].start+tick*step,pitch:pitch,duration:.061,volume:clamp(Math.round(velocity),1,127),instrument:128});}
  for(var bar=0;bar<total;bar++){
-  var family=brazilStyle(style,formResult,bar),isSamba=family==='samba';
+  var family=brazilStyle(style,formResult,whole[bar].index),isSamba=family==='samba';
   slots=isSamba?writtenSlots:8;step=isSamba?1/8:length/8;
   // Surdo-like low drum: in a 2/4 samba, beat two is stronger.
   for(var tick=0;tick<slots;tick+=isSamba?2:Math.max(2,slots/2)){
@@ -327,7 +343,7 @@ function jazzWaltzDrums(meter,formResult,c,source){
   }
   [0,1,2].forEach(function(q){hit(q,51,q===0?.85:.70);});
   hit(1+2/3,51,.40);hit(1,44,.52);hit(2,44,.52);hit(0,36,.28);
-  if(c.variation>=50&&bar.index%4===3)hit(2+2/3,38,.26);
+  if(c.variation>=50&&bar.index-(formResult&&formResult.pickup||0)>=0&&(bar.index-(formResult&&formResult.pickup||0))%4===3)hit(2+2/3,38,.26);
  });
  return out.sort(function(a,b){return a.start-b.start||a.pitch-b.pitch;});
 }
@@ -395,7 +411,7 @@ function voiceLead(events){
 }
 function drumDynamics(events,meter,formResult,c,source){
  var amount=clamp(Number(c.variation||0),0,100),random=rng(hash(String(source)+'|'+String(c.seed)+'|drums'));
- return organise(events).map(function(e){var bar=Math.floor((e.start+.00001)/meterLength(meter)),feel=feelAt(formResult,bar,c),factor=feel==='two'?.73:1.02;
+ return organise(events).map(function(e){var played=formResult&&formResult.playedBars,at=played?played.findIndex(function(b){return e.start<b.end-.00001;}):-1,bar=at>=0?at:Math.floor((e.start+.00001)/meterLength(meter)),feel=feelAt(formResult,bar,c),factor=feel==='two'?.73:1.02;
   if(amount)factor*=.88+random()*.24;
   var shift=amount?(random()-.5)*.0015*amount/100:0;
   return Object.assign({},e,{start:Math.max(0,e.start+shift),volume:clamp(Math.round((e.volume||45)*factor),1,127)});

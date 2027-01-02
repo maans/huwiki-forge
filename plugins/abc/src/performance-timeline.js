@@ -122,7 +122,7 @@ function build(ABC,source,tune,config){
    var w=result.written[wi],occurrence=(visits[wi]||0)+1;visits[wi]=occurrence;
    current={
     id:'bar-'+wi+'-visit-'+occurrence,performedIndex:result.entries.length,
-    writtenIndex:wi,bar:wi+1,occurrence:occurrence,section:w.section,sectionKey:w.sectionKey,
+    writtenIndex:wi,bar:wi+1,pickup:Planner.pickup(plan),occurrence:occurrence,section:w.section,sectionKey:w.sectionKey,
     sectionStart:w.sectionStart,milliseconds:ms,time:ms,endMilliseconds:0,duration:0,
     sourceChar:notes.find(function(n){return Math.abs(n.offset)<EPS;}).sourceChar,
     chords:[],event:event,timingEvents:[]

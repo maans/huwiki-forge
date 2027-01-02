@@ -428,7 +428,7 @@ exports.mount=function(host,options){
    following:!pdfSelected()&&(selectedView().kind==='notation'?(condensed?followEnabled:pager?pager.isFollowing():!!(noteFollower&&noteFollower.isEnabled())):!!(textFollower&&textFollower.isEnabled())),muted:transportMuted,
    audioMode:transportAudioMode,playing:isPlaying,beat:Metronome.atTime(beatModel,ms,isPlaying),
    sing:options.audio===false?null:singState(),
-   label:controller&&controller.inLead?text('Forspil'):at?[(at.section||''),'Takt '+at.bar,(at.occurrence>1?at.occurrence+'. gang':'')].filter(Boolean).join(' · '):'',
+   label:controller&&controller.inLead?text('Forspil'):at?[(at.section||''),at.bar>(at.pickup||0)?'Takt '+(at.bar-(at.pickup||0)):'Optakt',(at.occurrence>1?at.occurrence+'. gang':'')].filter(Boolean).join(' · '):'',
    message:model?remarks(model.warnings):''};
  }
  function refreshTransport(rebuild){

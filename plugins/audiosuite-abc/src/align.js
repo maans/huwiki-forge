@@ -24,6 +24,8 @@ exports.form=function(plan){
   at+=length;return bar;
  });
 };
+// A first bar shorter than the next one is a pickup. It comes before bar 1.
+exports.pickup=function(plan){var w=plan.written;return w.length>1&&w[0].duration>0&&w[0].duration<w[1].duration-1e-4?1:0;};
 // Musicians may leave out a repeat or add one. order is what was really played,
 // as one-based written bars, and replaces the order in the notation.
 exports.played=function(plan,order){

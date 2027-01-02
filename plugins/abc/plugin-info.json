@@ -7,8 +7,8 @@
   "plugin-type": "plugin",
   "license": "MIT",
   "type": "application/json",
-  "version": "0.3.160",
+  "version": "0.3.161",
   "author": "HUWiki",
   "revision": "1",
-  "modified": "20270101060000000"
+  "modified": "20270102060000000"
 }
