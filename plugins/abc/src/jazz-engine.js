@@ -60,6 +60,13 @@ function harmonyAt(formResult,time){
  return found;
 }
 function silentAt(formResult,time,drums){var h=harmonyAt(formResult,time);return !!(h&&(drums?/^(?:tacet|break)$/i:/^(?:N\.?\s*C\.?|no\s*chord|tacet|break)$/i).test(String(h.name||'').trim()));}
+// What the bass may play under a chord symbol: its real fifth, and the written bass of C/E.
+function chordFifth(name){name=String(name||'').split('/')[0];return /dim|°|ø|o(?:7|$)|b5|-5/.test(name)?6:/aug|#5|\+(?!9|11|13)/.test(name)?8:7;}
+function slashInterval(name){
+ var m=/^([A-Ha-h])([#b♯♭]?)[^/]*\/([A-Ha-h])([#b♯♭]?)/.exec(String(name||''));if(!m)return null;
+ function tone(letter,sign){return ({C:0,D:2,E:4,F:5,G:7,A:9,B:11,H:11})[letter.toUpperCase()]+(/[#♯]/.test(sign)?1:sign?-1:0);}
+ return pc(tone(m[3],m[4])-tone(m[1],m[2]));
+}
 function harmonyEnd(formResult,time,end){
  var harmony=formResult&&formResult.chords||[];
  for(var i=0;i<harmony.length;i++)if(harmony[i].start>time+EPS)return Math.min(end,harmony[i].start);
@@ -148,25 +155,26 @@ function walk(events,meter,formResult,c){
   for(var q=Math.ceil(offset*4-EPS);q/4-offset<bar.duration-EPS;q++){
    var start=bar.start+q/4-offset,seed=seedAt(start);
    if(!seed||silentAt(formResult,start))continue;
-   beats.push({start:start,bar:bar.index,position:q,quarters:quarters,end:bar.end,root:pc(seed.pitch),source:seed});
+   var chord=harmonyAt(formResult,start),written=slashInterval(chord&&chord.name);
+   beats.push({start:start,bar:bar.index,position:q,quarters:quarters,end:bar.end,root:pc(seed.pitch),bass:pc(seed.pitch+(written||0)),source:seed});
   }
  });
  beats.forEach(function(beat,i){
   var next=beats[i+1],root=beat.root,position=beat.position,feel=feelAt(formResult,beat.bar,c),prior=i?beats[i-1]:null;
   if(feel==='two'&&position%2!==0)return;
-  var change=prior&&prior.root!==root,targetPc=root,harmony=harmonyAt(formResult,beat.start),name=harmony&&harmony.name||'';
-  var third=/^[A-Ha-h][#b]?(?:m(?!aj)|min|dim|o|°)/.test(name)?3:4,fifth=/dim|b5|°/.test(name)?6:/aug|#5|\+/.test(name)?8:7;
+  var change=prior&&(prior.root!==root||prior.bass!==beat.bass),targetPc=beat.bass,harmony=harmonyAt(formResult,beat.start),name=harmony&&harmony.name||'';
+  var third=/^[A-Ha-h][#b]?(?:m(?!aj)|min|dim|o|°)/.test(name)?3:4,fifth=chordFifth(name);
   // An approach is only allowed to an immediately following sounding beat.
   var connected=next&&next.start-beat.start<=.25+EPS;
   if(feel==='two'){
-   if(position!==0&&!change)targetPc=connected&&next.root!==root?pc(next.root+11):pc(root+fifth);
-  }else if(position===0||change)targetPc=root;
-  else if(connected&&(position===beat.quarters-1||next.root!==root)){
-   var nextPitch=noteInRegister(next.root,previous,36,55),up=pc(nextPitch-1),down=pc(nextPitch+1);
+   if(position!==0&&!change)targetPc=connected&&next.bass!==beat.bass?pc(next.bass+11):pc(root+fifth);
+  }else if(position===0||change)targetPc=beat.bass;
+  else if(connected&&(position===beat.quarters-1||next.bass!==beat.bass)){
+   var nextPitch=noteInRegister(next.bass,previous,36,55),up=pc(nextPitch-1),down=pc(nextPitch+1);
    targetPc=previous==null?up:(Math.abs(noteInRegister(up,previous,36,55)-previous)<=Math.abs(noteInRegister(down,previous,36,55)-previous)?up:down);
   }else if(position%4===1)targetPc=pc(root+fifth);else if(position%4===2)targetPc=pc(root+third);else targetPc=pc(root+5);
   var midi=noteInRegister(targetPc,previous,36,55);
-  if(previous!=null&&Math.abs(midi-previous)>8&&targetPc!==root){var alternate=noteInRegister(pc(root+fifth),previous,36,55);if(Math.abs(alternate-previous)<Math.abs(midi-previous))midi=alternate;}
+  if(previous!=null&&Math.abs(midi-previous)>8&&targetPc!==beat.bass){var alternate=noteInRegister(pc(root+fifth),previous,36,55);if(Math.abs(alternate-previous)<Math.abs(midi-previous))midi=alternate;}
   previous=midi;
   var end=harmonyEnd(formResult,beat.start,Math.min(beat.end,beat.start+(feel==='two'?.435:.215)));
   if(end>beat.start+EPS)output.push(Object.assign({},beat.source,{start:beat.start,pitch:midi,duration:end-beat.start,volume:clamp(Math.round((beat.source.volume||70)*(position===0?1:.83)),1,127)}));
@@ -281,22 +289,41 @@ function brazilComp(events,meter,formResult,c,style,source){
  }
  return result.sort(function(a,b){return a.start-b.start||a.pitch-b.pitch;});
 }
+// Bossa and samba bass: the root on one and the fifth on three, each led in by a
+// short pickup on the note it leads to. The seeds are chord roots; a chord that
+// changes always gets its own bass note first, and a written slash bass is kept.
 function brazilBass(events,meter,formResult,c,style){
- var sorted=organise(events),slots=Math.round(meterLength(meter)*8),result=[],prev=null,whole=wholeBars(formResult,meter);
- sorted.forEach(function(e){
-  var bar=whole.length-1;while(bar>=0&&whole[bar].start>e.start+.0001)bar--;
-  if(bar<0)return; // before beat one
-  var tick=Math.round((e.start-whole[bar].start)*8),within=((tick%slots)+slots)%slots;
-  var actual=brazilStyle(style,formResult,whole[bar].index),isSamba=actual==='samba';
-  var onBeat=within===0||within===Math.floor(slots/2)||(isSamba&&slots>=8&&within%2===0);
-  var anticip=isSamba&&within===slots-1&&bar%2===1;
-  if(!onBeat&&!anticip)return;
-  var original=e.pitch;
-  if((within===Math.floor(slots/2)||isSamba&&within%4===2)&&!anticip)original-=5;
-  var mid=noteInRegister(original,prev,35,56);prev=mid;
-  result.push(Object.assign({},e,{pitch:mid,duration:isSamba?.18:.215,volume:clamp(Math.round((e.volume||72)*(anticip?.47:within===0?.83:1.0)),1,127)}));
+ var seeds=organise(events),result=[],previous=null,whole=wholeBars(formResult,meter),length=meterLength(meter),step=length/8;
+ if(!seeds.length)return result;
+ function seedAt(time){var found=null;for(var i=0;i<seeds.length&&seeds[i].start<=time+EPS;i++)found=seeds[i];return found;}
+ function chordName(time){var h=harmonyAt(formResult,time);return h?String(h.name||''):'';}
+ var main=[];
+ whole.forEach(function(bar){
+  var isSamba=brazilStyle(style,formResult,bar.index)==='samba',before=null,end=Math.min(bar.end,bar.start+length);
+  for(var slot=0;slot<8;slot++){
+   var at=bar.start+slot*step;if(at>=end-EPS)break;
+   var name=chordName(at),changed=slot>0&&name!==before;before=name;
+   if(slot!==0&&slot!==4&&!changed)continue;
+   var seed=seedAt(at);if(!seed||silentAt(formResult,at))continue;
+   var slash=slashInterval(name),interval=slash!==null?slash:slot===4&&chordName(bar.start)===name&&!main.some(function(m){return m.bar===bar&&m.slot>0;})?chordFifth(name):0;
+   main.push({bar:bar,slot:slot,start:at,pc:pc(seed.pitch+interval),seed:seed,samba:isSamba,strong:slot===4});
+  }
  });
- return result;
+ function put(note,start,length,level){
+  var end=harmonyEnd(formResult,start,start+length);
+  // A pickup belongs to the next note, so it may ring across the chord change.
+  if(level<.6)end=start+length;
+  previous=noteInRegister(note.pc,previous,35,56);
+  if(end>start+EPS)result.push(Object.assign({},note.seed,{pitch:previous,start:start,duration:end-start,volume:clamp(Math.round((note.seed.volume||72)*level),1,127)}));
+ }
+ main.forEach(function(note,i){
+  var last=main[i-1],gap=last?note.start-last.start:0;
+  // Only after a note of at least a dotted value, and never out of a silence.
+  if(last&&(note.slot===0||note.slot===4)&&gap>3*step-EPS&&gap<4*step+EPS&&!silentAt(formResult,note.start-step))put(note,note.start-step,step*.8,note.samba?.5:.55);
+  var next=main[i+1],room=next?next.start-note.start:4*step,hold=Math.min(room,4*step)-step*(room>3*step-EPS?1:.15);
+  put(note,note.start,hold*(note.samba?.72:.92),note.strong?1:.86);
+ });
+ return result.sort(function(a,b){return a.start-b.start;});
 }
 function brazilDrums(meter,formResult,c,style,source){
  var length=meterLength(meter),writtenSlots=Math.round(length*8),slots=writtenSlots,step=1/8,whole=wholeBars(formResult,meter),total=whole.length,out=[];
@@ -421,6 +448,6 @@ exports.jazzWaltzDrums=jazzWaltzDrums;exports.tangoBass=tangoBass;exports.tangoC
 exports.inferStyle=inferStyle;exports.walk=walk;exports.voiceLead=voiceLead;
 exports.form=form;exports.calcBars=calcBars;exports.sectionAt=sectionAt;exports.feelAt=feelAt;exports.comp=comp;
 exports.drumDynamics=drumDynamics;exports.swingDrums=swingDrums;exports.describe=describe;
-exports.brazilComp=brazilComp;exports.brazilBass=brazilBass;exports.brazilDrums=brazilDrums;exports.brazilStyle=brazilStyle;exports.hash=hash;
+exports.brazilComp=brazilComp;exports.chordFifth=chordFifth;exports.slashInterval=slashInterval;exports.brazilBass=brazilBass;exports.brazilDrums=brazilDrums;exports.brazilStyle=brazilStyle;exports.hash=hash;
 })();
 

@@ -22,7 +22,7 @@ Library.prototype.render=function(parent,next){
  folders.appendChild(node(doc,"p","huwrep-muted","Vælg en nodemappe. Rækkefølgen er fælles; nodeudgaven kan vælges for hvert nummer."));
  model.orchestras(wiki).forEach(function(orch){
   folders.appendChild(node(doc,"h3","",orch.fields.name||orch.fields.title));
-  var sets=model.setlists(wiki,orch.fields.title).slice().sort(function(a,b){return String(b.fields['repertoire-event-date']||'').localeCompare(String(a.fields['repertoire-event-date']||''));});
+  var sets=model.setlistsByDate(wiki,orch.fields.title);
   sets.push(model.collection(wiki,orch.fields.title));
   sets.forEach(function(set){var title=set.fields.title,count=model.entries(wiki,title).length;
    folders.appendChild(button((set.fields.name||title)+" · "+count+" numre",function(){wiki.addTiddler(new $tw.Tiddler({title:"$:/temp/huwiki/repertoire/active-setlist",text:title}));self.navigate("Repertoire – Nodebog");},"huwrep-library-folder"));
